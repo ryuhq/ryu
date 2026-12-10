@@ -2,7 +2,7 @@
 // host that failed to store the discussion left the person believing it was
 // saved. Each failure now raises an error toast.
 
-import { afterAll, afterEach, beforeEach, expect, test } from "bun:test";
+import { afterAll, afterEach, beforeEach, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { act } from "react";
 import type { Root } from "react-dom/client";

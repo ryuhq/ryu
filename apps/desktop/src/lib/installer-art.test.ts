@@ -18,7 +18,11 @@ const repoRoot = join(import.meta.dir, "../../../..");
 const desktopTauri = join(repoRoot, "apps/desktop/src-tauri");
 const islandResources = join(repoRoot, "apps/island/resources");
 
-const placeSchema = z.object({ x: z.number(), y: z.number(), size: z.number() });
+const placeSchema = z.object({
+	x: z.number(),
+	y: z.number(),
+	size: z.number(),
+});
 type Place = z.infer<typeof placeSchema>;
 
 // Where the scenes put the logo, and how much clear space it keeps.
@@ -70,10 +74,25 @@ const config = configSchema.parse(
 	JSON.parse(readFileSync(join(desktopTauri, "tauri.conf.json"), "utf8"))
 );
 
+/** An NSIS define such as SCALE, as the scripts write it. */
+function nsisDefine(name: string): string {
+	return `\${${name}}`;
+}
+const SCALE = nsisDefine("SCALE");
+const RYU_ART_DIR = nsisDefine("RYU_ART_DIR");
+const FILEDIR = nsisDefine("__FILEDIR__");
+
+/** A file the helpers below read is not in the shape they expect. */
+function mustBe(ok: boolean, message: string): asserts ok {
+	if (!ok) {
+		throw new Error(message);
+	}
+}
+
 /** Width, height and bit depth from a BMP's BITMAPINFOHEADER. */
 function bmpInfo(path: string) {
 	const data = readFileSync(path);
-	expect(data.toString("ascii", 0, 2)).toBe("BM");
+	mustBe(data.toString("ascii", 0, 2) === "BM", `${path} is not a BMP`);
 	return {
 		width: data.readInt32LE(18),
 		height: Math.abs(data.readInt32LE(22)),
@@ -85,16 +104,16 @@ function bmpInfo(path: string) {
 /** Width and height from a PNG's IHDR chunk. */
 function pngSize(path: string) {
 	const data = readFileSync(path);
-	expect(data.toString("ascii", 1, 4)).toBe("PNG");
+	mustBe(data.toString("ascii", 1, 4) === "PNG", `${path} is not a PNG`);
 	return { width: data.readUInt32BE(16), height: data.readUInt32BE(20) };
 }
 
-type Picture = {
-	width: number;
-	height: number;
+interface Picture {
 	/** Red, green, blue and alpha of one pixel, each 0 to 255. */
 	at: (x: number, y: number) => [number, number, number, number];
-};
+	height: number;
+	width: number;
+}
 
 /** The pixels of a 24-bit bottom-up BMP. */
 function bmpPicture(path: string): Picture {
@@ -106,20 +125,25 @@ function bmpPicture(path: string): Picture {
 		height,
 		at: (x, y) => {
 			const i = 54 + (height - 1 - y) * row + x * 3;
-			return [data.readUInt8(i + 2), data.readUInt8(i + 1), data.readUInt8(i), 255];
+			return [
+				data.readUInt8(i + 2),
+				data.readUInt8(i + 1),
+				data.readUInt8(i),
+				255,
+			];
 		},
 	};
 }
 
 /** The pixels of an 8-bit RGB or RGBA PNG (what the renderer writes). */
 function pngPicture(data: Buffer): Picture {
-	expect(data.toString("ascii", 1, 4)).toBe("PNG");
+	mustBe(data.toString("ascii", 1, 4) === "PNG", "not a PNG");
 	const width = data.readUInt32BE(16);
 	const height = data.readUInt32BE(20);
 	const colourType = data.readUInt8(25);
-	expect(data.readUInt8(24)).toBe(8);
-	expect([2, 6]).toContain(colourType);
-	expect(data.readUInt8(28)).toBe(0);
+	mustBe(data.readUInt8(24) === 8, "PNG is not 8-bit");
+	mustBe(colourType === 2 || colourType === 6, "PNG is not RGB or RGBA");
+	mustBe(data.readUInt8(28) === 0, "PNG is interlaced");
 	const bytes = colourType === 6 ? 4 : 3;
 	const chunks: Buffer[] = [];
 	for (let p = 8; p < data.length; ) {
@@ -138,7 +162,9 @@ function pngPicture(data: Buffer): Picture {
 			const left = i >= bytes ? pixels.readUInt8(y * stride + i - bytes) : 0;
 			const up = y > 0 ? pixels.readUInt8((y - 1) * stride + i) : 0;
 			const upLeft =
-				i >= bytes && y > 0 ? pixels.readUInt8((y - 1) * stride + i - bytes) : 0;
+				i >= bytes && y > 0
+					? pixels.readUInt8((y - 1) * stride + i - bytes)
+					: 0;
 			let predicted = 0;
 			if (filter === 1) {
 				predicted = left;
@@ -181,7 +207,12 @@ function pngPicture(data: Buffer): Picture {
  * the clear space shows as a pixel that differs from its row's darkest one.
  * `shiftX` moves the place when the scene sits inside a wider picture.
  */
-function logoClearSpace(picture: Picture, place: Place, scale: number, shiftX = 0) {
+function logoClearSpace(
+	picture: Picture,
+	place: Place,
+	scale: number,
+	shiftX = 0
+) {
 	const clear = place.size * scenes.LOGO_CLEAR;
 	const x0 = shiftX + place.x - place.size / 2;
 	const y0 = place.y - place.size;
@@ -203,12 +234,15 @@ function logoClearSpace(picture: Picture, place: Place, scale: number, shiftX = 
 	for (let y = top; y < bottom; y++) {
 		const row: [number, number, number, number][] = [];
 		for (let x = left; x < right; x++) {
-			const inLogo = x >= logoLeft && x < logoRight && y >= logoTop && y < logoBottom;
+			const inLogo =
+				x >= logoLeft && x < logoRight && y >= logoTop && y < logoBottom;
 			if (!inLogo) {
 				row.push(picture.at(x, y));
 			}
 		}
-		const sky = [0, 1, 2].map((c) => Math.min(...row.map((pixel) => pixel[c] ?? 0)));
+		const sky = [0, 1, 2].map((c) =>
+			Math.min(...row.map((pixel) => pixel[c] ?? 0))
+		);
 		for (const pixel of row) {
 			if ([0, 1, 2].some((c) => (pixel[c] ?? 0) - (sky[c] ?? 0) > 3)) {
 				drawnOn += 1;
@@ -221,7 +255,7 @@ function logoClearSpace(picture: Picture, place: Place, scale: number, shiftX = 
 /** Every frame of an .ico whose frames are PNGs, with its size. */
 function icoFrames(path: string) {
 	const ico = readFileSync(path);
-	expect(ico.readUInt16LE(2)).toBe(1);
+	mustBe(ico.readUInt16LE(2) === 1, `${path} is not an icon`);
 	return Array.from({ length: ico.readUInt16LE(4) }, (_, i) => {
 		const entry = 6 + 16 * i;
 		const length = ico.readUInt32LE(entry + 8);
@@ -309,8 +343,8 @@ describe("desktop installer art", () => {
 		for (const [, suffix] of SCALES.slice(1)) {
 			expect(hooks).toContain(`"${suffix}"`);
 		}
-		expect(hooks).toContain("installer-sidebar${SCALE}.bmp");
-		expect(hooks).toContain("installer-header${SCALE}.bmp");
+		expect(hooks).toContain(`installer-sidebar${SCALE}.bmp`);
+		expect(hooks).toContain(`installer-header${SCALE}.bmp`);
 	});
 
 	test("setup and uninstaller use the icon with clear space, at every size", () => {
@@ -321,7 +355,9 @@ describe("desktop installer art", () => {
 			join(desktopTauri, config.bundle.windows.nsis.installerHooks ?? ""),
 			"utf8"
 		);
-		expect(hooks).toContain('!define MUI_UNICON "${RYU_ART_DIR}\\installer-icon.ico"');
+		expect(hooks).toContain(
+			`!define MUI_UNICON "${RYU_ART_DIR}\\installer-icon.ico"`
+		);
 		const frames = icoFrames(join(desktopTauri, "windows/installer-icon.ico"));
 		expect(frames.map((frame) => frame.size)).toEqual(ICON_SIZES);
 	});
@@ -333,9 +369,10 @@ describe("desktop installer art", () => {
 			width: 660,
 			height: 400,
 		});
-		expect(pngSize(join(desktopTauri, "macos/dmg-background@2x.png"))).toEqual(
-			{ width: 1320, height: 800 }
-		);
+		expect(pngSize(join(desktopTauri, "macos/dmg-background@2x.png"))).toEqual({
+			width: 1320,
+			height: 800,
+		});
 		// 400 px of picture plus Finder's 28 px title bar.
 		expect(dmg?.windowSize).toEqual({ width: 660, height: 428 });
 		expect(dmg?.appPosition).toEqual({ x: 170, y: 196 });
@@ -374,10 +411,28 @@ describe("Ryu Island installer art", () => {
 	});
 
 	test("the wizard swaps in the art for the window's scale", () => {
-		expect(
-			readFileSync(join(islandResources, "installer-languages.nsh"), "utf8")
-		).toContain('!include "${__FILEDIR__}\\installer-art.nsh"');
-		const art = readFileSync(join(islandResources, "installer-art.nsh"), "utf8");
+		const languages = readFileSync(
+			join(islandResources, "installer-languages.nsh"),
+			"utf8"
+		);
+		expect(languages).toContain(`!include "${FILEDIR}\\installer-art.nsh"`);
+		const art = readFileSync(
+			join(islandResources, "installer-art.nsh"),
+			"utf8"
+		);
+		// The functions with System::Call compile inside customHeader, after
+		// electron-builder's !addplugindir, or makensis stops on a plugin
+		// conflict.
+		const header = languages.slice(
+			languages.indexOf("!macro customHeader"),
+			languages.indexOf("!macroend")
+		);
+		expect(header).toContain("!insertmacro RYU_ART_FUNCTIONS");
+		const outsideFunctions = art.slice(
+			0,
+			art.indexOf("!macro RYU_ART_FUNCTIONS")
+		);
+		expect(outsideFunctions).not.toMatch(/^\s*Function /m);
 		for (const [scale, suffix] of SCALES) {
 			if (suffix) {
 				expect(art).toContain(`!insertmacro RYU_ART_SWAP "${suffix}"`);
@@ -386,9 +441,7 @@ describe("Ryu Island installer art", () => {
 				["installer-sidebar", 164, 314],
 				["installer-header", 150, 57],
 			] as const) {
-				expect(
-					bmpInfo(join(islandResources, `${name}${suffix}.bmp`))
-				).toEqual({
+				expect(bmpInfo(join(islandResources, `${name}${suffix}.bmp`))).toEqual({
 					width: Math.round(width * scale),
 					height: Math.round(height * scale),
 					bits: 24,
@@ -396,8 +449,8 @@ describe("Ryu Island installer art", () => {
 				});
 			}
 		}
-		expect(art).toContain("installer-sidebar${SCALE}.bmp");
-		expect(art).toContain("installer-header${SCALE}.bmp");
+		expect(art).toContain(`installer-sidebar${SCALE}.bmp`);
+		expect(art).toContain(`installer-header${SCALE}.bmp`);
 	});
 
 	test("the DMG background is 660x400 with a copy at double size", () => {
@@ -473,7 +526,9 @@ describe("installer art clear space", () => {
 	});
 
 	test("the check sees a star, an agent or the stage in the clear space", () => {
-		const header = bmpPicture(join(desktopTauri, "windows/installer-header.bmp"));
+		const header = bmpPicture(
+			join(desktopTauri, "windows/installer-header.bmp")
+		);
 		// Moved 30 px right, the logo's clear space would run into the stage.
 		const moved = { ...scenes.LOGO.header, x: scenes.LOGO.header.x + 30 };
 		expect(logoClearSpace(header, moved, 1).drawnOn).toBeGreaterThan(0);

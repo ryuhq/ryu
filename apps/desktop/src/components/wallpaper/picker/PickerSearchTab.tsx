@@ -32,6 +32,20 @@ export const SEARCH_SUGGESTIONS = [
 export const SEARCH_DEBOUNCE_MS = 350;
 export const SEARCH_PAGE_SIZE = 24;
 
+/** The nearest parent that scrolls its own content, or null for the window. */
+export function scrollParentOf(element: HTMLElement): HTMLElement | null {
+	for (let node = element.parentElement; node; node = node.parentElement) {
+		const { overflowY } = getComputedStyle(node);
+		if (
+			(overflowY === "auto" || overflowY === "scroll") &&
+			node.scrollHeight > node.clientHeight
+		) {
+			return node;
+		}
+	}
+	return null;
+}
+
 export function SearchTab({
 	preference,
 	update,
@@ -134,13 +148,23 @@ export function SearchTab({
 		if (!(sentinel && hasMore) || loading) {
 			return;
 		}
+		// Observe inside the box that actually scrolls, so the 240px lead is not
+		// clipped away, and load only while the sentinel sits at or below that
+		// box's top: a reader already past the grid must not pull page after page.
+		const root = scrollParentOf(sentinel);
 		const observer = new IntersectionObserver(
 			(entries) => {
-				if (entries.some((entry) => entry.isIntersecting)) {
+				const top = root ? root.getBoundingClientRect().top : 0;
+				if (
+					entries.some(
+						(entry) =>
+							entry.isIntersecting && entry.boundingClientRect.top >= top
+					)
+				) {
 					setRequest((current) => ({ ...current, page: current.page + 1 }));
 				}
 			},
-			{ rootMargin: "240px" }
+			{ root, rootMargin: "240px" }
 		);
 		observer.observe(sentinel);
 		return () => observer.disconnect();

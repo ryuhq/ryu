@@ -60,14 +60,28 @@
   Pop $0
 !macroend
 
+; MUI reads these when it builds .onGUIInit, so they are set here, before
+; electron-builder's pages. The functions they name come later.
 !ifndef BUILD_UNINSTALLER
-  Function RyuInstallerArtForScale
-    !insertmacro RYU_ART_FOR_SCALE
-  FunctionEnd
   !define MUI_CUSTOMFUNCTION_GUIINIT RyuInstallerArtForScale
 !else
-  Function un.RyuInstallerArtForScale
-    !insertmacro RYU_ART_FOR_SCALE
-  FunctionEnd
   !define MUI_CUSTOMFUNCTION_UNGUIINIT un.RyuInstallerArtForScale
 !endif
+
+; Inserted from customHeader (installer-languages.nsh), not here. This file
+; is read before the !addplugindir line electron-builder writes for its own
+; plugins, and a function body compiles its System::Call at once: makensis
+; then took System from its default folder and stopped at electron-builder's
+; own System::Call ("Plugin command System::Call conflicts with a plugin in
+; another directory"). customHeader comes after electron-builder's includes.
+!macro RYU_ART_FUNCTIONS
+  !ifndef BUILD_UNINSTALLER
+    Function RyuInstallerArtForScale
+      !insertmacro RYU_ART_FOR_SCALE
+    FunctionEnd
+  !else
+    Function un.RyuInstallerArtForScale
+      !insertmacro RYU_ART_FOR_SCALE
+    FunctionEnd
+  !endif
+!macroend

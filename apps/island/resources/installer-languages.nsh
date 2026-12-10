@@ -70,6 +70,8 @@
   LangString uninstallFailed 2052 "卸载旧的应用程序文件失败。请尝试重新运行安装程序。" ; zh_CN
   LangString appClosing 2052 "正在关闭运行中的 ${PRODUCT_NAME}..." ; zh_CN
   !pragma warning pop
+  ; The art functions (installer-art.nsh), after electron-builder's plugins.
+  !insertmacro RYU_ART_FUNCTIONS
 !macroend
 
 ; The setup and uninstaller art drawn for the display scale.

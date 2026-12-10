@@ -3,6 +3,7 @@ import { useReorderShift } from "@ryu/ui/hooks/use-reorder-shift.tsx";
 import { useMemo, useState } from "react";
 import { useFeatureFlag } from "@/src/hooks/useFeatureFlag.ts";
 import type { usePluginContributions } from "@/src/hooks/usePluginContributions.ts";
+import { COMPUTE_SHARE_ENABLED } from "@/src/lib/compute-share-availability.ts";
 import { loadHiddenChrome, persistHiddenChrome } from "@/src/lib/features.ts";
 import type { ChromeDnd, ChromeMenu } from "./sidebar-chrome-buttons.tsx";
 import {
@@ -48,10 +49,11 @@ export function useSidebarChromeLayout({
 				.map((b): DynamicChromeKey => `plugin:${b.plugin}:${b.id}`),
 		[contributedButtons, coreAppIds]
 	);
-	// Compute and Share are held behind a rollout flag. Dropping them here hides
-	// both the buttons and their Customize rows while keeping the persisted order,
-	// so they return in place when the flag turns on.
-	const computeShareEnabled = useFeatureFlag(COMPUTE_SHARE_FLAG);
+	// Compute and Share are held behind their release gate and then a rollout flag.
+	// Dropping them here hides both the buttons and their Customize rows while
+	// keeping the persisted order, so they return in place when both turn on.
+	const computeShareFlag = useFeatureFlag(COMPUTE_SHARE_FLAG);
+	const computeShareEnabled = computeShareFlag && COMPUTE_SHARE_ENABLED;
 	const effectiveChromeOrder = useMemo<ChromeKey[]>(() => {
 		// Drop stale app-button keys from older releases as well as currently absent
 		// plugin buttons. The app shelf below is the only host-level app entry point.

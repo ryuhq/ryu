@@ -33,6 +33,7 @@ import type { MarketplaceCard } from "@/src/lib/api/marketplace.ts";
 import { createMemory } from "@/src/lib/api/memory.ts";
 import { fireActivationEvent } from "@/src/lib/api/plugins.ts";
 import type { SpaceLexicalHit } from "@/src/lib/api/spaces.ts";
+import { COMPUTE_SHARE_ENABLED } from "@/src/lib/compute-share-availability.ts";
 import { toggleFullscreen } from "@/src/lib/fullscreen.ts";
 import { prefetchRoute } from "@/src/lib/route-prefetch.ts";
 import { useSettingsDialog } from "@/src/store/useSettingsDialog.ts";
@@ -57,7 +58,8 @@ export function CommandPalette({
 	const [importOpen, setImportOpen] = useState(false);
 	const [setupImportOpen, setSetupImportOpen] = useState(false);
 	const [activeResultType, setActiveResultType] = useState("all");
-	const computeShareEnabled = useFeatureFlag(COMPUTE_SHARE_FLAG);
+	const computeShareFlag = useFeatureFlag(COMPUTE_SHARE_FLAG);
+	const computeShareEnabled = computeShareFlag && COMPUTE_SHARE_ENABLED;
 	const openTab = useTabSelector((state) => state.openTab);
 	const requestScrollToMessage = useTabSelector(
 		(state) => state.requestScrollToMessage
