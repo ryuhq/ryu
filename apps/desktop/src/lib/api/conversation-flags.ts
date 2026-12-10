@@ -33,6 +33,7 @@ async function setFlag(
 		);
 		return true;
 	} catch {
+		// Best effort by contract (see the header): the local mirror keeps the flag.
 		return false;
 	}
 }
@@ -75,6 +76,7 @@ export async function setConversationTitle(
 		);
 		return true;
 	} catch {
+		// False by contract: the caller rolls back its optimistic title.
 		return false;
 	}
 }
@@ -94,6 +96,7 @@ export async function setConversationFolder(
 		);
 		return true;
 	} catch {
+		// False by contract, like the flags above; the caller decides what to show.
 		return false;
 	}
 }
@@ -173,31 +176,28 @@ export async function getConversationTitleHistory(
 			];
 		});
 	} catch {
+		// Optional hover preview: with no history it shows the current title only.
 		return [];
 	}
 }
 
 /**
  * Set or clear a conversation glyph (`POST /api/conversations/:id/icon`).
- * Resolves false on any transport failure so the caller can keep its optimistic
- * local glyph and not block the UI.
+ * Rejects on failure so the caller, which keeps its optimistic local glyph,
+ * can tell the person the icon was not saved.
  */
 export async function setConversationIcon(
 	target: ApiTarget,
 	id: string,
 	icon: unknown | null
 ): Promise<boolean> {
-	try {
-		await request<{ ok?: boolean }>(
-			target,
-			`/api/conversations/${encodeURIComponent(id)}/icon`,
-			{ method: "POST", body: { icon } },
-			responseCodec5
-		);
-		return true;
-	} catch {
-		return false;
-	}
+	await request<{ ok?: boolean }>(
+		target,
+		`/api/conversations/${encodeURIComponent(id)}/icon`,
+		{ method: "POST", body: { icon } },
+		responseCodec5
+	);
+	return true;
 }
 
 /** Set a conversation's private or shared visibility. */
@@ -224,6 +224,7 @@ export async function setConversationVisibility(
 		);
 		return true;
 	} catch {
+		// False by contract: the caller shows its own error toast.
 		return false;
 	}
 }

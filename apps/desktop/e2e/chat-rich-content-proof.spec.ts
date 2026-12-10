@@ -82,9 +82,16 @@ test("renders unlimited attachments, agent images, tables, and Mermaid controls"
 		expect(composerTile.width).toBeGreaterThanOrEqual(80);
 		expect(composerTile.height).toBeGreaterThanOrEqual(80);
 	}
-	const userImage = user.getByRole("button", { name: "Open brief-cover.png" });
-	await userImage.scrollIntoViewIfNeeded();
-	await userImage.click();
+	// Several images sit on the ring; the front card opens the lightbox. The
+	// ring drifts at rest, so the click skips Playwright's wait for a still box.
+	const userRing = user.getByTestId("message-image-carousel");
+	const userImage = userRing.locator('[data-front="true"]');
+	await userRing.scrollIntoViewIfNeeded();
+	await expect(userImage.locator("img")).toHaveAttribute(
+		"alt",
+		"brief-cover.png"
+	);
+	await userImage.click({ force: true });
 	const attachmentLightbox = page.getByRole("dialog");
 	await expect(attachmentLightbox).toBeVisible();
 	await expect(

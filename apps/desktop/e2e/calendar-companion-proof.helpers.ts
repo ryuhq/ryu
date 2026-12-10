@@ -215,7 +215,9 @@ export async function mountCalendar(
 			timeout: 15_000,
 		})
 		.toBe(true);
-	const calendar = page.frameLocator("#host-root iframe");
+	const calendar = page
+		.frameLocator("#host-root iframe")
+		.frameLocator("#ryu-app-frame");
 	if ((fixture.jobReadFailuresRemaining ?? 0) > 0) {
 		await expect(
 			calendar.getByText("Could not load calendar", { exact: true })

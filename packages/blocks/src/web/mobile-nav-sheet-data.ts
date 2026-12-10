@@ -30,7 +30,7 @@ export const NO_HIDDEN_PRODUCTS: readonly string[] = [];
 
 /**
  * Available products only, one group per nav group, without the realms the host
- * has not rolled out, then the Features group (./data/feature-nav.ts). Early-access and coming-soon products stay on /products,
+ * has not rolled out, then the Features group (./data/feature-nav.ts). Early-access products stay on /products,
  * which the sheet's "All products" link opens, exactly as in the desktop menu.
  */
 export function productSheet(

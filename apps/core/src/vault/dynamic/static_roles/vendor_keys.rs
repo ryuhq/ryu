@@ -17,13 +17,11 @@ use aes_gcm::{Aes256Gcm, Nonce};
 use anyhow::{anyhow, bail, Context, Result};
 use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64URL;
 use base64::Engine as _;
-use rand::rngs::OsRng;
 use rsa::pkcs8::{EncodePublicKey, LineEnding};
-use rsa::{Oaep, RsaPrivateKey};
 use serde_json::{json, Value};
-use sha2::Sha256;
 
 use super::ai_keys::MintedKey;
+use crate::vault::rsa_ops::{self, RsaPrivateKey};
 
 const STRIPE_BASE: &str = "https://api.stripe.com";
 const CLOUDFLARE_BASE: &str = "https://api.cloudflare.com/client/v4";
@@ -141,8 +139,7 @@ pub(super) fn open_jwe(compact: &str, key: &RsaPrivateKey) -> Result<String> {
     {
         bail!("the encrypted key uses an unsupported JWE algorithm");
     }
-    let cek = key
-        .decrypt(Oaep::new::<Sha256>(), &decode(wrapped)?)
+    let cek = rsa_ops::oaep_sha256_decrypt(key, &decode(wrapped)?)
         .map_err(|_| anyhow!("the encrypted key could not be unwrapped"))?;
     let iv = decode(iv)?;
     if cek.len() != 32 || iv.len() != 12 {
@@ -175,7 +172,7 @@ pub(super) async fn stripe_rotate(
         None
     } else {
         Some(
-            tokio::task::spawn_blocking(|| RsaPrivateKey::new(&mut OsRng, RSA_BITS))
+            tokio::task::spawn_blocking(|| rsa_ops::generate_key(RSA_BITS))
                 .await?
                 .map_err(|error| anyhow!("generating the RSA key for Stripe: {error}"))?,
         )

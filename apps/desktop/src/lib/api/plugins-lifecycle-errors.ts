@@ -264,7 +264,7 @@ export async function parseLifecycleError(
 		const text = await resp.text();
 		body = text ? pluginDocumentSchema.parse(JSON.parse(text)) : {};
 	} catch {
-		// ignore parse errors
+		// A non-JSON body still yields an error: the status-line message below.
 	}
 
 	const status = resp.status;

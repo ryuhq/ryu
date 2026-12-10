@@ -1,7 +1,7 @@
 import "./gateway-dialog.css";
-import { Settings01Icon } from "@hugeicons/core-free-icons";
 import ResizableSettingsLayout from "@ryu/blocks/desktop/resizable-settings-layout.tsx";
 import { SettingsIconTile } from "@ryu/blocks/desktop/settings-nav.tsx";
+import { SettingsToc } from "@ryu/blocks/desktop/settings-toc.tsx";
 import { Dialog, DialogContent } from "@ryu/ui/components/dialog.tsx";
 import { Input } from "@ryu/ui/components/input.tsx";
 import {
@@ -15,6 +15,7 @@ import { SkeletonRows } from "@ryu/ui/components/skeleton.tsx";
 import { useEffect, useMemo, useState } from "react";
 import { InlineErrorRow } from "@/src/components/chat/InlineErrorRow.tsx";
 import { GatewayNodeScopePicker } from "@/src/components/gateway/GatewayNodeScopePicker.tsx";
+import { SettingsLevelSwitch } from "@/src/components/settings/SettingsLevelSwitch.tsx";
 import { SettingsSearchResults } from "@/src/components/settings/SettingsSearchResults.tsx";
 import { NodeScopeProvider } from "@/src/contexts/NodeScopeContext.tsx";
 import {
@@ -65,9 +66,10 @@ interface GatewayDialogProps {
 }
 
 /**
- * Gateway settings rendered as a dialog with the same inset-sidebar design and
- * layout as the main {@link SettingsDialog}. Self-contained: it loads its own
- * gateway status and renders every gateway section in the content pane.
+ * Computer settings (the Computer level, see lib/settings-levels.ts) rendered
+ * as a dialog with the same inset-sidebar design and layout as the main
+ * {@link SettingsDialog}. Self-contained: it loads its own gateway status and
+ * renders every section of the computer in the content pane.
  *
  * The "Settings for <computer>" picker scopes the dialog, not the app: this
  * shell holds the chosen computer and provides it to every section through
@@ -146,18 +148,10 @@ function GatewayDialogContent({
 		return map;
 	}, [appEntities, pluginEntities]);
 
-	// Cross-link back to the desktop App Settings dialog. Both are 85vw/85vh
-	// modals, so close this one before opening the other to avoid stacking two
-	// focus traps.
-	const handleOpenSettings = () => {
-		onOpenChange(false);
-		openSettings();
-	};
-
 	// A search result may name a setting owned by the App Settings dialog. Same
-	// rule as the manual cross-link above: close this modal before opening that
-	// one so two focus traps never stack. The reveal request is module state, so
-	// it survives the swap.
+	// rule as the level switch: close this modal before opening that one so two
+	// focus traps never stack. The reveal request is module state, so it
+	// survives the swap.
 	const handleSelectResult = (entry: SettingsEntry) => {
 		requestSettingReveal(entry);
 		setSearch("");
@@ -286,6 +280,13 @@ function GatewayDialogContent({
 					}
 					sidebar={
 						<>
+							{/* Which level this is, and the way to the other two. It
+							    replaces the old link row to the settings of the app at the
+							    foot of this list. */}
+							<SettingsLevelSwitch
+								level="computer"
+								onLeave={() => onOpenChange(false)}
+							/>
 							<SidebarGroup spacing="compact">
 								<GatewayNodeScopePicker
 									onScopeChange={onScopeChange}
@@ -316,6 +317,8 @@ function GatewayDialogContent({
 													) : null}
 													<span className="truncate">{item.label}</span>
 												</SidebarMenuButton>
+												{/* The open tab lists its section titles under itself. */}
+												{section === item.value ? <SettingsToc /> : null}
 											</SidebarMenuItem>
 										))}
 									</SidebarMenu>
@@ -332,17 +335,6 @@ function GatewayDialogContent({
 									showEmptyState={navGroups.length === 0}
 								/>
 							) : null}
-							<SidebarGroup className="mt-auto" spacing="compact">
-								<SidebarGroupLabel>App</SidebarGroupLabel>
-								<SidebarMenu>
-									<SidebarMenuItem>
-										<SidebarMenuButton onClick={handleOpenSettings}>
-											<SettingsIconTile icon={Settings01Icon} size="sm" />
-											<span className="truncate">App settings</span>
-										</SidebarMenuButton>
-									</SidebarMenuItem>
-								</SidebarMenu>
-							</SidebarGroup>
 						</>
 					}
 					// v2 for the same reason as the app Settings dialog: a persisted

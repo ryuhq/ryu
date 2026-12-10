@@ -208,6 +208,7 @@ async function readRawBody(
 		}
 		total += value.byteLength;
 		if (total > maxBytes) {
+			// Cleanup only: the caller answers 413 whether or not cancel succeeds.
 			await reader.cancel().catch(() => undefined);
 			return null;
 		}

@@ -12,6 +12,7 @@ import { useIsMobile } from "@ryu/ui/hooks/use-mobile.ts";
 import { cn } from "@ryu/ui/lib/utils.ts";
 import { useCallback, useState } from "react";
 import { z } from "zod";
+import { SettingsTocScrollerProvider } from "./settings-toc.tsx";
 
 const SIDEBAR_PANEL_ID = "sidebar";
 const CONTENT_PANEL_ID = "content";
@@ -100,6 +101,22 @@ export default function ResizableSettingsLayout({
 		[storageKey]
 	);
 
+	// The pane's scroller, kept in state as well as handed to the caller's ref:
+	// the sidebar's "on this page" list (`SettingsToc`) reads the pane's section
+	// titles from it and scrolls it.
+	const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
+	const scrollerRef = useCallback(
+		(node: HTMLDivElement | null) => {
+			setScroller(node);
+			if (typeof contentScrollRef === "function") {
+				contentScrollRef(node);
+			} else if (contentScrollRef) {
+				contentScrollRef.current = node;
+			}
+		},
+		[contentScrollRef]
+	);
+
 	// Two side-by-side columns don't fit a phone: the content pane's 55% minimum
 	// would leave the nav under 170px. Stack instead — nav on top in its own
 	// scroller, content filling the rest — and skip the drag divider, which has
@@ -107,12 +124,14 @@ export default function ResizableSettingsLayout({
 	const isMobile = useIsMobile();
 	if (appearance === "page") {
 		return (
-			<PageSettingsLayout
-				content={content}
-				contentScrollable={contentScrollable}
-				contentScrollRef={contentScrollRef}
-				sidebar={sidebar}
-			/>
+			<SettingsTocScrollerProvider scroller={scroller}>
+				<PageSettingsLayout
+					content={content}
+					contentScrollable={contentScrollable}
+					contentScrollRef={scrollerRef}
+					sidebar={sidebar}
+				/>
+			</SettingsTocScrollerProvider>
 		);
 	}
 	if (isMobile) {
@@ -136,7 +155,7 @@ export default function ResizableSettingsLayout({
 				</Sidebar>
 				<ContentPane
 					contentScrollable={contentScrollable}
-					contentScrollRef={contentScrollRef}
+					contentScrollRef={scrollerRef}
 				>
 					{content}
 				</ContentPane>
@@ -145,51 +164,53 @@ export default function ResizableSettingsLayout({
 	}
 
 	return (
-		<SidebarProvider
-			appearance="settings-frame"
-			className="!min-h-0 h-full overflow-hidden rounded-none"
-		>
-			<ResizablePanelGroup
-				className="h-full w-full"
-				defaultLayout={defaultLayout}
-				onLayoutChanged={onLayoutChanged}
-				orientation="horizontal"
+		<SettingsTocScrollerProvider scroller={scroller}>
+			<SidebarProvider
+				appearance="settings-frame"
+				className="!min-h-0 h-full overflow-hidden rounded-none"
 			>
-				<ResizablePanel
-					className="min-w-0 overflow-hidden"
-					defaultSize={DEFAULT_SIDEBAR_SIZE}
-					id={SIDEBAR_PANEL_ID}
-					minSize={SIDEBAR_MIN_SIZE}
+				<ResizablePanelGroup
+					className="h-full w-full"
+					defaultLayout={defaultLayout}
+					onLayoutChanged={onLayoutChanged}
+					orientation="horizontal"
 				>
-					{/* Flush with the dialog edge: the nav is set off from the pane by
-					    tone alone (bg-sidebar against bg-background), no card or gap. */}
-					<Sidebar className="h-full w-full py-2" collapsible="none">
-						<SidebarContent className="overflow-x-hidden" spacing="compact">
-							{sidebar}
-						</SidebarContent>
-					</Sidebar>
-				</ResizablePanel>
-				{/* Invisible until pointed at: the tone change already marks the edge,
-				    so the draggable divider only shows a hairline on hover or drag. */}
-				<ResizableHandle
-					appearance="transparent"
-					className="transition-colors duration-(--duration-fast) hover:bg-border data-[separator=active]:bg-border"
-				/>
-				<ResizablePanel
-					className="min-w-0 overflow-hidden"
-					defaultSize={DEFAULT_CONTENT_SIZE}
-					id={CONTENT_PANEL_ID}
-					minSize={CONTENT_MIN_SIZE}
-				>
-					<ContentPane
-						contentScrollable={contentScrollable}
-						contentScrollRef={contentScrollRef}
+					<ResizablePanel
+						className="min-w-0 overflow-hidden"
+						defaultSize={DEFAULT_SIDEBAR_SIZE}
+						id={SIDEBAR_PANEL_ID}
+						minSize={SIDEBAR_MIN_SIZE}
 					>
-						{content}
-					</ContentPane>
-				</ResizablePanel>
-			</ResizablePanelGroup>
-		</SidebarProvider>
+						{/* Flush with the dialog edge: the nav is set off from the pane by
+					    tone alone (bg-sidebar against bg-background), no card or gap. */}
+						<Sidebar className="h-full w-full py-2" collapsible="none">
+							<SidebarContent className="overflow-x-hidden" spacing="compact">
+								{sidebar}
+							</SidebarContent>
+						</Sidebar>
+					</ResizablePanel>
+					{/* Invisible until pointed at: the tone change already marks the edge,
+				    so the draggable divider only shows a hairline on hover or drag. */}
+					<ResizableHandle
+						appearance="transparent"
+						className="transition-colors duration-(--duration-fast) hover:bg-border data-[separator=active]:bg-border"
+					/>
+					<ResizablePanel
+						className="min-w-0 overflow-hidden"
+						defaultSize={DEFAULT_CONTENT_SIZE}
+						id={CONTENT_PANEL_ID}
+						minSize={CONTENT_MIN_SIZE}
+					>
+						<ContentPane
+							contentScrollable={contentScrollable}
+							contentScrollRef={scrollerRef}
+						>
+							{content}
+						</ContentPane>
+					</ResizablePanel>
+				</ResizablePanelGroup>
+			</SidebarProvider>
+		</SettingsTocScrollerProvider>
 	);
 }
 

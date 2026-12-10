@@ -6,10 +6,10 @@
 //! [`KeyPair`]. Stored issuer keys are PKCS#8 DER whatever their type;
 //! [`KeyPair::try_from`] detects the algorithm when they are loaded.
 
-use rand::rngs::OsRng;
 use rsa::pkcs8::EncodePrivateKey;
 
 use super::*;
+use crate::vault::rsa_ops;
 
 /// The algorithm family of a key.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -89,7 +89,7 @@ pub(super) fn generate_key(spec: KeySpec) -> Result<KeyPair> {
         }
         (PkiKeyType::Ed25519, _) => KeyPair::generate_for(&rcgen::PKCS_ED25519).map_err(pki_error),
         (PkiKeyType::Rsa, bits) => {
-            let key = rsa::RsaPrivateKey::new(&mut OsRng, bits as usize)
+            let key = rsa_ops::generate_key(bits as usize)
                 .map_err(|error| anyhow!("generating RSA key: {error}"))?;
             let der = key
                 .to_pkcs8_der()

@@ -216,6 +216,7 @@ export function AvailableUpdates({ compact = false }: { compact?: boolean }) {
 			}
 		});
 
+	// Each apply in the run is toasted by `useAvailableUpdates` (see runOne).
 	const startAll = () => {
 		runAll().catch(() => undefined);
 	};

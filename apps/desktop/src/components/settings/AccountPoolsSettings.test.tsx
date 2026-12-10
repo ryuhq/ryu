@@ -1,6 +1,7 @@
 // The pool section reads and writes Core's account pool routes. These tests
 // drive it against an in-memory copy of those routes and check the requests it
 // sends: a pool is a name and account ids, and a rename keeps the accounts.
+// On a Core that reports them, each pool lists the live sessions per account.
 
 import { afterAll, afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
@@ -319,4 +320,50 @@ test("a pool can hold only accounts its provider can route", () => {
 			providerId: "claude-pro-max",
 		},
 	]);
+});
+
+/** The live sessions list of the first pool: one "name count" text per account. */
+function liveSessions(): string[] {
+	return [...container.querySelectorAll("[data-live-sessions] dl > div")].map(
+		(row) =>
+			`${row.querySelector("dt")?.textContent} ${row.querySelector("dd")?.textContent}`
+	);
+}
+
+test("a Core that reports no live sessions shows no list of them", async () => {
+	await mount();
+	expect(container.textContent).not.toContain("Live sessions per account");
+	expect(container.querySelector("[data-live-sessions]")).toBeNull();
+});
+
+test("lists the live sessions on each account of a pool, by the account's name", async () => {
+	catalog = {
+		...catalog,
+		liveSessions: [
+			{ ...WORK, sessions: 26 },
+			{ ...HOME, sessions: 25 },
+			// The same id under another provider is another account.
+			{ accountId: "work", providerId: "chatgpt", sessions: 9 },
+		],
+	};
+	await mount();
+	expect(container.textContent).toContain("Live sessions per account");
+	expect(liveSessions()).toEqual(["Work 26", "Home 25"]);
+});
+
+test("an account with no live session shows 0, so an uneven spread is visible", async () => {
+	catalog = { ...catalog, liveSessions: [{ ...WORK, sessions: 50 }] };
+	await mount();
+	expect(liveSessions()).toEqual(["Work 50", "Home 0"]);
+});
+
+test("an account that is no longer saved keeps its id as the name", async () => {
+	const gone = { accountId: "gone", providerId: "claude-pro-max" };
+	catalog = {
+		...catalog,
+		liveSessions: [{ ...gone, sessions: 2 }],
+		pools: [{ accounts: [WORK, gone], id: "pool-1", name: "Mythos" }],
+	};
+	await mount();
+	expect(liveSessions()).toEqual(["Work 0", "gone 2"]);
 });

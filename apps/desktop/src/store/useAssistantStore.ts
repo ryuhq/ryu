@@ -160,6 +160,7 @@ function loadLastMode(): "floating" | "sidebar" {
 			? "sidebar"
 			: "floating";
 	} catch {
+		// Storage unavailable (private mode, quota): use the default layout.
 		return "floating";
 	}
 }
@@ -168,7 +169,7 @@ function persistMode(mode: "floating" | "sidebar") {
 	try {
 		localStorage.setItem(MODE_KEY, mode);
 	} catch {
-		// best-effort
+		// Storage unavailable: the layout is just not remembered next launch.
 	}
 }
 

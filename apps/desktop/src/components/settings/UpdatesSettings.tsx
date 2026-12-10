@@ -60,6 +60,7 @@ export function UpdatesSettings() {
 		let active = true;
 		void (async () => {
 			const [info, enabled] = await Promise.all([
+				// An unread version only drops the caption; no wrong version is shown.
 				getVersionInfo(target).catch(() => null),
 				getAutoUpdateEnabled(target).catch(() => true),
 			]);
@@ -134,6 +135,8 @@ export function UpdatesSettings() {
 				autoUpdate={autoUpdate}
 				checking={checking}
 				onCheck={() => {
+					// checkForUpdate settles a failed check to a sentinel that onCheck
+					// toasts, and onToggle toasts its own failure, so neither rejects.
 					onCheck().catch(() => undefined);
 				}}
 				onToggle={(next) => {
@@ -268,6 +271,7 @@ export function NodeTimeZonePicker() {
 							disabled={saving}
 							items={TIME_ZONE_ITEMS}
 							onValueChange={(v) => {
+								// save shows its own failure as the "Couldn't save" row.
 								save(String(v)).catch(() => undefined);
 							}}
 							value={zone.timeZone ?? FOLLOW_NODE}

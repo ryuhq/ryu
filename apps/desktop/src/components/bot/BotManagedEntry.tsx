@@ -1,3 +1,4 @@
+import { useLiteralMessages } from "@ryu/i18n/react";
 import { Button } from "@ryu/ui/components/button.tsx";
 import {
 	Card,
@@ -15,6 +16,7 @@ import { openExternal } from "@/lib/tauri-bridge.ts";
 import { ErrorLine } from "@/src/components/agents/shared/error-line.tsx";
 import Layout from "@/src/components/layout/Layout.tsx";
 import { useCreditsWallet } from "@/src/hooks/useCreditsWallet.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import { toTarget } from "@/src/lib/api/client.ts";
 import {
 	type AgentSelection,
@@ -63,6 +65,7 @@ function BotEntryCard({
 	onRetry: () => void;
 	state: Exclude<BotManagedEntryState, "ready">;
 }) {
+	const tl = useLiteralMessages();
 	const subscribe = state === "subscribe";
 	const checking = state === "checking-subscription";
 	return (
@@ -109,7 +112,13 @@ function BotEntryCard({
 					<Button
 						data-testid="bot-subscribe"
 						onClick={() => {
-							openExternal(`${WEB_URL}/pricing`).catch(() => undefined);
+							openExternal(`${WEB_URL}/pricing`).catch((error: unknown) => {
+								toastActionError(
+									tl("Couldn't open the pricing page"),
+									error,
+									tl
+								);
+							});
 						}}
 					>
 						Choose a subscription
@@ -174,6 +183,8 @@ export function BotManagedEntry() {
 		setConfirmationError(null);
 		setState("provisioning");
 		try {
+			// A failed hydration keeps the last hydrated list. Without a managed node
+			// this pass returns while still provisioning and the poll below retries.
 			await hydrateCloudNodes().catch(() => undefined);
 			const node = resolveBotManagedNode(useNodeStore.getState());
 			if (!node) {
@@ -271,6 +282,7 @@ export function BotManagedEntry() {
 			return;
 		}
 		setState("provisioning");
+		// adoptManagedWorkspace catches its own failures into confirmationError.
 		adoptManagedWorkspace().catch(() => undefined);
 	}, [
 		adoptManagedWorkspace,
@@ -288,6 +300,7 @@ export function BotManagedEntry() {
 			return;
 		}
 		const timer = setInterval(() => {
+			// Failures land in confirmationError, which also stops this poll.
 			adoptManagedWorkspace().catch(() => undefined);
 		}, PROVISIONING_POLL_MS);
 		return () => clearInterval(timer);
@@ -322,6 +335,8 @@ export function BotManagedEntry() {
 				busy={busy}
 				error={confirmationError}
 				onRetry={() => {
+					// Neither rejects: refresh records its failure in the wallet's error
+					// state and adoptManagedWorkspace in confirmationError.
 					if (state === "subscribe") {
 						refresh().catch(() => undefined);
 						return;

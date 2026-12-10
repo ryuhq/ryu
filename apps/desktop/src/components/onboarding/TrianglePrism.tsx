@@ -147,6 +147,8 @@ function rendererName(gl: WebGL2RenderingContext): string | null {
 		);
 		return typeof renderer === "string" ? renderer : null;
 	} catch {
+		// Feature detection only. An unknown renderer is treated as hardware and
+		// the prism animates as usual.
 		return null;
 	}
 }

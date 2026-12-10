@@ -29,6 +29,7 @@ function readStored(): ReadonlySet<string> {
 	try {
 		raw = globalThis.localStorage.getItem(STORAGE_KEY);
 	} catch {
+		// Storage blocked: no stored marks; marks storage refused live in `unsaved` above.
 		return new Set();
 	}
 	if (raw === cachedRaw) {
@@ -50,6 +51,7 @@ function writeStored(origins: ReadonlySet<string>): boolean {
 		globalThis.localStorage.setItem(STORAGE_KEY, JSON.stringify([...origins]));
 		return true;
 	} catch {
+		// Not lost: false makes the caller keep the mark in memory (`unsaved`).
 		return false;
 	}
 }

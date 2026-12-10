@@ -54,6 +54,8 @@ export function UpsellModal({
 	useEffect(() => {
 		if (open && !stampedRef.current && cards.length > 0) {
 			stampedRef.current = true;
+			// Best-effort cadence stamp: if it fails the pitch may simply show again
+			// sooner, which the person can dismiss, so there is nothing to report.
 			markUpsellShown(cards.map((c) => c.id)).catch(() => undefined);
 		}
 		if (!open) {
@@ -64,6 +66,7 @@ export function UpsellModal({
 	const handleUpgrade = () => {
 		// Click-through intent signal (NOT a purchase — Polar attributes the real
 		// conversion server-side). Fire-and-forget, then hand off to the paywall.
+		// An analytics signal only; losing it never blocks the paywall hand-off.
 		markUpsellConverted(cards.map((c) => c.id)).catch(() => undefined);
 		onOpenChange(false);
 		onUpgrade();

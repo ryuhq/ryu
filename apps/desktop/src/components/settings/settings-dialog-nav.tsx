@@ -43,6 +43,12 @@ export interface NavItem {
 	 */
 	icon?: IconSvgElement;
 	label: string;
+	/**
+	 * Show `label` as written, as a literal message, instead of the keyed
+	 * message `settings.nav.<value>`. Set on a renamed section: the named packs
+	 * hold a fixed key set and their message still translates the old name.
+	 */
+	literal?: true;
 	value: string;
 }
 
@@ -50,24 +56,37 @@ export interface NavGroup {
 	/**
 	 * Renders between the group label and its first item. Exists for exactly one
 	 * case — the workspace switcher above Billing — because every item in the
-	 * Services group is org-scoped and the group needed one control saying WHICH
+	 * Organization group is org-scoped and the group needed one control saying WHICH
 	 * org, rather than four tabs each repeating (and potentially disagreeing
 	 * about) the answer.
 	 */
 	header?: ReactNode;
 	items: NavItem[];
 	title?: string;
+	/**
+	 * The keyed message of the title, when one exists. A group without it shows
+	 * `title` as a literal message, translated from the literal catalog
+	 * (packages/i18n/locales/<locale>.json). A renamed group is a literal: the
+	 * named packs hold a fixed key set and still translate the old name.
+	 */
+	titleKey?: string;
 }
 
-// Desktop-client + user-account sections only. Everything node/gateway-level
-// (meetings, memory, privacy, storage, email/alerts, connections, health,
-// predictive typing, tasks, the Danger Zone, and node-scoped app/plugin settings)
-// now lives in the Gateway dialog — those affect the whole node, not this per-user
-// desktop client, and belong next to the other node settings.
+// THE APP LEVEL of the settings (see lib/settings-levels.ts and
+// docs/settings-levels.md): this desktop app, then the signed-in person, then
+// their organization. The groups, their titles and the order of the rows are a
+// reviewed design, pinned by lib/settings-nav-design.test.ts.
+//
+// Desktop-client + user-account sections only. Everything that belongs to a
+// computer (meetings, memory, privacy, storage, email/alerts, connections,
+// health, predictive typing, tasks, the Danger zone, and the app/plugin
+// settings of a computer) lives in the Computer settings dialog: those affect
+// everyone who connects to that computer, not this per-user desktop client.
 //
 // Updates is the one tab that exists in both dialogs, and deliberately so: the
-// Gateway one updates the node's Core/Gateway binaries, the one here updates this
-// desktop client. They are separate installs that can sit at different versions.
+// Computer one updates the computer's Core and Gateway programs, the one here
+// updates this desktop client. They are separate installs that can sit at
+// different versions. The level switch above the list says which one it is.
 //
 // KNOWN HYBRID — `voice` is the one entry below that is NOT the shell's own
 // setting: it belongs to the voice/dictation sidecar stack and could arrive
@@ -80,6 +99,7 @@ export interface NavGroup {
 // tabs appear only while the owning app is enabled instead of always.
 export const NAV_GROUPS: NavGroup[] = [
 	{
+		// This app on this machine. Order is by how often a person changes it.
 		items: [
 			{
 				value: "general",
@@ -92,37 +112,40 @@ export const NAV_GROUPS: NavGroup[] = [
 				icon: ColorsIcon,
 			},
 			{ value: "sounds", label: "Sounds", icon: VolumeHighIcon },
+			{ value: "voice", label: "Voice", icon: Mic01Icon },
 			{
 				value: "keyboard",
-				label: "Keyboard Shortcuts",
+				label: "Keyboard shortcuts",
 				icon: KeyboardIcon,
 				desktopOnly: true,
 			},
-			{ value: "voice", label: "Voice", icon: Mic01Icon },
 		],
 	},
 	{
-		title: "Account",
+		// The signed-in person. These follow the account to every device, so they
+		// are a group of the App level, not a level of their own.
+		title: "Your account",
 		items: [
-			{
-				value: "account",
-				label: "Account",
-				icon: UserCircleIcon,
-			},
 			{
 				value: "profile",
 				label: "Profile",
 				icon: UserIcon,
 			},
 			{
-				value: "stats",
-				label: "Stats",
-				icon: Analytics01Icon,
+				value: "account",
+				label: "Sign-in & security",
+				literal: true,
+				icon: UserCircleIcon,
 			},
 			{
 				value: "sessions",
 				label: "Sessions & devices",
 				icon: SecurityCheckIcon,
+			},
+			{
+				value: "stats",
+				label: "Stats",
+				icon: Analytics01Icon,
 			},
 			{
 				value: "ryu-apps",
@@ -134,10 +157,18 @@ export const NAV_GROUPS: NavGroup[] = [
 				label: "OAuth apps",
 				icon: UserMultiple02Icon,
 			},
+			// A referral pass belongs to the person, not to an organization.
+			{ value: "referrals", label: "Referrals", icon: GiftIcon },
+			// The synced copy is stored on the account.
+			{
+				value: "sync",
+				label: "Settings sync",
+				icon: CloudIcon,
+			},
 		],
 	},
 	{
-		title: "Services",
+		title: "Organization",
 		// The scope of everything under this heading, stated once at the top of it.
 		header: <ServicesOrgSwitcher />,
 		items: [
@@ -146,7 +177,6 @@ export const NAV_GROUPS: NavGroup[] = [
 				label: "Billing",
 				icon: CreditCardIcon,
 			},
-			{ value: "referrals", label: "Referrals", icon: GiftIcon },
 			{
 				value: "teams",
 				label: "Teams",
@@ -160,13 +190,12 @@ export const NAV_GROUPS: NavGroup[] = [
 		],
 	},
 	{
-		// The three tabs nobody opens in a normal week: the client updater, the
-		// developer tools, and cross-machine settings sync. Grouping them demotes
-		// them out of the first block, which is now only the settings a user
-		// actually tunes. Labels must stay byte-identical to
+		// The two tabs nobody opens in a normal week: the client updater and the
+		// developer tools. Labels must stay byte-identical to
 		// SETTINGS_SECTION_LABELS (lib/settings-index.ts) or the sidebar and the
 		// search-result breadcrumb disagree about the same tab.
 		title: "Advanced",
+		titleKey: "settings.group.advanced",
 		items: [
 			{
 				value: "updates",
@@ -178,11 +207,6 @@ export const NAV_GROUPS: NavGroup[] = [
 				value: "developer",
 				label: "Developer",
 				icon: SourceCodeIcon,
-			},
-			{
-				value: "sync",
-				label: "Settings Sync",
-				icon: CloudIcon,
 			},
 		],
 	},

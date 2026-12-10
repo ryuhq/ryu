@@ -7,6 +7,7 @@ import {
 	HostedAgentPlanCard,
 	MarketplacePassPlanCard,
 	MaxPlanCard,
+	PLUS_INCLUDED_USD,
 	PlusPlanCard,
 	PRO_MONTHLY_USD,
 	PricingAudienceToggle,
@@ -92,7 +93,8 @@ test("the public business shelf omits the seat-sizing explainer", () => {
 	expect(html).not.toContain("Ryu Plus");
 	expect(html).not.toContain("people can share");
 	expect(html).not.toContain("Your organization gets");
-	expect(html).toContain("26% deposit fee ($5 minimum, Ryu keeps at most $10)");
+	expect(html).toContain("26% deposit fee ($5 minimum)");
+	expect(html).not.toContain("keeps at most");
 	expect(html).not.toContain("This price covers");
 	expect(html).not.toContain("border-border/70 border-b");
 	expect(html).not.toContain("border-border/70 border-y");
@@ -145,7 +147,7 @@ test("the private Plus offer keeps its lower usage contract", () => {
 
 	expect(html).toContain(">Plus</span>");
 	expect(html).toContain("Private offer");
-	expect(html).toContain("$10");
+	expect(html).toContain(`>$${PLUS_INCLUDED_USD}<`);
 	expect(html).toContain("$390");
 	expect(html).not.toContain("Ryu Pro");
 });
@@ -158,7 +160,7 @@ test("the public Plus card drops the private-offer framing", () => {
 	expect(html).toContain(">Plus</span>");
 	expect(html).not.toContain("Private offer");
 	expect(html).not.toContain("A private");
-	expect(html).toContain("$10");
+	expect(html).toContain(`>$${PLUS_INCLUDED_USD}<`);
 	expect(html).toContain("$390");
 });
 

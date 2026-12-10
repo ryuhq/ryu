@@ -20,9 +20,9 @@ const STORY_URL = "/settings-dialog-shell-proof.html";
 const SECTION_CONTENT: [string, string][] = [
 	["General", "On startup"],
 	["Appearance", "Theme"],
-	["Keyboard Shortcuts", "Reset all to defaults"],
+	["Keyboard shortcuts", "Reset all to defaults"],
 	["Voice", "Voice mode display"],
-	["Account", "Sign-in & security"],
+	["Sign-in & security", "Email address"],
 	["Sessions & devices", "Active sessions"],
 	["Ryu apps", "No marketplace Ryu apps are installed on this node."],
 	["OAuth apps", "Authorized OAuth Apps"],
@@ -33,7 +33,7 @@ const SECTION_CONTENT: [string, string][] = [
 	["Usage", "No usage yet"],
 	["Updates", "Check for updates"],
 	["Developer", "Developer Mode"],
-	["Settings Sync", "Sync My Settings Across Machines"],
+	["Settings sync", "Sync My Settings Across Machines"],
 ];
 
 function dialogFor(page: Page) {
@@ -191,7 +191,7 @@ test("dialog lifecycle and every desktop settings section render their owned con
 		.getByRole("button", { name: "Keyboard shortcuts", exact: true })
 		.last()
 		.click();
-	await expect(dialog.locator("h2").first()).toHaveText("Keyboard Shortcuts");
+	await expect(dialog.locator("h2").first()).toHaveText("Keyboard shortcuts");
 	await expect(dialog.getByTestId("keyboard-shortcuts-filter")).toBeVisible();
 
 	await dialog.screenshot({
@@ -205,7 +205,7 @@ test("dialog lifecycle and every desktop settings section render their owned con
 		.getByRole("button", { name: "Keyboard shortcuts", exact: true })
 		.last()
 		.click();
-	await expect(dialog.locator("h2").first()).toHaveText("Keyboard Shortcuts");
+	await expect(dialog.locator("h2").first()).toHaveText("Keyboard shortcuts");
 	await expect(dialog.getByTestId("keyboard-shortcuts-filter")).toBeVisible();
 
 	await page.keyboard.press("Escape");
@@ -245,8 +245,10 @@ test("dialog lifecycle and every desktop settings section render their owned con
 		Reflect.deleteProperty(window, "__TAURI_INTERNALS__")
 	);
 
+	// The level switch at the top of the sidebar replaced the link row.
 	await dialog
-		.getByRole("button", { name: /^(Gateway|Device) settings$/ })
+		.locator('[data-settings-level-switch="app"]')
+		.getByRole("button", { name: "Computer", exact: true })
 		.click();
 	await expect(page.getByTestId("settings-shell-open-state")).toHaveText(
 		"closed"

@@ -192,6 +192,7 @@ export async function loadAvatar(
 		URL.revokeObjectURL(objectUrl);
 		return image;
 	} catch {
+		// Documented above: the card draws the no-picture face instead.
 		return null;
 	}
 }

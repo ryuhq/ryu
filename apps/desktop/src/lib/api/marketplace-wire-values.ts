@@ -31,6 +31,8 @@ export const marketplaceValueSchema = z.custom<
 		}
 		return true;
 	} catch {
+		// A value that throws while being inspected (a hostile getter) is not
+		// plain JSON, so the schema refuses it.
 		return false;
 	}
 });

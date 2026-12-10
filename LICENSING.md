@@ -9,8 +9,8 @@ manifest (`Cargo.toml` or `package.json`); otherwise the root `LICENSE` (Apache-
 
 | License | Units |
 |---|---|
-| **Apache-2.0** | `apps/{core,cli,plugins}`, `crates/{core,ghost}/*`, `crates/gateway/credentials` (`ryu-gw-credentials`, which has neither a `LICENSE` file nor a manifest `license` field, so the root `LICENSE` applies), `packages/{client,services,services-cli,core-client,protocol,config}`, and the OSS Ghost, Shadow, and SDK satellites |
-| **AGPL-3.0** | `apps/gateway` (its `LICENSE` file is the AGPL-3.0 text) and every other `crates/gateway/*` crate, each of which declares `license = "AGPL-3.0-only"` in its `Cargo.toml` and has no `LICENSE` file of its own |
+| **Apache-2.0** | `apps/{cli,plugins}`, `crates/{core,ghost}/*`, `crates/gateway/credentials` (`ryu-gw-credentials`, whose `Cargo.toml` declares `license = "Apache-2.0"`), `packages/{client,services,services-cli,core-client,protocol,config}`, and the OSS Ghost, Shadow, and SDK satellites |
+| **AGPL-3.0** | `apps/gateway` (its `LICENSE` file is the AGPL-3.0 text) and every other `crates/gateway/*` crate, each of which declares `license = "AGPL-3.0-only"` in its `Cargo.toml` and has no `LICENSE` file of its own; and `apps/core` (`AGPL-3.0-only` since 5 December 2026, because it links `ryu-gw-providers`, `ryu-gw-router` and `ryu-gw-contracts`; earlier Core releases stay Apache-2.0) |
 | **MIT** | `amajorai/ryu-raycast` satellite (not included in this hub) |
 
 Other open-source paths in this repository (for example `apps/{skills,mcp}`, `.agents/plugins`,
@@ -39,6 +39,12 @@ not so you can ship them. Production use requires an official binary;
 redistribution, hosted resale, and competing products are not permitted.
 
 **Source-available is not open source.** Visibility grants no open-source rights.
+
+## Official apps (end-user license)
+
+The official Ryu apps (desktop, Island, mobile) are **free for personal use** under
+[`EULA.md`](./EULA.md). Team and organisation use needs a paid plan. The code of the paid
+team features is closed and is not part of this repository.
 
 ## Trademarks
 

@@ -79,7 +79,9 @@ test("first-party form events work in ExtensionHost while CSP blocks form POSTs"
 	await page.evaluate((actionUrl) => {
 		window.__mailProof.mountFormActionProof({ actionUrl });
 	}, blockedAction);
-	const frame = page.frameLocator('iframe[title="Mail form action proof"]');
+	const frame = page
+		.frameLocator('iframe[title="Mail form action proof"]')
+		.frameLocator("#ryu-app-frame");
 	await expect(
 		frame.getByRole("heading", { name: "Form policy proof" })
 	).toBeVisible();

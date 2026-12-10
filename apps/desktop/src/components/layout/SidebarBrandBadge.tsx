@@ -134,6 +134,7 @@ export function SidebarBrandBadge({
 		// flags behind it, so an interface switched on while Desktop stays open
 		// appears without a restart (the refresh is TTL-bounded and shared).
 		if (open && isFeatureFlagStale()) {
+			// A failed refresh keeps the cached flags; the next open retries.
 			refreshFeatureFlags().catch(() => undefined);
 		}
 	};

@@ -33,8 +33,8 @@ import {
 	switchAccount,
 } from "@/lib/auth-client.ts";
 import { openExternal } from "@/lib/tauri-bridge.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import { signInErrorDescription } from "@/src/lib/device-limit-copy.ts";
-
 import { useWallpaper } from "@/src/lib/wallpaper.ts";
 import {
 	addAccountViaDeviceAuth,
@@ -139,7 +139,9 @@ export function DesktopStartupChooser() {
 			onCode: (info) => {
 				openExternal(
 					localizeVerificationUrl(info.verificationUriComplete)
-				).catch(() => undefined);
+				).catch((error: unknown) => {
+					toastActionError(tl("Couldn't open the link"), error, tl);
+				});
 				toast.show({
 					title: "Finish signing in",
 					description: (

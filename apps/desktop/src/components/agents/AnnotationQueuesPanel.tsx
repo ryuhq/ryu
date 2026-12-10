@@ -46,6 +46,7 @@ export function AnnotationQueuesPanel({
 	const selected =
 		list.find((queue) => queue.id === selectedId) ?? list[0] ?? null;
 	const refresh = () => {
+		// A failed refetch lands in queues.error, which the panel renders.
 		queryClient.invalidateQueries({ queryKey }).catch(() => undefined);
 	};
 

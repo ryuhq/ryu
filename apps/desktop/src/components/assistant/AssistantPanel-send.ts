@@ -1,8 +1,10 @@
 import type { UseChatHelpers } from "@ai-sdk/react";
+import { useLiteralMessages } from "@ryu/i18n/react";
 import { isNativeText } from "@ryu/ui/lib/native-primitive-observation.ts";
 import type { UIMessage } from "ai";
 import { type RefObject, useCallback, useEffect, useRef } from "react";
 import type { useChatHistoryContext } from "@/src/contexts/ChatHistoryContext.tsx";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import type {
 	AssistantBuilderSession,
 	PageContextItem,
@@ -52,6 +54,7 @@ export function useAssistantSend({
 	takeImagesRef: RefObject<() => ComposerSendFile[] | undefined>;
 	targetIdRef: RefObject<string | null>;
 }) {
+	const tl = useLiteralMessages();
 	// The context block last sent on this thread. Context is re-injected whenever
 	// it CHANGES, not only on the first turn: a live surface (dashboard, canvas)
 	// looks different by turn three, and the old first-turn-only rule meant every
@@ -180,9 +183,13 @@ export function useAssistantSend({
 
 	const handleSend = useCallback(
 		(msg: { role: "user"; content: string }) => {
-			sendUserMessage(msg).catch(() => undefined);
+			// The composer has already cleared, so a turn that could not be sent
+			// (surface not ready, thread switched, context failed) must say so.
+			sendUserMessage(msg).catch((error: unknown) => {
+				toastActionError(tl("Couldn't send your message"), error, tl);
+			});
 		},
-		[sendUserMessage]
+		[sendUserMessage, tl]
 	);
 	const handleAgentUiSubmit = useCallback(
 		<TValue>(value: TValue) => {

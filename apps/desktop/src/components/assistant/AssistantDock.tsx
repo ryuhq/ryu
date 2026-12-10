@@ -22,6 +22,8 @@ const loadAssistantPanel = () =>
 	}));
 const AssistantPanel = lazy(loadAssistantPanel);
 function warmAssistantPanel(): void {
+	// Only a prefetch; opening the panel loads it again through lazy(), which
+	// surfaces a real load failure.
 	loadAssistantPanel().catch(() => undefined);
 }
 

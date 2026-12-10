@@ -219,6 +219,8 @@ export class Ryu<R extends RyuResultMode = "throw"> {
 		try {
 			resolved = this.#resolve(service);
 		} catch {
+			// Config that does not resolve is not configured; calling the service
+			// itself still raises the full configuration error.
 			return false;
 		}
 		// Hosted Mail selected by the ryu_ key alone (RYU_API_KEY or `apiKey`).
@@ -265,6 +267,7 @@ export class Ryu<R extends RyuResultMode = "throw"> {
 			this.#resolve(service, { credentials: "optional" });
 			return true;
 		} catch {
+			// Documented above: an invalid URL means false, not a throw.
 			return false;
 		}
 	}

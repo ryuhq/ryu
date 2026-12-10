@@ -26,6 +26,7 @@ function readComposerPins(): string[] {
 			),
 		];
 	} catch {
+		// Storage blocked or corrupt: no pins, the composer still works.
 		return [];
 	}
 }

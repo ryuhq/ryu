@@ -319,6 +319,7 @@ export async function fetchCapabilityBindings(
 /** Decode Core's 409 body into a typed conflict, or fall back to a plain Error. */
 async function bindingWriteError(resp: Response): Promise<Error> {
 	const status = resp.status;
+	// An unreadable body still yields an error: the status line below.
 	const text = await resp.text().catch(() => "");
 	try {
 		const body = capabilityErrorReplySchema.parse(JSON.parse(text));
@@ -366,6 +367,7 @@ async function replaceCapabilityBindings(
 		const body = capabilityBindingsReplySchema.parse(JSON.parse(text));
 		return body.overrides ?? overrides;
 	} catch {
+		// The PUT succeeded; an echo we cannot read means Core stored what we sent.
 		return overrides;
 	}
 }

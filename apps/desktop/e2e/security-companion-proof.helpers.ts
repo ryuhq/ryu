@@ -77,7 +77,10 @@ export async function mountSecurity(
 			timeout: 15_000,
 		})
 		.toBe(true);
-	return { companion: page.frameLocator("iframe"), tenantUserId };
+	return {
+		companion: page.frameLocator("iframe").frameLocator("#ryu-app-frame"),
+		tenantUserId,
+	};
 }
 
 export async function fixturePaths(page: Page): Promise<SecurityFixturePaths> {

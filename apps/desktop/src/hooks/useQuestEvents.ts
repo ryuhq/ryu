@@ -18,6 +18,7 @@ function osNotify(
 	if (!isCurrent()) {
 		return;
 	}
+	// Every caller has already shown an in-app toast; the OS banner is extra.
 	showOsNotification({ title, body, tag }).catch(() => undefined);
 }
 
@@ -47,6 +48,7 @@ export function useQuestEvents(): void {
 		const target: ApiTarget = { url, token, userJwt };
 
 		const refreshQuests = () => {
+			// A failed refetch lands in the quest queries' own error state.
 			Promise.resolve(qc.invalidateQueries({ queryKey: ["quests"] })).catch(
 				() => undefined
 			);
@@ -106,7 +108,8 @@ export function useQuestEvents(): void {
 
 		// The shared event multiplexer owns reconnect/backoff for this channel.
 		// Events from while it was reconnecting are never replayed, so refetch
-		// (without a toast) whenever it re-opens.
+		// (without a toast) whenever it re-opens. The returned promise only
+		// settles on abort and never rejects.
 		streamQuestEvents(target, onEvent, controller.signal, refreshQuests).catch(
 			() => undefined
 		);

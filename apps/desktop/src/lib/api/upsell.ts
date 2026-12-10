@@ -39,6 +39,7 @@ function hasUpsellAuth(): boolean {
 	try {
 		return Boolean(getActiveToken());
 	} catch {
+		// Unreadable token storage reads as signed out, so no upsell is shown.
 		return false;
 	}
 }
@@ -88,6 +89,7 @@ export async function fetchUpsellState(): Promise<UpsellState | null> {
 		const json = upsellStateReplySchema.parse(await resp.json());
 		return { lastUpsellShownAtMs: parseShownAt(json.lastUpsellShownAt) };
 	} catch {
+		// Documented fail-safe: null makes the caller skip the optional upsell.
 		return null;
 	}
 }
@@ -114,6 +116,7 @@ export async function fetchUpsellPitch(): Promise<UpsellCard[]> {
 		}
 		return upsellPitchEnvelopeSchema.parse(json).cards ?? [];
 	} catch {
+		// Documented fail-safe: no cards means the optional upsell shows nothing.
 		return [];
 	}
 }

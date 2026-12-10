@@ -416,7 +416,10 @@ mod tests {
         assert_eq!(bound_id(binding), agent.id);
         // Another agent of the kind has no policies of its own: unbound.
         assert_eq!(
-            store.run_binding("acp", Some("writer"), 3600).await.unwrap(),
+            store
+                .run_binding("acp", Some("writer"), 3600)
+                .await
+                .unwrap(),
             AgentBinding::Unbound
         );
         assert!(store

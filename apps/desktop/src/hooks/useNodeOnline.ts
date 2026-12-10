@@ -27,6 +27,7 @@ async function healthProbe(node: Node, signal?: AbortSignal): Promise<boolean> {
 		await fetchHealth(toTarget(node), signal);
 		return true;
 	} catch {
+		// A failed health read is the probe's answer: unreachable.
 		return false;
 	}
 }
@@ -48,6 +49,8 @@ export async function probeNodeOnline(
 		if (error instanceof TauriUnavailableError) {
 			return healthProbe(node, signal);
 		}
+		// A probe that cannot complete counts as offline; the 15 second poll
+		// asks again.
 		return false;
 	}
 }

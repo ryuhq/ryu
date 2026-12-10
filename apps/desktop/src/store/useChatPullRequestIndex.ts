@@ -25,6 +25,7 @@ function loadIndex(): Record<string, string[]> {
 		const parsed = storedIndexSchema.safeParse(raw ? JSON.parse(raw) : {});
 		return parsed.success ? parsed.data : {};
 	} catch {
+		// Unavailable storage or corrupt JSON reads like an invalid index.
 		return {};
 	}
 }
@@ -33,7 +34,7 @@ function saveIndex(index: Record<string, string[]>) {
 	try {
 		localStorage.setItem(STORAGE_KEY, JSON.stringify(index));
 	} catch {
-		// best-effort
+		// Storage full or unavailable: the index lives in memory this session.
 	}
 }
 

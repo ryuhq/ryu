@@ -6,12 +6,13 @@ use aes_gcm::aead::{Aead, KeyInit, Payload};
 use aes_gcm::{Aes256Gcm, Nonce};
 use axum::http::{HeaderMap, Method, StatusCode, Uri};
 use rsa::pkcs8::DecodePublicKey;
-use rsa::RsaPublicKey;
 
 use super::super::*;
 use super::*;
 use crate::plugin_secrets::{PluginSecretStore, SecretScope};
 use crate::vault::audit::AuditActor;
+use crate::vault::rsa_ops::RsaPublicKey;
+use crate::vault::rsa_ops_tests::OldRsaFixture;
 
 const STRIPE_LIVE: &str = "rk_live_admin_key_for_tests";
 const STRIPE_TEST: &str = "sk_test_admin_key_for_tests";
@@ -35,9 +36,7 @@ fn jwe_for(pem: &str, plaintext: &str) -> String {
     let cek = crate::vault::random_bytes(32);
     let iv = crate::vault::random_bytes(12);
     let header = B64URL.encode(br#"{"alg":"RSA-OAEP-256","enc":"A256GCM"}"#);
-    let wrapped = public
-        .encrypt(&mut OsRng, Oaep::new::<Sha256>(), &cek)
-        .unwrap();
+    let wrapped = rsa_ops::oaep_sha256_encrypt(&public, &cek).unwrap();
     let mut sealed = Aes256Gcm::new_from_slice(&cek)
         .unwrap()
         .encrypt(
@@ -211,7 +210,7 @@ async fn stripe_live_keys_arrive_encrypted_to_a_one_time_rsa_key() {
     assert!(pem.starts_with("-----BEGIN PUBLIC KEY-----"));
 
     // A JWE sealed to another key, or with a changed header, does not open.
-    let other = RsaPrivateKey::new(&mut OsRng, 2048).unwrap();
+    let other = rsa_ops::generate_key(2048).unwrap();
     let other_pem = other
         .to_public_key()
         .to_public_key_pem(LineEnding::LF)
@@ -281,4 +280,14 @@ async fn cloudflare_rotations_roll_the_token_value() {
         fake.lock().unwrap().seen.last().unwrap().1,
         "/user/tokens/tok123/value"
     );
+}
+
+#[test]
+fn a_jwe_sealed_with_rsa_0_9_opens() {
+    let old = OldRsaFixture::load();
+    let key = old.key();
+    assert_eq!(open_jwe(&old.jwe, &key).unwrap(), old.jwe_plaintext);
+    // The wrapped content key is bound to this RSA key.
+    let other = rsa_ops::generate_key(2048).unwrap();
+    assert!(open_jwe(&old.jwe, &other).is_err());
 }

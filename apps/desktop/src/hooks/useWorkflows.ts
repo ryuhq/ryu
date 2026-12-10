@@ -66,6 +66,7 @@ export function useWorkflows(): UseWorkflowsResult {
 		}
 	}, [url, token, userJwt]);
 
+	// `reload` records its own failure in `error`, so these catches see nothing.
 	useEffect(() => {
 		reload().catch(() => undefined);
 	}, [reload]);

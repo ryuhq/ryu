@@ -10,7 +10,7 @@
   "version": "0.1.0",
   "stability": "experimental",
   "category": "Productivity",
-  "description": "A local-first expense ledger for Ryu: record spending through an agent or the companion, then see totals, categories, and recent entries in one visual view. The node owns the records; no bank connection or exchange-rate conversion is included.",
+  "description": "An expense ledger for Ryu. Record spending through an agent or the app, then see totals, categories and recent entries in one view. Your records stay on this computer, and there is no bank connection or exchange-rate conversion.",
   "tagline": "A clear view of where the month went",
   "keywords": ["expenses", "budget", "spending", "ledger", "finance"],
   "icon": "money-03",

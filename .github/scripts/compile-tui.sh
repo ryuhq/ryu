@@ -3,7 +3,7 @@
 #
 # Compiles the terminal client (apps/cli, Bun/TypeScript) into a standalone
 # executable for this runner's platform, plus its `.sha256`, under dist/. Used
-# by the hub release's `tui` job.
+# by the `tui` job of the hub's release, canary and nightly workflows.
 #
 # apps/cli is Bun, not Rust, so it cannot ride the cargo matrix. It must be built
 # NATIVELY on each OS: @opentui/core pulls a platform-specific native package

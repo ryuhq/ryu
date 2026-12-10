@@ -232,6 +232,7 @@ export function recordBody(raw: string): unknown {
 	try {
 		return JSON.parse(raw);
 	} catch {
+		// Not JSON: keep the raw text so the caller's assertion still sees it.
 		return raw;
 	}
 }

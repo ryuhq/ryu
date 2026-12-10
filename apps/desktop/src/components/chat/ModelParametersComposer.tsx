@@ -126,6 +126,8 @@ export function useModelParametersComposer(
 				["models", "sampling-config", target.url, selected.id],
 				sampling
 			);
+			// Refresh only: the preset is already saved and a failed refetch stays
+			// on that query.
 			queryClient
 				.invalidateQueries({
 					queryKey: ["models", "launch-config", selected.id],

@@ -30,6 +30,7 @@ function authToken(): string | null {
 	try {
 		return getActiveToken();
 	} catch {
+		// Unreadable token storage falls back to cookie auth, as described above.
 		return null;
 	}
 }

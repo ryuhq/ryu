@@ -83,7 +83,9 @@ export const appsCommand = catalogLifecycleCommand(
 	"/api/plugins",
 	(id) => `/api/plugins/${encodeURIComponent(id)}/install`
 );
-export const mcpCommand = catalogLifecycleCommand(
+// The catalog half of `ryu-cli mcp`; mcpCommands.ts routes to it and adds the
+// user's own servers, their tools and removal.
+export const mcpCatalogCommand = catalogLifecycleCommand(
 	"mcp",
 	"ryu-cli mcp <list|add> [id]",
 	"Browse or install MCP servers",

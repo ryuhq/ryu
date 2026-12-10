@@ -21,19 +21,17 @@ import { z } from "zod";
 //     ryu://bundles/<id…>?node=…              install a Marketplace bundle
 //     ryu://nodes/connect?url=…&token=…&name=…  connect to a Core node
 //
-// The node link is also the CONNECTION STRING: one line carrying everything a
-// surface needs to add a node (address, optional bearer, label), so no surface
-// has to make a human copy three fields into three boxes. `buildRyuDeepLink`
-// emits its `url` verbatim so the string stays readable —
-// `ryu://nodes/connect?url=https://node.example.com&name=prod`.
+// The node link is also the CONNECTION STRING, emitted readable:
+// `ryu://nodes/connect?url=https://node.example.com&name=prod`. It may repeat
+// `url` to name the node's other addresses. Its branch is `deep-link-node.ts`.
 
 import { normalizeRnpNodeUrl } from "./continuity.ts";
 import type {
 	DeepLinkBuildInput,
 	DeepLinkIntent,
 } from "./deep-link-intents.ts";
+import { buildNodeLink, parseNodeIntent } from "./deep-link-node.ts";
 import profileSchemes from "./deep-link-profiles.json" with { type: "json" };
-import { parseLinkedNodeUrl } from "./node-url.ts";
 
 export const RYU_DEEP_LINK_SCHEMES = Object.freeze(profileSchemes);
 export type RyuDeepLinkProfile = keyof typeof profileSchemes;
@@ -98,17 +96,8 @@ const SCHEME_PREFIX = new RegExp(
 	"i"
 );
 const HTTP_PREFIX = /^https?:\/\//;
-const NON_NAME_CHARS = /[^a-zA-Z0-9-]/g;
 const TRAILING_SLASHES = /\/+$/;
-const EDGE_HYPHENS = /^-+|-+$/g;
 const PLUS = /\+/g;
-
-/** A safe, valid node name (alphanumeric + hyphens — Core's `add_node` rule). */
-function nodeNameFromUrl(url: string): string {
-	const host = url.replace(HTTP_PREFIX, "").split(":")[0] ?? "node";
-	const slug = host.replace(NON_NAME_CHARS, "-").replace(EDGE_HYPHENS, "");
-	return slug ? `node-${slug}` : "node";
-}
 
 /** Percent-decode a segment, tolerating malformed encoding rather than throwing. */
 function decodeSafe(segment: string): string {
@@ -127,7 +116,8 @@ function decodeQueryValue(value: string): string {
 /**
  * Parse a `&`-joined query string into a key→value map. Plain string parsing so
  * the behaviour matches everywhere (no `URLSearchParams` dependency). Repeated
- * keys keep the first value (the parser only reads single-valued params).
+ * keys keep the first value. The one param that repeats, a node link's `url`,
+ * is read with {@link queryValues}.
  */
 function parseQuery(query: string): Map<string, string> {
 	const out = new Map<string, string>();
@@ -164,21 +154,17 @@ function hasExactQueryKeys(
 	);
 }
 
-/**
- * `ryu://nodes/connect?url=…`: the payload lives in the query string. The
- * node address must be an `http(s)` URL `node-url.ts` can read without
- * guessing: a URL with userinfo (`https://trusted@evil.tld`), an unencoded
- * international host or any other scheme yields no intent at all, so no
- * surface can show or save it. Scheme and host come back lower-cased.
- */
-function parseNode(params: Map<string, string>): DeepLinkIntent | null {
-	const nodeUrl = parseLinkedNodeUrl(params.get("url") ?? "")?.url;
-	if (!nodeUrl) {
-		return null;
+/** Every value of a key that may repeat, in the order the link wrote them. */
+function queryValues(query: string, key: string): string[] {
+	const values: string[] = [];
+	for (const pair of query.split("&")) {
+		const eq = pair.indexOf("=");
+		const rawKey = eq === -1 ? pair : pair.slice(0, eq);
+		if (pair && decodeQueryValue(rawKey) === key) {
+			values.push(eq === -1 ? "" : decodeQueryValue(pair.slice(eq + 1)));
+		}
 	}
-	const token = params.get("token")?.trim() || null;
-	const name = params.get("name")?.trim() || nodeNameFromUrl(nodeUrl);
-	return { kind: "node", name, url: nodeUrl, token };
+	return values;
 }
 
 /** `ryu://chat/new?…` (composer-seeded) or `ryu://chat/<id>` (open existing). */
@@ -307,7 +293,7 @@ export function parseRyuDeepLink(raw: string): DeepLinkIntent | null {
 		return { kind: "plugin-app", pluginId, toolName, appPath };
 	}
 	if (category === "nodes") {
-		return parseNode(params);
+		return parseNodeIntent(params, queryValues(query, "url"));
 	}
 	const pathSegments = pathStr.split("/").filter(Boolean).map(decodeSafe);
 	if (category === "handoff") {
@@ -377,21 +363,7 @@ function buildStableDeepLink(intent: DeepLinkBuildInput): string {
 		return `ryu://handoff/${encodeURIComponent(intent.conversationId)}?source=${encodeURIComponent(sourceNodeUrl)}&v=0`;
 	}
 	if (intent.kind === "node") {
-		// The node link doubles as the CONNECTION STRING a user copies, pastes into
-		// another surface's "Add node" field, or reads off a QR — so the base URL is
-		// emitted verbatim rather than percent-encoded. It round-trips regardless:
-		// `parseQuery` splits on `&`/`=` only and `decodeQueryValue` is identity on
-		// a URL that contains neither `%` nor `+`, which a node base URL never does.
-		// A percent-encoded url still parses, so links built by older surfaces stay
-		// valid.
-		const params = [
-			`url=${intent.url}`,
-			`name=${encodeURIComponent(intent.name)}`,
-		];
-		if (intent.token) {
-			params.push(`token=${encodeURIComponent(intent.token)}`);
-		}
-		return `ryu://nodes/connect?${params.join("&")}`;
+		return buildNodeLink(intent);
 	}
 	if (intent.kind === "page") {
 		return `ryu://open/${encodeURIComponent(intent.page)}`;

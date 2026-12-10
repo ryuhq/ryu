@@ -56,10 +56,13 @@ const CORE_PROFILE: ProductProfile = {
 		},
 		{
 			label: "Licence",
-			value: "Apache-2.0",
+			value: "AGPL-3.0-only",
 			href: RYU_REPO,
 			external: true,
-			source: { path: "apps/core/Cargo.toml", quote: 'license = "Apache-2.0"' },
+			source: {
+				path: "apps/core/Cargo.toml",
+				quote: 'license = "AGPL-3.0-only"',
+			},
 		},
 		{
 			label: "First run",

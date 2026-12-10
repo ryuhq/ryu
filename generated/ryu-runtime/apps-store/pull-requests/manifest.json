@@ -10,7 +10,7 @@
   "version": "0.1.15",
   "stability": "experimental",
   "category": "Developer Tools",
-  "description": "A unified GitHub code review workspace for Ryu. Triage pull requests across repositories, inspect changes and checks, discuss and submit reviews, manage stacks, and ask the Ask Ryu assistant about the selected pull request.",
+  "description": "Review GitHub pull requests in one place. Look through pull requests across repositories, read the changes and check results, and submit reviews. You can also ask the Ask Ryu assistant about the selected pull request.",
   "tagline": "Review GitHub pull requests with your team and Ryu",
   "keywords": ["github", "git", "pull requests", "issues", "code review", "ci"],
   "icon": "git-pull-request",

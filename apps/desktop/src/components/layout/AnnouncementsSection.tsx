@@ -1,5 +1,6 @@
 import { Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useLiteralMessages } from "@ryu/i18n/react";
 import { NotificationStack } from "@ryu/ui/components/notification-stack.tsx";
 import { openExternal } from "@/lib/tauri-bridge.ts";
 import { AnnouncementDetailDialog } from "@/src/components/notifications/LazyAnnouncementDetailDialog.tsx";
@@ -7,6 +8,7 @@ import { useTabsContext } from "@/src/contexts/TabsContext.tsx";
 import { useAnnouncementDialog } from "@/src/hooks/useAnnouncementDialog.ts";
 import { useAnnouncements } from "@/src/hooks/useAnnouncements.ts";
 import { useSystemAnnouncements } from "@/src/hooks/useSystemAnnouncements.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import {
 	buildAnnouncementStackItems,
 	markAllAnnouncementsRead,
@@ -19,6 +21,7 @@ import {
  * has nothing to say.
  */
 export function AnnouncementsSection() {
+	const tl = useLiteralMessages();
 	const { announcements, loading, markRead, dismiss, unreadCount } =
 		useAnnouncements();
 	const systemAnnouncements = useSystemAnnouncements();
@@ -41,12 +44,15 @@ export function AnnouncementsSection() {
 		announcement: (typeof announcements)[number]
 	) => {
 		if (announcement.linkUrl) {
-			openExternal(announcement.linkUrl).catch(() => undefined);
+			openExternal(announcement.linkUrl).catch((error: unknown) => {
+				toastActionError(tl("Couldn't open the link"), error, tl);
+			});
 		}
 	};
 
 	const items = buildAnnouncementStackItems({
 		announcements,
+		// dismiss() rolls back on its own failure and never rejects.
 		dismiss: (id) => dismiss(id).catch(() => undefined),
 		onOpenAnnouncement: openAnnouncement,
 		onOpenSystem: (announcement) => {

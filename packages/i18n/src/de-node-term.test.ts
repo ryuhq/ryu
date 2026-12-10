@@ -106,5 +106,6 @@ describe("de catalogs use Knoten for the Ryu node", () => {
 			}
 		}
 		expect(violations).toEqual([]);
-	});
+		// Reads every generated de subset from disk; the 5 s default times out on a busy build PC.
+	}, 60_000);
 });

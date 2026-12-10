@@ -94,6 +94,8 @@ export function useSpaceFileUpload(
 				for (const entry of entries) {
 					await runOne(entry, targetSpaceId);
 				}
+				// Each upload already shows its own outcome; a failed list refetch
+				// lands in the spaces query's error state and must not stall the chain.
 				await reload().catch(() => undefined);
 				onBatchSettled?.();
 			});

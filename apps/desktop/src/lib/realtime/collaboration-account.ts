@@ -8,6 +8,7 @@
 
 import { translate as tl } from "@ryu/i18n/core";
 import { toast } from "@ryu/ui/components/sileo.tsx";
+import { reportError } from "@/src/lib/crash.ts";
 
 import {
 	migrateLegacyYjsSnapshots,
@@ -60,6 +61,7 @@ export async function followCollaborationAccount(
 			return;
 		}
 		swept = true;
+		// Resumable: an unfinished sweep leaves the legacy values for the next launch, and a room seals its own on open.
 		migrateLegacyYjsSnapshots(id).catch(() => undefined);
 	};
 	setCollaborationAccount(account);
@@ -81,6 +83,9 @@ export async function followCollaborationAccount(
 					reportKept(kept);
 				}
 			})
-			.catch(() => undefined);
+			// A failed release would otherwise hide unsynced edits from the user; report it.
+			.catch((error) => {
+				reportError(error, { tags: { area: "collaboration-release" } });
+			});
 	});
 }

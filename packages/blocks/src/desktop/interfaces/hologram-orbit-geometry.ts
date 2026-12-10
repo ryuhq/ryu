@@ -69,6 +69,7 @@ export function isKeyboardFocus(element: Element): boolean {
 	try {
 		return element.matches(":focus-visible");
 	} catch {
+		// Feature detection: an engine without the selector treats it as a click.
 		return false;
 	}
 }

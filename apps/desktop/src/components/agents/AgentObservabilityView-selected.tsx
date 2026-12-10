@@ -21,6 +21,8 @@ import {
 } from "./AgentObservabilityView-audit.ts";
 import { SummaryCard, TraceRow } from "./AgentObservabilityView-cards.tsx";
 
+// importSelectedTrace and scoreOnline set importError and scoreError
+// themselves (AgentObservabilityView.tsx), so the catches below drop nothing.
 export function ObservabilitySelectedSection({
 	contextWindowLoading,
 	importError,

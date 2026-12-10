@@ -256,6 +256,8 @@ export function RunEvalsPanel({ target }: { target: ApiTarget }) {
 										disabled={!runModel}
 										loading={running}
 										onClick={() => {
+											// handleRun shows its own failure in runError and
+											// never rejects.
 											handleRun().catch((_e) => undefined);
 										}}
 										size="sm"

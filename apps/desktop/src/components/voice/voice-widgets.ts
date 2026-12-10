@@ -72,6 +72,8 @@ function parseBlock(raw: string, index: number): VoiceWidget | null {
 	try {
 		json = JSON.parse(raw.trim());
 	} catch {
+		// A streaming caption often holds a half-written block; dropping it is the
+		// documented contract, and the next caption parses the finished one.
 		return null;
 	}
 	const parsed = voiceWidgetInputSchema.safeParse(json);

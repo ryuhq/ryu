@@ -119,6 +119,8 @@ export function McpSection({
 				<SectionLoadError
 					message="Couldn't load your MCP servers."
 					onRetry={() => {
+						// A failed refetch lands in the query's error state, which keeps
+						// this load-error row on screen, so the rejection adds nothing.
 						reload().catch(() => undefined);
 					}}
 				/>
@@ -236,6 +238,8 @@ export function ToolsSection({
 				<SectionLoadError
 					message="Couldn't load your tools."
 					onRetry={() => {
+						// A failed refetch lands in the query's error state, which keeps
+						// this load-error row on screen, so the rejection adds nothing.
 						reload().catch(() => undefined);
 					}}
 				/>

@@ -85,18 +85,31 @@ export function ShareConversationDialog({
 		try {
 			const [nextAccess, nextDirectory] = await Promise.all([
 				getConversationAccess(target, conversationId),
+				// Core refuses the org directory without roles.manage; the picker then
+				// just has no names to offer, which is the right view for that caller.
 				getPrincipalDirectory(target).catch(() => ({ members: [], teams: [] })),
 			]);
-			const nextPublicShare =
-				owner && nextAccess.can_manage
-					? await getPublicShare(conversationId, tlRef.current).catch(
-							() => null
-						)
-					: null;
+			let nextPublicShare: PublicShareStatus | null = null;
+			let publicShareError: string | null = null;
+			if (owner && nextAccess.can_manage) {
+				try {
+					nextPublicShare = await getPublicShare(conversationId, tlRef.current);
+				} catch (cause) {
+					// Keep loading, but say so: otherwise a live public link shows as
+					// not published, and Done would revoke it unseen.
+					publicShareError = tlRef.current(
+						"Couldn't check whether this chat has a public link: {reason}",
+						{ reason: cause instanceof Error ? cause.message : String(cause) }
+					);
+				}
+			}
 			setAccess(nextAccess);
 			setDirectory(nextDirectory);
 			setPublicShare(nextPublicShare);
 			setGeneralAccess(nextPublicShare ? "public" : nextAccess.visibility);
+			if (publicShareError) {
+				setError(publicShareError);
+			}
 		} catch (loadError) {
 			setError(
 				loadError instanceof Error

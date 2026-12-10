@@ -88,6 +88,8 @@ export function LinkedPullRequestsDialog({
 		}
 	}, [open]);
 
+	// run never rejects (a failure shows in the dialog's error line), so the
+	// callers' catch only satisfies the floating promise.
 	const run = async (url: string, linked: boolean) => {
 		setBusy(true);
 		setError(null);

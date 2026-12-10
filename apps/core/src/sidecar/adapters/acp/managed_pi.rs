@@ -125,6 +125,8 @@ fn ensure_managed_pi_manifest_at(dir: &std::path::Path) -> anyhow::Result<()> {
 }
 
 async fn install_managed_pi(update: bool) -> anyhow::Result<()> {
+    // A turn that arrives meanwhile waits for this install (first start).
+    let _running = super::managed_pi_install_wait::managed_pi_installs().begin();
     crate::required_update_runtime::ensure_managed_pi(update).await
 }
 

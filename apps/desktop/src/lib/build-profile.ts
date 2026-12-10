@@ -23,6 +23,7 @@ interface BuildProfile {
 const DEV_PRODUCT_NAME = "Ryu Dev";
 
 async function resolveDev(): Promise<boolean> {
+	// Fail-safe detection (see header): either signal failing means "not dev", only a badge.
 	const [name, rust] = await Promise.all([
 		import("@tauri-apps/api/app").then((m) => m.getName()).catch(() => null),
 		import("@tauri-apps/api/core")
@@ -44,6 +45,7 @@ export function useBuildProfile(): BuildProfile {
 					setDev(value);
 				}
 			})
+			// resolveDev already maps failures to false; the badge simply stays hidden.
 			.catch(() => undefined);
 		return () => {
 			active = false;

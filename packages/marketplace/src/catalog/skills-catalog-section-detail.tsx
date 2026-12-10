@@ -6,6 +6,7 @@ import {
 	SparklesIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { errorText } from "@ryu/i18n/error-text";
 import { useLiteralMessages } from "@ryu/i18n/react";
 import { Badge } from "@ryu/ui/components/badge.tsx";
 import { Button } from "@ryu/ui/components/button.tsx";
@@ -27,6 +28,7 @@ import {
 	TooltipTrigger,
 } from "@ryu/ui/components/tooltip.tsx";
 import type { ComponentType } from "react";
+import { sileo } from "sileo";
 import {
 	ListingDetailShell,
 	ListingHero,
@@ -311,6 +313,7 @@ function SkillDetailAction({
 	onEdit: (skillId: string) => void;
 	canAuthor: boolean;
 }) {
+	const tl = useLiteralMessages();
 	if (!installLayer) {
 		// Read-only surface: no local install; deep-link into the Ryu app instead.
 		return (
@@ -329,7 +332,12 @@ function SkillDetailAction({
 				idleVariant="ghost"
 				installing={installing === card.id}
 				onClick={() => {
-					install().catch(() => undefined);
+					install().catch((error: unknown) => {
+						sileo.error({
+							title: tl("Couldn't add this skill."),
+							description: errorText(error, tl("Try again.")),
+						});
+					});
 				}}
 				progress={{ kinds: ["skill"], name: card.name }}
 			>
@@ -344,7 +352,12 @@ function SkillDetailAction({
 			{distributeSkill ? (
 				<Button
 					onClick={() => {
-						distributeSkill(card.id).catch(() => undefined);
+						distributeSkill(card.id).catch((error: unknown) => {
+							sileo.error({
+								title: tl("Couldn't use this skill with agents."),
+								description: errorText(error, tl("Try again.")),
+							});
+						});
 					}}
 					size="sm"
 					variant="ghost"
@@ -375,7 +388,14 @@ function SkillDetailAction({
 						disabled={isToggling}
 						id={`skill-enabled-${card.id}`}
 						onCheckedChange={(v) => {
-							onToggleEnabled(skillKey, v).catch(() => undefined);
+							onToggleEnabled(skillKey, v).catch((error: unknown) => {
+								sileo.error({
+									title: v
+										? tl("Couldn't enable this skill.")
+										: tl("Couldn't disable this skill."),
+									description: errorText(error, tl("Try again.")),
+								});
+							});
 						}}
 					/>
 					<Label

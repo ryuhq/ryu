@@ -150,13 +150,9 @@ export function comparisonSections(
 				{
 					id: "deposit-fee",
 					label: "Credit top-up deposit fee",
-					hint: tl(
-						"{depositFeeMinimum} minimum; Ryu keeps at most {depositFeeCap} per top-up",
-						{
-							depositFeeMinimum: fees.depositFeeMinimum,
-							depositFeeCap: fees.depositFeeCap,
-						}
-					),
+					hint: tl("The rate or {depositFeeMinimum}, whichever is greater", {
+						depositFeeMinimum: fees.depositFeeMinimum,
+					}),
 					values: catalogRow(
 						(plan) => format.bps(DEPOSIT_FEE_BPS_BY_PLAN[plan]),
 						CONTRACTED

@@ -53,6 +53,7 @@ mod command_allowlist;
 mod command_args;
 mod command_confinement;
 mod command_tool;
+pub(crate) mod consent_route_guard;
 pub(crate) mod egress_broker;
 mod env_secrets;
 mod http_request;
@@ -402,6 +403,8 @@ pub async fn resume_execution_opt(
     outcome
 }
 
+#[cfg(test)]
+mod consent_route_guard_tests;
 #[cfg(test)]
 mod inherited_read_tests;
 #[cfg(test)]

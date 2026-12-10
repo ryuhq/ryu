@@ -136,6 +136,7 @@ export default function CompanionPage() {
 		setReloadKey((key) => key + 1);
 	}, []);
 
+	// ask() shows its own failure in the inline error, so callers may drop this.
 	const handleAction = useCallback(
 		async (intent: AskIntent) => {
 			reset();

@@ -62,7 +62,7 @@ test("the nav drops closed service realms and keeps the rest in order", () => {
 	// stay on the pre-release line of the shared data.
 	expect(services.items).toEqual([]);
 	expect(navRealmIds("Workspaces", hidden).items).toEqual(["bot", "console"]);
-	expect(services.upcoming).toEqual(["box", "compute", "share"]);
+	expect(services.upcoming).toEqual(["box"]);
 	// No hidden list: the full shared groups.
 	expect(navRealmIds("Agent APIs").items).toEqual(["mail"]);
 	expect(navRealmIds("Agent APIs").upcoming).toEqual([
@@ -72,8 +72,6 @@ test("the nav drops closed service realms and keeps the rest in order", () => {
 		"notify",
 		"sites",
 		"hire",
-		"compute",
-		"share",
 	]);
 	// Hiding is render-only: the shared nav data is not edited.
 	expect(productNavGroupsFor()).toHaveLength(4);
@@ -117,13 +115,13 @@ test("the products index leaves out closed services but keeps plan-included page
 test("the nav data lists Box by default and drops it under the kill switch", () => {
 	expect(
 		navRealmIds("Agent APIs", closedStandaloneProductPages(null)).upcoming
-	).toEqual(["box", "compute", "share"]);
+	).toEqual(["box"]);
 	expect(
 		navRealmIds(
 			"Agent APIs",
 			closedStandaloneProductPages({ "services.box": false })
 		).upcoming
-	).toEqual(["compute", "share"]);
+	).toEqual([]);
 });
 
 test("the standalone pricing catalog renders only rolled-out cards", () => {

@@ -180,6 +180,7 @@ export function QuestsSettings() {
 	}, []);
 
 	useEffect(() => {
+		// load reports its own failure (toast and the Retry card).
 		load().catch(() => undefined);
 	}, [load]);
 
@@ -277,6 +278,7 @@ export function QuestsSettings() {
 				<Button
 					disabled={loading}
 					onClick={() => {
+						// load reports its own failure on this card.
 						load().catch(() => undefined);
 					}}
 					size="sm"

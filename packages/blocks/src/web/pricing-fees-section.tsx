@@ -103,8 +103,13 @@ const noteClass = "text-muted-foreground text-xs leading-relaxed";
  */
 export function PricingFeesSection() {
 	const tl = useLiteralMessages();
-	const locale = useOptionalI18n()?.locale;
+	const i18n = useOptionalI18n();
+	const locale = i18n?.locale;
 	const format = pricingFormat(locale);
+	// Enterprise's rate is set in each contract (ja 契約内容による). The bare
+	// catalog "Contracted" is the badge of a contracted data region (ja 契約済み).
+	const contracted =
+		i18n?.t("pricing.contractTerms", {}, "Contracted") ?? "Contracted";
 	const { depositFee } = PUBLISHED_PRICING;
 	const example = usd(format, EXAMPLE_TOP_UP_USD);
 	const baseFee = exampleDepositFeeUsd(depositFee.baseBps);
@@ -219,7 +224,7 @@ export function PricingFeesSection() {
 									className="py-2.5 ps-3 text-end text-muted-foreground"
 									colSpan={2}
 								>
-									Contracted
+									{contracted}
 								</td>
 							</tr>
 						</tbody>

@@ -149,6 +149,7 @@ export function ModelLaunchConfigSection({
 				? saveEngineLaunchConfig(target, engineId, config)
 				: saveModelLaunchConfig(target, configOwnerId, config),
 		onSuccess: () => {
+			// The save landed; a failed refetch keeps the saved draft on screen.
 			Promise.resolve(
 				qc.invalidateQueries({ queryKey: [...configQueryKey, url] })
 			).catch(() => undefined);

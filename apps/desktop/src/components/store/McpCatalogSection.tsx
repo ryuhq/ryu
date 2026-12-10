@@ -38,6 +38,7 @@ import {
 	type PluginSettingsOpener,
 	usePluginSettingsOpener,
 } from "@/src/hooks/usePluginSettingsOpener.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import type { McpCatalogCard, McpCatalogSource } from "@/src/lib/api/mcp.ts";
 
 /**
@@ -59,6 +60,7 @@ export default function McpCatalogSection({
 	 *  Store's Home shelves. */
 	initialSelectedId?: string;
 } = {}) {
+	const tl = useLiteralMessages();
 	// An MCP server that ships inside a plugin (the plugin declares `mcp_servers`)
 	// is configured through that plugin's settings; a plain registry server has no
 	// settings and resolves to null.
@@ -119,11 +121,13 @@ export default function McpCatalogSection({
 		if (!pendingInstallId || selectedId !== pendingInstallId) {
 			return;
 		}
-		install().catch(() => {
-			// Errors surface through the hook's error state in the detail panel.
+		install().catch((error: unknown) => {
+			// The hook keeps no install error state, so a card's failed install
+			// would otherwise leave no trace.
+			toastActionError(tl("Couldn't add this MCP server"), error, tl);
 		});
 		setPendingInstallId(null);
-	}, [pendingInstallId, selectedId, install]);
+	}, [pendingInstallId, selectedId, install, tl]);
 
 	const cardInstall = (id: string) => {
 		setPendingInstallId(id);
@@ -177,6 +181,8 @@ export default function McpCatalogSection({
 					onClearSearch={() => setQuery("")}
 					onInstall={cardInstall}
 					onRetry={() => {
+						// refetch() resolves even when the list fails; the failure lands
+						// in the hook's list error, which this list renders.
 						retryList().catch(() => undefined);
 					}}
 					onSelect={select}

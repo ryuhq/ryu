@@ -214,12 +214,18 @@ fn create_body_uses_only_fields_the_api_defines() {
 #[test]
 fn create_body_never_publishes_the_preview_and_maps_network_to_the_block() {
     let allowed = create_body(true, None, None);
-    assert_eq!(allowed["public"], false, "network access is not a public preview");
+    assert_eq!(
+        allowed["public"], false,
+        "network access is not a public preview"
+    );
     assert_eq!(allowed["networkBlockAll"], false);
 
     let denied = create_body(false, None, None);
     assert_eq!(denied["public"], false);
-    assert_eq!(denied["networkBlockAll"], true, "deny-all must block egress");
+    assert_eq!(
+        denied["networkBlockAll"], true,
+        "deny-all must block egress"
+    );
 }
 
 /// Daytona answers HTTP 400 "Cannot specify Sandbox resources when using a
@@ -239,7 +245,10 @@ fn size_mismatch_names_each_field_the_snapshot_sized_differently() {
     let spec = sample_spec(GpuKind::None, 0);
     let same = serde_json::json!({ "cpu": 2, "memory": 4, "disk": 10 });
     assert_eq!(size_mismatch(&spec, &same), None);
-    assert_eq!(size_mismatch(&spec, &serde_json::json!({ "id": "x" })), None);
+    assert_eq!(
+        size_mismatch(&spec, &serde_json::json!({ "id": "x" })),
+        None
+    );
 
     let smaller = serde_json::json!({ "cpu": 1, "memory": 1, "disk": 10 });
     let text = size_mismatch(&spec, &smaller).expect("cpu and memory differ");
@@ -286,17 +295,25 @@ async fn workspace_exec_looks_up_the_toolbox_then_runs_through_it() {
     let requests = server.join().unwrap();
     assert!(requests[0].starts_with("GET /sandbox/ws-1/toolbox-proxy-url HTTP/1.1"));
     assert!(requests[1].starts_with("POST /toolbox/ws-1/process/execute HTTP/1.1"));
-    assert!(requests[1].to_ascii_lowercase().contains("authorization: bearer mock-token"));
+    assert!(requests[1]
+        .to_ascii_lowercase()
+        .contains("authorization: bearer mock-token"));
     let sent: serde_json::Value =
         serde_json::from_str(requests[1].split("\r\n\r\n").nth(1).unwrap()).unwrap();
-    assert_eq!(sent, serde_json::json!({"command": "echo hello", "timeout": 45}));
+    assert_eq!(
+        sent,
+        serde_json::json!({"command": "echo hello", "timeout": 45})
+    );
 }
 
 #[tokio::test]
 async fn ephemeral_exec_reuses_the_created_toolbox_url_and_always_destroys() {
     let _lock = lock_env();
     let (base, server) = scripted_server(vec![
-        ("200 OK", r#"{"id":"sb-9","toolboxProxyUrl":"{base}/toolbox"}"#),
+        (
+            "200 OK",
+            r#"{"id":"sb-9","toolboxProxyUrl":"{base}/toolbox"}"#,
+        ),
         ("500 Internal Server Error", r#"{"message":"boom"}"#),
         ("204 No Content", ""),
     ]);
@@ -329,5 +346,9 @@ async fn exec_refuses_a_toolbox_host_that_would_leak_the_token() {
         .await
         .expect_err("an unusable toolbox URL is refused");
     assert!(error.to_string().contains("unusable toolbox proxy URL"));
-    assert_eq!(server.join().unwrap().len(), 1, "no request reached the toolbox");
+    assert_eq!(
+        server.join().unwrap().len(),
+        1,
+        "no request reached the toolbox"
+    );
 }

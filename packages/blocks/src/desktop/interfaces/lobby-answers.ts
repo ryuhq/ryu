@@ -30,6 +30,7 @@ export function readAnswered(day: string): string[] {
 			? parsed.ids.filter((id): id is string => typeof id === "string")
 			: [];
 	} catch {
+		// Blocked or corrupt storage only loses the tally; the count restarts.
 		return [];
 	}
 }
@@ -144,6 +145,7 @@ export function useAnsweredToday(
 		try {
 			globalThis.addEventListener?.("storage", onStorage);
 		} catch {
+			// No window events here; only other windows' answers go uncounted.
 			return;
 		}
 		return () => globalThis.removeEventListener?.("storage", onStorage);

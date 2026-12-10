@@ -127,6 +127,16 @@
 }
 
 @theme inline {
+	/* The video player (components/video-player) frames footage in black in
+	   both modes: letterbox bars in a white frame would glare. The scrim is the
+	   gradient under its control bar. */
+	--color-player-backdrop: oklch(0 0 0);
+	--color-player-scrim: oklch(0 0 0 / 65%);
+	/* The tone behind a linked YouTube, Vimeo or Loom video before its still
+	   loads (or when the provider has none): a deep shade of each brand. */
+	--color-video-youtube: oklch(0.32 0.12 25);
+	--color-video-vimeo: oklch(0.42 0.11 230);
+	--color-video-loom: oklch(0.36 0.17 285);
 	--color-grouped: var(--grouped);
 	--color-grouped-card: var(--grouped-card);
 	--color-docs-preview-background: var(

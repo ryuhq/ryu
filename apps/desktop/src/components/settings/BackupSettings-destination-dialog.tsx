@@ -254,6 +254,7 @@ export function DestinationDialog({
 								<Button
 									disabled={busy}
 									onClick={() => {
+										// generate never rejects; it shows failures in `error`.
 										generate().catch(() => undefined);
 									}}
 									size="sm"

@@ -332,6 +332,8 @@ export function useComposerSlot(
 						setVoiceInputEngine(prefs.engine);
 					}
 				})
+				// Without the saved engine, dictation sends none and Core uses its
+				// selected STT runtime; a later preference change reloads it.
 				.catch(() => undefined);
 		};
 		load();

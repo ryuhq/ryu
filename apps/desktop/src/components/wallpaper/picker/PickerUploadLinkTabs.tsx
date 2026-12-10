@@ -64,6 +64,7 @@ export function UploadTab({
 			onDrop={(event) => {
 				event.preventDefault();
 				setDragging(false);
+				// applyFile toasts its own failures.
 				applyFile(event.dataTransfer.files[0]).catch(() => undefined);
 			}}
 		>
@@ -84,6 +85,7 @@ export function UploadTab({
 				className="sr-only"
 				id={inputId}
 				onChange={(event) => {
+					// applyFile toasts its own failures.
 					applyFile(event.target.files?.[0]).catch(() => undefined);
 				}}
 				ref={inputRef}
@@ -98,6 +100,7 @@ export function isAllowedImageUrl(value: string): boolean {
 		const url = new URL(value);
 		return url.protocol === "https:";
 	} catch {
+		// Not a URL at all is the plainest "not allowed"; the button stays disabled.
 		return false;
 	}
 }

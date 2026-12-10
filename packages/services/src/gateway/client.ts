@@ -298,6 +298,7 @@ export function untilDone(
 				for (const frame of frames) {
 					if (frameData(frame) === DONE) {
 						controller.close();
+						// Cleanup only: the stream is already closed for the reader.
 						await reader.cancel().catch(() => undefined);
 						return;
 					}
@@ -316,6 +317,7 @@ export function untilDone(
 			}
 		},
 		async cancel(reason) {
+			// The consumer already walked away; a failed upstream cancel changes nothing.
 			await reader.cancel(reason).catch(() => undefined);
 		},
 	});

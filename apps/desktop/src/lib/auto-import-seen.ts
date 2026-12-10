@@ -24,6 +24,7 @@ export async function autoImportSeenKey(
 		).join("");
 		return `${namespace}:authority-v2:${digest}`;
 	} catch {
+		// No digest means no local cache key; the in-memory set and Core deduplication still apply.
 		return null;
 	}
 }
@@ -43,6 +44,7 @@ export function loadAutoImportSeen(
 				])
 			: new Set(fallback);
 	} catch {
+		// Unreadable or corrupt optional cache; Core deduplication remains authoritative.
 		return new Set(fallback);
 	}
 }

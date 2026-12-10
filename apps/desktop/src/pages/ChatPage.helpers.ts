@@ -1,4 +1,5 @@
 import type { MessageReadReceiptState } from "@ryu/blocks/desktop/agent-elements/message-read-receipt.tsx";
+import type { NativeArtifactObservation } from "@ryu/blocks/desktop/agent-elements/native-artifact-observation.ts";
 import type { MessageActionRuntimeState } from "@ryu/blocks/desktop/agent-elements/types.ts";
 import { nativeSdkSchemaAdmits } from "@ryu/blocks/desktop/agent-elements/utils/native-sdk-admission.ts";
 import { activeLocale, numberFormatter } from "@ryu/i18n/core";
@@ -15,6 +16,7 @@ import type {
 	ConversationContextHandoff,
 	ConversationModelChange,
 } from "@/src/lib/api/conversation-model-selection.ts";
+import { artifactBlobPath } from "@/src/lib/artifact-blob-path.ts";
 import type { SlashCommand } from "@/src/lib/slash-commands.ts";
 
 export interface ChatSearchState {
@@ -119,15 +121,23 @@ export function buildPluginFlags(
 }
 
 // legacy component
-/** Fetch a created artifact's blob as text through the node API (best-effort:
- *  a failed fetch yields null, and the surface falls back to the download/open
- *  affordance rather than an error state). */
+/** Fetch a created artifact's stored file as text through the node API. The
+ *  payload comes from an agent's tool call or tool result, so the file is
+ *  addressed only by its Space and document ids (the rule is artifactBlobPath).
+ *  A path the payload spells out is never requested. Null when the payload
+ *  names no stored file (no request is made) or the read failed; the surface
+ *  then falls back to its empty preview and the open affordance rather than
+ *  an error state. */
 export async function fetchArtifactContent(
 	target: ApiTarget,
-	url: string
+	payload: NativeArtifactObservation | null | undefined
 ): Promise<string | null> {
 	try {
-		const res = await fetch(apiUrl(target, url), {
+		const path = artifactBlobPath(payload);
+		if (!path) {
+			return null;
+		}
+		const res = await fetch(apiUrl(target, path), {
 			headers: makeHeaders(target.token, target.userJwt),
 		});
 		if (!res.ok) {
@@ -135,6 +145,7 @@ export async function fetchArtifactContent(
 		}
 		return await res.text();
 	} catch {
+		// Documented fallback: the surface offers download or open instead.
 		return null;
 	}
 }

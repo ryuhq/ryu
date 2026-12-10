@@ -4,15 +4,14 @@
 //   - a breadcrumb back up the chain (project → bot or group → session), drawn
 //     by ThreadHierarchyCrumbs: a long chain folds its middle into a menu, each
 //     crumb shows its run status and opens the threads beside it;
-//   - Sessions: the whole nest this thread sits in as an indented tree (the
-//     root thread, the sessions it spawned, the sessions those spawned), so
-//     delegated work stays one click away even though sessions are not sidebar
-//     rows;
+//   - Sessions: the whole nest this thread sits in (the root thread, the
+//     sessions it spawned, the sessions those spawned), as an indented list or
+//     as a graph read top down (`ThreadSessionsPanel`), so delegated work
+//     stays one click away even though sessions are not sidebar rows;
 //   - Defaults: the model cascade for this thread, editable per scope;
 //   - on a group's main thread, the group's coordination strategy.
 // It renders nothing for a plain chat outside the hierarchy.
 
-import { useLiteralMessages } from "@ryu/i18n/react";
 import { Button } from "@ryu/ui/components/button.tsx";
 import {
 	NativeSelect,
@@ -31,18 +30,9 @@ import {
 	ThreadHierarchyCrumbs,
 	useNarrowElement,
 } from "@/src/components/chat/ThreadHierarchyCrumbs.tsx";
-import { ThreadTreeList } from "@/src/components/chat/ThreadTreeList.tsx";
+import { ThreadSessionsPanel } from "@/src/components/chat/ThreadSessionsPanel.tsx";
 import type { ApiTarget } from "@/src/lib/api/client.ts";
-import {
-	fetchThreadSessions,
-	fetchThreadTree,
-	setThreadCoordination,
-	type ThreadTree,
-} from "@/src/lib/api/hierarchy.ts";
-import {
-	buildSubagentTree,
-	treeFromSessions,
-} from "@/src/lib/subagent-tree.ts";
+import { setThreadCoordination } from "@/src/lib/api/hierarchy.ts";
 import {
 	COMPACT_CRUMB_LIMIT,
 	CRUMB_LIMIT,
@@ -54,32 +44,6 @@ import type { Conversation } from "@/types/chat.ts";
 
 /** Below this bar width only the parent and the current crumb stay visible. */
 const NARROW_BAR_WIDTH = 520;
-
-/**
- * The nest `conversation` sits in. A Core that predates the tree route (or
- * does not admit it yet) still lists the sessions the thread spawned, so the
- * answer falls back to that one level.
- */
-async function loadThreadTree(
-	target: ApiTarget,
-	conversation: Conversation
-): Promise<ThreadTree> {
-	try {
-		return await fetchThreadTree(target, conversation.id);
-	} catch {
-		const sessions = await fetchThreadSessions(target, conversation.id);
-		const self = {
-			agent_id: conversation.agentId ?? null,
-			id: conversation.id,
-			message_count: conversation.messages.length,
-			run_status: conversation.runStatus ?? null,
-			thread_role: conversation.hierarchy?.role,
-			title: conversation.title,
-			updated_at: conversation.updatedAt,
-		};
-		return { nodes: treeFromSessions(self, sessions), truncated: false };
-	}
-}
 
 export function ThreadHierarchyBar({
 	agentName,
@@ -96,7 +60,6 @@ export function ThreadHierarchyBar({
 	target: ApiTarget;
 }) {
 	const hierarchy = conversation.hierarchy;
-	const tl = useLiteralMessages();
 	const crumbs = useMemo(
 		() => hierarchyCrumbs(conversation, conversations, agentName),
 		[agentName, conversation, conversations]
@@ -104,14 +67,6 @@ export function ThreadHierarchyBar({
 	const isMain = hierarchy?.role === "main";
 	const isGroup = isGroupMainThread(conversation);
 	const [barRef, narrow] = useNarrowElement(NARROW_BAR_WIDTH);
-	const [tree, setTree] = useState<ThreadTree | null>(null);
-	const [sessionsError, setSessionsError] = useState<string | null>(null);
-	const treeRoots = useMemo(
-		() => buildSubagentTree(tree?.nodes ?? [], agentName),
-		[agentName, tree]
-	);
-	// Loaded, and it holds nothing but the thread itself.
-	const treeIsEmpty = tree !== null && tree.nodes.length <= 1;
 	const [coordination, setCoordination] = useState(
 		hierarchy?.coordination ?? ""
 	);
@@ -128,19 +83,6 @@ export function ThreadHierarchyBar({
 			).length,
 		[conversation.id, conversations]
 	);
-
-	const loadSessions = () => {
-		loadThreadTree(target, conversation)
-			.then((next) => {
-				setTree(next);
-				setSessionsError(null);
-			})
-			.catch((cause) =>
-				setSessionsError(
-					cause instanceof Error ? cause.message : "Couldn't load sessions."
-				)
-			);
-	};
 
 	// A session is part of a nest even when it spawned nothing itself.
 	const inNest =
@@ -207,57 +149,14 @@ export function ThreadHierarchyBar({
 					</NativeSelect>
 				) : null}
 				{isMain || inNest ? (
-					<Popover
-						onOpenChange={(open) => {
-							if (open) {
-								loadSessions();
-							}
-						}}
-					>
-						<PopoverTrigger
-							render={
-								<Button
-									data-testid="sessions-trigger"
-									size="xs"
-									variant="ghost"
-								>
-									{localSessionCount
-										? tl("Sessions ({sessionCount})", {
-												sessionCount: String(localSessionCount),
-											})
-										: "Sessions"}
-								</Button>
-							}
-						/>
-						<PopoverContent align="end" className="w-80">
-							<div className="flex flex-col" data-testid="sessions-panel">
-								<p className="flex h-7 items-center px-2 font-semibold text-sm">
-									Sessions
-								</p>
-								{sessionsError ? (
-									<p
-										className="text-(length:--text-detail) px-2 text-status-destructive"
-										role="alert"
-									>
-										{sessionsError}
-									</p>
-								) : null}
-								{treeIsEmpty && !sessionsError ? (
-									<p className="text-(length:--text-detail) px-2 text-muted-foreground">
-										No sessions yet. Delegated work appears here.
-									</p>
-								) : null}
-								{treeIsEmpty ? null : (
-									<ThreadTreeList
-										currentId={conversation.id}
-										onOpenConversation={onOpenConversation}
-										roots={treeRoots}
-										truncated={tree?.truncated}
-									/>
-								)}
-							</div>
-						</PopoverContent>
-					</Popover>
+					<ThreadSessionsPanel
+						agentName={agentName}
+						conversation={conversation}
+						conversations={conversations}
+						onOpenConversation={onOpenConversation}
+						sessionCount={localSessionCount}
+						target={target}
+					/>
 				) : null}
 				<Popover>
 					<PopoverTrigger

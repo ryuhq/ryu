@@ -186,6 +186,7 @@ function bridgeSource(
       translate: function(a){ return call("i18n.translate", [a || {}]); },
       subscribe: function(opts){
         opts = opts || {};
+        // A throwing onChange must not end the stream; the stream rejects on dispose.
         var h = callStream("i18n.subscribe", [{}], function(d){
           try { if(opts.onChange) opts.onChange(JSON.parse(d)); } catch(e){}
         });
@@ -211,6 +212,7 @@ function bridgeSource(
     // requested template reaches the host service intact.
     requestModal: function(opts){ return call("ui.requestModal", [{ template: opts && opts.template }]); },
     requestClose: function(){ return call("ui.requestClose", []); },
+    // A height hint only: the next one corrects a dropped one.
     notifyIntrinsicHeight: function(px){ call("ui.notifyHeight", [px]).catch(function(){}); },
     openExternal: function(a){ return call("ui.openExternal", [a]); },
     // Host-rendered ephemeral notifications (grant ui:toast). Kept under ui
@@ -245,6 +247,7 @@ function bridgeSource(
   window.addEventListener("keydown", function(event){
     if(event.key === "Escape" && api.displayMode !== "inline") {
       event.preventDefault();
+      // The host may refuse; the widget then simply keeps its mode.
       api.requestDisplayMode({ mode: "inline" }).catch(function(){});
     }
   });
@@ -265,7 +268,7 @@ function bridgeSource(
     try {
       window.dispatchEvent(new CustomEvent("ryu:set_globals", { detail: { globals: partial } }));
       window.dispatchEvent(new CustomEvent("openai:set_globals", { detail: { globals: partial } }));
-    } catch(e){}
+    } catch(e){} // no CustomEvent: the globals above still apply
   }
 
   function onPortMessage(ev){
@@ -295,6 +298,7 @@ ${widgetRpcResultSettleScript()}
     var p = ev.ports && ev.ports[0];
     if(!p || port) return;
     port = p; port.onmessage = onPortMessage;
+    // The baked-in globals stay in place if this refresh fails.
     call("widget.getGlobals", []).then(setGlobals).catch(function(){});
   });
 

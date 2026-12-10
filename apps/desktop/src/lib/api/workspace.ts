@@ -79,6 +79,7 @@ export function gitRepositoryName(source: string): string | null {
 			}
 			repositoryPath = parsed.pathname;
 		} catch {
+			// Not a parseable URL, so no default name; null is the documented answer.
 			return null;
 		}
 	}

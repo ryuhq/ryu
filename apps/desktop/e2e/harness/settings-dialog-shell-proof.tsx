@@ -2,13 +2,14 @@ import { HotkeysProvider } from "@ryu/hotkeys/react";
 import { I18nProvider } from "@ryu/i18n/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
-import { useState } from "react";
+import { type ContextType, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { GatewayDialog } from "../../src/components/gateway/GatewayDialog.tsx";
 import { SettingsDialog } from "../../src/components/settings/SettingsDialog.tsx";
 import { AppSurfaceProvider } from "../../src/contexts/app-surface-context.tsx";
 import { EntitlementProvider } from "../../src/contexts/entitlement-context.tsx";
+import { TabsContext } from "../../src/contexts/TabsContext.tsx";
 import type { SubscriptionCostUsageSummary } from "../../src/lib/api/subscription-costs.ts";
 import type { UsageHistoryReport } from "../../src/lib/api/usage-history.ts";
 import { DESKTOP_HOTKEYS } from "../../src/lib/hotkeys/actions.ts";
@@ -19,6 +20,16 @@ import "../../src/index.css";
 // Gateway opens only in Console; grant the access App's ProductModeAccessSync
 // would grant a local node.
 useProductModeStore.setState({ requestedMode: "console", consoleAccess: true });
+
+// The dialogs sit outside any tab. The level switch only asks the tab host to
+// open the list of bots, so the proof host records the path it was asked for.
+type TabsHost = NonNullable<ContextType<typeof TabsContext>>;
+const PROOF_TABS_HOST = {
+	openTab: (path: string) => {
+		document.body.dataset.settingsShellOpenedTab = path;
+		return "settings-shell-proof-tab";
+	},
+} as unknown as TabsHost;
 
 declare global {
 	interface Window {
@@ -256,16 +267,18 @@ function SettingsDialogShellProof() {
 											</div>
 										</div>
 									</main>
-									<SettingsDialog
-										defaultSection="general"
-										onOpenChange={handleOpenChange}
-										open={open}
-									/>
-									<GatewayDialog
-										defaultSection={gatewaySection}
-										onOpenChange={setGatewayOpen}
-										open={gatewayOpen}
-									/>
+									<TabsContext.Provider value={PROOF_TABS_HOST}>
+										<SettingsDialog
+											defaultSection="general"
+											onOpenChange={handleOpenChange}
+											open={open}
+										/>
+										<GatewayDialog
+											defaultSection={gatewaySection}
+											onOpenChange={setGatewayOpen}
+											open={gatewayOpen}
+										/>
+									</TabsContext.Provider>
 								</MemoryRouter>
 							</I18nProvider>
 						</QueryClientProvider>

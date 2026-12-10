@@ -90,6 +90,7 @@ export function parseStandaloneAppRegistry(
 				)
 			: [];
 	} catch {
+		// Corrupt JSON fails closed to no installations, as documented.
 		return [];
 	}
 }

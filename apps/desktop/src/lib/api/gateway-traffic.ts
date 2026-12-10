@@ -128,6 +128,7 @@ export function subscribeGatewayTraffic(
 			if (!contentType.includes("text/event-stream")) {
 				// Core answered a fail-soft JSON body (`{reachable:false}`) instead
 				// of a stream — the gateway is down or auth-gated.
+				// An unreadable body still reports the generic message below.
 				const text = await resp.text().catch(() => "");
 				let message = "traffic feed unavailable";
 				try {
@@ -178,6 +179,7 @@ export function subscribeGatewayTraffic(
 					}
 				}
 			} finally {
+				// Cleanup only: a stream that already ended or failed has nothing to cancel.
 				await reader.cancel().catch(() => undefined);
 				reader.releaseLock();
 			}

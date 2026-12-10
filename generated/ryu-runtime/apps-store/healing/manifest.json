@@ -11,7 +11,7 @@
   "stability": "experimental",
   "category": "Developer Tools",
   "description": "Self-healing: failed runs are diagnosed by a Gateway side-model and proposed fixes are delivered to the approvals inbox for human review before they apply.",
-  "tagline": "Failed runs diagnose and fix themselves — with your approval",
+  "tagline": "Failed runs diagnose and fix themselves, with your approval",
   "keywords": ["healing", "reliability", "automation", "approvals"],
   "icon": "health",
   "iconDither": {
@@ -139,7 +139,7 @@
       {
         "id": "@ryu/healing#attempts.exhausted",
         "title": "Auto-fix gave up",
-        "description": "Self-healing hit its per-source attempt cap and gave up on this run: no further fix is diagnosed or proposed for it, and a terminal review item is queued instead. Fires at most once per source — a later failure on the same source is dropped as 'already given up' — so this is the event to hang an escalation on.",
+        "description": "Self-healing hit its per-source attempt cap and gave up on this run: no further fix is diagnosed or proposed for it, and a terminal review item is queued instead. Fires at most once per source: a later failure on the same source is dropped as 'already given up', so this is the event to hang an escalation on.",
         "payload_example": {
           "source_id": "conv_9f2c1ab4",
           "kind": "agent",

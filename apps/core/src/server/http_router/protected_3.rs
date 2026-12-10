@@ -18,6 +18,9 @@ pub(in crate::server) fn protected_routes_3(state: &ServerState) -> Router<Serve
         .route("/api/pair/deny", post(pair_deny))
         .route("/api/pair/clients", get(pair_clients))
         .route("/api/pair/clients/:id", delete(pair_revoke))
+        // Pairing tickets, the owner half. Owner only through the route policy
+        // of `/api/pair*`. The device half, `/api/pair/redeem`, is public.
+        .route("/api/pair/tickets", post(pair_ticket_create))
         .route("/api/hardware/pair", post(hardware_public::pair_device))
         // RHP v1.1 pairing v2 + node identity recovery: protected, like legacy pair.
         .route(

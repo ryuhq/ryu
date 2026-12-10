@@ -137,6 +137,7 @@ export function UsageHistoryView({
 		: null;
 	const customSource = pathSource || customSources[0]?.id || "";
 	const runImport = (retryFailed = false) => {
+		// A failed import arrives as importError, which this view renders.
 		void onImport({
 			sourceIds,
 			roots:

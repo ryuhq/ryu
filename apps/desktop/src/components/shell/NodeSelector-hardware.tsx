@@ -346,6 +346,7 @@ function NodeDependenciesSection({ target }: { target: ApiTarget }) {
 					className="mt-2"
 					disabled={installing}
 					onClick={() => {
+						// installMissing toasts its own failure.
 						installMissing().catch(() => undefined);
 					}}
 					size="sm"

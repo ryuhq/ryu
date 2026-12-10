@@ -95,12 +95,14 @@ export const launchPromoRows = (): MarginRowInput[] => {
 
 /**
  * The discounted period for every current row, region and seat band of the
- * given plans and term, worst first.
+ * given plans and term, worst first. The seasonal BF30 and CM30 codes
+ * (`seasonal-promo.ts`) pass their own discount.
  */
 export const launchPromoCells = (
 	nodeReserveUsd: NodeReserveFn,
 	term: MarginTerm = LAUNCH_PROMO_OFFER.interval,
-	rows: readonly MarginRowInput[] = launchPromoRows()
+	rows: readonly MarginRowInput[] = launchPromoRows(),
+	discountBasisPoints: number = LAUNCH_PROMO_OFFER.discountBasisPoints
 ): LaunchPromoCell[] => {
 	const cells: LaunchPromoCell[] = [];
 	for (const { plan, row } of rows) {
@@ -117,7 +119,7 @@ export const launchPromoCells = (
 				});
 				const { marginRatio, marginUsd } = discountedMargin(
 					list,
-					LAUNCH_PROMO_OFFER.discountBasisPoints
+					discountBasisPoints
 				);
 				cells.push({
 					marginRatio,

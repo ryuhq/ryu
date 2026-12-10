@@ -9,7 +9,7 @@
   "name": "Mail",
   "version": "0.1.15",
   "stability": "experimental",
-  "description": "Agent Inboxes — email as a service for agents. Runs the out-of-process ryu-mail sidecar; Core proxies /api/mail/* to it. Its sandboxed companion and developer clients cover inboxes, messages, threads, attachments, drafts, scheduling, labels, webhooks, delivery events, lists, pods, and domains through the mail:crud bridge/API.",
+  "description": "Gives your agents email inboxes to receive and send mail. You can work with messages, threads and attachments, and also use drafts, scheduling and webhooks.",
   "keywords": ["email", "inbox", "communication", "agents"],
   "icon": "mail-01",
   "iconDither": { "from": 279, "to": "transparent", "direction": "down" },
@@ -447,7 +447,7 @@
       {
         "id": "@ryu/mail#message.sent",
         "title": "Email sent",
-        "description": "An outbound message was handed to the SMTP transport and recorded against the sending inbox. Fires once per successful send; a send that the transport rejects fires nothing. Hand-off is not delivery — providerMessageId is the relay's id, and a later bounce is not visible here.",
+        "description": "An outbound message was handed to the SMTP transport and recorded against the sending inbox. Fires once per successful send; a send that the transport rejects fires nothing. Hand-off is not delivery: providerMessageId is the relay's id, and a later bounce is not visible here.",
         "payload_example": {
           "messageId": "5c9e7b02-1a3d-4e88-9f21-7d0b4c6a2e11",
           "inboxId": "8b3c1f5e-9d24-4a7b-b1c6-2e0f7a4d3c88",

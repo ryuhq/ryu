@@ -251,6 +251,7 @@ export function hasChannelAuth(): boolean {
 	try {
 		return Boolean(getActiveToken());
 	} catch {
+		// No readable storage means no session, so the UI prompts to sign in.
 		return false;
 	}
 }
@@ -281,7 +282,7 @@ async function parseError(resp: Response): Promise<Error> {
 			return new Error(String(msg));
 		}
 	} catch {
-		// Non-JSON body.
+		// Non-JSON body: the status line below is still returned as the error.
 	}
 	return new Error(`Request failed: ${resp.status}`);
 }

@@ -84,6 +84,7 @@ export function loadStoppedConversations(
 		const raw = localStorage.getItem(`${storageKey}:stopped`);
 		return raw ? normalizeStoppedConversations(JSON.parse(raw)) : [];
 	} catch {
+		// Documented above: null keeps the hook on its memory fallback.
 		return null;
 	}
 }
@@ -101,6 +102,7 @@ export function saveStoppedConversations(
 		}
 		return true;
 	} catch {
+		// Not silent: false moves the hook to memory-only stops.
 		return false;
 	}
 }
@@ -215,6 +217,7 @@ export function loadRetryCandidates(storageKey: string): RetryCandidate[] {
 		});
 		return normalizeRetryCandidates(candidates);
 	} catch {
+		// Storage blocked or corrupt: no retry candidates; chat recovery still runs.
 		return [];
 	}
 }

@@ -85,7 +85,7 @@ export async function mountPullRequests(
 			timeout: 15_000,
 		})
 		.toBe(true);
-	return page.frameLocator("iframe");
+	return page.frameLocator("iframe").frameLocator("#ryu-app-frame");
 }
 
 export async function calls(page: Page): Promise<PullRequestsCall[]> {

@@ -86,6 +86,8 @@ async function readStore<T>(key: string): Promise<T | null> {
 		const store = await getStore();
 		return (await store.get<T>(key)) ?? null;
 	} catch {
+		// No readable store means no offline cache and no legacy key to migrate;
+		// nothing is deleted on this path, so the next resolve reads it again.
 		return null;
 	}
 }
@@ -391,6 +393,8 @@ export function useEntitlement(): UseEntitlement {
 			lockedAttempts.current += 1;
 			retryTimer.current = setTimeout(() => {
 				retryTimer.current = null;
+				// resolve does not reject: every read in it folds a failure into its
+				// documented fallback. The catch only guards an unhandled rejection.
 				resolveRef.current?.().catch(() => undefined);
 			}, delay);
 		} else {
@@ -419,6 +423,7 @@ export function useEntitlement(): UseEntitlement {
 	resolveRef.current = resolve;
 
 	useEffect(() => {
+		// Never rejects (see the locked-key retry above); guard only.
 		resolve().catch(() => undefined);
 	}, [resolve]);
 
@@ -428,6 +433,7 @@ export function useEntitlement(): UseEntitlement {
 	useEffect(() => {
 		const retryIfLocked = () => {
 			if (licenseLocked.current && mounted.current) {
+				// Never rejects (see the locked-key retry above); guard only.
 				resolve().catch(() => undefined);
 			}
 		};

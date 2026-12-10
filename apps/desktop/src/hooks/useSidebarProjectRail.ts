@@ -27,6 +27,7 @@ export function readRailProject(): string | null {
 		const raw = localStorage.getItem(SIDEBAR_RAIL_PROJECT_KEY);
 		return raw && raw.length > 0 ? raw : null;
 	} catch {
+		// Storage blocked (private mode, policy): Home.
 		return null;
 	}
 }
@@ -40,7 +41,8 @@ export function setRailProject(path: string | null): void {
 			localStorage.removeItem(SIDEBAR_RAIL_PROJECT_KEY);
 		}
 	} catch {
-		// Persistence is best-effort.
+		// Storage quota or private mode: the rail focus is a local view
+		// preference, so there is nothing to recover.
 	}
 	for (const cb of listeners) {
 		cb();

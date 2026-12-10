@@ -35,6 +35,7 @@ export function hasBillingAuth(): boolean {
 	try {
 		return Boolean(getActiveToken());
 	} catch {
+		// No readable storage means no session, so the gate asks for sign-in.
 		return false;
 	}
 }
@@ -148,6 +149,8 @@ export async function fetchEntitlementSnapshot(): Promise<EntitlementSnapshot | 
 				: { organizationId: json.organizationId }),
 		};
 	} catch {
+		// A failed check is null by contract: the gate rides its offline cache
+		// instead of reading an outage as "not entitled" (see the file header).
 		return null;
 	}
 }

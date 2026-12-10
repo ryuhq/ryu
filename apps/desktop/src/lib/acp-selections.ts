@@ -43,6 +43,8 @@ function readMap(key: string): AcpSelections {
 		const raw = localStorage.getItem(key);
 		return raw ? parseSelections(JSON.parse(raw)) : {};
 	} catch {
+		// Blocked storage or a corrupt map: no remembered choice, so the agent's
+		// own default applies, and the next pick rewrites the map.
 		return {};
 	}
 }
@@ -51,7 +53,7 @@ function writeMap(key: string, map: AcpSelections): void {
 	try {
 		localStorage.setItem(key, JSON.stringify(map));
 	} catch {
-		// Storage unavailable — selection simply won't persist this session.
+		// Storage unavailable: the selection simply won't persist this session.
 	}
 }
 
@@ -98,6 +100,8 @@ export function getAcpConfig(agentId: string | null): AcpSelections {
 		const all = raw ? parseConfigSelections(JSON.parse(raw)) : {};
 		return Object.hasOwn(all, agentId) ? all[agentId] : {};
 	} catch {
+		// Blocked storage or a corrupt map: no remembered config, so the agent's
+		// own defaults apply.
 		return {};
 	}
 }
@@ -113,6 +117,7 @@ export function setAcpConfigValue(
 		all[agentId] = { ...all[agentId], [configId]: valueId };
 		localStorage.setItem(CONFIG_KEY, JSON.stringify(all));
 	} catch {
-		// Storage unavailable — selection won't persist.
+		// Storage unavailable or a corrupt stored map: the selection won't
+		// persist, and the agent's own default applies next time.
 	}
 }

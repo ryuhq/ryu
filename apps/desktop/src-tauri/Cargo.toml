@@ -138,3 +138,16 @@ objc = "0.2"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 keyring = { version = "3", features = ["sync-secret-service", "crypto-rust"] }
+
+# This crate is outside the root workspace, so the root manifest's profiles do
+# not apply here. Release builds use one codegen unit with fat LTO, which lets
+# the optimizer drop unused generic code across the ~1,300 dependency crates,
+# and strip the symbol table on macOS and Linux (Windows keeps symbols in the
+# PDB, which is not shipped). Desktop Rust does not report panics itself, so no
+# crash report loses frame names. `panic` stays "unwind": a panic in one async
+# command must fail only that command, not abort the app. If the release job
+# runs out of time or memory, use `lto = "thin"` first.
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = "symbols"

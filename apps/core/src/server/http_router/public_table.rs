@@ -123,6 +123,11 @@ pub(in crate::server) fn public_routes(state: &ServerState) -> Router<ServerStat
             Router::new()
                 .route("/api/pair/code", post(pair_start))
                 .route("/api/pair/token", post(pair_poll))
+                // Pairing tickets, the device half. Public for the same reason:
+                // the device has no bearer yet. It grants only what the owner put
+                // into the single-use ticket through the PROTECTED
+                // `/api/pair/tickets`, and it is rate limited per source address.
+                .route("/api/pair/redeem", post(pair_ticket_redeem))
                 .layer(DefaultBodyLimit::max(16 * 1024)),
         )
         // External authorization servers cannot carry the node bearer. The

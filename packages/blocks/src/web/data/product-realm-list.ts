@@ -90,7 +90,7 @@ export const PRODUCT_REALMS: readonly [ProductRealm, ...ProductRealm[]] = [
 	{
 		description:
 			"MCP hosting, Skills, governed tools, and Composio behind one edge.",
-		href: "/products/connect",
+		href: "/products/mcp",
 		icon: Cable,
 		id: "connect",
 		label: "Ryu Connect",

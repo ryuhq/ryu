@@ -26,6 +26,12 @@
  *   (ja 入場, de Einlass).
  * - `records.noteField`: a memo field on an invoice or expense; the bare
  *   "Note" is an annotation (zh-CN 批注).
+ *
+ * Sense call sites, pricing page:
+ *
+ * - `pricing.contractTerms` is an Enterprise cell of a pricing table, where
+ *   the figure is set in each contract; the bare "Contracted" is the badge of
+ *   a data region that an agreement includes (ja 契約済み, zh-CN 已签约).
  */
 export const EN_SENSE_MESSAGES_SYSTEMIC = {
 	"calls.incoming": "Incoming",
@@ -37,6 +43,7 @@ export const EN_SENSE_MESSAGES_SYSTEMIC = {
 	"import.updated": "Updated",
 	"journal.entry": "Entry",
 	"nav.tableOfContents": "Contents",
+	"pricing.contractTerms": "Contracted",
 	"records.noteField": "Note",
 	"runs.started": "Started",
 	"usage.lifetime": "Lifetime",
@@ -60,6 +67,7 @@ export const OFFICIAL_SENSE_MESSAGES_SYSTEMIC: Readonly<
 		"import.updated": "حُدّثت",
 		"journal.entry": "التدوينة",
 		"nav.tableOfContents": "المحتويات",
+		"pricing.contractTerms": "حسب العقد",
 		"records.noteField": "ملاحظة",
 		"runs.started": "بدأ",
 		"usage.lifetime": "منذ البداية",
@@ -74,6 +82,7 @@ export const OFFICIAL_SENSE_MESSAGES_SYSTEMIC: Readonly<
 		"import.updated": "Aktualisiert",
 		"journal.entry": "Eintrag",
 		"nav.tableOfContents": "Inhaltsverzeichnis",
+		"pricing.contractTerms": "Laut Vertrag",
 		"records.noteField": "Notiz",
 		"runs.started": "Gestartet",
 		"usage.lifetime": "Gesamt",
@@ -88,6 +97,7 @@ export const OFFICIAL_SENSE_MESSAGES_SYSTEMIC: Readonly<
 		"import.updated": "Actualizados",
 		"journal.entry": "Entrada",
 		"nav.tableOfContents": "Índice",
+		"pricing.contractTerms": "Según contrato",
 		"records.noteField": "Nota",
 		"runs.started": "Iniciado",
 		"usage.lifetime": "Acumulado",
@@ -102,6 +112,7 @@ export const OFFICIAL_SENSE_MESSAGES_SYSTEMIC: Readonly<
 		"import.updated": "Mis à jour",
 		"journal.entry": "Entrée",
 		"nav.tableOfContents": "Sommaire",
+		"pricing.contractTerms": "Selon le contrat",
 		"records.noteField": "Remarque",
 		"runs.started": "Démarré",
 		"usage.lifetime": "Cumul",
@@ -116,6 +127,7 @@ export const OFFICIAL_SENSE_MESSAGES_SYSTEMIC: Readonly<
 		"import.updated": "अपडेट किए गए",
 		"journal.entry": "प्रविष्टि",
 		"nav.tableOfContents": "विषय-सूची",
+		"pricing.contractTerms": "अनुबंध के अनुसार",
 		"records.noteField": "टिप्पणी",
 		"runs.started": "शुरू हुआ",
 		"usage.lifetime": "अब तक कुल",
@@ -130,6 +142,7 @@ export const OFFICIAL_SENSE_MESSAGES_SYSTEMIC: Readonly<
 		"import.updated": "Aggiornati",
 		"journal.entry": "Voce",
 		"nav.tableOfContents": "Indice",
+		"pricing.contractTerms": "Da contratto",
 		"records.noteField": "Nota",
 		"runs.started": "Avviato",
 		"usage.lifetime": "Complessivo",
@@ -144,6 +157,7 @@ export const OFFICIAL_SENSE_MESSAGES_SYSTEMIC: Readonly<
 		"import.updated": "更新",
 		"journal.entry": "エントリー",
 		"nav.tableOfContents": "目次",
+		"pricing.contractTerms": "契約内容による",
 		"records.noteField": "備考",
 		"runs.started": "開始済み",
 		"usage.lifetime": "累計",
@@ -158,6 +172,7 @@ export const OFFICIAL_SENSE_MESSAGES_SYSTEMIC: Readonly<
 		"import.updated": "업데이트됨",
 		"journal.entry": "항목",
 		"nav.tableOfContents": "목차",
+		"pricing.contractTerms": "계약에 따름",
 		"records.noteField": "메모",
 		"runs.started": "시작됨",
 		"usage.lifetime": "누적",
@@ -172,6 +187,7 @@ export const OFFICIAL_SENSE_MESSAGES_SYSTEMIC: Readonly<
 		"import.updated": "Zaktualizowano",
 		"journal.entry": "Wpis",
 		"nav.tableOfContents": "Spis treści",
+		"pricing.contractTerms": "Według umowy",
 		"records.noteField": "Uwaga",
 		"runs.started": "Uruchomiono",
 		"usage.lifetime": "Od początku",
@@ -186,6 +202,7 @@ export const OFFICIAL_SENSE_MESSAGES_SYSTEMIC: Readonly<
 		"import.updated": "Atualizados",
 		"journal.entry": "Entrada",
 		"nav.tableOfContents": "Sumário",
+		"pricing.contractTerms": "Conforme contrato",
 		"records.noteField": "Observação",
 		"runs.started": "Iniciado",
 		"usage.lifetime": "Acumulado",
@@ -200,6 +217,7 @@ export const OFFICIAL_SENSE_MESSAGES_SYSTEMIC: Readonly<
 		"import.updated": "Обновлено",
 		"journal.entry": "Запись",
 		"nav.tableOfContents": "Содержание",
+		"pricing.contractTerms": "По договору",
 		"records.noteField": "Примечание",
 		"runs.started": "Запущено",
 		"usage.lifetime": "За всё время",
@@ -214,6 +232,7 @@ export const OFFICIAL_SENSE_MESSAGES_SYSTEMIC: Readonly<
 		"import.updated": "已更新",
 		"journal.entry": "条目",
 		"nav.tableOfContents": "目录",
+		"pricing.contractTerms": "按合同约定",
 		"records.noteField": "备注",
 		"runs.started": "已启动",
 		"usage.lifetime": "累计",

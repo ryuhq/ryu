@@ -2,7 +2,7 @@
 
 > Conversation search primitive for Ryu. Part of [Ryu](../../../README.md).
 
-[![License](https://shieldcn.dev/badge/License-Apache--2.0-73DC8C.svg?logo=apache&logoColor=white)](../../../apps/core/LICENSE)
+[![License](https://shieldcn.dev/badge/License-Apache--2.0-73DC8C.svg?logo=apache&logoColor=white)](../LICENSE)
 [![Stack](https://shieldcn.dev/badge/Rust-Crate-dea584.svg?logo=rust&logoColor=white)](../../../README.md)
 
 `ryu-search` indexes past chat messages for recall. It pairs a semantic index of sealed message vectors searched in memory (`MessageIndex`; [sqlite-vec](https://github.com/asg017/sqlite-vec) is linked only to read and migrate older `vec0` indexes) with a blind-term FTS5 keyword index (`MessageFtsIndex`, keyed term tokens with secure-delete). Both stores hold **sealed vectors / keyed tokens + metadata only — never message text**; the caller re-reads and decrypts each hit's snippet from `conversations.db`.
@@ -30,4 +30,4 @@ cargo test  -p ryu-search
 
 ## License
 
-Apache-2.0; see [LICENSE](../../../apps/core/LICENSE). © 2026 A Major Pte. Ltd.
+Apache-2.0; see [LICENSE](../LICENSE). © 2026 A Major Pte. Ltd.

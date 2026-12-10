@@ -26,6 +26,14 @@ export const billingServerEnv = {
 	// Fixed $71 discount that turns the $200 lifetime list product into the
 	// $129 launch offer. The checkout route fails closed when it is absent.
 	POLAR_LIFETIME_LAUNCH_DISCOUNT_ID: z.string().optional(),
+	// Optional fixed $109.70 discount that makes the licence $90.30 from Black
+	// Friday to Cyber Monday (seasonal-promo.ts). The server applies it inside
+	// that window only; when it is empty the launch discount applies as before.
+	POLAR_SEASONAL_LIFETIME_DISCOUNT_ID: z.string().optional(),
+	// Off switch for the BF30 and CM30 sync with Polar and the code the server
+	// applies inside those windows (seasonal-code-sync.ts). On unless exactly
+	// "false"; read on every checkout, so turning it off needs no deploy.
+	POLAR_SEASONAL_CODE_SYNC_ENABLED: z.enum(["true", "false"]).optional(),
 	POLAR_PRODUCT_MARKETPLACE_MEMBERSHIP_MONTHLY: z.string().optional(),
 	POLAR_PRODUCT_MARKETPLACE_MEMBERSHIP_YEARLY: z.string().optional(),
 	POLAR_PRODUCT_PRO_MONTHLY: z.string().optional(),

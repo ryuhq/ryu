@@ -143,7 +143,8 @@ export function ArtifactRenderer({ artifact }: { artifact: ArtifactView }) {
 
 	// A created artifact (`url` set, no inline content) is fetched lazily through
 	// the host's node target; the window-tab page pre-resolves content on open, so
-	// this only fires for e.g. a dock tab opened from the cowork panel.
+	// this only fires for e.g. a dock tab opened from the cowork panel. The host
+	// reads it by its Space and document ids, so they go along with the url.
 	useEffect(() => {
 		if (!artifact.url || artifact.content) {
 			setFetchedContent(null);
@@ -156,6 +157,8 @@ export function ArtifactRenderer({ artifact }: { artifact: ArtifactView }) {
 					url: artifact.url,
 					mime: artifact.mime,
 					title: artifact.title,
+					spaceId: artifact.spaceId,
+					docId: artifact.docId,
 				},
 				artifact.id
 			)
@@ -173,6 +176,8 @@ export function ArtifactRenderer({ artifact }: { artifact: ArtifactView }) {
 		artifact.url,
 		artifact.mime,
 		artifact.title,
+		artifact.spaceId,
+		artifact.docId,
 		artifact.content,
 	]);
 

@@ -123,6 +123,7 @@ export class AppUpdatePreparationCoordinator {
 			const parsed = z.boolean().safeParse(value);
 			return parsed.success ? parsed.data : true;
 		} catch {
+			// Unreadable preference shows the native default (on); saving it again reports its own failure.
 			return true;
 		}
 	}
@@ -134,6 +135,7 @@ export class AppUpdatePreparationCoordinator {
 			});
 			return true;
 		} catch {
+			// Not silent: false is the failure signal; both settings callers roll back and show an error toast.
 			return false;
 		}
 	}
@@ -216,6 +218,7 @@ export class AppUpdatePreparationCoordinator {
 			}
 			return true;
 		} catch {
+			// Best-effort cleanup before a new download; the next refresh reads the native state again.
 			return false;
 		}
 	}

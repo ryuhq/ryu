@@ -21,7 +21,8 @@ export function invalidateAfterApply(
 	update: AvailableUpdate
 ): void {
 	// Revalidate the source that owned this update so the row clears once
-	// the new version is installed.
+	// the new version is installed. A failed refetch lands in that query's own
+	// error state, so there is nothing to add here.
 	const invalidate = (key: readonly unknown[]) =>
 		Promise.resolve(qc.invalidateQueries({ queryKey: key })).catch(
 			() => undefined

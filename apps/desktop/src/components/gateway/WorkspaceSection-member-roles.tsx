@@ -51,20 +51,21 @@ export function MemberRolesControl({
 				queryKey: ["workspace-member-roles", orgId, userId],
 			});
 		},
-		onError: (e) => {
-			sileo.error({
-				title: e instanceof Error ? e.message : "Failed to update assignment",
-			});
-		},
 	});
 
 	const toggle = (roleKey: string, checked: boolean) => {
 		const next = checked
 			? [...assigned, roleKey]
 			: assigned.filter((k) => k !== roleKey);
+		// One toast for every failure: the save itself and the step-up check
+		// that runs before it (a dismissed prompt resolves, so it shows none).
 		void stepUp
 			.guard("org.members", () => setMutation.mutateAsync(next))
-			.catch(() => undefined);
+			.catch((e: unknown) => {
+				sileo.error({
+					title: e instanceof Error ? e.message : "Failed to update assignment",
+				});
+			});
 	};
 
 	if (customRoles.length === 0) {

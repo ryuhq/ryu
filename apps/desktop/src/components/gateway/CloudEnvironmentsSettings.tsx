@@ -163,6 +163,7 @@ function TargetCloudEnvironmentsSettings({
 	useEffect(() => {
 		const controller = new AbortController();
 		setSnapshot(null);
+		// load reports its own failure in `error`.
 		load(controller.signal).catch(() => undefined);
 		return () => controller.abort();
 	}, [load]);

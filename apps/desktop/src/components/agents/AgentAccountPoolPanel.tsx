@@ -4,11 +4,13 @@
 // that pool's saved provider accounts; when all of them are out of usage it
 // stops instead of using an account outside the pool. With Auto, a request
 // tries every saved account of its provider, one after another, until one can
-// serve it. Below the choice sits the agent's ordered list of backup models
-// (`AgentBackupModelsEditor`). Pools are created under LLM Providers
-// (`AccountPoolsSettings`). Core stores and enforces the choice
-// (`/api/pi-config/providers/account-pools/agents/{id}`); a Core without Auto
-// shows the pool choice only.
+// serve it. Below the choice sit the accounts the agent's subagents use
+// (`AgentSubagentAccounts`, on a Core that spreads them) and the agent's
+// ordered list of backup models (`AgentBackupModelsEditor`). Pools are created
+// under LLM Providers (`AccountPoolsSettings`). Core stores and enforces the
+// choice (`/api/pi-config/providers/account-pools/agents/{id}`); a Core without
+// Auto shows the pool choice only. A save without the agent's mode would clear
+// its pool, so every save sends the mode and the pool.
 
 import { useLiteralMessages } from "@ryu/i18n/react";
 import { Label } from "@ryu/ui/components/label.tsx";
@@ -32,11 +34,14 @@ import {
 	accountPoolsQueryKey,
 	accountPoolsUnsupported,
 	agentAccountMode,
+	agentSubagentAccounts,
 	type BackupModel,
 	fetchAccountPools,
+	type SubagentAccounts,
 	setAgentAccountMode,
 	setAgentAccountPool,
 	supportsAutoMode,
+	supportsSubagentAccounts,
 } from "@/src/lib/api/account-pools.ts";
 import { ApiError, toTarget } from "@/src/lib/api/client.ts";
 import { fetchPiCatalog } from "@/src/lib/api/pi-config.ts";
@@ -44,6 +49,7 @@ import {
 	AgentBackupModelsEditor,
 	type BackupProvider,
 } from "./AgentBackupModelsEditor.tsx";
+import { AgentSubagentAccounts } from "./AgentSubagentAccounts.tsx";
 
 /** The select value that stands for "no pool". Pool ids are never empty. */
 const NO_POOL = "none";
@@ -54,6 +60,7 @@ interface Choice {
 	backups?: BackupModel[];
 	mode: AgentAccountMode;
 	poolId: string | null;
+	subagents?: SubagentAccounts;
 }
 
 export function AgentAccountPoolPanel({
@@ -107,6 +114,7 @@ export function AgentAccountPoolPanel({
 		},
 		onSuccess: () => {
 			setError(null);
+			// The save succeeded; a failed refetch shows as the query's own error.
 			queryClient.invalidateQueries({ queryKey }).catch(() => undefined);
 		},
 	});
@@ -136,6 +144,8 @@ export function AgentAccountPoolPanel({
 		const assigned = pools.find((pool) => pool.id === agents[agentId]);
 		const backups = query.data.backups?.[agentId] ?? [];
 		const current: Choice = { mode, poolId: assigned?.id ?? null };
+		// Only a Core with Auto takes the mode a subagent save must carry.
+		const spreads = autoKnown && supportsSubagentAccounts(query.data);
 		let shown = tl("All accounts (no pool)");
 		let selected = assigned?.id ?? NO_POOL;
 		if (mode === "auto") {
@@ -189,6 +199,16 @@ export function AgentAccountPoolPanel({
 						</p>
 					) : null}
 				</div>
+				{spreads ? (
+					<AgentSubagentAccounts
+						busy={assign.isPending}
+						disabled={disabled}
+						onChange={(next) => assign.mutate({ ...current, subagents: next })}
+						ownAccounts={mode !== "none"}
+						pools={pools.filter((pool) => pool.id !== assigned?.id)}
+						value={agentSubagentAccounts(query.data, agentId)}
+					/>
+				) : null}
 				{autoKnown ? (
 					<AgentBackupModelsEditor
 						backups={backups}

@@ -216,6 +216,7 @@ export async function cacheIcon(
 			}
 			return data;
 		} catch {
+			// Optional cache: the remote URL still renders and the next launch retries.
 			return null;
 		} finally {
 			inFlight.delete(cacheId);

@@ -81,6 +81,8 @@ export function useGitHubUser(login?: string) {
 					setData({ contributions, repos });
 				}
 			})
+			// A failed fetch leaves the empty placeholder grid, as a non-OK response
+			// does; the hook has no error state to set.
 			.catch(() => {});
 
 		return () => {

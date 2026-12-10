@@ -33,6 +33,8 @@ pub mod web;
 #[cfg(test)]
 mod custody_gate_tests;
 #[cfg(test)]
+mod nested_raw_value_tests;
+#[cfg(test)]
 mod route_inventory_test;
 
 use axum::{

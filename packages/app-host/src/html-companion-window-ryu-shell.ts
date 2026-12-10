@@ -105,6 +105,9 @@ export const HTML_COMPANION_WINDOW_RYU_SHELL_SCRIPT = `      // Outpost (needs g
       // the live theme / palette commands / node event stream. openTab is unary; the
       // subscribe/register verbs stream host→frame and return { dispose } (cancel on
       // unmount is automatic via the host's activeStreams; dispose is for early release).
+      // Errors are ignored on purpose: a throwing app callback must not end the stream,
+      // and the stream rejects on dispose or frame close, with no error channel on
+      // the { dispose } handle to report it on.
         shell: {
           openTab: function (a) { return call("shell.openTab", [a || {}]); },
           subscribeTheme: function (opts) {

@@ -121,6 +121,8 @@ function updateSmartRouting(
 ): Promise<void> {
 	const key = target.url;
 	const previous = smartRoutingSaveQueues.get(key) ?? Promise.resolve();
+	// Queue links only: each save's own failure reaches its caller through `run`,
+	// so the queue ignores it and the next save still starts.
 	const run = previous
 		.catch(() => undefined)
 		.then(() => writeSmartRouting(target, mutate));

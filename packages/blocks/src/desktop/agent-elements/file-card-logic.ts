@@ -275,6 +275,7 @@ export function dataUrlByteSize(url: string): number | undefined {
 		try {
 			return new TextEncoder().encode(decodeURIComponent(payload)).length;
 		} catch {
+			// Bad percent-encoding: size unknown, as for any other URL.
 			return;
 		}
 	}

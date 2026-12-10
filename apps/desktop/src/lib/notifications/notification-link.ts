@@ -44,6 +44,7 @@ export function parseNotificationLink(
 	try {
 		url = new URL(link, ORIGIN);
 	} catch {
+		// Not a parseable in-app link, so the notification opens nothing.
 		return null;
 	}
 	if (url.origin !== ORIGIN || url.hash) {

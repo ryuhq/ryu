@@ -29,6 +29,7 @@ import {
 // here. That split is the point — turn status is not part content.
 
 import { z } from "zod";
+import { isConfirmCardPart } from "./confirm/confirm-card-model.ts";
 import { consentRequestKind } from "./tools/consent-tool.ts";
 import { isFeedbackDraftPart } from "./tools/feedback-tool.ts";
 import { hasTurnEndCards } from "./turn-end-cards.ts";
@@ -126,6 +127,11 @@ export function isHiddenAtNoDetail(part: NativeSdkValue): boolean {
 		return true;
 	}
 	if (isConsentPart(part)) {
+		return false;
+	}
+	// A confirm card (`confirm_action`) is a question to the user too, and
+	// afterwards the record of what they approved.
+	if (isRecord(part) && isConfirmCardPart(part)) {
 		return false;
 	}
 	return !isFailedToolPart(part);

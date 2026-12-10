@@ -138,6 +138,8 @@ export function useMcpCatalog(initialQuery = ""): UseMcpCatalogResult {
 	const selectSourceMutation = useMutation({
 		mutationFn: (id: string) => selectMcpSource({ url, token, userJwt }, id),
 		onSuccess: () => {
+			// A failed refetch lands in that query's own error state; the promise
+			// carries nothing more.
 			Promise.resolve(
 				qc.invalidateQueries({ queryKey: ["mcp", "sources", url] })
 			).catch(() => undefined);
@@ -222,7 +224,8 @@ export function useMcpCatalog(initialQuery = ""): UseMcpCatalogResult {
 		onSettled: () => {
 			// Installed-state is derived from the registered servers list, so the
 			// authoritative refresh is re-fetching that — the list/detail then
-			// re-fold the new installed set on next render.
+			// re-fold the new installed set on next render. A failed refetch lands
+			// in the servers query's error state.
 			Promise.resolve(
 				qc.invalidateQueries({ queryKey: ["mcp", "servers", url] })
 			).catch(() => undefined);

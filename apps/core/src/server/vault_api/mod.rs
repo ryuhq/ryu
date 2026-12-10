@@ -69,6 +69,8 @@ mod value_actions;
 mod values;
 mod wire;
 
+#[cfg(test)]
+use super::vault_kv_shared::record_forward;
 pub(crate) use audit_sys::*;
 use boundaries::*;
 pub(crate) use coords::*;
@@ -80,5 +82,3 @@ pub(crate) use transfer::*;
 pub(crate) use value_actions::*;
 pub(crate) use values::*;
 pub(crate) use wire::*;
-#[cfg(test)]
-use super::vault_kv_shared::record_forward;

@@ -58,6 +58,7 @@ export function relativeServicePath(
 		base = new URL(baseUrl);
 		request = new URL(requestUrl);
 	} catch {
+		// Documented null: an unparseable URL is treated as outside the service.
 		return null;
 	}
 	if (base.origin !== request.origin) {

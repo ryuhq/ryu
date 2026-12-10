@@ -9,7 +9,12 @@
 //
 // The choice lives on the NODE (`/api/local-egress/route/providers`); see
 // `apps/core/src/local_egress/providers.rs`. A node without desktop routing
-// (local Core, self-hosted node, older Core) hides the switch.
+// (local Core, a self-hosted node that did not opt in, older Core) hides the
+// switch.
+//
+// While the route is on, requests are refused when the routing computer is
+// away. A second switch lets the owner allow the node's own network for that
+// case (off by default), and a line says which path the last request took.
 
 import { type LiteralMessage, useLiteralMessages } from "@ryu/i18n/react";
 import { Label } from "@ryu/ui/components/label.tsx";
@@ -21,6 +26,7 @@ import {
 	configureProviderRoute,
 	fetchProviderRoutes,
 	type ProviderRouteId,
+	type ProviderRoutePathRecord,
 	type ProviderRoutesStatus,
 } from "@/src/lib/api/local-egress.ts";
 import { isLocalNode } from "@/src/store/useNodeStore.ts";
@@ -55,6 +61,18 @@ function describeRoute(
 		: "Requests leave through your computer.";
 }
 
+/** Which path the route's last request took, for the line under the switch. */
+export function describeLastRequest(path: ProviderRoutePathRecord): string {
+	switch (path.last) {
+		case "router":
+			return "The last request left through the routing computer.";
+		case "fallback":
+			return "The last request left from this node's own network, because the routing computer was unreachable.";
+		default:
+			return "The last request was refused. Nothing left this node.";
+	}
+}
+
 export function ProviderDesktopRouteSetting({
 	label,
 	providerId,
@@ -73,7 +91,8 @@ export function ProviderDesktopRouteSetting({
 		try {
 			setStatus(await fetchProviderRoutes(node));
 		} catch {
-			// Unsupported node or older Core: hide the switch.
+			// Unsupported node or older Core: hide the switch. Safe because the
+			// node keeps routing by its stored choice; only the control goes away.
 			setStatus(null);
 		}
 	}, [node]);
@@ -83,6 +102,7 @@ export function ProviderDesktopRouteSetting({
 			setStatus(null);
 			return;
 		}
+		// refresh catches its own failure and hides the switch.
 		refresh().catch(() => undefined);
 	}, [refresh, remote, routeId]);
 
@@ -90,10 +110,13 @@ export function ProviderDesktopRouteSetting({
 		return null;
 	}
 
-	const enabled =
-		status.providers.find((provider) => provider.id === routeId)?.enabled ??
-		false;
+	const provider = status.providers.find(
+		(candidate) => candidate.id === routeId
+	);
+	const enabled = provider?.enabled ?? false;
+	const fallback = provider?.fallback ?? false;
 	const switchId = `provider-desktop-route-${providerId}`;
+	const fallbackId = `provider-desktop-route-fallback-${providerId}`;
 
 	const handleToggle = async (next: boolean) => {
 		setSaving(true);
@@ -108,6 +131,27 @@ export function ProviderDesktopRouteSetting({
 					? tl("{label} routes through your computer", { label })
 					: tl("{label} uses the cloud network", { label }),
 			});
+		} catch (error) {
+			sileo.error({
+				title: "Could not change provider routing",
+				description:
+					error instanceof Error ? error.message : "Try again in a moment.",
+			});
+		} finally {
+			setSaving(false);
+		}
+	};
+
+	const handleFallback = async (next: boolean) => {
+		setSaving(true);
+		try {
+			setStatus(
+				await configureProviderRoute(node, {
+					enabled,
+					fallback: next,
+					id: routeId,
+				})
+			);
 		} catch (error) {
 			sileo.error({
 				title: "Could not change provider routing",
@@ -141,6 +185,32 @@ export function ProviderDesktopRouteSetting({
 			{enabled ? (
 				<p className="text-status-warning text-xs">
 					{describeRoute(status, tl)}
+				</p>
+			) : null}
+			{enabled && provider?.fallback !== undefined ? (
+				<>
+					<div className="flex items-center justify-between gap-3">
+						<Label htmlFor={fallbackId} size="compact" tone="muted">
+							Use this node's network when the routing computer is unreachable
+						</Label>
+						<Switch
+							checked={fallback}
+							disabled={saving || !status.route.allowed}
+							id={fallbackId}
+							onCheckedChange={handleFallback}
+						/>
+					</div>
+					<p className="text-muted-foreground text-xs">
+						Off by default: requests are refused while the routing computer is
+						away. When on, requests leave from this node's own IP address after
+						the routing computer has been unreachable for 30 seconds, and the
+						provider sees that address.
+					</p>
+				</>
+			) : null}
+			{enabled && provider?.path ? (
+				<p className="text-muted-foreground text-xs">
+					{describeLastRequest(provider.path)}
 				</p>
 			) : null}
 		</div>

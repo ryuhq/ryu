@@ -232,6 +232,7 @@ export function AgentOptimizationsView({
 		setState(null);
 		setBusyId(null);
 		setAnalyzing(false);
+		// load sets the error state itself and never rejects.
 		load().catch(() => undefined);
 		return () => {
 			generation.current += 1;

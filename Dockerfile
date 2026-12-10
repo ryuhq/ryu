@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 #
-# One-image build of the Ryu open-core stack: ryu-core (Apache-2.0, :7980) and
+# One-image build of the Ryu open-core stack: ryu-core (AGPL-3.0, :7980) and
 # ryu-gateway (AGPL-3.0, :7981). This is what every one-click deploy button
 # (Render, Railway, DigitalOcean, Fly) and `docker compose` build from.
 #
@@ -80,11 +80,17 @@ ENV CARGO_TARGET_DIR=/src/target
 # refuses Marketplace installs instead of trusting the local Gateway's key.
 ARG RYU_MARKETPLACE_PUBLIC_KEY=
 ENV RYU_MARKETPLACE_PUBLIC_KEY=${RYU_MARKETPLACE_PUBLIC_KEY}
+# Core builds with the `ship-core` profile from apps/core/ship-core.toml (release
+# with ryu-core at opt-level 1 and no local thin LTO), because at plain release
+# settings its one rustc needs more than the 13 GiB a build host like build-1
+# gives it. It is a --config file, not a root Cargo.toml profile, so the public
+# mirror (which has no root Cargo.toml) builds the same Core.
 RUN cargo build --locked --release --manifest-path apps/gateway/Cargo.toml \
- && cargo build --locked --release --manifest-path apps/core/Cargo.toml \
+ && cargo build --locked --config apps/core/ship-core.toml --profile ship-core \
+      --manifest-path apps/core/Cargo.toml \
       --features sandbox-wasmtime,voice-parakeet,voice-vad \
  && cp /src/target/release/ryu-gateway /usr/local/bin/ryu-gateway \
- && cp /src/target/release/ryu-core /usr/local/bin/ryu-core
+ && cp /src/target/ship-core/ryu-core /usr/local/bin/ryu-core
 
 # ---- runtime-base -------------------------------------------------------------
 # Everything the image needs except the two binaries, shared by both ways of

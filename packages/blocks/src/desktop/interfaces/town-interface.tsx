@@ -268,6 +268,7 @@ export function TownInterface({
 	const webglSupported = webgl?.supported === true;
 	useEffect(() => {
 		if (webglSupported) {
+			// Only a prefetch: the lazy scene imports again and meets any failure.
 			loadScene().catch(() => undefined);
 		}
 	}, [webglSupported]);

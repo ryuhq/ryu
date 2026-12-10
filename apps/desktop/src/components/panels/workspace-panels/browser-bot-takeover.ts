@@ -191,6 +191,7 @@ export class TakeoverInputQueue {
 		} else {
 			this.pending.push(event);
 		}
+		// flush turns a failed send into onRefused itself, so nothing is lost here.
 		this.flush().catch(() => undefined);
 	}
 
@@ -208,6 +209,7 @@ export class TakeoverInputQueue {
 		try {
 			while (this.pending.length > 0 && !this.closed) {
 				const batch = this.pending.splice(0, MAX_TAKEOVER_EVENTS);
+				// A failed send counts as a refusal, which onRefused shows below.
 				const accepted = await this.send(batch).catch(() => false);
 				if (!accepted) {
 					// The takeover ended (Done, timeout) or the tab is gone.

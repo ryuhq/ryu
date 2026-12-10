@@ -399,7 +399,9 @@ test("all schedule controls persist the chosen agent, UTC times, and approval se
 			timeout: 15_000,
 		})
 		.toBe(true);
-	const reloadedCalendar = page.frameLocator("#host-root iframe");
+	const reloadedCalendar = page
+		.frameLocator("#host-root iframe")
+		.frameLocator("#ryu-app-frame");
 	await expect(
 		reloadedCalendar.getByRole("button", { name: "Today" })
 	).toBeVisible();

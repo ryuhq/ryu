@@ -98,6 +98,7 @@ function loadVariantList(key: string): ThemeVariant[] {
 		}
 		return z.array(themeVariantSchema).parse(JSON.parse(raw));
 	} catch {
+		// Unreadable storage or an invalid list: the built-in themes still apply.
 		return [];
 	}
 }

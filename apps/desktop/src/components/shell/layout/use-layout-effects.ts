@@ -39,6 +39,7 @@ import {
 	resolveClipsQuickAttachTarget,
 } from "@/src/lib/clips-quick-attach.ts";
 import { setCrashRoute } from "@/src/lib/crash-context.ts";
+import { reportError } from "@/src/lib/crash.ts";
 import {
 	EXTENSION_DESKTOP_LAYOUT_READY_EVENT,
 	EXTENSION_QUICK_MESSAGE_EVENT,
@@ -301,7 +302,11 @@ export function useClipsQuickAttach({
 					unlisteners.push(unlisten);
 				}
 			})
-			.catch(() => undefined);
+			.catch((error: unknown) => {
+				// The bridge is present but refused the subscription, so the Clips
+				// shortcut would never fire. Report it instead of losing it.
+				reportError(error, { tags: { area: "clips-quick-attach" } });
+			});
 		return () => {
 			disposed = true;
 			for (const unlisten of unlisteners) {

@@ -80,6 +80,7 @@ export function ResetNodeDialog({
 						disabled={!resetArmed || resetBusy}
 						onClick={(e) => {
 							e.preventDefault();
+							// runReset never rejects; it toasts a failed reset itself.
 							runReset().catch(() => undefined);
 						}}
 						variant="destructive"
@@ -170,6 +171,7 @@ export function ClearCategoryDialog({
 						onClick={(e) => {
 							// Keep the dialog open while the request runs; close on success.
 							e.preventDefault();
+							// runClear never rejects; it toasts a failed delete itself.
 							runClear().catch(() => undefined);
 						}}
 						variant="destructive"

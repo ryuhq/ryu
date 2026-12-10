@@ -8,10 +8,12 @@
 
 import { Alert02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useLiteralMessages } from "@ryu/i18n/react";
 import { Button } from "@ryu/ui/components/button.tsx";
 import { cn } from "@ryu/ui/lib/utils";
 import { FRONTEND_URL } from "@/lib/auth-client.ts";
 import { openExternal } from "@/lib/tauri-bridge.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import { useNodeStore } from "@/src/store/useNodeStore.ts";
 
 /** The public page that explains the two kinds of cloud agent. */
@@ -30,10 +32,13 @@ export function useNodeManaged(url: string): boolean {
 }
 
 export function DatacenterPlanWarning({ className }: { className?: string }) {
+	const tl = useLiteralMessages();
 	const openDocs = () => {
 		void Promise.resolve(
 			openExternal(`${FRONTEND_URL}${WHERE_AGENTS_RUN_DOCS_PATH}`)
-		).catch(() => undefined);
+		).catch((error: unknown) => {
+			toastActionError(tl("Couldn't open the help page"), error, tl);
+		});
 	};
 	return (
 		<div

@@ -177,6 +177,7 @@ async function pump(target: ApiTarget, mux: MuxConnection): Promise<void> {
 			}
 		} finally {
 			decoder.finish();
+			// Cleanup only: a stream that already ended or failed has nothing to cancel.
 			await reader.cancel().catch(() => undefined);
 			reader.releaseLock();
 		}
@@ -241,6 +242,8 @@ export function subscribeChannel(
 			attempted: false,
 		};
 		connections.set(key, mux);
+		// runConnection catches its own failures and retries until torn down, so
+		// this only keeps the promise from floating.
 		runConnection(target, mux).catch(() => undefined);
 	}
 	let set = mux.subscribers.get(channel);

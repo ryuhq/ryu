@@ -9,7 +9,8 @@
 //! A change takes effect at the device level at once: when Shadow is running
 //! Core restarts it, and a Shadow that cannot be restarted is stopped. Saving
 //! never starts a stopped Shadow. Turning a kind on is accepted only from this
-//! device; turning a kind off is accepted from any authenticated caller.
+//! device; turning a kind off is accepted from any authenticated caller. No
+//! change is accepted from a tool call: a person decides what is recorded.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -311,6 +312,27 @@ fn env_var(name: &str) -> Option<String> {
     std::env::var(name).ok()
 }
 
+/// The kinds that capture only because the environment list names them: no
+/// decision of a person is on record for them.
+fn kinds_on_by_configuration(stored: &Stored, configured: [bool; 4]) -> Vec<&'static str> {
+    let by_list = |at: &usize| {
+        stored.decision(KINDS[*at]).is_none() && effective(stored, configured[*at], KINDS[*at])
+    };
+    (0..KINDS.len())
+        .filter(by_list)
+        .map(|at| KINDS[at])
+        .collect()
+}
+
+/// One line at Core start when the environment list turns a kind on.
+pub(crate) fn warn_configured_capture() {
+    let stored = read_record(&record_path(&crate::sidecar::tools::shadow::data_dir()));
+    let kinds = kinds_on_by_configuration(&stored, configured_kinds(env_var)).join(", ");
+    if !kinds.is_empty() {
+        tracing::warn!("capture consent: SHADOW_CAPTURE_KINDS or RYU_SHADOW_CAPTURE_KINDS turns on {kinds}; no person confirmed this on this device, and Shadow records these kinds whenever it runs");
+    }
+}
+
 fn get(shadow: &dyn ShadowControl) -> Response {
     let data_dir = crate::sidecar::tools::shadow::data_dir();
     let stored = read_record(&record_path(&data_dir));
@@ -324,7 +346,18 @@ fn get(shadow: &dyn ShadowControl) -> Response {
     .into_response()
 }
 
-async fn post(shadow: &dyn ShadowControl, request: Request) -> Response {
+async fn post(shadow: &dyn ShadowControl, data_dir: &Path, request: Request) -> Response {
+    // Core marks the requests its own tool paths send (an app's http tool, the
+    // agent self API). A marked request changes nothing, on or off, even from
+    // this device with the node token.
+    if crate::tool_exec::consent_route_guard::is_tool_call(request.headers()) {
+        tracing::warn!("refused a capture consent change that came from a tool call");
+        return error_response(
+            StatusCode::FORBIDDEN,
+            "capture_consent_not_from_a_tool",
+            "a request with the x-ryu-tool-call header or the self API header cannot change capture consent; a person changes it in Ryu's settings",
+        );
+    }
     let peer_is_local = crate::server::request_peer_is_local(&request);
     let Ok(bytes) = axum::body::to_bytes(request.into_body(), MAX_REQUEST_BYTES).await else {
         return error_response(
@@ -347,15 +380,14 @@ async fn post(shadow: &dyn ShadowControl, request: Request) -> Response {
             "a capture kind can only be turned on from the device it captures",
         );
     }
-    let data_dir = crate::sidecar::tools::shadow::data_dir();
     let now = chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
-    let kinds = match updated(read_record(&record_path(&data_dir)), &update, &now) {
+    let kinds = match updated(read_record(&record_path(data_dir)), &update, &now) {
         Ok(kinds) => kinds,
         Err(message) => {
             return error_response(StatusCode::BAD_REQUEST, "invalid_capture_consent", message);
         }
     };
-    if let Err(error) = write_record(&data_dir, &kinds) {
+    if let Err(error) = write_record(data_dir, &kinds) {
         tracing::error!("could not save the capture consent record: {error}");
         return error_response(
             StatusCode::INTERNAL_SERVER_ERROR,
@@ -372,7 +404,7 @@ async fn post(shadow: &dyn ShadowControl, request: Request) -> Response {
     Json(response_json(
         &Stored::Decided(kinds),
         configured_kinds(env_var),
-        &data_dir,
+        data_dir,
         shadow.is_running(),
         Some(applied),
     ))
@@ -391,7 +423,10 @@ pub(super) async fn handle(state: &super::ServerState, request: Request) -> Resp
     let shadow = ManagedShadow(state);
     match request.method().clone() {
         Method::GET => get(&shadow),
-        Method::POST => post(&shadow, request).await,
+        Method::POST => {
+            let data_dir = crate::sidecar::tools::shadow::data_dir();
+            post(&shadow, &data_dir, request).await
+        }
         _ => StatusCode::NOT_FOUND.into_response(),
     }
 }

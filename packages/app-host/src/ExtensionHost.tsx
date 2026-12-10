@@ -94,6 +94,7 @@ const useHandshakeEffect =
 
 export type { ExtensionHostProps } from "./extension-host-props.ts";
 
+import { wrapAppFrameDocument } from "./app-frame-wrapper.ts";
 import { createCallBudget } from "./call-budget.ts";
 import type { ExtensionHostProps } from "./extension-host-props.ts";
 import { dispatchFrameRpc } from "./frame-rpc.ts";
@@ -151,6 +152,12 @@ export function ExtensionHost({
 			srcdoc,
 		};
 	}
+	// RB-2: the srcdoc transport mounts the app document inside a host-written
+	// wrapper whose policy refuses navigating the app frame off `about:`.
+	const frameDocument = wrapAppFrameDocument(
+		srcdoc,
+		sandboxForCompanion({ allowDownloads, allowForms, srcdoc })
+	);
 
 	useHandshakeEffect(() => {
 		const iframe = iframeRef.current;
@@ -161,7 +168,7 @@ export function ExtensionHost({
 		});
 		const documentLoaded =
 			sandboxPage === undefined
-				? iframe?.srcdoc === srcdoc
+				? iframe?.srcdoc === frameDocument
 				: iframe?.getAttribute("src") === sandboxPage;
 		if (
 			!(iframe && documentLoaded) ||
@@ -484,7 +491,7 @@ export function ExtensionHost({
 				srcdoc,
 			})}
 			src={sandboxPage}
-			srcDoc={sandboxPage === undefined ? srcdoc : undefined}
+			srcDoc={sandboxPage === undefined ? frameDocument : undefined}
 			title={title}
 			width="100%"
 		/>

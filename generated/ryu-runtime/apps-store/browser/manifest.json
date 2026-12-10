@@ -13,7 +13,7 @@
   "version": "0.1.20",
   "stability": "experimental",
   "system": true,
-  "description": "A real-Chromium browser (Electron) exposed as the grant-gated `browser.control` capability. Local nodes can share one embedded session with the user; managed cloud nodes give each Bot a hidden tab lane with its own persistent Chromium profile, so each agent signs in to sites separately and never sees another agent's cookies, logins, browsing history, site permissions, or downloads. Core routes the desktop Browser panel and agent tools through its authenticated ext-proxy.",
+  "description": "A real Chromium browser that your bots can control. On managed cloud computers each Bot gets its own profile, so it signs in to sites separately and never sees another bot's cookies, logins or history.",
   "keywords": ["browser", "chromium", "automation", "web"],
   "icon": "browser",
   "iconDither": {
@@ -263,7 +263,7 @@
         },
         "fail_open": true,
         "unwrap_body": true,
-        "description": "Click the element a chromium.snapshot_tab `ref` names, using a real mouse event at the element's centre. Returns `{ok,tab,x,y}`. A ref the current snapshot does not know, or whose element is hidden or gone, is a 400 telling you to snapshot again — it never falls back to another element.",
+        "description": "Click the element a chromium.snapshot_tab `ref` names, using a real mouse event at the element's centre. Returns `{ok,tab,x,y}`. A ref the current snapshot does not know, or whose element is hidden or gone, is a 400 telling you to snapshot again. It never falls back to another element.",
         "input_schema": {
           "type": "object",
           "properties": {
@@ -295,7 +295,7 @@
         },
         "fail_open": true,
         "unwrap_body": true,
-        "description": "Focus the element a chromium.snapshot_tab `ref` names and insert `text` at its caret, optionally pressing Enter. Text is APPENDED by default — set `replace` to overwrite a field that already has a value. A `ref` that is focusable but cannot accept text (a link, a read-only or disabled input, a checkbox) is a 400 rather than a silent no-op. Returns `{ok,tab}`.",
+        "description": "Focus the element a chromium.snapshot_tab `ref` names and insert `text` at its caret, optionally pressing Enter. Text is APPENDED by default: set `replace` to overwrite a field that already has a value. A `ref` that is focusable but cannot accept text (a link, a read-only or disabled input, a checkbox) is a 400 rather than a silent no-op. Returns `{ok,tab}`.",
         "input_schema": {
           "type": "object",
           "properties": {
@@ -339,7 +339,7 @@
         },
         "fail_open": true,
         "unwrap_body": true,
-        "description": "Scroll a tab's viewport with a real wheel event dispatched at its centre. `amount` is a distance in CSS pixels; omitted it travels 80% of the viewport. Returns `{ok,tab,x,y}`. Snapshot again afterwards — scrolling changes what is laid out.",
+        "description": "Scroll a tab's viewport with a real wheel event dispatched at its centre. `amount` is a distance in CSS pixels; omitted it travels 80% of the viewport. Returns `{ok,tab,x,y}`. Snapshot again afterwards: scrolling changes what is laid out.",
         "input_schema": {
           "type": "object",
           "properties": {
@@ -865,7 +865,7 @@
         },
         "fail_open": true,
         "unwrap_body": true,
-        "description": "List the website accounts you created with chromium.create_account, optionally only those for one site. Use it before logging in to find the account `id` to pass to chromium.fill_credential, and before signing up to avoid creating a duplicate. Returns `{accounts:[{id,site,host,username,email,label,has_password,has_totp,submit_urls,...}],attached:[{handle,site,host,kind,fields,submit_urls,login_url_bound}]}` — metadata only; passwords and 2FA secrets are never returned. `has_totp` tells you whether a login will need chromium.fill_credential with field `totp`. `attached` lists the user's own vault items the user attached to your browser session: fill one with chromium.fill_credential, passing its `handle` (`attached:<n>`) as `account` and one of its `fields`, only on its `host`. You cannot create, list the values of, or keep attached items; they expire when the user revokes them.",
+        "description": "List the website accounts you created with chromium.create_account, optionally only those for one site. Use it before logging in to find the account `id` to pass to chromium.fill_credential, and before signing up to avoid creating a duplicate. Returns `{accounts:[{id,site,host,username,email,label,has_password,has_totp,submit_urls,...}],attached:[{handle,site,host,kind,fields,submit_urls,login_url_bound}]}`, metadata only; passwords and 2FA secrets are never returned. `has_totp` tells you whether a login will need chromium.fill_credential with field `totp`. `attached` lists the user's own vault items the user attached to your browser session: fill one with chromium.fill_credential, passing its `handle` (`attached:<n>`) as `account` and one of its `fields`, only on its `host`. You cannot create, list the values of, or keep attached items; they expire when the user revokes them.",
         "input_schema": {
           "type": "object",
           "properties": {
@@ -928,7 +928,7 @@
         },
         "fail_open": true,
         "unwrap_body": true,
-        "description": "Type one field of your vault account into the input a chromium.snapshot_tab `ref` names, replacing what is there — WITHOUT you ever seeing the value. Use it for sign-up and login forms, with your own account or with an item the user attached to your browser session (its `attached:<n>` handle from chromium.list_accounts) instead of chromium.type: field `username` or `email` for the identifier, `password` for the password, and `totp` for the current 6-digit two-factor code (only after chromium.capture_totp enrolled it). Never ask the user for the password and never try to read it back from the page. Ryu refuses when the page is not https, its host is not the account's site, the input is inside an iframe, or (for `password`) the input is not a password field. Returns `{ok,tab,account,field,filled}`; set `submit` to press Enter afterwards.",
+        "description": "Type one field of your vault account into the input a chromium.snapshot_tab `ref` names, replacing what is there, WITHOUT you ever seeing the value. Use it for sign-up and login forms, with your own account or with an item the user attached to your browser session (its `attached:<n>` handle from chromium.list_accounts) instead of chromium.type: field `username` or `email` for the identifier, `password` for the password, and `totp` for the current 6-digit two-factor code (only after chromium.capture_totp enrolled it). Never ask the user for the password and never try to read it back from the page. Ryu refuses when the page is not https, its host is not the account's site, the input is inside an iframe, or (for `password`) the input is not a password field. Returns `{ok,tab,account,field,filled}`; set `submit` to press Enter afterwards.",
         "input_schema": {
           "type": "object",
           "properties": {

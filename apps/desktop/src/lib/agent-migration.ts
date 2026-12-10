@@ -232,6 +232,8 @@ export async function detectMigrationSources(
 	const found: ScanResult[] = [];
 	for (const source of MIGRATION_SOURCES) {
 		for (const home of source.homes ?? []) {
+			// Best effort: Core refuses a scan of a folder the node lacks, and
+			// detection is only a suggestion; the person can still pick a folder.
 			const scan = await scanImportFolder(
 				target,
 				joinHome(listing.home, home)

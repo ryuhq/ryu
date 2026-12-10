@@ -92,20 +92,22 @@ impl SupervisedChild {
 
     /// Gracefully stop the process: SIGTERM → 5 s wait → SIGKILL.
     pub(super) async fn stop(&mut self) -> Result<()> {
-        self.stop_within(DEFAULT_STOP_GRACE, None::<std::future::Ready<()>>)
+        self.stop_within(DEFAULT_STOP_GRACE, None::<std::future::Ready<bool>>)
             .await
     }
 
     /// [`Self::stop`] with an explicit grace period before the hard kill. On
     /// Windows (no SIGTERM) `windows_stop`, when given, asks the child to exit on
-    /// its own instead of killing it at once; elsewhere it is not awaited.
+    /// its own and resolves to whether it did ask. A child that was not asked
+    /// is killed at once, because nothing would end it during the grace
+    /// period. Elsewhere `windows_stop` is not awaited.
     pub(super) async fn stop_within<F>(
         &mut self,
         grace: Duration,
         windows_stop: Option<F>,
     ) -> Result<()>
     where
-        F: std::future::Future<Output = ()>,
+        F: std::future::Future<Output = bool>,
     {
         if self.child.is_none() {
             return Ok(());
@@ -128,9 +130,12 @@ impl SupervisedChild {
         }
 
         #[cfg(windows)]
-        match windows_stop {
-            Some(request) => request.await,
-            None => {
+        {
+            let asked = match windows_stop {
+                Some(request) => request.await,
+                None => false,
+            };
+            if !asked {
                 let _ = child.kill().await;
             }
         }
@@ -171,14 +176,6 @@ impl SupervisedChild {
                 false
             }
         }
-    }
-
-    /// OS process id of the live child, when this process spawned one.
-    pub(super) fn pid(&mut self) -> Option<u32> {
-        if !self.is_running() {
-            return None;
-        }
-        self.child.as_ref().and_then(Child::id)
     }
 
     #[cfg(test)]

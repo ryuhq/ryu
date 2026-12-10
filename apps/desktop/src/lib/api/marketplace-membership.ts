@@ -95,6 +95,7 @@ export function hasMarketplaceAuth(): boolean {
 	try {
 		return Boolean(getActiveToken());
 	} catch {
+		// No readable storage means no session, so the UI asks for sign-in.
 		return false;
 	}
 }

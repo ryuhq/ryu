@@ -12,6 +12,8 @@ import { Input } from "@ryu/ui/components/input.tsx";
 import { useState } from "react";
 import type { PromptRunMeta } from "@/src/lib/api/prompt-suites.ts";
 
+// Each handler shows its own failure in the studio's error line (see
+// usePromptRunHistoryActions), so the catches below drop nothing.
 export function PromptRunHistory({
 	onCompare,
 	onDelete,

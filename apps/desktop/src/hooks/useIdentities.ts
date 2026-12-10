@@ -66,6 +66,7 @@ export function useIdentities(): UseIdentitiesResult {
 		queryFn: ({ signal }) => listIdentities(target, signal),
 	});
 	const invalidate = useCallback(() => {
+		// A failed refetch lands in the list query's error state, which callers read.
 		void qc.invalidateQueries({ queryKey: listKey }).catch(() => undefined);
 	}, [qc, listKey]);
 	const invalidateMutation = useCallback(
@@ -74,6 +75,8 @@ export function useIdentities(): UseIdentitiesResult {
 			void qc
 				.cancelQueries({ queryKey })
 				.then(() => qc.invalidateQueries({ queryKey }))
+				// The mutation already succeeded; a failed refetch lands in the list
+				// query's error state.
 				.catch(() => undefined);
 		},
 		[qc]

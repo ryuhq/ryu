@@ -10,7 +10,7 @@
   "version": "0.1.15",
   "stability": "experimental",
   "hidden": true,
-  "description": "An unlisted placeholder for a planned local-first content planning app. It ships no interface, runtime, or contributions yet, so it is hidden from the store.",
+  "description": "A placeholder for a planned content planning app. It has no interface yet, so it is hidden from the store.",
   "tagline": "Shape ideas into a repeatable publishing system",
   "keywords": ["content", "creator", "publishing", "scheduling", "analytics"],
   "category": "Creative",

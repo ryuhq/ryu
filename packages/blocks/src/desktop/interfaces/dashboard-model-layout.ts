@@ -258,6 +258,7 @@ export function parseLayout(raw: string | null): LayoutItem[] | null {
 	try {
 		parsed = JSON.parse(raw);
 	} catch {
+		// Corrupt storage only costs the saved arrangement; the default shows.
 		return null;
 	}
 	const list = isRecord(parsed) ? parsed.widgets : parsed;

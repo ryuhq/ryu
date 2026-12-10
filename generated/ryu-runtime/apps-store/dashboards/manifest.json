@@ -10,7 +10,7 @@
   "version": "0.1.16",
   "stability": "experimental",
   "category": "Productivity",
-  "description": "Dashboards: composable widget boards that assemble live views from Composio actions, guarded HTTPS endpoints, and inline data. Declares the out-of-process ryu-dashboards sidecar (kind:local) that owns the store + refresh loop + /api/dashboards/* surface, served to the desktop through the generic ext-proxy public_mount. Started eagerly (not lazy) so the kernel hardware device-dashboard renderer + nudge loop can reach it at boot / on a device poll before any desktop has opened Home. The dashboard_builder MCP runnable and the hardware render seam reach it only through the dashboards.* capabilities it provides.",
+  "description": "Build dashboards from widgets that show live data from connected actions, web sources and content you enter yourself.",
   "tagline": "Live widget boards over your node",
   "keywords": ["dashboards", "widgets", "monitoring", "home"],
   "icon": "dashboard-square-01",
@@ -285,7 +285,7 @@
       {
         "id": "@ryu/dashboards#widget.failed",
         "title": "Dashboard widget broke",
-        "description": "A widget's data source stopped resolving — the endpoint errored, the Composio action failed, or the source kind is not available on this node. Fires on the TRANSITION into failure, which includes a brand-new widget whose very first resolve fails; a widget that then STAYS broken re-tries every interval but does not re-fire, so this is safe to hang an alert on. `source_type` is the wire tag of the resolver that broke (`core_endpoint` / `monitor` / `workflow` / `composio` / `http` / `agent`). Note that expensive sources are only refreshed while someone is watching the dashboard, so their failures surface when the board is opened rather than in the background.",
+        "description": "A widget's data source stopped resolving: the endpoint errored, the Composio action failed, or the source kind is not available on this node. Fires on the TRANSITION into failure, which includes a brand-new widget whose very first resolve fails; a widget that then STAYS broken re-tries every interval but does not re-fire, so this is safe to hang an alert on. `source_type` is the wire tag of the resolver that broke (`core_endpoint` / `monitor` / `workflow` / `composio` / `http` / `agent`). Note that expensive sources are only refreshed while someone is watching the dashboard, so their failures surface when the board is opened rather than in the background.",
         "payload_example": {
           "dashboard_id": "dash_9f3c1b2a4d5e6f708192a3b4c5d6e7f8",
           "widget_id": "wid_4c7e1a9b2d3f4058617293a4b5c6d7e8",
@@ -299,7 +299,7 @@
       {
         "id": "@ryu/dashboards#widget.recovered",
         "title": "Dashboard widget recovered",
-        "description": "A widget that had been failing resolved cleanly again — the counterpart transition to `widget.failed`, so an escalation raised on that one can be cleared by this one. Fires only on the crossing back to healthy; a widget that was never failing does not emit it on every refresh.",
+        "description": "A widget that had been failing resolved cleanly again: the counterpart transition to `widget.failed`, so an escalation raised on that one can be cleared by this one. Fires only on the crossing back to healthy; a widget that was never failing does not emit it on every refresh.",
         "payload_example": {
           "dashboard_id": "dash_9f3c1b2a4d5e6f708192a3b4c5d6e7f8",
           "widget_id": "wid_4c7e1a9b2d3f4058617293a4b5c6d7e8",

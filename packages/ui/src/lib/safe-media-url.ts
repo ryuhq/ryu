@@ -33,6 +33,7 @@ export const safeMediaUrlSchema = z
 				? url.href
 				: null;
 		} catch {
+			// An unparseable URL is not safe to render; null means no media.
 			return null;
 		}
 	});

@@ -358,7 +358,8 @@ export function migrateLegacySectionStorage(
 			}
 		}
 	} catch {
-		// localStorage and JSON parsing are best-effort, matching the loaders below.
+		// Storage blocked or corrupt JSON: the loaders below fall back to their
+		// defaults for the same values, so a skipped migration loses nothing.
 	}
 }
 
@@ -414,6 +415,7 @@ export function loadSectionOrder(): SectionKey[] {
 		}
 		return reconcileSectionOrder(z.array(z.string()).parse(JSON.parse(stored)));
 	} catch {
+		// Storage blocked or a corrupt saved order: the default order is correct.
 		return [...DEFAULT_SECTION_ORDER];
 	}
 }
@@ -422,6 +424,6 @@ export function saveSectionOrder(order: SectionKey[]) {
 	try {
 		localStorage.setItem(SECTION_ORDER_KEY, JSON.stringify(order));
 	} catch {
-		// best-effort
+		// Storage quota or private mode: the order still applies this session.
 	}
 }

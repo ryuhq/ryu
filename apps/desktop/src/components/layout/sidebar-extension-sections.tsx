@@ -211,6 +211,8 @@ export function PluginsSection({
 				<SectionLoadError
 					message="Couldn't load your plugins."
 					onRetry={() => {
+						// A failed refetch lands in the query's error state, which keeps
+						// this load-error row on screen, so the rejection adds nothing.
 						reload().catch(() => undefined);
 					}}
 				/>

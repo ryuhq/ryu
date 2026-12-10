@@ -221,7 +221,11 @@ test("canceling after candidates are saved keeps the partial findings visible", 
 	// up front, start polling as soon as the scan exists, and check the closed
 	// dialog only after the Stop click.
 	const companionFrame = await (
-		await page.locator("iframe").elementHandle()
+		await page
+			.locator("iframe")
+			.contentFrame()
+			.locator("#ryu-app-frame")
+			.elementHandle()
 	)?.contentFrame();
 	if (!companionFrame) {
 		throw new Error("The Security Companion frame is not attached.");
@@ -356,7 +360,9 @@ test("Security filters and local tenant isolation do not cross repository data",
 	await expect
 		.poll(() => page.evaluate(() => window.__securityProof.connected()))
 		.toBe(true);
-	const isolatedCompanion = page.frameLocator("iframe");
+	const isolatedCompanion = page
+		.frameLocator("iframe")
+		.frameLocator("#ryu-app-frame");
 	await expect(
 		isolatedCompanion.getByText("No repositories yet")
 	).toBeVisible();

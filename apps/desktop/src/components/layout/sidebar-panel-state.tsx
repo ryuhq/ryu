@@ -50,6 +50,7 @@ export function loadIdSet(key: string): Set<string> {
 		const stored = localStorage.getItem(key);
 		return stored ? new Set(JSON.parse(stored)) : new Set();
 	} catch {
+		// Storage blocked or a corrupt saved set: start empty, the flags are local.
 		return new Set();
 	}
 }
@@ -58,7 +59,7 @@ export function saveIdSet(key: string, ids: Set<string>) {
 	try {
 		localStorage.setItem(key, JSON.stringify([...ids]));
 	} catch {
-		// best-effort
+		// Storage quota or private mode: the flags still apply for this session.
 	}
 }
 
@@ -294,6 +295,7 @@ export function loadChromeOrder(): ChromeKey[] {
 		}
 		return order;
 	} catch {
+		// Storage blocked or a corrupt saved order: the default order is correct.
 		return [...HEADER_BUTTON_CHROME];
 	}
 }
@@ -302,6 +304,6 @@ export function saveChromeOrder(order: ChromeKey[]) {
 	try {
 		localStorage.setItem(CHROME_ORDER_KEY, JSON.stringify(order));
 	} catch {
-		// best-effort
+		// Storage quota or private mode: the order still applies for this session.
 	}
 }

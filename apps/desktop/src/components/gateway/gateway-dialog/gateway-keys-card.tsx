@@ -4,6 +4,7 @@ import {
 	SquareLock01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useLiteralMessages } from "@ryu/i18n/react";
 import { Button } from "@ryu/ui/components/button.tsx";
 import { SkeletonRows } from "@ryu/ui/components/skeleton.tsx";
 import { useEffect, useState } from "react";
@@ -16,6 +17,7 @@ import {
 	SettingsItem,
 	SettingsSection,
 } from "@/src/components/settings/shared/settings-items.tsx";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import type { ApiTarget } from "@/src/lib/api/client.ts";
 import type { GatewayAuthConfig } from "@/src/lib/api/gateway.ts";
 import { fetchGatewayConfig } from "@/src/lib/api/gateway.ts";
@@ -47,6 +49,7 @@ export function GatewayKeysCard({
 	target: ApiTarget;
 	reachable: boolean;
 }) {
+	const tl = useLiteralMessages();
 	const [authConfig, setAuthConfig] = useState<GatewayAuthConfig | null>(null);
 	const [loading, setLoading] = useState(false);
 	const [loadError, setLoadError] = useState<string | null>(null);
@@ -82,7 +85,9 @@ export function GatewayKeysCard({
 	}, [reachable, authConfig, target]);
 
 	const handleManageInWeb = () => {
-		openExternal(`${WEB_URL}/organizations`).catch(() => undefined);
+		openExternal(`${WEB_URL}/organizations`).catch((error: unknown) => {
+			toastActionError(tl("Couldn't open the organizations page"), error, tl);
+		});
 	};
 
 	const keys = authConfig?.api_keys ?? [];

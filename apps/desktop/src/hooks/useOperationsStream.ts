@@ -99,6 +99,7 @@ export function useOperationsStream(): void {
 				backoff = Math.min(backoff * 2, MAX_BACKOFF_MS);
 			}
 		};
+		// `run` catches each stream failure and retries; nothing reaches here.
 		run().catch(() => undefined);
 		return () => {
 			controller.abort();

@@ -50,7 +50,10 @@ export async function mountChecks(
 			timeout: 15_000,
 		})
 		.toBe(true);
-	return { companion: page.frameLocator("iframe"), tenantUserId };
+	return {
+		companion: page.frameLocator("iframe").frameLocator("#ryu-app-frame"),
+		tenantUserId,
+	};
 }
 
 export async function fixture(page: Page): Promise<ChecksFixture> {

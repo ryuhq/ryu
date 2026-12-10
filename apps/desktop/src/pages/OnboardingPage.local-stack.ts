@@ -126,15 +126,22 @@ export async function adoptManagedNode(
  * see `not_installed` (idempotent: a no-op if Core already started it). Either
  * way we only *block* for `MAX_BLOCK_MS`; the download continues in the
  * background if it's slow, so the user is never stuck on the setup screen.
+ *
+ * A failed install is retried once. If it fails again the user is told so in
+ * plain words, and the chat screen keeps showing why with Retry
+ * (ChatPage.readiness-notice.tsx); it never ends in silence.
  */
 export async function waitForLocalStack(
 	node: { url: string; token: string | null },
 	isCancelled: () => boolean,
-	report: LocalStatusReporter
+	report: LocalStatusReporter,
+	tl: LiteralMessage = (text) => text
 ): Promise<void> {
+	const installing = () => tl("Installing the local AI engine…");
 	const poll = async () => {
 		const deadline = Date.now() + MAX_BLOCK_MS;
 		let triggered = false;
+		let retriedAt: number | null = null;
 		// The credential this loop authenticates with. Mutable because Core may
 		// have minted the node token only moments ago (first run): if a poll comes
 		// back 401 we re-read it once rather than spending the whole 45s budget on
@@ -151,22 +158,48 @@ export async function waitForLocalStack(
 				);
 				const entry = catalog.find((c) => c.name === LOCAL_STACK);
 				if (entry?.installState === "installed") {
-					report.done("Local AI engine ready");
+					report.done(tl("Local AI engine ready"));
 					report.status(null);
 					return;
 				}
-				if (entry?.installState === "failed") {
+				// Core may still report the old failure for a moment after the retry.
+				if (
+					entry?.installState === "failed" &&
+					retriedAt !== null &&
+					Date.now() - retriedAt > 2 * POLL_INTERVAL_MS
+				) {
+					report.done(
+						tl(
+							"The local AI engine did not install. The chat screen shows why and offers Retry."
+						)
+					);
 					report.status(null);
 					return;
 				}
 				if (entry?.installState === "installing") {
-					report.status("Installing the local AI engine…", STAGE_ENGINE);
+					report.status(installing(), STAGE_ENGINE);
+				}
+				// A failed install gets one more try before the user is told.
+				if (entry?.installState === "failed" && retriedAt === null) {
+					retriedAt = Date.now();
+					triggered = true;
+					report.status(
+						tl("Retrying the local AI engine install…"),
+						STAGE_ENGINE
+					);
+					await installSidecar(
+						node.url,
+						auth,
+						LOCAL_STACK,
+						false,
+						AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+					).catch(() => undefined);
 				}
 				// Nothing has started the install (macOS path) — start it once, then
 				// keep polling. Best-effort: a failed kick just leaves us polling.
 				if (!triggered && entry?.installState === "not_installed") {
 					triggered = true;
-					report.status("Installing the local AI engine…", STAGE_ENGINE);
+					report.status(installing(), STAGE_ENGINE);
 					await installSidecar(
 						node.url,
 						auth,
@@ -233,6 +266,7 @@ export async function startLocalCore(
 	tl: LiteralMessage
 ): Promise<{ error?: OnboardingLocalError; ok: boolean }> {
 	const onStatus = report.status;
+	// An unreadable status takes the start path, which reports its own errors.
 	if ((await getRyuStatus().catch(() => "stopped")) === "running") {
 		onStatus(null, null);
 		return { ok: true };
@@ -270,6 +304,8 @@ export async function startLocalCore(
 	const deadline = started + CORE_BOOT_MAX_MS;
 	onStatus("Starting Ryu…", STAGE_BOOTING);
 	while (Date.now() < deadline && !isCancelled()) {
+		// A failed status read is polled again; the deadline reports a Core that
+		// never comes up.
 		if ((await getRyuStatus().catch(() => "stopped")) === "running") {
 			report.done("Ryu is running");
 			onStatus(null, null);
@@ -350,6 +386,8 @@ export async function probeNodeUrl(
 		});
 		return res.ok;
 	} catch {
+		// Unreachable reads as offline; the caller shows "Couldn't reach a Ryu
+		// node there".
 		return false;
 	}
 }
@@ -361,6 +399,7 @@ export function nodeNameForUrl(url: string, taken: readonly string[]): string {
 	try {
 		base = new URL(url).hostname || "node";
 	} catch {
+		// Documented fallback name for an address with no parsable host.
 		base = "node";
 	}
 	if (!taken.includes(base)) {

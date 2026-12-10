@@ -38,6 +38,7 @@ import {
 	useMemo,
 	useState,
 } from "react";
+import { toast } from "../../sileo.tsx";
 import { CommentMoreDropdown } from "./comment-more-dropdown.tsx";
 import {
 	formatCommentDate,
@@ -72,6 +73,7 @@ export function Comment(props: {
 	} = props;
 
 	const editor = useEditorRef();
+	const tl = useLiteralMessages();
 	const locale = useOptionalI18n()?.locale ?? "en";
 	const userInfo = usePluginOption(discussionPlugin, "user", comment.userId);
 	const currentUserId = usePluginOption(discussionPlugin, "currentUserId");
@@ -154,12 +156,16 @@ export function Comment(props: {
 				discussionId: comment.discussionId,
 				isEdited: true,
 			})
-		).catch(() => undefined);
+		).catch(() => {
+			toast.error(tl("Couldn't save this comment."));
+		});
 		setEditingId(null);
 	};
 
 	const onResolveComment = () => {
-		resolveDiscussion(comment.discussionId).catch(() => undefined);
+		resolveDiscussion(comment.discussionId).catch(() => {
+			toast.error(tl("Couldn't resolve this comment."));
+		});
 		tf.comment.unsetMark({ id: comment.discussionId });
 	};
 
@@ -216,7 +222,9 @@ export function Comment(props: {
 							onRemoveComment={() => {
 								if (discussionLength === 1) {
 									tf.comment.unsetMark({ id: comment.discussionId });
-									removeDiscussion(comment.discussionId).catch(() => undefined);
+									removeDiscussion(comment.discussionId).catch(() => {
+										toast.error(tl("Couldn't delete this comment."));
+									});
 								}
 							}}
 							setDropdownOpen={setDropdownOpen}

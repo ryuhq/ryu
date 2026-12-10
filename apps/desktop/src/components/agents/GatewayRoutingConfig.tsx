@@ -58,6 +58,7 @@ import {
 	setAgentGatewayRouting,
 	setAgentToolBridge,
 } from "@/src/lib/api/preferences.ts";
+import { reportError } from "@/src/lib/crash.ts";
 import { useNodeStore } from "@/src/store/useNodeStore.ts";
 
 export function GatewayRoutingConfig({
@@ -89,17 +90,19 @@ export function GatewayRoutingConfig({
 			// The engine carries the `acp-exec:<command>` text Core's transport guard
 			// matches on, so the tools half cannot be classified without it. A record
 			// we cannot read leaves `tools` null and renders nothing, rather than
-			// guessing a control into existence.
-			fetchAgent(target, agentId).catch(() => null),
-			getAgentToolBridgeMap(target).catch(
-				() =>
-					/* SAFETY: The failure fallback is this freshly authored empty object, so it has no entries that could violate the boolean map contract. */ ({}) as Record<
-						string,
-						boolean
-					>
-			),
+			// guessing a control into existence. Both failed reads are reported.
+			fetchAgent(target, agentId).catch((error: unknown) => {
+				reportError(error, { tags: { area: "agent-tool-bridge" } });
+				return null;
+			}),
+			// An unreadable map would show the default (on) for an agent whose
+			// owner turned it off, so it hides the control like an unreadable record.
+			getAgentToolBridgeMap(target).catch((error: unknown) => {
+				reportError(error, { tags: { area: "agent-tool-bridge" } });
+				return null;
+			}),
 		]).then(([record, toolMap]) => {
-			if (cancelled || !record) {
+			if (cancelled || !record || !toolMap) {
 				return;
 			}
 			setTools(
@@ -193,6 +196,7 @@ export function GatewayRoutingConfig({
 										checked={toolsChecked}
 										id="agent-tool-bridge"
 										onCheckedChange={(next) => {
+											// handleToolsToggle toasts its own failure and never rejects.
 											handleToolsToggle(next).catch(() => undefined);
 										}}
 									/>

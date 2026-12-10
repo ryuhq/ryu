@@ -3,6 +3,11 @@
 
 use crate::server::*;
 
+// Pairing tickets (`POST /api/pair/tickets`, `POST /api/pair/redeem`): the
+// owner starts the pairing instead of the device. Tests sit beside the module.
+mod pair_tickets;
+pub(in crate::server) use pair_tickets::*;
+
 // ── Device-code pairing handlers ─────────────────────────────────────────────
 //
 // See `crate::pairing` for the model. Split across the two routers: the code +

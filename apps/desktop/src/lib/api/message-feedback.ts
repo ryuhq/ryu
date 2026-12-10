@@ -61,6 +61,7 @@ export async function setMessageFeedback(
 			memoryCaptured: res.memory_captured ?? false,
 		};
 	} catch {
+		// Null by contract (see the header): the caller keeps its local vote.
 		return null;
 	}
 }
@@ -84,6 +85,7 @@ export async function getConversationFeedback(
 		);
 		return res.feedback ?? {};
 	} catch {
+		// Best effort by contract: past votes only decorate the thumbs buttons.
 		return {};
 	}
 }

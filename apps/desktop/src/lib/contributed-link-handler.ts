@@ -32,6 +32,7 @@ function ownedHandlerPath(path: string, plugin: string): string | null {
 	try {
 		resolved = new URL(path, PATH_BASE);
 	} catch {
+		// A path that is not a URL is not an owned handler path.
 		return null;
 	}
 	if (
@@ -56,6 +57,7 @@ export async function openContributedLink(
 	try {
 		url = new URL(href);
 	} catch {
+		// Not a URL, so no plugin handles it; null lets the normal link path run.
 		return null;
 	}
 	const panel = handlerFor(panels, url);

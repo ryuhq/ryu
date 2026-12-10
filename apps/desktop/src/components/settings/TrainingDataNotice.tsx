@@ -1,6 +1,8 @@
+import { useLiteralMessages } from "@ryu/i18n/react";
 import { Button } from "@ryu/ui/components/button.tsx";
 import { FRONTEND_URL } from "@/lib/auth-client.ts";
 import { openExternal } from "@/lib/tauri-bridge.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import { PRIVACY_DOCS_PATH } from "./privacy-disclosure-state.ts";
 import {
 	SettingsGroup,
@@ -17,9 +19,12 @@ export const TRAINING_COMMITMENT_URL = `${FRONTEND_URL}${PRIVACY_DOCS_PATH}#trai
  * and Terms links live on the public transparency page it opens.
  */
 export function TrainingDataNotice() {
+	const tl = useLiteralMessages();
 	const openDetails = () => {
 		void Promise.resolve(openExternal(TRAINING_COMMITMENT_URL)).catch(
-			() => undefined
+			(error: unknown) => {
+				toastActionError(tl("Couldn't open the link"), error, tl);
+			}
 		);
 	};
 

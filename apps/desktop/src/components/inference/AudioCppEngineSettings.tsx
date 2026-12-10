@@ -50,6 +50,8 @@ function parseSettings(raw: string | null): AudioCppRuntimeSettings {
 			})
 			.parse(JSON.parse(raw));
 	} catch {
+		// A stored value that is not JSON or not an object means the engine
+		// defaults; the next save writes a valid value over it.
 		return {};
 	}
 }

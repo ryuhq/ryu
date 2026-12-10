@@ -63,7 +63,7 @@ export const APP_SECTION_LEVELS: Record<SettingsSectionValue, SettingsLevel> = {
 
 /**
  * Gateway dialog sections. Every one of them reads and writes the Core or
- * Gateway API of the active Computer, including the group titled "This device".
+ * Gateway API of the active Computer, including the group titled "System".
  */
 export const GATEWAY_SECTION_LEVELS: Record<GatewaySection, SettingsLevel> = {
 	overview: "computer",
@@ -168,4 +168,42 @@ export function sectionLevel(
 	const table: Record<string, SettingsLevel> =
 		dialog === "app" ? APP_SECTION_LEVELS : GATEWAY_SECTION_LEVELS;
 	return Object.hasOwn(table, section) ? (table[section] ?? null) : null;
+}
+
+/**
+ * The three levels a person sees and switches between, in this order. Account
+ * and org are groups inside App (their values follow the signed-in person to
+ * every device), so they are not levels of their own in the navigation.
+ */
+export type ShellLevel = "app" | "computer" | "bot";
+
+/** The order of the level switch at the top of every settings sidebar. */
+export const SHELL_LEVELS: readonly ShellLevel[] = ["app", "computer", "bot"];
+
+/** The level a person sees for a stored level. */
+export function shellLevel(level: SettingsLevel): ShellLevel {
+	if (level === "computer" || level === "bot") {
+		return level;
+	}
+	return "app";
+}
+
+/**
+ * The levels the switch offers on this surface. App is always there. Computer
+ * settings open only in the Console product mode (the dialog is not mounted in
+ * Bot and OS), and the list of bots opens in a tab, so it needs a tab host.
+ * The level a person is in is always offered, so the switch never shows a
+ * selection that is not in the list.
+ */
+export function offeredShellLevels(options: {
+	canOpenBots: boolean;
+	canOpenComputer: boolean;
+	current: ShellLevel;
+}): ShellLevel[] {
+	return SHELL_LEVELS.filter((level) => {
+		if (level === "app" || level === options.current) {
+			return true;
+		}
+		return level === "computer" ? options.canOpenComputer : options.canOpenBots;
+	});
 }

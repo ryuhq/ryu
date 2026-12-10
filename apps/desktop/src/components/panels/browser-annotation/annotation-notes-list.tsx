@@ -31,6 +31,7 @@ export function AnnotationNotesList({
 						aria-label={tl("Remove annotation {index}", { index: index + 1 })}
 						className="text-muted-foreground hover:text-foreground"
 						onClick={() =>
+							// The delete shows its own failure in the panel's error line.
 							onDeleteAnnotation(annotation.id).catch(() => undefined)
 						}
 						type="button"

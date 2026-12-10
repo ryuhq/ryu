@@ -120,6 +120,7 @@ export function SearchTab({
 				}
 			}
 		};
+		// load() catches its own failures into the error state shown above the grid.
 		load().catch(() => undefined);
 		return () => {
 			cancelled = true;

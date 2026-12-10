@@ -163,6 +163,7 @@ export function PayoutsView({
 					const action = pending;
 					setPending(null);
 					if (action) {
+						// commit shows its own failure in the action error banner.
 						commit(action).catch(() => undefined);
 					}
 				}}

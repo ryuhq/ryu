@@ -34,6 +34,7 @@ import {
 	type ScopeGuidance,
 	setScopeGuidance,
 } from "@/src/lib/api/hierarchy.ts";
+import { reportError } from "@/src/lib/crash.ts";
 
 /** Mirrors Core's `MAX_GOAL_CHARS`. */
 const MAX_GOAL_CHARS = 2000;
@@ -82,8 +83,11 @@ export function AgentGoalPanel({
 				setGoal(value.goal);
 				setBrief(briefChoice(value.briefReplies));
 			})
-			.catch(() => {
+			.catch((error) => {
 				if (live) {
+					// The panel stays editable from an empty goal, so report the
+					// failed read instead of hiding it behind that blank field.
+					reportError(error, { tags: { area: "agent-goal" } });
 					setStored({ briefReplies: null, goal: "" });
 				}
 			});
@@ -174,6 +178,7 @@ export function AgentGoalPanel({
 				confirmation={confirmation}
 				onApply={() => {
 					setConfirmation(null);
+					// apply toasts its own failure and never rejects.
 					apply().catch(() => undefined);
 				}}
 				onCancel={() => setConfirmation(null)}

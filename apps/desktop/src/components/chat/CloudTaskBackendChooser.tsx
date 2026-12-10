@@ -104,6 +104,8 @@ export function CloudTaskBackendChooser({
 		const node = { url, token, userJwt };
 		Promise.all([
 			fetchCloudTaskBackends(node, controller.signal),
+			// Optional detail: without the account list each backend still offers
+			// its default account, which is what Core uses when none is pinned.
 			fetchPlanAccounts(node, controller.signal).catch(() => null),
 		])
 			.then(([view, accounts]) => {

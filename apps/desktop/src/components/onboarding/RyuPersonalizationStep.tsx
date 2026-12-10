@@ -10,6 +10,7 @@ import { Input } from "@ryu/ui/components/input.tsx";
 import { Label } from "@ryu/ui/components/label.tsx";
 import { Logo as GhostOrb } from "@ryu/ui/components/logo.tsx";
 import { type SubmitEvent, useEffect, useState } from "react";
+import { OnboardingLivePreview } from "@/src/components/onboarding/OnboardingLivePreview.tsx";
 import { useRyuOnboardingPersona } from "@/src/components/onboarding/RyuOnboardingPersona.tsx";
 import { personaToGlyphValue } from "@/src/lib/agent-persona.ts";
 import { type Agent, fetchAgent, updateAgent } from "@/src/lib/api/agents.ts";
@@ -34,7 +35,7 @@ export function RyuPersonalizationStep({
 	onContinue,
 	onSkip,
 }: RyuPersonalizationStepProps) {
-	const { setPersona } = useRyuOnboardingPersona();
+	const { setDraft, setPersona } = useRyuOnboardingPersona();
 	const [agent, setAgent] = useState<Agent | null>(null);
 	const [name, setName] = useState("Ryu");
 	const [avatar, setAvatar] = useState<GlyphValue>(null);
@@ -71,6 +72,16 @@ export function RyuPersonalizationStep({
 			cancelled = true;
 		};
 	}, [loadAttempt, target]);
+
+	// The live preview follows the fields while they are edited. Until the agent
+	// has loaded there is nothing to preview, and leaving the step closes the
+	// draft so later steps show the saved persona.
+	useEffect(() => {
+		if (agent) {
+			setDraft({ avatar, name });
+		}
+	}, [agent, avatar, name, setDraft]);
+	useEffect(() => () => setDraft(null), [setDraft]);
 
 	const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -123,6 +134,7 @@ export function RyuPersonalizationStep({
 					value={avatar}
 				/>
 			}
+			preview={<OnboardingLivePreview />}
 			subtitle="Your default agent. You can change its name and avatar later."
 			title={
 				<>

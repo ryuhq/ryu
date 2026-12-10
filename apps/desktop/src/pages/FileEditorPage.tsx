@@ -89,6 +89,7 @@ export default function FileEditorPage({ filePath }: { filePath: string }) {
 		)
 	);
 
+	// flush toasts and marks a failed write itself, so callers may drop it.
 	const flush = useCallback(() => {
 		// Capture both at enqueue time: navigation may load another file while an
 		// older write is still running. Serialize writes so late disk responses

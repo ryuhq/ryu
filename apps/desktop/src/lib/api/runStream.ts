@@ -108,6 +108,7 @@ export async function streamRuns(
 			}
 		} finally {
 			controller.abort();
+			// Cleanup only: a stream that already ended or failed has nothing to cancel.
 			await reader.cancel().catch(() => undefined);
 			reader.releaseLock();
 		}

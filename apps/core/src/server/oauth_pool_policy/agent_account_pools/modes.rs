@@ -164,6 +164,7 @@ impl Catalog {
         let pool = self.agents.remove(agent_id).is_some();
         let auto = self.auto.remove(agent_id);
         let backups = self.backups.remove(agent_id).is_some();
-        pool || auto || backups
+        let subagents = self.subagents.remove(agent_id).is_some();
+        pool || auto || backups || subagents
     }
 }

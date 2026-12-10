@@ -78,6 +78,8 @@ export async function listMentionTargetUsers(
 		}
 		return users;
 	} catch {
+		// The roster is Inbox-gated and optional: without it the @ picker just
+		// offers no people.
 		return [];
 	}
 }
@@ -232,6 +234,7 @@ export async function streamUserNotifications(
 			}
 		}
 	} finally {
+		// Cleanup only: a stream that already ended or failed has nothing to cancel.
 		await reader.cancel().catch(() => undefined);
 		reader.releaseLock();
 	}

@@ -263,6 +263,8 @@ export function AddChannelDialog({
 						setConnectMode("manual");
 					}
 				})
+				// onCreate reports its own failure (the host toasts it and resolves
+				// false); a rejection still drops to the field holding the token.
 				.catch(() => setConnectMode("manual"));
 		},
 		[form.name, handleSave, onNodeCreated, onOpenChange]
@@ -417,6 +419,8 @@ export function AddChannelDialog({
 						<Button
 							loading={saving}
 							onClick={() => {
+								// Validation lands in formError and onCreate toasts its own
+								// failure, so nothing is left to report here.
 								handleSave().catch(() => undefined);
 							}}
 						>

@@ -99,6 +99,8 @@ function SimulatorSidecarPanel() {
 		[node.url, node.token, headers]
 	);
 
+	// refresh, screenshot and action handle their own failures (action and refresh
+	// set `error`), so `.catch(() => undefined)` on them drops nothing.
 	const refresh = useCallback(async () => {
 		setError(null);
 		try {

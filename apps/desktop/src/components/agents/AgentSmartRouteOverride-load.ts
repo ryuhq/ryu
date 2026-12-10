@@ -11,6 +11,7 @@ import {
 	SmartRoutingUnavailableError,
 } from "@/src/lib/api/gateway.ts";
 import { getAgentSmartRoute } from "@/src/lib/api/preferences.ts";
+import { reportError } from "@/src/lib/crash.ts";
 import { parseRouteWeight } from "@/src/lib/route-weight-input.ts";
 
 export interface RuleRow {
@@ -34,8 +35,13 @@ export async function loadOverride(
 ): Promise<{ config: SmartRoutingConfig | null; legacy: boolean }> {
 	const [stored, legacy] = await Promise.all([
 		fetchAgentRouteOverride(target, agentId),
-		// An unreadable legacy preference must not hide the gateway's entry.
-		getAgentSmartRoute(target, agentId).catch(() => null),
+		// An unreadable legacy preference must not hide the gateway's entry, but
+		// a legacy copy it hides still wins on Core's path and is not retired on
+		// save, so report the failed read.
+		getAgentSmartRoute(target, agentId).catch((error: unknown) => {
+			reportError(error, { tags: { area: "agent-smart-route" } });
+			return null;
+		}),
 	]);
 	return { config: stored ?? legacy, legacy: legacy !== null };
 }

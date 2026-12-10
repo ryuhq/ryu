@@ -1,32 +1,31 @@
-//! Desktop (exit) side: keep one outbound session to each of the user's cloud
-//! nodes while "Route traffic through this computer" is on.
+//! Desktop (exit) side: keep one outbound session to each node this computer
+//! routes while the user's choice says so.
 //!
-//! The desktop app supplies the node list and short-lived node credentials
-//! (they are never persisted here); this module owns connecting, reconnecting
-//! with backoff, reporting per-node state, and detaching nodes when the user
-//! turns the setting off.
+//! Two choices live here. "Route traffic through this computer" covers the
+//! user's cloud nodes and carries all their web traffic. Separately, the user
+//! can pick individual self-hosted computers on their tailnet, one switch per
+//! computer: this computer then carries their model provider traffic only (see
+//! [`super::scope`] and [`super::private_link`]), whether or not the cloud
+//! setting is on.
+//!
+//! The desktop app supplies the node list and node credentials (they are never
+//! persisted here); this module owns connecting (see [`super::exit_link`]),
+//! reporting per-node state, and detaching nodes the user turned off.
 
 use super::{
-    connect_screened,
-    mux::{Dialer, Mux},
-    DESKTOP_HEADER, ENABLED_PREF_KEY, LOCKED_STATUS, ROUTE_PATH, ROUTE_WS_PATH,
+    exit_link::{run_link, LinkShared, CONNECT_TIMEOUT, LATENCY_UNKNOWN},
+    private_link,
+    scope::RouteScope,
+    ENABLED_PREF_KEY, MODEL_NODES_PREF_KEY, ROUTE_PATH,
 };
 use crate::server::preferences::PreferencesStore;
-use futures_util::{SinkExt, StreamExt};
 use serde::{Deserialize, Serialize};
 use std::{
-    collections::HashMap,
-    sync::{Arc, Mutex, OnceLock},
-    time::Duration,
+    collections::{BTreeSet, HashMap},
+    sync::{atomic::Ordering, Mutex, OnceLock},
 };
-use tokio::{sync::Notify, task::JoinHandle};
-use tokio_tungstenite::tungstenite::{self, client::IntoClientRequest, Message};
+use tokio::task::JoinHandle;
 
-const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
-const PING_INTERVAL: Duration = Duration::from_secs(20);
-const MAX_BACKOFF: Duration = Duration::from_secs(30);
-const LOCKED_RETRY: Duration = Duration::from_secs(5 * 60);
-const UNAUTHORIZED_RETRY: Duration = Duration::from_secs(60);
 const MAX_NODES: usize = 16;
 
 #[derive(Debug, Clone, Deserialize)]
@@ -35,8 +34,17 @@ pub(crate) struct ExitTarget {
     pub node_id: String,
     /// The node's Core base URL (`https://…` or `http://…`).
     pub url: String,
-    /// Bearer the node accepts for its owner (a managed user/delegation JWT).
+    /// Bearer the node accepts for its owner (a managed user/delegation JWT,
+    /// or the node token of a self-hosted computer).
     pub token: String,
+    /// What this computer carries for the node. `models` marks one of the
+    /// user's own self-hosted computers: private network only, model provider
+    /// hosts only. Absent means a cloud node (`all`).
+    #[serde(default)]
+    pub scope: RouteScope,
+    /// Stop routing this node and tell it to return to its own network.
+    #[serde(default)]
+    pub detach: bool,
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
@@ -57,10 +65,7 @@ pub(crate) enum LinkState {
 }
 
 struct Link {
-    url: String,
-    token: Arc<Mutex<String>>,
-    state: Arc<Mutex<LinkState>>,
-    wake: Arc<Notify>,
+    shared: LinkShared,
     task: JoinHandle<()>,
 }
 
@@ -77,7 +82,16 @@ fn exit() -> &'static Exit {
     })
 }
 
-/// The user's persisted choice (default off).
+/// The name this computer shows on a node while attached.
+pub(super) fn device_name() -> String {
+    exit()
+        .device_name
+        .lock()
+        .map(|name| name.clone())
+        .unwrap_or_default()
+}
+
+/// The user's persisted choice for cloud nodes (default off).
 pub(crate) async fn enabled(preferences: &PreferencesStore) -> bool {
     preferences
         .get(ENABLED_PREF_KEY)
@@ -87,10 +101,27 @@ pub(crate) async fn enabled(preferences: &PreferencesStore) -> bool {
         .is_some_and(|value| matches!(value.trim(), "true" | "1" | "on" | "yes"))
 }
 
+/// The self-hosted computers the user chose to route (default none).
+async fn model_nodes(preferences: &PreferencesStore) -> BTreeSet<String> {
+    preferences
+        .get(MODEL_NODES_PREF_KEY)
+        .await
+        .ok()
+        .flatten()
+        .and_then(|value| serde_json::from_str::<Vec<String>>(&value).ok())
+        .unwrap_or_default()
+        .into_iter()
+        .collect()
+}
+
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct NodeLinkStatus {
     pub node_id: String,
+    pub scope: RouteScope,
+    /// Round trip of the link's last answered ping.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub latency_ms: Option<u64>,
     #[serde(flatten)]
     pub state: LinkState,
 }
@@ -99,6 +130,8 @@ pub(crate) struct NodeLinkStatus {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ExitStatus {
     pub enabled: bool,
+    /// The self-hosted computers whose model traffic this computer routes.
+    pub model_node_ids: Vec<String>,
     pub nodes: Vec<NodeLinkStatus>,
 }
 
@@ -111,7 +144,11 @@ pub(crate) async fn status(preferences: &PreferencesStore) -> ExitStatus {
                 .iter()
                 .map(|(node_id, link)| NodeLinkStatus {
                     node_id: node_id.clone(),
+                    scope: link.shared.scope,
+                    latency_ms: Some(link.shared.latency_ms.load(Ordering::Acquire))
+                        .filter(|latency| *latency != LATENCY_UNKNOWN),
                     state: link
+                        .shared
                         .state
                         .lock()
                         .map(|state| state.clone())
@@ -123,6 +160,7 @@ pub(crate) async fn status(preferences: &PreferencesStore) -> ExitStatus {
     nodes.sort_by(|left, right| left.node_id.cmp(&right.node_id));
     ExitStatus {
         enabled: enabled(preferences).await,
+        model_node_ids: model_nodes(preferences).await.into_iter().collect(),
         nodes,
     }
 }
@@ -140,6 +178,59 @@ fn valid_target(target: &ExitTarget) -> bool {
         })
 }
 
+/// A node to tell to return to its own network.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Detach {
+    url: String,
+    token: String,
+    scope: RouteScope,
+}
+
+/// What one request from the app asks for.
+struct Plan {
+    /// Links that should run, by node id.
+    wanted: HashMap<String, ExitTarget>,
+    detach: HashMap<String, Detach>,
+    /// The self-hosted computers chosen after this request.
+    model_nodes: BTreeSet<String>,
+}
+
+/// Sort the app's node list. A cloud node runs only while the cloud setting is
+/// on and is detached when it is off, as before. A self-hosted computer is
+/// its own switch: listing it turns it on, whatever the cloud setting says,
+/// and only an explicit `detach` turns it off. A missing or incomplete list
+/// therefore never returns a self-hosted computer to its own network.
+fn plan(enable: bool, targets: Vec<ExitTarget>, chosen: &BTreeSet<String>) -> Plan {
+    let mut plan = Plan {
+        wanted: HashMap::new(),
+        detach: HashMap::new(),
+        model_nodes: chosen.clone(),
+    };
+    for target in targets {
+        let models = target.scope == RouteScope::Models;
+        if models && target.detach {
+            plan.model_nodes.remove(&target.node_id);
+        } else if models {
+            plan.model_nodes.insert(target.node_id.clone());
+        }
+        if target.detach || !(models || enable) {
+            plan.wanted.remove(&target.node_id);
+            plan.detach.insert(
+                target.node_id,
+                Detach {
+                    url: target.url,
+                    token: target.token,
+                    scope: target.scope,
+                },
+            );
+        } else {
+            plan.detach.remove(&target.node_id);
+            plan.wanted.insert(target.node_id.clone(), target);
+        }
+    }
+    plan
+}
+
 /// Apply the user's choice and the app's current node list.
 pub(crate) async fn configure(
     preferences: &PreferencesStore,
@@ -150,10 +241,23 @@ pub(crate) async fn configure(
     if targets.len() > MAX_NODES || !targets.iter().all(valid_target) {
         return Err("invalid node list".to_owned());
     }
+    let chosen = model_nodes(preferences).await;
+    let plan = plan(enable, targets, &chosen);
+    if plan.model_nodes.len() > MAX_NODES {
+        return Err("invalid node list".to_owned());
+    }
     preferences
         .set(ENABLED_PREF_KEY, if enable { "true" } else { "false" })
         .await
         .map_err(|error| format!("could not save the setting: {error}"))?;
+    if plan.model_nodes != chosen {
+        let ids: Vec<&String> = plan.model_nodes.iter().collect();
+        let serialized = serde_json::to_string(&ids).map_err(|error| error.to_string())?;
+        preferences
+            .set(MODEL_NODES_PREF_KEY, &serialized)
+            .await
+            .map_err(|error| format!("could not save the setting: {error}"))?;
+    }
     if let Some(name) = device_name
         .map(|name| {
             name.trim()
@@ -168,61 +272,53 @@ pub(crate) async fn configure(
             *device = name;
         }
     }
+    let detach = apply(enable, plan)?;
+    send_detaches(detach).await;
+    Ok(())
+}
 
-    if !enable {
-        let stopped: Vec<(String, Link)> = exit()
-            .links
-            .lock()
-            .map(|mut links| links.drain().collect())
-            .unwrap_or_default();
-        // Detach every node we were serving and every node the app listed, so
-        // the node returns to its cloud path instead of failing closed.
-        let mut detach: HashMap<String, (String, String)> = HashMap::new();
-        for (node_id, link) in stopped {
-            link.task.abort();
-            let token = link
-                .token
-                .lock()
-                .map(|token| token.clone())
-                .unwrap_or_default();
-            detach.insert(node_id, (link.url, token));
-        }
-        for target in targets {
-            detach.insert(target.node_id, (target.url, target.token));
-        }
-        let client = reqwest::Client::new();
-        for (url, token) in detach.into_values() {
-            let request = client
-                .delete(format!("{}{ROUTE_PATH}", url.trim_end_matches('/')))
-                .bearer_auth(token)
-                .timeout(CONNECT_TIMEOUT)
-                .send();
-            if let Err(error) = request.await {
-                tracing::debug!("local egress: detach request failed: {error}");
-            }
-        }
-        return Ok(());
-    }
-
+/// Stop the links the plan no longer wants and start the new ones. Returns
+/// every node to tell to return to its own network.
+fn apply(enable: bool, plan: Plan) -> Result<HashMap<String, Detach>, String> {
+    let Plan {
+        wanted,
+        mut detach,
+        model_nodes,
+    } = plan;
     let Ok(mut links) = exit().links.lock() else {
         return Err("route state is unavailable".to_owned());
     };
-    let wanted: HashMap<String, ExitTarget> = targets
-        .into_iter()
-        .map(|target| (target.node_id.clone(), target))
-        .collect();
     links.retain(|node_id, link| {
-        let keep = wanted
-            .get(node_id)
-            .is_some_and(|target| target.url == link.url);
+        let scope = link.shared.scope;
+        let keep = match wanted.get(node_id) {
+            Some(target) => target.url == link.shared.url && target.scope == scope,
+            // A request that does not list a chosen self-hosted computer (an
+            // older app, a list still loading) leaves its link running.
+            None => {
+                scope == RouteScope::Models
+                    && model_nodes.contains(node_id)
+                    && !detach.contains_key(node_id)
+            }
+        };
         if !keep {
             link.task.abort();
+            // Turning the cloud setting off returns every cloud node this
+            // computer served to its cloud path, listed or not, instead of
+            // leaving it failing closed.
+            if !enable && scope == RouteScope::All {
+                detach.entry(node_id.clone()).or_insert_with(|| Detach {
+                    url: link.shared.url.clone(),
+                    token: link.shared.token(),
+                    scope,
+                });
+            }
         }
         keep
     });
     for (node_id, target) in wanted {
         if let Some(link) = links.get(&node_id) {
             let changed = link
+                .shared
                 .token
                 .lock()
                 .map(|mut token| {
@@ -232,235 +328,52 @@ pub(crate) async fn configure(
                 })
                 .unwrap_or(false);
             if changed {
-                link.wake.notify_one();
+                link.shared.wake.notify_one();
             }
             continue;
         }
-        let token = Arc::new(Mutex::new(target.token));
-        let state = Arc::new(Mutex::new(LinkState::Connecting));
-        let wake = Arc::new(Notify::new());
-        let task = tokio::spawn(run_link(
-            target.url.clone(),
-            token.clone(),
-            state.clone(),
-            wake.clone(),
-        ));
-        links.insert(
-            node_id,
-            Link {
-                url: target.url,
-                token,
-                state,
-                wake,
-                task,
-            },
-        );
+        let shared = LinkShared::new(target.url, target.scope, target.token);
+        let task = tokio::spawn(run_link(shared.clone()));
+        links.insert(node_id, Link { shared, task });
     }
-    Ok(())
+    Ok(detach)
 }
 
-enum LinkError {
-    Locked,
-    Unauthorized,
-    Other(String),
-}
-
-fn set_state(state: &Mutex<LinkState>, next: LinkState) {
-    if let Ok(mut state) = state.lock() {
-        *state = next;
-    }
-}
-
-async fn run_link(
-    url: String,
-    token: Arc<Mutex<String>>,
-    state: Arc<Mutex<LinkState>>,
-    wake: Arc<Notify>,
-) {
-    let mut backoff = Duration::from_secs(1);
-    loop {
-        set_state(&state, LinkState::Connecting);
-        let bearer = token.lock().map(|token| token.clone()).unwrap_or_default();
-        let wait = match connect_once(&url, &bearer, &state).await {
-            Ok(()) => {
-                backoff = Duration::from_secs(1);
-                backoff
-            }
-            Err(LinkError::Locked) => {
-                set_state(&state, LinkState::DisabledByAdmin);
-                LOCKED_RETRY
-            }
-            Err(LinkError::Unauthorized) => {
-                set_state(&state, LinkState::Unauthorized);
-                UNAUTHORIZED_RETRY
-            }
-            Err(LinkError::Other(error)) => {
-                set_state(&state, LinkState::Offline { error });
-                let wait = backoff;
-                backoff = (backoff * 2).min(MAX_BACKOFF);
-                wait
+/// Tell each node to stop expecting this computer. Best effort: a node that
+/// cannot be reached keeps failing closed until its owner turns the route off
+/// on the node itself.
+async fn send_detaches(detach: HashMap<String, Detach>) {
+    let direct = reqwest::Client::new();
+    for target in detach.into_values() {
+        let client = match target.scope {
+            RouteScope::All => direct.clone(),
+            // A self-hosted computer's credential never leaves the tailnet.
+            RouteScope::Models => {
+                match tokio::time::timeout(CONNECT_TIMEOUT, private_link::client(&target.url)).await
+                {
+                    Ok(Ok(client)) => client,
+                    Ok(Err(error)) => {
+                        tracing::debug!("local egress: detach skipped: {error}");
+                        continue;
+                    }
+                    Err(_) => {
+                        tracing::debug!("local egress: detach skipped: timed out");
+                        continue;
+                    }
+                }
             }
         };
-        // A fresh credential from the app retries immediately.
-        tokio::select! {
-            () = tokio::time::sleep(wait) => {}
-            () = wake.notified() => {}
+        let request = client
+            .delete(format!("{}{ROUTE_PATH}", target.url.trim_end_matches('/')))
+            .bearer_auth(target.token)
+            .timeout(CONNECT_TIMEOUT)
+            .send();
+        if let Err(error) = request.await {
+            tracing::debug!("local egress: detach request failed: {error}");
         }
     }
-}
-
-fn websocket_url(base: &str) -> Result<String, LinkError> {
-    let base = base.trim_end_matches('/');
-    let rest = if let Some(rest) = base.strip_prefix("https://") {
-        format!("wss://{rest}")
-    } else if let Some(rest) = base.strip_prefix("http://") {
-        format!("ws://{rest}")
-    } else {
-        return Err(LinkError::Other("node URL must be http(s)".to_owned()));
-    };
-    Ok(format!("{rest}{ROUTE_WS_PATH}"))
-}
-
-fn dialer() -> Dialer {
-    Arc::new(|host, port| {
-        Box::pin(async move { connect_screened(&host, port, CONNECT_TIMEOUT).await })
-    })
-}
-
-async fn connect_once(url: &str, bearer: &str, state: &Mutex<LinkState>) -> Result<(), LinkError> {
-    let mut request = websocket_url(url)?
-        .into_client_request()
-        .map_err(|error| LinkError::Other(error.to_string()))?;
-    let device = exit()
-        .device_name
-        .lock()
-        .map(|name| name.clone())
-        .unwrap_or_default();
-    let headers = request.headers_mut();
-    headers.insert(
-        "authorization",
-        format!("Bearer {bearer}")
-            .parse()
-            .map_err(|_| LinkError::Unauthorized)?,
-    );
-    if let Ok(value) = device.parse() {
-        headers.insert(DESKTOP_HEADER, value);
-    }
-    let (socket, _) = match tokio::time::timeout(
-        CONNECT_TIMEOUT,
-        // Nagle off: the mux sends one small frame per flush.
-        tokio_tungstenite::connect_async_with_config(request, None, true),
-    )
-    .await
-    {
-        Err(_) => {
-            return Err(LinkError::Other(
-                "timed out connecting to the cloud node".to_owned(),
-            ))
-        }
-        Ok(Err(tungstenite::Error::Http(response))) => {
-            return Err(match response.status().as_u16() {
-                401 | 403 => LinkError::Unauthorized,
-                LOCKED_STATUS => LinkError::Locked,
-                status => LinkError::Other(format!("cloud node answered HTTP {status}")),
-            })
-        }
-        Ok(Err(error)) => return Err(LinkError::Other(error.to_string())),
-        Ok(Ok(connected)) => connected,
-    };
-    set_state(
-        state,
-        LinkState::Connected {
-            since_ms: chrono::Utc::now().timestamp_millis(),
-        },
-    );
-
-    let (mux, mut outbound) = Mux::new(Some(dialer()));
-    let (mut sink, mut stream) = socket.split();
-    let mut ping = tokio::time::interval(PING_INTERVAL);
-    let result = loop {
-        tokio::select! {
-            frame = outbound.recv() => {
-                let Some(frame) = frame else { break Ok(()) };
-                if let Err(error) = sink.send(Message::Binary(frame)).await {
-                    break Err(LinkError::Other(error.to_string()));
-                }
-            }
-            message = stream.next() => match message {
-                Some(Ok(Message::Binary(frame))) => mux.receive(&frame),
-                Some(Ok(Message::Close(_))) | None => break Ok(()),
-                Some(Ok(_)) => {}
-                Some(Err(error)) => break Err(LinkError::Other(error.to_string())),
-            },
-            _ = ping.tick() => {
-                if let Err(error) = sink.send(Message::Ping(Vec::new())).await {
-                    break Err(LinkError::Other(error.to_string()));
-                }
-            }
-        }
-    };
-    mux.close();
-    result
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn target(url: &str) -> ExitTarget {
-        ExitTarget {
-            node_id: "node-1".into(),
-            url: url.into(),
-            token: "jwt".into(),
-        }
-    }
-
-    #[test]
-    fn only_plain_http_bases_are_accepted() {
-        assert!(valid_target(&target("https://node.example:7980")));
-        assert!(valid_target(&target("http://203.0.113.4:7980/")));
-        for url in [
-            "ftp://node",
-            "https://user@node",
-            "https://node/?x=1",
-            "node:7980",
-        ] {
-            assert!(!valid_target(&target(url)), "{url}");
-        }
-        let mut empty = target("https://node");
-        empty.token = " ".into();
-        assert!(!valid_target(&empty));
-    }
-
-    #[test]
-    fn websocket_url_follows_the_node_scheme() {
-        assert_eq!(
-            websocket_url("https://node.example:7980/").ok(),
-            Some(format!("wss://node.example:7980{ROUTE_WS_PATH}"))
-        );
-        assert_eq!(
-            websocket_url("http://203.0.113.4:7980").ok(),
-            Some(format!("ws://203.0.113.4:7980{ROUTE_WS_PATH}"))
-        );
-    }
-
-    #[test]
-    fn link_state_serializes_for_the_desktop() {
-        let status = NodeLinkStatus {
-            node_id: "n".into(),
-            state: LinkState::Connected { since_ms: 5 },
-        };
-        assert_eq!(
-            serde_json::to_value(&status).unwrap(),
-            serde_json::json!({"nodeId": "n", "state": "connected", "connectedSinceMs": 5})
-        );
-        let status = NodeLinkStatus {
-            node_id: "n".into(),
-            state: LinkState::DisabledByAdmin,
-        };
-        assert_eq!(
-            serde_json::to_value(&status).unwrap(),
-            serde_json::json!({"nodeId": "n", "state": "disabled_by_admin"})
-        );
-    }
-}
+#[path = "exit_tests.rs"]
+mod tests;

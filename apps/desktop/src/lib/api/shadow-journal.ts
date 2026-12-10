@@ -41,6 +41,7 @@ export async function getTimeline(
 			.parse(await resp.json());
 		return data.entries ?? [];
 	} catch {
+		// Shadow is an optional sidecar: unreachable or aborted reads the documented null (empty state).
 		return null;
 	}
 }
@@ -72,6 +73,7 @@ export async function getJournal(
 			.parse(await resp.json());
 		return data.journal ?? null;
 	} catch {
+		// Shadow is an optional sidecar: unreachable or aborted reads the documented null (empty state).
 		return null;
 	}
 }
@@ -99,6 +101,7 @@ export async function getWeeklyReview(
 			.parse(await resp.json());
 		return data.review ?? null;
 	} catch {
+		// Shadow is an optional sidecar: unreachable or aborted reads the documented null (empty state).
 		return null;
 	}
 }

@@ -37,6 +37,7 @@ export function blobFromDataUrl(url: string): Blob | null {
 		}
 		return new Blob([bytes], { type });
 	} catch {
+		// Undecodable payload: null, which the card shows as a failed read.
 		return null;
 	}
 }
@@ -71,6 +72,7 @@ export async function blobFromFileUrl(
 		const response = await fetcher(url, { credentials: "omit" });
 		return response.ok ? await response.blob() : null;
 	} catch {
+		// A revoked blob URL: null, which the card shows as a failed read.
 		return null;
 	}
 }

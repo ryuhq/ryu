@@ -100,6 +100,7 @@ function readFromStorage(): InterfaceLevel {
 		const raw = localStorage.getItem(INTERFACE_LEVEL_KEY);
 		return normalizeStoredLevel(raw) ?? DEFAULT_INTERFACE_LEVEL;
 	} catch {
+		// Storage blocked: the documented default level.
 		return DEFAULT_INTERFACE_LEVEL;
 	}
 }
@@ -200,6 +201,7 @@ export function seedInterfaceLevel(): void {
 	try {
 		stored = localStorage.getItem(INTERFACE_LEVEL_KEY);
 	} catch {
+		// Storage blocked: nothing to seed, the shipped defaults apply.
 		return;
 	}
 	if (stored !== null) {

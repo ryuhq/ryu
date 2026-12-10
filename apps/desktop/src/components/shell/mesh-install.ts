@@ -115,6 +115,8 @@ export async function watchMeshInstall(
 				dismissOwnedProgress();
 				return last;
 			}
+			// An unreadable install state only delays a failed verdict; the poll
+			// reads it again and the deadline still ends the wait.
 			installState = await fetchMeshInstallStatus(target, backend).catch(
 				() => null
 			);

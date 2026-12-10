@@ -120,6 +120,7 @@ export function useCreditsWallet(): UseCreditsWallet {
 	}, [activeOrgId]);
 
 	useEffect(() => {
+		// refresh() catches into `error`, which the credits surface renders.
 		refresh().catch(() => undefined);
 	}, [refresh]);
 
@@ -127,6 +128,7 @@ export function useCreditsWallet(): UseCreditsWallet {
 	// browser), so an async webhook top-up shows up without a manual reload.
 	useEffect(() => {
 		const onFocus = () => {
+			// refresh() catches into `error`, which the credits surface renders.
 			refresh().catch(() => undefined);
 		};
 		window.addEventListener("focus", onFocus);

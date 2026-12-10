@@ -125,6 +125,8 @@ export function useOnboardingAgentsStep({
 				return next;
 			});
 		})().catch(() => {
+			// Retry is only offered under the "couldn't check" notice, which stays
+			// up, so a failed retry still shows the true state.
 			if (!cancelledRef.current) {
 				setAgentsRetrying(false);
 			}
@@ -148,7 +150,7 @@ export function useOnboardingAgentsStep({
 		if (ISLAND_ENABLED) {
 			installAndLaunchIsland().catch(() => undefined);
 		}
-		await waitForLocalStack(node, () => cancelledRef.current, localReport);
+		await waitForLocalStack(node, () => cancelledRef.current, localReport, tl);
 		if (cancelledRef.current) {
 			return;
 		}

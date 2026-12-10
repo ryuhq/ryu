@@ -143,6 +143,7 @@ export function useHomeDashboardActions({
 			setDashboardId(dash.id);
 			return dash.id;
 		} catch {
+			// The assistant send rejects a null id with a visible error.
 			return null;
 		}
 	}, [dashboardId, target, refreshList]);

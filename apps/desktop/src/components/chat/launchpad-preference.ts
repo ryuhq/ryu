@@ -14,6 +14,7 @@ function read(): boolean {
 	try {
 		return localStorage.getItem(STORAGE_KEY) === "on";
 	} catch {
+		// Storage unavailable (private mode): the documented default, off.
 		return false;
 	}
 }
@@ -41,8 +42,8 @@ export function setChatLaunchpadEnabled(enabled: boolean): void {
 			localStorage.removeItem(STORAGE_KEY);
 		}
 	} catch {
-		// Storage can be unavailable (private mode); the toggle still applies
-		// for this session through the listeners below.
+		// Storage can be unavailable (private mode); read() then answers the
+		// default (off) too, so the row stays hidden rather than breaking.
 	}
 	for (const listener of listeners) {
 		listener();

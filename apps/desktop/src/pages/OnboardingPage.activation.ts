@@ -215,6 +215,8 @@ export function useOnboardingActivation({
 		const deadline = Date.now() + 30_000;
 		try {
 			while (Date.now() < deadline) {
+				// A failed read is retried on the next tick; the deadline message
+				// below covers a check that never succeeds.
 				const status = await fetchEntitlementStatus().catch(() => null);
 				if (status?.entitlement?.managedInference) {
 					await refreshCredits();

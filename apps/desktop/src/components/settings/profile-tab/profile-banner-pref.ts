@@ -13,6 +13,8 @@ export function parseStoredProfileBanner(
 		const parsed: unknown = JSON.parse(value);
 		return parsed === null ? null : parseMarketplaceWallpaperSelection(parsed);
 	} catch {
+		// Undefined is the "invalid stored banner" answer, which the caller
+		// raises as an error instead of treating it as no banner.
 		return undefined;
 	}
 }

@@ -187,6 +187,29 @@ export function ActionRow({
 	label: string;
 	onClick: () => void;
 }) {
+	const commandNavigation = useProviderCommandNavigation();
+	// Inside the provider command dialog there is no DropdownMenu ancestor, and a
+	// DropdownMenuItem there throws ("Dropdown menu parts must be rendered inside
+	// DropdownMenu"), crashing the whole chat view when a provider is opened.
+	if (commandNavigation) {
+		return (
+			<CommandItem
+				onSelect={() => {
+					commandNavigation.close();
+					onClick();
+				}}
+			>
+				<span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
+					<span className="truncate">{label}</span>
+					{description && (
+						<span className="font-normal text-muted-foreground text-xs">
+							{description}
+						</span>
+					)}
+				</span>
+			</CommandItem>
+		);
+	}
 	return (
 		<DropdownMenuItem
 			className="flex-col items-start"

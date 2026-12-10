@@ -29,6 +29,7 @@ export function readMfaEnrollmentClear(userId: string | null): boolean {
 	try {
 		return localStorage.getItem(mfaEnrollmentClearKeyForUser(userId)) === "1";
 	} catch {
+		// Storage unavailable: no cached clear, so the gate waits for a live read.
 		return false;
 	}
 }

@@ -38,6 +38,7 @@ export function localizeNativeCopy(
 	try {
 		return activeTranslator(text);
 	} catch {
+		// A translator failure keeps the English source text.
 		return text;
 	}
 }
@@ -158,6 +159,7 @@ function localeDigits(locale: string): string | null {
 			? digits.join("")
 			: null;
 	} catch {
+		// Unsupported locale: null sends no digit table, so the shell keeps plain digits.
 		return null;
 	}
 }
@@ -197,6 +199,7 @@ export function buildNativeShellCopy(
 	try {
 		rules = new Intl.PluralRules(locale);
 	} catch {
+		// Unsupported locale tag: English plural rules match the English fallback copy.
 		rules = new Intl.PluralRules("en");
 	}
 	const pluralCategories = Array.from({ length: PLURAL_TABLE_SIZE }, (_, n) =>
@@ -281,6 +284,7 @@ export function cachedOsPreferredLanguages(): string[] | null {
 		const raw = localStorage.getItem(OS_LANGUAGES_CACHE_KEY);
 		return raw ? parseLanguageList(JSON.parse(raw)) : null;
 	} catch {
+		// Optional cache: null just waits for the live OS answer.
 		return null;
 	}
 }
@@ -296,6 +300,7 @@ export async function fetchOsPreferredLanguages(): Promise<string[] | null> {
 			await invokeWhenReady<unknown>("get_os_preferred_languages")
 		);
 	} catch {
+		// An older shell without the command: documented null, the app language applies.
 		return null;
 	}
 	if (list) {

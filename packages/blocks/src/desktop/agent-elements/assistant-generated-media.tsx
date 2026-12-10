@@ -6,6 +6,7 @@ import {
 	VideoGeneration,
 	type VideoGenerationStatus,
 } from "@ryu/ui/components/motion/video-generation.tsx";
+import { VideoPlayer } from "@ryu/ui/components/video-player/video-player.tsx";
 import { safeMediaUrl } from "@ryu/ui/lib/safe-media-url.ts";
 import type React from "react";
 import { useCallback, useState } from "react";
@@ -127,16 +128,6 @@ export interface VideoGenerationPartData {
 	url?: string;
 }
 
-const SECONDS_PER_MINUTE = 60;
-
-/** `4.2` → `"0:04"`. Only ever called with a duration the element reported. */
-function formatClipDuration(seconds: number): string {
-	const whole = Math.round(seconds);
-	const minutes = Math.floor(whole / SECONDS_PER_MINUTE);
-	const rest = whole % SECONDS_PER_MINUTE;
-	return `${minutes}:${rest.toString().padStart(2, "0")}`;
-}
-
 /**
  * The one inline surface for a generated video, in both its pending and its
  * finished state — the twin of {@link AssistantGeneratedImage}. The frame is
@@ -167,19 +158,16 @@ export function AssistantGeneratedVideo({
 		width: number;
 	} | null>(null);
 
-	const handleLoadedMetadata = useCallback(
-		(event: React.SyntheticEvent<HTMLVideoElement>) => {
-			const { duration, videoHeight, videoWidth } = event.currentTarget;
-			if (videoWidth > 0 && videoHeight > 0) {
-				setMeta({
-					duration: Number.isFinite(duration) ? duration : 0,
-					height: videoHeight,
-					width: videoWidth,
-				});
-			}
-		},
-		[]
-	);
+	const handleLoadedMetadata = useCallback((video: HTMLVideoElement) => {
+		const { duration, videoHeight, videoWidth } = video;
+		if (videoWidth > 0 && videoHeight > 0) {
+			setMeta({
+				duration: Number.isFinite(duration) ? duration : 0,
+				height: videoHeight,
+				width: videoWidth,
+			});
+		}
+	}, []);
 
 	// Same budget as the image frame: a portrait clip narrows rather than growing
 	// tall, so BOTH edges stay within the transcript's 360px allowance.
@@ -199,11 +187,8 @@ export function AssistantGeneratedVideo({
 		>
 			<VideoGeneration
 				aspectRatio={meta ? `${meta.width} / ${meta.height}` : "16 / 9"}
-				duration={
-					meta && meta.duration > 0
-						? formatClipDuration(meta.duration)
-						: undefined
-				}
+				// The player's own start screen shows the length once it is known,
+				// so the surface's corner badge would only repeat it.
 				mediaClassName="[&>*]:object-contain [&_video]:object-contain"
 				onRetry={onRetry}
 				poster={safePoster ?? undefined}
@@ -214,17 +199,12 @@ export function AssistantGeneratedVideo({
 				statusText={statusText}
 			>
 				{safeUrl ? (
-					<video
-						aria-label={prompt ?? "Generated video"}
-						controls
+					<VideoPlayer
+						fit="fill"
 						onLoadedMetadata={handleLoadedMetadata}
-						playsInline
 						poster={safePoster ?? undefined}
-						preload="metadata"
 						src={safeUrl}
-					>
-						<a href={safeUrl}>Download video</a>
-					</video>
+					/>
 				) : null}
 			</VideoGeneration>
 		</div>

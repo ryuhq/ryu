@@ -215,6 +215,8 @@ export function InlineFileArtifact({
 		const read = (): Promise<Blob | null> => {
 			const now = latest.current;
 			const request = now.host?.fetchBlob?.(now.payload, now.id);
+			// null is the loader's failure signal: the preview and the card both
+			// show it as failed with Retry, so nothing is hidden.
 			return request ? request.catch(() => null) : Promise.resolve(null);
 		};
 		if (!previewed) {

@@ -400,6 +400,7 @@ export function NewAutomationDialog({
 					<Button
 						disabled={saving || agents.length === 0}
 						onClick={() => {
+							// handleCreate shows its own failures in the dialog's error line.
 							handleCreate().catch(() => undefined);
 						}}
 					>

@@ -213,6 +213,7 @@ function ScopedDefaultsSection({
 			tl
 		);
 		const apply = () => {
+			// save rolls back and toasts its own failure.
 			save(lane, next).catch(() => undefined);
 		};
 		if (!confirmation) {
@@ -337,6 +338,7 @@ function ScopedDefaultsSection({
 								disabled={saving.idle}
 								onValueChange={(v: string | null) => {
 									if (v) {
+										// Rolls back and toasts its own failure.
 										saveIdleSeconds(v).catch(() => undefined);
 									}
 								}}

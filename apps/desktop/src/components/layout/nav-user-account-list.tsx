@@ -46,6 +46,7 @@ import {
 	switchAccount,
 } from "@/lib/auth-client.ts";
 import { openExternal } from "@/lib/tauri-bridge.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import { signInErrorDescription } from "@/src/lib/device-limit-copy.ts";
 // Keep the shared desktop OAuth implementation on the extension build path;
 // the extension swaps only its auth-client module, not this device-flow API.
@@ -150,7 +151,9 @@ export function AccountList({
 			onCode: (info) => {
 				openExternal(
 					localizeVerificationUrl(info.verificationUriComplete)
-				).catch(() => undefined);
+				).catch((error: unknown) => {
+					toastActionError(tl("Could not open the browser"), error, tl);
+				});
 				toast.show({
 					title: "Finish signing in",
 					description: (

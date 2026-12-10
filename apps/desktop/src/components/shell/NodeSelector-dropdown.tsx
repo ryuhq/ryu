@@ -240,6 +240,8 @@ export function NodeSelectorDropdown({
 					<DropdownMenuItem
 						closeOnClick={false}
 						onClick={() => {
+							// A failed re-check shows as the Core status rows; the global
+							// refresh still runs.
 							refresh()
 								.catch(() => undefined)
 								.finally(triggerGlobalRefresh);
@@ -260,9 +262,7 @@ export function NodeSelectorDropdown({
 						onPointerEnter={preloadGatewayDialog}
 					>
 						<HugeiconsIcon icon={Settings01Icon} size={12} />
-						<span className="flex-1">
-							{simpleInterface ? "Device settings" : "Gateway settings"}
-						</span>
+						<span className="flex-1">Computer settings</span>
 					</DropdownMenuItem>
 					<DropdownMenuItem onClick={openManageCloudServers}>
 						<HugeiconsIcon icon={Share08Icon} size={12} />

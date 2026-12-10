@@ -8,6 +8,11 @@
 // desktop is the exit. Core dials out to each node with the node credentials
 // supplied here (and refreshed by the node store); see
 // `apps/core/src/local_egress/` for the tunnel and its fail-closed rules.
+//
+// Below it, one switch per computer the user added to the node list routes
+// that computer's model provider traffic through this one over the tailnet
+// (rows in `DesktopRouteSettings-computers.tsx`). The two choices are
+// independent, and every request sends both lists so neither drops the other.
 
 import { type LiteralMessage, useLiteralMessages } from "@ryu/i18n/react";
 import { Switch } from "@ryu/ui/components/switch.tsx";
@@ -21,11 +26,14 @@ import {
 import { sileo } from "sileo";
 import { getActiveUserId } from "@/lib/auth-client.ts";
 import {
+	computerNodeId,
 	configureDesktopRoute,
 	type DesktopRouteLink,
 	type DesktopRouteStatus,
 	desktopDeviceName,
 	fetchDesktopRoute,
+	modelRouteNodes,
+	type OwnComputer,
 	routableNodes,
 } from "@/src/lib/api/local-egress.ts";
 import {
@@ -33,6 +41,7 @@ import {
 	type ManagedNode,
 } from "@/src/lib/api/managed-nodes.ts";
 import { isLocalNode, useNodeStore } from "@/src/store/useNodeStore.ts";
+import { OwnComputerRoutes } from "./DesktopRouteSettings-computers.tsx";
 import {
 	SettingsGroup,
 	SettingsItem,
@@ -116,6 +125,13 @@ export function DesktopRouteSettings() {
 	const [status, setStatus] = useState<DesktopRouteStatus | null>(null);
 	const [managed, setManaged] = useState<ManagedNode[]>([]);
 	const [saving, setSaving] = useState(false);
+	const [savingComputer, setSavingComputer] = useState<string | null>(null);
+	const listed = useNodeStore((state) => state.localNodes);
+	// The user's other computers: neither this one nor a Ryu Cloud node.
+	const computers = useMemo(
+		() => listed.filter((node) => !(node.managed || isLocalNode(node))),
+		[listed]
+	);
 
 	const refresh = useCallback(async () => {
 		if (!target) {
@@ -137,6 +153,8 @@ export function DesktopRouteSettings() {
 					setManaged(nodes);
 				}
 			})
+			// Neither rejects: fetchManagedNodes resolves null on failure and refresh
+			// catches its own; the poll below retries the status anyway.
 			.catch(() => undefined);
 		refresh().catch(() => undefined);
 		const timer = setInterval(() => {
@@ -161,7 +179,10 @@ export function DesktopRouteSettings() {
 		return null;
 	}
 
-	const links = status.nodes;
+	// Cloud node rows only: a self-hosted computer has its own row below, and
+	// its state never locks the cloud switch.
+	const links = status.nodes.filter((link) => link.scope !== "models");
+	const chosenComputers = status.modelNodeIds ?? [];
 	const lockedByAdmin =
 		links.length > 0 &&
 		links.every((link) => link.state === "disabled_by_admin");
@@ -178,7 +199,7 @@ export function DesktopRouteSettings() {
 				await configureDesktopRoute(target, {
 					enabled,
 					deviceName: desktopDeviceName(),
-					nodes,
+					nodes: [...nodes, ...modelRouteNodes(computers, chosenComputers)],
 				})
 			);
 			if (enabled && nodes.length === 0) {
@@ -199,53 +220,106 @@ export function DesktopRouteSettings() {
 		}
 	};
 
+	const handleComputerToggle = async (computer: OwnComputer, on: boolean) => {
+		const nodeId = computerNodeId(computer.url);
+		const token = computer.token?.trim();
+		if (!token) {
+			sileo.error({
+				title: "This computer has no node token",
+				description:
+					"Add its node token in the node list, then turn routing on again.",
+			});
+			return;
+		}
+		setSavingComputer(nodeId);
+		try {
+			// The cloud nodes go along with fresh credentials while the cloud
+			// setting is on, so this request leaves their links running.
+			const cloud = status.enabled
+				? routableNodes(
+						(await fetchManagedNodes()) ?? managed,
+						getActiveUserId()
+					)
+				: [];
+			const others = chosenComputers.filter((id) => id !== nodeId);
+			setStatus(
+				await configureDesktopRoute(target, {
+					enabled: status.enabled,
+					deviceName: desktopDeviceName(),
+					nodes: [
+						...cloud,
+						...modelRouteNodes(computers, others),
+						{ detach: !on, nodeId, scope: "models", token, url: computer.url },
+					],
+				})
+			);
+		} catch (error) {
+			sileo.error({
+				title: "Could not change model traffic routing",
+				description:
+					error instanceof Error ? error.message : "Try again in a moment.",
+			});
+		} finally {
+			setSavingComputer(null);
+		}
+	};
+
 	return (
-		<SettingsSection
-			caption="Send your cloud nodes' web traffic through this computer, so sites see this computer's IP address. Ryu must stay open on this computer while it is on."
-			title="Traffic routing"
-		>
-			<SettingsGroup>
-				<SettingsItem
-					actions={
-						<Switch
-							aria-label="Route traffic through this computer"
-							checked={status.enabled && !lockedByAdmin}
-							disabled={saving || lockedByAdmin}
-							id="local-egress-route-enabled"
-							onCheckedChange={handleToggle}
-						/>
-					}
-					description={
-						lockedByAdmin
-							? "Disabled by your admin. You can't turn this on."
-							: "Your cloud nodes' browser tabs and cloud tasks use this computer's network. While it is on and this computer is asleep or offline, their web traffic pauses instead of using the cloud. Private and local network addresses stay blocked."
-					}
-					title="Route traffic through this computer"
-				/>
-				{status.enabled && !lockedByAdmin && owned.length === 0 ? (
+		<>
+			<SettingsSection
+				caption="Send your cloud nodes' web traffic through this computer, so sites see this computer's IP address. Ryu must stay open on this computer while it is on."
+				title="Traffic routing"
+			>
+				<SettingsGroup>
 					<SettingsItem
-						description="You don't own any cloud nodes yet. Routing starts automatically when you do."
-						title="Cloud nodes"
-					/>
-				) : null}
-				{status.enabled
-					? links.map((link) => (
-							// One card of node rows: the state reads as the row's value, and
-							// a state that needs attention explains itself in plain sight
-							// (the connection error included), not only in a tooltip.
-							<SettingsItem
-								actions={
-									<span className="text-muted-foreground text-sm">
-										{linkLabel(link)}
-									</span>
-								}
-								description={linkExplanation(link, tl)}
-								key={link.nodeId}
-								title={names.get(link.nodeId) ?? "Cloud node"}
+						actions={
+							<Switch
+								aria-label="Route traffic through this computer"
+								checked={status.enabled && !lockedByAdmin}
+								disabled={saving || lockedByAdmin}
+								id="local-egress-route-enabled"
+								onCheckedChange={handleToggle}
 							/>
-						))
-					: null}
-			</SettingsGroup>
-		</SettingsSection>
+						}
+						description={
+							lockedByAdmin
+								? "Disabled by your admin. You can't turn this on."
+								: "Your cloud nodes' browser tabs and cloud tasks use this computer's network. While it is on and this computer is asleep or offline, their web traffic pauses instead of using the cloud. Private and local network addresses stay blocked."
+						}
+						title="Route traffic through this computer"
+					/>
+					{status.enabled && !lockedByAdmin && owned.length === 0 ? (
+						<SettingsItem
+							description="You don't own any cloud nodes yet. Routing starts automatically when you do."
+							title="Cloud nodes"
+						/>
+					) : null}
+					{status.enabled
+						? links.map((link) => (
+								// One card of node rows: the state reads as the row's value, and
+								// a state that needs attention explains itself in plain sight
+								// (the connection error included), not only in a tooltip.
+								<SettingsItem
+									actions={
+										<span className="text-muted-foreground text-sm">
+											{linkLabel(link)}
+										</span>
+									}
+									description={linkExplanation(link, tl)}
+									key={link.nodeId}
+									title={names.get(link.nodeId) ?? "Cloud node"}
+								/>
+							))
+						: null}
+				</SettingsGroup>
+			</SettingsSection>
+			<OwnComputerRoutes
+				chosenIds={chosenComputers}
+				computers={computers}
+				links={status.nodes}
+				onToggle={handleComputerToggle}
+				savingId={savingComputer}
+			/>
+		</>
 	);
 }

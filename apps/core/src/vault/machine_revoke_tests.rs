@@ -345,11 +345,7 @@ async fn a_lease_recorded_after_the_revoke_tree_stops_the_delete() {
     assert_eq!(refusals, 1);
     // Nothing was deleted, so a retried delete can still revoke the lease.
     assert!(fixture.store.machine_get("ci").await.unwrap().disabled);
-    fixture
-        .store
-        .machine_delete("ci", &actor())
-        .await
-        .unwrap();
+    fixture.store.machine_delete("ci", &actor()).await.unwrap();
     assert!(fixture
         .store
         .lease_get(&late.lease.id)

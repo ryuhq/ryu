@@ -107,6 +107,7 @@ export function ActiveModelControl({
 		}) > 0;
 
 	const openChat = (modelId: string) => {
+		// A failed refetch lands in the model list's own error state.
 		queryClient
 			.invalidateQueries({ queryKey: ["engine-models", target.url] })
 			.catch(() => undefined);
@@ -215,6 +216,7 @@ export function ActiveModelControl({
 			openChat(result.active);
 		},
 		onError: (error) => {
+			// A failed refetch lands in the engine options query's error state.
 			queryClient
 				.invalidateQueries({ queryKey: engineOptionsQueryKey })
 				.catch(() => undefined);
@@ -245,6 +247,7 @@ export function ActiveModelControl({
 					title: "Model is selected, but the local route did not refresh",
 				});
 			}
+			// A failed refetch lands in the active model query's error state.
 			Promise.resolve(
 				queryClient.invalidateQueries({
 					queryKey: [ACTIVE_MODEL_QUERY, "active", target.url],

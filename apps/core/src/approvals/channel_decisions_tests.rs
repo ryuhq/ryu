@@ -234,7 +234,11 @@ async fn a_press_after_the_app_decided_reports_the_app_decision() {
         let fixture = fixture().await;
         let req = raise(&fixture.engine, "gmail.send_email", &["send"]).await;
         let prompt = one_prompt(&fixture.engine).await;
-        fixture.engine.decide(&req.id, false, None, None).await.unwrap();
+        fixture
+            .engine
+            .decide(&req.id, false, None, None)
+            .await
+            .unwrap();
         let decision = fixture
             .engine
             .decide_from_channel(&press(&prompt.token, true, OWNER_CHAT))

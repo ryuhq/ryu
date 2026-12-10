@@ -107,6 +107,27 @@ regexes = [
 ]
 
 [[allowlists]]
+description = "Placeholder PEM blocks in two named test files"
+targetRules = ["private-key"]
+# Both conditions must hold: the finding sits in one of these two test files AND
+# it starts at the placeholder block. The private-key rule matches from one key
+# header to the next, so an entry on the text alone would also silence a real
+# key that follows the placeholder in any other file.
+condition = "AND"
+paths = [
+  # Wraps a `{key}` format argument in a PEM header to prove the diagnostics
+  # redactor removes a key block. The body is a placeholder, not key material.
+  '''(^|/)apps/core/src/sidecar/mcp/builtin_servers/diagnostics/redaction_tests\.rs$''',
+  # Feeds the CLI a four-character body ("b3Bl", base64 of "ope") to prove a
+  # private key on stdin is refused.
+  '''(^|/)apps/cli/src/__tests__/cli\.secrets\.ssh-certs\.test\.ts$''',
+]
+regexes = [
+  '''^-----BEGIN RSA PRIVATE KEY-----\\n\{key\}\\n-----END RSA PRIVATE KEY-----''',
+  '''^-----BEGIN OPENSSH PRIVATE KEY-----\\nb3Bl\\n-----END OPENSSH PRIVATE KEY-----''',
+]
+
+[[allowlists]]
 description = "GitHub's documented example OAuth token, used as a stream DLP fixture"
 targetRules = ["github-oauth"]
 # The example token from GitHub's "Authorizing OAuth apps" docs, used by
@@ -150,4 +171,10 @@ regexes = [
   # packages/blocks/src/web/product-page/profiles-agent-api-b-messaging.ts: the
   # `Idempotency-Key: order-1842-shipped` header of a documented curl example.
   '''^order-1842-shipped$''',
+  # packages/i18n/locales/{,cli/}*.json: the cipher name that opens the
+  # translations of "Aes128-gcm96 keys are 16 bytes".
+  '''^aes128-gcm96$''',
+  # apps/core/src/vault/dynamic/gcp.rs: the Google IAM `keyAlgorithm` enum
+  # value sent to serviceAccounts.keys.create.
+  '''^KEY_ALG_RSA_2048$''',
 ]

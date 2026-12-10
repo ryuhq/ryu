@@ -1,0 +1,158 @@
+name: loop
+
+# The v1 loop test (tests/loop/README.md), run against one release tag on clean
+# runners of all three operating systems.
+#
+#   * loop    (layer a) - download that tag's Core and Gateway, verify each
+#                         against its .sha256, start them isolated on loopback
+#                         with a stub model, and run install, sign in, pick an
+#                         agent, chat, connect an app and run a routine through
+#                         Core's API. An evidence file per step.
+#   * launch  (layer c) - install that tag's desktop app silently, start it,
+#                         check that the Core it starts answers and lists the
+#                         ryu agent, quit, and check that Core stops.
+#
+# Screenshots are off by default. The `shots` input turns them on for the launch
+# job only, and then each shot holds the app window and nothing else on screen.
+#
+# No secrets: the only credential is this job's read-only GITHUB_TOKEN, used by
+# `gh release download` for public release assets. No setup-bun on purpose:
+# the runners stand in for a new user's machine, so a loop step that needs bun
+# fails here exactly as it would for that user.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to test (for example v0.5.1 or a nightly tag)
+        required: true
+        type: string
+      shots:
+        description: Save a screenshot of the app window per launch step
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: loop-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  loop:
+    name: loop (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, plat: windows-x86_64, ext: ".exe" }
+          - { os: macos-15, plat: macos-aarch64, ext: "" }
+          - { os: ubuntu-24.04, plat: linux-x86_64, ext: "" }
+    env:
+      TAG: ${{ inputs.tag }}
+      REPO: ${{ github.repository }}
+      PLAT: ${{ matrix.plat }}
+      EXT: ${{ matrix.ext }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22.24.0
+      - name: Show whether bun is on PATH (a new user has none)
+        shell: bash
+        run: command -v bun || echo "bun: not on PATH"
+      - name: Download Core and Gateway and verify their sha256
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tests/loop/fetch.sh "$TAG" "$RUNNER_TEMP/loop-bin" "ryu-core-$PLAT$EXT" "ryu-gateway-$PLAT$EXT"
+      - name: Run the loop against an isolated Core
+        shell: bash
+        run: |
+          node tests/loop/run.mjs \
+            --core-bin "$RUNNER_TEMP/loop-bin/ryu-core-$PLAT$EXT" \
+            --gateway-bin "$RUNNER_TEMP/loop-bin/ryu-gateway-$PLAT$EXT" \
+            --run-dir "$RUNNER_TEMP/loop-run" \
+            --out loop-out
+      - name: Upload the loop report and logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: loop-${{ matrix.plat }}
+          path: loop-out/
+          if-no-files-found: warn
+          retention-days: 14
+
+  launch:
+    name: launch (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, plat: windows-x86_64, ext: ".exe", installer: "*_x64-setup.exe" }
+          - { os: macos-15, plat: macos-aarch64, ext: "", installer: "*_aarch64.dmg" }
+          - { os: ubuntu-24.04, plat: linux-x86_64, ext: "", installer: "*_amd64.deb" }
+    env:
+      TAG: ${{ inputs.tag }}
+      REPO: ${{ github.repository }}
+      PLAT: ${{ matrix.plat }}
+      EXT: ${{ matrix.ext }}
+      INSTALLER: ${{ matrix.installer }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22.24.0
+      - name: Download Core, Gateway and the desktop installer
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash tests/loop/fetch.sh "$TAG" "$RUNNER_TEMP/loop-bin" "ryu-core-$PLAT$EXT" "ryu-gateway-$PLAT$EXT"
+          gh release download "$TAG" -R "$REPO" -D "$RUNNER_TEMP/installer" -p "$INSTALLER"
+          ls -l "$RUNNER_TEMP/installer"
+      - name: Install the desktop app silently
+        id: install
+        shell: bash
+        run: bash tests/loop/install-app.sh "$RUNNER_TEMP/installer" "$RUNNER_TEMP/Apps" >> "$GITHUB_OUTPUT"
+      - name: Start the app, check its Core, quit
+        shell: bash
+        env:
+          APP: ${{ steps.install.outputs.app }}
+          IDENTIFIER: ${{ steps.install.outputs.identifier }}
+          SHOTS: ${{ inputs.shots && 'on' || 'off' }}
+        run: |
+          wrap=""
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            # xdotool finds the app's window and imagemagick saves only that window.
+            pkgs="xvfb"
+            [ "$SHOTS" = on ] && pkgs="xvfb xdotool imagemagick"
+            sudo apt-get install -y $pkgs >/dev/null
+            wrap="xvfb-run -a"
+          fi
+          $wrap node tests/loop/launch.mjs \
+            --app "$APP" \
+            --identifier "$IDENTIFIER" \
+            --data "$RUNNER_TEMP/ryu-launch" \
+            --core-bin "$RUNNER_TEMP/loop-bin/ryu-core-$PLAT$EXT" \
+            --gateway-bin "$RUNNER_TEMP/loop-bin/ryu-gateway-$PLAT$EXT" \
+            --shots "$SHOTS" \
+            --out launch-out
+      - name: Upload the launch report, screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: launch-${{ matrix.plat }}
+          path: launch-out/
+          if-no-files-found: warn
+          retention-days: 14

@@ -46,7 +46,13 @@ async fn stale_retry_lease(
     issued: Option<&str>,
 ) -> String {
     store
-        .dynamic_put_role("rb", &webhook(url), Some(600), Some(600), &AuditActor::system())
+        .dynamic_put_role(
+            "rb",
+            &webhook(url),
+            Some(600),
+            Some(600),
+            &AuditActor::system(),
+        )
         .await
         .unwrap();
     let id = store
@@ -138,7 +144,13 @@ async fn a_managers_identical_save_does_not_rebind() {
     let (url, seen) = target().await;
     let id = stale_retry_lease(&store, &url, "delegate", Some("gen_old:manager")).await;
     store
-        .dynamic_put_role("rb", &webhook(&url), Some(600), Some(600), &AuditActor::system())
+        .dynamic_put_role(
+            "rb",
+            &webhook(&url),
+            Some(600),
+            Some(600),
+            &AuditActor::system(),
+        )
         .await
         .unwrap();
     assert_refused(&store, &id, &seen).await;
@@ -164,12 +176,19 @@ async fn a_delegates_acknowledgement_does_not_rebind() {
         .await
         .unwrap_err();
     assert!(
-        matches!(error.downcast_ref::<VaultError>(), Some(VaultError::Denied(_))),
+        matches!(
+            error.downcast_ref::<VaultError>(),
+            Some(VaultError::Denied(_))
+        ),
         "{error:#}"
     );
     assert!(audits(&store, "dynamic.role.rebind").await.is_empty());
     assert_eq!(
-        store.lease_issued_role_version(&id).await.unwrap().as_deref(),
+        store
+            .lease_issued_role_version(&id)
+            .await
+            .unwrap()
+            .as_deref(),
         Some("gen_old:manager")
     );
 }
@@ -181,7 +200,13 @@ async fn a_managers_changed_save_rebinds_and_is_audited() {
     let (issuer, issuer_seen) = target().await;
     let id = stale_retry_lease(&store, &decoy, "delegate", Some("gen_old:manager")).await;
     store
-        .dynamic_put_role("rb", &webhook(&issuer), Some(600), Some(600), &AuditActor::system())
+        .dynamic_put_role(
+            "rb",
+            &webhook(&issuer),
+            Some(600),
+            Some(600),
+            &AuditActor::system(),
+        )
         .await
         .unwrap();
     assert_eq!(reap(&store).await, 1);
@@ -193,7 +218,10 @@ async fn a_managers_changed_save_rebinds_and_is_audited() {
     assert_eq!(rebinds[0]["reboundRetryLeases"], 1);
     assert_eq!(rebinds[0]["acknowledged"], false);
     assert_eq!(rebinds[0]["configChanged"], true);
-    assert_eq!(rebinds[0]["previousTarget"]["url"], webhook::url_origin(&decoy));
+    assert_eq!(
+        rebinds[0]["previousTarget"]["url"],
+        webhook::url_origin(&decoy)
+    );
     assert_eq!(rebinds[0]["target"]["url"], webhook::url_origin(&issuer));
 }
 
@@ -234,7 +262,13 @@ async fn an_unbound_retry_lease_is_refused_until_a_manager_confirms_its_role() {
     assert_refused(&store, &id, &seen).await;
     // A manager's identical save re-stamps the writer but is no rebind.
     store
-        .dynamic_put_role("rb", &webhook(&url), Some(600), Some(600), &AuditActor::system())
+        .dynamic_put_role(
+            "rb",
+            &webhook(&url),
+            Some(600),
+            Some(600),
+            &AuditActor::system(),
+        )
         .await
         .unwrap();
     assert_refused(&store, &id, &seen).await;
@@ -259,7 +293,13 @@ async fn the_writer_is_part_of_the_bound_version() {
     let store = PluginSecretStore::in_memory().unwrap();
     let (url, seen) = target().await;
     store
-        .dynamic_put_role("rb", &webhook(&url), Some(600), Some(600), &AuditActor::system())
+        .dynamic_put_role(
+            "rb",
+            &webhook(&url),
+            Some(600),
+            Some(600),
+            &AuditActor::system(),
+        )
         .await
         .unwrap();
     let version = {
@@ -309,15 +349,28 @@ async fn a_failed_rebind_rolls_back_the_role_write_and_its_audit_rows() {
     }
     // A manager's changed save, so it must rebind; the rebind fails.
     let error = store
-        .dynamic_put_role("rb", &webhook(&issuer), Some(600), Some(600), &AuditActor::system())
+        .dynamic_put_role(
+            "rb",
+            &webhook(&issuer),
+            Some(600),
+            Some(600),
+            &AuditActor::system(),
+        )
         .await
         .unwrap_err();
-    assert!(format!("{error:#}").contains("injected rebind failure"), "{error:#}");
+    assert!(
+        format!("{error:#}").contains("injected rebind failure"),
+        "{error:#}"
+    );
     assert_eq!(role_row(&store).await, before);
     assert_eq!(audits(&store, "dynamic.role.put").await.len(), puts_before);
     assert!(audits(&store, "dynamic.role.rebind").await.is_empty());
     assert_eq!(
-        store.lease_issued_role_version(&id).await.unwrap().as_deref(),
+        store
+            .lease_issued_role_version(&id)
+            .await
+            .unwrap()
+            .as_deref(),
         Some("gen_old:manager")
     );
 }

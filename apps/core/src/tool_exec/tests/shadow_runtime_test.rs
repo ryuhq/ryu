@@ -270,6 +270,9 @@ async fn shipped_shadow_runnables_reach_core_http_runtime_with_expected_requests
             format!("Bearer {TEST_NODE_TOKEN}")
         );
         assert_eq!(request["body"], "", "GET tools send no body");
+        // Core marks every tool request to itself, so a route that only a
+        // person may use (capture consent) can refuse it.
+        assert_eq!(request["toolCall"], "1", "{path}");
     }
     assert!(requests
         .iter()
@@ -338,6 +341,7 @@ async fn shipped_shadow_runnables_reach_core_http_runtime_with_expected_requests
     assert_eq!(post["query"], Value::Null);
     assert_eq!(post["host"], local_host);
     assert_eq!(post["authorization"], format!("Bearer {TEST_NODE_TOKEN}"));
+    assert_eq!(post["toolCall"], "1");
     assert_eq!(
         serde_json::from_str::<Value>(post["body"].as_str().unwrap()).unwrap(),
         goal

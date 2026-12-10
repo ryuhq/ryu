@@ -20,6 +20,8 @@ export function IslandCaptureSections({
 	shadow,
 	writeConsent,
 }: IslandCaptureSectionsProps) {
+	// setFrames and setPaused never reject: failures show as captureError or
+	// persistenceError below, so their `.catch(() => undefined)` drops nothing.
 	return (
 		<>
 			<SettingsSection

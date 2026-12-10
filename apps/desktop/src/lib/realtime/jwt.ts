@@ -73,6 +73,7 @@ function readSessionToken(): string | null {
 	try {
 		return getActiveToken();
 	} catch {
+		// Unreadable token storage reads as signed out; rooms join anonymously.
 		return null;
 	}
 }
@@ -132,6 +133,7 @@ function readJwtClaims(token: string) {
 		);
 		return parsed.success ? parsed.data : null;
 	} catch {
+		// Documented: a malformed token has no claims.
 		return null;
 	}
 }
@@ -175,6 +177,7 @@ async function exchange(sessionToken: string): Promise<string | null> {
 		const body = jwtTokenResponseSchema.safeParse(await resp.json());
 		return body.success ? body.data.token : null;
 	} catch {
+		// Documented: on failure or timeout the room falls back to anonymous.
 		return null;
 	}
 }

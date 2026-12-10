@@ -275,6 +275,7 @@ function SkillSourcePicker({
 													})}
 													disabled={sourceActionId !== null || customIndex <= 0}
 													onClick={() => {
+														// Never rejects; a failure is shown in addError below.
 														runSourceAction(source.id, () =>
 															reorderMarketplace(source.id, "up")
 														).catch(() => undefined);
@@ -296,6 +297,7 @@ function SkillSourcePicker({
 														customIndex === customSources.length - 1
 													}
 													onClick={() => {
+														// Never rejects; a failure is shown in addError below.
 														runSourceAction(source.id, () =>
 															reorderMarketplace(source.id, "down")
 														).catch(() => undefined);
@@ -315,6 +317,7 @@ function SkillSourcePicker({
 													disabled={sourceActionId !== null}
 													loading={busy}
 													onClick={() => {
+														// Never rejects; a failure is shown in addError below.
 														runSourceAction(source.id, () =>
 															removeMarketplace(source.id)
 														).catch(() => undefined);
@@ -371,6 +374,7 @@ function SkillSourcePicker({
 								disabled={sourceActionId !== null}
 								loading={addingMarketplace}
 								onClick={() => {
+									// Never rejects; a failure is shown in addError above.
 									submit().catch(() => undefined);
 								}}
 								size="sm"

@@ -74,6 +74,7 @@ export function appStoreListingUrl(
 	try {
 		return new URL(candidate).protocol === "https:" ? candidate : null;
 	} catch {
+		// Documented above: a value that is not a URL is not a listing.
 		return null;
 	}
 }

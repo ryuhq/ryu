@@ -197,6 +197,7 @@ export default function ToolsLibrary() {
 			<QuietEmpty
 				action={
 					<Button
+						// A failed refetch lands in serversError, which this empty state shows.
 						onClick={() => reload().catch(() => undefined)}
 						size="sm"
 						variant="outline"
@@ -319,6 +320,7 @@ export default function ToolsLibrary() {
 							<span>{toolsStatus}</span>
 							{toolsError && (
 								<Button
+									// A failed refetch lands in toolsError, shown in this row.
 									onClick={() => void reload().catch(() => undefined)}
 									size="sm"
 									variant="outline"

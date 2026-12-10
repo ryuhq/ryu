@@ -32,6 +32,7 @@ import { useChatComposerResources } from "./ChatPage.composer-resources.ts";
 import { useChatConversationState } from "./ChatPage.conversation-state.ts";
 import { useChatConversationSync } from "./ChatPage.conversation-sync.ts";
 import { useChatDraftsAndRewind } from "./ChatPage.drafts-rewind.ts";
+import { useChatFirstChatHold } from "./ChatPage.first-chat-hold.ts";
 import { useChatForkAndVersions } from "./ChatPage.fork-versions.ts";
 import { useChatGoals } from "./ChatPage.goals.ts";
 import { useChatHistoryLoading } from "./ChatPage.history-loading.ts";
@@ -84,6 +85,7 @@ export default function ChatPage({
 	Object.assign(scope, useChatRealtimeRoom(scope));
 	Object.assign(scope, useChatPresence(scope));
 	Object.assign(scope, useChatAttachments(scope));
+	Object.assign(scope, useChatFirstChatHold(scope));
 	Object.assign(scope, useChatSend(scope));
 	Object.assign(scope, useChatSideChats(scope));
 	Object.assign(scope, useChatPanelRequests(scope));

@@ -74,6 +74,7 @@ function readScopedRecord<T extends { accountId: string }>(
 			schema
 		);
 	} catch {
+		// Unreadable storage reads as no record, which never restricts updates.
 		return null;
 	}
 }

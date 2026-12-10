@@ -33,6 +33,8 @@ function readStoredModes(storageKey: string): Record<string, string> | null {
 			)
 		);
 	} catch {
+		// Blocked storage, or a legacy plain-mode value that is not JSON: the
+		// caller treats null as "no per-tab map" and reads the legacy value.
 		return null;
 	}
 }
@@ -51,6 +53,7 @@ export function readTabViewMode<T extends string>({
 		const candidate = modes?.[tabKey] ?? (modes === null ? raw : null);
 		return validModes.find((mode) => mode === candidate) ?? defaultMode;
 	} catch {
+		// Storage blocked (private mode, policy): the default view.
 		return defaultMode;
 	}
 }

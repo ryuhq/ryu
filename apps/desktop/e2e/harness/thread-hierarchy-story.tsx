@@ -14,12 +14,25 @@
 //   current=ID         the thread to open first (the deepest session by default)
 //   tree=missing       answer the tree route with 404, as a Core that predates
 //                      it does, so the Sessions list falls back to one level
+//   beside=N           how many threads sit beside the deepest session (3 by
+//                      default, 0 to 3), fewer for a small nest
+//   wide=N             N more sessions spawned by the bot's main thread (none
+//                      by default, 60 at most), for a wide level in the graph
+//
+// A spec moves the nest on by dispatching `story:nest-moved` on the window:
+// from then on the tree route reports the waiting session `docs` as done and
+// a new session below it, as a nest does while its sessions run.
 //
 // The node is faked at `fetch`: the story answers the hierarchy routes (the
 // sessions a thread spawned, and the whole tree it sits in) from the same
 // fixture the breadcrumb reads, so the bar's own client code runs unchanged
 // and no Core is needed.
+//
+// The official catalogs load as in the app (`LanguagePackBridge.tsx` imports
+// them first): without them only the few words of the built-in pack read in
+// Arabic, and every other `tl()` label and plain text stays English.
 
+import "@ryu/i18n/official-catalog";
 import { I18nProvider } from "@ryu/i18n/react";
 import { I18nDirectionProvider } from "@ryu/ui/components/direction.tsx";
 import { useState } from "react";
@@ -33,6 +46,11 @@ const theme = params.get("theme") === "light" ? "light" : "dark";
 const arabic = params.get("locale") === "ar";
 const depth = Math.min(Math.max(Number(params.get("depth") ?? "5") || 5, 1), 7);
 const treeMissing = params.get("tree") === "missing";
+const wide = Math.min(Math.max(Number(params.get("wide") ?? "0") || 0, 0), 60);
+const besideParam = Number(params.get("beside") ?? "3");
+const besideCount = Number.isFinite(besideParam)
+	? Math.min(Math.max(besideParam, 0), 3)
+	: 3;
 
 const MINUTE = 60_000;
 const loadedAt = Date.now();
@@ -157,7 +175,7 @@ function fixture(): Conversation[] {
 				["docs", "Update the upload docs page", "awaiting_input", 20],
 				["macos", "Check the macOS build", "failed", 10],
 			];
-	for (const [id, title, runStatus, age] of beside) {
+	for (const [id, title, runStatus, age] of beside.slice(0, besideCount)) {
 		conversations.push(
 			thread(
 				id,
@@ -168,6 +186,20 @@ function fixture(): Conversation[] {
 					createdAt: loadedAt - (age + 25) * MINUTE,
 					runStatus,
 					updatedAt: loadedAt - age * MINUTE,
+				}
+			)
+		);
+	}
+	for (let index = 0; index < wide; index += 1) {
+		conversations.push(
+			thread(
+				`wide-${index + 1}`,
+				`${arabic ? "مهمة جانبية" : "Side task"} ${index + 1}`,
+				{ projectId: "atlas", spawnedByConversationId: "scout" },
+				{
+					agentId: index % 2 ? "quill" : "scout",
+					runStatus: SESSION_STATUSES[index % 4],
+					updatedAt: loadedAt - (40 + index) * MINUTE,
 				}
 			)
 		);
@@ -232,6 +264,34 @@ function treeOf(id: string) {
 	return { nodes, truncated: false };
 }
 
+/** Set once a spec dispatched `story:nest-moved`. */
+let nestMoved = false;
+window.addEventListener("story:nest-moved", () => {
+	nestMoved = true;
+});
+
+/** The tree as it reads once the nest has moved on: `docs` done, one new session. */
+function treeLater(id: string) {
+	const tree = treeOf(id);
+	const docs = tree.nodes.find((node) => node.conversation.id === "docs");
+	if (!docs) {
+		return tree;
+	}
+	docs.conversation.run_status = "completed";
+	docs.conversation.updated_at = Date.now();
+	tree.nodes.push({
+		conversation: {
+			...docs.conversation,
+			id: "followup",
+			run_status: "running",
+			spawned_by_conversation_id: "docs",
+			title: arabic ? "نشر صفحة التوثيق" : "Publish the docs page",
+		},
+		parent_id: "docs",
+	});
+	return tree;
+}
+
 const HIERARCHY_ROUTE = /^\/api\/hierarchy\/threads\/([^/]+)\/(sessions|tree)$/;
 const nodeFetch = window.fetch.bind(window);
 window.fetch = (input, init) => {
@@ -254,7 +314,7 @@ window.fetch = (input, init) => {
 		return Promise.resolve(
 			treeMissing
 				? Response.json({ error: "not found" }, { status: 404 })
-				: Response.json(treeOf(id))
+				: Response.json(nestMoved ? treeLater(id) : treeOf(id))
 		);
 	}
 	return Promise.resolve(

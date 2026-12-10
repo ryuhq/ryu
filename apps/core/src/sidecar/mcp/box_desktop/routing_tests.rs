@@ -58,7 +58,10 @@ fn webmcp_verbs_go_to_the_box_browser_and_keep_their_annotations() {
     .is_err());
     let rows = capability_tools::session_box_tools(&[]);
     let read_only = |id: &str| {
-        let row = rows.iter().find(|row| row.id == id).expect("listed for a Box");
+        let row = rows
+            .iter()
+            .find(|row| row.id == id)
+            .expect("listed for a Box");
         row.annotations.as_ref().expect("annotated")["readOnlyHint"].as_bool()
     };
     assert_eq!(read_only("browser.list_webmcp_tools"), Some(true));

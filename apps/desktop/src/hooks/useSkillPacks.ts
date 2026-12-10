@@ -74,7 +74,8 @@ export function useSkillPacks() {
 
 	// A pack's members install through the same per-skill paths the catalog uses,
 	// so installing a pack invalidates the pack list (counts) AND the catalog list
-	// (installed flags) — one mutation, both caches.
+	// (installed flags): one mutation, both caches. Refetch failures land in
+	// each query's own error state.
 	const installMutation = useMutation({
 		mutationFn: (id: string) => installSkillPack({ url, token, userJwt }, id),
 		onSettled: () => {
@@ -133,6 +134,7 @@ export function useSkillPacks() {
 		installing: installMutation.isPending ? openedId : null,
 		install,
 		refresh: () => {
+			// A failed refetch lands in `listQuery.error`, shown as `error`.
 			Promise.resolve(
 				qc.invalidateQueries({ queryKey: ["skills", "packs", url] })
 			).catch(() => undefined);

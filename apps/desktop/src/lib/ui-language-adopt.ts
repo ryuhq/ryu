@@ -49,6 +49,7 @@ function fixedPackId(raw: string | null): string | null | undefined {
 			? parsed.packId
 			: undefined;
 	} catch {
+		// Malformed stored value: not a fixed choice, so Desktop keeps its own.
 		return;
 	}
 }
@@ -97,6 +98,7 @@ export async function readAdoptableUiLanguage(
 		try {
 			raw = await getPreference(target, UI_LANGUAGE_PREF_KEY);
 		} catch {
+			// Adoption is optional: on a failed read Desktop keeps its own choice.
 			return null;
 		}
 		if (
@@ -138,6 +140,7 @@ export function fixedPackLoading(
 	try {
 		saved = localStorage.getItem(LANGUAGE_PACK_STORAGE_KEY);
 	} catch {
+		// No readable saved pack means nothing is waiting to load.
 		return false;
 	}
 	return saved !== null && !availablePacks.some((pack) => pack.id === saved);

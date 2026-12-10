@@ -122,6 +122,7 @@ export function ImportThreadsDialog({
 
 	useEffect(() => {
 		if (open && agentId) {
+			// loadThreads reports its own failure in `error`.
 			loadThreads(agentId).catch(() => undefined);
 		}
 		return () => {

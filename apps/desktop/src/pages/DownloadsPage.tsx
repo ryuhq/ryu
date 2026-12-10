@@ -101,6 +101,7 @@ export default function DownloadsPage() {
 	const onRefresh = useCallback(() => {
 		setRefreshHeld(true);
 		refresh();
+		// A failed refetch lands in the query's own error state.
 		historyQuery.refetch().catch(() => undefined);
 		setTimeout(() => setRefreshHeld(false), MIN_REFRESH_MS);
 	}, [historyQuery, refresh]);
@@ -141,6 +142,7 @@ export default function DownloadsPage() {
 													id: "clear-unfinished",
 													label: "Clear unfinished",
 													onSelect: () => {
+														// clearUnfinished toasts its own failure.
 														clearUnfinished().catch(() => undefined);
 													},
 												},
@@ -156,6 +158,7 @@ export default function DownloadsPage() {
 													// clearing the durable log server-side does not
 													// invalidate its cache.
 													onSelect: () => {
+														// clearFinished toasts its own failure.
 														clearFinished()
 															.then(() => historyQuery.refetch())
 															.catch(() => undefined);

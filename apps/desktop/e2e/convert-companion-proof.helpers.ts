@@ -139,7 +139,7 @@ export function makePcmWavFixture(): Buffer {
 }
 
 export function appFrame(page: Page): FrameLocator {
-	return page.frameLocator(FRAME_SELECTOR);
+	return page.frameLocator(FRAME_SELECTOR).frameLocator("#ryu-app-frame");
 }
 
 export function previewFrame(page: Page): FrameLocator {

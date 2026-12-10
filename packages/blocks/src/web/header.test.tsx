@@ -272,3 +272,15 @@ test("portal header keeps the normal muted token when not inverted", () => {
 	);
 	expect(html).not.toContain("dark:[--muted:");
 });
+
+test("the release theme swaps the outline logo for the painted Ryu mark", async () => {
+	const { ReleaseMark } = await import("./release-mark.tsx");
+	const themed = renderToStaticMarkup(
+		createElement(Header, { brandMark: createElement(ReleaseMark) })
+	);
+	expect(themed).toContain("data-release-mark");
+	expect(themed).toContain('src="/content/release/pdoom/ryu-body.webp"');
+	expect(renderToStaticMarkup(createElement(Header))).not.toContain(
+		"data-release-mark"
+	);
+});

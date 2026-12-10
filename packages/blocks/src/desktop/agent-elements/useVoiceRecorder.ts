@@ -117,6 +117,7 @@ export function useVoiceRecorder({
 		streamRef.current = null;
 
 		if (ctx && ctx.state !== "closed") {
+			// Cleanup: the tracks are already stopped and the clip is kept.
 			ctx.close().catch(() => undefined);
 		}
 		ctxRef.current = null;

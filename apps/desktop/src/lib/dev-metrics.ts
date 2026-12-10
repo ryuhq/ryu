@@ -36,6 +36,7 @@ function readGate(): boolean {
 	try {
 		return localStorage.getItem(DEV_MODE_KEY) === "true";
 	} catch {
+		// Storage blocked: dev metrics stay off, the safe default for a dev-only gate.
 		return false;
 	}
 }
@@ -154,6 +155,7 @@ function pathOf(url: string): string {
 			new URL(url, globalThis.location?.href ?? "http://localhost").pathname
 		);
 	} catch {
+		// Not a URL: aggregate on the raw string instead, it is only a metrics key.
 		return normalizePath(url);
 	}
 }

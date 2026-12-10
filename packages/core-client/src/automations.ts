@@ -153,6 +153,7 @@ export async function createScheduledAgentWorkflow(
 				.filter((workflow) =>
 					isGeneratedScheduledAgentWorkflow(workflow, args.agentId)
 				)
+				// One leftover that will not delete must not stop the others.
 				.map((workflow) =>
 					deleteWorkflow(target, workflow.id).catch(() => undefined)
 				)

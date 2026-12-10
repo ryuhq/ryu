@@ -66,6 +66,7 @@ export function DataFolderSection({
 								<Button
 									disabled={busy}
 									onClick={() => {
+										// doReset toasts its own failure; nothing reaches here.
 										doReset().catch(() => undefined);
 									}}
 									size="sm"

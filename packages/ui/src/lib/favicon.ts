@@ -3,6 +3,7 @@ export function getFaviconUrl(value: string) {
 	try {
 		return new URL("/favicon.ico", value).toString();
 	} catch {
+		// Not a URL, so there is no favicon to point at.
 		return null;
 	}
 }

@@ -23,6 +23,7 @@ function originFromUrl(raw: string): string | null {
 		}
 		return parsed.origin;
 	} catch {
+		// A malformed URL is simply not a shareable origin.
 		return null;
 	}
 }
@@ -72,6 +73,7 @@ function lanOriginFromNodeUrl(
 		const port = active.port ? `:${active.port}` : "";
 		return originFromUrl(`${active.protocol}//${formattedHost}${port}`);
 	} catch {
+		// A malformed node URL yields no LAN origin; other origins still apply.
 		return null;
 	}
 }
@@ -87,6 +89,7 @@ function meshOrigin(hostname: string, nodeUrl: string): string | null {
 		const formattedHost = host.includes(":") ? `[${host}]` : host;
 		return originFromUrl(`http://${formattedHost}:${port}`);
 	} catch {
+		// A malformed node URL yields no mesh origin; other origins still apply.
 		return null;
 	}
 }

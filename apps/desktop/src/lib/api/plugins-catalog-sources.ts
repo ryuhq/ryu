@@ -9,7 +9,9 @@ import type {
 	VersionSnapshot,
 } from "@ryu/marketplace/catalog/types";
 import { gatewayJsonValueSchema } from "@/src/lib/api/gateway-json-contracts.ts";
+import { reportError } from "../crash.ts";
 import {
+	ApiError,
 	type ApiTarget,
 	authenticatedFetch,
 	makeHeaders,
@@ -280,7 +282,9 @@ export async function fetchPluginCatalogDetail(
  *
  *  Resolves to `null` rather than throwing when the tag has no readable manifest —
  *  the normal case for tags predating the listing being packaged, which the UI
- *  renders as "not published at this tag", not as a failure. */
+ *  renders as "not published at this tag", not as a failure. Any other failure
+ *  also resolves to `null`, since the panel has no error state, but is
+ *  reported so it does not hide behind that answer. */
 export async function fetchPluginVersionDetail(
 	target: ApiTarget,
 	repo: string,
@@ -294,7 +298,11 @@ export async function fetchPluginVersionDetail(
 			undefined,
 			versionSnapshotResponseCodec
 		);
-	} catch {
+	} catch (error) {
+		// Core answers 404 for a tag with no readable manifest: the normal case.
+		if (!(error instanceof ApiError && error.status === 404)) {
+			reportError(error, { tags: { area: "plugin-version-detail" } });
+		}
 		return null;
 	}
 }
@@ -330,6 +338,7 @@ export async function fetchPluginChannels(
 		);
 		return body.channels ?? [];
 	} catch {
+		// Documented above: no trains known, so the caller renders no picker.
 		return [];
 	}
 }

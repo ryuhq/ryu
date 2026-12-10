@@ -58,6 +58,8 @@ export function useGitPullRequest(
 			target.token ?? null,
 			target.userJwt ?? null,
 		],
+		// Documented above: an unavailable Pull Requests app reads as no metadata,
+		// so local Git stays usable; the 30s poll asks again.
 		queryFn: ({ signal }) =>
 			fetchPullRequestForBranch(
 				target,
@@ -108,6 +110,8 @@ export function useLinkedPullRequest(
 			target.token ?? null,
 			target.userJwt ?? null,
 		],
+		// The hover card only omits its pull request section on null (it claims
+		// nothing), and the poll asks again.
 		queryFn: ({ signal }) =>
 			fetchPullRequestByUrl(target, url, signal).catch(() => null),
 		enabled,

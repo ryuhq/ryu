@@ -278,7 +278,10 @@ fn copied_credentials_are_marked_sensitive() {
     let copied = agent_headers(&incoming).unwrap();
     assert!(copied.get(VAULT_TOKEN_HEADER).unwrap().is_sensitive());
     let mut incoming = HeaderMap::new();
-    incoming.insert(BROKER_SESSION_HEADER, HeaderValue::from_static("rvb_session"));
+    incoming.insert(
+        BROKER_SESSION_HEADER,
+        HeaderValue::from_static("rvb_session"),
+    );
     let copied = agent_headers(&incoming).unwrap();
     assert!(copied.get(header::AUTHORIZATION).unwrap().is_sensitive());
 }

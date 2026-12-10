@@ -20,6 +20,7 @@ function processEnv(): Record<string, string | undefined> {
 		).process;
 		return processLike?.env ?? {};
 	} catch {
+		// A sandbox that throws on process access has no env to read (see header).
 		return {};
 	}
 }
@@ -38,6 +39,7 @@ export function createEnvReader(source: RyuEnvSource | undefined): EnvReader {
 		try {
 			value = values[name];
 		} catch {
+			// A throwing env getter reads as unset, as the header promises.
 			return undefined;
 		}
 		if (typeof value !== "string") {

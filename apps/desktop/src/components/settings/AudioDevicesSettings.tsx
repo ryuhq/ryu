@@ -52,6 +52,8 @@ export function AudioDevicesSettings() {
 	>("unknown");
 	const [deviceError, setDeviceError] = useState(false);
 
+	// Never rejects: a refused permission and a failed device list both show a
+	// card below, so `.catch(() => undefined)` on refresh drops nothing.
 	const refresh = useCallback(async () => {
 		setDeviceError(false);
 		const granted = await ensureMicPermission();
@@ -184,6 +186,8 @@ export function AudioDevicesSettings() {
 						{canOpenMicrophoneSettings() && (
 							<Button
 								onClick={() => {
+									// If the deep link fails, the text beside it already says
+									// to open system settings by hand.
 									openMicrophoneSettings().catch(() => undefined);
 								}}
 								size="sm"

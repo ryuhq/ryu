@@ -10,7 +10,7 @@
   "version": "0.1.15",
   "stability": "experimental",
   "category": "Developer Tools",
-  "description": "Author a user-owned Agent Skill (SKILL.md): front-matter fields (name / description / allowed tools / always-on), a markdown body editor, debounced autosave, and server-backed undoable version history.",
+  "description": "Write your own Agent Skill, including its name, description and instructions. Changes save automatically, and a version history lets you undo them.",
   "tagline": "Write and version your own agent skills",
   "keywords": ["skills", "authoring", "editor", "developer"],
   "icon": "sparkles",
@@ -45,7 +45,7 @@
     {
       "id": "skill-editor.edit",
       "label": "Can edit skills",
-      "description": "Create and rewrite a skill's SKILL.md — its instructions, allowed tools, and always-on flag — which changes what every agent loading that skill does."
+      "description": "Create and rewrite a skill's SKILL.md: its instructions, allowed tools, and always-on flag, which changes what every agent loading that skill does."
     }
   ],
   "companion": {

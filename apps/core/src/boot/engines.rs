@@ -21,6 +21,7 @@ pub(super) fn start_engines(
     let resume_state = server_state.clone();
     tokio::spawn(async move {
         if !offline_test_bootstrap {
+            server::shadow_proxy::warn_configured_capture();
             if let Err(e) = sidecars_ref.start_all().await {
                 tracing::error!("sidecar startup failed: {e}");
             }

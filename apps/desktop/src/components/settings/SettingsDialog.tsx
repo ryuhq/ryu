@@ -1,11 +1,11 @@
 import {
 	Comment01Icon,
-	ComputerIcon,
 	Package01Icon,
 	PlugSocketIcon,
 } from "@hugeicons/core-free-icons";
 import ResizableSettingsLayout from "@ryu/blocks/desktop/resizable-settings-layout.tsx";
 import { SettingsIconTile } from "@ryu/blocks/desktop/settings-nav.tsx";
+import { SettingsToc } from "@ryu/blocks/desktop/settings-toc.tsx";
 import { useI18n } from "@ryu/i18n/react";
 import { Dialog, DialogContent } from "@ryu/ui/components/dialog.tsx";
 import { Input } from "@ryu/ui/components/input.tsx";
@@ -22,7 +22,6 @@ import { useTheme } from "next-themes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAppSurface } from "@/src/contexts/app-surface-context.tsx";
 import { useActiveNode } from "@/src/hooks/useActiveNode.ts";
-import { useInterfaceLevel } from "@/src/hooks/useInterfaceLevel.ts";
 import {
 	APP_SECTION_PREFIX,
 	buildEntityNavGroups,
@@ -37,6 +36,7 @@ import type { SettingsEntry } from "@/src/lib/settings-index.ts";
 import { openFeedbackWidget } from "@/src/lib/userjot.ts";
 import { useGatewayDialog } from "@/src/store/useGatewayDialog.ts";
 import { EntitySettings } from "./EntitySettings.tsx";
+import { SettingsLevelSwitch } from "./SettingsLevelSwitch.tsx";
 import { SettingsSearchResults } from "./SettingsSearchResults.tsx";
 import {
 	KEYBOARD_SHORTCUT_CONTEXT,
@@ -77,7 +77,6 @@ export function SettingsDialog({
 	const openGateway = useGatewayDialog((s) => s.openGateway);
 	const { resolvedTheme } = useTheme();
 	const target = toTarget(useActiveNode());
-	const simpleInterface = useInterfaceLevel() === "simple";
 
 	// User-scoped app/plugin settings tabs (node-scoped ones render in the Gateway
 	// dialog instead). Each becomes its own nav item under the Apps / Plugins header.
@@ -103,14 +102,21 @@ export function SettingsDialog({
 		() => [
 			...NAV_GROUPS.map((group) => ({
 				...group,
-				title: group.title
-					? t(`settings.group.${group.title.toLowerCase()}`, {}, group.title)
-					: group.title,
+				// A group with a keyed message shows it (the English title is the
+				// fallback while a language pack is loading). A group without one
+				// shows its title as a literal message, like the Apps and Plugins
+				// headers below.
+				title:
+					group.title && group.titleKey
+						? t(group.titleKey, {}, group.title)
+						: group.title,
 				items: group.items
 					.filter((item) => isDesktop || !item.desktopOnly)
 					.map((item) => ({
 						...item,
-						label: t(`settings.nav.${item.value}`, {}, item.label),
+						label: item.literal
+							? item.label
+							: t(`settings.nav.${item.value}`, {}, item.label),
 					})),
 			})).filter((group) => group.items.length > 0),
 			// One stand-in glyph per dynamic header: a manifest contributes a
@@ -131,17 +137,10 @@ export function SettingsDialog({
 		[navGroups]
 	);
 
-	// Cross-link to the node-scoped Gateway dialog. Both are 85vw/85vh modals, so
-	// close this one before opening the other to avoid stacking two focus traps.
-	const handleOpenGateway = () => {
-		onOpenChange(false);
-		openGateway();
-	};
-
 	// A search result may name a setting that lives in the OTHER dialog. Same
-	// rule as the manual cross-link above: close this modal before opening that
-	// one, so two focus traps never stack. The reveal request survives the swap —
-	// it is module state, not component state.
+	// rule as the level switch: close this modal before opening that one, so two
+	// focus traps never stack. The reveal request survives the swap, because it
+	// is module state, not component state.
 	const handleSelectResult = (entry: SettingsEntry) => {
 		requestSettingReveal(entry);
 		setSearch("");
@@ -266,6 +265,13 @@ export function SettingsDialog({
 						contentScrollable={!isKeyboard}
 						sidebar={
 							<>
+								{/* Which level this is, and the way to the other two. It
+								    replaces the old link row to the computer's settings at
+								    the foot of this list. */}
+								<SettingsLevelSwitch
+									level="app"
+									onLeave={() => onOpenChange(false)}
+								/>
 								<SidebarGroup spacing="compact">
 									<Input
 										aria-label={t("settings.search.label")}
@@ -335,25 +341,20 @@ export function SettingsDialog({
 																	{item.label}
 																</span>
 															</SidebarMenuButton>
+															{/* The open tab lists its section titles under
+															    itself; a click scrolls the pane there. */}
+															{activeSection === item.value ? (
+																<SettingsToc />
+															) : null}
 														</SidebarMenuItem>
 													))}
 												</SidebarMenu>
 											</SidebarGroup>
 										))}
-								{/* The way out to the node's own settings and the feedback
-								    widget: two plain rows at the foot of the nav, no label. */}
+								{/* The feedback widget: one plain row at the foot of the nav,
+								    no label. */}
 								<SidebarGroup className="mt-auto" spacing="compact">
 									<SidebarMenu>
-										<SidebarMenuItem>
-											<SidebarMenuButton onClick={handleOpenGateway}>
-												<SettingsIconTile icon={ComputerIcon} />
-												<span className="truncate">
-													{simpleInterface
-														? t("settings.search.device_settings")
-														: t("settings.search.gateway_settings")}
-												</span>
-											</SidebarMenuButton>
-										</SidebarMenuItem>
 										<SidebarMenuItem>
 											<SidebarMenuButton onClick={handleSendFeedback}>
 												<SettingsIconTile icon={Comment01Icon} />

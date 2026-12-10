@@ -419,6 +419,7 @@ export async function searchSpaceDocuments(
 			updatedAt: hit.updated_at || hit.created_at,
 		}));
 	} catch {
+		// Search-as-you-type: aborts are routine, and null keeps the palette's last results until the next keystroke retries.
 		return null;
 	}
 }

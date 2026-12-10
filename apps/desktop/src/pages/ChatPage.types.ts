@@ -12,6 +12,7 @@ import type { useChatComposerResources } from "./ChatPage.composer-resources.ts"
 import type { useChatConversationState } from "./ChatPage.conversation-state.ts";
 import type { useChatConversationSync } from "./ChatPage.conversation-sync.ts";
 import type { useChatDraftsAndRewind } from "./ChatPage.drafts-rewind.ts";
+import type { useChatFirstChatHold } from "./ChatPage.first-chat-hold.ts";
 import type { useChatForkAndVersions } from "./ChatPage.fork-versions.ts";
 import type { useChatGoals } from "./ChatPage.goals.ts";
 import type { useChatHistoryLoading } from "./ChatPage.history-loading.ts";
@@ -100,6 +101,7 @@ export type ChatPageScope = ChatPageBaseScope &
 	ReturnType<typeof useChatRealtimeRoom> &
 	ReturnType<typeof useChatPresence> &
 	ReturnType<typeof useChatAttachments> &
+	ReturnType<typeof useChatFirstChatHold> &
 	ReturnType<typeof useChatSend> &
 	ReturnType<typeof useChatSideChats> &
 	ReturnType<typeof useChatPanelRequests> &

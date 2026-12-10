@@ -49,7 +49,7 @@ export const APP_OTHER_SETTINGS_ENTRIES: SettingsEntry[] = [
 		section: "keyboard",
 		level: "app",
 		group: "",
-		label: "Keyboard Shortcuts",
+		label: "Keyboard shortcuts",
 		keywords: "hotkey keybinding chord rebind accelerator shortcut keys",
 	},
 	{

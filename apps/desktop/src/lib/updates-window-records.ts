@@ -29,6 +29,7 @@ export function parseScopedUpdatesRecord<T extends { accountId: string }>(
 			? parsed.data
 			: null;
 	} catch {
+		// Corrupt JSON never restricts updates or suppresses a prompt.
 		return null;
 	}
 }

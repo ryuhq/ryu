@@ -27,6 +27,7 @@ function readMap(key: string): Record<string, string> {
 		const raw = localStorage.getItem(key);
 		return raw ? stringMapSchema.parse(JSON.parse(raw)) : {};
 	} catch {
+		// Unreadable map: at worst a usage report is skipped or repeated.
 		return {};
 	}
 }
@@ -80,6 +81,7 @@ export function reportTemplateUse(
 	try {
 		token = getActiveToken();
 	} catch {
+		// No storage reads as signed out, and nothing is reported.
 		token = null;
 	}
 	if (!token) {

@@ -9,7 +9,7 @@
   "name": "Canvas",
   "version": "0.1.15",
   "stability": "experimental",
-  "description": "A node board for generative media: wire up image, video, chat, text-to-speech, speech-to-text, upload, and note nodes, search attributed Openverse or node-configured Unsplash images, then run the graph through Ryu's media and agent bridges. Each board persists as a Space document, so it stays editable, shareable, and searchable.",
+  "description": "A board where you connect image, video, chat, speech and note nodes to make media. You can search Openverse or Unsplash images and run the whole board. Each board is saved as a Space document you can edit, share and search.",
   "tagline": "Wire up media, sourced images, and agents",
   "keywords": ["canvas", "media", "nodes", "generative", "workflow"],
   "category": "Creative",

@@ -25,7 +25,9 @@ export const companionScriptLiteralSchema = z
 export const scriptSafe = companionScriptLiteralSchema.parse;
 
 /** Route a real user's external-link click through the host instead of asking a
- *  sandboxed iframe to create a popup. The host performs its own URL validation. */
+ *  sandboxed iframe to create a popup. The host performs its own URL validation.
+ *  An unparsable link opens nothing, and the call's rejection is ignored: a "no"
+ *  in the host's own prompt rejects too, and the app's frame has no UI to show it. */
 export const HOSTED_EXTERNAL_LINKS_SCRIPT = `
 document.addEventListener("click", function (event) {
   if (event.defaultPrevented) return;

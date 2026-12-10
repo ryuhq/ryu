@@ -7,6 +7,8 @@ const Content = lazy(() =>
 );
 type Props = ComponentProps<typeof import("./GatewayDialog.tsx").GatewayDialog>;
 export function preloadGatewayDialog(): void {
+	// Warm-up only: opening the dialog imports again through lazy(), and its
+	// failure surfaces there.
 	void load().catch(() => undefined);
 }
 export function GatewayDialog(props: Props) {

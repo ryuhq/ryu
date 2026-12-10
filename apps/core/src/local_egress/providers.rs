@@ -76,6 +76,7 @@ fn parse(value: &str) -> BTreeSet<ProviderRoute> {
 
 /// Boot: restore the owner's provider routes.
 pub(crate) async fn init(store: PreferencesStore) {
+    super::fallback::init(&store).await;
     if let Ok(Some(value)) = store.get(PROVIDER_ROUTES_PREF_KEY).await {
         if let Ok(mut routes) = enabled_routes().lock() {
             *routes = parse(&value);
@@ -83,6 +84,12 @@ pub(crate) async fn init(store: PreferencesStore) {
     }
     let _ = preferences().set(store);
     publish_state();
+}
+
+/// The store the owner's route choices are saved in, once this node runs the
+/// entry side.
+pub(crate) fn store() -> Option<&'static PreferencesStore> {
+    preferences().get()
 }
 
 /// Whether the owner turned this provider route on.
@@ -207,6 +214,15 @@ pub(crate) fn route_for_host(host: &str) -> Option<ProviderRoute> {
         .filter(|route| enabled(*route))
 }
 
+/// Whether `host` belongs to any provider route, enabled or not. This is the
+/// allowlist of a model-only route (see [`super::scope`]).
+pub(crate) fn carries_host(host: &str) -> bool {
+    let host = host.trim_end_matches('.').to_ascii_lowercase();
+    ProviderRoute::ALL
+        .into_iter()
+        .any(|route| route.hosts().contains(&host.as_str()))
+}
+
 /// Why a provider that must leave through the desktop cannot: the route is on
 /// and a desktop routes this node, but this Core has no provider listener.
 /// Callers refuse rather than send the provider's traffic from the cloud.
@@ -313,6 +329,12 @@ fn no_proxy_list(bypass: &[String], inherited: &[String]) -> String {
 pub(crate) struct ProviderRouteStatus {
     pub id: &'static str,
     pub enabled: bool,
+    /// The owner allowed this node's own network while the routing computer
+    /// is away.
+    pub fallback: bool,
+    /// The path the route's connections took since this Core started.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub path: Option<super::fallback::PathRecord>,
 }
 
 pub(crate) fn status() -> Vec<ProviderRouteStatus> {
@@ -321,6 +343,8 @@ pub(crate) fn status() -> Vec<ProviderRouteStatus> {
         .map(|route| ProviderRouteStatus {
             id: route.id(),
             enabled: enabled(route),
+            fallback: super::fallback::allowed(route),
+            path: super::fallback::last(route),
         })
         .collect()
 }
@@ -398,5 +422,28 @@ mod tests {
         assert_eq!(route_for_host("api.openai.com"), None);
         assert_eq!(route_for_host("anthropic.com.evil.example"), None);
         enabled_routes().lock().unwrap().clear();
+    }
+
+    #[test]
+    fn the_model_allowlist_is_every_route_host_whether_enabled_or_not() {
+        for host in [
+            "api.anthropic.com",
+            "console.anthropic.com",
+            "claude.ai",
+            "platform.claude.com",
+            "API.Anthropic.com.",
+        ] {
+            assert!(carries_host(host), "{host}");
+        }
+        for host in [
+            "anthropic.com",
+            "evil.api.anthropic.com",
+            "api.anthropic.com.evil.example",
+            "example.com",
+            "localhost",
+            "",
+        ] {
+            assert!(!carries_host(host), "{host}");
+        }
     }
 }

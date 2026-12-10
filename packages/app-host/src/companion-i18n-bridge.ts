@@ -4,7 +4,10 @@
 // capability-gated port; the host answers from its own locale state.
 
 /** Object-literal member text (`i18n: { get, translate, subscribe }`) spliced into
- *  the generated bridges; callers indent it with `indentGeneratedScript`. */
+ *  the generated bridges; callers indent it with `indentGeneratedScript`.
+ *  `subscribe` ignores a throwing `onChange` so one bad app callback does not end
+ *  the stream, and ignores the stream's end: it rejects when the app disposes it
+ *  or the frame closes, and the handle has no error channel to report on. */
 export const I18N_BRIDGE = `i18n: {
   get: function () { return call("i18n.get", []); },
   translate: function (a) { return call("i18n.translate", [a || {}]); },

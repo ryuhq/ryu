@@ -77,6 +77,7 @@ export function AgentUpdateControl({ agentId }: { agentId: string }) {
 					loading={updating}
 					onClick={(e) => {
 						e.stopPropagation();
+						// handleUpdate toasts its own failure and never rejects.
 						handleUpdate().catch(() => undefined);
 					}}
 					// The host card opens the agent on Enter/Space; keep the key on the

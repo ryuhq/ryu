@@ -27,6 +27,7 @@ const sidebarStateUpdaterSchema = z.custom<(current: boolean) => boolean>(
 			Function.prototype.toString.call(value);
 			return true;
 		} catch {
+			// Not a function: the schema rejects it, which is the answer it exists for.
 			return false;
 		}
 	}
@@ -77,6 +78,7 @@ function readSidebarOpenPreference(cookieHeader?: string): boolean {
 	try {
 		return parseSidebarOpenPreference(document.cookie) ?? true;
 	} catch {
+		// Cookies blocked (sandboxed document): the sidebar opens, the default.
 		return true;
 	}
 }

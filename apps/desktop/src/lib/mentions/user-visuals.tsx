@@ -17,6 +17,7 @@ function safeAvatarUrl(value: string | null): string | null {
 			? url.href
 			: null;
 	} catch {
+		// Not a URL, so no avatar image; initials show instead.
 		return null;
 	}
 }

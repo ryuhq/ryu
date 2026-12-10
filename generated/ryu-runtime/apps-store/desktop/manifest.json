@@ -9,11 +9,11 @@
   "name": "Virtual Desktop",
   "version": "0.1.15",
   "stability": "experimental",
-  "description": "An interactive Linux virtual desktop for Ryu nodes. The app sidecar owns stable per-Bot screens on the shared node device and exposes them through Core's authenticated WebSocket proxy with mouse and keyboard input. Files and installed applications remain shared.",
+  "description": "A Linux virtual desktop you can watch and control with mouse and keyboard. Each Bot has its own screen on this computer, and files and installed applications are shared.",
   "keywords": ["desktop", "devices", "vnc", "stream", "remote", "computer-use"],
   "icon": "computer",
   "iconDither": { "from": 210, "to": "transparent", "direction": "down" },
-  "tagline": "A live, interactive desktop for the node — watch and drive it",
+  "tagline": "A live, interactive desktop for the node: watch and drive it",
   "category": "Developer Tools",
   "surfaces": {
     "gateway": { "support": "none" },

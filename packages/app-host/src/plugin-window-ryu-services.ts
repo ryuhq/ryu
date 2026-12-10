@@ -92,6 +92,7 @@ export const PLUGIN_WINDOW_RYU_SERVICES_SCRIPT = `        // Fine-tune runs (nee
             return call("realtime.connect", [{ room_id: a.roomId }]).then(function (info) {
               var stream = callStream("realtime.subscribe", [{ connection_id: info.connection_id }], function (raw) {
                 var push;
+                // A malformed push is dropped; the stream itself keeps running.
                 try { push = JSON.parse(raw); } catch (_) { return; }
                 if (push && push.type === "event" && typeof opts.onEvent === "function") {
                   opts.onEvent({ name: push.name, data: push.data });

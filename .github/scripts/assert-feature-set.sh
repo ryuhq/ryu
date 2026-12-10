@@ -9,6 +9,9 @@
 # Environment: TARGET_DIR, TARGET_BIN and FEATURES (the matrix row's `dir`, `bin`
 # and comma-separated `features`). The feature list is SPLIT OUT OF the matrix
 # row rather than repeated, so the gate cannot drift from the flag it guards.
+# PROFILE is optional and names the cargo profile folder under target/ (default
+# `release`); images.yml sets it to `ship-core`, the profile its Core is built
+# with.
 #
 # MATCH THE `features` KEY, NOT THE WHOLE FILE. The fingerprint holds two lists
 # and only one says what was built:
@@ -32,7 +35,7 @@ set -euo pipefail
 dir="${TARGET_DIR:?TARGET_DIR is required}"
 bin="${TARGET_BIN:?TARGET_BIN is required}"
 features="${FEATURES:?FEATURES is required}"
-release="$dir/target/release"
+release="$dir/target/${PROFILE:-release}"
 found=0
 missing=0
 # Fingerprint paths contain no spaces, and `tr -d '\\'` deletes a literal

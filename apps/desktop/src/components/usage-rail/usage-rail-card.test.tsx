@@ -150,3 +150,41 @@ describe("the card of a usage ring", () => {
 		expect(html).toContain("Select the ring to open the Usage page.");
 	});
 });
+
+describe("the whole-pool block of a ring's card", () => {
+	test("a pool shows its combined headroom, who can serve and the next reset", () => {
+		const soon = new Date(Date.now() + 90 * 60_000).toISOString();
+		const accounts = [
+			account("a", 40, 10),
+			account("b", 100, 50),
+			account("c", 20, 30),
+		].map((entry) => ({
+			...entry,
+			limitedUntil: entry.limited ? soon : null,
+			windows: entry.windows.map((usageWindow) => ({
+				...usageWindow,
+				resetsAt: soon,
+			})),
+		}));
+		const html = renderToStaticMarkup(
+			<UsageRailCard mode="remaining" sources={[pool(accounts)]} />
+		);
+		expect(html).toContain('data-testid="usage-rail-pool-summary"');
+		// Tightest left: 60, 0, 70, so the mean is 43% and 1.3 accounts' worth.
+		expect(html).toContain("Whole pool: 43% left");
+		expect(html).toContain("About 1.3 of 3 accounts&#x27; worth left");
+		expect(html).toContain("2 of 3 accounts can serve now, next one back in");
+		expect(html).toContain("5h: 47% left");
+		expect(html).toContain("Next reset in");
+	});
+
+	test("a source with one account has no pool block", () => {
+		const html = renderToStaticMarkup(
+			<UsageRailCard
+				mode="remaining"
+				sources={[pool([account("solo", 40, 10)])]}
+			/>
+		);
+		expect(html).not.toContain("usage-rail-pool-summary");
+	});
+});

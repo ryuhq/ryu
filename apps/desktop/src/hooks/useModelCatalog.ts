@@ -249,6 +249,7 @@ export function useModelCatalog(initialQuery = ""): UseModelCatalogResult {
 		// pending. The selected row can then continue showing its own progress
 		// button; optimistic removal from the quant picker hid that button and
 		// briefly offered an install for a different quant during the download.
+		// Refetch failures land in each query's own error state.
 		onSettled: () => {
 			Promise.resolve(
 				qc.invalidateQueries({ queryKey: ["models", "detail", url] })
@@ -268,6 +269,7 @@ export function useModelCatalog(initialQuery = ""): UseModelCatalogResult {
 			),
 		// Preserve the installed row while Core removes the file, so the same
 		// control remains visible in its pending state until the request settles.
+		// Refetch failures land in each query's own error state.
 		onSettled: () => {
 			Promise.resolve(
 				qc.invalidateQueries({ queryKey: ["models", "detail", url] })
@@ -292,6 +294,7 @@ export function useModelCatalog(initialQuery = ""): UseModelCatalogResult {
 
 	const selectSourceMutation = useMutation({
 		mutationFn: (id: string) => selectModelSource({ url, token, userJwt }, id),
+		// Refetch failures land in each query's own error state.
 		onSuccess: () => {
 			Promise.resolve(
 				qc.invalidateQueries({ queryKey: ["models", "sources", url] })
@@ -348,6 +351,7 @@ export function useModelCatalog(initialQuery = ""): UseModelCatalogResult {
 				qc.setQueryData(ctx.key, ctx.previous);
 			}
 		},
+		// Refetch failures land in each query's own error state.
 		onSettled: () => {
 			Promise.resolve(
 				qc.invalidateQueries({ queryKey: ["models", "detail", url] })

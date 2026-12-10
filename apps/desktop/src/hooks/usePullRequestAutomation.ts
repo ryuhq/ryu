@@ -88,6 +88,8 @@ function loadState(nodeUrl: string): PullRequestAutomationState {
 		const raw = localStorage.getItem(`${STATE_KEY_PREFIX}${nodeUrl}`);
 		return parsePullRequestAutomationState(raw ? JSON.parse(raw) : null);
 	} catch {
+		// Blocked storage or a corrupt entry: start empty, which only re-baselines
+		// on the next poll.
 		return EMPTY_PULL_REQUEST_AUTOMATION_STATE;
 	}
 }
@@ -222,6 +224,8 @@ async function observeChat(
 						retry: false,
 						staleTime: freshMsFor(remembered) ?? query.staleTime,
 					})
+					// A failed read becomes the unreadable observation below, which
+					// cannot archive the chat.
 					.catch(() => null);
 		observations.push(
 			snapshot ? { ...snapshot, url } : { feedback: [], pullRequest: null, url }
@@ -287,6 +291,7 @@ async function sendFeedbackTurn(
 		});
 		return "sent";
 	} catch {
+		// The caller keeps the feedback unseen and retries on a later poll.
 		return "failed";
 	}
 }
@@ -467,6 +472,7 @@ export function usePullRequestAutomation({
 				}
 			});
 
+		// A background poll: a failed round is simply run again next interval.
 		tick().catch(() => undefined);
 		const interval = setInterval(() => {
 			tick().catch(() => undefined);

@@ -68,6 +68,9 @@ export function useDictationSettingsPrefs() {
 		};
 	}, [loadAttempt]);
 
+	// Every queued write ends in its own catch that sets saveError, so the leading
+	// `.catch(() => undefined)` on each queue only keeps a failure from blocking
+	// the next write; nothing is hidden.
 	const writePrefs = useCallback((update: DictationPrefsUpdate) => {
 		const withEnabled = { ...update(dictationPrefsRef.current), enabled: true };
 		const target = getTarget();

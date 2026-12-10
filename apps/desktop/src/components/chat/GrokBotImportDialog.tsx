@@ -112,6 +112,7 @@ export function GrokBotImportDialog({
 	// goes as soon as the dialog is done with it.
 	const discard = (archive: StagedArchive | null) => {
 		if (archive) {
+			// Cleanup only: a leftover staging copy never changes what was imported.
 			discardImportArchive(target, archive.scan.root).catch(() => undefined);
 		}
 	};

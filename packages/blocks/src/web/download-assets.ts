@@ -445,6 +445,7 @@ async function fetchSiteReleases(): Promise<Release[] | null> {
 		// anything that is not an array (an HTML fallback page) is rejected here.
 		return Array.isArray(data) ? (data as Release[]) : null;
 	} catch {
+		// Not answered here: the caller asks GitHub directly instead.
 		return null;
 	}
 }
@@ -469,6 +470,7 @@ export function loadReleases(): Promise<Release[]> {
 	if (!releasesPromise) {
 		releasesPromise = fetchSiteReleases()
 			.then((siteReleases) => siteReleases ?? fetchReleasesWithRetry())
+			// No list means every row links to the releases page, which still works.
 			.catch(() => []);
 	}
 	return releasesPromise;

@@ -31,6 +31,7 @@ const httpUrlSchema = z.unknown().transform((value): string | null => {
 		}
 		return null;
 	} catch {
+		// Unparseable publisher input is unsafe to render; null is the documented answer.
 		return null;
 	}
 });

@@ -56,7 +56,9 @@ export async function mount(
 	await expect
 		.poll(() => page.evaluate(() => window.__autopilotProof.connected()))
 		.toBe(true);
-	const companion = page.frameLocator('iframe[title="Autopilot proof"]');
+	const companion = page
+		.frameLocator('iframe[title="Autopilot proof"]')
+		.frameLocator("#ryu-app-frame");
 	await expect(companion.locator(".autopilot-root")).toBeVisible();
 	return companion;
 }

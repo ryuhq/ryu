@@ -41,6 +41,10 @@ pub async fn run_http_tool_with_secret_context(
     let (final_url, query_pairs, mut body, ordinary_headers) =
         build_rest_request(&url, &args, bodyless, header_params, &[])?;
 
+    // 0a. No tool changes Shadow's capture consent, whatever host it names.
+    if let Some(refusal) = consent_route_guard::refusal(&method_upper, &final_url) {
+        return Err(refusal);
+    }
     let is_local_core = node_token_target_is_local_core(&final_url);
     if !secret_headers.is_empty() {
         let scheme = reqwest::Url::parse(&final_url)
@@ -333,6 +337,7 @@ pub async fn run_http_tool_with_secret_context(
     let sent = match req.build() {
         Ok(mut request) => {
             sign_agent_lane_request(&mut request, lane_agent);
+            consent_route_guard::stamp_tool_call(&mut request);
             client.execute(request).await
         }
         Err(error) => Err(error),

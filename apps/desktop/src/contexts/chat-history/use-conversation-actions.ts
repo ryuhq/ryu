@@ -2,8 +2,10 @@
 // reconcile the list: re-file under a folder project, fork, edit, regenerate
 // and select a message version. Called only by ChatHistoryProvider.
 
+import { useLiteralMessages } from "@ryu/i18n/react";
 import type { RefObject, SetStateAction } from "react";
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import type { ApiTarget } from "@/src/lib/api/client.ts";
 import { setConversationFolder as setConversationFolderApi } from "@/src/lib/api/conversation-flags.ts";
 import { setThreadProject } from "@/src/lib/api/hierarchy.ts";
@@ -26,6 +28,11 @@ export function useConversationActions({
 	setConversations: (update: SetStateAction<Conversation[]>) => void;
 	conversationsRef: RefObject<Conversation[]>;
 }) {
+	const tlCurrent = useLiteralMessages();
+	// `tl` is a fresh function on every render; callbacks read it through this
+	// ref so their identities stay stable.
+	const tlRef = useRef(tlCurrent);
+	tlRef.current = tlCurrent;
 	// Re-file a chat under another folder project, or out of every project with
 	// `null`. Core's folder is what the sidebar groups by; the node project id
 	// (Projects app) is placed from that folder by `useFolderProjectMigration`,
@@ -123,6 +130,8 @@ export function useConversationActions({
 				);
 				return forked.id;
 			} catch {
+				// null is this call's failure answer; every caller shows a fork error
+				// toast for it.
 				return null;
 			}
 		},
@@ -139,6 +148,7 @@ export function useConversationActions({
 				return null;
 			}
 			const { url, token, userJwt } = activeNode;
+			const tl = tlRef.current;
 			try {
 				const res = await coreFetch(
 					url,
@@ -148,11 +158,14 @@ export function useConversationActions({
 					userJwt
 				);
 				if (!res.ok) {
+					// The caller stops on null without a word, so say it here.
+					toastActionError(tl("Couldn't edit this message"), null, tl);
 					return null;
 				}
 				const data: { message_id?: string } = await res.json();
 				return ownsAuthority() ? (data.message_id ?? null) : null;
-			} catch {
+			} catch (error) {
+				toastActionError(tl("Couldn't edit this message"), error, tl);
 				return null;
 			}
 		},
@@ -165,6 +178,7 @@ export function useConversationActions({
 				return false;
 			}
 			const { url, token, userJwt } = activeNode;
+			const tl = tlRef.current;
 			try {
 				const res = await coreFetch(
 					url,
@@ -173,8 +187,13 @@ export function useConversationActions({
 					{ method: "POST" },
 					userJwt
 				);
+				if (!res.ok) {
+					// The caller stops on false without a word, so say it here.
+					toastActionError(tl("Couldn't regenerate this reply"), null, tl);
+				}
 				return ownsAuthority() && res.ok;
-			} catch {
+			} catch (error) {
+				toastActionError(tl("Couldn't regenerate this reply"), error, tl);
 				return false;
 			}
 		},
@@ -187,6 +206,7 @@ export function useConversationActions({
 				return false;
 			}
 			const { url, token, userJwt } = activeNode;
+			const tl = tlRef.current;
 			try {
 				const res = await coreFetch(
 					url,
@@ -195,8 +215,13 @@ export function useConversationActions({
 					{ method: "POST" },
 					userJwt
 				);
+				if (!res.ok) {
+					// The caller stops on false without a word, so say it here.
+					toastActionError(tl("Couldn't switch to that version"), null, tl);
+				}
 				return ownsAuthority() && res.ok;
-			} catch {
+			} catch (error) {
+				toastActionError(tl("Couldn't switch to that version"), error, tl);
 				return false;
 			}
 		},

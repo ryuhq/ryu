@@ -27,8 +27,7 @@ fn lock_body(scope_id: &str, reason: &str) -> LockBody {
 #[tokio::test]
 async fn a_locked_subtree_answers_423_until_an_admin_unlocks_it() {
     let ctx = operator();
-    let (status, _) =
-        parts(put_secret_with(&ctx, "API_KEY", json!({ "value": "v1" })).await).await;
+    let (status, _) = parts(put_secret_with(&ctx, "API_KEY", json!({ "value": "v1" })).await).await;
     assert_eq!(status, StatusCode::OK);
 
     // A member is not an admin on `sys/namespaces/...`.
@@ -63,7 +62,6 @@ async fn a_locked_subtree_answers_423_until_an_admin_unlocks_it() {
     assert_eq!(status, StatusCode::NOT_FOUND);
     let (status, _) = parts(unlock_namespace_with(&ctx, &id).await).await;
     assert_eq!(status, StatusCode::OK);
-    let (status, _) =
-        parts(put_secret_with(&ctx, "API_KEY", json!({ "value": "v2" })).await).await;
+    let (status, _) = parts(put_secret_with(&ctx, "API_KEY", json!({ "value": "v2" })).await).await;
     assert_eq!(status, StatusCode::OK);
 }

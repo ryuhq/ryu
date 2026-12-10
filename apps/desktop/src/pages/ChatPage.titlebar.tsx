@@ -14,7 +14,9 @@ import { useMemo, useRef } from "react";
 import { ChatTitlebarOverflow } from "@/src/components/chat/ChatTitlebarOverflow.tsx";
 import { InlineArtifact } from "@/src/components/chat/InlineArtifact.tsx";
 import { PanelToggleButtons } from "@/src/components/panels/WorkspacePanels.tsx";
+import { ChatFilesButton } from "@/src/components/shared-files/ChatFilesButton.tsx";
 import { useTitleBar } from "@/src/contexts/TitleBarContext.tsx";
+import { isGroupConversation } from "@/src/lib/agent-conversation-groups.ts";
 import { fetchSpaceFileBlob } from "@/src/lib/api/spaces.ts";
 import { artifactFileHost } from "@/src/lib/artifact-file-host.ts";
 import {
@@ -25,7 +27,6 @@ import {
 	type ArtifactView,
 	artifactFromSdkObservation,
 } from "@/src/lib/live-artifacts.ts";
-import type { NativeArtifactContentFetchOperation } from "@/src/lib/native-artifact-io-abi.ts";
 import { planArtifact } from "@/src/lib/plan-artifacts.ts";
 import { useArtifactStore } from "@/src/store/useArtifactStore.ts";
 import type { useChatAnswerNow } from "./ChatPage.answer-now.ts";
@@ -104,6 +105,7 @@ export function useChatTitlebar({
 	rightPanelShown,
 	showBottomPanelToggle,
 	connectionPhase,
+	agentMessageContext,
 }: UseChatTitlebarInput) {
 	const planArtifacts = useMemo(
 		() =>
@@ -161,18 +163,13 @@ export function useChatTitlebar({
 				});
 			};
 			if (!artifact.content && artifact.url) {
-				// SAFETY: the actual private I/O function receives the raw SDK slot through
-				// its native argument ABI; URL coercion/errors remain inside its unchanged
-				// catch. Function resolution precedes the original raw argument read.
-				Promise.resolve(
-					(fetchArtifactContent as NativeArtifactContentFetchOperation)(
-						chatTarget,
-						artifact.url
-					)
-				)
+				// The stored file is read by its Space and document ids. The url
+				// itself is never requested (see fetchArtifactContent).
+				fetchArtifactContent(chatTarget, payload)
 					.then((content) =>
 						openTabNow(content ? { ...artifact, content } : artifact)
 					)
+					// Without content the tab still opens with its download affordance.
 					.catch(() => openTabNow(artifact));
 				return;
 			}
@@ -184,15 +181,9 @@ export function useChatTitlebar({
 			openInPanel: (payload, id) =>
 				handleOpenArtifact(artifactFromSdkObservation(payload, id, "tool")),
 			openInTab: openArtifactTab,
-			fetchContent: (payload) =>
-				payload.url
-					? // SAFETY: same actual I/O function/raw argument ABI; no URL/string DTO
-						// claim or early parsing changes its own native catch/error phase.
-						/* SAFETY: same actual I/O function forwarding ABI; raw argument reaches its unchanged native catch. */ (
-							fetchArtifactContent as NativeArtifactContentFetchOperation
-						)(chatTarget, payload.url)
-					: Promise.resolve(null),
+			fetchContent: (payload) => fetchArtifactContent(chatTarget, payload),
 			submitFollowUp: (text) => {
+				// The auto-queue never throws and a failed send shows in the chat.
 				Promise.resolve(
 					handleComposerSubmit({ role: "user", content: text })
 				).catch(() => undefined);
@@ -227,9 +218,26 @@ export function useChatTitlebar({
 	readTranscriptRef.current = readLatestProcessedMessages;
 	const copyUserNameRef = useRef<string | undefined>(undefined);
 	copyUserNameRef.current = oidcUser?.name || oidcUser?.email;
+	// A group chat lists its shared files from the header. The sheet reads the
+	// title and agent names when it opens, like the transcript copy does.
+	const persistedConversation = convId ? getConversation(convId) : undefined;
+	const isGroupChat = Boolean(
+		persistedConversation && isGroupConversation(persistedConversation)
+	);
+	const filesContextRef = useRef({
+		agent: undefined as { id?: string; name?: string } | undefined,
+		agentName: (_id: string): string | undefined => undefined,
+		conversationTitle: undefined as string | undefined,
+	});
+	filesContextRef.current = {
+		agent: agentMessageContext.current,
+		agentName: (id) => agentMessageContext.resolve?.(id)?.name,
+		conversationTitle: persistedTitle,
+	};
 
 	// Push the conversation title and contextual actions into the shared titlebar.
-	// The header shows at most Share, the right-panel toggle and `⋯`; copy,
+	// The header shows at most Files (group chats only), Share, the right-panel
+	// toggle and `⋯`; copy,
 	// agent activity, tools, the pinned summary and the bottom panel live in the
 	// overflow menu. Actions are memoized so the effect only re-fires when the
 	// relevant state changes.
@@ -261,6 +269,16 @@ export function useChatTitlebar({
 				</Tooltip>
 			) : null;
 
+		const filesAction =
+			isGroupChat && convId && !ghostChatActive ? (
+				<ChatFilesButton
+					conversationId={convId}
+					readContext={() => filesContextRef.current}
+					readMessages={() => readTranscriptRef.current()}
+					target={chatTarget}
+				/>
+			) : null;
+
 		const pickerAction = hasTabBarPicker ? (
 			<span
 				className="flex min-w-0 items-center"
@@ -273,6 +291,7 @@ export function useChatTitlebar({
 		return (
 			<>
 				{pickerAction}
+				{filesAction}
 				{shareAction}
 				<PanelToggleButtons
 					bottomOpen={bottomPanelShown}
@@ -311,6 +330,9 @@ export function useChatTitlebar({
 			</>
 		);
 	}, [
+		isGroupChat,
+		convId,
+		chatTarget,
 		hasThread,
 		hasMessages,
 		activeConversationId,

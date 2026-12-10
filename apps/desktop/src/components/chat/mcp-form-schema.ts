@@ -85,6 +85,7 @@ export function safeThumbnail<TValue>(value: TValue): string | undefined {
 			return url.href;
 		}
 	} catch {
+		// Not a parseable URL: the form simply shows no thumbnail.
 		return;
 	}
 }

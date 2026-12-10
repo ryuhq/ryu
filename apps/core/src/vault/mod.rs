@@ -62,6 +62,9 @@ pub mod pki;
 pub mod policy;
 pub mod policy_ext;
 pub mod quotas;
+pub(crate) mod rsa_ops;
+#[cfg(test)]
+pub(crate) mod rsa_ops_tests;
 pub mod run_project;
 pub mod scan;
 pub mod scheduler;

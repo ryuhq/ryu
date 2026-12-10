@@ -9,7 +9,7 @@ fn private_key_pem() -> &'static str {
     static PEM: OnceLock<String> = OnceLock::new();
     PEM.get_or_init(|| {
         use rsa::pkcs8::EncodePrivateKey;
-        let key = rsa::RsaPrivateKey::new(&mut rand::thread_rng(), 2048).unwrap();
+        let key = crate::vault::rsa_ops::generate_key(2048).unwrap();
         key.to_pkcs8_pem(rsa::pkcs8::LineEnding::LF)
             .unwrap()
             .to_string()
@@ -105,8 +105,8 @@ async fn keys_are_created_with_a_signed_grant_and_deleted_on_revoke() {
         "urn:ietf:params:oauth:grant-type:jwt-bearer"
     );
     // The assertion verifies with the key's public half and names Google.
-    let public = rsa::RsaPublicKey::from(
-        <rsa::RsaPrivateKey as rsa::pkcs8::DecodePrivateKey>::from_pkcs8_pem(private_key_pem())
+    let public = rsa::PublicKey::from(
+        <rsa::PrivateKey as rsa::pkcs8::DecodePrivateKey>::from_pkcs8_pem(private_key_pem())
             .unwrap(),
     );
     let public_pem =

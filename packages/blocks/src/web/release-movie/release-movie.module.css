@@ -1,0 +1,314 @@
+/* The release hero's movie (release-movie/). Positions come inline, in
+   percentages of the hero; these rules draw the pieces. */
+
+.layer {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+/* --- inside the sky ---------------------------------------------------- */
+
+.fallingStar,
+.foom {
+	position: absolute;
+	width: 0;
+	height: 0;
+	transform-origin: 0 0;
+}
+
+.fallingLabel {
+	position: absolute;
+	top: -0.7rem;
+	left: 1.2rem;
+	padding: 0.1rem 0.5rem;
+	font-size: 0.75rem;
+	font-weight: 500;
+	color: #eef3ff;
+	white-space: nowrap;
+	background: rgb(10 14 40 / 0.55);
+	border-radius: 9999px;
+}
+
+/* An explosion: the film's boom frame, in the film's frame scaled by --boom
+   (set inline), its centre (frame 960, 700) on the point of impact. */
+.boom {
+	position: absolute;
+	bottom: calc(var(--fh) * (0.352 * (1 - var(--boom)) - var(--sink, 0)));
+	width: calc(var(--fh) * 1.7778 * var(--boom));
+	max-width: none;
+	height: calc(var(--fh) * var(--boom));
+}
+
+.horizonGlow,
+.impactGlow,
+.smoke {
+	position: absolute;
+	border-radius: 50%;
+	transform: translate(-50%, -50%);
+}
+
+.horizonGlow {
+	width: 22rem;
+	height: 7rem;
+	background: radial-gradient(
+		ellipse,
+		rgb(255 190 130 / 0.55),
+		transparent 70%
+	);
+	mix-blend-mode: screen;
+}
+
+.impactGlow {
+	width: 90rem;
+	height: 34rem;
+	background: radial-gradient(
+		ellipse,
+		rgb(255 220 170 / 0.9),
+		rgb(255 140 70 / 0.35) 40%,
+		transparent 70%
+	);
+	mix-blend-mode: screen;
+}
+
+.smoke {
+	width: 60rem;
+	height: 22rem;
+	background: radial-gradient(
+		ellipse,
+		rgb(40 28 40 / 0.55),
+		rgb(40 28 40 / 0.25) 45%,
+		transparent 70%
+	);
+}
+
+/* --- over the sky ------------------------------------------------------ */
+
+.lines {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+.lines line {
+	filter: drop-shadow(0 0 4px rgb(170 200 255 / 0.9));
+	stroke: #e6eeff;
+	stroke-width: 1.5;
+	stroke-linecap: round;
+}
+
+.caughtStar {
+	position: absolute;
+	width: 0;
+	height: 0;
+}
+
+.caughtLabel {
+	position: absolute;
+	top: 1.3rem;
+	left: 50%;
+	font-size: 0.7rem;
+	font-weight: 500;
+	color: #f2f6ff;
+	letter-spacing: 0.02em;
+	white-space: nowrap;
+	text-shadow: 0 1px 6px rgb(10 14 40 / 0.8);
+	transform: translateX(-50%);
+}
+
+.card {
+	position: absolute;
+	z-index: 3;
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+	width: min(15rem, 42vw);
+	padding: 0.75rem 0.9rem;
+	color: #f4f6ff;
+	text-align: start;
+	pointer-events: none;
+	background: rgb(14 18 44 / 0.62);
+	border: 1px solid rgb(255 255 255 / 0.18);
+	border-radius: 0.9rem;
+	box-shadow: 0 12px 40px rgb(0 0 0 / 0.35);
+	backdrop-filter: blur(10px);
+}
+
+.cardTitle {
+	font-size: 0.95rem;
+	font-weight: 600;
+}
+
+.cardBody {
+	font-size: 0.8rem;
+	line-height: 1.35;
+	color: rgb(230 236 255 / 0.85);
+}
+
+/* Above the fixed site header (z-50) and its blur, on its own layer. */
+.ryu {
+	position: absolute;
+	z-index: 60;
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+	align-items: center;
+	padding: 0;
+	color: inherit;
+	cursor: pointer;
+	background: none;
+	border: 0;
+	will-change: transform, left, top;
+}
+
+div.ryu {
+	pointer-events: none;
+	cursor: default;
+}
+
+.ryu:focus-visible {
+	outline: 2px solid currentcolor;
+	outline-offset: 6px;
+	border-radius: 1rem;
+}
+
+/* The header's Ryu is away while it is down in the hero (movie-front.tsx). */
+/* biome-ignore lint/correctness/noUnknownPseudoClass: :global is CSS Modules syntax; the selector targets attributes set outside this module */
+:global(html[data-release-ryu-away] [data-site-header] [data-release-mark]) {
+	opacity: 0;
+}
+
+.gauge {
+	position: absolute;
+	bottom: 1rem;
+	left: 1rem;
+	z-index: 3;
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	padding: 0.4rem 0.7rem 0.4rem 0.5rem;
+	color: #f4f6ff;
+	pointer-events: none;
+	background: rgb(14 18 44 / 0.5);
+	border: 1px solid rgb(255 255 255 / 0.16);
+	border-radius: 9999px;
+	backdrop-filter: blur(8px);
+}
+
+.dial {
+	width: 2.6rem;
+	height: 1.5rem;
+}
+
+.dialTrack,
+.dialFill {
+	fill: none;
+	stroke-width: 5;
+	stroke-linecap: round;
+}
+
+.dialTrack {
+	stroke: rgb(255 255 255 / 0.18);
+}
+
+.dialFill {
+	stroke: #8fd18b;
+}
+
+.gauge[data-hot] .dialFill {
+	stroke: #ff6a4a;
+}
+
+.needle {
+	stroke: #fff;
+	stroke-width: 2.5;
+	stroke-linecap: round;
+}
+
+.gaugeText {
+	display: flex;
+	flex-direction: column;
+	line-height: 1.1;
+}
+
+.gaugeLabel {
+	font-size: 0.65rem;
+	opacity: 0.75;
+}
+
+.gaugeValue {
+	font-size: 0.95rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.gauge[data-hot] .gaugeValue {
+	color: #ffb4a4;
+}
+
+.controls {
+	position: absolute;
+	bottom: 1.1rem;
+	left: 10.5rem;
+	z-index: 3;
+	display: flex;
+	gap: 0.4rem;
+}
+
+.control {
+	display: grid;
+	place-items: center;
+	width: 2.1rem;
+	height: 2.1rem;
+	color: #f4f6ff;
+	cursor: pointer;
+	background: rgb(14 18 44 / 0.5);
+	border: 1px solid rgb(255 255 255 / 0.16);
+	border-radius: 9999px;
+	backdrop-filter: blur(8px);
+}
+
+.control[aria-pressed="false"] {
+	opacity: 0.6;
+}
+
+.screenFlash,
+.dawn {
+	position: absolute;
+	inset: 0;
+	z-index: 3;
+	pointer-events: none;
+}
+
+.screenFlash {
+	background: radial-gradient(
+		ellipse at 62% 60%,
+		#fff8e6,
+		rgb(255 236 200 / 0.7) 45%,
+		rgb(255 220 170 / 0.4)
+	);
+}
+
+.dawn {
+	background: linear-gradient(
+		to top,
+		rgb(255 170 110 / 0.55),
+		rgb(255 200 150 / 0.2) 45%,
+		transparent 75%
+	);
+	mix-blend-mode: screen;
+}
+
+/* A piece's planet (planet.tsx): a painting twice the globe's size, centred on
+   its parent's origin. */
+.planet {
+	position: absolute;
+	top: calc(var(--planet-size) * -1);
+	left: calc(var(--planet-size) * -1);
+	width: calc(var(--planet-size) * 2);
+	height: calc(var(--planet-size) * 2);
+	background-repeat: no-repeat;
+	background-size: contain;
+}

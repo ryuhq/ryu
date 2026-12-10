@@ -14,6 +14,7 @@ export function readHostedStandaloneAppId(search: string): string {
 			? appId
 			: "";
 	} catch {
+		// A malformed launch URL is not a standalone-app target.
 		return "";
 	}
 }

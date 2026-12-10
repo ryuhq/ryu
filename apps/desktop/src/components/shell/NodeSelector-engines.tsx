@@ -146,6 +146,7 @@ export function useNodeEngines(target: ApiTarget) {
 		queryFn: async () => {
 			const [catalog, details, active, concurrency] = await Promise.all([
 				fetchCatalog(target.url, target.token, undefined, target.userJwt),
+				// Live sidecar samples are optional; the catalog lists every engine.
 				fetchSidecarDetails(target).catch(
 					() =>
 						/* SAFETY: This failure fallback constructs an empty object locally; there are no sidecar entries to violate SidecarDetail. */ ({}) as Record<

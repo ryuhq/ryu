@@ -117,6 +117,7 @@ export function safeMonitorUrl(value: string): string | null {
 			? url.href
 			: null;
 	} catch {
+		// Not a URL at all: null is the documented "unsafe" answer callers check.
 		return null;
 	}
 }

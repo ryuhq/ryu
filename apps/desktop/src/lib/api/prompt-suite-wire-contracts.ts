@@ -104,6 +104,7 @@ const promptDraftValueSchema = z.custom<PromptfooValue>((value) => {
 		parsePromptfooValue(value);
 		return true;
 	} catch {
+		// A value Promptfoo cannot serialize is refused by the schema.
 		return false;
 	}
 });
@@ -132,6 +133,7 @@ export const promptRunSaveInputSchema = z.custom<
 		parsePromptfooDocument(value);
 		return promptRunSaveInputFields.safeParse(value).success;
 	} catch {
+		// A document Promptfoo cannot serialize is refused by the schema.
 		return false;
 	}
 });

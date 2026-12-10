@@ -182,7 +182,16 @@ export function MigrationSetup({
 					}
 				}
 			})
-			.catch(() => undefined)
+			.catch(() => {
+				// Otherwise a node that could not be read says no setup was found.
+				if (!cancelled) {
+					setError(
+						tl(
+							"Couldn't look for existing setups on this node. Choose a folder instead."
+						)
+					);
+				}
+			})
 			.finally(() => {
 				if (!cancelled) {
 					setDetecting(false);
@@ -191,7 +200,7 @@ export function MigrationSetup({
 		return () => {
 			cancelled = true;
 		};
-	}, [addScan, nodeKey]);
+	}, [addScan, nodeKey, tl]);
 
 	const scanPickedFolder = useCallback(
 		async (path: string) => {
@@ -300,7 +309,7 @@ export function MigrationSetup({
 						Looking for Claude Code, Codex, Cursor, OpenClaw, and Hermes…
 					</div>
 				) : null}
-				{!detecting && scans.length === 0 ? (
+				{!(detecting || error) && scans.length === 0 ? (
 					<p className="text-muted-foreground text-sm">
 						No Claude Code, Codex, Cursor, OpenClaw, or Hermes setup was found
 						on this node.

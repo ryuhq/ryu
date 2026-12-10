@@ -47,9 +47,9 @@ impl PluginSecretStore {
         };
         // A value under a namespace lock is absent, like a policy deny.
         let locked = |scope: SecretScope, scope_id: &str, env: &str, folder: &str| {
-            locks.iter().any(|lock| {
-                lock.covers(scope, scope_id, env, folder, context.org_id.as_deref())
-            })
+            locks
+                .iter()
+                .any(|lock| lock.covers(scope, scope_id, env, folder, context.org_id.as_deref()))
         };
         let use_only: CapabilitySet = [Capability::Use].into_iter().collect();
         let now = now_millis();

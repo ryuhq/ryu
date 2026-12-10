@@ -18,7 +18,7 @@
   "version": "0.1.15",
   "stability": "experimental",
   "category": "Security",
-  "description": "Review and govern typed tool plans before they can touch the world. Safe Actions shows the exact sequence, parallel branches, conditions, effects, and resources a verified agent proposed; explains every deterministic policy finding and counterexample; lets an authorized reviewer approve or deny plans that require judgment; and preserves hash-bound execution receipts without exposing raw secrets. It is the control surface for Core's generic fail-closed verified-plan gate: approval resumes the persisted plan, while the Companion itself never invokes a tool or executes an action.",
+  "description": "Review the tool plans an agent proposes before they run. Safe Actions shows each step, explains every policy finding, and lets a reviewer approve or deny plans that need a decision. It keeps a receipt of what ran without exposing secrets.",
   "tagline": "Prove the plan, review the risk, keep the receipt",
   "keywords": [
     "security",

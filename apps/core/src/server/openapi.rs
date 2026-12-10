@@ -30,7 +30,7 @@ mod vault_compat;
         title = "Ryu Core API",
         version = "0.1.0",
         description = "The local Ryu Core orchestration backend. Default bind 127.0.0.1:7980 (override with --bind / RYU_BIND). When RYU_TOKEN is set, protected routes require `Authorization: Bearer <RYU_TOKEN>`; health and auth routes are public.",
-        license(name = "Apache-2.0")
+        license(name = "AGPL-3.0-only")
     ),
     servers((url = "http://localhost:7980", description = "Local Core")),
     tags(

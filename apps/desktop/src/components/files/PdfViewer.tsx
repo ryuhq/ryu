@@ -57,6 +57,7 @@ export function PdfViewer({ bytes, onLoadError }: PdfViewerProps) {
 		return () => {
 			disposed = true;
 			// Destroy also cancels pending parsing and terminates the owned worker.
+			// Unmount cleanup: a failed destroy has nobody left to tell.
 			loadingTask?.destroy().catch(() => undefined);
 		};
 	}, [bytes, onLoadError]);

@@ -26,6 +26,7 @@ function osNotify(alert: Alert, isCurrent: () => boolean): void {
 		}),
 		body: alert.message,
 		tag: `monitor-${alert.monitor_id}`,
+		// The in-app toast already showed this alert; the OS banner is extra.
 	}).catch(() => undefined);
 }
 
@@ -51,6 +52,7 @@ export function useMonitorAlertsStream(): void {
 		const target: ApiTarget = { url, token, userJwt };
 
 		const refreshMonitors = () => {
+			// A failed refetch lands in the monitor queries' own error state.
 			Promise.resolve(qc.invalidateQueries({ queryKey: ["monitors"] })).catch(
 				() => undefined
 			);
@@ -69,7 +71,8 @@ export function useMonitorAlertsStream(): void {
 
 		// The shared event multiplexer owns reconnect/backoff for this channel.
 		// Alerts from while it was reconnecting are never replayed, so refetch
-		// (without a toast) whenever it re-opens.
+		// (without a toast) whenever it re-opens. The returned promise only
+		// settles on abort and never rejects.
 		streamMonitorAlerts(
 			target,
 			onAlert,

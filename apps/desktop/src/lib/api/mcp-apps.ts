@@ -99,6 +99,7 @@ export async function openMcpApp(
 			continue;
 		}
 		if (!response.ok) {
+			// A non-JSON error body still throws, with the status message.
 			const parsed = z
 				.object({ error: z.string() })
 				.safeParse(await response.json().catch(() => null));

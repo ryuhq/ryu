@@ -34,6 +34,7 @@ export function startVoiceRingback(): () => void {
 	source.loop = true;
 	source.connect(context.destination);
 	source.start();
+	// Autoplay can refuse the resume; the call connects without the ring.
 	context.resume().catch(() => undefined);
 	let stopped = false;
 	return () => {
@@ -43,6 +44,7 @@ export function startVoiceRingback(): () => void {
 		stopped = true;
 		source.stop();
 		source.disconnect();
+		// Cleanup: a context that is already closed has nothing left to free.
 		context.close().catch(() => undefined);
 	};
 }

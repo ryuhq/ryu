@@ -100,6 +100,7 @@ export function ProviderAccountPools({
 			});
 		},
 		onSettled: () => {
+			// A failed refetch lands in the pools query's own error state.
 			queryClient.invalidateQueries({ queryKey }).catch(() => undefined);
 		},
 	});

@@ -430,6 +430,7 @@ export function buildGitHubCompareUrl(
 		}
 		return `${repositoryUrl.origin}${repositoryPath}/compare/${encodeURIComponent(base)}...${encodeURIComponent(branch)}?expand=1`;
 	} catch {
+		// A malformed repository URL has no compare view, like a non-https one.
 		return null;
 	}
 }

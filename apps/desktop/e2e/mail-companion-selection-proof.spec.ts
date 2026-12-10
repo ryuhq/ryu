@@ -31,7 +31,9 @@ async function mountMail(page: Page): Promise<FrameLocator> {
 	await expect
 		.poll(() => page.evaluate(() => window.__mailProof.connected()))
 		.toBe(true);
-	const companion = page.frameLocator('iframe[title="Mail proof"]');
+	const companion = page
+		.frameLocator('iframe[title="Mail proof"]')
+		.frameLocator("#ryu-app-frame");
 	await expect(
 		companion.getByRole("heading", { name: "Agent Inboxes" })
 	).toBeVisible();

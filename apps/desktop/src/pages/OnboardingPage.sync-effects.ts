@@ -34,6 +34,7 @@ type OnboardingSyncEffectsInput = Pick<
 		| "setCloudSelection"
 		| "setCompanyContext"
 		| "setCompanyKnowledgeEnabled"
+		| "setLaneSaveError"
 		| "setLocalSelection"
 		| "setNodeSetupError"
 		| "setNodeSetupKind"
@@ -61,6 +62,7 @@ export function useOnboardingSyncEffects({
 	setCloudSelection,
 	setCompanyContext,
 	setCompanyKnowledgeEnabled,
+	setLaneSaveError,
 	setLocalSelection,
 	setNodeOnboardingState,
 	setNodeSetupError,
@@ -99,6 +101,7 @@ export function useOnboardingSyncEffects({
 					// Keep the empty defaults when an older client left corrupt data.
 				}
 			})
+			// The profile prefill is optional; the fields start empty instead.
 			.catch(() => undefined);
 		return () => {
 			cancelled = true;
@@ -194,10 +197,18 @@ export function useOnboardingSyncEffects({
 		let cancelled = false;
 		setSubmitting(true);
 		const target = toTarget(getActiveNode());
-		Promise.all([
-			getLaneAgentSelection(target, "local").catch(() => EMPTY_AGENT_SELECTION),
-			getLaneAgentSelection(target, "cloud").catch(() => EMPTY_AGENT_SELECTION),
-		])
+		// The empty fallback keeps the step usable, but saving it would replace
+		// the stored default, so the person is told before they save.
+		const readLane = (lane: "local" | "cloud") =>
+			getLaneAgentSelection(target, lane).catch(() => {
+				if (!cancelled) {
+					setLaneSaveError(
+						"Couldn't read your saved default. Saving now may replace it."
+					);
+				}
+				return EMPTY_AGENT_SELECTION;
+			});
+		Promise.all([readLane("local"), readLane("cloud")])
 			.then(([local, cloud]) => {
 				if (cancelled) {
 					return;

@@ -57,6 +57,7 @@ export function parseFolderProjectMap(raw: string | null): FolderProjectMap {
 		}
 		return Object.fromEntries(map);
 	} catch {
+		// Documented: a malformed stored mapping is dropped.
 		return {};
 	}
 }

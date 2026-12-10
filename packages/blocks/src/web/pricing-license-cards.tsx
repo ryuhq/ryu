@@ -1,5 +1,10 @@
 "use client";
 
+import {
+	SEASONAL_LIFETIME_PRICE_USD,
+	type SeasonalPromoOffer,
+} from "@ryu/auth/lib/seasonal-promo";
+import { formatNumberValue } from "@ryu/i18n/format-intl";
 import { useOptionalI18n } from "@ryu/i18n/react";
 import {
 	CardContent,
@@ -31,7 +36,20 @@ import {
 	PriceBlock,
 	PricingCardBorder,
 } from "./pricing-card-parts.tsx";
+import { DESKTOP_LICENSE_LAUNCH_USD } from "./pricing-comparison-plans.ts";
 import { MARKETPLACE_PASS_MONTHLY_USD, noop } from "./pricing-plan-prices.ts";
+import { useSeasonalPromo } from "./use-seasonal-promo.ts";
+
+/** The line under the licence price: the season's name in its days. */
+function LifetimePriceNote({ season }: { season: SeasonalPromoOffer | null }) {
+	if (season?.id === "black-friday") {
+		return <>Black Friday price, 30% off the launch price</>;
+	}
+	if (season?.id === "cyber-monday") {
+		return <>Cyber Monday price, 30% off the launch price</>;
+	}
+	return <>Launch price with 36% savings</>;
+}
 
 /** Local desktop license card — shown on the Individual shelf and desktop paywall. */
 export function LifetimePlanCard({
@@ -43,6 +61,9 @@ export function LifetimePlanCard({
 	const helperText = useHelperTextSize();
 	const locale = useOptionalI18n()?.locale;
 	const { prefix, suffix } = currencyAffixes(locale);
+	// Black Friday to Cyber Monday: the seasonal price with the launch price
+	// struck through. Off-season on the server and first paint (no mismatch).
+	const season = useSeasonalPromo();
 	return (
 		<PricingCardBorder variant="desktop-license">
 			<CardHeader>
@@ -56,20 +77,38 @@ export function LifetimePlanCard({
 				</PlanDescription>
 			</CardHeader>
 			<CardContent className="flex-1">
-				<div className="mb-1 flex items-baseline gap-2">
+				<div
+					className="mb-1 flex items-baseline gap-2"
+					data-season={season?.id}
+					data-testid="lifetime-price"
+				>
 					<NumberTicker
+						locale={!season}
 						prefix={prefix}
 						suffix={suffix}
-						value={129}
+						value={
+							season
+								? formatNumberValue(
+										locale ?? "en",
+										SEASONAL_LIFETIME_PRICE_USD,
+										{
+											maximumFractionDigits: 2,
+											minimumFractionDigits: 2,
+										}
+									)
+								: DESKTOP_LICENSE_LAUNCH_USD
+						}
 						variant="featured-plan-price"
 					/>
 					<span className="font-heading text-muted-foreground text-xl tabular-nums line-through">
-						{pricingFormat(locale).price(200)}
+						{pricingFormat(locale).price(
+							season ? DESKTOP_LICENSE_LAUNCH_USD : 200
+						)}
 					</span>
 					<span className="ms-1 text-muted-foreground">once</span>
 				</div>
 				<p className={`mb-6 font-medium text-primary ${helperText}`}>
-					Launch price with 36% savings
+					<LifetimePriceNote season={season} />
 				</p>
 				<PlanFeatureList>
 					<li className="flex items-center">

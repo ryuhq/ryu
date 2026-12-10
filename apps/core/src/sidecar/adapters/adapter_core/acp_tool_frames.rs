@@ -32,9 +32,10 @@ pub(crate) fn acp_tool_frame(
     // agent's frame for the same call would draw a second, unanswerable card.
     // Agents decorate MCP tool titles differently (`mcp__ryu__ask_user`,
     // `ryu.ask_user`, `ask_user(...)`), so match the name anywhere in it.
-    let ryu_ask_user = title
-        .to_ascii_lowercase()
-        .contains(mcp_bridge::ASK_USER_TOOL);
+    // The same holds for `confirm_action`, whose confirm card is Core-minted too.
+    let lowered_title = title.to_ascii_lowercase();
+    let ryu_ask_user = lowered_title.contains(mcp_bridge::ASK_USER_TOOL)
+        || lowered_title.contains(mcp_bridge::CONFIRM_ACTION_TOOL);
     if let Some(question) = acp_question_input(title, input).filter(|_| !ryu_ask_user) {
         tool_name = "Question".to_owned();
         dynamic = false;

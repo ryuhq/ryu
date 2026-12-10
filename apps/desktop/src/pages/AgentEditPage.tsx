@@ -427,6 +427,7 @@ export default function AgentEditPage({
 				onApply={() => {
 					setPromptEditConfirmation(null);
 					promptEditConfirmed.current = true;
+					// handleSave shows its own failure in the form error.
 					handleSave().catch(() => undefined);
 				}}
 				onCancel={() => setPromptEditConfirmation(null)}

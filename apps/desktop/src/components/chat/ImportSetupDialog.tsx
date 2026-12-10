@@ -134,10 +134,12 @@ export function ImportSetupDialog({
 				);
 			})
 			.catch(() => {
+				// The chips are only a shortcut; "Choose a folder" still works.
 				setQuickTargets(null);
 			});
 	}, [open, target]);
 
+	// Reports its own failure in `error`, so callers can drop the promise.
 	const scanFolder = useCallback(
 		async (path: string) => {
 			setScanning(true);

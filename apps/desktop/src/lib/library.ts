@@ -120,6 +120,7 @@ function readLibrarySnapshot(key: string): AppRequestValue[] {
 		const parsed = libraryRawSnapshotSchema.safeParse(JSON.parse(stored));
 		return parsed.success ? parsed.data : [];
 	} catch {
+		// Storage blocked or corrupt JSON: an empty local favorites/recents list.
 		return [];
 	}
 }
@@ -260,6 +261,7 @@ export function stampRecentFromPath(
 		try {
 			stampRecent("identity", decodeURIComponent(segments[2]));
 		} catch {
+			// Malformed percent-encoding: keep the raw segment as the recent's id.
 			stampRecent("identity", segments[2]);
 		}
 	}

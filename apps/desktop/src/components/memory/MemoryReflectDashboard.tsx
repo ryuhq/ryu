@@ -37,6 +37,7 @@ import {
 	type ReflectSettings,
 	updateReflectSettings,
 } from "@/src/lib/api/memory-reflect.ts";
+import { reportError } from "@/src/lib/crash.ts";
 import { formatLocalDateTime } from "@/src/lib/locale-format.ts";
 import {
 	reflectActivityLabel,
@@ -143,7 +144,14 @@ export function MemoryReflectDashboard({ target }: { target: ApiTarget }) {
 					setSettings(next);
 				}
 			})
-			.catch(() => undefined)
+			.catch((settingsError) => {
+				// The switches keep Core's defaults, which an older node without these
+				// controls really uses; any other failure means they may not match
+				// what is saved, so report it.
+				if (!isUnsupported(settingsError)) {
+					reportError(settingsError, { tags: { area: "memory-reflect" } });
+				}
+			})
 			.finally(() => {
 				if (!cancelled) {
 					setSettingsLoading(false);

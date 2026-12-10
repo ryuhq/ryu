@@ -1,6 +1,7 @@
 import { cn } from "@ryu/ui/lib/utils";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { isStageProductSlug } from "./backgrounds/stage-routes.ts";
 import {
 	PRODUCT_REALMS,
@@ -40,6 +41,12 @@ const CARD_PRIORITY: readonly string[] = CARD_GROUPS.flatMap(
 	(group) => group.ids
 );
 const NO_HIDDEN_PRODUCTS: readonly string[] = [];
+
+/**
+ * A card's product UI mockup, by card id. The host app owns the mockups (they
+ * need its client kit); a card without one keeps its drawing as its only face.
+ */
+export type ProductMockupRenderer = (id: string) => ReactNode;
 
 interface ProductCardData {
 	/** The menu's one-line summary; read to assistive tech, as the scene is decorative. */
@@ -229,24 +236,43 @@ function ProductCardScene({ card }: { card: ProductCardData }) {
 function ProductCard({
 	card,
 	className,
+	mockup,
 	size,
 }: {
 	card: ProductCardData;
 	className?: string;
+	mockup?: ReactNode;
 	size: CardSize;
 }) {
+	const hasMockup = mockup !== null && mockup !== undefined;
 	return (
 		// The scenes are illustrations, not copy: no text selection or I-beam
 		// cursor when a hover or drag crosses their labels.
 		<article
 			className={cn(
-				`group relative isolate min-w-0 cursor-default select-none overflow-hidden rounded-3xl bg-muted/60 text-foreground after:pointer-events-none after:absolute after:inset-0 after:z-30 ${styles.card} after:border after:border-foreground/55 after:opacity-0 after:transition-opacity after:duration-300 focus-within:after:opacity-100 hover:after:opacity-100 motion-reduce:after:transition-none [&_*]:shadow-none [&_*]:ring-0`,
+				`group relative isolate min-w-0 cursor-default select-none overflow-hidden rounded-3xl bg-muted/60 text-foreground after:pointer-events-none after:absolute after:inset-0 after:z-30 ${styles.card} after:border after:border-foreground/55 after:opacity-0 after:transition-opacity after:duration-300 focus-within:after:opacity-100 hover:after:opacity-100 motion-reduce:after:transition-none`,
 				className
 			)}
 			data-card-size={size}
+			data-has-mockup={hasMockup || undefined}
 			data-testid={`product-card-${card.id}`}
 		>
-			<div className="pointer-events-none absolute inset-0">
+			{hasMockup ? (
+				// The product's own UI is the card's face. Hover or focus swaps it
+				// for the Anatomy drawing: what it looks like, then how it is built.
+				<div
+					className={`pointer-events-none absolute inset-0 ${styles.mockup}`}
+					data-testid={`realm-mockup-${card.id}`}
+				>
+					{mockup}
+				</div>
+			) : null}
+			<div
+				className={cn(
+					"pointer-events-none absolute inset-0 [&_*]:shadow-none [&_*]:ring-0",
+					hasMockup && styles.anatomy
+				)}
+			>
 				<ProductCardScene card={card} />
 			</div>
 			{card.id === "os" ? (
@@ -280,10 +306,12 @@ export function homeProductGroups(
 function ProductCardGroup({
 	cards,
 	lead,
+	renderMockup,
 	title,
 }: {
 	cards: ProductCardData[];
 	lead: boolean;
+	renderMockup?: ProductMockupRenderer;
 	title: string;
 }) {
 	const placements = bentoPlacements(cards.length, { lead });
@@ -302,6 +330,7 @@ function ProductCardGroup({
 							placements[index]?.className
 						)}
 						key={card.id}
+						mockup={renderMockup?.(card.id)}
 						size={placements[index]?.size ?? "single"}
 					/>
 				))}
@@ -312,9 +341,12 @@ function ProductCardGroup({
 
 export function ProductRealmSelector({
 	hiddenProductIds = NO_HIDDEN_PRODUCTS,
+	renderMockup,
 }: {
 	/** Product slugs the host has not rolled out (see `homeProductCards`). */
 	hiddenProductIds?: readonly string[];
+	/** Each card's product UI mockup; its Anatomy drawing then shows on hover. */
+	renderMockup?: ProductMockupRenderer;
 }) {
 	return (
 		<section
@@ -328,6 +360,7 @@ export function ProductRealmSelector({
 						cards={group.cards}
 						key={group.title}
 						lead={index === 0}
+						renderMockup={renderMockup}
 						title={group.title}
 					/>
 				))}

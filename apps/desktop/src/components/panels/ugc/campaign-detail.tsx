@@ -308,6 +308,7 @@ export function CampaignDetail({
 				<Button
 					disabled={refreshing}
 					onClick={() => {
+						// refreshMetrics shows its own failure in the action error banner.
 						refreshMetrics().catch(() => undefined);
 					}}
 					size="xs"
@@ -436,6 +437,8 @@ export function CampaignDetail({
 			<SubmissionsTable
 				creatorName={creatorName}
 				hasMetricSource={hasMetricSource}
+				// review and refreshOne show their own failures in the action error
+				// banner, so nothing reaches these catches.
 				onApprove={(s) => {
 					review(s, "approve").catch(() => undefined);
 				}}
@@ -479,6 +482,7 @@ export function CampaignDetail({
 					const target = rejecting;
 					setRejecting(null);
 					if (target) {
+						// review shows its own failure in the action error banner.
 						review(target, "reject", reason).catch(() => undefined);
 					}
 				}}

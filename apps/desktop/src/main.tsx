@@ -57,6 +57,8 @@ void Promise.all([
 	initializeProjectlessTaskFolder(),
 	initializeTabTransfer(),
 	// `--reset-interface` / `RYU_RESET_INTERFACE=1`: boot into the default chat.
+	// A failed reset leaves the current interface; the first render must not
+	// wait on a recovery aid.
 	applyStartupInterfaceReset().catch(() => false),
 	vaultHydrated,
 	// Sealed localStorage values (session tabs, layout, signed-in user, Prompt

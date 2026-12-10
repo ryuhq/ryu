@@ -64,6 +64,10 @@ import {
 	toggleDevtools,
 } from "./GlobalContextMenu-actions.ts";
 
+/** What "Report a bug" says when nothing could be put on the clipboard. */
+const CONTEXT_NOT_COPIED =
+	"Couldn't copy the page context. Describe the problem in the feedback form.";
+
 interface GlobalContextMenuProps {
 	children: ReactNode;
 }
@@ -228,6 +232,7 @@ export function GlobalContextMenu({ children }: GlobalContextMenuProps) {
 				description =
 					"Screenshot and page context are on the clipboard — paste them into the feedback form.";
 			} catch {
+				// Some WebViews refuse a mixed image and text item; copy them apart.
 				const shotCopied = await copyScreenshotToClipboard(shot);
 				if (shotCopied) {
 					description =
@@ -236,7 +241,7 @@ export function GlobalContextMenu({ children }: GlobalContextMenuProps) {
 					try {
 						await navigator.clipboard.writeText(context);
 					} catch {
-						// best-effort
+						description = CONTEXT_NOT_COPIED;
 					}
 				}
 			}
@@ -244,7 +249,7 @@ export function GlobalContextMenu({ children }: GlobalContextMenuProps) {
 			try {
 				await navigator.clipboard.writeText(context);
 			} catch {
-				// best-effort
+				description = CONTEXT_NOT_COPIED;
 			}
 		}
 

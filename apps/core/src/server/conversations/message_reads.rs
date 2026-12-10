@@ -5,13 +5,27 @@
 
 use super::*;
 
+#[cfg(test)]
+thread_local! {
+    /// Message contents this thread opened while the store lock was held. A
+    /// thread or page read must leave it untouched: decrypting under the lock
+    /// stalls every other reader and writer of the store.
+    pub(super) static CONTENT_OPENS_UNDER_LOCK: std::cell::Cell<usize> =
+        const { std::cell::Cell::new(0) };
+}
+
 impl ConversationStore {
     /// Decrypt a stored `content` value, degrading gracefully: a row that fails
     /// to decrypt (corrupt/wrong-key) is replaced with a marker rather than
     /// failing the whole conversation load. Legacy plaintext passes through.
     pub(super) fn open_content(&self, stored: String) -> String {
         #[cfg(test)]
-        self.content_reads.fetch_add(1, Ordering::Relaxed);
+        {
+            self.content_reads.fetch_add(1, Ordering::Relaxed);
+            if self.conn.try_lock().is_err() {
+                CONTENT_OPENS_UNDER_LOCK.with(|count| count.set(count.get() + 1));
+            }
+        }
         self.cipher.open(&stored).unwrap_or_else(|e| {
             tracing::warn!("could not decrypt message content: {e}");
             "[unable to decrypt message]".to_owned()

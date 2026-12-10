@@ -22,7 +22,7 @@ in its package manifest, otherwise the root `LICENSE`.
 
 | Path | Tier | License | Why |
 |---|---|---|---|
-| `apps/core` | OSS — self-hostable | Apache-2.0 | Orchestration engine: sessions, memory, tools, workflows, sub-agents, sidecars. Open-sourcing builds trust; zero-egress self-hosting. Max adoption → permissive. |
+| `apps/core` | OSS, self-hostable | **AGPL-3.0** | Orchestration engine: sessions, memory, tools, workflows, sub-agents, sidecars. Open-sourcing builds trust; zero-egress self-hosting. `AGPL-3.0-only` since 5 December 2026, because it links the AGPL Gateway crates `ryu-gw-providers`, `ryu-gw-router` and `ryu-gw-contracts`; earlier Core releases stay Apache-2.0. |
 | `apps/gateway` | OSS — self-hostable | **AGPL-3.0** | LLM gateway: routing, firewall, PII/DLP, budgets, evals, audit. The shared layer a team adopts and an enterprise buys — and the layer Ryu sells as a managed service. AGPL keeps it OSI-open while obligating SaaS forks to share their modifications (copyleft on the control layer). |
 | `crates/gateway/*` (except `credentials`) | OSS — self-hostable | **AGPL-3.0** | The Gateway's capability crates. Each declares `AGPL-3.0-only` in its `Cargo.toml`; none carries its own `LICENSE` file. |
 | `crates/gateway/credentials` | OSS — self-hostable | Apache-2.0 | Local Gateway credential handling shared by the standalone Gateway and Core hosts. It has no `LICENSE` file or manifest `license` field, so the root `LICENSE` applies. |
@@ -113,8 +113,8 @@ this tree. Satellite-owned units retain their own repository license:
 
 | License | Units |
 |---|---|
-| **Apache-2.0** | `apps/{core,cli,plugins}`, `crates/{core,ghost}/*`, `crates/gateway/credentials`, `packages/{client,services,services-cli,core-client,protocol,config}`, and the OSS Ghost, Shadow, and SDK satellites |
-| **AGPL-3.0** | `apps/gateway` and every other `crates/gateway/*` crate |
+| **Apache-2.0** | `apps/{cli,plugins}`, `crates/{core,ghost}/*`, `crates/gateway/credentials`, `packages/{client,services,services-cli,core-client,protocol,config}`, and the OSS Ghost, Shadow, and SDK satellites |
+| **AGPL-3.0** | `apps/gateway` and every other `crates/gateway/*` crate; and `apps/core` (`AGPL-3.0-only` since 5 December 2026, because it links `ryu-gw-providers`, `ryu-gw-router` and `ryu-gw-contracts`; earlier Core releases stay Apache-2.0) |
 | **MIT** | `amajorai/ryu-raycast` satellite (not included in this tree) |
 | **Source-available** (`LICENSE-COMMERCIAL.md`) | `apps/{desktop,island}`, `packages/{ui,blocks,settings,command,hotkeys,app-host,marketplace,auth,step-up,env,assistant-widget,browser-local-ai,i18n,portable-packages,workbench}` |
 | **Proprietary** (not included in this tree) | `apps/{web,server,native,storyboard,extension}`, `packages/{db,api,email}` |

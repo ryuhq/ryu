@@ -10,7 +10,7 @@
   "version": "0.1.16",
   "stability": "experimental",
   "category": "Automation",
-  "description": "Starts your subscriptions' rolling usage windows on your own schedule: a one-word ping to each subscription agent and to every saved account of each subscription provider (Claude Pro/Max, ChatGPT), on its cheapest model, at the times of day you choose (05:00 / 10:00 / 15:00 / 20:00 by default) — so a window is already open when you sit down to work.",
+  "description": "Starts your subscription usage windows on a schedule you choose, so a window is already open when you sit down to work. It sends a one-word message to each subscription agent and saved account at the times you set.",
   "tagline": "Open your usage windows before you sit down",
   "keywords": ["scheduling", "subscriptions", "usage", "automation"],
   "icon": "sun-03",

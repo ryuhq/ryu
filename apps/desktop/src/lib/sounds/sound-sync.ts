@@ -63,6 +63,7 @@ export function openBrowserSoundChannel(): SoundSyncChannel | null {
 		}
 		return new BroadcastChannel(SOUND_SYNC_CHANNEL);
 	} catch {
+		// Feature detection: no channel means this window keeps its own dedupe.
 		return null;
 	}
 }

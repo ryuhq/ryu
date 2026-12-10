@@ -106,6 +106,7 @@ export function PromptLibrary({
 
 	useEffect(() => {
 		if (open) {
+			// reload shows its own failure in the error state and never rejects.
 			reload().catch(() => undefined);
 		}
 	}, [open, reload]);
@@ -127,6 +128,7 @@ export function PromptLibrary({
 
 	useEffect(() => {
 		if (selectedName) {
+			// loadVersions sets the error state itself and never rejects.
 			loadVersions(selectedName).catch(() => undefined);
 		} else {
 			setVersions([]);

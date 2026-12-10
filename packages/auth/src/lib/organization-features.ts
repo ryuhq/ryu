@@ -93,6 +93,15 @@ export const ORGANIZATION_FEATURES = [
 		name: "Allow local egress routing",
 	},
 	{
+		defaultEnabled: false,
+		description:
+			"Allow members to lend a computer to another member of this organization for a limited time, and to ask to borrow one. Each owner must also turn lending on for the computer.",
+		enforcement: "api",
+		group: "Network",
+		key: "computers.lend",
+		name: "Allow members to lend computers",
+	},
+	{
 		defaultEnabled: true,
 		description: "Allow members to use organization-owned Ryu Box workspaces.",
 		enforcement: "api",

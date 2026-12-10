@@ -65,7 +65,9 @@ export async function mountApp(
 			timeout: 20_000,
 		})
 		.toBe(true);
-	return page.frameLocator('iframe[title="Slides behavior proof"]');
+	return page
+		.frameLocator('iframe[title="Slides behavior proof"]')
+		.frameLocator("#ryu-app-frame");
 }
 
 export async function persisted(page: Page) {

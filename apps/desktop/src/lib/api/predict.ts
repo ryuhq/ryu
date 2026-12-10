@@ -71,6 +71,7 @@ export async function getPredictConfig(
 		if (options.fallbackOnError === false) {
 			throw error;
 		}
+		// Documented fallback; the settings page opts out above to show its error.
 		return { ...DEFAULT_PREDICT_CONFIG };
 	}
 }
@@ -92,6 +93,7 @@ export async function setPredictConfig(
 		);
 		return true;
 	} catch {
+		// False by contract: the settings page toasts and restores the saved values.
 		return false;
 	}
 }

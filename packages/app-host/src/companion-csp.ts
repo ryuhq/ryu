@@ -57,6 +57,7 @@ export function sanitizeCspOrigin(
 		}
 		return url.port ? `https://${host}:${url.port}` : `https://${host}`;
 	} catch {
+		// Not a URL: the entry is dropped, the same as any rejected origin.
 		return null;
 	}
 }

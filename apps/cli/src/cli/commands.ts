@@ -18,7 +18,6 @@ import {
 	appsCommand,
 	configCommand,
 	diffGatewayConfigCommand,
-	mcpCommand,
 	modelsCommand,
 	okfCommand,
 	skillsCommand,
@@ -56,7 +55,9 @@ import {
 	isConnectToolsInvocation,
 } from "./connect.ts";
 import { evalCommand, redteamCommand } from "./evalCommands.ts";
+import { mcpCommand } from "./mcpCommands.ts";
 import { migrateCommand } from "./migrate.ts";
+import { routinesCommand } from "./routines.ts";
 import { secretsCommand } from "./secrets.ts";
 import { servicesCommand } from "./services.ts";
 import { troubleshootCommand } from "./troubleshoot.ts";
@@ -121,6 +122,7 @@ const BASE_COMMANDS: Command[] = [
 	uninstallCommand,
 	initCommand,
 	chatCommand,
+	routinesCommand,
 	acpCommand,
 	connectCommand,
 	disconnectCommand,
@@ -184,6 +186,11 @@ const HELP_EXAMPLES = [
 	"ryu-cli doctor agents",
 	"ryu-cli connect claude-code",
 	"ryu-cli disconnect codex",
+	'ryu-cli chat "Summarize my day" --agent <agent-id>',
+	'ryu-cli routines add "Morning brief" --every 1d --agent <agent-id> --prompt "Summarize my inbox"',
+	"ryu-cli routines run <routine-id> --wait --timeout 300",
+	"ryu-cli mcp add --name files --command npx --arg -y --arg @modelcontextprotocol/server-filesystem --arg /tmp",
+	"ryu-cli mcp tools --server files",
 	"ryu-cli plugin eval <id> --json",
 	"ryu-cli observability audit --agent <id>",
 	"ryu-cli trace <run-id> --json",

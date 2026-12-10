@@ -97,6 +97,7 @@ export async function streamActivityChat(
 			}
 		}
 	} finally {
+		// Cleanup only; the turn already ended or was aborted, so a failed cancel changes nothing.
 		await reader.cancel().catch(() => undefined);
 		reader.releaseLock();
 	}

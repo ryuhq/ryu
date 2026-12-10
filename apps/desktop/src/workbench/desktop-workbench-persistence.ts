@@ -49,6 +49,7 @@ function readStorage(storage: Storage, key: string): StorageRead {
 	try {
 		return { ok: true, value: storage.getItem(key) };
 	} catch {
+		// Storage blocked: ok false tells the caller the read did not happen.
 		return { ok: false, value: null };
 	}
 }
@@ -60,6 +61,7 @@ function parseJson(raw: string | null): AppRequestValue {
 	try {
 		return appRequestValueSchema.parse(JSON.parse(raw));
 	} catch {
+		// Corrupt JSON reads as no value; the snapshot parsers reject it.
 		return undefined;
 	}
 }
@@ -132,6 +134,7 @@ export function writeDesktopWorkbenchSnapshot(
 		);
 		return true;
 	} catch {
+		// Quota or blocked storage: false lets the caller keep the write pending.
 		return false;
 	}
 }

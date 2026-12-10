@@ -25,6 +25,7 @@ import {
 	rekeyProjectMemory,
 	setThreadProject,
 } from "@/src/lib/api/hierarchy.ts";
+import { reportError } from "@/src/lib/crash.ts";
 import {
 	type FolderProjectMap,
 	folderProjectMapKey,
@@ -42,6 +43,8 @@ function readMap(key: string): FolderProjectMap {
 	try {
 		return parseFolderProjectMap(localStorage.getItem(key));
 	} catch {
+		// Blocked storage reads as unmapped; the plan then adopts the projects it
+		// already created (matched by folder), so nothing is duplicated.
 		return {};
 	}
 }
@@ -125,12 +128,30 @@ export function useFolderProjectMigration(): void {
 				next[step.workspaceProject.id] = projectId;
 				writeMap(mapKey, next);
 				changed = true;
-				// Its threads are filed under the project's main thread.
-				await ensureProjectMainThread(target, projectId).catch(() => undefined);
+				// Its threads are filed under the project's main thread. The mapping
+				// is already written, so this step and the memory re-key below never
+				// run again for this project: a failure is reported, not dropped.
+				await ensureProjectMainThread(target, projectId).catch(
+					(error: unknown) => {
+						reportError(error, {
+							tags: {
+								area: "folder-project-migration",
+								step: "main-thread",
+							},
+						});
+					}
+				);
 				// Bots keep what they learned about these folders.
 				for (const folder of step.workspaceProject.folders) {
 					await rekeyProjectMemory(target, folder, projectId).catch(
-						() => undefined
+						(error: unknown) => {
+							reportError(error, {
+								tags: {
+								area: "folder-project-migration",
+								step: "memory-rekey",
+							},
+							});
+						}
 					);
 				}
 			}
@@ -141,6 +162,8 @@ export function useFolderProjectMigration(): void {
 				}
 			}
 		})()
+			// No Projects app or an unreachable node: the folder projects keep
+			// working and the next change re-plans (see the file header).
 			.catch(() => undefined)
 			.finally(() => {
 				migrating.current = false;

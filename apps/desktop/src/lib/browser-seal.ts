@@ -114,6 +114,7 @@ export async function loadBrowserDeviceKey(): Promise<CryptoKey> {
 		const existing: unknown = await requestResult(store.get(DEVICE_KEY));
 		if (existing !== undefined && !isUsableKey(existing)) {
 			transaction.abort();
+			// The abort rejects `done` by design; the real error is thrown below.
 			await done.catch(() => undefined);
 			throw new BrowserSealUnavailableError(
 				"The browser encryption key is invalid"

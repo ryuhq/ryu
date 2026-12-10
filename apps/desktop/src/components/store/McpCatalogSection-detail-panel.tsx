@@ -26,6 +26,7 @@ import {
 } from "@ryu/ui/components/empty.tsx";
 import { SkeletonRows } from "@ryu/ui/components/skeleton.tsx";
 import { formatCount } from "@ryu/ui/lib/number-format.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import type { McpCatalogDetail } from "@/src/lib/api/mcp.ts";
 import { useInstallProgress } from "@/src/store/useDownloadsStore.ts";
 
@@ -124,7 +125,14 @@ export function McpDetailPanel({
 						<InstallProgressButton
 							installing={isInstalling}
 							onClick={() => {
-								install().catch(() => undefined);
+								// The install hook keeps no error state, so say it here.
+								install().catch((error: unknown) => {
+									toastActionError(
+										tl("Couldn't add this MCP server"),
+										error,
+										tl
+									);
+								});
 							}}
 							percent={percent}
 						>

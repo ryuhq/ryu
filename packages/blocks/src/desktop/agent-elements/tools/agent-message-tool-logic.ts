@@ -1,4 +1,5 @@
 import {
+	isNativeBoolean,
 	isNativeObjectLike,
 	isNativeText,
 } from "@ryu/ui/lib/native-primitive-observation.ts";
@@ -20,9 +21,17 @@ export interface AgentMessageToolPart {
 export type AgentMessageKind = "ask" | "send";
 
 export interface AgentMessagePayload {
+	/** True when the call says it wants an answer: an ask, or `expects_reply`. */
+	expectsReply?: boolean;
 	from?: string;
+	/** The message id Switchboard returned ("m12"); its number orders the pair's history. */
+	id?: string;
 	kind: AgentMessageKind;
+	/** Why a completed call was not delivered ("hop_limit"). */
+	refused?: string;
 	reply?: string;
+	/** Set when this message is itself the answer to an earlier one. */
+	replyTo?: string;
 	text: string;
 	to: string;
 }
@@ -30,9 +39,13 @@ export interface AgentMessagePayload {
 /** Consumed argument/reply cells, not a full agents.send/ask DTO. Values stay
  * in the actual SDK opaque domain until the existing string observation. */
 interface AgentMessageObservation {
+	expects_reply?: NativeSdkValue;
 	from?: NativeSdkValue;
+	id?: NativeSdkValue;
 	question?: NativeSdkValue;
+	refused?: NativeSdkValue;
 	reply?: NativeSdkValue;
+	reply_to?: NativeSdkValue;
 	text?: NativeSdkValue;
 	to?: NativeSdkValue;
 }
@@ -48,6 +61,14 @@ function readString(
 ) {
 	const value = record?.[key];
 	return isNativeText(value) && value.trim() ? value.trim() : undefined;
+}
+
+function readFlag(
+	record: AgentMessageObservation | null,
+	key: keyof AgentMessageObservation
+) {
+	const value = record?.[key];
+	return isNativeBoolean(value) && value;
 }
 
 export function readAgentMessageOutput(
@@ -105,9 +126,19 @@ export function readAgentMessagePayload(
 		return null;
 	}
 	return {
+		expectsReply:
+			kind === "ask" ||
+			readFlag(inputRecord, "expects_reply") ||
+			readFlag(outputRecord, "expects_reply") ||
+			undefined,
 		from: readString(outputRecord, "from"),
+		id: readString(outputRecord, "id"),
 		kind,
+		refused: readString(outputRecord, "refused"),
 		reply: kind === "ask" ? readString(outputRecord, "reply") : undefined,
+		replyTo:
+			readString(inputRecord, "reply_to") ??
+			readString(outputRecord, "reply_to"),
 		text,
 		to,
 	};

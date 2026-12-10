@@ -442,6 +442,7 @@ export function parseRevealed(raw: string | null): RevealedMap {
 		}
 		return result;
 	} catch {
+		// Corrupt storage only hides the clues again; the board still plays.
 		return {};
 	}
 }

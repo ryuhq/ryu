@@ -35,7 +35,9 @@ async function mount(page: Page, mcp = true) {
 	await expect
 		.poll(() => page.evaluate(() => window.__sitesProof.connected()))
 		.toBe(true);
-	return page.frameLocator('iframe[title="Sites proof"]');
+	return page
+		.frameLocator('iframe[title="Sites proof"]')
+		.frameLocator("#ryu-app-frame");
 }
 async function open(companion: FrameLocator) {
 	await companion

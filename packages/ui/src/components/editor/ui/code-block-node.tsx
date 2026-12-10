@@ -241,8 +241,13 @@ function CopyButton({
 					navigator.clipboard.writeText(
 						isNativeFunction(value) ? value() : value
 					)
-				).catch(() => undefined);
-				setHasCopied(true);
+				)
+					.then(() => {
+						setHasCopied(true);
+					})
+					// Clipboard refused (no permission or no secure context): the icon
+					// stays on copy instead of claiming the code was copied.
+					.catch(() => undefined);
 			}}
 			{...props}
 		>

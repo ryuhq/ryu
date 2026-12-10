@@ -10,7 +10,7 @@
   "version": "0.1.15",
   "stability": "experimental",
   "category": "Communication",
-  "description": "Groups: named collections of agents you can address as one. Governance shell over the agent-group store (agent-id membership only); no documents, no external dependencies. Runs the out-of-process group sidecar.",
+  "description": "Create named groups of agents and address each group as one. A group holds only the list of agents that belong to it.",
   "tagline": "Address a group of agents as one",
   "keywords": ["groups", "agents", "collaboration", "teams"],
   "icon": "user-multiple-02",
@@ -197,7 +197,7 @@
       {
         "id": "@ryu/teams#team.created",
         "title": "Group created",
-        "description": "A new group was persisted, from the desktop, the API, or Core's own agent-builder. Fires exactly once per group, on the insert that mints its id — a failed create does not fire. The payload is the group record as the group API returns it, so a brand-new group may already carry members (they can be supplied at create time) and its coordination defaults to `broadcast`.",
+        "description": "A new group was persisted, from the desktop, the API, or Core's own agent-builder. Fires exactly once per group, on the insert that mints its id. A failed create does not fire. The payload is the group record as the group API returns it, so a brand-new group may already carry members (they can be supplied at create time) and its coordination defaults to `broadcast`.",
         "payload_example": {
           "id": "team_9f3c1b2a4d5e6f708192a3b4c5d6e7f8",
           "name": "Research",
@@ -212,7 +212,7 @@
       {
         "id": "@ryu/teams#team.updated",
         "title": "Group changed",
-        "description": "A group's configuration changed — renamed, re-described, its coordination strategy or lead agent swapped, or an agent added to / removed from its roster. Fires for BOTH the full patch and the incremental member endpoints the desktop's drag-an-agent-into-a-group gesture uses, so \"when an agent joins a group\" never misses a path. Both member endpoints are idempotent, and a re-add of an existing member (or a remove of one who was never on the group) changes nothing and does not fire. The payload is the group AFTER the change, not a diff; compare `members` against your own last-seen copy to see who moved.",
+        "description": "A group's configuration changed: renamed, re-described, its coordination strategy or lead agent swapped, or an agent added to / removed from its roster. Fires for BOTH the full patch and the incremental member endpoints the desktop's drag-an-agent-into-a-group gesture uses, so \"when an agent joins a group\" never misses a path. Both member endpoints are idempotent, and a re-add of an existing member (or a remove of one who was never on the group) changes nothing and does not fire. The payload is the group AFTER the change, not a diff; compare `members` against your own last-seen copy to see who moved.",
         "payload_example": {
           "id": "team_9f3c1b2a4d5e6f708192a3b4c5d6e7f8",
           "name": "Research",
@@ -226,7 +226,7 @@
       {
         "id": "@ryu/teams#team.deleted",
         "title": "Group deleted",
-        "description": "A group was removed. Fires only when a row was actually deleted, so deleting an id that does not exist is silent. The payload is the group as it stood immediately BEFORE the delete — captured then because nothing can look it up afterwards — which is what lets a consumer clean up per-group or per-member state it was holding.",
+        "description": "A group was removed. Fires only when a row was actually deleted, so deleting an id that does not exist is silent. The payload is the group as it stood immediately BEFORE the delete, captured then because nothing can look it up afterwards, which is what lets a consumer clean up per-group or per-member state it was holding.",
         "payload_example": {
           "id": "team_9f3c1b2a4d5e6f708192a3b4c5d6e7f8",
           "name": "Research",

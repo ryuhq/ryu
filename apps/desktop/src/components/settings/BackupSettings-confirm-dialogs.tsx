@@ -39,6 +39,8 @@ export function BackupConfirmDialogs({
 	destinationId: string;
 	overview: BackupOverview;
 }) {
+	// act never rejects (it shows failures in the panel's error line), so the
+	// `.catch(() => undefined)` below drops nothing.
 	return (
 		<>
 			<Dialog

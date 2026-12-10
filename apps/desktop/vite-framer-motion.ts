@@ -27,6 +27,7 @@ function majorVersion(file: string): string | null {
 				: null;
 		return typeof version === "string" ? (version.split(".")[0] ?? null) : null;
 	} catch {
+		// Unreadable manifest: unknown major, so the copy is left unredirected.
 		return null;
 	}
 }

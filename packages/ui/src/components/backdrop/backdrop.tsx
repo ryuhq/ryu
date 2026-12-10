@@ -223,6 +223,7 @@ function PaperBackdrop({
 					setMod(loaded);
 				}
 			})
+			// Decorative only: without the shader module the backdrop renders nothing.
 			.catch(() => undefined);
 		return () => {
 			cancelled = true;

@@ -288,7 +288,7 @@ impl PluginSecretStore {
             }
         }
         let (material, public_key) = tokio::task::spawn_blocking(|| -> Result<_> {
-            let key = RsaPrivateKey::new(&mut OsRng, WRAPPING_KEY_BITS)
+            let key = rsa_ops::generate_key(WRAPPING_KEY_BITS)
                 .map_err(|error| anyhow!("generating the wrapping key: {error}"))?;
             let der = der_bytes(key.to_pkcs8_der())?;
             let pem = spki_pem(RsaPublicKey::from(&key).to_public_key_pem(LineEnding::LF))?;
@@ -331,8 +331,7 @@ impl PluginSecretStore {
             ));
         }
         let (wrapped_key, wrapped_material) = blob.split_at(split);
-        let ephemeral = wrapping
-            .decrypt(Oaep::new::<Sha256>(), wrapped_key)
+        let ephemeral = rsa_ops::oaep_sha256_decrypt(&wrapping, wrapped_key)
             .map_err(|_| invalid("the ephemeral key failed RSA-OAEP-SHA256 decryption"))?;
         if ephemeral.len() != 32 {
             return Err(invalid("the ephemeral key must be AES-256"));

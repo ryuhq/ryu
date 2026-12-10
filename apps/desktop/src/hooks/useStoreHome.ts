@@ -183,6 +183,8 @@ export function useStoreHome(): UseStoreHomeResult {
 				// that can be retried, never one stuck mid-spin.
 				endInstall(id);
 			}
+			// The add succeeded; a failed refetch lands in each row query's own
+			// error state.
 			await Promise.all(
 				keys.map((queryKey) => qc.invalidateQueries({ queryKey }))
 			).catch(() => undefined);

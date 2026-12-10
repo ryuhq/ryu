@@ -59,6 +59,7 @@ function supportedLocale(code: string | undefined): string | undefined {
 			? code
 			: undefined;
 	} catch {
+		// An invalid locale tag is unsupported; DayPicker keeps its default text.
 		return;
 	}
 }

@@ -128,6 +128,7 @@ export function useChatConversationSync({
 					fromCatalog && fromCatalog > 0 ? fromCatalog : undefined
 				);
 			}
+			// The context ring is optional; a failed lookup leaves it without a size.
 		})().catch(() => undefined);
 		return () => {
 			cancelled = true;
@@ -145,6 +146,7 @@ export function useChatConversationSync({
 						setVoiceInputEngine(prefs.engine);
 					}
 				})
+				// Unread prefs keep the default engine; a pref change reloads.
 				.catch(() => undefined);
 		};
 		load();
@@ -329,6 +331,7 @@ export function useChatConversationSync({
 				}
 			})
 			.catch(() => {
+				// The goal banner is optional chrome; the goal itself runs in Core.
 				if (!cancelled) {
 					setGoalState(null);
 				}

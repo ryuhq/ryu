@@ -1,6 +1,7 @@
 // The agent's pool picker reads the same pool list as the settings page and
 // shows which pool, if any, the agent is limited to. On a Core with Auto it
-// also offers Auto and the agent's ordered backup models.
+// also offers Auto and the agent's ordered backup models, and on a Core that
+// spreads subagents the accounts the agent's subagents use.
 
 import { afterAll, afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
@@ -113,6 +114,7 @@ beforeEach(() => {
 						backups: body.backups ?? [],
 						mode: body.mode ?? "none",
 						poolId: body.poolId ?? null,
+						...(body.subagents ? { subagents: body.subagents } : {}),
 					})
 				);
 			}
@@ -242,4 +244,156 @@ test("a backup change is saved with the agent's mode and pool", async () => {
 			path: "/api/pi-config/providers/account-pools/agents/security",
 		},
 	]);
+});
+
+/** Core that spreads subagents: Auto plus the three modes it reports. */
+function withSubagents(extra: Partial<AccountPoolCatalog> = {}): void {
+	withAuto({ subagentModes: ["same", "spread", "pool"], ...extra });
+}
+
+/** The closed control under "Accounts for subagents". */
+function subagentControl(): HTMLElement {
+	const control = container.querySelector<HTMLElement>(
+		'[data-subagent-accounts] [data-slot="select-trigger"]'
+	);
+	if (!control) {
+		throw new Error(`subagent control absent: ${container.textContent}`);
+	}
+	return control;
+}
+
+function subagentChoice(): string {
+	return (
+		subagentControl()
+			.querySelector('[data-slot="select-value"]')
+			?.textContent?.trim() ?? ""
+	);
+}
+
+/** Lets the list finish opening or closing before the next step. */
+async function settle(): Promise<void> {
+	await act(async () => {
+		await Bun.sleep(30);
+	});
+}
+
+/**
+ * Opens the list of the control and returns its options. Only the list the
+ * control names counts: the provider list of the backup editor is in the
+ * document too.
+ */
+async function subagentOptions(): Promise<HTMLElement[]> {
+	await act(async () => subagentControl().click());
+	const options = () => {
+		const listId = subagentControl().getAttribute("aria-controls") ?? "";
+		const list = document.getElementById(listId);
+		return [...(list?.querySelectorAll<HTMLElement>('[role="option"]') ?? [])];
+	};
+	await until(() => options().length > 0);
+	await settle();
+	return options();
+}
+
+async function pickSubagentAccounts(label: string): Promise<void> {
+	const option = (await subagentOptions()).find(
+		(candidate) => candidate.textContent?.trim() === label
+	);
+	if (!option) {
+		throw new Error(`option ${label} absent: ${document.body.textContent}`);
+	}
+	// The click, the save and the closing list settle inside one act.
+	await act(async () => {
+		option.click();
+		await Bun.sleep(30);
+	});
+	await until(() => writes.length > 0);
+	await settle();
+}
+
+test("a Core that does not spread subagents shows no choice for them", async () => {
+	withAuto();
+	await mount("security");
+	expect(container.textContent).toContain("Backup models");
+	expect(container.textContent).not.toContain("Accounts for subagents");
+});
+
+test("an agent with a pool spreads its subagents when nothing is stored", async () => {
+	withSubagents();
+	await mount("security");
+	expect(container.textContent).toContain("Accounts for subagents");
+	expect(subagentChoice()).toBe("Spread over the accounts of this agent");
+	expect(container.textContent).toContain(
+		"use the login of that program and cannot be spread."
+	);
+});
+
+test("an agent with neither a pool nor Auto shares its account with its subagents", async () => {
+	withSubagents();
+	await mount("writer");
+	expect(subagentChoice()).toBe("Same account as the agent");
+	expect(container.textContent).toContain(
+		"put the agent on Auto or on a pool first."
+	);
+});
+
+test("shows the stored choice: the same account, or another pool by its name", async () => {
+	withSubagents({
+		auto: ["writer"],
+		subagents: {
+			security: { mode: "pool", poolId: "pool-2" },
+			writer: { mode: "same" },
+		},
+	});
+	await mount("security");
+	expect(subagentChoice()).toBe("General");
+	await mount("writer");
+	await until(() => subagentChoice() === "Same account as the agent");
+});
+
+test("a subagent change is saved with the agent's mode and pool", async () => {
+	withSubagents();
+	await mount("security");
+	await pickSubagentAccounts("General");
+	// Without the mode and the pool Core would clear the agent's pool.
+	expect(writes).toEqual([
+		{
+			body: {
+				mode: "pool",
+				poolId: "pool-1",
+				subagents: { mode: "pool", poolId: "pool-2" },
+			},
+			path: "/api/pi-config/providers/account-pools/agents/security",
+		},
+	]);
+});
+
+test("the same account is saved for an agent on Auto with its mode", async () => {
+	withSubagents({ agents: {}, auto: ["security"] });
+	await mount("security");
+	await pickSubagentAccounts("Same account as the agent");
+	expect(writes).toEqual([
+		{
+			body: { mode: "auto", subagents: { mode: "same" } },
+			path: "/api/pi-config/providers/account-pools/agents/security",
+		},
+	]);
+});
+
+test("the agent's own pool is not offered a second time for its subagents", async () => {
+	withSubagents();
+	await mount("security");
+	const offered = (await subagentOptions()).map((option) =>
+		option.textContent?.trim()
+	);
+	expect(offered).toEqual([
+		"Same account as the agent",
+		"Spread over the accounts of this agent",
+		"General",
+	]);
+	await act(async () => {
+		document.dispatchEvent(
+			new KeyboardEvent("keydown", { bubbles: true, key: "Escape" })
+		);
+	});
+	await settle();
 });

@@ -52,7 +52,7 @@ export async function uploadUserFile(
 			const err = uploadErrorViewSchema.parse(await res.json());
 			detail = err.error ? `: ${err.error}` : "";
 		} catch {
-			// ignore
+			// An unreadable body only drops the detail; the upload error still throws.
 		}
 		throw new Error(`Upload failed (${res.status})${detail}`);
 	}

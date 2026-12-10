@@ -6,6 +6,7 @@ use std::time::Duration;
 use anyhow::Result;
 use tokio::process::Command;
 
+use super::peer::{check_peer, ShadowPeer};
 use crate::sidecar::tools::supervised_child::SupervisedChild;
 
 // ── Paths ──────────────────────────────────────────────────────────────────────
@@ -25,20 +26,50 @@ fn pid_path() -> PathBuf {
 pub(crate) const STOP_GRACE: Duration = Duration::from_secs(25);
 
 /// Ask the Shadow on `port` to stop over its bearer-gated `GET /stop`.
-async fn request_http_stop(port: u16) {
+///
+/// The request carries the API token, so it goes only to a listener that has
+/// just proved the token and the capture consent gate (`check_peer`), like
+/// every other request with the token. That Core spawned a child for this port
+/// is no evidence of who listens on it: another process can hold the port
+/// while the child is alive. Any other listener gets the two challenges and
+/// no request with the token. Returns whether the request was sent; when it
+/// was not, the caller ends the child through its process handle.
+pub(super) async fn request_http_stop(port: u16) -> bool {
     let Ok(client) = reqwest::Client::builder()
         .timeout(Duration::from_secs(2))
+        .redirect(reqwest::redirect::Policy::none())
         .build()
     else {
-        return;
+        return false;
     };
-    let mut request = client.get(format!("http://127.0.0.1:{port}/stop"));
-    if let Some(token) = super::api_token() {
-        request = request.bearer_auth(token);
+    let Some(token) = super::api_token() else {
+        return false;
+    };
+    let base = format!("http://127.0.0.1:{port}");
+    let mut peer = check_peer(&client, &base, Some(&token)).await;
+    if peer == ShadowPeer::Absent {
+        // Ask once more. A busy machine can miss the first answer, and a
+        // Shadow that is not asked to stop is killed with its segments open.
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        peer = check_peer(&client, &base, Some(&token)).await;
     }
-    if let Err(error) = request.send().await {
+    match peer {
+        ShadowPeer::Proven => {}
+        // A child that cannot prove the gate has to end as well, but not
+        // through a request that carries the token.
+        ShadowPeer::Ungated(reason) | ShadowPeer::Unverified(reason) => {
+            tracing::warn!(
+                "shadow: 127.0.0.1:{port} {reason}, so it gets no stop request with the token; ending the child Core spawned through its process handle"
+            );
+            return false;
+        }
+        ShadowPeer::Absent => return false,
+    }
+    let stop = client.get(format!("{base}/stop")).bearer_auth(token);
+    if let Err(error) = stop.send().await {
         tracing::warn!("shadow: stop request failed: {error}");
     }
+    true
 }
 
 // ── ShadowProcess ──────────────────────────────────────────────────────────────
@@ -175,7 +206,10 @@ impl ShadowProcess {
     /// [`STOP_GRACE`] before a hard kill. Shadow closes capture first on a stop
     /// request, writing and encrypting the open microphone and screen-video
     /// segments; killing it early would leave the open video segment
-    /// unencrypted until the next start and lose the buffered audio.
+    /// unencrypted until the next start and lose the buffered audio. The
+    /// Windows request is sent only to a listener that proved the token and
+    /// the capture consent gate (see [`request_http_stop`]); a child that
+    /// could not be asked is killed at once.
     pub async fn stop(&mut self) -> Result<()> {
         self.child
             .stop_within(STOP_GRACE, Some(request_http_stop(self.port)))
@@ -187,114 +221,18 @@ impl ShadowProcess {
         self.child.is_running()
     }
 
-    /// OS process id of the live child, when this process spawned one.
-    pub fn pid(&mut self) -> Option<u32> {
-        self.child.pid()
-    }
-
     /// Stop a leftover process recorded in the PID file, but only while it is
     /// still this binary's own orphan (the PID may have been reused since).
     pub async fn cleanup_orphan(&self) {
         self.child.cleanup_orphan(&self.binary_path).await;
     }
-}
 
-// ── Listener ownership ─────────────────────────────────────────────────────────
-
-/// Whether every TCP listener that serves `127.0.0.1:<port>` belongs to `pid`.
-///
-/// Used only for a Shadow child this Core spawned whose binary predates the
-/// loopback peer challenge: the listener's owner, not a health response, is the
-/// evidence that the port holds that child. Linux reads `/proc`, macOS asks
-/// `lsof`. Other platforms return `false` (fail closed), so an old binary there
-/// must be updated before Core sends it the token.
-pub(super) async fn loopback_listener_owned_by(pid: u32, port: u16) -> bool {
-    #[cfg(target_os = "linux")]
-    {
-        let Ok(table) = tokio::fs::read_to_string("/proc/net/tcp").await else {
-            return false;
-        };
-        let inodes = loopback_listen_inodes(&table, port);
-        if inodes.is_empty() {
-            return false;
-        }
-        let Ok(mut fds) = tokio::fs::read_dir(format!("/proc/{pid}/fd")).await else {
-            return false;
-        };
-        let mut owned = std::collections::HashSet::new();
-        while let Ok(Some(entry)) = fds.next_entry().await {
-            if let Ok(target) = tokio::fs::read_link(entry.path()).await {
-                if let Some(inode) = socket_inode(&target.to_string_lossy()) {
-                    owned.insert(inode);
-                }
-            }
-        }
-        inodes.iter().all(|inode| owned.contains(inode))
+    /// Supervise an already spawned `child` as this Shadow (the tests of the
+    /// start wait drive it with a stand-in process).
+    #[cfg(test)]
+    pub(super) fn adopt_for_test(&mut self, child: tokio::process::Child) {
+        self.child.adopt_for_test(child);
     }
-    #[cfg(target_os = "macos")]
-    {
-        let result = tokio::time::timeout(
-            Duration::from_secs(3),
-            Command::new("/usr/sbin/lsof")
-                .args([
-                    "-nP",
-                    &format!("-iTCP@127.0.0.1:{port}"),
-                    "-sTCP:LISTEN",
-                    "-Fp",
-                ])
-                .env_clear()
-                .kill_on_drop(true)
-                .output(),
-        )
-        .await;
-        matches!(result, Ok(Ok(output)) if output.status.success()
-            && crate::sidecar::process::listener_pid_matches(&output.stdout, pid))
-    }
-    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
-    {
-        let _ = (pid, port);
-        false
-    }
-}
-
-/// Socket inodes of the IPv4 listeners in a `/proc/net/tcp` table that accept
-/// connections to `127.0.0.1:<port>` (bound to `127.0.0.1` or `0.0.0.0`).
-#[cfg(any(target_os = "linux", test))]
-fn loopback_listen_inodes(table: &str, port: u16) -> Vec<u64> {
-    const TCP_LISTEN: &str = "0A";
-    table
-        .lines()
-        .skip(1)
-        .filter_map(|line| {
-            let fields: Vec<&str> = line.split_whitespace().collect();
-            let (local, state, inode) = (fields.get(1)?, fields.get(3)?, fields.get(9)?);
-            if *state != TCP_LISTEN {
-                return None;
-            }
-            let (address, local_port) = local.split_once(':')?;
-            if u16::from_str_radix(local_port, 16).ok()? != port {
-                return None;
-            }
-            // The kernel prints the address as the in-memory (network order) u32
-            // in host-endian hex, so reading it back with native endianness
-            // recovers the octets.
-            let octets = u32::from_str_radix(address, 16).ok()?.to_ne_bytes();
-            if octets != [127, 0, 0, 1] && octets != [0, 0, 0, 0] {
-                return None;
-            }
-            inode.parse().ok()
-        })
-        .collect()
-}
-
-/// The inode of a `/proc/<pid>/fd/*` link target such as `socket:[12345]`.
-#[cfg(any(target_os = "linux", test))]
-fn socket_inode(link_target: &str) -> Option<u64> {
-    link_target
-        .strip_prefix("socket:[")?
-        .strip_suffix(']')?
-        .parse()
-        .ok()
 }
 
 /// Give the shadow child its component subkey and nothing else: every
@@ -315,48 +253,6 @@ fn apply_seal_env(command: &mut Command) -> anyhow::Result<()> {
 mod tests {
     use super::*;
     use crate::sidecar::tools::supervised_child::ProcessState;
-
-    #[test]
-    fn proc_net_tcp_parsing_finds_only_loopback_listeners_on_the_port() {
-        // 127.0.0.1 and 0.0.0.0 in /proc's host-endian hex.
-        let loopback = format!("{:08X}", u32::from_ne_bytes([127, 0, 0, 1]));
-        let any = "00000000";
-        let other = format!("{:08X}", u32::from_ne_bytes([10, 0, 0, 5]));
-        let table = format!(
-            "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode\n\
-             0: {loopback}:0BD6 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1000        0 111 1 0 100 0 0 10 0\n\
-             1: {any}:0BD6 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1001        0 222 1 0 100 0 0 10 0\n\
-             2: {other}:0BD6 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1000        0 333 1 0 100 0 0 10 0\n\
-             3: {loopback}:0BD6 {loopback}:9C40 01 00000000:00000000 00:00000000 00000000  1000        0 444 1 0 100 0 0 10 0\n\
-             4: {loopback}:0FBE 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1000        0 555 1 0 100 0 0 10 0\n"
-        );
-        // Port 0x0BD6 = 3030: the loopback and wildcard listeners, not the
-        // other-interface listener, the established socket, or port 4030.
-        assert_eq!(loopback_listen_inodes(&table, 3030), vec![111, 222]);
-        assert_eq!(loopback_listen_inodes(&table, 4030), vec![555]);
-        assert!(loopback_listen_inodes(&table, 9).is_empty());
-        assert!(loopback_listen_inodes("garbage", 3030).is_empty());
-    }
-
-    #[test]
-    fn socket_inode_parses_only_socket_links() {
-        assert_eq!(socket_inode("socket:[12345]"), Some(12345));
-        assert_eq!(socket_inode("pipe:[12345]"), None);
-        assert_eq!(socket_inode("/dev/null"), None);
-        assert_eq!(socket_inode("socket:[x]"), None);
-    }
-
-    #[cfg(target_os = "linux")]
-    #[tokio::test]
-    async fn listener_ownership_matches_this_process_only() {
-        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-        let port = listener.local_addr().unwrap().port();
-        assert!(loopback_listener_owned_by(std::process::id(), port).await);
-        // PID 1 (init) does not own this test's listener.
-        assert!(!loopback_listener_owned_by(1, port).await);
-        drop(listener);
-        assert!(!loopback_listener_owned_by(std::process::id(), port).await);
-    }
 
     /// Core keeps `RYU_MASTER_KEY` in its own environment (headless setups);
     /// the shadow child must start with that variable removed and only its

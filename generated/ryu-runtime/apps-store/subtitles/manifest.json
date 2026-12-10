@@ -18,7 +18,7 @@
   "version": "0.1.14",
   "stability": "experimental",
   "category": "Media & Voice",
-  "description": "Pick a video on this machine, transcribe it locally, translate the transcript into the language you want, and get a timed .srt or .vtt written beside the file so your player picks it up. Both model hops stay on the device — local whisper for the transcription, the local gateway's on-device model for the translation — so nothing about the video leaves the disk it is already on. Long jobs are queued and polled, so a feature film keeps working while you do something else.",
+  "description": "Pick a video on this computer, transcribe it, translate the transcript into the language you want, and get a timed subtitle file saved beside the video. Everything stays on this computer, and long jobs run in the background.",
   "tagline": "Subtitle any video, in any language, on your own machine",
   "keywords": [
     "subtitles",
@@ -160,7 +160,7 @@
       {
         "id": "@ryu/subtitles#job.queued",
         "title": "Subtitle job queued",
-        "description": "A video was accepted for subtitling and is waiting for the worker. Fires once per job, before any decoding starts — the transcript does not exist yet, so subscribe to `job.completed` if you need the cues.",
+        "description": "A video was accepted for subtitling and is waiting for the worker. Fires once per job, before any decoding starts: the transcript does not exist yet, so subscribe to `job.completed` if you need the cues.",
         "payload_example": {
           "job_id": "sub_9f0c2a1b4d3e4f5a8b7c6d5e4f3a2b1c",
           "source_name": "Interview.mp4",
@@ -170,7 +170,7 @@
       {
         "id": "@ryu/subtitles#job.completed",
         "title": "Subtitles ready",
-        "description": "A subtitle file was written. `output_path` is the copy written beside the source video, and is absent when that could not be written (a read-only volume, or the node setting turned off) — the downloadable copy always exists either way. The cues are NOT in the payload; read them from GET /api/subtitles/jobs/{id}/cues.",
+        "description": "A subtitle file was written. `output_path` is the copy written beside the source video, and is absent when that could not be written (a read-only volume, or the node setting turned off). The downloadable copy always exists either way. The cues are NOT in the payload; read them from GET /api/subtitles/jobs/{id}/cues.",
         "payload_example": {
           "job_id": "sub_9f0c2a1b4d3e4f5a8b7c6d5e4f3a2b1c",
           "source_path": "/Users/you/Movies/Interview.mp4",
@@ -184,7 +184,7 @@
       {
         "id": "@ryu/subtitles#job.failed",
         "title": "Subtitle job failed",
-        "description": "A job stopped before producing a file, and `error` says why — an unsupported audio codec, a file that moved while queued, or a transcription engine that could not be reached. Does NOT fire when a job merely finished with some lines untranslated; that job completed, and its `translated_count` is lower than its `cue_count`.",
+        "description": "A job stopped before producing a file, and `error` says why: an unsupported audio codec, a file that moved while queued, or a transcription engine that could not be reached. Does NOT fire when a job merely finished with some lines untranslated; that job completed, and its `translated_count` is lower than its `cue_count`.",
         "payload_example": {
           "job_id": "sub_9f0c2a1b4d3e4f5a8b7c6d5e4f3a2b1c",
           "error": "This file's audio codec (Opus) is not supported."
@@ -251,7 +251,7 @@
         "spec": {
           "view": "list-detail",
           "items": [],
-          "emptyText": "No subtitle jobs yet — open Subtitles and pick a video.",
+          "emptyText": "No subtitle jobs yet. Open Subtitles and pick a video.",
           "source": {
             "http": { "method": "GET", "path": "/api/subtitles/jobs" },
             "items": "jobs",

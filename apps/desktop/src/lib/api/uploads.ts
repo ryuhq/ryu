@@ -73,7 +73,7 @@ export async function uploadUserFile(
 			const err = uploadErrorViewSchema.parse(await res.json());
 			detail = err.error ? `: ${err.error}` : "";
 		} catch {
-			// ignore
+			// Non-JSON error body; the thrown error below still carries the status.
 		}
 		throw new Error(`Upload failed (${res.status})${detail}`);
 	}

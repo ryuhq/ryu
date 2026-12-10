@@ -79,7 +79,7 @@ export const PlanTool = memo(function PlanTool({
 			>
 				<div className="space-y-2">
 					{hasSummary ? (
-						<Markdown className="text-sm" content={summary} />
+						<Markdown className="text-sm" content={summary} tagOutboundLinks />
 					) : (
 						<p className="text-muted-foreground text-xs">
 							No plan summary provided.

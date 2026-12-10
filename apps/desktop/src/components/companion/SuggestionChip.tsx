@@ -44,6 +44,8 @@ export function SuggestionChip({
 }: SuggestionChipProps) {
 	const [chipState, setChipState] = useState<ChipState>("idle");
 
+	// Never rejects: postFeedback answers false on failure and the chip shows
+	// the error notice, so the buttons below can drop the promise.
 	const sendFeedback = useCallback(
 		async (kind: FeedbackKind) => {
 			if (!suggestion) {

@@ -30,7 +30,9 @@ async function mount(
 	await expect
 		.poll(() => page.evaluate(() => window.__blueprintRead.connected()))
 		.toBe(true);
-	return page.frameLocator('iframe[title="Blueprint read regression"]');
+	return page
+		.frameLocator('iframe[title="Blueprint read regression"]')
+		.frameLocator("#ryu-app-frame");
 }
 async function calls(page: Page) {
 	return await page.evaluate(() => window.__blueprintRead.calls());

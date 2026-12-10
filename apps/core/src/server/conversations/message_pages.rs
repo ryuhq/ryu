@@ -290,13 +290,16 @@ impl ConversationStore {
             (messages, has_older_messages, older_messages_cursor)
         } else {
             let conn = self.conn.lock().await;
-            let (messages, has_older_messages) = self.active_message_page_locked(
+            let (rows, has_older_messages) = Self::active_message_page_locked(
                 &conn,
                 conversation_id,
                 active_leaf.as_deref().expect("branched"),
                 before,
                 limit.max(1),
             )?;
+            // Decrypt after releasing the store mutex, as the flat page does.
+            drop(conn);
+            let messages = self.open_thread_rows(rows);
             let older_messages_cursor = if has_older_messages {
                 messages.first().map(|message| message.id.clone())
             } else {

@@ -48,6 +48,7 @@ export function useMeetings(): UseMeetingsResult {
 	});
 
 	const invalidate = useCallback(() => {
+		// A failed refetch lands in `listQuery.error`; the promise carries nothing.
 		Promise.resolve(qc.invalidateQueries({ queryKey: listKey })).catch(
 			() => undefined
 		);

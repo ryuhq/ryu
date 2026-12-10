@@ -210,8 +210,8 @@ export function PatchDiffPanel({
 	}, [refresh]);
 
 	// PatchDiff is intentionally read-only for partial patches. Hydrate the
-	// working-tree view with both file versions so the library can attach its
-	// full editor surface when Edit mode is enabled.
+	// working-tree view with both file versions for Edit mode's editor surface. A
+	// missing HEAD copy is a new file (empty), a missing working copy a deleted one.
 	useEffect(() => {
 		if (!folder || mode !== "working" || !editMode || !patch.trim()) {
 			setFullFiles({});

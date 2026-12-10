@@ -40,6 +40,7 @@ export function parseApiErrorBody(text: string): ApiErrorDetails {
 		const error = structuredErrorSchema.parse(envelope.data.error);
 		return { message: error.message, code: error.code ?? code };
 	} catch {
+		// Not JSON: no details, so the caller falls back to its status line.
 		return {};
 	}
 }

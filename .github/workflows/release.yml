@@ -61,6 +61,8 @@ jobs:
     needs: version-guard
     name: Release notes
     runs-on: ubuntu-latest
+    # Its secrets live in the `release` environment: runs from main and v* tags only.
+    environment: release
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -120,6 +122,8 @@ jobs:
     needs: notes
     name: desktop (${{ matrix.platform }})
     runs-on: ${{ matrix.platform }}
+    # Its secrets live in the `release` environment: runs from main and v* tags only.
+    environment: release
     strategy:
       fail-fast: false
       matrix:
@@ -263,8 +267,9 @@ jobs:
   build:
     needs: notes
     name: ${{ matrix.target.asset }} (${{ matrix.os }})
-    # Only the macOS ryu-core leg uses macos-15-xlarge (37 to 71 min on the standard one).
-    runs-on: ${{ matrix.os == 'macos-15' && matrix.target.asset == 'ryu-core' && 'macos-15-xlarge' || matrix.os }}
+    # Standard runners only: a larger (-xlarge) one is billed even on a public
+    # repository and refused unpaid. macOS ryu-core takes 37 to 71 min here.
+    runs-on: ${{ matrix.os }}
     # Guard for vendored CMake builds, as in .cargo/config.toml: CMake >= 4.0
     # (current runner images) refuses a project whose cmake_minimum_required is
     # below 3.5 unless this is set. Opus no longer needs it: opus 0.4 builds its

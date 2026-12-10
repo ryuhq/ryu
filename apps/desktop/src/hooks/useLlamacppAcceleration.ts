@@ -63,6 +63,7 @@ export function useLlamacppAcceleration(): UseLlamacppAccelerationResult {
 	}, [url, token, userJwt]);
 
 	useEffect(() => {
+		// reload catches its own failures into `error`; this only guards a rejection.
 		reload().catch(() => undefined);
 	}, [reload]);
 
@@ -78,7 +79,8 @@ export function useLlamacppAcceleration(): UseLlamacppAccelerationResult {
 					e instanceof Error ? e.message : "Could not switch the build";
 				// Re-read so the UI shows what is actually installed rather than the
 				// choice that failed. Preserve the failed action's message after reload;
-				// reload clears its own prior error state while starting the read.
+				// reload clears its own prior error state while starting the read, and
+				// it never rejects (it catches into that same state).
 				await reload().catch(() => undefined);
 				setError(message);
 			} finally {

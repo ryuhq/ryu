@@ -179,6 +179,7 @@ export function DeepLinkConfirmDialog() {
 						: tl("Installed {name}", { name: card.name }),
 				});
 			}
+			// List refresh only: the action already succeeded and was announced.
 			Promise.resolve(qc.invalidateQueries({ queryKey: ["models"] })).catch(
 				() => undefined
 			);
@@ -208,6 +209,7 @@ export function DeepLinkConfirmDialog() {
 				return;
 			}
 			sileo.success({ title: tl("Installed {name}", { name: card.name }) });
+			// List refresh only: the action already succeeded and was announced.
 			Promise.resolve(qc.invalidateQueries({ queryKey: ["skills"] })).catch(
 				() => undefined
 			);
@@ -230,6 +232,7 @@ export function DeepLinkConfirmDialog() {
 		try {
 			await installApp(target, intent.id);
 			sileo.success({ title: tl("Installed {name}", { name }) });
+			// List refresh only: the action already succeeded and was announced.
 			Promise.resolve(qc.invalidateQueries({ queryKey: ["apps"] })).catch(
 				() => undefined
 			);
@@ -284,6 +287,7 @@ export function DeepLinkConfirmDialog() {
 					}),
 				});
 			}
+			// List refresh only: the action already succeeded and was announced.
 			Promise.resolve(
 				qc.invalidateQueries({ queryKey: ["marketplace"] })
 			).catch(() => undefined);

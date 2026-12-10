@@ -208,6 +208,8 @@ export async function pluginHostInvokeStream(
 						try {
 							return hostStreamFrameSchema.safeParse(JSON.parse(data));
 						} catch {
+							// A malformed frame is skipped; the stream's own [DONE] or
+							// error frame still ends the turn.
 							return hostStreamFrameSchema.safeParse({});
 						}
 					})();
@@ -232,6 +234,7 @@ export async function pluginHostInvokeStream(
 			chunk = await reader.read();
 		}
 	} finally {
+		// Cleanup only: a stream that already ended or failed has nothing to cancel.
 		await reader.cancel().catch(() => undefined);
 		reader.releaseLock();
 	}
@@ -314,6 +317,7 @@ export async function ownAppEventStream(
 			chunk = await reader.read();
 		}
 	} finally {
+		// Cleanup only: a stream that already ended or failed has nothing to cancel.
 		await reader.cancel().catch(() => undefined);
 		reader.releaseLock();
 	}

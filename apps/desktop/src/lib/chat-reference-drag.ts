@@ -15,6 +15,7 @@ export function readDraggedChatReference(
 			.safeParse(JSON.parse(dataTransfer.getData(CHAT_REFERENCE_DRAG_MIME)));
 		return result.success ? result.data : null;
 	} catch {
+		// A drag without our JSON payload is not a chat reference.
 		return null;
 	}
 }

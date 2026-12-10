@@ -44,6 +44,7 @@ import { installedAppsQuery } from "@/src/hooks/useAppsCatalog.ts";
 import { useNotifications } from "@/src/hooks/useNotifications.ts";
 import { useQuests } from "@/src/hooks/useQuests.ts";
 import { useSystemAnnouncements } from "@/src/hooks/useSystemAnnouncements.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import type { AppNotification } from "@/src/lib/api/notifications.ts";
 import type { NotificationLayout } from "@/src/lib/notification-layout.ts";
 import { buildAnnouncementStackItems } from "../notifications/announcement-stack-items.tsx";
@@ -196,6 +197,7 @@ export function InboxCenter({
 
 	const openNotification = (notification: AppNotification) => {
 		if (!notification.read_at) {
+			// useNotifications' mutation onError already toasts the failure.
 			notifications.markRead(notification.id).catch(() => undefined);
 		}
 		openInbox();
@@ -211,7 +213,9 @@ export function InboxCenter({
 		announcement: (typeof announcementsFeed.announcements)[number]
 	) => {
 		if (announcement.linkUrl) {
-			openExternal(announcement.linkUrl).catch(() => undefined);
+			openExternal(announcement.linkUrl).catch((error: unknown) => {
+				toastActionError(tl("Couldn't open the link"), error, tl);
+			});
 		}
 	};
 
@@ -228,6 +232,7 @@ export function InboxCenter({
 		? buildAnnouncementStackItems({
 				announcements: announcementCandidates,
 				dismiss: (id) => {
+					// dismiss() rolls back on its own failure and never rejects.
 					announcementsFeed.dismiss(id).catch(() => undefined);
 				},
 				onOpenAnnouncement: openAnnouncement,

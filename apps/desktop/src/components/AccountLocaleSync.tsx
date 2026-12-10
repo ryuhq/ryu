@@ -25,6 +25,8 @@ export function AccountLocaleSync({
 		session?.user && !session.user.isAnonymous ? session.user.id : null;
 	useEffect(() => {
 		if (userId) {
+			// The sync reports its own write failures through onError and never
+			// rejects, so this catch drops nothing.
 			save.flushPending?.().catch(() => undefined);
 		}
 	}, [save, userId]);

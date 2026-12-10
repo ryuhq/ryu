@@ -147,6 +147,7 @@ export async function fetchManagedNodeUrls(
 		}
 		return managedNodeUrlsFrom(await response.json());
 	} catch {
+		// Null is the documented "could not classify" answer callers scope by.
 		return null;
 	}
 }
@@ -172,6 +173,7 @@ export async function readWaitlistManagedOnly(
 		}
 		return featureResponseSchema.parse(await response.json()).features;
 	} catch {
+		// Null keeps the caller's last known scope through one blip (see above).
 		return null;
 	}
 }
@@ -248,6 +250,7 @@ export async function fetchWaitlistAccess(
 		const me = await fetchWaitlistMe(target, signal);
 		return me?.status ?? "unauthenticated";
 	} catch {
+		// Fail closed into the explicit "unavailable" state the gates show.
 		return "unavailable";
 	}
 }

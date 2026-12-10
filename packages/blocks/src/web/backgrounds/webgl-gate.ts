@@ -57,6 +57,7 @@ export function isSoftwareRenderer(gl: RendererInfoContext): boolean {
 			: gl.getParameter(gl.RENDERER);
 		return typeof renderer === "string" && SOFTWARE_RENDERER.test(renderer);
 	} catch {
+		// Feature detection: an unreadable renderer counts as hardware.
 		return false;
 	}
 }
@@ -87,6 +88,7 @@ export function probeAcceleratedWebgl(
 		gl.getExtension("WEBGL_lose_context")?.loseContext();
 		return !software;
 	} catch {
+		// Feature detection: a probe that throws means no usable WebGL.
 		return false;
 	}
 }

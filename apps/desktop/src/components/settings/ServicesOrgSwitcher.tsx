@@ -104,6 +104,8 @@ export function ServicesOrgSwitcher() {
 					exact: true,
 					queryKey: activeOrgQueryKey(getActiveUserId()),
 				})
+				// A failed read stays in that query's error state for its readers;
+				// the switch itself already succeeded.
 				.catch(() => undefined);
 
 			// 2. Everything org-scoped is now about a different org. See the note
@@ -113,6 +115,7 @@ export function ServicesOrgSwitcher() {
 			//    app-wide client backs the whole shell — catalogs, model lists, node
 			//    reads — so awaiting it would hold the switcher disabled until the
 			//    slowest unrelated query in the app resolved.
+			//    A failed refetch lands in each query's own error state.
 			appQueryClient.invalidateQueries().catch(() => undefined);
 			await queryClient.invalidateQueries();
 

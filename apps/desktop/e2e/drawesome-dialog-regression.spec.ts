@@ -43,7 +43,9 @@ async function mount(
 		.getByRole("button", { name: "Open actual sketch dialog", exact: true })
 		.click();
 	await expect(page.locator('[data-plugin-state="connected"]')).toBeVisible();
-	const frame = page.frameLocator('iframe[title="Plugin: Drawesome"]');
+	const frame = page
+		.frameLocator('iframe[title="Plugin: Drawesome"]')
+		.frameLocator("#ryu-app-frame");
 	await expect(frame.getByTestId("drawesome-sketch-dialog")).toBeVisible();
 	return frame;
 }
@@ -229,6 +231,8 @@ test("actual Desktop Drawesome cancelling held PNG preparation destroys its fram
 	});
 	const iframeHandle = await page
 		.locator('iframe[title="Plugin: Drawesome"]')
+		.contentFrame()
+		.locator("#ryu-app-frame")
 		.elementHandle();
 	const originalFrame = await iframeHandle?.contentFrame();
 	if (!originalFrame) {

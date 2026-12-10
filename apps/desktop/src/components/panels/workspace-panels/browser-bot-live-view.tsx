@@ -75,6 +75,8 @@ export function BrowserBotLiveView({
 		}
 	}, [base, call, tl]);
 
+	// loadLanes shows its own failure in the view's error line, so the catches
+	// on it below never see one.
 	const refreshLanes = useCallback(() => {
 		loadLanes().catch(() => undefined);
 	}, [loadLanes]);
@@ -130,6 +132,8 @@ export function BrowserBotLiveView({
 		return () => {
 			cancelled = true;
 			window.clearTimeout(timer);
+			// Cleanup only. The sidecar stops a screencast nobody has read for 15 s
+			// on its own.
 			call(path, { method: "DELETE" }).catch(() => undefined);
 		};
 	}, [active, base, call, loadLanes, selection]);

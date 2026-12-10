@@ -9,7 +9,6 @@ const BPS_PER_UNIT = 10_000;
 
 export interface DepositFeeAmounts {
 	baseDepositFee: string;
-	depositFeeCap: string;
 	depositFeeMinimum: string;
 	proDepositFee: string;
 	teamDepositFee: string;
@@ -36,7 +35,6 @@ export function depositFeeAmounts(locale = "en"): DepositFeeAmounts {
 	const { depositFee } = PUBLISHED_PRICING;
 	return {
 		baseDepositFee: percentFromBps(locale, depositFee.baseBps),
-		depositFeeCap: wholeUsd(locale, depositFee.marginCapUsd),
 		depositFeeMinimum: wholeUsd(locale, depositFee.minimumUsd),
 		proDepositFee: percentFromBps(locale, depositFee.proBps),
 		teamDepositFee: percentFromBps(locale, depositFee.teamBps),

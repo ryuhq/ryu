@@ -446,6 +446,8 @@ export function SpacesSection({
 					<SectionLoadError
 						message="Couldn't load your spaces."
 						onRetry={() => {
+							// A failed refetch lands in the query's error state, which keeps
+							// this load-error row on screen, so the rejection adds nothing.
 							reload().catch(() => undefined);
 						}}
 					/>
@@ -474,6 +476,7 @@ export function SpacesSection({
 				canMakePrivate={canMakePrivate}
 				changing={changingVisibility}
 				onConfirm={() => {
+					// confirmVisibilityChange toasts its own failure and never rejects.
 					confirmVisibilityChange().catch(() => undefined);
 				}}
 				onOpenChange={(open) => {

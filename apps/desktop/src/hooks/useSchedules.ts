@@ -60,6 +60,7 @@ export function useSchedules(): UseSchedulesResult {
 	}, [url, token, userJwt]);
 
 	useEffect(() => {
+		// `reload` records its own failure in `error`; nothing reaches here.
 		reload().catch(() => undefined);
 	}, [reload]);
 

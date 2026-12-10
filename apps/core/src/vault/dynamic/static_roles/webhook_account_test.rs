@@ -31,7 +31,10 @@ fn another_path_on_the_same_host_is_another_account() {
     let b = webhook("https://hooks.example.com/tenantB");
     assert_ne!(a.account(), b.account());
     // The summary shows the origin only, for both.
-    assert_eq!(a.summary(), json!({ "url": "https://hooks.example.com", "username": "svc" }));
+    assert_eq!(
+        a.summary(),
+        json!({ "url": "https://hooks.example.com", "username": "svc" })
+    );
     assert_eq!(a.summary(), b.summary());
 }
 
@@ -46,7 +49,12 @@ async fn a_pending_rotation_still_blocks_a_path_change() {
     let actor = AuditActor::system();
     let target = SecretCoords::root(SecretScope::Node, "local", None, "SVC_PASSWORD");
     store
-        .static_put_role("svc", &input(&format!("{base}/tenantA")), target.clone(), &actor)
+        .static_put_role(
+            "svc",
+            &input(&format!("{base}/tenantA")),
+            target.clone(),
+            &actor,
+        )
         .await
         .unwrap();
     assert!(store.static_rotate("svc", &actor).await.is_err());
@@ -76,9 +84,11 @@ fn stored_static_webhook_summaries_are_reduced_to_their_origin_once() {
     init_schema(&conn).unwrap();
     init_schema(&conn).unwrap();
     let summary: String = conn
-        .query_row("SELECT summary FROM vault_static_roles WHERE name = 'old'", [], |row| {
-            row.get(0)
-        })
+        .query_row(
+            "SELECT summary FROM vault_static_roles WHERE name = 'old'",
+            [],
+            |row| row.get(0),
+        )
         .unwrap();
     assert_eq!(
         serde_json::from_str::<serde_json::Value>(&summary).unwrap(),

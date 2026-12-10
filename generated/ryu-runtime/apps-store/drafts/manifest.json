@@ -18,7 +18,7 @@
   "version": "0.1.15",
   "stability": "experimental",
   "category": "Productivity",
-  "description": "A durable outbox for messages you have not sent yet. Anything you type into a composer and walk away from is kept as a draft instead of being lost with the tab, and every draft lives in one node-wide store rather than inside the chat it happened to be typed in — so it survives closing the conversation, restarting the app, and moving to another project. A draft can also be armed: give it a condition and it sends itself when the condition holds. The two conditions that exist are the two that actually block work — 'fewer than N agents are running' (so a queued prompt starts the moment a slot frees instead of piling onto a machine already at capacity) and 'this agent's usage window has room again' (so a prompt written against a capped subscription goes out when the cap lifts rather than failing on send). Both are evaluated against readings the app takes from this node, and a draft whose condition never becomes true simply stays a draft — nothing is sent on a guess.",
+  "description": "Keeps messages you have typed but not sent, even after you close the chat or restart the app. You can set a draft to send itself once fewer than a set number of agents are running, or once an agent's usage limit has room again.",
   "tagline": "Every unsent message, kept and queued until it can go",
   "keywords": [
     "drafts",
@@ -124,7 +124,7 @@
         "title": "Delete all Drafts data",
         "noun": "drafts",
         "confirm_word": "Drafts",
-        "detail": "Every draft on this node — autosaved composer text, armed queue entries and the record of drafts already sent — will be permanently deleted. Messages that have already been sent stay in their conversations; this deletes the outbox, not the chats."
+        "detail": "Every draft on this node, autosaved composer text, armed queue entries and the record of drafts already sent, will be permanently deleted. Messages that have already been sent stay in their conversations; this deletes the outbox, not the chats."
       }
     ],
     "sidebar_buttons": [
@@ -169,7 +169,7 @@
           },
           "emptyState": {
             "title": "No drafts",
-            "description": "Type into a composer and leave without sending — the text is kept here instead of being lost."
+            "description": "Type into a composer and leave without sending: the text is kept here instead of being lost."
           }
         }
       }

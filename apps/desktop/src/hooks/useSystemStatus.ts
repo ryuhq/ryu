@@ -139,6 +139,7 @@ async function fetchHealthWithTimeout(target: ApiTarget): Promise<boolean> {
 		await fetchHealth(target, controller.signal);
 		return true;
 	} catch {
+		// The probe's answer: Core did not respond.
 		return false;
 	} finally {
 		clearTimeout(timeout);
@@ -160,6 +161,7 @@ async function probeLocalNodeNative(name: string): Promise<boolean> {
 		});
 		return result.online === true;
 	} catch {
+		// A fallback probe that cannot complete adds no evidence of liveness.
 		return false;
 	}
 }
@@ -282,6 +284,8 @@ export function useSystemStatus(): SystemStatus {
 		setLoading(false);
 	}, [getActiveNode, setActiveNodeOnline]);
 
+	// `poll` turns every probe failure into `error` and the reachability flags,
+	// and it runs again every interval; these catches see nothing.
 	useEffect(() => {
 		poll().catch(() => undefined);
 		intervalRef.current = setInterval(() => {

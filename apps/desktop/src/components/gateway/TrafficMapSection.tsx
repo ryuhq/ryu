@@ -166,6 +166,8 @@ function useOrgPolicies(): OrgPolicies {
 					setCanAssign(permissions.includes("gateway.configure"));
 				}
 			})
+			// Fails closed: without the permission list drag-to-assign stays off,
+			// and the map and Guardrail policies still work.
 			.catch(() => undefined);
 		loadPolicyScopeOptions(SESSION, orgId, tlRef.current)
 			.then((next) => {
@@ -173,6 +175,8 @@ function useOrgPolicies(): OrgPolicies {
 					setScopeOptions(next);
 				}
 			})
+			// Keeps the organization-only scope set above, which is still a
+			// correct (narrower) target list for assignment.
 			.catch(() => undefined);
 		return () => {
 			cancelled = true;

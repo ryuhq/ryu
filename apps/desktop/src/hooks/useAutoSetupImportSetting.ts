@@ -18,6 +18,7 @@ export function readAutoSetupImportSetting(): boolean {
 	try {
 		return localStorage.getItem(AUTO_SETUP_IMPORT_KEY) === "true";
 	} catch {
+		// Storage blocked (private mode): the opt-in stays off, its default.
 		return false;
 	}
 }

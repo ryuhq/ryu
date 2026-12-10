@@ -212,6 +212,8 @@ export function AgentRoutinesPanel({
 	};
 
 	const mode = editorMode;
+	// saveRoutine sets editorError and executeDelete toasts its failure, so the
+	// catches on their handlers below drop nothing.
 	return (
 		<>
 			<SettingsSection

@@ -74,6 +74,7 @@ export async function searchConversations(
 			})),
 		};
 	} catch {
+		// Null, not an empty result: callers fall back or show their error state.
 		return null;
 	}
 }

@@ -40,6 +40,7 @@ function loadIdSet(key: string): Set<string> {
 		const stored = localStorage.getItem(key);
 		return parseStoredConversationIds(stored);
 	} catch {
+		// Storage blocked (private mode) or unreadable: start with no flags.
 		return new Set();
 	}
 }
@@ -48,7 +49,7 @@ function saveIdSet(key: string, ids: Set<string>) {
 	try {
 		localStorage.setItem(key, JSON.stringify([...ids]));
 	} catch {
-		// best-effort
+		// Best effort: quota or private mode; the in-memory state stays correct.
 	}
 }
 
@@ -56,6 +57,7 @@ function loadMessageCountMap(key: string): Map<string, number> {
 	try {
 		return parseStoredConversationCounts(localStorage.getItem(key));
 	} catch {
+		// Storage blocked (private mode) or unreadable: start with no counts.
 		return new Map();
 	}
 }
@@ -64,7 +66,7 @@ function saveMessageCountMap(key: string, counts: Map<string, number>) {
 	try {
 		localStorage.setItem(key, JSON.stringify([...counts]));
 	} catch {
-		// best-effort
+		// Best effort: quota or private mode; the in-memory state stays correct.
 	}
 }
 

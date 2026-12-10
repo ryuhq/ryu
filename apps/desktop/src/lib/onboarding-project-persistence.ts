@@ -139,6 +139,7 @@ function readPointer(binding: OnboardingProjectBinding): ProjectPointer | null {
 				try {
 					return JSON.parse(raw);
 				} catch {
+					// Corrupt JSON fails the schema below, which clears the pointer.
 					return null;
 				}
 			})()

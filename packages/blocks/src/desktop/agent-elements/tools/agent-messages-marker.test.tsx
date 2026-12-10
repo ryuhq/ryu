@@ -35,8 +35,44 @@ test("a fan-out reads as one 'Messaged N agents' marker with a roster trigger", 
 	expect(markup).toContain("Messaged");
 	expect(markup).toContain("2 agents");
 	expect(markup).toContain("Messaged Ryu Engineering, Ryu Go-to-Market");
-	// The message text lives in the conversation view, not the transcript line.
+	// A run of several folds: the text shows after "Show messages" is pressed.
 	expect(markup).not.toContain("Ship it?");
+	expect(markup).toContain('data-testid="agent-messages-toggle"');
+	expect(markup).toContain("Show messages");
+	expect(markup).toContain('aria-expanded="false"');
+});
+
+test("a lone message shows its row under the line, with no toggle", () => {
+	const markup = renderToStaticMarkup(
+		<AgentMessagesMarker
+			context={context}
+			parts={[sent("reviewer", "Ship it?", "call-1")]}
+		/>
+	);
+	expect(markup).toContain('data-testid="agent-message-row"');
+	expect(markup).toContain("Message from Builder to Ryu Engineering");
+	expect(markup).toContain("Ship it?");
+	expect(markup).toContain("Delivered");
+	expect(markup).not.toContain('data-testid="agent-messages-toggle"');
+});
+
+test("a refused lone message says why under the line", () => {
+	const markup = renderToStaticMarkup(
+		<AgentMessagesMarker
+			context={context}
+			parts={[
+				{
+					input: { text: "Loop", to: "marketing" },
+					output: { ok: false, refused: "hop_limit" },
+					state: "output-available",
+					toolCallId: "call-2",
+					type: "tool-mcp-agent-comms.agents.send",
+				},
+			]}
+		/>
+	);
+	expect(markup).toContain('data-state="failed"');
+	expect(markup).toContain("one more relay between agents than the limit");
 });
 
 test("a single recipient is named in the marker and opens its conversation", () => {

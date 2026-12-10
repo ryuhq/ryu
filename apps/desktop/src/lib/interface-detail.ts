@@ -92,6 +92,7 @@ export function toolTarget(input: unknown): string | null {
 		try {
 			return new URL(url).host || null;
 		} catch {
+			// Not a URL, so there is no host label to show.
 			return null;
 		}
 	}
@@ -122,6 +123,7 @@ function registryTitle(part: { type?: unknown }): string | null {
 		const title = meta.title(part).trim();
 		return title || null;
 	} catch {
+		// A contributed title function that throws just falls back to no title.
 		return null;
 	}
 }

@@ -12,7 +12,8 @@ export {
 	productRealmsFor,
 } from "./product-realm-list.ts";
 
-export type ProductNavStatus = "Early access" | "Coming soon";
+/** A product that has not shipped has no menu entry, so no "Coming soon". */
+export type ProductNavStatus = "Early access";
 
 export interface ProductNavItem {
 	/**
@@ -30,8 +31,10 @@ export interface ProductNavGroup {
 	items: readonly ProductNavItem[];
 	title: "Workspaces" | "Build" | "Platform" | "Agent APIs";
 	/**
-	 * Pre-release products in this group. The menus list only available products
+	 * Early-access products in this group. The menus list only available products
 	 * and leave these to /products; the data keeps the catalogue mapping checked.
+	 * A product that has not shipped is in neither list: the catalogue holds it
+	 * back (`productPublished` in products.tsx).
 	 */
 	upcoming?: readonly ProductNavItem[];
 }
@@ -78,8 +81,9 @@ function upcomingItem({
  * mirrors the /products catalogue in `products.tsx` (group, name, and status per
  * product; product-realms.test.ts enforces this) without importing it, so the header
  * does not ship every product visual. Every label is the catalogue's bare nav label.
- * A group lists only products available today; products in early access or coming
- * soon stay on /products. Descriptions are shortened from each catalogue tagline.
+ * A group lists only products available today; products in early access stay
+ * on /products, and a product that has not shipped is not on the site at all.
+ * Descriptions are shortened from each catalogue tagline.
  */
 export const PRODUCT_NAV_GROUPS: readonly ProductNavGroup[] = [
 	{
@@ -109,24 +113,6 @@ export const PRODUCT_NAV_GROUPS: readonly ProductNavGroup[] = [
 				label: "Chrome",
 				status: "Early access",
 				description: "A page-aware companion in your browser.",
-			}),
-			upcomingItem({
-				slug: "island",
-				label: "Island",
-				status: "Coming soon",
-				description: "A screen-aware companion for the next step.",
-			}),
-			upcomingItem({
-				slug: "mobile",
-				label: "Mobile",
-				status: "Coming soon",
-				description: "Chat with your agents from your phone.",
-			}),
-			upcomingItem({
-				slug: "devices",
-				label: "Devices",
-				status: "Coming soon",
-				description: "Hardware companions for your Ryu server.",
 			}),
 		],
 	},
@@ -235,18 +221,6 @@ export const PRODUCT_NAV_GROUPS: readonly ProductNavGroup[] = [
 				label: "Messaging",
 				status: "Early access",
 				description: "SMS, WhatsApp, and phone numbers for agents.",
-			}),
-			upcomingItem({
-				slug: "compute",
-				label: "Compute",
-				status: "Coming soon",
-				description: "Rent compute for a bounded run.",
-			}),
-			upcomingItem({
-				slug: "share",
-				label: "Share",
-				status: "Coming soon",
-				description: "Share idle capacity from your machine.",
 			}),
 		],
 	},

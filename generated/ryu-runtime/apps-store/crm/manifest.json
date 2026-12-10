@@ -13,7 +13,7 @@
   "version": "0.1.15",
   "stability": "experimental",
   "category": "Productivity",
-  "description": "A CRM that starts as a data model rather than a fixed set of screens. Harbor ships the five objects every pipeline needs — companies, people, deals, notes, tasks — and then gets out of the way: add your own objects, give any of them typed fields (currency, status, rating, multi-select, or a relation to another object), and every view, filter, board, and report picks them up without a migration or a settings trip. Records are validated value bags, so a `stage` that used to be free text can become a status field with colours and the old rows keep working. Relations are materialised as real edges in both directions, which is why a company page can show its people, its open deals, and every note anyone wrote against any of them without you modelling the reverse side. Each record carries one unified timeline — notes, calls, meetings, tasks, and the field and stage changes the store writes itself — so \"what happened with this account\" is one read, not four. CSV import is a first-class flow, not an afterthought: drop a file, see inferred columns with sampled values, map each to an existing field or make a new one, pick a dedupe key, then read a dry run that tells you exactly how many rows would be created, updated, and skipped before anything is written. Duplicates get found and merged field by field, with activities, list memberships, and relation edges reparented onto the survivor. Everything lives in one SQLite database the node owns, indexed with FTS5 for search, and the whole app runs as a sidecar process reached over loopback — no cloud tenant, no seat count, and no third party holding your pipeline.",
+  "description": "Harbor is a CRM for companies, people, deals, notes and tasks, where you can add your own objects and fields. Import contacts from a CSV file, find and merge duplicates, and keep everything on your own computer.",
   "tagline": "Your pipeline, your schema, your machine",
   "keywords": ["crm", "contacts", "pipeline", "deals", "sales"],
   "icon": "user-group",
@@ -66,7 +66,7 @@
         },
         "fail_open": true,
         "unwrap_body": true,
-        "description": "Full-text search across every CRM record on this node. Use it when you know roughly what you are looking for but not which object it lives on — it ranks hits across companies, people, deals and any custom object at once, and each hit names the field that matched with a snippet. Returns `{ok, hits:[{record_id, object, title, field, snippet}]}`. To look a record up by an exact field value instead (an email address, a domain), use `crm.find_record` — it is exact and this one is fuzzy.",
+        "description": "Full-text search across every CRM record on this node. Use it when you know roughly what you are looking for but not which object it lives on. It ranks hits across companies, people, deals and any custom object at once, and each hit names the field that matched with a snippet. Returns `{ok, hits:[{record_id, object, title, field, snippet}]}`. To look a record up by an exact field value instead (an email address, a domain), use `crm.find_record`: it is exact and this one is fuzzy.",
         "input_schema": {
           "type": "object",
           "required": ["query"],
@@ -101,7 +101,7 @@
         },
         "fail_open": true,
         "unwrap_body": true,
-        "description": "Look records up by an EXACT field value on one object — the tool to reach for before creating anything, so you update the existing company instead of making a second one. With no `field` it matches against the object's title field. Returns `{ok, records:[…]}`, empty when nothing matches; an empty result is a normal answer, not an error.",
+        "description": "Look records up by an EXACT field value on one object: the tool to reach for before creating anything, so you update the existing company instead of making a second one. With no `field` it matches against the object's title field. Returns `{ok, records:[…]}`, empty when nothing matches; an empty result is a normal answer, not an error.",
         "input_schema": {
           "type": "object",
           "required": ["object", "value"],
@@ -167,7 +167,7 @@
         },
         "fail_open": true,
         "unwrap_body": true,
-        "description": "Create a record on an object. `values` is keyed by field slug and goes through the SAME validator the UI form uses, so a bad value is rejected rather than stored loosely — and every rejected field is reported at once, so one retry can fix them all instead of discovering them one at a time. Check for an existing record with `crm.find_record` first; this tool does not deduplicate for you. Returns `{ok:false, errors:{field: reason}}` on rejection.",
+        "description": "Create a record on an object. `values` is keyed by field slug and goes through the SAME validator the UI form uses, so a bad value is rejected rather than stored loosely, and every rejected field is reported at once, so one retry can fix them all instead of discovering them one at a time. Check for an existing record with `crm.find_record` first; this tool does not deduplicate for you. Returns `{ok:false, errors:{field: reason}}` on rejection.",
         "input_schema": {
           "type": "object",
           "required": ["object", "values"],
@@ -199,7 +199,7 @@
         },
         "fail_open": true,
         "unwrap_body": true,
-        "description": "Merge new values into an existing record — fields you do not name are left alone, so this is safe to call with a partial set. The response names only the fields that actually CHANGED, so re-sending a value the record already had reports no change rather than pretending to have done something. Moving a status field through this tool raises the same stage-changed event a human dragging the card would.",
+        "description": "Merge new values into an existing record: fields you do not name are left alone, so this is safe to call with a partial set. The response names only the fields that actually CHANGED, so re-sending a value the record already had reports no change rather than pretending to have done something. Moving a status field through this tool raises the same stage-changed event a human dragging the card would.",
         "input_schema": {
           "type": "object",
           "required": ["record_id", "values"],
@@ -231,7 +231,7 @@
         },
         "fail_open": true,
         "unwrap_body": true,
-        "description": "Append a note, call, or meeting to a record's timeline — how you write down what happened after a conversation so the next person reading the record sees it. Use `crm.create_task` for something still to be DONE; this is for something already done.",
+        "description": "Append a note, call, or meeting to a record's timeline: how you write down what happened after a conversation so the next person reading the record sees it. Use `crm.create_task` for something still to be DONE; this is for something already done.",
         "input_schema": {
           "type": "object",
           "required": ["record_id", "kind", "title"],
@@ -279,7 +279,7 @@
         },
         "fail_open": true,
         "unwrap_body": true,
-        "description": "Create a follow-up task, optionally attached to a record. A task with a `due_at` is swept when it comes due and raises `task.due` exactly once, which is what makes it reachable by an automation — a task with no due time is just a to-do line and will never announce itself.",
+        "description": "Create a follow-up task, optionally attached to a record. A task with a `due_at` is swept when it comes due and raises `task.due` exactly once, which is what makes it reachable by an automation: a task with no due time is just a to-do line and will never announce itself.",
         "input_schema": {
           "type": "object",
           "required": ["title"],
@@ -654,7 +654,7 @@
     {
       "id": "crm.admin",
       "label": "Can administer",
-      "description": "Change the schema itself — add and delete objects and fields — and run CSV imports and record merges. These are the operations that rewrite or destroy many rows at once, which is why they are a separate level from ordinary editing.",
+      "description": "Change the schema itself: add and delete objects and fields, and run CSV imports and record merges. These are the operations that rewrite or destroy many rows at once, which is why they are a separate level from ordinary editing.",
       "implies": ["crm.edit"]
     }
   ],
@@ -674,14 +674,14 @@
         "title": "Delete all Harbor data",
         "noun": "CRM records",
         "confirm_word": "Harbor",
-        "detail": "Every object and field you defined, every record and the relation edges between them, every saved view and curated list, the whole activity timeline (notes, calls, meetings, tasks, and the field- and stage-change audit entries), and every stored import — including the raw CSV text each import job keeps so preview and apply can run over the same bytes — will be permanently deleted. This is contact data about identifiable people, so it is the most sensitive blob on the node: there is no soft delete here and no undo. Records you exported or synced elsewhere are unaffected — this deletes Ryu's copy, not theirs."
+        "detail": "Every object and field you defined, every record and the relation edges between them, every saved view and curated list, the whole activity timeline (notes, calls, meetings, tasks, and the field- and stage-change audit entries), and every stored import, including the raw CSV text each import job keeps so preview and apply can run over the same bytes, will be permanently deleted. This is contact data about identifiable people, so it is the most sensitive blob on the node: there is no soft delete here and no undo. Records you exported or synced elsewhere are unaffected: this deletes Ryu's copy, not theirs."
       }
     ],
     "hook_events": [
       {
         "id": "@ryu/crm#record.created",
         "title": "Record created",
-        "description": "A new record committed to an object. Fires once per record at the moment the row is durable — including for each row a CSV import creates, so a 2,000-row import raises 2,000 events. It does NOT fire for a validation failure (nothing was written) and does NOT fire for the survivor of a merge (that record already existed).",
+        "description": "A new record committed to an object. Fires once per record at the moment the row is durable, including for each row a CSV import creates, so a 2,000-row import raises 2,000 events. It does NOT fire for a validation failure (nothing was written) and does NOT fire for the survivor of a merge (that record already existed).",
         "payload_example": {
           "record_id": "rec_9f0c2a1b4d3e4f5a",
           "object": "company",
@@ -693,7 +693,7 @@
       {
         "id": "@ryu/crm#record.updated",
         "title": "Record updated",
-        "description": "At least one field value on a record changed. `changed` names only the fields that actually differ, so a PATCH that re-sends identical values raises nothing at all. Fires once per write, not once per field. A stage move raises this AND `deal.stage_changed` — subscribe to one or the other, not both, unless you want to see it twice.",
+        "description": "At least one field value on a record changed. `changed` names only the fields that actually differ, so a PATCH that re-sends identical values raises nothing at all. Fires once per write, not once per field. A stage move raises this AND `deal.stage_changed`: subscribe to one or the other, not both, unless you want to see it twice.",
         "payload_example": {
           "record_id": "rec_9f0c2a1b4d3e4f5a",
           "object": "company",
@@ -704,7 +704,7 @@
       {
         "id": "@ryu/crm#deal.stage_changed",
         "title": "Deal stage changed",
-        "description": "A record's status field moved from one stage to another — the event a pipeline automation actually wants, carrying both the old and the new stage so a rule can fire on a direction rather than on arrival. Fires for any object with a status field, not only the built-in deal, and only on a real transition: setting the stage to the value it already held is silent. Dragging a card on the board and PATCHing the field are the same event.",
+        "description": "A record's status field moved from one stage to another: the event a pipeline automation actually wants, carrying both the old and the new stage so a rule can fire on a direction rather than on arrival. Fires for any object with a status field, not only the built-in deal, and only on a real transition: setting the stage to the value it already held is silent. Dragging a card on the board and PATCHing the field are the same event.",
         "payload_example": {
           "record_id": "rec_2b1c4d3e5f6a7b8c",
           "object": "deal",

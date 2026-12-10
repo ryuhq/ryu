@@ -7,6 +7,7 @@
 
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 import * as realReact from "react";
+import { wrapAppFrameDocument } from "./app-frame-wrapper.ts";
 import type { ExtensionFrameMessage } from "./extension-host-handshake.ts";
 import { sandboxForCompanion } from "./extension-host-handshake.ts";
 import type { Capability, HostServices } from "./rpc.ts";
@@ -72,7 +73,11 @@ class FakeIframe extends EventTarget {
 	readonly attributes = new Map<string, string>();
 	readonly dataset: Record<string, string> = {};
 	readonly posted: Posted[] = [];
-	srcdoc = SRCDOC;
+	// The host mounts the app document inside its wrapper (RB-2).
+	srcdoc = wrapAppFrameDocument(
+		SRCDOC,
+		sandboxForCompanion({ srcdoc: SRCDOC })
+	);
 	readonly contentWindow = {
 		postMessage: (
 			message: Record<string, unknown>,

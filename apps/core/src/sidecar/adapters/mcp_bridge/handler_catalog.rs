@@ -154,6 +154,7 @@ impl RyuMcpHandler {
             // a network MCP client has none, so it is only offered on the ACP plane.
             if self.permission_tx.is_some() {
                 tools.push(tool_from_def(&ask_user_def()));
+                tools.push(tool_from_def(&confirm::confirm_action_def()));
             }
             // Phone device tools: listed for the whole session, decided at
             // dispatch (see `device`).

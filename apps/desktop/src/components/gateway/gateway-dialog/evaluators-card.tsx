@@ -251,6 +251,8 @@ export function EvaluatorsCard({
 				mode="inline"
 				onCreateJudge={() => setEditorMode("judge")}
 				onDeleteCustom={(id) => {
+					// handleDeleteCustom shows its own failure in the catalog's
+					// error and never rejects.
 					handleDeleteCustom(id).catch(() => undefined);
 				}}
 				onSearchChange={setSearch}

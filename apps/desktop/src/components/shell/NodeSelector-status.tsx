@@ -1,9 +1,11 @@
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import { translate } from "@ryu/i18n/core";
 import { useLiteralMessages } from "@ryu/i18n/react";
 import type { CSSProperties as LayoutCSSProperties } from "react";
 import { WEB_URL } from "@/lib/app-urls.ts";
 import { openExternal } from "@/lib/tauri-bridge.ts";
 import { cn } from "@/lib/utils.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import { isLocalNode, type Node } from "@/src/store/useNodeStore.ts";
 
 /**
@@ -13,7 +15,9 @@ import { isLocalNode, type Node } from "@/src/store/useNodeStore.ts";
  * page — the web app resolves the active org and its servers table from there.
  */
 export function openManageCloudServers() {
-	openExternal(`${WEB_URL}/organizations`).catch(() => undefined);
+	openExternal(`${WEB_URL}/organizations`).catch((error: unknown) => {
+		toastActionError(translate("Couldn't open the link"), error, translate);
+	});
 }
 
 export type Tone = "green" | "amber" | "red" | "pending";

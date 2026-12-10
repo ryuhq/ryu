@@ -46,7 +46,9 @@ async function mount(page: Page): Promise<{
 	await expect
 		.poll(() => page.evaluate(() => window.__videoPreview.connected()))
 		.toBe(true);
-	const frame = page.frameLocator('iframe[title="Video preview regression"]');
+	const frame = page
+		.frameLocator('iframe[title="Video preview regression"]')
+		.frameLocator("#ryu-app-frame");
 	await expect(
 		frame.getByRole("button", {
 			name: "Retry unavailable previews",

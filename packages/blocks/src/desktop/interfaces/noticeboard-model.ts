@@ -281,6 +281,7 @@ export function readNotePositions(): NotePositions {
 		const raw = globalThis.localStorage?.getItem(NOTICEBOARD_POSITIONS_KEY);
 		return raw ? parseNotePositions(JSON.parse(raw)) : {};
 	} catch {
+		// Notes fall back to their default places; nothing else is lost.
 		return {};
 	}
 }

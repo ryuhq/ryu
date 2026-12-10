@@ -33,6 +33,8 @@ export function useAnnouncementDialog({
 		(announcement: Announcement) => {
 			setSelectedId(announcement.id);
 			if (!announcement.read) {
+				// Opening marks it read as a side effect; markRead rolls back on its
+				// own failure and never rejects.
 				markRead(announcement.id).catch(() => undefined);
 			}
 		},

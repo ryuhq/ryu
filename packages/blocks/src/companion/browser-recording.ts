@@ -62,6 +62,7 @@ export class BrowserRecordingHost {
 		for (const track of stream?.getTracks() ?? []) {
 			track.stop();
 		}
+		// Cleanup: the tracks are already stopped, and closing a closed context rejects.
 		await context?.close().catch(() => undefined);
 	}
 	/** End the owner's clip. With `keepWarm`, the device stays open briefly for
@@ -94,6 +95,7 @@ export class BrowserRecordingHost {
 			this.warmOwner = owner;
 			clearTimeout(this.warmTimer);
 			this.warmTimer = setTimeout(() => {
+				// Cleanup with no caller left to tell.
 				this.closeDevice().catch(() => undefined);
 			}, WARM_MS);
 			return;
@@ -112,6 +114,7 @@ export class BrowserRecordingHost {
 		});
 		this.timer = setTimeout(
 			() => {
+				// Time limit: the clip is kept, and the app sees it on its next status.
 				this.stop().catch(() => undefined);
 			},
 			5 * 60 * 1000
@@ -153,6 +156,7 @@ export class BrowserRecordingHost {
 				if (this.stream !== stream) {
 					return;
 				}
+				// The device went away; the app sees the stopped clip on its next status.
 				if (this.owner) {
 					this.stop().catch(() => undefined);
 				} else {
@@ -248,6 +252,7 @@ export class BrowserRecordingHost {
 		if (this.startingOwner === owner) {
 			this.startingOwner = null;
 		}
+		// The app is gone, so there is no caller to report a cleanup failure to.
 		if (this.owner === owner) {
 			this.stop().catch(() => undefined);
 		} else if (this.warmOwner === owner) {

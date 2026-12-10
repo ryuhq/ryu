@@ -11,6 +11,7 @@ import {
 	limitedAccounts,
 	type RailAgentUsage,
 	shortWindowLabel,
+	summarizePool,
 } from "./usage-rail-sources.ts";
 
 const FIVE_HOURS = 5 * 3600;
@@ -363,5 +364,90 @@ describe("short window labels", () => {
 		expect(
 			shortWindowLabel({ label: "Sonnet", usedPercent: 0, windowSeconds: WEEK })
 		).toBe("Sonnet");
+	});
+});
+
+describe("the whole-pool summary", () => {
+	const NOW = Date.parse("2026-11-25T12:00:00Z");
+	const big = provider("claude-pro-max", [
+		account("b1", [
+			window("Session", 40, FIVE_HOURS, { resetsAt: "2026-11-25T15:00:00Z" }),
+			window("Weekly", 10, WEEK, { resetsAt: "2026-11-30T00:00:00Z" }),
+		]),
+		account("b2", [
+			window("Session", 100, FIVE_HOURS, {
+				resetsAt: "2026-11-25T13:30:00Z",
+			}),
+			window("Weekly", 50, WEEK, { resetsAt: "2026-11-28T00:00:00Z" }),
+		]),
+		account("b3", [
+			// A reset already behind `now` is never the next one.
+			window("Session", 20, FIVE_HOURS, { resetsAt: "2026-11-25T11:00:00Z" }),
+			window("Weekly", 30, WEEK, { resetsAt: "2026-11-29T00:00:00Z" }),
+		]),
+		account("b4", null, { state: "needs_reauth" }),
+	]);
+
+	test("sums the headroom, counts who can serve and finds each window's soonest reset", () => {
+		const [source] = buildUsageRailSources({
+			agents: [],
+			pools: [],
+			providers: [big],
+		});
+		const summary = summarizePool(source as NonNullable<typeof source>, NOW);
+		// Tightest windows left: b1 60, b2 0, b3 70.
+		expect(summary.accountsLeft).toBeCloseTo(1.3);
+		expect(summary.readable).toBe(3);
+		expect(summary.total).toBe(4);
+		expect(summary.usable).toBe(2);
+		expect(summary.nextBackAt).toBe("2026-11-25T13:30:00Z");
+		expect(summary.windows).toEqual([
+			{
+				accounts: 3,
+				key: "5h",
+				label: "5h",
+				leftPercent: 140 / 3,
+				nextResetAt: "2026-11-25T13:30:00Z",
+			},
+			{
+				accounts: 3,
+				key: "7d",
+				label: "7d",
+				leftPercent: 70,
+				nextResetAt: "2026-11-28T00:00:00Z",
+			},
+		]);
+	});
+
+	test("no used-up account and no known reset give no times", () => {
+		const summary = summarizePool(
+			{
+				accounts: [
+					{
+						active: false,
+						id: "x",
+						label: null,
+						leftPercent: 50,
+						limited: false,
+						limitedUntil: null,
+						state: "ok",
+						windows: [
+							{
+								key: "k",
+								label: "5h",
+								model: null,
+								resetsAt: null,
+								usedPercent: 50,
+								windowSeconds: FIVE_HOURS,
+							},
+						],
+					},
+				],
+			},
+			NOW
+		);
+		expect(summary.nextBackAt).toBeNull();
+		expect(summary.windows[0]?.nextResetAt).toBeNull();
+		expect(summary.usable).toBe(1);
 	});
 });

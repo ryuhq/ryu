@@ -33,6 +33,7 @@ function createQRCodeGeometry(
 	try {
 		qrData = QRCodeLib.create(value, { errorCorrectionLevel });
 	} catch {
+		// Empty or too long to encode: every caller then draws no code.
 		return null;
 	}
 

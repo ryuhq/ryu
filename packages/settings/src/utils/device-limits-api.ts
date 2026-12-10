@@ -80,6 +80,7 @@ function configuredServerUrl(): string | undefined {
 	try {
 		return process.env.NEXT_PUBLIC_SERVER_URL;
 	} catch {
+		// No process outside Next: no configured URL, the page origin is used.
 		return undefined;
 	}
 }
@@ -95,6 +96,7 @@ function deviceLimitsUrl(): string | null {
 		try {
 			return `${new URL(configured).origin}${DEVICE_LIMITS_API_PATH}`;
 		} catch {
+			// Advisory read (see header): a bad URL just leaves the usage line out.
 			return null;
 		}
 	}
@@ -120,6 +122,8 @@ export async function fetchDeviceLimitSummary(): Promise<DeviceLimitSummary | nu
 		}
 		return parseDeviceLimitSummary(await response.json());
 	} catch {
+		// Advisory read (see header): the server alone enforces limits, so a
+		// failure only hides the usage line.
 		return null;
 	}
 }

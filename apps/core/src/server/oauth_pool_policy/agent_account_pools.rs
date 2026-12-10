@@ -18,6 +18,8 @@
 //! - [`modes`] is Auto and the backup models of an agent; [`auto`] runs a
 //!   provider request of an agent on Auto or with a pool account by account,
 //!   so a limited account hands over to the next one.
+//! - [`subagents`] is which accounts an agent's child sessions use: the
+//!   agent's own, or one of their own each so they do not drain one account.
 
 pub(crate) mod auto;
 pub(crate) mod engine_token;
@@ -26,6 +28,7 @@ pub(crate) mod modes;
 pub(crate) mod routes;
 pub(crate) mod scope;
 pub(crate) mod store;
+pub(crate) mod subagents;
 
 #[cfg(test)]
 mod acceptance_tests;
@@ -35,6 +38,10 @@ mod modes_tests;
 mod request_tests;
 #[cfg(test)]
 mod selection_tests;
+#[cfg(test)]
+mod subagents_request_tests;
+#[cfg(test)]
+mod subagents_tests;
 #[cfg(test)]
 mod tests;
 

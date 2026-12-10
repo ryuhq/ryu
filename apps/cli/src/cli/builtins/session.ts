@@ -70,16 +70,19 @@ export const acpCommand: Command = {
 	},
 };
 
-/** `ryu chat "<msg>"` — one-shot chat: stream the assistant reply, then exit. */
+/** `ryu chat "<msg>"` — one-shot chat: stream the assistant reply, then exit.
+ *  `--agent <id>` sends the turn to that agent (`agent_id`); without it Core
+ *  applies its default agent. */
 export const chatCommand: Command = {
 	name: "chat",
 	summary: "Send one message and print the reply",
-	usage: 'ryu-cli chat "<message>" [--json]',
+	usage: 'ryu-cli chat "<message>" [--agent <id>] [--json]',
 	run: async (ctx) => {
 		const message = ctx.args.join(" ").trim();
 		if (!message) {
 			throw new UsageError('Missing message. Usage: ryu-cli chat "<message>"');
 		}
+		const agentId = ctx.flags.agent?.trim();
 		let collected = "";
 		let streamError: string | null = null;
 		// Set when Core starts a continuation turn in this response; its first
@@ -88,7 +91,7 @@ export const chatCommand: Command = {
 		await ctx.api.streamChat(
 			ctx.target,
 			[{ role: "user", content: message }],
-			{},
+			agentId ? { agentId } : {},
 			{
 				onTextDelta: (delta) => {
 					if (delta.length === 0) {

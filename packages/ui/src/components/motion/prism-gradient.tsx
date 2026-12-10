@@ -65,6 +65,7 @@ function webglRendererName(gl: WebGL2RenderingContext): string | null {
 		);
 		return typeof renderer === "string" ? renderer : null;
 	} catch {
+		// Unknown renderer: treated as hardware, so the gradient animates as usual.
 		return null;
 	}
 }

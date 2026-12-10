@@ -57,6 +57,7 @@ function isSafeAttributionUrl(value: string): boolean {
 			url.password.length === 0
 		);
 	} catch {
+		// Not a URL, so not a safe attribution link.
 		return false;
 	}
 }

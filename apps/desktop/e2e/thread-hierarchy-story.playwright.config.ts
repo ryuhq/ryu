@@ -1,5 +1,6 @@
-// Playwright config for `thread-hierarchy-story.spec.ts` (the breadcrumb) and
-// `thread-tree-story.spec.ts` (the Sessions tree) on their own Vite server
+// Playwright config for `thread-hierarchy-story.spec.ts` (the breadcrumb),
+// `thread-tree-story.spec.ts` (the Sessions tree) and
+// `thread-graph-story.spec.ts` (the Sessions graph) on their own Vite server
 // (`harness/vite.thread-hierarchy-story.config.ts`).
 //
 //   bunx playwright test --config e2e/thread-hierarchy-story.playwright.config.ts
@@ -15,7 +16,11 @@ const URL = `http://127.0.0.1:${PORT}`;
 export default defineConfig({
 	expect: { timeout: 20_000 },
 	testDir: ".",
-	testMatch: ["thread-hierarchy-story.spec.ts", "thread-tree-story.spec.ts"],
+	testMatch: [
+		"thread-hierarchy-story.spec.ts",
+		"thread-tree-story.spec.ts",
+		"thread-graph-story.spec.ts",
+	],
 	fullyParallel: false,
 	workers: 1,
 	retries: 0,

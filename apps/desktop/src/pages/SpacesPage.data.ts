@@ -196,6 +196,7 @@ export function useSpacesPageData({ initialSpaceId }: SpacesPageDataInput) {
 		setRetrievalModeError(null);
 		setRetrievalModeNotice(null);
 		if (selected) {
+			// loadDocuments shows its own failure in docsError.
 			loadDocuments(selected.id).catch(() => undefined);
 		} else {
 			setDocuments([]);

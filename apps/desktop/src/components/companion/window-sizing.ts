@@ -103,6 +103,8 @@ export function createCompanionSizingController(bridge: CompanionSizingBridge) {
 		request(contentHeight: number): Promise<void> {
 			const requestedGeneration = ++generation;
 			tail = tail
+				// The earlier request already rejected to its own caller; it must
+				// not block this one.
 				.catch(() => undefined)
 				.then(async () => {
 					if (disposed || requestedGeneration !== generation) {

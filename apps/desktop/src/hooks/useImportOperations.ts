@@ -207,6 +207,8 @@ export function useImportOperations(
 						if (!stopped && isOperationGone(error)) {
 							useOperationsStore.getState().removeOperation(id);
 						}
+						// Any other failure leaves the record unread, so the next read
+						// below asks again.
 					}
 				})
 			);
@@ -214,6 +216,7 @@ export function useImportOperations(
 				timer = setTimeout(() => void read(), READ_INTERVAL_MS);
 			}
 		};
+		// Each read catches its own failure above, so this only guards a rejection.
 		read().catch(() => undefined);
 		return () => {
 			stopped = true;

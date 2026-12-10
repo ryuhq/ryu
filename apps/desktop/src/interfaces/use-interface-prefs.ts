@@ -13,6 +13,8 @@ function readHideWorkDetails(): boolean {
 			localStorage.getItem(HIDE_WORK_DETAILS_KEY) === "1"
 		);
 	} catch {
+		// Storage blocked: details stay shown, the default, until the user hides
+		// them this session.
 		return false;
 	}
 }

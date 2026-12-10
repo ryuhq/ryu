@@ -60,7 +60,10 @@ test("opens both dialogs from platform-aware shortcuts and hides them on mobile"
 		fullPage: true,
 		path: testInfo.outputPath("settings-dialog-sidebar-icon-padding.png"),
 	});
-	await settingsDialog.getByText("Keyboard Shortcuts", { exact: true }).click();
+	await settingsDialog
+		.getByRole("button", { name: "Keyboard shortcuts", exact: true })
+		.first()
+		.click();
 	await expect(
 		settingsDialog.getByText("Open Settings", { exact: true })
 	).toBeVisible();
@@ -70,9 +73,9 @@ test("opens both dialogs from platform-aware shortcuts and hides them on mobile"
 
 	for (const section of [
 		"Appearance",
-		"Keyboard Shortcuts",
+		"Keyboard shortcuts",
 		"Voice",
-		"Account",
+		"Sign-in & security",
 		"Sessions & devices",
 		"Ryu apps",
 		"OAuth apps",
@@ -83,7 +86,7 @@ test("opens both dialogs from platform-aware shortcuts and hides them on mobile"
 		"Usage",
 		"Updates",
 		"Developer",
-		"Settings Sync",
+		"Settings sync",
 	]) {
 		const navigation = settingsDialog.getByRole("button", {
 			name: section,
@@ -128,7 +131,7 @@ test("opens both dialogs from platform-aware shortcuts and hides them on mobile"
 		page.getByRole("heading", { name: "General", exact: true })
 	).toBeVisible();
 	await expect(
-		page.getByText("Keyboard Shortcuts", { exact: true })
+		page.getByText("Keyboard shortcuts", { exact: true })
 	).not.toBeVisible();
 	await expect(
 		page.getByRole("button", { name: "Keyboard shortcuts", exact: true })

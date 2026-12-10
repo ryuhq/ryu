@@ -73,7 +73,7 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
 		name: "amajorai/ryu",
 		href: "https://github.com/amajorai/ryu",
 		description: "Ryu Core and Gateway, open source so you can self-host them.",
-		licenses: ["Apache-2.0", "AGPL-3.0-or-later"],
+		licenses: ["AGPL-3.0-only", "AGPL-3.0-or-later"],
 	},
 ];
 

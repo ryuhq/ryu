@@ -78,6 +78,8 @@ export function PresetBar({
 	const [savingAs, setSavingAs] = useState(false);
 	const isLocal = model.kind === "local";
 
+	// A refetch failure lands in the query's own error state, not here; these
+	// catches only cover a cancelled refetch.
 	const refresh = () =>
 		queryClient.invalidateQueries({ queryKey }).catch(() => undefined);
 

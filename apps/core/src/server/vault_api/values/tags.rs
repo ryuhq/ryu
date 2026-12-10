@@ -59,7 +59,11 @@ pub(crate) async fn list_tags_with(ctx: &Ctx) -> Response {
         Ok(entities) => entities,
         Err(error) => return vault_error(error),
     };
-    let values = match ctx.store.list_vault_secrets_filtered(&ListFilter::default()).await {
+    let values = match ctx
+        .store
+        .list_vault_secrets_filtered(&ListFilter::default())
+        .await
+    {
         Ok(values) => values,
         Err(error) => return vault_error(error),
     };

@@ -16,7 +16,7 @@
   "name": "Studio",
   "version": "0.2.0",
   "stability": "experimental",
-  "description": "A local-first content queue for short-form ideas, hooks, visual direction, and planned publish slots.",
+  "description": "A content queue on this computer for short-form ideas, hooks, visual direction and planned publish slots.",
   "tagline": "Keep the good ideas moving",
   "keywords": [
     "tiktok",

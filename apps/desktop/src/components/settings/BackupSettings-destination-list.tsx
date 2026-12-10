@@ -59,6 +59,7 @@ export function BackupDestinationList({
 						<Button
 							disabled={busy}
 							onClick={() => {
+								// act never rejects; it shows failures in the panel's error line.
 								act(
 									() =>
 										testBackupDestination(targetRef.current, destination.id),

@@ -248,6 +248,8 @@ export function useChatPresence({
 					}
 					const text = extractAssistantText(lastAssistant);
 					if (text) {
+						// Ambient read-back: a refused autoplay or failed synthesis only
+						// skips this turn's audio; the reply itself is already shown.
 						handleSpeakRef.current(text)?.catch(() => undefined);
 					}
 				})

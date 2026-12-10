@@ -123,7 +123,7 @@ export function SettingsSearchResults({
 						{group.place === null
 							? group.title
 							: tl("{section} · {place}", {
-									place: group.place === "node" ? tl("Node") : tl("App"),
+									place: group.place === "node" ? tl("Computer") : tl("App"),
 									section: group.title,
 								})}
 					</SidebarGroupLabel>

@@ -229,6 +229,7 @@ export function usePromptSuiteLoad(
 				}
 			}
 		};
+		// load reports every failure through setSuiteError and never rejects.
 		load().catch(() => undefined);
 		return () => {
 			cancelled = true;

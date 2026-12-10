@@ -76,16 +76,44 @@ const WORKFLOWS = ["Daily digest"];
 
 /** The compact node-selector pill shown in the live header's top row
  *  (`NodeSelector mode="compact-dropdown"`): a status dot + node name + chevron. */
-function NodeSelectorPill() {
+function NodeSelectorPill({ label }: { label?: string }) {
 	return (
-		<span className="flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-0.5 text-xs">
+		<span className="flex min-w-0 items-center gap-1.5 rounded-md border border-border bg-card px-2 py-0.5 text-xs">
 			<span className="size-1.5 shrink-0 rounded-full bg-success" />
-			<span className="text-foreground">Your computer</span>
+			{label === undefined ? (
+				<span className="text-foreground">Your computer</span>
+			) : (
+				// A node's own name is user content: it is shown as typed.
+				<span className="truncate text-foreground" data-ryu-i18n="off">
+					{label}
+				</span>
+			)}
 			<HugeiconsIcon
 				className="size-3 text-muted-foreground"
 				icon={ArrowDown01Icon}
 			/>
 		</span>
+	);
+}
+
+/** The sample account row the showcase windows end their sidebar with. */
+function SampleAccountRow() {
+	return (
+		<SidebarMenu>
+			<SidebarMenuItem>
+				<SidebarMenuButton className="h-11">
+					<Avatar className="size-7">
+						<AvatarFallback>JW</AvatarFallback>
+					</Avatar>
+					<div className="flex min-w-0 flex-col text-start leading-tight">
+						<span className="truncate font-medium text-sm">Jia Wei</span>
+						<span className="truncate text-muted-foreground text-xs">
+							Pro plan
+						</span>
+					</div>
+				</SidebarMenuButton>
+			</SidebarMenuItem>
+		</SidebarMenu>
 	);
 }
 
@@ -100,6 +128,8 @@ export interface ShellNavItem {
 /** The Ryu desktop window: the real floating sidebar + main content inset. */
 export function DesktopShell({
 	children,
+	footer,
+	nodeLabel,
 	showChats = true,
 	sidebarMode = "default",
 	navItems,
@@ -108,6 +138,13 @@ export function DesktopShell({
 	sidebarContent,
 }: {
 	children: ReactNode;
+	/**
+	 * Replace the sample account row at the foot of the sidebar. `null` leaves
+	 * the foot empty, for a window that has no signed-in account to show.
+	 */
+	footer?: ReactNode;
+	/** The node's own name in the selector pill; the sample name when unset. */
+	nodeLabel?: string;
 	/** Replace the sidebar's section list (the landing demos supply their own). */
 	sidebarContent?: ReactNode;
 	/** Kept for call-site compatibility; the real sidebar has no flat-nav highlight. */
@@ -126,6 +163,7 @@ export function DesktopShell({
 		{ id: "timeline", label: "Timeline", icon: Activity01Icon },
 		{ id: "calendar", label: "Calendar", icon: Calendar03Icon },
 	];
+	const foot = footer === undefined ? <SampleAccountRow /> : footer;
 	return (
 		<SidebarProvider className="size-full min-h-0">
 			<Sidebar
@@ -150,7 +188,7 @@ export function DesktopShell({
 								tone="foreground"
 								variant="outline"
 							/>
-							<NodeSelectorPill />
+							<NodeSelectorPill label={nodeLabel} />
 						</div>
 						<SidebarMenu>
 							{header.map((item) => (
@@ -227,25 +265,7 @@ export function DesktopShell({
 						)}
 					</SidebarContent>
 
-					<SidebarFooter>
-						<SidebarMenu>
-							<SidebarMenuItem>
-								<SidebarMenuButton className="h-11">
-									<Avatar className="size-7">
-										<AvatarFallback>JW</AvatarFallback>
-									</Avatar>
-									<div className="flex min-w-0 flex-col text-start leading-tight">
-										<span className="truncate font-medium text-sm">
-											Jia Wei
-										</span>
-										<span className="truncate text-muted-foreground text-xs">
-											Pro plan
-										</span>
-									</div>
-								</SidebarMenuButton>
-							</SidebarMenuItem>
-						</SidebarMenu>
-					</SidebarFooter>
+					{foot === null ? null : <SidebarFooter>{foot}</SidebarFooter>}
 				</div>
 			</Sidebar>
 

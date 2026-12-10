@@ -28,9 +28,9 @@ test("Blueprint contextless initial listing refusal offers explicit read retry w
 	await expect
 		.poll(() => page.evaluate(() => window.__blueprintList.connected()))
 		.toBe(true);
-	const companion = page.frameLocator(
-		'iframe[title="Blueprint list regression"]'
-	);
+	const companion = page
+		.frameLocator('iframe[title="Blueprint list regression"]')
+		.frameLocator("#ryu-app-frame");
 	await expect(companion.getByRole("alert")).toContainText(
 		"Initial plan listing was refused."
 	);

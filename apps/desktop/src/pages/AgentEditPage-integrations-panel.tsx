@@ -7,9 +7,11 @@ import {
 	buildAgentIntegrationSnippet,
 	buildGitHubActionsSnippet,
 } from "@ryu/blocks/desktop/agent-integration-snippets.ts";
+import { type LiteralMessage, useLiteralMessages } from "@ryu/i18n/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { WEB_URL } from "@/lib/app-urls.ts";
 import { openExternal } from "@/lib/tauri-bridge.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import type { ApiTarget } from "@/src/lib/api/client.ts";
 import {
 	fetchGatewayConfig,
@@ -26,6 +28,7 @@ interface ByoaPanelProps {
 }
 
 function ByoaPanel({ target, agentId }: ByoaPanelProps) {
+	const tl = useLiteralMessages();
 	const [gatewayUrl, setGatewayUrl] = useState<string | null>(null);
 	const [existingKeys, setExistingKeys] = useState<GatewayApiKey[]>([]);
 	const [generatedKey, setGeneratedKey] = useState<string | null>(null);
@@ -87,8 +90,9 @@ function ByoaPanel({ target, agentId }: ByoaPanelProps) {
 			await navigator.clipboard.writeText(text);
 			setCopied(kind);
 			setTimeout(() => setCopied(null), 2000);
-		} catch {
-			// Clipboard access may be blocked in some Tauri contexts — ignore.
+		} catch (error) {
+			// Clipboard access may be blocked in some Tauri contexts.
+			toastActionError(tl("Couldn't copy to clipboard"), error, tl);
 		}
 	};
 
@@ -129,13 +133,16 @@ function normalizeBase(url: string): string {
 	return url.replace(TRAILING_SLASH_RE, "");
 }
 
-function openIntegrationDocs(): void {
+function openIntegrationDocs(tl: LiteralMessage): void {
 	void openExternal(
 		`${WEB_URL.replace(TRAILING_SLASH_RE, "")}${INTEGRATION_DOCS_PATH}`
-	).catch(() => undefined);
+	).catch((error: unknown) => {
+		toastActionError(tl("Couldn't open this page"), error, tl);
+	});
 }
 
 export function IntegrationsPanel({ target, agentId }: IntegrationsPanelProps) {
+	const tl = useLiteralMessages();
 	const [lang, setLang] = useState<AgentIntegrationSnippetLang>("typescript");
 	const [copied, setCopied] = useState(false);
 
@@ -161,8 +168,9 @@ export function IntegrationsPanel({ target, agentId }: IntegrationsPanelProps) {
 			await navigator.clipboard.writeText(snippet);
 			setCopied(true);
 			setTimeout(() => setCopied(false), 2000);
-		} catch {
+		} catch (error) {
 			// Clipboard access may be blocked in some Tauri contexts.
+			toastActionError(tl("Couldn't copy to clipboard"), error, tl);
 		}
 	};
 
@@ -179,7 +187,7 @@ export function IntegrationsPanel({ target, agentId }: IntegrationsPanelProps) {
 				void copySnippet();
 			}}
 			onLangChange={setLang}
-			onOpenDocs={openIntegrationDocs}
+			onOpenDocs={() => openIntegrationDocs(tl)}
 			snippet={snippet}
 		/>
 	);

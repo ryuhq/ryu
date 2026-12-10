@@ -87,6 +87,7 @@ export async function captureViewportPng(): Promise<Blob | null> {
 			canvas.toBlob((blob) => resolve(blob), "image/png");
 		});
 	} catch {
+		// No screenshot: the bug report copies the page context alone.
 		return null;
 	}
 }
@@ -96,6 +97,7 @@ export async function copyScreenshotToClipboard(blob: Blob): Promise<boolean> {
 		await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
 		return true;
 	} catch {
+		// The bug report reads false and falls back to copying the context.
 		return false;
 	}
 }

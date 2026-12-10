@@ -6,6 +6,7 @@ import {
 	type InputBarProps,
 } from "@ryu/blocks/desktop/agent-elements/input-bar";
 import { MarkdownResponseImages } from "@ryu/blocks/desktop/agent-elements/markdown.tsx";
+import { OutboundLinkTagging } from "@ryu/blocks/desktop/agent-elements/outbound-link-tagging.ts";
 import type { AgentChatProps } from "@ryu/blocks/desktop/agent-elements/types";
 import { Logo } from "@ryu/ui/components/logo";
 import type { ReactNode } from "react";
@@ -132,22 +133,27 @@ export function RyuAssistantChat({
 			) : null}
 			<div className="min-h-0 flex-1">
 				<MarkdownResponseImages.Provider value={allowResponseImages}>
-					<AgentChat
-						{...chatProps}
-						// Like Desktop's floating Ask Ryu, only the composer is compact; the
-						// transcript keeps its normal inset so bubbles never hug the frame.
-						density={density}
-						emptyStateFooter={emptyStateFooter}
-						emptyStateHeader={
-							isMinimal && isEmpty ? (
-								<RyuAssistantGreeting>{greeting}</RyuAssistantGreeting>
-							) : undefined
-						}
-						emptyStatePosition={
-							emptyStatePosition ?? (isMinimal ? "center" : undefined)
-						}
-						slots={resolvedSlots}
-					/>
+					{/* This surface runs under its host's name (a member's site or
+					    product, a public agent page), so Ryu's source tag stays off
+					    the links an agent sends here. See `OutboundLinkTagging`. */}
+					<OutboundLinkTagging.Provider value={false}>
+						<AgentChat
+							{...chatProps}
+							// Like Desktop's floating Ask Ryu, only the composer is compact; the
+							// transcript keeps its normal inset so bubbles never hug the frame.
+							density={density}
+							emptyStateFooter={emptyStateFooter}
+							emptyStateHeader={
+								isMinimal && isEmpty ? (
+									<RyuAssistantGreeting>{greeting}</RyuAssistantGreeting>
+								) : undefined
+							}
+							emptyStatePosition={
+								emptyStatePosition ?? (isMinimal ? "center" : undefined)
+							}
+							slots={resolvedSlots}
+						/>
+					</OutboundLinkTagging.Provider>
 				</MarkdownResponseImages.Provider>
 			</div>
 		</RyuAssistantWidgetFrame>

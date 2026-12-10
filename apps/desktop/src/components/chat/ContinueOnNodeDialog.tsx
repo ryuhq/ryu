@@ -174,6 +174,8 @@ export function ContinueOnNodeDialog({
 		}
 		let cancelled = false;
 		setWorkspaceSupported(false);
+		// An older or unreachable destination only hides the optional working-tree
+		// section; the transcript can still move, and Continue reports its errors.
 		probeRnpCapabilities(toTarget(destination))
 			.then((supported) => {
 				if (!cancelled) {

@@ -5,6 +5,7 @@
 
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
+import { OutboundLinkTagging } from "../outbound-link-tagging.ts";
 import { AgentUI, createAgentUiActionHandlers } from "./agent-ui.tsx";
 
 const sampleSpec = {
@@ -169,7 +170,93 @@ describe("AgentUI", () => {
 		expect(html).toContain("Environment");
 		expect(html).toContain("Ship release?");
 		expect(html).toContain("Release notes");
-		expect(html).toContain('href="https://example.com/releases"');
+		// An agent's link opens with Ryu's source tag.
+		expect(html).toContain(
+			'href="https://example.com/releases?utm_source=ryuhq.com"'
+		);
+	});
+
+	test("agent links carry Ryu's source tag; images and own hosts do not", () => {
+		const spec = {
+			root: "stack",
+			elements: {
+				stack: {
+					type: "Stack",
+					props: { gap: "sm" },
+					children: ["link", "own", "mail", "preview"],
+				},
+				link: {
+					type: "Link",
+					props: { text: "Changelog", href: "https://example.com/log?v=2#new" },
+					children: [],
+				},
+				own: {
+					type: "Link",
+					props: { text: "Ryu docs", href: "https://docs.ryuhq.com/docs" },
+					children: [],
+				},
+				mail: {
+					type: "Link",
+					props: { text: "Write us", href: "mailto:team@example.com" },
+					children: [],
+				},
+				preview: {
+					type: "LinkPreview",
+					props: {
+						title: "Launch post",
+						href: "https://example.org/launch",
+						imageSrc: "https://example.org/cover.png",
+					},
+					children: [],
+				},
+			},
+		};
+		const html = renderToStaticMarkup(<AgentUI spec={spec} />);
+
+		expect(html).toContain(
+			'href="https://example.com/log?v=2&amp;utm_source=ryuhq.com#new"'
+		);
+		expect(html).toContain('href="https://docs.ryuhq.com/docs"');
+		expect(html).toContain('href="mailto:team@example.com"');
+		expect(html).toContain(
+			'href="https://example.org/launch?utm_source=ryuhq.com"'
+		);
+		// The image is a request the app makes itself: the agent's own address.
+		expect(html).toContain('src="https://example.org/cover.png"');
+		// The visible text is the agent's.
+		expect(html).toContain(">Changelog<");
+	});
+
+	test("a chat that switched tagging off keeps agent links as written", () => {
+		const spec = {
+			root: "stack",
+			elements: {
+				stack: {
+					type: "Stack",
+					props: { gap: "sm" },
+					children: ["link", "preview"],
+				},
+				link: {
+					type: "Link",
+					props: { text: "Changelog", href: "https://example.com/log?v=2#new" },
+					children: [],
+				},
+				preview: {
+					type: "LinkPreview",
+					props: { title: "Launch post", href: "https://example.org/launch" },
+					children: [],
+				},
+			},
+		};
+		const html = renderToStaticMarkup(
+			<OutboundLinkTagging.Provider value={false}>
+				<AgentUI spec={spec} />
+			</OutboundLinkTagging.Provider>
+		);
+
+		expect(html).toContain('href="https://example.com/log?v=2#new"');
+		expect(html).toContain('href="https://example.org/launch"');
+		expect(html).not.toContain("utm_source");
 	});
 
 	test("renders unsafe link previews inertly", () => {

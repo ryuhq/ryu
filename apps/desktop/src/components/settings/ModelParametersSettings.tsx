@@ -93,6 +93,7 @@ export function ModelParameterEditor({
 		mutationFn: (config: SamplingConfig) =>
 			saveModelSamplingConfig(target, model.id, config),
 		onSuccess: async () => {
+			// The save already succeeded; a failed refetch shows as samplingQuery's error.
 			await queryClient
 				.invalidateQueries({ queryKey: samplingKey })
 				.catch(() => undefined);
@@ -111,6 +112,7 @@ export function ModelParameterEditor({
 				<p className="text-sm">Could not load this model's parameters.</p>
 				<Button
 					onClick={() => {
+						// A failed retry keeps this error row on screen (isError).
 						supportQuery.refetch().catch(() => undefined);
 						samplingQuery.refetch().catch(() => undefined);
 					}}

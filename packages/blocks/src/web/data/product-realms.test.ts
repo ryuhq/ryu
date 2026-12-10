@@ -73,7 +73,13 @@ test("product navigation uses the four canonical groups", () => {
 	]);
 	expect(
 		PRODUCT_NAV_GROUPS.map((group) => upcomingNavLabel(group.upcoming ?? []))
-	).toEqual(["On the way", "On the way", "On the way", "On the way"]);
+	).toEqual(["Early access", "On the way", "On the way", "Early access"]);
+	// No menu data names a product that has not shipped.
+	expect(
+		PRODUCT_NAV_GROUPS.flatMap((group) => group.upcoming ?? []).every(
+			(item) => item.status === "Early access"
+		)
+	).toBe(true);
 });
 
 test("product navigation agrees with the /products catalogue", () => {

@@ -81,6 +81,8 @@ export function ShadowSettings() {
 			.split(",")
 			.map((s) => s.trim())
 			.filter((s) => s.length > 0);
+		// The capture setters report failures through captureError and
+		// persistenceError, which this tab renders as alerts.
 		setAllowlist(parsed).catch(() => undefined);
 	};
 
@@ -92,6 +94,7 @@ export function ShadowSettings() {
 		setHistoryRetentionRaw(
 			String(Math.max(1, Math.min(MAX_HISTORY_RETENTION_DAYS, days)))
 		);
+		// Failures show as the alerts below (captureError, persistenceError).
 		setHistoryRetentionDays(days).catch(() => undefined);
 	};
 
@@ -116,6 +119,7 @@ export function ShadowSettings() {
 								checked={frames}
 								disabled={!ready || captureApplying}
 								onCheckedChange={(v) => {
+									// Failures show as the capture alerts below.
 									setFrames(v).catch(() => undefined);
 								}}
 							/>
@@ -129,6 +133,7 @@ export function ShadowSettings() {
 								checked={paused}
 								disabled={!ready || captureApplying}
 								onCheckedChange={(v) => {
+									// Failures show as the capture alerts below.
 									setPaused(v).catch(() => undefined);
 								}}
 							/>

@@ -9,7 +9,9 @@ import { AppLaunchpad } from "@/src/components/chat/AppLaunchpad.tsx";
 import { BotChatHeader } from "@/src/components/chat/BotChatHeader.tsx";
 import { ChatFeedbackHost } from "@/src/components/chat/feedback/chat-feedback-host.tsx";
 import { ThreadHierarchyBar } from "@/src/components/chat/ThreadHierarchyBar.tsx";
+import { agentThreadLoader } from "@/src/lib/agent-message-thread-loader.ts";
 import { EMPTY_TOOL_RENDERERS } from "./ChatPage.helpers.ts";
+import { FirstChatReadinessNotice } from "./ChatPage.readiness-notice.tsx";
 import type { ChatPageScope } from "./ChatPage.types.ts";
 
 /**
@@ -18,7 +20,9 @@ import type { ChatPageScope } from "./ChatPage.types.ts";
  * here would re-render every turn on every token.
  */
 export function useChatTranscriptStableProps({
+	agentMessageContext,
 	botProduct,
+	chatTarget,
 	goalCompletionMessageId,
 	goalState,
 	myUserId,
@@ -44,7 +48,15 @@ export function useChatTranscriptStableProps({
 				: undefined,
 		[achieved, achievedAt, goalCompletionMessageId, startedAt]
 	);
-	return { currentUser, goalCompletion } as const;
+	// The agent message rows read stored replies from this computer.
+	const agentMessages = useMemo(
+		() => ({
+			...agentMessageContext,
+			loadThread: agentThreadLoader(chatTarget),
+		}),
+		[agentMessageContext, chatTarget]
+	);
+	return { agentMessages, currentUser, goalCompletion } as const;
 }
 
 type ChatTranscriptStableProps = ReturnType<
@@ -56,7 +68,6 @@ export function renderChatTranscript(
 	{
 		widgetHostValue,
 		agentUiStateHost,
-		agentMessageContext,
 		answerNowControl,
 		assistantIdentity,
 		assistantPlanningAvatars,
@@ -70,6 +81,8 @@ export function renderChatTranscript(
 		isDragOver,
 		botProduct,
 		composerBlocked,
+		firstChatHeldTexts,
+		firstChatReadiness,
 		modelSelectionLoading,
 		hasAppContext,
 		mentionableResources,
@@ -154,7 +167,7 @@ export function renderChatTranscript(
 		voiceModeSlot,
 		teamId,
 	}: ChatPageScope,
-	{ currentUser, goalCompletion }: ChatTranscriptStableProps
+	{ agentMessages, currentUser, goalCompletion }: ChatTranscriptStableProps
 ) {
 	// A one-to-one chat shows the reply as plain prose; only a multi-agent
 	// (team) thread names who answered, with a small avatar beside the name.
@@ -169,7 +182,7 @@ export function renderChatTranscript(
 					target={chatTarget}
 				>
 					<AgentChat
-						agentMessageContext={agentMessageContext}
+						agentMessageContext={agentMessages}
 						answerNow={answerNowControl}
 						assistantAvatar={multiAgent ? assistantIdentity.avatar : undefined}
 						assistantName={multiAgent ? assistantIdentity.name : undefined}
@@ -193,8 +206,14 @@ export function renderChatTranscript(
 						}}
 						composerDisabled={composerBlocked || modelSelectionLoading}
 						composerHeader={
-							hasAppContext || mentionableResources.error ? (
+							hasAppContext ||
+							mentionableResources.error ||
+							firstChatReadiness.readiness.state !== "ready" ? (
 								<>
+									<FirstChatReadinessNotice
+										heldTexts={firstChatHeldTexts}
+										view={firstChatReadiness}
+									/>
 									<ModelContextAttachments
 										scope={`${chatTarget.url}:${convId ?? draftConvId.current}`}
 									/>

@@ -41,21 +41,13 @@ jobs:
   # Create THIS build's own prerelease before the matrix uploads, so parallel build
   # jobs upload into an existing release instead of racing to create it.
   #
-  # HISTORY IS KEPT (changed 2026-08-04). This job used to `gh release delete canary
-  # --cleanup-tag` and recreate a single rolling `canary` release, so the channel
-  # only ever held ONE build and every previous canary was destroyed — you could not
-  # look at yesterday's canary, bisect across two of them, or reference the build a
-  # bug report named. Each build now gets its OWN versioned tag (`v<version>`, e.g.
-  # `v0.1.2-canary.20260804.36`) and old ones are pruned to `RETAIN` below.
-  #
-  # This is safe for the updater because Core never resolves a rolling channel by
-  # tag NAME: `select_release` lists the repo's releases, keeps the ones whose
-  # version is on the channel, and takes the semver maximum (`pick_version_for_channel`
-  # in apps/core/src/update/mod.rs). A versioned tag is in fact the STRONGER input —
-  # `release_version` parses the tag first and only falls back to scanning the title,
-  # so the build's identity no longer depends on the release title being well-formed.
+  # Each build gets its own versioned tag and old ones are pruned to `RETAIN`.
+  # Why, and why that is safe for the updater - .github/scripts/README.md
+  # ("Rolling channels").
   prepare:
     runs-on: ubuntu-latest
+    # Its secrets live in the `release` environment: runs from main and v* tags only.
+    environment: release
     outputs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
@@ -105,6 +97,8 @@ jobs:
     needs: prepare
     name: desktop (${{ matrix.platform }})
     runs-on: ${{ matrix.platform }}
+    # Its secrets live in the `release` environment: runs from main and v* tags only.
+    environment: release
     strategy:
       fail-fast: false
       matrix:
@@ -252,8 +246,12 @@ jobs:
   build:
     needs: prepare
     name: ${{ matrix.target.asset }} (${{ matrix.os }})
-    # Only the macOS ryu-core leg uses macos-latest-xlarge (37 to 71 min on the standard one).
-    runs-on: ${{ matrix.os == 'macos-latest' && matrix.target.asset == 'ryu-core' && 'macos-latest-xlarge' || matrix.os }}
+    # Standard hosted runners only: they are free on a public repository. A
+    # larger runner (the -xlarge labels) is billed even here, and without a paid
+    # plan its job is refused at the start, which is how the macOS ryu-core leg
+    # went missing from every build between 19 and 27 Nov 2026. That leg takes
+    # 37 to 71 minutes on the standard runner.
+    runs-on: ${{ matrix.os }}
     # Guard for vendored CMake builds, as in .cargo/config.toml: CMake >= 4.0
     # (current runner images) refuses a project whose cmake_minimum_required is
     # below 3.5 unless this is set. Opus no longer needs it: opus 0.4 builds its
@@ -263,11 +261,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Fixed Linux label, see .github/scripts/README.md.
-        os: [ubuntu-24.04, macos-latest, windows-latest]
+        # Fixed Linux label, see .github/scripts/README.md. macos-latest is
+        # Apple Silicon; macos-15-intel builds for the Intel desktop published
+        # beside it. Both are free standard runners.
+        os: [ubuntu-24.04, macos-latest, macos-15-intel, windows-latest]
         target:
-          # core + gateway only. The TUI (shipped as ryu-cli) is Bun, not cargo;
-          # app backends build in their own satellite repos.
+          # core + gateway. The TUI (ryu-cli) is Bun, not cargo: job `tui`.
           - { asset: ryu-core,       bin: ryu-core,       dir: apps/core,    features: "sandbox-wasmtime,voice-parakeet,voice-vad" }
           - { asset: ryu-gateway,    bin: ryu-gateway,    dir: apps/gateway }
     steps:
@@ -328,15 +327,13 @@ jobs:
           FEATURES: ${{ matrix.target.features }}
         run: bash .github/scripts/assert-feature-set.sh
 
-      # Same os-arch labels as release.yml so asset names line up across trains;
-      # macos-latest is Apple Silicon, so MACOS_PLAT pins aarch64.
+      # Same os-arch labels as release.yml; macOS follows `uname -m`.
       - name: Package
         shell: bash
         env:
           TARGET_DIR: ${{ matrix.target.dir }}
           TARGET_BIN: ${{ matrix.target.bin }}
           TARGET_ASSET: ${{ matrix.target.asset }}
-          MACOS_PLAT: macos-aarch64
         run: bash .github/scripts/package-binary.sh
 
       - name: Upload to the canary prerelease
@@ -345,17 +342,48 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release upload "${{ needs.prepare.outputs.tag }}" dist/* --clobber
 
+  # The terminal client (Bun, shipped as `ryu-cli-*`), compiled natively per OS.
+  # Desktop installs Core, Gateway AND the CLI of its own version tag, so a
+  # build without this job cannot finish its local install on any OS. Same
+  # step as the stable release; see .github/scripts/compile-tui.sh.
+  tui:
+    needs: prepare
+    name: ryu-cli / tui (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest, macos-15-intel, windows-latest]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false # `bun install` runs dependency scripts
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.5
+      # SECURITY: frozen install before the stamp; bun.lock is the only guard
+      # on the public repo (no bunfig.toml there).
+      - run: bun install --frozen-lockfile
+      # `ryu-cli --version` must print this build's version: Desktop refuses a
+      # runtime set whose three binaries do not all report its own.
+      - name: Stamp the canary version
+        shell: bash
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: scripts/release/bump-version.sh "$VERSION"
+      - name: Compile
+        shell: bash
+        run: bash .github/scripts/compile-tui.sh
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        shell: bash
+        run: bash .github/scripts/upload-release-assets.sh "$TAG" dist fail "no files in dist/ to upload"
+
   # ── Per-channel updater feed ────────────────────────────────────────────────
-  # Without this the desktop's `install_update_from_channel` finds no
-  # `latest-canary.json` on the rolling tag and falls back to the Stable feed, so a
-  # user who opted into canary is offered the *Stable* build. The rolling tag is
-  # what makes a fixed feed URL possible at all: GitHub's `/releases/latest/`
-  # excludes prereleases, and every rolling build is one.
-  #
-  # Runs after the desktop matrix so every platform's artifact + .sig is already
-  # on the release. `if: always()` is deliberate: one platform leg failing should
-  # still publish a feed for the platforms that DID build, rather than leaving the
-  # channel on a stale feed. The script omits any platform whose .sig is missing.
+  # Publishes `latest-canary.json` for the desktop updater. `if: always()` is
+  # deliberate - .github/scripts/README.md ("Rolling channels").
   channel-feed:
     needs: [prepare, desktop]
     if: always() && needs.prepare.result == 'success'

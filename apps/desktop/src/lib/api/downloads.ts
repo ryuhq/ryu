@@ -18,7 +18,8 @@ import { z } from "zod";
 // Per the Core-vs-Gateway rule this is a Core feature (it decides *what runs*).
 // Base URL + bearer always come from the node store via the shared client helpers.
 
-import { type ApiTarget, request } from "./client.ts";
+import { reportError } from "../crash.ts";
+import { ApiError, type ApiTarget, request } from "./client.ts";
 import { streamChannel } from "./eventStream.ts";
 
 export type {
@@ -62,7 +63,8 @@ export async function listDownloads(
 
 /** Fetch the durable "previous downloads" history (newest first). Survives
  *  restart, unlike the live snapshot which drops terminal tasks. Returns `[]` on
- *  any error (older Core without the endpoint). */
+ *  any error so the page still renders; a failure other than an older Core's
+ *  404 is reported, since the page would otherwise show "no history". */
 export async function listDownloadHistory(
 	target: ApiTarget
 ): Promise<DownloadTask[]> {
@@ -74,7 +76,10 @@ export async function listDownloadHistory(
 			downloadHistorySchema
 		);
 		return data.history ?? [];
-	} catch {
+	} catch (error) {
+		if (!(error instanceof ApiError && error.status === 404)) {
+			reportError(error, { tags: { area: "downloads-history" } });
+		}
 		return [];
 	}
 }

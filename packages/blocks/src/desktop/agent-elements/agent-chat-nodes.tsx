@@ -11,6 +11,7 @@ import {
 } from "./agent-chat-helpers.tsx";
 import type { useAgentChatPrompts } from "./agent-chat-prompts.tsx";
 import type { AgentChatBaseScope } from "./agent-chat-scope.ts";
+import { ConfirmCardHostProvider } from "./confirm/confirm-host-context.tsx";
 import { LiveMessageList } from "./live-message-list.tsx";
 import { ComposerQuotePreview } from "./quote.tsx";
 
@@ -59,6 +60,7 @@ export function getAgentChatNodes({
 	showPlaceholder,
 	listMessages,
 	liveMessages,
+	messages,
 	withTranscriptExtras,
 	historyError,
 	agentMessageContext,
@@ -284,6 +286,12 @@ export function getAgentChatNodes({
 			/>
 		);
 	}
+	// Confirm cards in the transcript answer through the Question path.
+	transcriptNode = (
+		<ConfirmCardHostProvider messages={messages} questionTool={questionTool}>
+			{transcriptNode}
+		</ConfirmCardHostProvider>
+	);
 
 	// Keep the centered start page and the active transcript in one stage. The
 	// composer below is intentionally a sibling of the leading content in both

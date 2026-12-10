@@ -107,6 +107,8 @@ export function useAutoSetupImport({
 				// Once a root is managed by the shared Core sync ledger, the legacy
 				// localStorage scheduler must stand down. Otherwise both schedulers
 				// would race the same setup item even though Core eventually dedups it.
+				// An unreadable ledger counts as none managed: Core's dedup makes that
+				// cost at most a duplicate attempt, and the next scan asks again.
 				const managedRoots = new Set(
 					(
 						await listAgentSyncProfiles(capturedTarget).catch(() => ({
@@ -129,6 +131,8 @@ export function useAutoSetupImport({
 					const listing = await listDirectory(capturedTarget);
 					home = listing.home;
 				} catch {
+					// Core not reachable yet: this background scan runs again on the
+					// next tick or focus.
 					return;
 				}
 				if (!ownsAuthority()) {
@@ -231,6 +235,8 @@ export function useAutoSetupImport({
 			}
 		};
 
+		// Background poll the person did not start: every failure inside scan()
+		// is already handled per root, and the next tick retries the rest.
 		const startTimer = setTimeout(() => {
 			scan().catch(() => undefined);
 		}, 4000);

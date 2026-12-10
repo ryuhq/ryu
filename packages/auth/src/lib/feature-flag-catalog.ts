@@ -20,6 +20,7 @@ import {
 	MOBILE_DEVICE_TOOLS_FLAG,
 	PLAN_MIGRATIONS_FLAG,
 	PLUS_PUBLIC_FLAG,
+	RELEASE_THEME_FLAG,
 	SERVICE_BOX_FLAG,
 	SERVICE_CONNECT_FLAG,
 	SERVICE_GATEWAY_FLAG,
@@ -43,6 +44,16 @@ import type { FeatureFlagDef } from "./feature-flags.ts";
  * honest constraint above).
  */
 export const FEATURE_FLAGS: FeatureFlagDef[] = [
+	{
+		key: RELEASE_THEME_FLAG,
+		description:
+			"Theme the website for the current music video release: the landing hero shows the release's painted sky and the header shows the painted Ryu mark. Off restores the regular hero and logo.",
+		defaultValue: false,
+		exposure: "public",
+		// Cosmetic only. Off by default like every flag: turn it on in admin for
+		// the release. A visitor whose read failed sees the regular hero and logo.
+		failMode: "closed",
+	},
 	{
 		key: STANDALONE_PAYG_FLAG,
 		description:

@@ -43,7 +43,7 @@ test("the production Checks app mounts and recovers from workspace refresh error
 	await expect
 		.poll(() => page.evaluate(() => window.__checksProof.connected()))
 		.toBe(true);
-	const companion = page.frameLocator("iframe");
+	const companion = page.frameLocator("iframe").frameLocator("#ryu-app-frame");
 	await expect(companion.getByRole("heading", { name: "Home" })).toBeVisible();
 	await expect(
 		companion.getByText("Fixture bootstrap is temporarily unavailable.")

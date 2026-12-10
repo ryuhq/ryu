@@ -229,6 +229,7 @@ function serverErrorFromBody(text: string): {
 		}
 		return { code: error.code ?? code, message: error.message };
 	} catch {
+		// A non-JSON body has no message; the ApiError still carries the status.
 		return {};
 	}
 }
@@ -288,6 +289,7 @@ function isLoopbackTarget(url: string): boolean {
 			octets[0] === "127"
 		);
 	} catch {
+		// Fail closed: a malformed target never receives the session token.
 		return false;
 	}
 }

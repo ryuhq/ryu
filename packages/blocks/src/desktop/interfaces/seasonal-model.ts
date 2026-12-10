@@ -354,6 +354,7 @@ export function parseOpened(raw: string | null): OpenedDoors {
 		}
 		return result;
 	} catch {
+		// Corrupt storage only closes the doors again; nothing else is lost.
 		return {};
 	}
 }
@@ -370,6 +371,7 @@ export function readOpened(): OpenedDoors {
 	try {
 		return parseOpened(window.localStorage.getItem(OPENED_KEY));
 	} catch {
+		// Blocked storage (private window): doors start closed for this visit.
 		return {};
 	}
 }

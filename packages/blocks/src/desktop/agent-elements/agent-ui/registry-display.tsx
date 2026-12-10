@@ -27,6 +27,7 @@ import {
 } from "@ryu/ui/components/table.tsx";
 import { cn } from "@ryu/ui/lib/utils.ts";
 import { createElement } from "react";
+import { useAgentLinkHref } from "../outbound-link-tagging.ts";
 import {
 	type AgentUiGeometryStyle,
 	ALIGN_CLASS,
@@ -137,16 +138,21 @@ export const TextRenderer: Render<{
 
 export const LinkRenderer: Render<{ text: string; href: string }> = ({
 	props,
-}) => (
-	<a
-		className="text-primary text-sm underline-offset-2 hover:underline"
-		href={sanitizeUrl(props.href, LINK_SCHEMES)}
-		rel="noopener noreferrer"
-		target="_blank"
-	>
-		{props.text}
-	</a>
-);
+}) => {
+	// Scheme-checked first, then the address an agent's link opens in this chat
+	// (Ryu's source tag on an outside web address in Ryu's own apps).
+	const agentHref = useAgentLinkHref();
+	return (
+		<a
+			className="text-primary text-sm underline-offset-2 hover:underline"
+			href={agentHref(sanitizeUrl(props.href, LINK_SCHEMES))}
+			rel="noopener noreferrer"
+			target="_blank"
+		>
+			{props.text}
+		</a>
+	);
+};
 
 export const ImageRenderer: Render<{
 	src: string;

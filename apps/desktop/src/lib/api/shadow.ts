@@ -110,6 +110,7 @@ export async function getShadowFrame(
 		});
 		return response.ok ? await response.blob() : null;
 	} catch {
+		// Shadow is an optional sidecar; the documented sentinel is how callers show it unavailable.
 		return null;
 	}
 }
@@ -139,6 +140,7 @@ export async function searchShadow(
 			.parse(await resp.json());
 		return data.results ?? [];
 	} catch {
+		// Shadow is an optional sidecar; the documented sentinel is how callers show it unavailable.
 		return null;
 	}
 }
@@ -162,6 +164,7 @@ export async function getCurrentContext(
 		}
 		return shadowContextSchema.parse(await resp.json());
 	} catch {
+		// Shadow is an optional sidecar; the documented sentinel is how callers show it unavailable.
 		return null;
 	}
 }
@@ -192,6 +195,7 @@ export async function getProactive(
 		const list = data.suggestions ?? [];
 		return list.find((s) => s.disposition === "push_now") ?? null;
 	} catch {
+		// Shadow is an optional sidecar; the documented sentinel is how callers show it unavailable.
 		return null;
 	}
 }
@@ -218,6 +222,7 @@ export async function getProactiveInbox(
 			.parse(await resp.json());
 		return (data.suggestions ?? []).filter((s) => s.disposition !== "drop");
 	} catch {
+		// Shadow is an optional sidecar; the documented sentinel is how callers show it unavailable.
 		return [];
 	}
 }
@@ -245,6 +250,7 @@ export async function postFeedback(
 		});
 		return resp.ok;
 	} catch {
+		// Shadow is an optional sidecar; the documented sentinel is how callers show it unavailable.
 		return false;
 	}
 }
@@ -267,6 +273,7 @@ export async function getCaptureControl(
 		}
 		return captureControlSchema.parse(await resp.json());
 	} catch {
+		// Shadow is an optional sidecar; the documented sentinel is how callers show it unavailable.
 		return null;
 	}
 }
@@ -296,6 +303,7 @@ export async function setCaptureControl(
 		}
 		return captureControlSchema.parse(await resp.json());
 	} catch {
+		// Shadow is an optional sidecar; the documented sentinel is how callers show it unavailable.
 		return null;
 	}
 }

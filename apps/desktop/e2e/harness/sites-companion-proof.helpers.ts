@@ -113,7 +113,9 @@ export async function mountSites(page: Page): Promise<FrameLocator> {
 			timeout: 15_000,
 		})
 		.toBe(true);
-	return page.frameLocator('iframe[title="Sites proof"]');
+	return page
+		.frameLocator('iframe[title="Sites proof"]')
+		.frameLocator("#ryu-app-frame");
 }
 
 export async function mountFreshSites(

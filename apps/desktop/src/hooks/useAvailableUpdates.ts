@@ -470,6 +470,7 @@ export function useAvailableUpdates(): UseAvailableUpdatesResult {
 			SKILL_UPDATES_KEY,
 			MCP_UPDATES_KEY,
 		]) {
+			// A failed refetch lands in that source query's own error state.
 			Promise.resolve(qc.invalidateQueries({ queryKey: q(url) })).catch(
 				() => undefined
 			);

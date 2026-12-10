@@ -132,6 +132,7 @@ export function ProviderTierEditor({
 	const setTier = (kind: string, tier: number) => {
 		const next = { ...tiers, [kind]: tier };
 		setTiers(next);
+		// save() shows its own failure through saveError and never rejects.
 		save(next).catch(() => undefined);
 	};
 
@@ -148,6 +149,7 @@ export function ProviderTierEditor({
 				details={saveError}
 				message="Couldn't save provider cost tiers."
 				onRetry={() => {
+					// save() shows its own failure through saveError and never rejects.
 					save(tiers).catch(() => undefined);
 				}}
 			/>

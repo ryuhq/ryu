@@ -45,6 +45,15 @@ pub(super) async fn resolve_turn_route(
     let mut route = if req.cloud_task_context.is_some() {
         default_agent_route(provider_reg)
     } else {
+        // On a first start the managed Pi may still be installing. Wait for it,
+        // so the first message does not take the fallback to a `pi` on PATH
+        // that a clean machine does not have.
+        acp::wait_for_managed_pi_install(
+            effective_agent_id.as_deref(),
+            engine.as_deref(),
+            provider_access.as_deref(),
+        )
+        .await;
         match agent_route_with_user_jwt(
             effective_agent_id.as_deref(),
             engine.as_deref(),

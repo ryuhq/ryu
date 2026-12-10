@@ -100,6 +100,7 @@ describe("sense-keyed messages", () => {
 			"plans.paidTier": "Paid",
 			"plans.trialTier": "Trial",
 			"policies.resolveEffective": "Resolve",
+			"pricing.contractTerms": "Contracted",
 			"profile.unlockPoints": "Points",
 			"projects.dueDate": "Due date",
 			"projects.internalClient": "Internal",
@@ -151,7 +152,11 @@ describe("sense-keyed messages", () => {
 			const expected = named[source];
 			expect(expected ? id : id.slice(0, 8)).toBe(expected ?? "literal.");
 		}
-		const english = new I18nRuntime([], { initialLocale: "en" });
+		// No saved pack: another test file's stored language must not leak in.
+		const english = new I18nRuntime([], {
+			initialLocale: "en",
+			initialPackId: null,
+		});
 		// Voice's "Line {number}" is the one sense with a placeholder.
 		for (const [id, source] of Object.entries(EN_SENSE_MESSAGES)) {
 			expect(english.translate(id, { number: 2 })).toBe(

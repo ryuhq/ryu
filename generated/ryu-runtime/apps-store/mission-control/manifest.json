@@ -10,7 +10,7 @@
   "version": "0.1.15",
   "stability": "experimental",
   "category": "Productivity",
-  "description": "The project-level view over many chats: recent sessions and what each one accomplished, per-day activity, the files several chats keep returning to, and the to-dos left outstanding in threads nobody reopened. Declares the out-of-process ryu-mission-control sidecar (kind:local), which owns the digest store and the cross-chat rollup and is served to the desktop through the generic ext-proxy public_mount. The digests themselves are computed in the desktop from each chat's message parts and PUT here, because a manifest sidecar has no conversation read and the parts column is sealed at rest — the same function feeds the in-chat Mission Control panel, so a chat's summary is identical in both places.",
+  "description": "See what your chats have been doing in one place: recent sessions and what each one got done, activity per day, and to-dos left open in threads nobody reopened.",
   "tagline": "What every chat did, and what is still open",
   "keywords": ["dashboard", "summary", "history", "tasks", "review"],
   "icon": "radar-01",
@@ -93,7 +93,7 @@
     {
       "id": "mission-control.manage",
       "label": "Can manage",
-      "description": "Re-index a chat's digest, ask the node's own side model to narrate a session, and remove a chat from the dashboard. Narrating a session sends that chat's digest — its turn headlines, the agent's reasoning and its to-do list — to whatever model the node is configured to use.",
+      "description": "Re-index a chat's digest, ask the node's own side model to narrate a session, and remove a chat from the dashboard. Narrating a session sends that chat's digest (its turn headlines, the agent's reasoning and its to-do list) to whatever model the node is configured to use.",
       "implies": ["mission-control.view"]
     }
   ],

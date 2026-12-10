@@ -4,7 +4,7 @@
   "version": "1.5.3",
   "stability": "experimental",
   "category": "Creative",
-  "description": "A local-first YouTube thumbnail studio that keeps its editor while using Ryu for governed model and image generation.",
+  "description": "A studio for making YouTube thumbnails with its own editor. It uses Ryu for model and image generation.",
   "tagline": "Make thumbnails with your own creative workspace and Ryu AI",
   "keywords": [
     "youtube",

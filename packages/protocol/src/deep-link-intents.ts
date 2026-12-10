@@ -3,13 +3,26 @@
 // them from `@ryuhq/protocol/deep-link` as before.
 // test-exempt: types and one constant moved verbatim out of deep-link.ts; deep-link.test.ts covers them.
 
+import type { NodeRoute } from "./node-routes.ts";
+
 export type DeepLinkIntent =
 	| { kind: "plugin-app"; pluginId: string; toolName: string; appPath: string }
 	| { kind: "model"; source: string; id: string; node: string | null }
 	| { kind: "skill"; source: string; id: string; node: string | null }
 	| { kind: "app"; id: string; node: string | null }
 	| { kind: "bundle"; id: string; node: string | null }
-	| { kind: "node"; name: string; url: string; token: string | null }
+	| {
+			kind: "node";
+			name: string;
+			/** The first address the link names: the one to use when only one is kept. */
+			url: string;
+			token: string | null;
+			/**
+			 * Every address of the node, `url` first, in the link's order. Present
+			 * only when the link names more than one (`node-routes.ts`).
+			 */
+			routes?: NodeRoute[];
+	  }
 	| {
 			kind: "handoff";
 			version: 0;
@@ -36,7 +49,14 @@ export type DeepLinkBuildInput =
 	| { kind: "skill"; source: string; id: string; node?: string | null }
 	| { kind: "app"; id: string; node?: string | null }
 	| { kind: "bundle"; id: string; node?: string | null }
-	| { kind: "node"; name: string; url: string; token?: string | null }
+	| {
+			kind: "node";
+			name: string;
+			url: string;
+			token?: string | null;
+			/** Other addresses of the same node. A repeat of `url` is left out. */
+			routes?: readonly Pick<NodeRoute, "url">[] | null;
+	  }
 	| {
 			kind: "handoff";
 			version: 0;

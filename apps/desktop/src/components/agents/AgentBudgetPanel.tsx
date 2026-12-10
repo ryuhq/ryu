@@ -87,6 +87,7 @@ export function AgentBudgetPanel({
 	}, [agentId, target]);
 
 	useEffect(() => {
+		// loadConfig shows its own failure in the error state and never rejects.
 		loadConfig().catch(() => undefined);
 	}, [loadConfig]);
 
@@ -98,6 +99,7 @@ export function AgentBudgetPanel({
 			setSpend(null);
 			return;
 		}
+		// loadSpend handles its own failure (see above) and never rejects.
 		loadSpend().catch(() => undefined);
 		const timer = setInterval(() => {
 			loadSpend().catch(() => undefined);

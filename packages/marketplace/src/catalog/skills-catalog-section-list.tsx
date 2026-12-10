@@ -4,6 +4,7 @@ import {
 	STORE_LOAD_ERROR_SENTENCE,
 	StoreErrorDetails,
 } from "@ryu/blocks/desktop/store-error-details.tsx";
+import { errorText } from "@ryu/i18n/error-text";
 import { useLiteralMessages } from "@ryu/i18n/react";
 import { Button } from "@ryu/ui/components/button.tsx";
 import {
@@ -16,6 +17,7 @@ import {
 } from "@ryu/ui/components/empty.tsx";
 import { Spinner } from "@ryu/ui/components/spinner.tsx";
 import { useState } from "react";
+import { sileo } from "sileo";
 import InfiniteSentinel from "./chrome/infinite-sentinel.tsx";
 import StoreCatalogCard from "./chrome/store-catalog-card.tsx";
 import { StoreCardGrid } from "./chrome/store-catalog-layout.tsx";
@@ -74,6 +76,16 @@ export function SkillList({
 		? groupSkillsBySource(skills)
 		: [{ id: "all", label: "", skills }];
 	const sourceShelved = groupBySource && sections.length > 1;
+	const toggleSkill = (id: string, active: boolean) => {
+		setSkillEnabled(id, active).catch((error: unknown) => {
+			sileo.error({
+				title: active
+					? tl("Couldn't enable this skill.")
+					: tl("Couldn't disable this skill."),
+				description: errorText(error, tl("Try again.")),
+			});
+		});
+	};
 	const renderCard = (s: SkillCard) => (
 		<StoreCatalogCard
 			action={
@@ -82,12 +94,8 @@ export function SkillList({
 					downloadCount={s.downloads}
 					enabled={enabledByKey[s.id]}
 					installBusy={installing === s.id}
-					onDisable={() => {
-						setSkillEnabled(s.id, false).catch(() => undefined);
-					}}
-					onEnable={() => {
-						setSkillEnabled(s.id, true).catch(() => undefined);
-					}}
+					onDisable={() => toggleSkill(s.id, false)}
+					onEnable={() => toggleSkill(s.id, true)}
 					onInstall={() => cardInstall(s.id)}
 					onOpenSettings={settingsOpener(s.id)}
 					toggleBusy={togglingSkill === s.id}
@@ -99,12 +107,8 @@ export function SkillList({
 			contextMenu={storeItemContextMenu({
 				enabled: s.installed ? enabledByKey[s.id] : undefined,
 				installed: s.installed,
-				onDisable: () => {
-					setSkillEnabled(s.id, false).catch(() => undefined);
-				},
-				onEnable: () => {
-					setSkillEnabled(s.id, true).catch(() => undefined);
-				},
+				onDisable: () => toggleSkill(s.id, false),
+				onEnable: () => toggleSkill(s.id, true),
 				onInstall: () => cardInstall(s.id),
 				onOpenSettings: settingsOpener(s.id) ?? undefined,
 			})}

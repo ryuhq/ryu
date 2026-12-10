@@ -175,6 +175,7 @@ export function loadSorts() {
 		const stored = localStorage.getItem(SECTION_SORT_KEY);
 		return parseSidebarSorts(stored ? JSON.parse(stored) : null);
 	} catch {
+		// Storage blocked or corrupt saved sorts: the default sorts are correct.
 		return parseSidebarSorts(null);
 	}
 }
@@ -184,6 +185,7 @@ export function loadChatSectionViews(): ChatSectionViews {
 		const stored = localStorage.getItem(CHAT_SECTION_VIEWS_KEY);
 		return parseChatSectionViews(stored ? JSON.parse(stored) : null);
 	} catch {
+		// Storage blocked or corrupt saved views: no saved view is the default.
 		return {};
 	}
 }
@@ -192,7 +194,7 @@ export function saveChatSectionViews(views: ChatSectionViews) {
 	try {
 		localStorage.setItem(CHAT_SECTION_VIEWS_KEY, JSON.stringify(views));
 	} catch {
-		// best-effort
+		// Storage quota or private mode: the views still apply this session.
 	}
 }
 
@@ -208,7 +210,7 @@ export function saveSorts(sorts: Partial<Record<SectionKey, SortKey>>) {
 	try {
 		localStorage.setItem(SECTION_SORT_KEY, JSON.stringify(sorts));
 	} catch {
-		// best-effort
+		// Storage quota or private mode: the sorts still apply this session.
 	}
 }
 

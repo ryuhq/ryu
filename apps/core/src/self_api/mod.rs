@@ -13,7 +13,8 @@
 //!
 //! ## Security invariants (non-negotiable)
 //! - **Denylist** ([`is_denied`]): security-critical routes (auth, identity,
-//!   capability-broker, the app host-capability bridge `/api/plugins/:id/host`,
+//!   device pairing, the desktop traffic route, capability-broker, the app
+//!   host-capability bridge `/api/plugins/:id/host`, answering a chat question,
 //!   webhook signing secrets, Gateway provider keys and service accounts, hook
 //!   overrides, audit pruning, the approvals *mutations*, the tool routes
 //!   themselves — recursion — and the spec route) are NEVER exposed. Reviewable

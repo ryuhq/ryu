@@ -55,6 +55,7 @@ function osNotify(event: CreditAlertEvent, signal: AbortSignal): void {
 		title: creditAlertTitle(event),
 		body: creditAlertBody(),
 		tag: "ryu-credit-alert",
+		// The in-app toast already showed this alert; the OS banner is extra.
 	}).catch(() => undefined);
 }
 
@@ -108,6 +109,8 @@ export function useCreditAlertEvents(): void {
 			});
 			playSound("credit-alert", { source: "stream" });
 			osNotify(event, controller.signal);
+			// The loop catches and retries every stream failure itself and only
+			// ends on unmount, so there is nothing left to report here.
 		}).catch(() => undefined);
 		return () => controller.abort();
 	}, []);

@@ -19,7 +19,11 @@ import type { useSubscriptionCostUsage } from "@/src/hooks/useSubscriptionCostUs
 import type { SubscriptionUsageAccount } from "@/src/hooks/useSubscriptionUsage.ts";
 import type { SubscriptionCostUsageSummary } from "@/src/lib/api/subscription-costs.ts";
 import { ProviderBrandLogo } from "@/src/lib/provider-brand.tsx";
-import { forecastQuotaPool } from "./quota-forecast.ts";
+import {
+	forecastQuotaPool,
+	formatTimeUntil,
+	nextPoolReset,
+} from "./quota-forecast.ts";
 import {
 	AccountRow,
 	usedPercent,
@@ -64,6 +68,7 @@ function PoolForecast({
 	if (pool.remainingNow === null || pool.remainingAtReset === null) {
 		return null;
 	}
+	const nextReset = nextPoolReset(accounts, now);
 	return (
 		<div
 			className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-2 text-xs"
@@ -90,6 +95,16 @@ function PoolForecast({
 					? tl("{atRisk} on pace to hit a limit", { atRisk: pool.atRisk })
 					: "All on pace to last until reset"}
 			</span>
+			{nextReset === null ? null : (
+				<span
+					className="text-muted-foreground tabular-nums"
+					data-testid="subscription-usage-pool-next-reset"
+				>
+					{tl("Next reset in {duration}", {
+						duration: formatTimeUntil(nextReset, now),
+					})}
+				</span>
+			)}
 		</div>
 	);
 }

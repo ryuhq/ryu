@@ -39,6 +39,7 @@ export async function probeIsland(): Promise<boolean> {
 		const resp = await fetch(ISLAND_CONTROL_URL, { method: "GET" });
 		return resp.ok;
 	} catch {
+		// Unreachable or CORS-refused reads as not running (a warning, not a fault).
 		return false;
 	}
 }
@@ -73,6 +74,7 @@ export function usePreflightHealth(target: ApiTarget) {
 				current.current === scope && !signal.aborted && sequence === scope.poll;
 			const target = scope.target;
 			const local = isLocalNode(target);
+			// Unreadable status shows as stopped this poll; the next poll retries.
 			const status = local
 				? await getRyuStatus().catch(() => "stopped")
 				: await fetchHealth(target, signal)
@@ -84,6 +86,7 @@ export function usePreflightHealth(target: ApiTarget) {
 			const coreRunning = status === "running";
 			if (local && !(coreRunning || scope.autoStarted)) {
 				scope.autoStarted = true;
+				// A failed start leaves Core shown as stopped, with Restart offered.
 				void startRyuCore().catch(() => undefined);
 			}
 			if (!coreRunning) {
@@ -101,6 +104,8 @@ export function usePreflightHealth(target: ApiTarget) {
 				}
 				return;
 			}
+			// A failed detail read shows that row as down or unknown for this poll
+			// only; the interval polls again.
 			const [sys, health, update, island] = await Promise.all([
 				fetchSystemStatus(target).catch(() => null),
 				fetchHealth(target, signal).catch(() => null),
@@ -134,6 +139,7 @@ export function usePreflightHealth(target: ApiTarget) {
 	}, [scope, setCoreStatus]);
 	useEffect(() => {
 		scope.controller = new AbortController();
+		// poll catches every read itself; nothing reaches these handlers.
 		void poll().catch(() => undefined);
 		const timer = setInterval(() => {
 			void poll().catch(() => undefined);

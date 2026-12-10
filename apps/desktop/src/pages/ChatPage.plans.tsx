@@ -356,6 +356,7 @@ export function useChatPlans({
 			}
 		};
 
+		// persist records its own failures per plan; the queue only orders runs.
 		planSyncQueueRef.current = planSyncQueueRef.current
 			.catch(() => undefined)
 			.then(persist);

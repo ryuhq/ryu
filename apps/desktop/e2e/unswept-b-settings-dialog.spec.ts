@@ -76,10 +76,12 @@ test("matching sections are offered above setting rows, an unmatched query says 
 		dialog.getByText("No setting matches “zzqxv”.", { exact: true })
 	).toBeVisible();
 	await expect(sections).toHaveCount(0);
-	await expect(dialog.getByText("Account", { exact: true })).toHaveCount(0);
+	await expect(dialog.getByText("Your account", { exact: true })).toHaveCount(
+		0
+	);
 
 	await search.fill("");
-	for (const group of ["Account", "Services", "Advanced"]) {
+	for (const group of ["Your account", "Organization", "Advanced"]) {
 		await expect(
 			dialog.getByText(group, { exact: true }).first()
 		).toBeVisible();
@@ -233,7 +235,7 @@ test("a section that does not exist on this surface falls back to General instea
 		timeout: 60_000,
 	});
 	await expect(
-		dialog.getByRole("button", { name: "Keyboard Shortcuts", exact: true })
+		dialog.getByRole("button", { name: "Keyboard shortcuts", exact: true })
 	).toHaveCount(0);
 	await expect(
 		dialog.getByRole("button", { name: "Updates", exact: true })

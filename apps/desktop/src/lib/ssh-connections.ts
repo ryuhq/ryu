@@ -128,6 +128,8 @@ export function loadSshConnections(): SshConnection[] {
 		}
 		return connections;
 	} catch {
+		// Unreadable storage or corrupt JSON reads like an invalid record: no
+		// saved connections, and the next save rewrites the key.
 		return [];
 	}
 }

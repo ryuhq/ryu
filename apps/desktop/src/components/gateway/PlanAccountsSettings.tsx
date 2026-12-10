@@ -96,7 +96,14 @@ export function PlanAccountsSettings({
 			try {
 				const [nextAccounts, nextSessions] = await Promise.all([
 					fetchPlanAccounts(node, signal),
-					fetchPlanSessions(node, signal).catch(() => []),
+					// The session list is a side list: keep the accounts usable
+					// without it, but say why it is missing instead of hiding it.
+					fetchPlanSessions(node, signal).catch((failure: unknown) => {
+						if (!signal?.aborted) {
+							setError(errorText(failure));
+						}
+						return [];
+					}),
 				]);
 				if (!signal?.aborted) {
 					setAccounts(nextAccounts);

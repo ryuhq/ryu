@@ -424,7 +424,9 @@ test("a mounted Companion locale stream follows provider runtime replacement and
 	await act(async () => root!.render(render("fixed-initial", spanish.id)));
 	const iframe = container.querySelector("iframe")!;
 	const originalSrcdoc = iframe.srcdoc;
-	const nonceLiteral = originalSrcdoc.match(/var NONCE = ("[^"\n]+");/u)?.[1];
+	const nonceLiteral = originalSrcdoc
+		.replaceAll("&quot;", '"')
+		.match(/var NONCE = ("[^"\n]+");/u)?.[1];
 	if (!nonceLiteral) {
 		throw new Error("actual demo srcdoc has no generated nonce");
 	}

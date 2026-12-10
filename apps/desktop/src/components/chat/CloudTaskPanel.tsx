@@ -122,6 +122,7 @@ export function CloudTaskPanel({
 	}
 
 	const invalidate = () => {
+		// A refetch failure stays on the query itself; the status poll retries.
 		Promise.resolve(
 			queryClient.invalidateQueries({
 				queryKey: [CLOUD_TASK_QUERY_KEY, target.url],

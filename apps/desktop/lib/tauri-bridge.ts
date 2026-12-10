@@ -42,8 +42,11 @@ const sleep = (ms: number) =>
  * (exit 75) without opening stores; another start then retries the wipe.
  */
 export const restartRyuCore = async (): Promise<string> => {
+	// A failed stop usually means Core is not running; the start below throws
+	// its own error if the process really cannot come up.
 	await stopRyuCore().catch(() => undefined);
 	for (let i = 0; i < 40; i++) {
+		// An unreadable status ends this wait early; the start loop still runs.
 		const status = await getRyuStatus().catch(() => "stopped");
 		if (status === "stopped") {
 			break;
@@ -58,6 +61,7 @@ export const restartRyuCore = async (): Promise<string> => {
 		last = await startRyuCore();
 		// Give apply_pending_reset time to finish (or exit 75 on failure).
 		await sleep(1200);
+		// An unreadable status just retries the start, like a stopped Core.
 		const status = await getRyuStatus().catch(() => "stopped");
 		if (status === "running") {
 			return last;

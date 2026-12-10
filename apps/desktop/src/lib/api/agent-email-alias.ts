@@ -108,6 +108,8 @@ function toolResult(output: unknown): unknown {
 		try {
 			return JSON.parse(output);
 		} catch {
+			// Not JSON: a plain-text output is passed through as is, and the
+			// schema checks below refuse it if it is not a valid result.
 			return output;
 		}
 	}

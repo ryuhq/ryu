@@ -53,6 +53,7 @@ export function useChannels(): UseChannels {
 	}, []);
 
 	useEffect(() => {
+		// refresh() catches into `error`, which callers render.
 		refresh().catch(() => undefined);
 	}, [refresh]);
 

@@ -10,7 +10,7 @@
   "version": "0.1.15",
   "stability": "experimental",
   "category": "Automation",
-  "description": "Workflows: petgraph DAG automation with triggers, durable execution, and a natural-language workflow builder.",
+  "description": "Workflows automates tasks with steps that start from triggers. You can describe a workflow in plain language and have it built for you.",
   "tagline": "Automate anything as a durable DAG",
   "keywords": ["workflows", "automation", "dag", "triggers"],
   "icon": "workflow-circle-06",

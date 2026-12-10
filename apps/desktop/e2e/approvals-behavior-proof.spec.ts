@@ -55,7 +55,9 @@ async function mountInbox(page: Page, options: MountOptions = {}) {
 			timeout: 15_000,
 		})
 		.toBe(true);
-	const frame = page.frameLocator('iframe[title="Approvals behavior proof"]');
+	const frame = page
+		.frameLocator('iframe[title="Approvals behavior proof"]')
+		.frameLocator("#ryu-app-frame");
 	await expect(frame.getByRole("heading", { name: "Inbox" })).toBeVisible();
 	return frame;
 }

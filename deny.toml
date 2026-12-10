@@ -47,9 +47,14 @@ exceptions = [
 multiple-versions = "warn"
 
 [advisories]
-# Default behavior: error on crates with active security advisories and on
-# unmaintained/yanked crates. (cargo-deny v2 defaults `vulnerability`/`unsound`
-# to "deny" and pulls advisory data from the default RUSTSEC database.)
+# Vulnerability advisories always fail the scan; advisory data comes from the
+# default RustSec database. Unmaintained notices fail it for every crate in the
+# graph, not only for direct dependencies of our own crates: cargo-deny 0.22.0
+# changed the default scope of `unmaintained` from "all" to "workspace", so the
+# scope is set here and no longer depends on the cargo-deny version a workflow
+# installs. Unsound notices keep cargo-deny's default scope ("workspace":
+# direct dependencies of our own crates only), and yanked versions only warn.
+unmaintained = "all"
 ignore = [
   # Transitive macro helper from `ratatui`/`genai`; upstream is archived and the
   # advisory provides no compatible safe upgrade for those dependency chains.
@@ -80,17 +85,25 @@ ignore = [
 	# those persisted user configs are parsed and re-emitted. Keep this visible
 	# until that YAML editing moves to a maintained parser.
 	"RUSTSEC-2024-0449",
-	# `crypto-bigint` 0.5 constant-time lapses: reached only through
-	# `elliptic-curve` 0.13 (`p256`/`p384`/`p521` 0.13) from `ssh-key` 0.6.7,
-	# which Core uses to parse and validate public keys the SSH CA is asked to
-	# sign (`apps/core/src/vault/ssh.rs`), never to operate on secret scalars.
-	# `ssh-key` has no stable release on `elliptic-curve` 0.14 (0.7 is still a
-	# release candidate); Core's own `p256`/`p384` are already on 0.14.
+	# `crypto-bigint` 0.5 constant-time lapses, reached through `elliptic-curve`
+	# 0.13 (`p256` 0.13). Checked on 5 Dec 2026 with `cargo tree -i
+	# crypto-bigint@0.5.5 --workspace --all-features --target all`: the one
+	# crate that compiles it is `authenticator` 0.5.0, the CTAP library behind
+	# `crates/core/security-key` (hardware security keys in the desktop app).
+	# `ssh-key` 0.6.7 also names `p256`/`p384`/`p521` 0.13 and `rsa` 0.9, but as
+	# optional dependencies that Core does not enable (it sets `std` and `ecdsa`
+	# only, to parse the public keys the SSH CA is asked to sign): those are
+	# Cargo.lock entries, not compiled code. Core's own `p256`/`p384` are on
+	# 0.14. Revisit on 12 Dec 2026: `ssh-key` 0.7.0 (stable since 5 Dec 2026)
+	# removes those lock entries; this ignore stays until `authenticator` is on
+	# `elliptic-curve` 0.14.
 	"RUSTSEC-2026-0387",
-	# `rsa` Marvin timing side channel: no fixed release exists (0.10 is still a
-	# release candidate). Used only by the authenticated vault transit engine
-	# (`apps/core/src/vault/transit.rs`). Revisit when rsa 0.10 is stable.
-	"RUSTSEC-2023-0071",
+	# RUSTSEC-2023-0071 (`rsa` Marvin timing side channel) is no longer ignored:
+	# Core is on `rsa` 0.10, the patched release, and no workspace crate
+	# compiles `rsa` 0.9. `rsa` 0.9.10 is left in Cargo.lock only as the entry
+	# for the optional `rsa` dependency of `ssh-key` 0.6.7 (see above), which
+	# cargo-deny does not report. A crate that brings compiled `rsa` 0.9 back
+	# fails this gate.
 	# Unmaintained (no vulnerability), transitive through the Tauri/GTK stack and
 	# zbus (`proc-macro-error`, `zbus_names`, `zvariant*`) and UniFFI 0.28
 	# (`basic-toml`). No compatible upgrade removes them without moving those
@@ -116,6 +129,39 @@ ignore = [
 	"RUSTSEC-2026-0543",
 	"RUSTSEC-2026-0555",
 	"RUSTSEC-2026-0542",
+	# `curve25519-dalek` 4.1.3: wrong scalar multiplication results in the AVX-512
+	# backend only. For 4.0.0 to 4.1.3 that backend is compiled in only by a
+	# nightly toolchain, and is then chosen at run time on a CPU with avx512ifma
+	# and avx512vl; the serial and AVX2 backends are not affected. Every build of
+	# this repository uses stable Rust: each workflow in `.github/` and `mirror/`
+	# (the hub's "nightly" release channel included) sets up
+	# `dtolnay/rust-toolchain` at its stable default with no `toolchain` input,
+	# the Rust Dockerfiles build on `rust:1-trixie`, and there is no
+	# rust-toolchain file, RUSTFLAGS, target-cpu or `curve25519_dalek_backend`
+	# cfg anywhere (read at 0bb6204105, 4 Dec 2026). So the affected code is
+	# never compiled. The crate is in four locks (root, apps/core, apps/gateway,
+	# apps/desktop/src-tauri), only through our own direct dependencies
+	# `ed25519-dalek` 2.2.0, `x25519-dalek` 2.0.1 and `crypto_box` 0.9.1. The only
+	# patched release is 5.1.0: `ed25519-dalek` and `x25519-dalek` reach it with
+	# their 3.0 major, but `crypto_box` has no stable release off
+	# curve25519-dalek 4 (0.10 is a pre-release), so Core keeps 4.1.3 either way.
+	# Remove this id when no lock holds curve25519-dalek below 5.1.0. Remove it at
+	# once, and upgrade or force the serial backend, if any build moves to a
+	# nightly toolchain.
+	"RUSTSEC-2026-0620",
+	# `serde_cbor` 0.11.2 is unmaintained (archived in 2021; no vulnerability, no
+	# patched release). It is in two locks (root and apps/desktop/src-tauri) and
+	# only two crates depend on it, both in the desktop app's hardware security
+	# key backend (`crates/core/security-key`, feature `native`, compiled for
+	# macOS, and for Linux only with desktop's `security-key-hid` feature):
+	# Mozilla's `authenticator` 0.5.0, the latest release on crates.io, uses it
+	# as its CBOR codec for CTAP2 over USB HID, and our one call
+	# (`src/hid.rs`) encodes the attestation object that crate returns. Moving
+	# our call to another codec would not take the crate out of either lock.
+	# `authenticator`'s main branch already builds on the maintained fork
+	# `serde_cbor_2`. Remove this id, and move our own dependency to the same
+	# codec, when a release with that change is on crates.io.
+	"RUSTSEC-2021-0127",
 ]
 
 [sources]

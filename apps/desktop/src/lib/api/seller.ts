@@ -44,6 +44,7 @@ export function hasSellerAuth(): boolean {
 	try {
 		return Boolean(getActiveToken());
 	} catch {
+		// Unreadable token storage reads as signed out; the flow then asks to sign in.
 		return false;
 	}
 }

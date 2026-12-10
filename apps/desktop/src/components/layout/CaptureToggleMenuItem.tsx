@@ -18,6 +18,8 @@ export function CaptureToggleMenuItem() {
 		return null;
 	}
 
+	// setPaused never rejects (a failed write lands in the hook's captureError
+	// and persistenceError), so the click handler's catch never fires.
 	const toggle = async () => {
 		setBusy(true);
 		try {

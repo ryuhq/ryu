@@ -197,11 +197,17 @@ async fn a_token_in_a_webhook_url_reaches_no_log_line() {
         .dynamic_put_role("tokened", &config, Some(600), Some(600), &actor)
         .await
         .unwrap();
-    let issued = store.dynamic_issue("tokened", None, None, &actor).await.unwrap();
+    let issued = store
+        .dynamic_issue("tokened", None, None, &actor)
+        .await
+        .unwrap();
     server.abort();
     let _ = server.await;
     tracing::callsite::rebuild_interest_cache();
-    assert!(store.dynamic_issue("tokened", None, None, &actor).await.is_err());
+    assert!(store
+        .dynamic_issue("tokened", None, None, &actor)
+        .await
+        .is_err());
     {
         let conn = store.conn.lock().await;
         conn.execute(

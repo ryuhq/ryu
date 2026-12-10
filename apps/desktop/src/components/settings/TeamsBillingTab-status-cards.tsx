@@ -1,6 +1,8 @@
+import { useLiteralMessages } from "@ryu/i18n/react";
 import { Button } from "@ryu/ui/components/button.tsx";
 import { FRONTEND_URL } from "@/lib/auth-client.ts";
 import { openExternal } from "@/lib/tauri-bridge.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import { SettingsCard, SettingsSection } from "./shared/settings-items.tsx";
 
 /** Where a solo user goes to create or pick an organization. */
@@ -21,6 +23,7 @@ export function TeamsBillingSignedOut() {
 
 /** Shown when the account has no active organization to bill. */
 export function TeamsBillingNoOrganization() {
+	const tl = useLiteralMessages();
 	return (
 		<SettingsSection title="Teams">
 			<SettingsCard>
@@ -31,7 +34,9 @@ export function TeamsBillingNoOrganization() {
 					</p>
 					<Button
 						onClick={() => {
-							openExternal(ORGANIZATIONS_URL).catch(() => undefined);
+							openExternal(ORGANIZATIONS_URL).catch((error: unknown) => {
+								toastActionError(tl("Couldn't open the link"), error, tl);
+							});
 						}}
 						size="sm"
 					>

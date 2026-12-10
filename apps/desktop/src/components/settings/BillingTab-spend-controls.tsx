@@ -13,6 +13,7 @@ import { useStepUp } from "@/src/components/StepUpDialog.tsx";
 import { useCreditsWallet } from "@/src/hooks/useCreditsWallet.ts";
 import {
 	type AutoTopupSettings,
+	CreditsError,
 	fetchAutoTopup,
 	formatMicroUsd,
 	MAX_TOPUP_DOLLARS,
@@ -20,6 +21,7 @@ import {
 	putAutoTopup,
 } from "@/src/lib/api/credits.ts";
 import { useActiveOrgId } from "@/src/lib/api/orgs.ts";
+import { reportError } from "@/src/lib/crash.ts";
 import { LowBalanceAlertCard } from "./BillingTab-low-balance-alert.tsx";
 import { useSandboxRunBudget } from "./BillingTab-sandbox-budget.ts";
 import {
@@ -125,9 +127,14 @@ export function SpendControlsSection() {
 				);
 				setCapText(centsToDollarText(s.monthlyCapCents));
 			})
-			.catch(() => {
+			.catch((error: unknown) => {
 				// A load failure (offline / no org) just leaves the defaults reset
 				// above; the user can still see the card. Saves surface their own toast.
+				// A refusal the account explains is expected; anything else is a fault
+				// the defaults would hide, so it is reported.
+				if (!(error instanceof CreditsError && error.kind !== "unknown")) {
+					reportError(error, { tags: { area: "billing-auto-recharge" } });
+				}
 			})
 			.finally(() => {
 				if (!cancelled) {
@@ -152,6 +159,7 @@ export function SpendControlsSection() {
 		if (!activeOrgId) {
 			return;
 		}
+		// refresh records a failure in the wallet's own `error` (see below).
 		refreshWallet().catch(() => undefined);
 	}, [activeOrgId, refreshWallet]);
 
@@ -216,6 +224,7 @@ export function SpendControlsSection() {
 		(next: boolean) => {
 			const previous = enabled;
 			setEnabled(next);
+			// commit toasts its own failures; the catch only rolls the switch back.
 			commit(next)
 				.then((ok) => {
 					if (!ok) {
@@ -231,6 +240,7 @@ export function SpendControlsSection() {
 	// record, so a disabled card keeps the edits locally until it is turned on.
 	const handleFieldBlur = useCallback(() => {
 		if (enabled) {
+			// commit never rejects: it toasts a refused save itself.
 			commit(true).catch(() => undefined);
 		}
 	}, [enabled, commit]);

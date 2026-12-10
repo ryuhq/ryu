@@ -111,6 +111,7 @@ export async function pullSettings(
 		}
 		return pullResultSchema.parse(await resp.json());
 	} catch {
+		// Unreachable server: sync is optional and the next pull retries.
 		return null;
 	}
 }
@@ -134,6 +135,7 @@ export async function pushSettings(
 		}
 		return pushResultSchema.parse(await resp.json());
 	} catch {
+		// Null keeps the caller's dirty set, so the next push retries.
 		return null;
 	}
 }
@@ -158,6 +160,7 @@ export async function resetRemoteSettings(
 		});
 		return resp.ok;
 	} catch {
+		// The caller shows a failure toast for false.
 		return false;
 	}
 }
@@ -187,6 +190,7 @@ export function flushSettings(
 			headers: headers(identity.token),
 			body: JSON.stringify({ entries }),
 			keepalive: true,
+			// The window is closing; nobody is left to tell.
 		}).catch(() => undefined);
 	} catch {
 		// Nothing to do — the window is going away.

@@ -7,7 +7,8 @@ import type {
 	McpSearchParams,
 } from "@ryuhq/core-client/mcp.ts";
 import { z } from "zod";
-import { type ApiTarget, request } from "./client.ts";
+import { reportError } from "../crash.ts";
+import { ApiError, type ApiTarget, request } from "./client.ts";
 import { mcpJsonPayloadSchema } from "./mcp-json-payload.ts";
 
 const catalogCardWireResponseCodec: z.ZodType<CatalogCardWire> = z
@@ -329,7 +330,8 @@ export interface McpUpdateEntry {
 }
 
 /** List installed MCP servers with a newer catalog version. Returns `[]` on any
- *  error (older Core without the endpoint) so the caller renders nothing. */
+ *  error so the caller renders nothing; a failure other than an older Core's
+ *  404 is reported, since an empty list otherwise reads as "all up to date". */
 export async function listMcpUpdates(
 	target: ApiTarget
 ): Promise<McpUpdateEntry[]> {
@@ -370,7 +372,10 @@ export async function listMcpUpdates(
 			latestVersion: u.latest_version ?? null,
 			source: u.source ?? null,
 		}));
-	} catch {
+	} catch (error) {
+		if (!(error instanceof ApiError && error.status === 404)) {
+			reportError(error, { tags: { area: "mcp-updates" } });
+		}
 		return [];
 	}
 }

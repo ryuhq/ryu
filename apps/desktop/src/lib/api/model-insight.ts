@@ -56,6 +56,7 @@ export async function getModelInsight(
 		);
 		return json.insight ?? null;
 	} catch {
+		// Optional hover detail: without it the model menu shows the name only.
 		return null;
 	}
 }

@@ -177,13 +177,13 @@
     {
       "id": "ugc.manage",
       "label": "Can manage",
-      "description": "Create and edit campaigns and creators, approve or reject submissions, and refresh post metrics — which decides what this node fetches and what each creator accrues.",
+      "description": "Create and edit campaigns and creators, approve or reject submissions, and refresh post metrics, which decides what this node fetches and what each creator accrues.",
       "implies": ["ugc.view"]
     },
     {
       "id": "ugc.payouts",
       "label": "Can settle payouts",
-      "description": "Approve accrued payouts and mark them paid. Marking a payout paid freezes its amount — it is never re-priced afterwards, even if the post keeps gaining views — and is the record this campaign's spend is reconciled against. A paid payout is never deleted: deleting its campaign, creator (even with force) or submission is refused.",
+      "description": "Approve accrued payouts and mark them paid. Marking a payout paid freezes its amount. It is never re-priced afterwards, even if the post keeps gaining views, and is the record this campaign's spend is reconciled against. A paid payout is never deleted: deleting its campaign, creator (even with force) or submission is refused.",
       "implies": ["ugc.view"]
     }
   ],
@@ -214,7 +214,7 @@
       {
         "id": "@ryu/ugc#submission.received",
         "title": "Submission received",
-        "description": "A creator's post was recorded against a campaign — once per `submissions` row actually CREATED. Re-submitting the same post to a campaign is refused (409) whatever platform label it is sent under, so a duplicate never re-emits: posts are matched by the post their URL names (the platform the URL's host belongs to plus that platform's post id, so `youtu.be/<id>` and `youtube.com/watch?v=<id>` are one post), or by their normalized URL when it names no recognised post. `external_post_id` is empty in that case: the submission is still reviewable by hand, it just cannot auto-refresh.",
+        "description": "A creator's post was recorded against a campaign, once per `submissions` row actually CREATED. Re-submitting the same post to a campaign is refused (409) whatever platform label it is sent under, so a duplicate never re-emits: posts are matched by the post their URL names (the platform the URL's host belongs to plus that platform's post id, so `youtu.be/<id>` and `youtube.com/watch?v=<id>` are one post), or by their normalized URL when it names no recognised post. `external_post_id` is empty in that case: the submission is still reviewable by hand, it just cannot auto-refresh.",
         "payload_example": {
           "submission_id": "sub_1f7c9a2e4b6d4c1a8e3f5b7d9c0a2e46",
           "campaign_id": "cmp_4b2d8e1a6f3c4d5e9a7b0c2d4e6f8a13",
@@ -257,7 +257,7 @@
       {
         "id": "@ryu/ugc#metrics.refreshed",
         "title": "Post metrics refreshed",
-        "description": "A metric snapshot came back from the curated Composio action for this submission's platform and was appended. NOT transition-gated: this fires on EVERY successful refresh, including one where every counter is unchanged, because \"we looked and nothing moved\" is itself the answer a nightly report wants. The payload carries both the new sample and the delta against the previous snapshot, so a consumer that only cares about movement can gate on `delta.views`. A refresh that failed upstream emits nothing — the API reports it per-submission instead, and one platform being down never fails the batch.",
+        "description": "A metric snapshot came back from the curated Composio action for this submission's platform and was appended. NOT transition-gated: this fires on EVERY successful refresh, including one where every counter is unchanged, because \"we looked and nothing moved\" is itself the answer a nightly report wants. The payload carries both the new sample and the delta against the previous snapshot, so a consumer that only cares about movement can gate on `delta.views`. A refresh that failed upstream emits nothing. The API reports it per-submission instead, and one platform being down never fails the batch.",
         "payload_example": {
           "submission_id": "sub_1f7c9a2e4b6d4c1a8e3f5b7d9c0a2e46",
           "campaign_id": "cmp_4b2d8e1a6f3c4d5e9a7b0c2d4e6f8a13",
@@ -277,7 +277,7 @@
       {
         "id": "@ryu/ugc#payout.accrued",
         "title": "Payout amount changed",
-        "description": "A payout row's `amount_cents` CHANGED — either the row was created on approval, or the accrual pass re-priced it in place as views grew. Accrual is idempotent re-pricing, not appending, so there is exactly one row per submission and a refresh that leaves the amount equal emits NOTHING: a nightly refresh of a finished campaign is silent. Rows already at status `paid` are never re-priced and therefore never emit. `reason` is the human sentence the pass wrote for the amount.",
+        "description": "A payout row's `amount_cents` CHANGED: either the row was created on approval, or the accrual pass re-priced it in place as views grew. Accrual is idempotent re-pricing, not appending, so there is exactly one row per submission and a refresh that leaves the amount equal emits NOTHING: a nightly refresh of a finished campaign is silent. Rows already at status `paid` are never re-priced and therefore never emit. `reason` is the human sentence the pass wrote for the amount.",
         "payload_example": {
           "payout_id": "pay_2c4e6a8b0d2f4a6c8e0b2d4f6a8c0e12",
           "campaign_id": "cmp_4b2d8e1a6f3c4d5e9a7b0c2d4e6f8a13",
@@ -292,7 +292,7 @@
       {
         "id": "@ryu/ugc#campaign.budget.reached",
         "title": "Campaign budget reached",
-        "description": "Total accrued payouts for a campaign first crossed its `budget_cents`, so further accrual is clamped and new approvals will pay nothing. TRANSITION-GATED: fires ONCE on the crossing and does not re-fire while the campaign stays over. It re-arms only if the budget is raised back above the accrued total — which is exactly the moment an operator wants to be told again if it is crossed a second time. A campaign with `budget_cents` 0 is uncapped and never emits this.",
+        "description": "Total accrued payouts for a campaign first crossed its `budget_cents`, so further accrual is clamped and new approvals will pay nothing. TRANSITION-GATED: fires ONCE on the crossing and does not re-fire while the campaign stays over. It re-arms only if the budget is raised back above the accrued total, which is exactly the moment an operator wants to be told again if it is crossed a second time. A campaign with `budget_cents` 0 is uncapped and never emits this.",
         "payload_example": {
           "campaign_id": "cmp_4b2d8e1a6f3c4d5e9a7b0c2d4e6f8a13",
           "brand": "Northwind Coffee",

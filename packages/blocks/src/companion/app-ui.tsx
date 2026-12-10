@@ -129,6 +129,7 @@ function CompanionI18nSync({ children }: { children: ReactNode }) {
 			i18nRef.current.locale
 		);
 
+		// On failure the frame keeps the locale set just above.
 		void bridge
 			.get()
 			.then(applySnapshot)

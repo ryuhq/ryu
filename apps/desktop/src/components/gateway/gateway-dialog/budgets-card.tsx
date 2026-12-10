@@ -41,6 +41,8 @@ export function BudgetsCard({
 		try {
 			const [cfg, agentList] = await Promise.all([
 				fetchGatewayConfig(target),
+				// The agent list only fills a picker; without it the add dialog
+				// takes a typed agent ID, so budgets stay fully editable.
 				fetchAgents(target).catch(() => []),
 			]);
 			setBudgets(cfg.budgets);

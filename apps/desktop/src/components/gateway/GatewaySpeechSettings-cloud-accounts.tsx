@@ -107,6 +107,8 @@ export function GatewayCloudSpeechAccounts({
 			setError(
 				cause instanceof Error ? cause.message : "Could not edit speech account"
 			);
+			// Best-effort resync: the edit error above is already shown, and a
+			// failed reload keeps the last view the person saw.
 			const next = await getCloudSpeechAccounts(target).catch(() => null);
 			if (next) {
 				setView(next);

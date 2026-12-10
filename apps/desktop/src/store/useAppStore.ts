@@ -25,6 +25,7 @@ function loadOidcUser(): OidcUserInfo | null {
 					.parse(JSON.parse(raw))
 			: null;
 	} catch {
+		// A cached profile is display-only; unreadable or corrupt reads as none.
 		return null;
 	}
 }
@@ -74,4 +75,6 @@ sealedLocalStorage
 			}
 		}
 	})
+	// Hydration failure only skips the cached profile; session validation
+	// refetches it from the server.
 	.catch(() => undefined);

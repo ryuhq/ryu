@@ -103,7 +103,8 @@ async function connect(feed: RunFeed, target: ApiTarget) {
 			);
 			backoff = 500;
 		} catch {
-			/* Retry while observed. */
+			// The loop below retries with backoff while observed, and the list
+			// keeps its last snapshot (or stays unloaded) meanwhile.
 		}
 		await abortableDelay(backoff, feed.controller.signal);
 		backoff = Math.min(backoff * 2, 10_000);
@@ -228,5 +229,7 @@ function fireRunNotification(
 				},
 			});
 		})
+		// The OS banner is an extra cue: the run's new status is already in the
+		// list, so a denied or failed banner loses nothing.
 		.catch(() => undefined);
 }

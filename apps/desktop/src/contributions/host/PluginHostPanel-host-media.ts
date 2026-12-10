@@ -114,6 +114,9 @@ export async function fetchFrameDataUrl(
 		}
 		return await blobToDataUrl(frame);
 	} catch {
+		// Only a frame that will not read as an image lands here (an unreachable
+		// Shadow is already null). The placeholder is the same fallback the desktop
+		// page's img onError shows.
 		return null;
 	}
 }

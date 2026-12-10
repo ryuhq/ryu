@@ -168,6 +168,7 @@ export function BotProfileCard({
 		(id: string, decide: ReturnType<typeof useApprovals>["approve"]) => {
 			setDecidingApproval(id);
 			decide(id)
+				// useApprovals' mutation onError already shows the failure toast.
 				.catch(() => undefined)
 				.finally(() => setDecidingApproval(null));
 		},

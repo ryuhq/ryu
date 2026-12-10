@@ -28,6 +28,7 @@ function read(key: string): string | null {
 	try {
 		return localStorage.getItem(key);
 	} catch {
+		// Storage blocked: the system default device.
 		return null;
 	}
 }
@@ -141,6 +142,7 @@ export async function applyDefaultSpeaker(
 		await element.setSinkId(sinkId);
 		return true;
 	} catch {
+		// Speaker gone or refused: the documented best-effort false.
 		return false;
 	}
 }

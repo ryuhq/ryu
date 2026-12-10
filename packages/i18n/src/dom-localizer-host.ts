@@ -163,6 +163,7 @@ export function createRemoteTranslator(
 				applySnapshot(snapshot);
 			}
 		})
+		// The frame stays in its own text; the subscription delivers later changes.
 		.catch(() => undefined);
 	let disposeSubscription: () => void = () => undefined;
 	try {
@@ -206,6 +207,7 @@ export function createRemoteTranslator(
 				.then((value) =>
 					value.trim().length > 0 && value !== source ? value : fallback
 				)
+				// An untranslated string shows its source text, never a blank.
 				.catch(() => fallback)
 				.then((output) => {
 					if (output === fallback && cache.get(key) === request) {

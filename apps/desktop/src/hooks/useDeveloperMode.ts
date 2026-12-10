@@ -14,6 +14,7 @@ export function isDeveloperMode(): boolean {
 	try {
 		return localStorage.getItem(KEY) === "true";
 	} catch {
+		// Storage blocked (private mode): developer mode stays at its default, off.
 		return false;
 	}
 }

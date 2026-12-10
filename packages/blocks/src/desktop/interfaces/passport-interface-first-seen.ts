@@ -19,6 +19,7 @@ function readFirstSeen(): Record<string, string> {
 		}
 		return result;
 	} catch {
+		// Blocked or corrupt storage: entry dates fall back to latest activity.
 		return {};
 	}
 }

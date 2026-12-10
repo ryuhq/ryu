@@ -361,6 +361,7 @@ export async function request<T>(
 	}
 	meter(resp.status);
 	if (!resp.ok) {
+		// An unreadable body still throws below, as an ApiError with the status.
 		const text = await resp.text().catch(() => "");
 		const disabled = appDisabledFromBody(resp.status, text);
 		if (disabled) {
@@ -371,6 +372,7 @@ export async function request<T>(
 		try {
 			body = JSON.parse(text);
 		} catch {
+			// A non-JSON error body has no structured payload; the error still throws.
 			body = undefined;
 		}
 		throw new ApiError(

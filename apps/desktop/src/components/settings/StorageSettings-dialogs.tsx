@@ -11,6 +11,7 @@ import {
 } from "@ryu/ui/components/alert-dialog.tsx";
 import { Input } from "@ryu/ui/components/input.tsx";
 import { Label } from "@ryu/ui/components/label.tsx";
+import { toastActionError } from "@/src/lib/action-error.ts";
 
 export function ProfileCopyDialog({
 	busy,
@@ -93,6 +94,7 @@ export function ExportBackupDialog({
 	setExportConfirm: (next: string) => void;
 	setExportPassphrase: (next: string) => void;
 }) {
+	const tl = useLiteralMessages();
 	return (
 		<AlertDialog
 			onOpenChange={(nextOpen) => {
@@ -146,7 +148,11 @@ export function ExportBackupDialog({
 						disabled={exportPassphraseError !== null}
 						onClick={(e) => {
 							e.preventDefault();
-							doExport().catch(() => undefined);
+							// doExport toasts a failed export itself; what reaches here is
+							// the save dialog refusing to open.
+							doExport().catch((error: unknown) => {
+								toastActionError(tl("Backup failed"), error, tl);
+							});
 						}}
 					>
 						Choose location…
@@ -225,7 +231,8 @@ export function RestoreBackupDialog({
 					<AlertDialogCancel>Cancel</AlertDialogCancel>
 					<AlertDialogAction
 						onClick={(e) => {
-							// Keep the dialog controlled by state; runImport closes it.
+							// Keep the dialog controlled by state; runImport closes it and
+							// toasts its own failure.
 							e.preventDefault();
 							runImport().catch(() => undefined);
 						}}

@@ -22,19 +22,23 @@ export function useCopiedShare(): {
 
 	const share = (post: CommunityPost) => {
 		const text = `${post.thread.title} (${communityLabel(post.community)})`;
-		try {
-			navigator.clipboard?.writeText(text).catch(() => undefined);
-		} catch {
-			// Clipboard access can be denied; the label still confirms the action.
+		const flagCopied = () => {
+			setCopiedId(post.thread.id);
+			if (copiedTimer.current !== null) {
+				window.clearTimeout(copiedTimer.current);
+			}
+			copiedTimer.current = window.setTimeout(() => {
+				setCopiedId(null);
+				copiedTimer.current = null;
+			}, COPIED_MS);
+		};
+		// Only a write that went through flags the post as copied, so a denied
+		// or missing clipboard never shows a "Copied" label for nothing.
+		const clipboard = navigator.clipboard;
+		if (!clipboard) {
+			return;
 		}
-		setCopiedId(post.thread.id);
-		if (copiedTimer.current !== null) {
-			window.clearTimeout(copiedTimer.current);
-		}
-		copiedTimer.current = window.setTimeout(() => {
-			setCopiedId(null);
-			copiedTimer.current = null;
-		}, COPIED_MS);
+		clipboard.writeText(text).then(flagCopied, () => setCopiedId(null));
 	};
 
 	return { copiedId, share };

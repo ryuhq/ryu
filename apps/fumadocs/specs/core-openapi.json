@@ -4,7 +4,7 @@
     "title": "Ryu Core API",
     "description": "The local Ryu Core orchestration backend. Default bind 127.0.0.1:7980 (override with --bind / RYU_BIND). When RYU_TOKEN is set, protected routes require `Authorization: Bearer <RYU_TOKEN>`; health and auth routes are public.",
     "license": {
-      "name": "Apache-2.0"
+      "name": "AGPL-3.0-only"
     },
     "version": "0.1.0"
   },
@@ -15291,6 +15291,102 @@
         "responses": {
           "200": {
             "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pair/redeem": {
+      "post": {
+        "tags": [
+          "Nodes"
+        ],
+        "summary": "Redeem a pairing ticket for a device token",
+        "description": "The body is read as raw bytes instead of through the JSON extractor, so a\nbody that cannot be read gets the same answer as a wrong ticket and no\nparser message can repeat part of it. The attempt limit is counted before\nthe body is looked at.",
+        "operationId": "pair_ticket_redeem",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The device token, returned once",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "The ticket is wrong, expired or already used",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts from this address",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "503": {
+            "description": "The device could not be saved; the ticket can be tried again",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pair/tickets": {
+      "post": {
+        "tags": [
+          "Nodes"
+        ],
+        "summary": "Create a single-use pairing ticket for a new device",
+        "description": "Body, every field optional - `access` (`\"chat\"`, the default;\n`\"owner_device\"` is refused for now), `scopes` (may narrow the chat access,\nnever widen it), `constraints`, `expires_at` (Unix seconds at which the\ndevice token stops working) and `client_hint` (a name for the device when\nit sends none).",
+        "operationId": "pair_ticket_create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The ticket, returned once, and its lifetime in seconds",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "The requested access cannot be granted",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "429": {
+            "description": "Too many tickets are waiting to be used",
             "content": {
               "application/json": {
                 "schema": {}
@@ -39094,7 +39190,7 @@
             "items": {
               "type": "object"
             },
-            "description": "The user's cloud nodes: `{ nodeId, url, token }`. Tokens are held in\nmemory only and must be re-supplied after Core restarts."
+            "description": "The nodes to route: `{ nodeId, url, token, scope?, detach? }`. A cloud\nnode has no `scope`. One of the user's own computers has `scope`\n`models`, so it is reached over the private network only and only its\nmodel provider traffic is carried; `detach` turns it off. Tokens are\nheld in memory only and must be re-supplied after Core restarts."
           }
         }
       },
@@ -40250,6 +40346,13 @@
           "enabled": {
             "type": "boolean",
             "description": "Send this provider's traffic through the routing desktop."
+          },
+          "fallback": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Let this provider leave from the node's own network while the routing\ndesktop is unreachable. Off unless set; omit to leave it unchanged."
           },
           "id": {
             "type": "string",

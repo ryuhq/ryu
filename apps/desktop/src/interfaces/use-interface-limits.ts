@@ -141,6 +141,8 @@ export function useInterfaceLimits(
 			for (const id of picked) {
 				times.set(id, now);
 				if (known.has(id)) {
+					// A failed refetch lands in that query's `isError`, which reads as
+					// usage unknown below; the next tick polls again.
 					Promise.resolve(
 						queryClient.invalidateQueries({ queryKey: usageKey(node, id) })
 					).catch(() => undefined);

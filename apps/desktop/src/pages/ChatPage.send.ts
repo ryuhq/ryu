@@ -23,6 +23,7 @@ import type { useChatPageChrome } from "./ChatPage.chrome.ts";
 import type { useChatComposerResources } from "./ChatPage.composer-resources.ts";
 import type { useChatConversationState } from "./ChatPage.conversation-state.ts";
 import type { useChatConversationSync } from "./ChatPage.conversation-sync.ts";
+import type { useChatFirstChatHold } from "./ChatPage.first-chat-hold.ts";
 import type { useChatModelSelection } from "./ChatPage.model-selection.ts";
 import type { useChatPluginFlags } from "./ChatPage.plugin-flags.ts";
 import type { useChatPresence } from "./ChatPage.presence.ts";
@@ -35,10 +36,12 @@ export type UseChatSendInput = ReturnType<typeof useChatPageChrome> &
 	ReturnType<typeof useChatConversationSync> &
 	ReturnType<typeof useChatPluginFlags> &
 	ReturnType<typeof useChatTransport> &
-	ReturnType<typeof useChatPresence>;
+	ReturnType<typeof useChatPresence> &
+	ReturnType<typeof useChatFirstChatHold>;
 
 /** Sending a message. */
 export function useChatSend({
+	holdFirstChatMessage,
 	boxBackendEnabled,
 	cloudSelectionRef,
 	agentId,
@@ -127,6 +130,11 @@ export function useChatSend({
 						timestamp: Date.now(),
 					},
 				]);
+				return;
+			}
+			// The default agent's local model or runtime is not ready yet: keep the
+			// message and send it once it is (ChatPage.first-chat-hold.ts).
+			if (holdFirstChatMessage(message)) {
 				return;
 			}
 			if (
@@ -425,6 +433,7 @@ export function useChatSend({
 		},
 		[
 			composerBlocked,
+			holdFirstChatMessage,
 			convId,
 			agentId,
 			boxBackendEnabled,

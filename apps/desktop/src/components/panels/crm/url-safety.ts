@@ -49,6 +49,7 @@ export function safeHref(raw: string): string | null {
 			new URL(upgraded);
 			return upgraded;
 		} catch {
+			// Not a URL either way, so it renders as plain text (see above).
 			return null;
 		}
 	}

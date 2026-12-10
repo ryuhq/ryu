@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "stability": "experimental",
   "category": "Media & Voice",
-  "description": "A voice-following teleprompter that scrolls your script as you speak, using Ryu's own speech-to-text models instead of a browser or cloud recognizer.",
+  "description": "A voice-following teleprompter that scrolls your script as you speak, using Ryu's own speech-to-text models.",
   "tagline": "Your script follows your voice",
   "author": {
     "name": "Ryu",

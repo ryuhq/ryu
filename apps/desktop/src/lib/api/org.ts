@@ -103,6 +103,7 @@ function authToken(): string | null {
 	try {
 		return getActiveToken();
 	} catch {
+		// No readable storage reads as signed out; the org surface asks for sign-in.
 		return null;
 	}
 }

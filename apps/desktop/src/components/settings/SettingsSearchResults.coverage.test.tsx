@@ -135,14 +135,14 @@ test("results are grouped under the section they live in, rows in the other dial
 			rows: ["Wipe this data folder at midnight (Daily data reset)"],
 		},
 		{
-			heading: "Storage · Node",
+			heading: "Storage · Computer",
 			rows: [
 				"Current location (Data folder)",
 				"Default location (Data folder)",
 				"Size (Data folder)",
 			],
 		},
-		{ heading: "Encryption · Node", rows: ["Location (Data folder)"] },
+		{ heading: "Encryption · Computer", rows: ["Location (Data folder)"] },
 	]);
 
 	// A same-dialog row and a cross-dialog row each hand over their own entry,
@@ -176,8 +176,8 @@ test("from the Gateway dialog the suffix flips: app-dialog rows are marked App a
 		"General",
 		"Appearance",
 		"Developer",
-		"Storage · Node",
-		"Encryption · Node",
+		"Storage · Computer",
+		"Encryption · Computer",
 	]);
 });
 

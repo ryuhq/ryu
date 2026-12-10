@@ -453,6 +453,7 @@ export async function streamDashboardEvents(
 			}
 		}
 	} finally {
+		// Cleanup only: a stream that already ended or failed has nothing to cancel.
 		await reader.cancel().catch(() => undefined);
 		reader.releaseLock();
 	}

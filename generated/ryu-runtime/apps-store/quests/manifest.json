@@ -140,7 +140,7 @@
     {
       "id": "quests.capture",
       "label": "Can capture",
-      "description": "Keep selected text, links, and prompts from other apps onto the board, along with the app and page they came from. This is a wider reach than editing the board — it stores content the user selected elsewhere, and the `quests.capture` bridge verb is gated by its own `quests:capture` grant.",
+      "description": "Keep selected text, links, and prompts from other apps onto the board, along with the app and page they came from. This is a wider reach than editing the board: it stores content the user selected elsewhere, and the `quests.capture` bridge verb is gated by its own `quests:capture` grant.",
       "implies": ["quests.edit"]
     }
   ],
@@ -166,7 +166,7 @@
       {
         "id": "@ryu/quests#quest.created",
         "title": "Quest created",
-        "description": "A new quest was added to the board, from the companion UI or the API. Fires as soon as the quest is persisted, exactly once per quest — reopening a finished quest does not re-fire it.",
+        "description": "A new quest was added to the board, from the companion UI or the API. Fires as soon as the quest is persisted, exactly once per quest: reopening a finished quest does not re-fire it.",
         "payload_example": {
           "id": "quest_9f3c1b2a4d5e6f708192a3b4c5d6e7f8",
           "title": "Ship the release notes",
@@ -178,12 +178,12 @@
       {
         "id": "@ryu/quests#quest.captured",
         "title": "Item captured",
-        "description": "Something was kept from the capture gesture or the API — a selection, a link, a prompt to run next, a note. `kind` is what it was filed as; `source` is where it came from and is absent when the item was typed straight in. A captured task fires this AND `quest.created`.",
+        "description": "Something was kept from the capture gesture or the API: a selection, a link, a prompt to run next, a note. `kind` is what it was filed as; `source` is where it came from and is absent when the item was typed straight in. A captured task fires this AND `quest.created`.",
         "payload_example": {
           "id": "quest_1a2b3c4d5e6f708192a3b4c5d6e7f809",
           "kind": "note",
           "title": "The retry budget is per-attempt, not per-call",
-          "body": "The retry budget is per-attempt, not per-call — so a 3x retry on a 4-call fan-out is 12 attempts.",
+          "body": "The retry budget is per-attempt, not per-call, so a 3x retry on a 4-call fan-out is 12 attempts.",
           "source": {
             "app": "Claude",
             "title": "Retry budgets",
@@ -195,7 +195,7 @@
       {
         "id": "@ryu/quests#quest.suggested",
         "title": "Quest completion suggested",
-        "description": "The judge decided a quest looks done but not confidently enough to close it, so it is waiting on the user to confirm. Fires only on a NEW suggestion — an unchanged verdict on a later detection pass does not re-fire.",
+        "description": "The judge decided a quest looks done but not confidently enough to close it, so it is waiting on the user to confirm. Fires only on a NEW suggestion: an unchanged verdict on a later detection pass does not re-fire.",
         "payload_example": {
           "id": "quest_9f3c1b2a4d5e6f708192a3b4c5d6e7f8",
           "title": "Ship the release notes",
@@ -207,7 +207,7 @@
       {
         "id": "@ryu/quests#quest.completed",
         "title": "Quest completed",
-        "description": "A quest moved to done. `source` is how it was decided (`manual` = the user checked it off, `detected` = the judge did) and `auto` is whether the engine closed it without the user — accepting a suggestion is `detected` but not `auto`. Can fire more than once for the same quest, because a finished quest can be reopened and finished again.",
+        "description": "A quest moved to done. `source` is how it was decided (`manual` = the user checked it off, `detected` = the judge did) and `auto` is whether the engine closed it without the user: accepting a suggestion is `detected` but not `auto`. Can fire more than once for the same quest, because a finished quest can be reopened and finished again.",
         "payload_example": {
           "id": "quest_9f3c1b2a4d5e6f708192a3b4c5d6e7f8",
           "title": "Ship the release notes",

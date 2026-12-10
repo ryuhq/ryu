@@ -9,7 +9,7 @@
   "name": "Fine-tuning",
   "version": "0.1.15",
   "stability": "experimental",
-  "description": "A local SFT and DPO training studio: launch LoRA/QLoRA jobs on this node's GPU or a remote Ryu Cloud GPU node, compare preferred and rejected answers, merge the trained adapter to GGUF, and register the result as a swappable local model.",
+  "description": "Train a model on your own data with LoRA or QLoRA, on this computer's GPU or a remote Ryu Cloud GPU. Compare preferred and rejected answers, then merge the result and register it as a local model.",
   "tagline": "Train a model on your own data, on your own GPU",
   "keywords": ["finetune", "lora", "training", "gpu", "models"],
   "category": "Developer Tools",
@@ -101,7 +101,7 @@
       {
         "id": "@ryu/finetune#job.started",
         "title": "Fine-tune started",
-        "description": "Fires when a fine-tune job has actually been accepted and a job id exists — either the local Unsloth worker returned one from POST /api/finetune/start, or a remote GPU node did. A start the GPU gate refused (no CUDA device on this node) or one the worker never accepted does not fire. Nothing is trained yet: the adapter arrives with `job.succeeded`. `target` says where it runs; dispatching to a remote node also starts the job on that node, so that node raises its own `job.started` against its own record — two Cores, two job ids, not a duplicate.",
+        "description": "Fires when a fine-tune job has actually been accepted and a job id exists: either the local Unsloth worker returned one from POST /api/finetune/start, or a remote GPU node did. A start the GPU gate refused (no CUDA device on this node) or one the worker never accepted does not fire. Nothing is trained yet: the adapter arrives with `job.succeeded`. `target` says where it runs; dispatching to a remote node also starts the job on that node, so that node raises its own `job.started` against its own record: two Cores, two job ids, not a duplicate.",
         "payload_example": {
           "job_id": "9f2c41a8c1f04e2f9d1e6b0a7c3d5e11",
           "base_model": "unsloth/llama-3.2-3b-instruct-bnb-4bit",
@@ -113,7 +113,7 @@
       {
         "id": "@ryu/finetune#job.succeeded",
         "title": "Fine-tune succeeded",
-        "description": "Fires once, when a job finishes training and, for a local job, the adapter it produced has been added to the adapter catalog. `adapter_name` is the stem it is filed under (the adapter's server-generated folder name, not `output_name`), which is exactly what POST /api/finetune/merge takes as `adapter_name` — so \"when a fine-tune finishes, merge it into a GGUF\" needs nothing else from the payload. A remote job's adapter stays on the remote node, so its `adapter_name` is null. TIMING: this crate has no background poller, so the event fires when Ryu next READS the job's state (a job list or a job detail fetch), not the instant the worker finished. A remote job is refreshed only by a detail fetch — the list refreshes local jobs only — so a remote job's completion is announced when someone opens it.",
+        "description": "Fires once, when a job finishes training and, for a local job, the adapter it produced has been added to the adapter catalog. `adapter_name` is the stem it is filed under (the adapter's server-generated folder name, not `output_name`), which is exactly what POST /api/finetune/merge takes as `adapter_name`, so \"when a fine-tune finishes, merge it into a GGUF\" needs nothing else from the payload. A remote job's adapter stays on the remote node, so its `adapter_name` is null. TIMING: this crate has no background poller, so the event fires when Ryu next READS the job's state (a job list or a job detail fetch), not the instant the worker finished. A remote job is refreshed only by a detail fetch: the list refreshes local jobs only, so a remote job's completion is announced when someone opens it.",
         "payload_example": {
           "job_id": "9f2c41a8c1f04e2f9d1e6b0a7c3d5e11",
           "base_model": "unsloth/llama-3.2-3b-instruct-bnb-4bit",
@@ -126,7 +126,7 @@
       {
         "id": "@ryu/finetune#job.failed",
         "title": "Fine-tune failed",
-        "description": "Fires once, when a job ends in failure — the training run itself broke (out of VRAM, an unusable dataset, a worker crash), so no adapter exists. Cancelling a job does NOT fire this: a cancel is user-initiated and recorded as `cancelled`, and the person who asked for it already has the answer. Same timing as `job.succeeded` — it fires on the next read of the job's state, and for a remote job only on a detail fetch. `error` is the worker's own message when it gave one, otherwise null.",
+        "description": "Fires once, when a job ends in failure: the training run itself broke (out of VRAM, an unusable dataset, a worker crash), so no adapter exists. Cancelling a job does NOT fire this: a cancel is user-initiated and recorded as `cancelled`, and the person who asked for it already has the answer. Same timing as `job.succeeded`: it fires on the next read of the job's state, and for a remote job only on a detail fetch. `error` is the worker's own message when it gave one, otherwise null.",
         "payload_example": {
           "job_id": "9f2c41a8c1f04e2f9d1e6b0a7c3d5e11",
           "base_model": "unsloth/llama-3.2-3b-instruct-bnb-4bit",

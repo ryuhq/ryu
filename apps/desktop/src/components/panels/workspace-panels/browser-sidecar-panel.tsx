@@ -100,6 +100,7 @@ export function BrowserSidecarPanel({
 		[node.url, node.token, headers]
 	);
 
+	// Theme sync is cosmetic; on failure the sidecar keeps its default theme.
 	useEffect(() => {
 		call(`${base}/theme`, {
 			body: JSON.stringify({ tokens: themeTokens }),
@@ -156,6 +157,8 @@ export function BrowserSidecarPanel({
 		[call, headers, publishBrowserImage]
 	);
 
+	// refresh, openTab, screenshot, closeTab, askRyu and toggleAnnotating show any
+	// failure in `error` themselves, so `.catch(() => undefined)` on them drops nothing.
 	const refresh = useCallback(async () => {
 		setError(null);
 		try {
@@ -341,6 +344,7 @@ export function BrowserSidecarPanel({
 								await getContext(activeId, [], false)
 							);
 						} catch {
+							// The last context we have is still a correct, if older, answer.
 							return formatBrowserContext(context);
 						}
 					},

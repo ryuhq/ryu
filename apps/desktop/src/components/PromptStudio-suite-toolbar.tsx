@@ -14,6 +14,8 @@ import { formatLocalDateTime } from "@/src/lib/locale-format.ts";
 import type { PromptSuiteState } from "./PromptStudio-suite-state.ts";
 import { VersionLabelOption } from "./versioning/VersionLabelOption.tsx";
 
+// saveSuite, restoreSuiteVersion and importFile each show their own failure
+// in suiteError (PromptStudio-suite-io.ts), so the catches below drop nothing.
 export function PromptSuiteToolbar({
 	agentId,
 	applyPendingImport,

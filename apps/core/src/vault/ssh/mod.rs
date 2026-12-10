@@ -251,7 +251,7 @@ fn build_certificate(
     put_string(&mut body, &packed);
     put_string(&mut body, &[]); // reserved
     put_string(&mut body, &ca.public_blob()?);
-    let signature = ca.sign(&body);
+    let signature = ca.sign(&body)?;
     put_string(&mut body, &signature);
     Ok(body)
 }

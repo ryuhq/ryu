@@ -201,7 +201,7 @@ export async function parseLifecycleError(
 		const text = await resp.text();
 		body = text ? JSON.parse(text) : {};
 	} catch {
-		// ignore parse errors
+		// A non-JSON body still yields the generic "failed: status" error below.
 	}
 
 	const status = resp.status;

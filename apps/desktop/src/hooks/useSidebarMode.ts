@@ -56,6 +56,7 @@ function read(): SidebarMode {
 		}
 		return DEFAULT_SIDEBAR_MODE;
 	} catch {
+		// Storage blocked (private mode, policy): the default mode.
 		return DEFAULT_SIDEBAR_MODE;
 	}
 }
@@ -79,7 +80,8 @@ export function setSidebarMode(next: SidebarMode): void {
 	try {
 		localStorage.setItem(SIDEBAR_MODE_KEY, next);
 	} catch {
-		// best-effort
+		// Storage quota or private mode: nothing to recover; the layout is a
+		// local preference and the default still works.
 	}
 	for (const cb of listeners) {
 		cb();

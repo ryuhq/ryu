@@ -118,6 +118,8 @@ export function QueueDetail({
 		});
 
 	const { counts } = queue;
+	// addRuns, claimNext and exportReviewed go through run, which shows the
+	// failure (ErrorLine) and never rejects, so the catches below drop nothing.
 	return (
 		<div className="flex flex-col gap-3">
 			<div className="flex flex-wrap gap-2 text-xs">

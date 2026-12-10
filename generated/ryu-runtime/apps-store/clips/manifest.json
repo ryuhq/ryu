@@ -18,7 +18,7 @@
   "version": "0.1.15",
   "stability": "experimental",
   "category": "Media & Voice",
-  "description": "A local-first video capture and ingest surface with a bundled editor preview. The out-of-process ryu-clips sidecar owns Core→Shadow recording and URL ingest; transcript-led analysis and vertical rendering are not connected yet.",
+  "description": "Record your screen or bring in a video from a link, with an editor preview built in. Finding moments from the transcript and vertical rendering are not connected yet.",
   "tagline": "Find the moments worth sharing",
   "keywords": [
     "clips",
@@ -160,7 +160,7 @@
       {
         "id": "@ryu/clips#clip.started",
         "title": "Clip recording started",
-        "description": "Fires when POST /api/clips/start has actually begun a capture on Shadow and a clip id exists. A start Shadow refused, or one that never reached it (the fail-soft `{ available: false }` body), does not fire. The clip has no video and no duration yet — those arrive with `clip.ready`; this is the moment to react to recording having begun (announce it, arm a timer, dim a surface).",
+        "description": "Fires when POST /api/clips/start has actually begun a capture on Shadow and a clip id exists. A start Shadow refused, or one that never reached it (the fail-soft `{ available: false }` body), does not fire. The clip has no video and no duration yet. Those arrive with `clip.ready`; this is the moment to react to recording having begun (announce it, arm a timer, dim a surface).",
         "payload_example": {
           "id": "clip_9f2c41a8c1f04e2f9d1e6b0a7c3d5e11",
           "title": "Untitled clip",
@@ -170,7 +170,7 @@
       {
         "id": "@ryu/clips#clip.ready",
         "title": "Clip ready",
-        "description": "Fires once a finished clip bundle exists — from BOTH paths that produce one: stopping a recording (POST /api/clips/{id}/stop) and completing an ingest of a watched URL or a local video file (POST /api/clips/ingest). `source` is how a consumer tells them apart; the bundle itself does not record which. Fires once per clip. On hosts that support Space filing, that work is attempted separately; on standalone nodes, the clip response reports filing as unavailable. `framesEndpoint` is the Core-served path, already rewritten off Shadow's internal one, so a consumer can fetch frames from it directly; the mp4 is at /api/clips/{id}/file.",
+        "description": "Fires once a finished clip bundle exists, from BOTH paths that produce one: stopping a recording (POST /api/clips/{id}/stop) and completing an ingest of a watched URL or a local video file (POST /api/clips/ingest). `source` is how a consumer tells them apart; the bundle itself does not record which. Fires once per clip. On hosts that support Space filing, that work is attempted separately; on standalone nodes, the clip response reports filing as unavailable. `framesEndpoint` is the Core-served path, already rewritten off Shadow's internal one, so a consumer can fetch frames from it directly; the mp4 is at /api/clips/{id}/file.",
         "payload_example": {
           "id": "clip_9f2c41a8c1f04e2f9d1e6b0a7c3d5e11",
           "title": "Demo walkthrough",

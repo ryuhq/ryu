@@ -133,6 +133,7 @@ export class UiSoundEngine {
 		try {
 			return this.playChecked(id, options, false);
 		} catch {
+			// A cue is decoration; an audio fault must never break the caller.
 			return false;
 		}
 	}
@@ -142,6 +143,7 @@ export class UiSoundEngine {
 		try {
 			return this.playChecked(id, { gesture: true }, true);
 		} catch {
+			// The preview caller gets false; audio faults stay out of settings.
 			return false;
 		}
 	}
@@ -172,6 +174,7 @@ export class UiSoundEngine {
 				this.deps.timers ?? DEFAULT_SOUND_TIMERS
 			);
 		} catch {
+			// No ring is better than a call screen broken by an audio fault.
 			return () => undefined;
 		}
 	}
@@ -400,6 +403,7 @@ export class UiSoundEngine {
 				this.unlock();
 			});
 		} catch {
+			// No unlock listener: cues stay silent until a later arm succeeds.
 			this.removeUnlock = null;
 		}
 	}
@@ -423,6 +427,7 @@ export class UiSoundEngine {
 
 	private resume(ctx: SoundAudioContext): void {
 		try {
+			// A refused resume leaves the context suspended; the next input retries.
 			ctx.resume().catch(() => undefined);
 		} catch {
 			// Some hosts throw synchronously while the page unloads.

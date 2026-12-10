@@ -449,7 +449,11 @@ export function ChannelsView({
 						<Button
 							disabled={saving}
 							onClick={() => {
-								handleSave().catch(() => undefined);
+								handleSave().catch(() => {
+									setFormError(
+										"Couldn't save this channel. Please try again."
+									);
+								});
 							}}
 						>
 							{saving ? "Saving…" : isNew ? "Create bot" : "Save changes"}

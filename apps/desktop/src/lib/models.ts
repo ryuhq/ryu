@@ -101,6 +101,7 @@ function readStoredSelections() {
 		const raw = localStorage.getItem(SELECTION_KEY);
 		return raw ? appRequestValueSchema.parse(JSON.parse(raw)) : {};
 	} catch {
+		// Storage blocked or corrupt: no remembered picks, each agent uses its default model.
 		return {};
 	}
 }

@@ -101,6 +101,32 @@ describe("isHiddenAtNoDetail", () => {
 		).toBe(true);
 	});
 
+	it("keeps a confirm card, whether it still waits or was answered", () => {
+		const confirm = {
+			input: {
+				confirm: {
+					buttons: [{ id: "send", label: "Send" }],
+					title: "Send this email?",
+				},
+				questions: [],
+			},
+			type: "tool-Question",
+		};
+		expect(isHiddenAtNoDetail(confirm)).toBe(false);
+		expect(
+			isHiddenAtNoDetail({
+				...confirm,
+				output: { confirm: { buttonId: "send" } },
+				state: "output-available",
+			})
+		).toBe(false);
+		expect(hasVisibleContentAtNoDetail([confirm])).toBe(true);
+		// A plain Question row is tool detail like any other.
+		expect(
+			isHiddenAtNoDetail({ input: { questions: [] }, type: "tool-Question" })
+		).toBe(true);
+	});
+
 	it("never hides a non-tool part", () => {
 		expect(isHiddenAtNoDetail({ type: "text", text: "hi" })).toBe(false);
 		expect(isHiddenAtNoDetail({ type: "error", message: "boom" })).toBe(false);

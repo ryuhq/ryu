@@ -99,6 +99,7 @@ function readAgentBannerPrefs(raw: string | null): AgentBannerPrefs {
 		const parsed = appResponseValueSchema.parse(JSON.parse(raw));
 		return parseAgentBannerPrefs(parsed);
 	} catch {
+		// Corrupt JSON: the derived default banner, as for any unknown field.
 		return {};
 	}
 }
@@ -123,15 +124,13 @@ export function loadAgentBannerPrefs(agent: string): AgentBannerPrefs {
 	}
 }
 
+/** Throws when storage refuses the write, so `useAgentBannerPrefs` can show
+ *  its save error instead of a change that is gone on the next load. */
 export function saveAgentBannerPrefs(
 	agent: string,
 	prefs: AgentBannerPrefs
 ): void {
-	try {
-		localStorage.setItem(bannerPrefsKey(agent), JSON.stringify(prefs));
-	} catch {
-		// Non-fatal: the banner falls back to the derived default next load.
-	}
+	localStorage.setItem(bannerPrefsKey(agent), JSON.stringify(prefs));
 }
 
 /** The prefs for one agent, loaded once per name and written through on change.

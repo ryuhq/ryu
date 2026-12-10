@@ -7,6 +7,7 @@ import {
 	SUGGESTED_AGENT_ENGINE,
 	suggestionIdentityMode,
 } from "@/src/lib/agent-suggestion.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import { importAgentThread } from "@/src/lib/api/agent-threads.ts";
 import {
 	type AgentIdentityMode,
@@ -293,7 +294,7 @@ export function useOnboardingProfileFlow({
 											check.reason
 										)
 							)
-							.catch(() => null);
+							.catch(() => null); // createAgent below reports its own failure.
 			if (refusal) {
 				refused.push(refusal);
 				failed.push(suggestion);
@@ -367,6 +368,7 @@ export function useOnboardingProfileFlow({
 		setImporting(true);
 		const target = toTarget(getActiveNode());
 		const imported: string[] = [];
+		let failed = 0;
 		for (const group of threadGroups) {
 			for (const thread of group.threads) {
 				const result = await importAgentThread(
@@ -377,7 +379,16 @@ export function useOnboardingProfileFlow({
 				if (result?.conversationId) {
 					imported.push(result.conversationId);
 				}
+				failed += result ? 0 : 1; // One failure must not stop the rest.
 			}
+		}
+		if (failed > 0) {
+			sileo.error({
+				title: tlRef.current(
+					"{count, plural, one {# conversation} other {# conversations}} couldn't be imported",
+					{ count: failed }
+				),
+			});
 		}
 		setImportedConversationIds(imported);
 		setImporting(false);
@@ -402,7 +413,11 @@ export function useOnboardingProfileFlow({
 				setProfileJob(job);
 				setProfileStartedAt(job.startedAtMs);
 			})
-			.catch(() => goToTelegram());
+			.catch((error: unknown) => {
+				const t = tlRef.current;
+				toastActionError(t("Couldn't start building your profile"), error, t);
+				goToTelegram();
+			});
 	}, [
 		cloudSelection,
 		connections,
@@ -438,12 +453,16 @@ export function useOnboardingProfileFlow({
 		}
 		setCloudSelection(EMPTY_AGENT_SELECTION);
 		setSubmitting(true);
-		await setLaneAgentSelection(
+		const saved = await setLaneAgentSelection(
 			toTarget(getActiveNode()),
 			"cloud",
 			EMPTY_AGENT_SELECTION
 		).catch(() => false);
 		setSubmitting(false);
+		if (!saved) {
+			const t = tlRef.current;
+			sileo.error({ title: t("Could not save your cloud default. Try again.") });
+		}
 		await scanOnboardingThreads();
 	}, [getActiveNode, scanOnboardingThreads, submitting]);
 	useEffect(() => {
@@ -457,7 +476,7 @@ export function useOnboardingProfileFlow({
 		const interval = window.setInterval(() => {
 			void getProfileJobStatus(toTarget(getActiveNode()), profileJob.id)
 				.then(setProfileJob)
-				.catch(() => undefined);
+				.catch(() => undefined); // The next tick polls again.
 		}, 1000);
 		return () => window.clearInterval(interval);
 	}, [getActiveNode, phase, profileJob]);

@@ -158,6 +158,8 @@ export function ResultsMatrix({
 							return false;
 						}
 					} catch {
+						// A pattern that does not compile yet (still being typed)
+						// matches no rows, which the empty matrix shows.
 						return false;
 					}
 				} else if (

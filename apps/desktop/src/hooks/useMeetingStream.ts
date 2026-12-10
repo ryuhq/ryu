@@ -84,6 +84,7 @@ export function useMeetingStream(): void {
 			// A live frame proves the sidecar is up: drop back to the fast retry.
 			backoff = INITIAL_RECONNECT_DELAY_MS;
 			applyEvent(event);
+			// Refetch failures below land in each query's own error state.
 			switch (event.type) {
 				case "detected":
 					toast.info({
@@ -137,6 +138,7 @@ export function useMeetingStream(): void {
 				backoff = Math.min(backoff * 2, MAX_RECONNECT_DELAY_MS);
 			}
 		};
+		// `run` catches each stream failure and retries; nothing reaches here.
 		run().catch(() => undefined);
 
 		return () => {

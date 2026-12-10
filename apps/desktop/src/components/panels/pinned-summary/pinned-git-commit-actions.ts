@@ -240,6 +240,8 @@ export function pinnedGitCommitActions(
 			invalidateGitStatus(folder);
 			invalidateGitPullRequest(folder, branch);
 			if (action === "open" && result.pr_url) {
+				// The PR exists and its link is on screen (the "done" line and the PR
+				// summary), so a browser that will not open loses nothing.
 				await openExternal(result.pr_url).catch(() => undefined);
 			}
 		} catch (error) {

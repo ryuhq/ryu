@@ -13,10 +13,8 @@ export type ParticleShape =
 
 const GOLD = "#facc15";
 
-/** A soft snowflake: a dot that fades out at its edge. */
+/** A snowflake: a plain round dot with no glow around it. */
 function drawFlake(ctx: CanvasRenderingContext2D, size: number) {
-	ctx.shadowBlur = size * 2;
-	ctx.shadowColor = ctx.fillStyle as string;
 	ctx.beginPath();
 	ctx.arc(0, 0, size, 0, Math.PI * 2);
 	ctx.fill();

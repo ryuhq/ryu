@@ -43,8 +43,8 @@ inferred from the fact that the code is visible.
 ## Official binaries
 
 Binaries distributed by A Major Pte. Ltd. are governed by their own end-user
-license agreement, not by this file. Nothing here grants a right to
-redistribute those binaries.
+license agreement, [`EULA.md`](./EULA.md), not by this file. Nothing here grants
+a right to redistribute those binaries.
 
 ## Grants beyond this license
 

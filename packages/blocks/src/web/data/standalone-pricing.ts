@@ -62,7 +62,6 @@ export const PRICING_COPY = {
 	proDepositFee: formatBps(depositFee.proBps),
 	teamDepositFee: formatBps(depositFee.teamBps),
 	depositFeeMinimum: formatUsd(depositFee.minimumUsd),
-	depositFeeCap: formatUsd(depositFee.marginCapUsd),
 	boxSmallHour: formatUsdRate(box.smallHourUsd),
 	boxDefaultHour: formatUsdRate(box.defaultHourUsd),
 	boxLargeHour: formatUsdRate(box.largeHourUsd),

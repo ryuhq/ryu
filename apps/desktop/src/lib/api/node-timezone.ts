@@ -121,6 +121,7 @@ function authToken(): string | null {
 	try {
 		return getActiveToken();
 	} catch {
+		// No readable storage reads as signed out; the request below says so.
 		return null;
 	}
 }
@@ -145,7 +146,8 @@ async function request<S extends z.ZodType>(
 	if (!resp.ok) {
 		// The server's own sentence is far more useful than a status code here:
 		// "requires admin role" and "not a recognised IANA time zone" are both
-		// things the person looking at the row can act on.
+		// things the person looking at the row can act on. A non-JSON body still
+		// throws, with the status message.
 		const body = pluginRecord(await resp.json().catch(() => null));
 		throw new NodeTimeZoneError(
 			resp.status,

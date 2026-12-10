@@ -99,6 +99,8 @@ export function useAgents(): UseAgentsResult {
 				const target: ApiTarget = { url, token, userJwt };
 				const [engines, activeEngine] = await Promise.all([
 					fetchEngines(target),
+					// Only the "(active)" marker on one option reads this; without it
+					// the engine list still loads and works.
 					fetchActiveEngine(target).catch(() => null),
 				]);
 				return { engines, activeEngine };

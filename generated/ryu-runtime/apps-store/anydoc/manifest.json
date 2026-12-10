@@ -19,7 +19,7 @@
   "name": "AnyDoc",
   "version": "0.2.3",
   "stability": "experimental",
-  "description": "Document extraction through Firecrawl's MIT-licensed AnyDoc Rust library. It converts Word, PowerPoint, Excel, OpenDocument, RTF, EPUB, CSV, and text-based PDF files into GitHub-Flavored Markdown through the swappable `document.parse` capability. The local backend is fast and has no model or native-tool download, but it does not OCR scanned pages or fetch URLs. The same out-of-process backend also exposes an API-key-authenticated `/v1/extract` service for direct deployments.",
+  "description": "AnyDoc converts Word, PowerPoint, Excel and other document files, including text-based PDFs, into Markdown. It runs on your computer with no model or tool downloads, and it does not read scanned pages or fetch web links.",
   "icon": "document-attachment",
   "iconDither": { "from": 303, "to": "transparent", "direction": "down" },
   "tagline": "Fast local document extraction and API service",

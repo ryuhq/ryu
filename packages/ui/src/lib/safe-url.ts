@@ -16,6 +16,7 @@ export function safeHttpUrl(
 			? url.href
 			: null;
 	} catch {
+		// An unparseable URL is not safe to open; null means no link.
 		return null;
 	}
 }

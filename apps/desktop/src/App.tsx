@@ -54,6 +54,7 @@ import {
 } from "./lib/desktop-onboarding-state.ts";
 import { isRyuStandaloneApp } from "./lib/product.ts";
 import { useProductMode } from "./lib/product-mode.ts";
+import { useInterfaceCues } from "./lib/sounds/use-interface-cues.ts";
 // The signed-out first screen (and its largest paint) stays in the entry; every
 // screen past it loads on demand from `./boot/screens.ts`.
 import LoginPage from "./pages/LoginPage.tsx";
@@ -123,6 +124,7 @@ function MainApp({ hostSurface }: { hostSurface: AppSurface }) {
 	// poll. Show the full-screen spinner only until the session resolves the FIRST
 	// time; later focus-refetches keep the current screen mounted.
 	const [sessionSettledOnce, setSessionSettledOnce] = useState(false);
+	useInterfaceCues();
 	const updateStartupStatus = useUpdateStartupHealth(
 		vaultReady && nodesReady && sessionSettledOnce,
 		hostSurface === "desktop" && WINDOW_LABEL === "main"

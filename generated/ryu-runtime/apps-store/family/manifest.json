@@ -13,7 +13,7 @@
   "version": "0.1.0",
   "stability": "experimental",
   "category": "Productivity",
-  "description": "A shared family hub for Ryu: important dates with reminders, shared lists and chores, wishlists, and gift ideas that stay hidden from the person they are for. The node your family uses keeps the records; nothing is bought on your behalf.",
+  "description": "A shared family hub for Ryu with dates and reminders, shared lists and chores, and wishlists and gift ideas. Gift ideas stay hidden from the person they are for. Records stay on your family's computer and nothing is bought for you.",
   "tagline": "Birthdays, lists, and gift ideas in one place",
   "keywords": [
     "family",

@@ -7,6 +7,7 @@ import {
 	getLaneAgentSelection,
 	getPreference,
 } from "@/src/lib/api/preferences.ts";
+import { reportError } from "@/src/lib/crash.ts";
 import { useActiveNode } from "./useActiveNode.ts";
 
 /** Core preferences key holding the editor-AI config blob. */
@@ -63,6 +64,7 @@ export function deriveGatewayBase(nodeUrl: string): string {
 		);
 		return `${u.origin}/v1`;
 	} catch {
+		// An unparsable node URL has no port to derive from: the release pair.
 		return `http://127.0.0.1:${CORE_RELEASE_PORT + 1}/v1`;
 	}
 }
@@ -95,7 +97,8 @@ async function resolveDefaultAgent(
 	if (!agentId) {
 		return { model: "" };
 	}
-	const agents = await fetchAgents(target).catch(() => []);
+	// A failed read rejects: it is not "the agent has no model".
+	const agents = await fetchAgents(target);
 	const agent = agents.find((a) => a.id === agentId);
 	return { agentId, model: agent?.model?.trim() ?? "" };
 }
@@ -126,9 +129,9 @@ export function useRegisterEditorAi(): void {
 		};
 
 		const register = async () => {
-			const raw = await getPreference(target, EDITOR_AI_PREF_KEY).catch(
-				() => null
-			);
+			// An absent preference is already `null`. A failed read rejects, so an
+			// explicit "off" is never replaced by the default agent.
+			const raw = await getPreference(target, EDITOR_AI_PREF_KEY);
 
 			// An explicit preference: honour it exactly, including an explicit "off".
 			if (raw) {
@@ -160,12 +163,7 @@ export function useRegisterEditorAi(): void {
 				}
 			}
 
-			const fallback: ResolvedEditorAgent = await resolveDefaultAgent(
-				target
-			).catch(() => ({
-				agentId: undefined,
-				model: "",
-			}));
+			const fallback: ResolvedEditorAgent = await resolveDefaultAgent(target);
 			if (cancelled) {
 				return;
 			}
@@ -178,9 +176,12 @@ export function useRegisterEditorAi(): void {
 			});
 		};
 
-		register().catch(() => {
+		register().catch((error: unknown) => {
 			if (!cancelled) {
+				// The editor falls back to its offline stream; report why, since it
+				// would otherwise read as "not configured".
 				setEditorAiConfig({ enabled: false });
+				reportError(error, { tags: { area: "editor-ai" } });
 			}
 		});
 

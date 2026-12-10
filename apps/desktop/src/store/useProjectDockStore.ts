@@ -37,6 +37,8 @@ interface PersistedPinnedTab {
 
 type PersistedByFolder = Record<string, PersistedPinnedTab[]>;
 
+// The schema's catch fallbacks drop one malformed stored tab or uid instead of
+// losing every folder's pinned tabs.
 const persistedTab = z.object({
 	kind: z.string().refine((kind) => kind.trim().length > 0),
 	label: z.string(),
@@ -65,6 +67,7 @@ function loadPersisted(): PersistedByFolder {
 		}
 		return out;
 	} catch {
+		// Storage blocked or a corrupt value: start with no pinned tabs.
 		return {};
 	}
 }

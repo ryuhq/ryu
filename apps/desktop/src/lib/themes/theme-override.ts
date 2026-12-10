@@ -59,6 +59,7 @@ function storage(): Storage | null {
 	try {
 		return typeof localStorage === "undefined" ? null : localStorage;
 	} catch {
+		// Feature detection: a host that denies storage access has none.
 		return null;
 	}
 }
@@ -108,6 +109,7 @@ export function readStoredThemeOverride(): ThemeOverride | null {
 		const raw = storage()?.getItem(THEME_OVERRIDE_STORAGE_KEY) ?? null;
 		return raw === null ? null : sanitizeThemeOverride(JSON.parse(raw));
 	} catch {
+		// Malformed or unreadable: no override, so the user's own theme paints.
 		return null;
 	}
 }
@@ -189,6 +191,7 @@ export function interfaceColorThemesEnabled(): boolean {
 	try {
 		return storage()?.getItem(INTERFACE_COLOR_THEMES_KEY) !== "false";
 	} catch {
+		// Unreadable storage: the documented default applies.
 		return INTERFACE_COLOR_THEMES_DEFAULT;
 	}
 }
@@ -253,6 +256,7 @@ export function userPresetId(dark: boolean): string {
 	try {
 		return storage()?.getItem(key) ?? fallback;
 	} catch {
+		// Unreadable storage: the default preset for this mode applies.
 		return fallback;
 	}
 }

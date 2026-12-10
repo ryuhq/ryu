@@ -47,6 +47,7 @@ export function getImageEditorModelPreferences(): ImageEditorModelPreferences {
 		}
 		return parseImageEditorModelPreferences(JSON.parse(raw));
 	} catch {
+		// Unreadable or corrupt stored choice: use the default models.
 		return { ...DEFAULT_IMAGE_EDITOR_MODELS };
 	}
 }
@@ -69,6 +70,7 @@ export function saveImageEditorModelPreferences(
 		localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
 		return true;
 	} catch {
+		// Not silent: false makes the image editor show its "could not be saved" error.
 		return false;
 	}
 }

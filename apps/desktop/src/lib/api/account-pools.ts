@@ -5,8 +5,11 @@
 // provider accounts. An agent that is limited to a pool rotates only over that
 // pool's accounts. An agent on Auto tries every saved account of a provider,
 // one after another, and an agent's backup models run in order when no account
-// can serve the model a request names. Pools, assignments and backups hold ids
-// and model names only, never a credential.
+// can serve the model a request names. An agent's subagents share its account,
+// get an account of their own each among the agent's accounts, or get one each
+// from another pool, and the list reports how many live sessions sit on each
+// pooled account. Pools, assignments and backups hold ids and model names
+// only, never a credential.
 
 import { z } from "zod";
 import { ApiError, type ApiTarget, request } from "./client.ts";
@@ -32,6 +35,25 @@ export interface BackupModel {
 /** Which accounts an agent may use: all as before, Auto, or one pool. */
 export type AgentAccountMode = "none" | "auto" | "pool";
 
+/**
+ * Which accounts the subagents of an agent use: the agent's own account, an
+ * account of their own each among the agent's accounts, or an account of
+ * their own each from another pool (`poolId`).
+ */
+export type SubagentAccountMode = "same" | "spread" | "pool";
+
+export interface SubagentAccounts {
+	mode: SubagentAccountMode;
+	poolId?: string;
+}
+
+/** How many live sessions sit on one pooled account right now. */
+export interface LiveSessions {
+	accountId: string;
+	providerId: string;
+	sessions: number;
+}
+
 export interface AccountPoolCatalog {
 	/** Agent id to pool id. An agent that is absent has no pool. */
 	agents: Record<string, string>;
@@ -39,11 +61,17 @@ export interface AccountPoolCatalog {
 	auto?: string[];
 	/** Agent id to its backup models, in the order they are tried. */
 	backups?: Record<string, BackupModel[]>;
+	/** Pooled accounts with live sessions. Accounts with none are left out. */
+	liveSessions?: LiveSessions[];
 	/** Present only on a Core that has Auto and backups. */
 	maxBackups?: number;
 	maxPoolAccounts: number;
 	maxPools: number;
 	pools: AccountPool[];
+	/** Present only on a Core that spreads subagents over accounts. */
+	subagentModes?: SubagentAccountMode[];
+	/** Agent id to its stored choice. An agent that is absent has the default. */
+	subagents?: Record<string, SubagentAccounts>;
 }
 
 export interface AgentAccountPool {
@@ -52,6 +80,8 @@ export interface AgentAccountPool {
 	mode?: AgentAccountMode;
 	/** `null` when the agent has no pool. */
 	poolId: string | null;
+	/** Absent when the agent has the default. */
+	subagents?: SubagentAccounts;
 }
 
 const memberSchema = z.object({
@@ -67,20 +97,34 @@ const backupSchema = z.object({
 	model: z.string(),
 	providerId: z.string(),
 });
+const subagentModeSchema = z.enum(["same", "spread", "pool"]);
+const subagentsSchema = z.object({
+	mode: subagentModeSchema,
+	poolId: z.string().optional(),
+});
+const liveSessionsSchema = z.object({
+	accountId: z.string(),
+	providerId: z.string(),
+	sessions: z.number(),
+});
 const catalogSchema: z.ZodType<AccountPoolCatalog> = z.object({
 	agents: z.record(z.string(), z.string()),
 	auto: z.array(z.string()).optional(),
 	backups: z.record(z.string(), z.array(backupSchema)).optional(),
+	liveSessions: z.array(liveSessionsSchema).optional(),
 	maxBackups: z.number().optional(),
 	maxPoolAccounts: z.number(),
 	maxPools: z.number(),
 	pools: z.array(poolSchema),
+	subagentModes: z.array(subagentModeSchema).optional(),
+	subagents: z.record(z.string(), subagentsSchema).optional(),
 });
 const assignmentSchema: z.ZodType<AgentAccountPool> = z.object({
 	agentId: z.string(),
 	backups: z.array(backupSchema).optional(),
 	mode: z.enum(["none", "auto", "pool"]).optional(),
 	poolId: z.string().nullable(),
+	subagents: subagentsSchema.optional(),
 });
 
 const BASE = "/api/pi-config/providers/account-pools";
@@ -129,6 +173,48 @@ export function agentAccountMode(
 		return "pool";
 	}
 	return catalog.auto?.includes(agentId) ? "auto" : "none";
+}
+
+/** Whether the node's Core gives subagents accounts of their own. */
+export function supportsSubagentAccounts(catalog: AccountPoolCatalog): boolean {
+	return Array.isArray(catalog.subagentModes);
+}
+
+/**
+ * The accounts an agent's subagents use: the stored choice, or Core's
+ * default. With nothing stored, an agent with a pool or on Auto spreads its
+ * subagents and any other agent shares its account with them. A stored pool
+ * that no longer exists reads as the default, as Core treats it.
+ */
+export function agentSubagentAccounts(
+	catalog: AccountPoolCatalog,
+	agentId: string
+): SubagentAccounts {
+	const stored = catalog.subagents?.[agentId];
+	if (stored?.mode === "same") {
+		return { mode: "same" };
+	}
+	if (
+		stored?.mode === "pool" &&
+		catalog.pools.some((pool) => pool.id === stored.poolId)
+	) {
+		return { mode: "pool", poolId: stored.poolId };
+	}
+	return {
+		mode: agentAccountMode(catalog, agentId) === "none" ? "same" : "spread",
+	};
+}
+
+/** The live sessions on one pooled account; 0 when Core reports none. */
+export function liveSessionsOn(
+	catalog: AccountPoolCatalog,
+	member: AccountPoolMember
+): number {
+	const key = memberKey(member);
+	return (
+		catalog.liveSessions?.find((entry) => memberKey(entry) === key)?.sessions ??
+		0
+	);
 }
 
 /** `list` with the entry at `index` moved one place up (-1) or down (1). */
@@ -210,7 +296,8 @@ export async function setAgentAccountPool(
 /**
  * Put an agent on Auto, on one pool (`poolId` is then required) or on
  * neither, and replace its backup models when `backups` is given. A missing
- * `backups` keeps the stored list.
+ * `backups` keeps the stored list, and a missing `subagents` keeps the
+ * accounts its subagents use.
  */
 export async function setAgentAccountMode(
 	target: ApiTarget,
@@ -219,6 +306,7 @@ export async function setAgentAccountMode(
 		backups?: BackupModel[];
 		mode: AgentAccountMode;
 		poolId?: string | null;
+		subagents?: SubagentAccounts;
 	}
 ): Promise<AgentAccountPool> {
 	const body: Record<string, unknown> = { mode: input.mode };
@@ -227,6 +315,9 @@ export async function setAgentAccountMode(
 	}
 	if (input.backups) {
 		body.backups = input.backups;
+	}
+	if (input.subagents) {
+		body.subagents = input.subagents;
 	}
 	return await request<AgentAccountPool>(
 		target,

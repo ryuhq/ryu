@@ -37,6 +37,7 @@ import { useCreditsWallet } from "@/src/hooks/useCreditsWallet.ts";
 import { useFeatureFlag } from "@/src/hooks/useFeatureFlag.ts";
 import { useOrgBillingStatus } from "@/src/hooks/useOrgBillingStatus.ts";
 import { useUserAvailability } from "@/src/hooks/useUserAvailability.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 // # 0.1.0: Capture toggle disabled — uncomment with the User Nav item below.
 // import { CaptureToggleMenuItem } from "./CaptureToggleMenuItem.tsx";
 import { formatMicroUsd } from "@/src/lib/api/credits.ts";
@@ -227,7 +228,9 @@ export function NavUser(props: NavUserProps) {
 	);
 	const openWeb = (path: string) => {
 		openExternal(`${FRONTEND_URL.replace(TRAILING_SLASH_RE, "")}${path}`).catch(
-			() => undefined
+			(error: unknown) => {
+				toastActionError(tl("Couldn't open the link"), error, tl);
+			}
 		);
 	};
 	const openPricing = () => openWeb("/pricing");

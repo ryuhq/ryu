@@ -32,6 +32,7 @@ export const activityJsonValueSchema: z.ZodType<AppJsonValue> = z.lazy(() =>
 				(entry) => activityJsonValueSchema.safeParse(entry).success
 			);
 		} catch {
+			// A value that throws while read (getter, proxy) is not valid JSON.
 			return false;
 		}
 	})

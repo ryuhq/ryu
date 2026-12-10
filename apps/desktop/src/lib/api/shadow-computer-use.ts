@@ -117,6 +117,7 @@ export async function getShadowComputerUseConfig(): Promise<ShadowComputerUseCon
 		}
 		return parseComputerUseConfig(await response.json());
 	} catch {
+		// Lenient probe: null means "not available"; settings use the Strict reader to show failures.
 		return null;
 	}
 }

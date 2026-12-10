@@ -16,6 +16,7 @@ import {
 	SettingsSection,
 } from "@/src/components/settings/shared/settings-items.tsx";
 import { useAgentCapabilities } from "@/src/hooks/useAgentCapabilities.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import type {
 	CapabilityOverrides,
 	CapabilityReport,
@@ -143,9 +144,11 @@ export function AgentCapabilitiesPanel({
 				vision: report.overrides.vision ?? null,
 			};
 			next[key] = triToOverride(tri);
-			setOverrides(next).catch(() => undefined);
+			setOverrides(next).catch((error) => {
+				toastActionError(tl("Could not save agent settings"), error, tl);
+			});
 		},
-		[setOverrides]
+		[setOverrides, tl]
 	);
 
 	return (

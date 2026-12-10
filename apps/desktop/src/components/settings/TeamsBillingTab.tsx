@@ -187,6 +187,8 @@ function TeamsBillingTabForOrg({
 		return (
 			<TeamsBillingLoadFailed
 				onRetry={() => {
+					// A failed refetch lands in each query's error state, which keeps
+					// this card on screen.
 					subQuery.refetch().catch(() => undefined);
 					walletQuery.refetch().catch(() => undefined);
 					roleQuery.refetch().catch(() => undefined);
@@ -434,6 +436,7 @@ function TeamsBillingTabForOrg({
 					<TeamsBillingAccessUnavailable
 						isFetching={permissionsQuery.isFetching}
 						onRetry={() => {
+							// A failed refetch keeps this card up through the query's error.
 							permissionsQuery.refetch().catch(() => undefined);
 						}}
 					/>

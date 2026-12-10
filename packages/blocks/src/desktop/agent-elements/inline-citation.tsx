@@ -8,6 +8,7 @@ import {
 import { formatNumber } from "@ryu/ui/lib/number-format.ts";
 import { cn } from "@ryu/ui/lib/utils";
 import type React from "react";
+import { useAgentLinkHref } from "./outbound-link-tagging.ts";
 
 /**
  * A source cited by an assistant turn, mirroring the AI SDK "InlineCitation"
@@ -22,13 +23,24 @@ export interface Citation {
 	url: string;
 }
 
-function safeCitationUrl(value: string): string | null {
+/**
+ * The address a citation opens, or null when it is no web address. A citation
+ * is always a source of an agent's turn, so it opens at the address for agent
+ * links of this chat (`agentHref` from `useAgentLinkHref`, Ryu's source tag in
+ * Ryu's own apps). The host name and the title shown beside it are read from
+ * the citation's own address.
+ */
+function safeCitationUrl(
+	value: string,
+	agentHref: (url: string) => string
+): string | null {
 	try {
 		const url = new URL(value);
 		return url.protocol === "http:" || url.protocol === "https:"
-			? url.href
+			? agentHref(url.href)
 			: null;
 	} catch {
+		// Not a URL: no link, like any unsafe scheme.
 		return null;
 	}
 }
@@ -37,6 +49,7 @@ function hostnameOf(url: string): string {
 	try {
 		return new URL(url).hostname.replace(/^www\./, "");
 	} catch {
+		// Not a URL: show the raw text as the label.
 		return url;
 	}
 }
@@ -126,7 +139,7 @@ export function InlineCitationSource({
 	title: string;
 	url: string;
 }) {
-	const safeUrl = safeCitationUrl(url);
+	const safeUrl = safeCitationUrl(url, useAgentLinkHref());
 	return (
 		<div className={cn("flex flex-col gap-1 p-3", className)}>
 			{safeUrl ? (
@@ -178,7 +191,7 @@ export function InlineCitationQuote({
  * title / host / snippet (AICSS inline-citations pattern).
  */
 export function CitationMarkLink({ citation }: { citation: Citation }) {
-	const safeUrl = safeCitationUrl(citation.url);
+	const safeUrl = safeCitationUrl(citation.url, useAgentLinkHref());
 	return (
 		<InlineCitation className="mx-0.5">
 			<InlineCitationCard>
@@ -234,13 +247,14 @@ export function CitationPill({ citation }: { citation: Citation }) {
  * Each row is `n · title · host ↗`. Empty when the turn used no web tools.
  */
 export function CitationSources({ citations }: { citations: Citation[] }) {
+	const agentHref = useAgentLinkHref();
 	if (citations.length === 0) {
 		return null;
 	}
 	return (
 		<div className="mt-3 flex flex-col gap-1.5 border-border border-t pt-2.5">
 			{citations.map((citation) => {
-				const safeUrl = safeCitationUrl(citation.url);
+				const safeUrl = safeCitationUrl(citation.url, agentHref);
 				if (!safeUrl) {
 					return null;
 				}

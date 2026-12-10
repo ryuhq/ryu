@@ -56,6 +56,7 @@ export function isWidgetAvailablePart(
 	try {
 		return widgetPartSchema.safeParse(value).success;
 	} catch {
+		// A throwing payload shows the unavailable row, as documented above.
 		return false;
 	}
 }

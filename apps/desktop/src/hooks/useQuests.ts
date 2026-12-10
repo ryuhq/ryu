@@ -57,6 +57,7 @@ export function useQuests(): UseQuestsResult {
 		queryFn: () => listQuests(target),
 	});
 
+	// A failed refetch lands in `listQuery.error`; these promises carry nothing.
 	const invalidate = useCallback(() => {
 		Promise.resolve(qc.invalidateQueries({ queryKey: listKey })).catch(
 			() => undefined

@@ -17,7 +17,7 @@
   "version": "0.1.1",
   "stability": "experimental",
   "category": "Security",
-  "description": "A local-first security workbench for reviewing authorized repositories, validating static findings, and keeping scan evidence and safe remediation proposals together.",
+  "description": "A workbench for reviewing code repositories you are authorized to scan. It checks the findings from static scans and keeps scan evidence and safe fix proposals together.",
   "tagline": "Find, confirm, and safely fix vulnerabilities",
   "keywords": [
     "security",

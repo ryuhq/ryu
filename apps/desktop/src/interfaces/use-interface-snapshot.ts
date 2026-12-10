@@ -76,6 +76,8 @@ function readFolderProjectMap(nodeUrl: string): FolderProjectMap {
 			localStorage.getItem(folderProjectMapKey(nodeUrl))
 		);
 	} catch {
+		// Storage blocked: folder projects publish under their own ids, as before
+		// any migration.
 		return {};
 	}
 }

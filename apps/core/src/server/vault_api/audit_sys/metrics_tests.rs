@@ -110,7 +110,10 @@ async fn retry_leases_waiting_for_their_revoke_are_counted() {
             .unwrap()
     };
     let now = crate::vault::now_millis();
-    assert_eq!(pending(&metrics_snapshot(&*admin.store.conn.lock().await, now)), 0);
+    assert_eq!(
+        pending(&metrics_snapshot(&*admin.store.conn.lock().await, now)),
+        0
+    );
     admin
         .store
         .lease_record_for_revoke(

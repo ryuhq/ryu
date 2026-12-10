@@ -84,6 +84,7 @@ export function loginUrlPrefill(site: string | undefined): string {
 	try {
 		url = new URL(site);
 	} catch {
+		// Not a URL: no suggestion, the person types the login URL instead.
 		return "";
 	}
 	if (

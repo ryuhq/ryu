@@ -14,6 +14,7 @@ use serde_json::json;
 use super::model::{Catalog, PoolAccount, PoolError, MAX_POOLS, MAX_POOL_ACCOUNTS};
 use super::modes::{Backup, Mode, MAX_BACKUPS};
 use super::store::{self, EditError};
+use super::subagents::{self, SubagentAccounts};
 use crate::server::preferences::PreferencesStore;
 use crate::server::ServerState;
 
@@ -37,7 +38,8 @@ pub struct UpdatePool {
 
 /// `{"poolId": null}` clears the agent's pool and Auto. `mode` ("none",
 /// "auto", "pool") wins over the bare `poolId` when both are sent; `poolId`
-/// counts only for "pool". A missing `backups` keeps the agent's backups.
+/// counts only for "pool". A missing `backups` keeps the agent's backups, and
+/// a missing `subagents` keeps the accounts its subagents use.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AgentPool {
@@ -47,17 +49,24 @@ pub struct AgentPool {
     pub mode: Option<Mode>,
     #[serde(default)]
     pub backups: Option<Vec<Backup>>,
+    #[serde(default)]
+    pub subagents: Option<SubagentAccounts>,
 }
 
-/// What an agent uses: its mode, its pool (for "pool") and its backups.
+/// What an agent uses: its mode, its pool (for "pool"), its backups and, when
+/// one is stored, the accounts its subagents use (absent is the default).
 fn agent_view(catalog: &Catalog, agent_id: &str) -> serde_json::Value {
     let mode = catalog.mode_of(agent_id);
-    json!({
+    let mut view = json!({
         "agentId": agent_id,
         "mode": mode,
         "poolId": (mode == Mode::Pool).then(|| catalog.agents.get(agent_id)).flatten(),
         "backups": catalog.backups_of(agent_id),
-    })
+    });
+    if let Some(choice) = catalog.subagents.get(agent_id) {
+        view["subagents"] = json!(choice);
+    }
+    view
 }
 
 fn failure(error: EditError) -> Response {
@@ -90,6 +99,9 @@ pub(crate) async fn list(preferences: &PreferencesStore) -> Response {
             "agents": catalog.agents,
             "auto": catalog.auto,
             "backups": catalog.backups,
+            "subagents": catalog.subagents,
+            "subagentModes": subagents::MODES,
+            "liveSessions": subagents::live_view(&catalog),
             "maxPools": MAX_POOLS,
             "maxPoolAccounts": MAX_POOL_ACCOUNTS,
             "maxBackups": MAX_BACKUPS,
@@ -250,6 +262,9 @@ pub(crate) async fn assign(
         catalog.set_mode(agent_id, mode, body.pool_id.as_deref())?;
         if let Some(backups) = body.backups {
             catalog.set_backups(agent_id, backups)?;
+        }
+        if let Some(choice) = body.subagents {
+            catalog.set_subagents(agent_id, choice)?;
         }
         Ok(())
     })

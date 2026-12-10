@@ -213,9 +213,12 @@ export function useUniversalPickerState({
 				provider: providerId,
 				model,
 				thinkingLevel: thinkingLevel ?? config?.thinkingLevel ?? null,
-			}).catch(() => {
-				// A failed save leaves the previous config in place; the query
-				// invalidation the mutation triggers re-reads ground truth.
+			}).catch((error) => {
+				// The previous config stays; tell the person the pick did not take.
+				sileo.error({
+					title:
+						error instanceof Error ? error.message : "Could not switch model",
+				});
 			});
 		},
 		[onSelectAgent, save, config]
@@ -236,6 +239,7 @@ export function useUniversalPickerState({
 				stem
 			)
 				.then((res) => {
+					// A failed refetch shows in the active-model query's own state.
 					queryClient
 						.invalidateQueries({ queryKey: ["models", "active", node.url] })
 						.catch(() => undefined);

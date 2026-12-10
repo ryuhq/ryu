@@ -98,6 +98,7 @@ export function parseVisibilityDragPayload(
 		const parsed = visibilityDragPayloadSchema.safeParse(JSON.parse(value));
 		return parsed.success ? parsed.data : null;
 	} catch {
+		// A drag without our JSON payload is not a visibility drop.
 		return null;
 	}
 }

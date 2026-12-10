@@ -4,7 +4,10 @@
 // is limited to a pool rotates only over that pool's accounts, so accounts
 // that lack a model never serve an agent that needs it. This section creates,
 // renames and deletes pools and picks their accounts; the agent's own settings
-// choose which pool the agent uses (`AgentAccountPoolPanel`).
+// choose which pool the agent uses (`AgentAccountPoolPanel`). On a Core that
+// reports them, each pool also lists the live sessions on each of its accounts
+// (`AccountPoolLiveSessions`), read again every 15 seconds while the section
+// is open.
 //
 // Everything is stored and enforced by Core
 // (`/api/pi-config/providers/account-pools`). A pool holds account ids only.
@@ -32,7 +35,11 @@ import {
 } from "@/src/lib/api/account-pools.ts";
 import { ApiError, toTarget } from "@/src/lib/api/client.ts";
 import type { PiProvider } from "@/src/lib/api/pi-config.ts";
+import { AccountPoolLiveSessions } from "./AccountPoolLiveSessions.tsx";
 import { SettingsCard, SettingsSection } from "./shared/settings-items.tsx";
+
+/** How often the live sessions are read again while the section is open. */
+const LIVE_SESSIONS_REFRESH_MS = 15_000;
 
 interface Draft {
 	members: AccountPoolMember[];
@@ -85,14 +92,30 @@ export function AccountPoolsSettings({
 	const query = useQuery({
 		queryKey,
 		queryFn: () => fetchAccountPools(target),
+		// Only a Core that reports live sessions has a number that goes stale.
+		refetchInterval: (current) =>
+			current.state.data?.liveSessions ? LIVE_SESSIONS_REFRESH_MS : false,
 	});
 	const formId = useId();
 	const [draft, setDraft] = useState<Draft | null>(null);
 	const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const groups = useMemo(() => poolAccountGroups(providers), [providers]);
+	const labels = useMemo(() => {
+		const byKey = new Map<string, string>();
+		for (const group of groups) {
+			for (const account of group.accounts) {
+				const { accountId } = account;
+				const key = memberKey({ accountId, providerId: group.providerId });
+				byKey.set(key, account.label);
+			}
+		}
+		return byKey;
+	}, [groups]);
+	const labelOf = (member: AccountPoolMember) => labels.get(memberKey(member));
 
 	const refresh = () => {
+		// A failed refetch already shows through query.isError below.
 		queryClient.invalidateQueries({ queryKey }).catch(() => undefined);
 	};
 	const save = useMutation({
@@ -185,6 +208,11 @@ export function AccountPoolsSettings({
 											})}
 										</span>
 									</p>
+									<AccountPoolLiveSessions
+										catalog={catalog}
+										labelOf={labelOf}
+										pool={pool}
+									/>
 								</div>
 								{confirmDelete === pool.id ? (
 									<div className="flex flex-wrap items-center gap-2">

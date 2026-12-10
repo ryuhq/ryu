@@ -86,7 +86,10 @@ async fn lock_and_unlock_are_validated_cached_and_audited() {
     let mut target = lock(SecretScope::Team, " team-1 ");
     target.path = Some("db/".into());
     target.reason = "incident 42".into();
-    let held = store.lock_namespace(target.clone(), &admin()).await.unwrap();
+    let held = store
+        .lock_namespace(target.clone(), &admin())
+        .await
+        .unwrap();
     assert!(held.id.starts_with("vnl_"));
     assert_eq!(held.scope_id, "team-1");
     assert_eq!(held.path.as_deref(), Some("/db"));
@@ -170,7 +173,10 @@ async fn a_locked_subtree_refuses_writes_deletes_reveals_and_resolution() {
         .current_values(&crate::plugin_secrets::kv::ListFilter::default())
         .await
         .unwrap();
-    let owners: Vec<&str> = bulk.iter().map(|(info, _)| info.scope_id.as_str()).collect();
+    let owners: Vec<&str> = bulk
+        .iter()
+        .map(|(info, _)| info.scope_id.as_str())
+        .collect();
     assert_eq!(owners, vec!["u-2"]);
 
     store.unlock_namespace(&held.id, &actor).await.unwrap();

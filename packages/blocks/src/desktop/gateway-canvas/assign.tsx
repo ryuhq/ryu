@@ -324,6 +324,7 @@ function AssignForm({
 					disabled={busy || !target}
 					loading={busy}
 					onClick={() => {
+						// submit shows its own failures in the dialog's error line.
 						submit().catch(() => undefined);
 					}}
 					type="button"

@@ -237,6 +237,7 @@ export function jwtSubject(token: string | null | undefined): string | null {
 		}
 		return null;
 	} catch {
+		// Documented above: a token that is not a decodable JWT has no subject.
 		return null;
 	}
 }

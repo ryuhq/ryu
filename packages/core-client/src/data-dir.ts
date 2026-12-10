@@ -67,6 +67,7 @@ function readPointer(path: string): string | null {
 	try {
 		raw = readFileSync(path, "utf8");
 	} catch {
+		// No pointer file is the normal case: the data dir was never relocated.
 		return null;
 	}
 	try {

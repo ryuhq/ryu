@@ -58,6 +58,7 @@ export default function InterfaceReel() {
 	useEffect(() => {
 		ensureGameDisplayFont();
 		ensureLobbyDisplayFont();
+		// A missing pixel font only falls back to the next font in the stack.
 		loadPixelFont().catch(() => undefined);
 		if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
 			return;

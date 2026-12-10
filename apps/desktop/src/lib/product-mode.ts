@@ -21,6 +21,7 @@ function storage(): Storage | null {
 	try {
 		return globalThis.localStorage ?? null;
 	} catch {
+		// Storage access can throw when blocked; callers treat null as no storage.
 		return null;
 	}
 }
@@ -45,6 +46,7 @@ function readLastUsedRealm(): ProductMode {
 		const stored = storage()?.getItem(STORAGE_KEY) ?? null;
 		return isProductMode(stored) ? stored : "bot";
 	} catch {
+		// Storage blocked: the default realm.
 		return "bot";
 	}
 }
@@ -54,6 +56,7 @@ export function readStartupRealm(): StartupRealm {
 		const stored = storage()?.getItem(STARTUP_REALM_KEY) ?? null;
 		return isStartupRealm(stored) ? stored : DEFAULT_STARTUP_REALM;
 	} catch {
+		// Storage blocked: the default startup realm.
 		return DEFAULT_STARTUP_REALM;
 	}
 }

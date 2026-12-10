@@ -122,6 +122,7 @@ export async function listMentionTargetUsers(
 				: []
 		);
 	} catch {
+		// Fails closed by contract (see notifications.test.ts): no recipients.
 		return [];
 	}
 }

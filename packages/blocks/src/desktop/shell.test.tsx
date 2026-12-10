@@ -46,3 +46,30 @@ test("trust mode keeps the landing showcase focused on existing AI tools", () =>
 	expect(html).not.toContain("Agents");
 	expect(html).not.toContain("Sessions");
 });
+
+test("the sample account row and node name stay unless a caller replaces them", () => {
+	const sample = renderToStaticMarkup(
+		<DesktopShell>
+			<div>Transcript</div>
+		</DesktopShell>
+	);
+	const custom = renderToStaticMarkup(
+		<DesktopShell footer={<div>Signed out</div>} nodeLabel="Studio Mac">
+			<div>Transcript</div>
+		</DesktopShell>
+	);
+	const bare = renderToStaticMarkup(
+		<DesktopShell footer={null}>
+			<div>Transcript</div>
+		</DesktopShell>
+	);
+
+	expect(sample).toContain("Jia Wei");
+	expect(sample).toContain("Your computer");
+	expect(custom).toContain("Signed out");
+	expect(custom).not.toContain("Jia Wei");
+	expect(custom).toContain('data-ryu-i18n="off">Studio Mac<');
+	expect(custom).not.toContain("Your computer");
+	expect(bare).not.toContain("Jia Wei");
+	expect(bare).not.toContain('data-slot="sidebar-footer"');
+});

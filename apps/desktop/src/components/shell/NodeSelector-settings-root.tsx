@@ -304,7 +304,7 @@ export function NodeSelectorSettingsRoot({
 					}}
 					tint="gray"
 				>
-					{simpleInterface ? "Device settings" : "Gateway settings"}
+					Computer settings
 				</PanelRow>
 				<PanelRow
 					icon={Share08Icon}

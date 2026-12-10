@@ -85,9 +85,14 @@ export function useSafeMode(target: ApiTarget, pollInterval?: number) {
 					return;
 				}
 				if (isLocalNode(scope.target)) {
-					await restartRyuCore().catch(() => undefined);
-					if (owns(signal)) {
-						await refresh();
+					// A failed restart leaves the change unapplied, so it rejects to
+					// the caller (every caller toasts) after the state is re-read.
+					try {
+						await restartRyuCore();
+					} finally {
+						if (owns(signal)) {
+							await refresh();
+						}
 					}
 				} else {
 					setResult((old) =>

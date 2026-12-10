@@ -1,5 +1,5 @@
 .heading {
-	font-size: clamp(2.75rem, 7vw, 6.5rem) !important;
+	font-size: clamp(2.25rem, 4.5vw, 4rem) !important;
 }
 
 /* A low violet glow along the horizon, in the night sky's own purple. */

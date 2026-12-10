@@ -159,6 +159,7 @@ export function DownloadCenter({
 				actions={
 					<>
 						<TrayRefreshButton onRefresh={refresh} />
+						{/* Both clears toast their own failures (useDownloadBulkActions). */}
 						{finished.length > 0 || active.length > 0 ? (
 							<>
 								{active.length > 0 ? (

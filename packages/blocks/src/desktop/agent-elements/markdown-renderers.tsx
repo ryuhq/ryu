@@ -1,5 +1,7 @@
 "use client";
 import { useLiteralMessages } from "@ryu/i18n/react";
+import { parseVideoLink } from "@ryu/ui/components/video-player/video-link.ts";
+import { VideoLinkEmbed } from "@ryu/ui/components/video-player/video-link-embed.tsx";
 import {
 	isNativeBoolean,
 	isNativeObjectLike,
@@ -9,6 +11,7 @@ import { cn } from "@ryu/ui/lib/utils";
 import {
 	type AnchorHTMLAttributes,
 	createContext,
+	type HTMLAttributes,
 	type ImgHTMLAttributes,
 	isValidElement,
 	type ReactNode,
@@ -22,6 +25,7 @@ import {
 	type Components,
 	type ControlsConfig,
 	type CustomRendererProps,
+	type ExtraProps,
 	StreamdownContext,
 	type StreamdownProps,
 	useIsCodeFenceIncomplete,
@@ -40,8 +44,10 @@ import {
 	decodeMentionLabel,
 	type FileReference,
 	type MarkdownTone,
+	type OpenLinkHandler,
 	safeMarkdownDestination,
 } from "./markdown-content.ts";
+import { MarkdownExternalLink } from "./markdown-external-link.tsx";
 import { MermaidBlock } from "./markdown-mermaid.tsx";
 import { MarkdownResponseImages } from "./markdown-response-images.ts";
 import { ExpandableMarkdownTable } from "./markdown-table.tsx";
@@ -83,9 +89,11 @@ export interface MarkdownRenderContextValue {
 	fileReferences?: FileReference[];
 	mentionItems?: MentionItem[];
 	onOpenFile?: (path: string) => void;
-	onOpenLink?: (url: string) => void;
+	onOpenLink?: OpenLinkHandler;
 	onOpenMention?: (item: MentionItem) => void;
 	previewResolvers?: LinkPreviewResolvers;
+	/** True for an agent's own text: its web links get Ryu's source tag. */
+	tagOutboundLinks?: boolean;
 	tone: MarkdownTone;
 	wideBlocks: boolean;
 }
@@ -106,6 +114,7 @@ function MarkdownLink({ href, children, ...props }: AnchorProps) {
 		onOpenLink,
 		onOpenMention,
 		previewResolvers,
+		tagOutboundLinks,
 	} = useContext(MarkdownRenderContext);
 	const tl = useLiteralMessages();
 	if (!href) {
@@ -231,35 +240,66 @@ function MarkdownLink({ href, children, ...props }: AnchorProps) {
 	if (!destination) {
 		return <span>{children}</span>;
 	}
-	const isExternal = /^(?:https?:|mailto:)/i.test(destination);
-	const link = (
-		<a
-			{...props}
-			className="text-primary underline-offset-2 hover:underline"
-			href={destination}
-			onClick={
-				isExternal && onOpenLink
-					? (event) => {
-							event.preventDefault();
-							onOpenLink(destination);
-						}
-					: undefined
-			}
-			rel={isExternal ? "noopener noreferrer" : undefined}
-			target={isExternal ? "_blank" : undefined}
+	return (
+		<MarkdownExternalLink
+			anchorProps={props}
+			destination={destination}
+			onOpenLink={onOpenLink}
+			previewResolvers={previewResolvers}
+			tagOutbound={tagOutboundLinks}
 		>
 			{children}
-		</a>
+		</MarkdownExternalLink>
 	);
-	return destination.startsWith("http") ? (
-		<LinkPreview
-			resolvers={previewResolvers}
-			target={{ kind: "website", value: destination }}
+}
+
+/** The hast element Streamdown hands a paragraph renderer. */
+type MarkdownElementNode = NonNullable<ExtraProps["node"]>;
+
+/**
+ * The href of a paragraph that holds nothing but one link, or null. Only a
+ * link on its own line becomes a player: a link inside a sentence stays a
+ * link, so prose never jumps around a video it merely mentions.
+ */
+export function soleLinkHref(
+	node: MarkdownElementNode | undefined
+): string | null {
+	const meaningful = (node?.children ?? []).filter(
+		(child) => !(child.type === "text" && !child.value.trim())
+	);
+	const only = meaningful.length === 1 ? meaningful[0] : undefined;
+	if (!(only?.type === "element" && only.tagName === "a")) {
+		return null;
+	}
+	const href = only.properties.href;
+	return isNativeText(href) ? href : null;
+}
+
+function MarkdownParagraph({
+	children,
+	node,
+	...props
+}: HTMLAttributes<HTMLParagraphElement> & { node?: MarkdownElementNode }) {
+	const { onOpenLink } = useContext(MarkdownRenderContext);
+	const allowMedia = useContext(MarkdownResponseImages);
+	const paragraph = (
+		<p
+			className="text-pretty text-foreground text-sm leading-relaxed"
+			{...props}
 		>
-			{link}
-		</LinkPreview>
-	) : (
-		link
+			{children}
+		</p>
+	);
+	const href = allowMedia ? soleLinkHref(node) : null;
+	const video = href ? parseVideoLink(href) : null;
+	if (!video) {
+		return paragraph;
+	}
+	return (
+		<>
+			{paragraph}
+			<VideoLinkEmbed link={video} onOpenLink={onOpenLink} />
+		</>
 	);
 }
 
@@ -408,14 +448,7 @@ export const MARKDOWN_COMPONENTS: Components = withBidiAuto({
 			{children}
 		</h4>
 	),
-	p: ({ children, ...props }) => (
-		<p
-			className="text-pretty text-foreground text-sm leading-relaxed"
-			{...props}
-		>
-			{children}
-		</p>
-	),
+	p: MarkdownParagraph,
 	ul: ({ children, ...props }) => (
 		<ul
 			className="mb-2 list-outside list-disc space-y-0.5 ps-4 text-foreground text-sm"

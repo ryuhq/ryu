@@ -43,6 +43,7 @@ export function useMarketplaceMembershipReport(): MarketplaceMembershipState {
 		}
 	}, []);
 
+	// `refresh` records its own failure in `error`, so these catches see nothing.
 	useEffect(() => {
 		refresh().catch(() => undefined);
 	}, [refresh]);

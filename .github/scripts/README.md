@@ -13,7 +13,7 @@ they do not depend on the executable bit.
 | `rolling-prerelease.sh` | canary, nightly | Create this build's prerelease and prune old ones. |
 | `nightly-gate.sh` | nightly | Skip a scheduled nightly when nothing changed. |
 | `retry-unacquired-jobs.sh` | nightly-retry | Re-run a nightly once when no runner picked a job up. |
-| `compile-tui.sh` | release | Compile the `ryu-cli` terminal client natively. |
+| `compile-tui.sh` | all three | Compile the `ryu-cli` terminal client natively. |
 | `collect-desktop-installers.sh` | all three | Gather, arch-stamp and rename Tauri bundles. |
 | `collect-island-installers.sh` | all three | Gather the Island installers. |
 | `build-cargo-target.sh` | all three | `cargo build --release` with the row's features. |
@@ -63,6 +63,42 @@ repositories. Asset names match Core's updater and installer contract
 `<asset>.sha256` that the installers verify. The public mirror ships no root
 `Cargo.toml`, so every manifest builds as its own workspace and its binary lands
 in `<manifest-dir>/target/release/`.
+
+### Rolling channels (canary, nightly)
+
+Each canary and nightly build is a prerelease on its own versioned tag
+(`v0.5.2-nightly.20261127.341`), and `rolling-prerelease.sh` prunes the channel
+to `RETAIN` builds. Until 4 Aug 2026 each channel was one rolling tag that was
+deleted and created again on every run, so only the newest build existed. The
+versioned tags are safe for the updater: Core never resolves a channel by tag
+name. It lists the releases, keeps those whose version is on the channel and
+takes the semver maximum (`pick_version_for_channel` in
+`apps/core/src/update/mod.rs`).
+
+A rolling build publishes the same runtime set as a stable release: `ryu-core`,
+`ryu-gateway` and `ryu-cli` for linux-x86_64, macos-aarch64, macos-x86_64 and
+windows-x86_64. The desktop app installs all three for the tag of its own
+version (`apps/desktop/src-tauri/src/core/install/stack.rs`) and refuses a set
+in which one is missing or reports another version. Until 28 Nov 2026 these
+workflows built no `ryu-cli` and nothing for Intel Macs, so no canary or
+nightly desktop could finish its local install. The `tui` job stamps the
+build's version before it compiles for that reason.
+
+`channel-feed` publishes `latest-<channel>.json`. Without it the desktop finds
+no feed for the channel and offers a nightly user the stable build. It runs
+after the desktop legs with `if: always()`: one failed platform must not stop
+the feed for those that built, and `assemble-channel-feed.sh` leaves out a
+platform whose `.sig` is missing.
+
+The nightly's concurrency group does not cancel a run in progress. The schedule
+is every three hours and the macOS legs can wait longer than that for a runner.
+A cancelled run leaves a release with some assets missing, and the next run's
+gate finds the same tree and builds nothing. A waiting run starts when the
+first ends and its gate decides.
+
+Only standard hosted runners are used. They are free on a public repository. A
+larger runner (a label that ends in `-large` or `-xlarge`) is billed even
+there, and without a paid plan GitHub refuses its job at the start.
 
 ### Fixed Linux runner labels and the glibc ceiling
 

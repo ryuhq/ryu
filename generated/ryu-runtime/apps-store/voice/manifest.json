@@ -10,7 +10,7 @@
   "version": "0.2.0",
   "stability": "experimental",
   "category": "Media & Voice",
-  "description": "A private voice library and speech studio. Record or upload consented voice samples, write scripts and multi-voice stories, shape takes with speed, seed, effects, and loudness, and generate speech with the TTS models available on your Ryu node.",
+  "description": "A private voice library and speech studio. Record or upload consented voice samples, write scripts and multi-voice stories, and generate speech with the text-to-speech models available on this computer.",
   "tagline": "Build voices and bring scripts to life",
   "keywords": [
     "voice",

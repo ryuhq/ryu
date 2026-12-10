@@ -79,6 +79,7 @@ async function controlPlaneRequest<T>(
 		method: options.method ?? "GET",
 		signal: AbortSignal.timeout(15_000),
 	});
+	// A non-JSON body still fails below: the status message, or the schema parse.
 	const body: unknown = await response.json().catch(() => null);
 	if (!response.ok) {
 		const parsed = z.object({ message: z.string() }).safeParse(body);

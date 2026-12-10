@@ -4,6 +4,7 @@ import {
 	OnboardingCta,
 	OnboardingShell,
 } from "@ryu/blocks/desktop/onboarding-shell.tsx";
+import { toast } from "@ryu/ui/components/sileo.tsx";
 import { lazy, Suspense } from "react";
 import { WEB_URL } from "@/lib/app-urls.ts";
 import { getActiveUserId } from "@/lib/auth-client.ts";
@@ -458,7 +459,11 @@ export function renderOnboardingSetupPhase({
 	}
 	if (phase === "telegram") {
 		const openTelegramLogin = () => {
-			void openExternal(`${WEB_URL}/telegram/connect`).catch(() => undefined);
+			void openExternal(`${WEB_URL}/telegram/connect`).catch((error: unknown) => {
+				toast.error("Couldn't open this page", {
+					description: error instanceof Error ? error.message : undefined,
+				});
+			});
 		};
 		return (
 			<div className="size-full" data-tauri-drag-region="true">

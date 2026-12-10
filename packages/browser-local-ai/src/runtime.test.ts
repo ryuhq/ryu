@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, mock, test } from "bun:test";
+import * as transformers from "@huggingface/transformers";
 import type { BrowserGenerationRequest } from "./runtime.ts";
 
 const originalNavigator = Object.getOwnPropertyDescriptor(
@@ -33,7 +34,12 @@ const environment: TestRuntimeEnvironment = {
 		onnx: { wasm: { numThreads: 4, wasmPaths: {} } },
 	},
 };
+// A module mock outlives this file: Bun keeps it for the test files that run
+// after it in the same process, and the order of those files differs between
+// platforms. Keep the real exports (the image runtime tests construct a real
+// `RawImage`) and replace only what generation touches.
 mock.module("@huggingface/transformers", () => ({
+	...transformers,
 	env: environment,
 	TextStreamer: class {},
 	StoppingCriteria: class {},

@@ -19,7 +19,7 @@
   "version": "0.1.0",
   "stability": "experimental",
   "category": "Documents",
-  "description": "A local-only conversion studio for image output and editing, PDF organization and page rendering, text and structured data, readable DOCX input, ZIP manifest inspection and batch bundles, and Mediabunny browser media conversion. It covers resize, crop, rotate, watermark, split, extract, page numbers, compression, PDF-to-image pages, and MP4/MOV/MKV/WebM/WAV/MP3/Ogg/FLAC/AAC/M4A output without an upload service, Docker dependency, or required sidecar; engine-dependent formats stay input-only.",
+  "description": "Convert and edit files on your own computer, with no upload service. It works with images, PDFs and media, and can resize, crop and compress.",
   "tagline": "Convert files privately on your device",
   "keywords": [
     "convert",

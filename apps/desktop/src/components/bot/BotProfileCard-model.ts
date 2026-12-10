@@ -52,6 +52,7 @@ export function readCollapsed(): boolean {
 	try {
 		return localStorage.getItem(BOT_PROFILE_COLLAPSED_KEY) === "true";
 	} catch {
+		// Storage blocked (private mode): fall back to the expanded default.
 		return false;
 	}
 }

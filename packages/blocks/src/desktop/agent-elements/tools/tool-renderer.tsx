@@ -13,6 +13,8 @@ import {
 	useAgentUiSurfaceHost,
 } from "../agent-ui/surface-context.tsx";
 import { useChatDisplayPrefs } from "../chat-display-prefs.tsx";
+import { isConfirmCardPart } from "../confirm/confirm-card-model.ts";
+import { ConfirmTool } from "../confirm/confirm-tool.tsx";
 import { hugeiconComponent } from "../icons/hugeicon-component.tsx";
 import { QuestionTool } from "../question/question-tool.tsx";
 import type {
@@ -34,7 +36,11 @@ import {
 } from "./artifact-tool.tsx";
 import { BashTool } from "./bash-tool.tsx";
 import { ConsentTool, consentRequestKind } from "./consent-tool.tsx";
+import { isDelegateFanoutPart } from "./delegate-fanout-logic.ts";
+import { DelegateFanoutTool } from "./delegate-fanout-tool.tsx";
 import { EditTool } from "./edit-tool.tsx";
+import { EventNote } from "./event-note.tsx";
+import { eventNoteModel } from "./event-note-logic.ts";
 import { FeedbackTool, isFeedbackDraftPart } from "./feedback-tool.tsx";
 import { GenericTool } from "./generic-tool.tsx";
 import { McpTool } from "./mcp-tool.tsx";
@@ -295,11 +301,31 @@ const ToolRendererInner = memo(function ToolRendererInner({
 		);
 	}
 
+	// delegate.fanout hands several tasks to sub-agents at once: one row per
+	// task with its state and result instead of a bare tool row.
+	if (isDelegateFanoutPart(partType, part.toolName)) {
+		return (
+			<DelegateFanoutTool
+				chatStatus={chatStatus}
+				context={agentMessageContext}
+				part={part}
+			/>
+		);
+	}
+
 	// A coordinator spawning or messaging a session renders as a session card:
 	// sessions are not sidebar rows, so this is how the main thread shows (and
 	// opens) the work it delegated.
 	if (isSessionToolPart(partType, part.toolName)) {
 		return <SessionCardTool part={part} />;
+	}
+
+	// A finished memory or routine call (saved or forgotten memory, created,
+	// changed or deleted routine, a routine run) reads as an event note. Any
+	// other state of the same call keeps the row below, approval strip included.
+	const eventNote = eventNoteModel(part);
+	if (eventNote) {
+		return <EventNote model={eventNote} />;
 	}
 
 	// Specialized tool components with variant dispatch
@@ -316,6 +342,11 @@ const ToolRendererInner = memo(function ToolRendererInner({
 		case "tool-TodoWrite":
 			return <TodoTool chatStatus={chatStatus} part={part} />;
 		case "tool-Question":
+			// Core's `confirm_action` rides on the Question frame; its extra
+			// `confirm` payload is drawn as the confirm card.
+			if (isConfirmCardPart(part)) {
+				return <ConfirmTool chatStatus={chatStatus} part={part} />;
+			}
 			return <QuestionTool chatStatus={chatStatus} part={part} />;
 		case "tool-Task":
 		case "tool-Agent": {

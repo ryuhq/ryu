@@ -160,6 +160,7 @@ function databaseCounts(
 		}
 		return { columns, rows };
 	} catch {
+		// A source that is not JSON has no counts to show; the preview omits them.
 		return null;
 	}
 }

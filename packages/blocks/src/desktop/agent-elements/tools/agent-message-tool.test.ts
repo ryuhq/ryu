@@ -66,12 +66,46 @@ describe("agent message transcript tool", () => {
 				type: "tool-mcp-agent-comms.agents.ask",
 			})
 		).toEqual({
+			expectsReply: true,
 			from: "builder",
 			kind: "ask",
 			reply: "The migration is safe to ship.",
 			text: "Can you review the migration?",
 			to: "reviewer",
 		});
+	});
+
+	it("reads the message id, the reply link and the wish for a reply", () => {
+		expect(
+			readAgentMessagePayload({
+				input: {
+					expects_reply: true,
+					reply_to: "m4",
+					text: "Yes, ship it.",
+					to: "builder",
+				},
+				output: { from: "reviewer", id: "m5", ok: true, to: "builder" },
+				state: "output-available",
+			})
+		).toEqual({
+			expectsReply: true,
+			from: "reviewer",
+			id: "m5",
+			kind: "send",
+			replyTo: "m4",
+			text: "Yes, ship it.",
+			to: "builder",
+		});
+	});
+
+	it("keeps the reason of a refused send", () => {
+		expect(
+			readAgentMessagePayload({
+				input: { text: "Loop back", to: "builder" },
+				output: { ok: false, refused: "hop_limit" },
+				state: "output-available",
+			})?.refused
+		).toBe("hop_limit");
 	});
 
 	it("waits for both the recipient and message before rendering a bubble", () => {

@@ -213,7 +213,7 @@ test("API case edits produce live evidence, failure bundles, and a persistent he
 	await capture(companion, "checks-companion-api-failure-healed.png");
 
 	await mountChecks(page, { screen: "all-tests-api", tenantUserId });
-	const persisted = page.frameLocator("iframe");
+	const persisted = page.frameLocator("iframe").frameLocator("#ryu-app-frame");
 	await expect(
 		persisted.getByRole("heading", { name: "All Tests" })
 	).toBeVisible();
@@ -300,7 +300,7 @@ test("test lists save case membership and monitoring schedules run and persist t
 	await capture(companion, "checks-companion-test-list-membership-run.png");
 
 	await mountChecks(page, { screen: "monitoring", tenantUserId });
-	const monitoring = page.frameLocator("iframe");
+	const monitoring = page.frameLocator("iframe").frameLocator("#ryu-app-frame");
 	await expect(
 		monitoring.getByRole("heading", { name: "Monitoring" })
 	).toBeVisible();
@@ -363,7 +363,9 @@ test("test lists save case membership and monitoring schedules run and persist t
 	await scheduleToggle.click();
 	await expect(scheduleToggle).not.toBeChecked();
 	await mountChecks(page, { screen: "monitoring", tenantUserId });
-	const persistedMonitoring = page.frameLocator("iframe");
+	const persistedMonitoring = page
+		.frameLocator("iframe")
+		.frameLocator("#ryu-app-frame");
 	await expect(
 		persistedMonitoring.getByRole("switch", {
 			name: "Activate Checks twice daily",

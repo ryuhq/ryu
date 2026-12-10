@@ -1,4 +1,5 @@
 import { ConsentHostContext } from "@ryu/blocks/desktop/agent-elements/consent-host-context.tsx";
+import { EventNotesHostContext } from "@ryu/blocks/desktop/agent-elements/event-notes-host-context.tsx";
 import { Suspense } from "react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "@/contexts/auth-context.tsx";
@@ -6,6 +7,7 @@ import type { AppSurface } from "@/src/contexts/app-surface-context.tsx";
 import { EntitlementProvider } from "@/src/contexts/entitlement-context.tsx";
 import type { NodeOnboardingSnapshot } from "@/src/lib/api/onboarding-profile.ts";
 import { chatConsentHost } from "../components/chat/consent/chat-consent-host.ts";
+import { chatEventNotesHost } from "../components/chat/event-notes/chat-event-notes-host.ts";
 import { PageWrapper } from "../components/layout/PageWrapper.tsx";
 import { MfaEnrollmentGate } from "../components/MfaEnrollmentGate.tsx";
 import { ProductModeAccessSync } from "../components/shell/ProductModeAccessSync.tsx";
@@ -115,11 +117,18 @@ export default function SignedInShell({
 	// In-chat Connect / Install cards act through this host. It is a constant;
 	// each card resolves its tab's node where it renders. Only the desktop host
 	// provides it (the browser and Telegram hosts never did).
+	// Memory notes and routine cards in the transcript act through this host on
+	// every surface: it needs only the node's own routes and the tab system.
+	const withEventNotes = (
+		<EventNotesHostContext.Provider value={chatEventNotesHost}>
+			{shell}
+		</EventNotesHostContext.Provider>
+	);
 	return hostSurface === "desktop" ? (
 		<ConsentHostContext.Provider value={chatConsentHost}>
-			{shell}
+			{withEventNotes}
 		</ConsentHostContext.Provider>
 	) : (
-		shell
+		withEventNotes
 	);
 }

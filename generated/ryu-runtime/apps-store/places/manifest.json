@@ -13,7 +13,7 @@
   "version": "0.1.0",
   "stability": "experimental",
   "category": "Productivity",
-  "description": "Save places you want to visit and places you've been on one shared map, import them from TikTok, Instagram, YouTube, blogs, or a Google Maps export, then plan trips day by day with AI drafts, optimized routes, bookings, split costs, and a checklist. Shared with the members of your organization. Records stay on your node. Search text, and the names and addresses of places you import or an AI draft proposes, go to a Photon geocoder (komoot's public photon.komoot.io unless your node sets RYU_PLACES_GEOCODER_URL), links you import are read from their public pages, and imported link and caption text, plus AI trip requests with the trip's stops and saved place names, goes to Ryu's configured model.",
+  "description": "Save places you want to visit and places you've been on one shared map. Import them from TikTok, Instagram or a Google Maps export, then plan trips day by day with bookings, split costs and a checklist. Records stay on your computer.",
   "tagline": "Places to go, places you've been, and the trips in between",
   "keywords": [
     "places",

@@ -1,3 +1,4 @@
+import { translate } from "@ryu/i18n/core";
 import type { z } from "zod";
 import { parseApiErrorBody } from "./client-errors.ts";
 
@@ -41,7 +42,15 @@ export async function readJsonBody<T>(
 	label: string,
 	codec: z.ZodType<T>
 ): Promise<JsonBody<T>> {
-	const text = await resp.text().catch(() => "");
+	let text = "";
+	let readFailed = false;
+	try {
+		text = await resp.text();
+	} catch {
+		// Handled below: a 2xx whose body broke off is a failure, not an empty
+		// success, and a non-2xx still reports its status line.
+		readFailed = true;
+	}
 	let data: T | null = null;
 	let decodedJson = false;
 	let validContract = false;
@@ -60,6 +69,15 @@ export async function readJsonBody<T>(
 	}
 
 	if (resp.ok) {
+		if (readFailed) {
+			return {
+				data: null,
+				status: resp.status,
+				error: translate("{label} failed: the response could not be read.", {
+					label,
+				}),
+			};
+		}
 		if (text && !decodedJson) {
 			// A 2xx that is not JSON means we reached something that is not this
 			// node's API (SPA/proxy fallback serving index.html), same failure mode

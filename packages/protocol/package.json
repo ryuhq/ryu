@@ -6,6 +6,7 @@
     "./cloud-environments": "./src/cloud-environments.ts",
     "./cloud-environments-issue": "./src/cloud-environments-issue.ts",
     "./managed-ssh": "./src/managed-ssh.ts",
+    "./node-routes": "./src/node-routes.ts",
     "./node-url": "./src/node-url.ts",
     "./managed-agents": "./src/managed-agents.ts",
     "./marketplace-wallpaper": "./src/marketplace-wallpaper.ts",

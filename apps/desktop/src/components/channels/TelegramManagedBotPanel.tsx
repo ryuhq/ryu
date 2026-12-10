@@ -112,9 +112,10 @@ export function TelegramManagedBotPanel({
 	}, []);
 
 	/**
-	 * Tell the node to drop the pairing, best-effort. Worth doing on every exit and
-	 * not just on "not mine": a pairing abandoned silently leaves the manager holding
-	 * a claimable token for the rest of its window, and this call revokes it.
+	 * Tell the node to drop the pairing, best-effort: a failed cancel just lapses
+	 * at expiry. Worth doing on every exit and not just on "not mine": a pairing
+	 * abandoned silently leaves the manager holding a claimable token for the rest
+	 * of its window, and this call revokes it.
 	 */
 	const abandon = useCallback(
 		(nonce: string) => {
@@ -148,6 +149,7 @@ export function TelegramManagedBotPanel({
 		}
 	}, [abandon, active, reset]);
 
+	// start and accept catch every failure into a phase; callers drop the promise.
 	const start = useCallback(async () => {
 		setFailure(null);
 		setPhase("starting");

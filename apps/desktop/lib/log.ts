@@ -23,7 +23,7 @@ async function tauriLog(
 		const fn_ = { trace, debug, info, warn, error }[level];
 		await fn_(message);
 	} catch {
-		// not in Tauri context — ignore
+		// Outside Tauri there is no log file; the console line already went out.
 	}
 }
 
@@ -47,6 +47,7 @@ function makeLogger(
 ): LogFn {
 	return (...args: unknown[]) => {
 		consoleFn(...args);
+		// tauriLog catches its own failures, so this never drops a real error.
 		tauriLog(level, serialize(...args)).catch(() => undefined);
 	};
 }

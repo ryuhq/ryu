@@ -214,3 +214,11 @@ export const AUTH_DEVICE_LIMITS_FLAG = "auth.device_limits" as const;
  * apps. Org admins cap each app further through `policy.rules.deviceToolCaps`.
  */
 export const MOBILE_DEVICE_TOOLS_FLAG = "mobile.device_tools" as const;
+
+/**
+ * Stable key for the temporary site theme of a music video release: the landing
+ * hero swaps its sky for the release's painted sky and clouds, and the header's
+ * brand mark becomes the painted Ryu. Public, default on while the release runs;
+ * switching it off restores the regular hero and logo within a minute.
+ */
+export const RELEASE_THEME_FLAG = "marketing.release_theme" as const;

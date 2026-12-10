@@ -13,9 +13,7 @@ name: nightly
 # signed, tagged `v*` releases (release.yml) are ever "latest".
 #
 # Each nightly publishes under its OWN versioned tag (`v0.1.2-nightly.20260804.24`) and the
-# channel keeps the last `RETAIN` builds — see the `prepare` job. Until 2026-08-04 this was a
-# single rolling `nightly` tag that was deleted and recreated every run, so the channel held
-# exactly one build and every earlier nightly was destroyed.
+# channel keeps the last `RETAIN` builds; see the `prepare` job.
 
 on:
   schedule:
@@ -25,9 +23,12 @@ on:
 permissions:
   contents: write
 
+# Not cancel-in-progress: a build that outlasts the 3 hours to the next
+# schedule would be killed, and the next run's gate then finds the same tree
+# and builds nothing. The next run waits and its gate decides.
 concurrency:
   group: nightly
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   # Skip the whole run when the current tree is identical to the newest nightly
@@ -50,17 +51,15 @@ jobs:
   # Create this run's prerelease BEFORE the matrix uploads, so the parallel build jobs
   # upload into an existing release instead of racing to create it.
   #
-  # HISTORY IS KEPT (changed 2026-08-04) — see the matching block in canary.yml for
-  # the full rationale. In short: this used to `gh release delete nightly
-  # --cleanup-tag` and recreate one rolling release, so only the newest nightly ever
-  # existed and yesterday's was destroyed every day. Each nightly now gets its own
-  # versioned tag (`v<version>`, e.g. `v0.1.2-nightly.20260804.24`), pruned to
-  # `RETAIN`. Safe because Core resolves a channel by listing releases and taking the
-  # semver maximum within it, never by tag name.
+  # Each build gets its own versioned tag and old ones are pruned to `RETAIN`.
+  # Why, and why that is safe for the updater - .github/scripts/README.md
+  # ("Rolling channels").
   prepare:
     needs: gate
     if: needs.gate.outputs.build == 'true'
     runs-on: ubuntu-latest
+    # Its secrets live in the `release` environment: runs from main and v* tags only.
+    environment: release
     outputs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
@@ -68,11 +67,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0 # next-version.mjs falls back to local tags when gh is unavailable
-      # Compute the version ONCE here and hand it to every build job as an output.
-      # It must not be recomputed per-job: `--build` is stable within a run, but
-      # the UTC date stamp would roll over mid-run on a build that straddles
-      # midnight, and two jobs would then stamp different versions into the same
-      # release.
+      # Computed ONCE and handed to every build job: a run that straddles
+      # midnight UTC must not stamp two dates into one release.
       - id: version
         name: Compute this nightly's version
         env:
@@ -108,6 +104,8 @@ jobs:
     needs: [gate, prepare]
     name: desktop (${{ matrix.platform }})
     runs-on: ${{ matrix.platform }}
+    # Its secrets live in the `release` environment: runs from main and v* tags only.
+    environment: release
     strategy:
       fail-fast: false
       matrix:
@@ -256,8 +254,12 @@ jobs:
     needs: [gate, prepare]
     if: needs.gate.outputs.build == 'true'
     name: ${{ matrix.target.asset }} (${{ matrix.os }})
-    # Only the macOS ryu-core leg uses macos-latest-xlarge (37 to 71 min on the standard one).
-    runs-on: ${{ matrix.os == 'macos-latest' && matrix.target.asset == 'ryu-core' && 'macos-latest-xlarge' || matrix.os }}
+    # Standard hosted runners only: they are free on a public repository. A
+    # larger runner (the -xlarge labels) is billed even here, and without a paid
+    # plan its job is refused at the start, which is how the macOS ryu-core leg
+    # went missing from every build between 19 and 27 Nov 2026. That leg takes
+    # 37 to 71 minutes on the standard runner.
+    runs-on: ${{ matrix.os }}
     # Guard for vendored CMake builds, as in .cargo/config.toml: CMake >= 4.0
     # (current runner images) refuses a project whose cmake_minimum_required is
     # below 3.5 unless this is set. Opus no longer needs it: opus 0.4 builds its
@@ -267,11 +269,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Fixed Linux label, see .github/scripts/README.md.
-        os: [ubuntu-24.04, macos-latest, windows-latest]
+        # Fixed Linux label, see .github/scripts/README.md. macos-latest is
+        # Apple Silicon; macos-15-intel builds for the Intel desktop published
+        # beside it. Both are free standard runners.
+        os: [ubuntu-24.04, macos-latest, macos-15-intel, windows-latest]
         target:
-          # core + gateway only. The TUI (shipped as ryu-cli) is Bun, not cargo;
-          # app backends build in their own satellite repos.
+          # core + gateway. The TUI (ryu-cli) is Bun, not cargo: job `tui`.
           - { asset: ryu-core,       bin: ryu-core,       dir: apps/core,    features: "sandbox-wasmtime,voice-parakeet,voice-vad" }
           - { asset: ryu-gateway,    bin: ryu-gateway,    dir: apps/gateway }
     steps:
@@ -332,15 +335,13 @@ jobs:
           FEATURES: ${{ matrix.target.features }}
         run: bash .github/scripts/assert-feature-set.sh
 
-      # Same os-arch labels as release.yml so asset names line up across trains;
-      # macos-latest is Apple Silicon, so MACOS_PLAT pins aarch64.
+      # Same os-arch labels as release.yml; macOS follows `uname -m`.
       - name: Package
         shell: bash
         env:
           TARGET_DIR: ${{ matrix.target.dir }}
           TARGET_BIN: ${{ matrix.target.bin }}
           TARGET_ASSET: ${{ matrix.target.asset }}
-          MACOS_PLAT: macos-aarch64
         run: bash .github/scripts/package-binary.sh
 
       - name: Upload to the nightly prerelease
@@ -349,17 +350,48 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release upload "${{ needs.prepare.outputs.tag }}" dist/* --clobber
 
+  # The terminal client (Bun, shipped as `ryu-cli-*`), compiled natively per OS.
+  # Desktop installs Core, Gateway AND the CLI of its own version tag, so a
+  # build without this job cannot finish its local install on any OS. Same
+  # step as the stable release; see .github/scripts/compile-tui.sh.
+  tui:
+    needs: [gate, prepare]
+    name: ryu-cli / tui (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest, macos-15-intel, windows-latest]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false # `bun install` runs dependency scripts
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.5
+      # SECURITY: frozen install before the stamp; bun.lock is the only guard
+      # on the public repo (no bunfig.toml there).
+      - run: bun install --frozen-lockfile
+      # `ryu-cli --version` must print this build's version: Desktop refuses a
+      # runtime set whose three binaries do not all report its own.
+      - name: Stamp the nightly version
+        shell: bash
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: scripts/release/bump-version.sh "$VERSION"
+      - name: Compile
+        shell: bash
+        run: bash .github/scripts/compile-tui.sh
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        shell: bash
+        run: bash .github/scripts/upload-release-assets.sh "$TAG" dist fail "no files in dist/ to upload"
+
   # ── Per-channel updater feed ────────────────────────────────────────────────
-  # Without this the desktop's `install_update_from_channel` finds no
-  # `latest-nightly.json` on the rolling tag and falls back to the Stable feed, so a
-  # user who opted into nightly is offered the *Stable* build. The rolling tag is
-  # what makes a fixed feed URL possible at all: GitHub's `/releases/latest/`
-  # excludes prereleases, and every rolling build is one.
-  #
-  # Runs after the desktop matrix so every platform's artifact + .sig is already
-  # on the release. `if: always()` is deliberate: one platform leg failing should
-  # still publish a feed for the platforms that DID build, rather than leaving the
-  # channel on a stale feed. The script omits any platform whose .sig is missing.
+  # Publishes `latest-nightly.json` for the desktop updater. `if: always()` is
+  # deliberate - .github/scripts/README.md ("Rolling channels").
   channel-feed:
     needs: [prepare, desktop]
     if: always() && needs.prepare.result == 'success'

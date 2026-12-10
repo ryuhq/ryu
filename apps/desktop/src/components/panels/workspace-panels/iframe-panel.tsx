@@ -56,6 +56,7 @@ export function IframePanel({
 				return;
 			}
 		} catch {
+			// Not a URL: refused like a blocked one, and the typed text stays in the box.
 			return;
 		}
 		setSrc(url);

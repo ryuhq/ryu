@@ -461,8 +461,7 @@ export function DepositFeeFeature({ tier }: { tier: "pro" | "team" }) {
 		>
 			<Coins className="me-2 size-4" />
 			<span>
-				{tl("{rate} deposit fee ({minimum} minimum, Ryu keeps at most {cap})", {
-					cap: fees.depositFeeCap,
+				{tl("{rate} deposit fee ({minimum} minimum)", {
 					minimum: fees.depositFeeMinimum,
 					rate: tier === "pro" ? fees.proDepositFee : fees.teamDepositFee,
 				})}

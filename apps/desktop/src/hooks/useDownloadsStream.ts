@@ -38,7 +38,8 @@ export function useDownloadsStream(): void {
 		// forever on a node where nothing is happening.
 		useInstallStore.getState().reset();
 
-		// The shared event multiplexer owns reconnect/backoff for this channel.
+		// The shared event multiplexer owns reconnect/backoff for this channel, so
+		// a rejection here has nothing left to retry or show.
 		streamDownloads(
 			target,
 			(event) => {

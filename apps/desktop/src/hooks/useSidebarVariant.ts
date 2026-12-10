@@ -37,6 +37,7 @@ export function readSidebarVariant(): SidebarVariant {
 			? "inset"
 			: "floating";
 	} catch {
+		// Storage blocked (private mode, policy): the default variant.
 		return DEFAULT_SIDEBAR_VARIANT;
 	}
 }
@@ -60,7 +61,8 @@ export function setSidebarVariant(next: SidebarVariant): void {
 	try {
 		localStorage.setItem(SIDEBAR_VARIANT_KEY, next);
 	} catch {
-		// best-effort
+		// Storage quota or private mode: nothing to recover; the variant is a
+		// local look preference and the default still works.
 	}
 	for (const cb of listeners) {
 		cb();

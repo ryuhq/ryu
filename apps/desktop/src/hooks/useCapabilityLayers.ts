@@ -115,7 +115,9 @@ export function useCapabilityLayers(
 			layers: CapabilityLayerEntry[];
 			tunnel: CapabilityLayerEntry | null;
 		}> => {
-			// Absent on an older Core → no layers rather than a broken section.
+			// Absent on an older Core → no layers rather than a broken section. Any
+			// other failed read follows the same documented rule (see the header),
+			// and the 30 second poll asks again.
 			const model = await fetchCapabilityLayers(target, signal).catch(
 				() => null
 			);

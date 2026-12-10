@@ -66,6 +66,7 @@ function readList(key: string): string[] {
 			? parsed.filter((v): v is string => isNativeText(v))
 			: [];
 	} catch {
+		// Storage blocked or corrupt JSON: an empty local list.
 		return [];
 	}
 }
@@ -132,6 +133,7 @@ export function getRecentsLimit(): number {
 		}
 		return Math.min(20, Math.max(0, n));
 	} catch {
+		// Storage blocked: the default limit.
 		return DEFAULT_RECENTS_LIMIT;
 	}
 }
@@ -143,6 +145,6 @@ export function setRecentsLimit(limit: number): void {
 			String(Math.min(20, Math.max(0, limit)))
 		);
 	} catch {
-		// Storage unavailable.
+		// Storage unavailable: the limit applies to this session only.
 	}
 }

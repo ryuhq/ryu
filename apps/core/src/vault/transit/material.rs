@@ -24,15 +24,8 @@ pub(super) fn ed25519_seed(material: &[u8]) -> Result<[u8; 32]> {
         .map_err(|_| anyhow!("ed25519 seed has the wrong length"))
 }
 
+/// The bytes of an encoded PKCS#8 private key (ECDSA or RSA: one `pkcs8`).
 pub(super) fn der_bytes(
-    result: std::result::Result<rsa::pkcs8::SecretDocument, rsa::pkcs8::Error>,
-) -> Result<Vec<u8>> {
-    result
-        .map(|doc| doc.as_bytes().to_vec())
-        .map_err(|error| anyhow!("encoding private key: {error}"))
-}
-
-pub(super) fn ec_der_bytes(
     result: std::result::Result<p256::pkcs8::SecretDocument, p256::pkcs8::Error>,
 ) -> Result<Vec<u8>> {
     result
@@ -53,12 +46,12 @@ pub(super) fn new_material(key_type: TransitKeyType) -> Result<(Vec<u8>, Option<
         | TransitKeyType::Ed25519
         | TransitKeyType::Aes256Cmac => random_bytes(32),
         TransitKeyType::Aes128Cmac | TransitKeyType::Aes128Gcm96 => random_bytes(16),
-        TransitKeyType::EcdsaP256 => ec_der_bytes(ec_secret::<p256::SecretKey>()?.to_pkcs8_der())?,
-        TransitKeyType::EcdsaP384 => ec_der_bytes(ec_secret::<p384::SecretKey>()?.to_pkcs8_der())?,
+        TransitKeyType::EcdsaP256 => der_bytes(ec_secret::<p256::SecretKey>()?.to_pkcs8_der())?,
+        TransitKeyType::EcdsaP384 => der_bytes(ec_secret::<p384::SecretKey>()?.to_pkcs8_der())?,
         TransitKeyType::Rsa2048 | TransitKeyType::Rsa3072 | TransitKeyType::Rsa4096 => {
             let bits = key_type.rsa_bits().unwrap_or(2048);
             der_bytes(
-                RsaPrivateKey::new(&mut OsRng, bits)
+                rsa_ops::generate_key(bits)
                     .map_err(|error| anyhow!("generating RSA key: {error}"))?
                     .to_pkcs8_der(),
             )?
@@ -68,13 +61,8 @@ pub(super) fn new_material(key_type: TransitKeyType) -> Result<(Vec<u8>, Option<
     Ok((material, public_key))
 }
 
+/// An encoded SPKI public key PEM (ECDSA or RSA: one `spki`).
 pub(super) fn spki_pem(
-    result: std::result::Result<String, rsa::pkcs8::spki::Error>,
-) -> Result<String> {
-    result.map_err(|error| anyhow!("encoding public key: {error}"))
-}
-
-pub(super) fn ec_spki_pem(
     result: std::result::Result<String, p256::pkcs8::spki::Error>,
 ) -> Result<String> {
     result.map_err(|error| anyhow!("encoding public key: {error}"))
@@ -113,15 +101,15 @@ pub(super) fn public_key_of(key_type: TransitKeyType, material: &[u8]) -> Result
         TransitKeyType::EcdsaP256 => {
             let secret = p256::SecretKey::from_pkcs8_der(material)
                 .map_err(|_| invalid("ecdsa-p256 keys must be PKCS#8 DER"))?;
-            Ok(Some(ec_spki_pem(
-                secret.public_key().to_public_key_pem(EcLineEnding::LF),
+            Ok(Some(spki_pem(
+                secret.public_key().to_public_key_pem(LineEnding::LF),
             )?))
         }
         TransitKeyType::EcdsaP384 => {
             let secret = p384::SecretKey::from_pkcs8_der(material)
                 .map_err(|_| invalid("ecdsa-p384 keys must be PKCS#8 DER"))?;
-            Ok(Some(ec_spki_pem(
-                secret.public_key().to_public_key_pem(EcLineEnding::LF),
+            Ok(Some(spki_pem(
+                secret.public_key().to_public_key_pem(LineEnding::LF),
             )?))
         }
         TransitKeyType::Rsa2048 | TransitKeyType::Rsa3072 | TransitKeyType::Rsa4096 => {
@@ -148,12 +136,12 @@ pub(super) fn normalize_import(key_type: TransitKeyType, raw: Vec<u8>) -> Result
         TransitKeyType::Ed25519 if raw.len() == 48 && raw.starts_with(&ED25519_PKCS8_PREFIX) => {
             Ok(raw[16..].to_vec())
         }
-        TransitKeyType::EcdsaP256 => ec_der_bytes(
+        TransitKeyType::EcdsaP256 => der_bytes(
             p256::SecretKey::from_pkcs8_der(&raw)
                 .map_err(|_| invalid("ecdsa-p256 imports must be PKCS#8 DER"))?
                 .to_pkcs8_der(),
         ),
-        TransitKeyType::EcdsaP384 => ec_der_bytes(
+        TransitKeyType::EcdsaP384 => der_bytes(
             p384::SecretKey::from_pkcs8_der(&raw)
                 .map_err(|_| invalid("ecdsa-p384 imports must be PKCS#8 DER"))?
                 .to_pkcs8_der(),
@@ -173,11 +161,11 @@ pub(super) fn private_pem(key_type: TransitKeyType, material: &[u8]) -> Result<S
     let pem = match key_type {
         TransitKeyType::EcdsaP256 => p256::SecretKey::from_pkcs8_der(material)
             .map_err(|_| anyhow!("stored key is not PKCS#8"))?
-            .to_pkcs8_pem(EcLineEnding::LF)
+            .to_pkcs8_pem(LineEnding::LF)
             .map_err(|error| encode_error(&error))?,
         TransitKeyType::EcdsaP384 => p384::SecretKey::from_pkcs8_der(material)
             .map_err(|_| anyhow!("stored key is not PKCS#8"))?
-            .to_pkcs8_pem(EcLineEnding::LF)
+            .to_pkcs8_pem(LineEnding::LF)
             .map_err(|error| encode_error(&error))?,
         _ => rsa_key(material)?
             .to_pkcs8_pem(LineEnding::LF)
@@ -345,15 +333,12 @@ pub(super) fn sign_material(
         }
         TransitKeyType::Rsa2048 | TransitKeyType::Rsa3072 | TransitKeyType::Rsa4096 => {
             let key = rsa_key(material)?;
-            if rsa_signature_is_pss(algorithm)? {
-                rsa::pss::BlindedSigningKey::<Sha256>::new(key)
-                    .sign_with_rng(&mut OsRng, input)
-                    .to_vec()
+            let signed = if rsa_signature_is_pss(algorithm)? {
+                rsa_ops::pss_sha256_sign(key, input)
             } else {
-                rsa::pkcs1v15::SigningKey::<Sha256>::new(key)
-                    .sign(input)
-                    .to_vec()
-            }
+                rsa_ops::pkcs1v15_sha256_sign(key, input)
+            };
+            signed.map_err(|error| anyhow!("RSA signing failed: {error}"))?
         }
         _ => return Err(invalid("this key type cannot sign")),
     })
@@ -390,21 +375,9 @@ pub(super) fn verify_material(
         TransitKeyType::Rsa2048 | TransitKeyType::Rsa3072 | TransitKeyType::Rsa4096 => {
             let public = RsaPublicKey::from(&rsa_key(material)?);
             if rsa_signature_is_pss(algorithm)? {
-                rsa::pss::Signature::try_from(signature)
-                    .map(|sig| {
-                        rsa::pss::VerifyingKey::<Sha256>::new(public)
-                            .verify(input, &sig)
-                            .is_ok()
-                    })
-                    .unwrap_or(false)
+                rsa_ops::pss_sha256_verify(public, input, signature)
             } else {
-                rsa::pkcs1v15::Signature::try_from(signature)
-                    .map(|sig| {
-                        rsa::pkcs1v15::VerifyingKey::<Sha256>::new(public)
-                            .verify(input, &sig)
-                            .is_ok()
-                    })
-                    .unwrap_or(false)
+                rsa_ops::pkcs1v15_sha256_verify(public, input, signature)
             }
         }
         _ => return Err(invalid("this key type cannot verify")),

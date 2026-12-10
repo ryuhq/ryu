@@ -140,6 +140,8 @@ export function SubscriptionCostBreakdown({
 								onCheckedChange={(enabled) => {
 									const pending = onSetTracking?.(enabled);
 									if (pending) {
+										// A refused toggle lands in the mutation's error, which
+										// renders below as trackingError.
 										void pending.catch(() => undefined);
 									}
 								}}

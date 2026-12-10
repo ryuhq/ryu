@@ -157,6 +157,8 @@ export function useSubscriptionUsage(
 				},
 				staleTime: 0,
 			})
+			// Same key as `query`, so a failure lands in `query.error`, which every
+			// row shows as its `error`.
 			.catch(() => undefined);
 	}, [queryClient, target]);
 

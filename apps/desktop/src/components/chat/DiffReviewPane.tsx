@@ -151,6 +151,8 @@ export function DiffReviewPane({ target, runId, trace }: DiffReviewPaneProps) {
 
 		let cancelled = false;
 		setFullFiles(null);
+		// Full contents only widen the context: the patch renders without them, and
+		// an added or deleted file has no file on one side, so null is expected.
 		Promise.all([
 			readGitProjectFile(folder, path).catch(() => null),
 			readProjectFile(joinPath(folder, path)).catch(() => null),

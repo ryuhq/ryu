@@ -65,6 +65,7 @@ export function parseOfficialAppCatalog(text: string): LiteralCatalog | null {
 	try {
 		value = JSON.parse(text);
 	} catch {
+		// An error page or truncated body: null is the documented "no catalog".
 		return null;
 	}
 	if (typeof value !== "object" || value === null || Array.isArray(value)) {

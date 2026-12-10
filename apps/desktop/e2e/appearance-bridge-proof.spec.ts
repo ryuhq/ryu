@@ -70,7 +70,10 @@ test("a mounted Companion follows the complete live appearance snapshot", async 
 
 	const frame = page
 		.frames()
-		.find((candidate) => candidate !== page.mainFrame());
+		.find(
+			(candidate) =>
+				candidate !== page.mainFrame() && candidate.childFrames().length === 0
+		);
 	if (!frame) {
 		throw new Error("Companion iframe did not mount");
 	}
@@ -188,7 +191,12 @@ test("a mounted Companion follows the complete live appearance snapshot", async 
 		});
 	await expect(frame.locator("#timestamp")).toHaveText("15/01/2026, 15:30");
 	expect(
-		page.frames().find((candidate) => candidate !== page.mainFrame())
+		page
+			.frames()
+			.find(
+				(candidate) =>
+					candidate !== page.mainFrame() && candidate.childFrames().length === 0
+			)
 	).toBe(frameBefore);
 	await page.screenshot({
 		path: test.info().outputPath("companion-appearance-proof.png"),

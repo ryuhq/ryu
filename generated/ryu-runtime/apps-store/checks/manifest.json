@@ -17,7 +17,7 @@
   "version": "0.1.1",
   "stability": "experimental",
   "category": "Developer Tools",
-  "description": "A node-local agentic verification workspace for exploring live targets, generating UI/API plans, running evidence-backed checks, and keeping failure bundles, collections, schedules, and coverage in one place.",
+  "description": "Explore a live app or API, generate test plans, and run checks that keep evidence. Failure bundles, collections, schedules and coverage stay in one place on this computer.",
   "tagline": "Turn every change into evidence",
   "keywords": ["testing", "quality", "e2e", "regression", "playwright", "api"],
   "icon": "test-tube",

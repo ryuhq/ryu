@@ -2,12 +2,12 @@
 
 > The local backend and orchestration engine for AI agents. Part of [Ryu](../../README.md).
 
-[![License](https://shieldcn.dev/badge/License-Apache--2.0-73DC8C.svg?logo=apache&logoColor=white)](./LICENSE)
+[![License](https://shieldcn.dev/badge/License-AGPL--3.0-73DC8C.svg?logo=gnu&logoColor=white)](./LICENSE)
 [![Stack](https://shieldcn.dev/badge/Rust-Axum-dea584.svg?logo=rust&logoColor=white)](../../README.md)
 
 Ryu Core is the real local backend: a Rust/Axum service that manages agent runtimes, routes chat, and owns sessions, memory, retrieval, tools, and workflows. It decides *what runs* (which agent, session, workflow, tool) and hands every model call to the Gateway. It runs headless and local-first, with no UI or cloud required.
 
-**Tier:** OSS, self-hostable, Apache-2.0
+**Tier:** OSS, self-hostable, AGPL-3.0
 
 ## Stack
 
@@ -70,4 +70,4 @@ _Measured on `win32` by `node scripts/benchmark.mjs --build --runtime --write`. 
 
 ## License
 
-Apache-2.0. See [LICENSE](./LICENSE). © 2026 A Major Pte. Ltd.
+AGPL-3.0-only, because Core links AGPL-3.0 Gateway crates. Releases before 5 December 2026 were Apache-2.0. See [LICENSE](./LICENSE). © 2026 A Major Pte. Ltd.

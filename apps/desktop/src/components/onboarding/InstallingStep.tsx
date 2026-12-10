@@ -62,6 +62,8 @@ export function InstallingStep({
 		started.current = true;
 
 		const load = async () => {
+			// The catalog only supplies display names; without it rows show the raw
+			// names and every install below still runs and reports its own result.
 			const catalog = await fetchCatalog(nodeUrl, token).catch(() => []);
 
 			const depItems: InstallItem[] = depNames.map((name) => ({
@@ -107,7 +109,8 @@ export function InstallingStep({
 							return { ...i, status };
 						})
 					);
-					// Fall back to polling fetchDependencies for any whose result is missing from response
+					// Fall back to polling fetchDependencies for any whose result is missing from response.
+					// If that read fails too, those deps show as failed below, not done.
 					const depStatuses = await fetchDependencies(nodeUrl, token).catch(
 						() => []
 					);
@@ -278,6 +281,8 @@ async function waitForSidecarInstall(
 			if (err instanceof Error && err.message.includes("install failed")) {
 				throw err;
 			}
+			// A failed status read is retried on the next tick; the deadline below
+			// still ends the wait with a visible timeout.
 		}
 	}
 	throw new Error(`${name} install timed out`);

@@ -5,6 +5,7 @@ use super::*;
 mod acting;
 mod catalog;
 mod catalog_sources;
+mod person_only;
 mod restricted;
 
 fn sample_spec() -> Value {

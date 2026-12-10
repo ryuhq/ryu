@@ -10,7 +10,7 @@
   "version": "0.1.15",
   "stability": "experimental",
   "category": "Productivity",
-  "description": "The scheduled-runs calendar: every agent and workflow scheduled job projected onto Month, Week, Day, and Agenda views — past runs from history, upcoming runs from cron/interval — with a New automation dialog that schedules an agent.",
+  "description": "See every scheduled agent and workflow run on one calendar, with Month, Week, Day and Agenda views. Past runs come from history, upcoming runs come from the schedule, and you can set up a new automation for an agent.",
   "tagline": "Every scheduled run on one calendar",
   "keywords": ["calendar", "scheduling", "automation", "runs"],
   "icon": "calendar-04",

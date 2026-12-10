@@ -3,6 +3,7 @@
 import { formatPercent } from "@ryu/i18n/format-percent";
 import { useLiteralMessages, useOptionalI18n } from "@ryu/i18n/react";
 import { buttonVariants } from "@ryu/ui/components/button";
+import { toast } from "@ryu/ui/components/sileo.tsx";
 import { cn } from "@ryu/ui/lib/utils";
 import { Check, Copy, Gift } from "lucide-react";
 import { MotionConfig, motion } from "motion/react";
@@ -212,6 +213,7 @@ export default function ScratchCard({
 		};
 		const observer = new ResizeObserver(repaint);
 		observer.observe(canvas);
+		// The font wait only triggers a repaint; the foil is already painted.
 		document.fonts?.ready.then(repaint).catch(() => undefined);
 		return () => observer.disconnect();
 	}, [paintFoil, revealed]);
@@ -298,8 +300,10 @@ export default function ScratchCard({
 			setTimeout(() => setCopied(false), COPIED_RESET_MS);
 		} catch {
 			setCopied(false);
+			// The code stays on the card to copy by hand; say the copy failed.
+			toast.error(tl("Couldn't copy the code"));
 		}
-	}, [code]);
+	}, [code, tl]);
 
 	const reward = (
 		<div

@@ -65,6 +65,8 @@ jobs:
     # with the runtime base of both Dockerfiles, RUNTIME_GLIBC and the cache key
     # below.
     runs-on: ubuntu-24.04
+    # Its secrets live in the `release` environment: runs from main and v* tags only.
+    environment: release
     env:
       # glibc of debian:trixie-slim, the runtime base of the root Dockerfile and
       # apps/gateway/Dockerfile. No binary may need a newer one.
@@ -103,7 +105,7 @@ jobs:
         run: cargo build --locked --release --manifest-path apps/gateway/Cargo.toml
 
       - name: Build Core
-        run: cargo build --locked --release --manifest-path apps/core/Cargo.toml --features "$CORE_FEATURES"
+        run: cargo build --locked --config apps/core/ship-core.toml --profile ship-core --manifest-path apps/core/Cargo.toml --features "$CORE_FEATURES"
 
       # Asserts what cargo actually BUILT, as canary.yml does: a Core missing a
       # shipped feature degrades silently at runtime.
@@ -111,13 +113,14 @@ jobs:
         env:
           TARGET_DIR: apps/core
           TARGET_BIN: ryu-core
+          PROFILE: ship-core
           FEATURES: ${{ env.CORE_FEATURES }}
         run: bash .github/scripts/assert-feature-set.sh
 
       - name: Stage binaries for the prebuilt image targets
         run: |
           mkdir -p .docker-prebuilt
-          cp apps/core/target/release/ryu-core .docker-prebuilt/ryu-core
+          cp apps/core/target/ship-core/ryu-core .docker-prebuilt/ryu-core
           cp apps/gateway/target/release/ryu-gateway .docker-prebuilt/ryu-gateway
 
       # Fast and readable: fails in a second, with the library and version named,

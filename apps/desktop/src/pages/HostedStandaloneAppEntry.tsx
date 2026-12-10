@@ -35,6 +35,7 @@ import {
 	usePluginContributionsQuery,
 } from "@/src/hooks/usePluginContributions.ts";
 import { useStandaloneApps } from "@/src/hooks/useStandaloneApps.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import { isNavigablePluginCompanion } from "@/src/lib/plugin-companion-navigation.ts";
 import PluginCompanionPage from "@/src/pages/PluginCompanionPage.tsx";
 import {
@@ -90,7 +91,11 @@ function UnavailableStandaloneApp({
 			</EmptyHeader>
 			<EmptyContent>
 				<Button
-					onClick={() => closeCurrentWindow().catch(() => undefined)}
+					onClick={() =>
+						closeCurrentWindow().catch((error: unknown) => {
+							toastActionError(tl("Couldn't close this window"), error, tl);
+						})
+					}
 					size="sm"
 					variant="outline"
 				>
@@ -204,6 +209,7 @@ function HostedStandaloneSurface({
 							disabled={removing}
 							onClick={(event) => {
 								event.preventDefault();
+								// handleRemove shows its own failure in removeError.
 								handleRemove().catch(() => undefined);
 							}}
 						>

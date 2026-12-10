@@ -97,6 +97,7 @@ function delegationIdentity(userJwt: string | null | undefined): string | null {
 			claims.team_id ?? null,
 		]);
 	} catch {
+		// Undecodable: the raw JWT is the documented, stricter scope key.
 		return userJwt;
 	}
 }
@@ -176,6 +177,8 @@ export const useClipStore = create<ClipState>((set, get) => ({
 		const { clipId, sessionTarget } = get();
 		get().resetRecording();
 		if (clipId && sessionTarget) {
+			// Best effort: the recording's scope is already gone, so no Stop
+			// control is left to show a failure on.
 			stopClip(sessionTarget, clipId).catch(() => undefined);
 		}
 	},

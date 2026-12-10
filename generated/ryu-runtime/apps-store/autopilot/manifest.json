@@ -10,7 +10,7 @@
   "version": "0.1.0",
   "stability": "experimental",
   "category": "Automation",
-  "description": "A positioning-first launch companion. Choose one job, define the market position and narrow ICP, then derive outreach and copy from the same strategy before running bounded Ryu work.",
+  "description": "A launch companion that starts with positioning. Choose one job, define your market position and ideal customer, then write outreach and copy from the same strategy.",
   "tagline": "Find the wedge before the copy",
   "keywords": ["positioning", "ICP", "outreach", "copy", "launch strategy"],
   "icon": "workflow-circle-06",

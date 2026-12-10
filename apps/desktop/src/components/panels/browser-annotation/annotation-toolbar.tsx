@@ -49,6 +49,7 @@ export function AnnotationToolbar({
 				{annotationCount > 0 && (
 					<button
 						className="rounded-lg px-2 py-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+						// The clear shows its own failure in the panel's error line.
 						onClick={() => onClearAnnotations().catch(() => undefined)}
 						type="button"
 					>

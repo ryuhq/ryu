@@ -14,7 +14,9 @@ export function useCoreStatusPoll(botProduct: boolean): void {
 		let cancelled = false;
 
 		async function init() {
-			// Attempt to spawn Core — ignore errors (may already be running).
+			// Attempt to spawn Core. A failure is safe to ignore: Core may already
+			// be running or not be installed yet (onboarding installs it), and the
+			// poll below reports the real status either way.
 			await startRyuCore().catch(() => undefined);
 
 			// Poll the health check for as long as the app is open, rather than
@@ -33,6 +35,7 @@ export function useCoreStatusPoll(botProduct: boolean): void {
 			const start = Date.now();
 
 			while (!cancelled) {
+				// An unreadable status counts as not running; the next poll retries.
 				const status = await getRyuStatus().catch(() => "stopped");
 				if (cancelled) {
 					return;

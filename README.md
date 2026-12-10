@@ -82,8 +82,9 @@ agent frameworks, local runtimes, and managed agent platforms are at
 
 ## Licensing
 
-Core and SDK are Apache-2.0. Gateway is AGPL-3.0. Desktop, Island, and shared UI packages are
-source-available under [`LICENSE-COMMERCIAL.md`](./LICENSE-COMMERCIAL.md). See
+SDK is Apache-2.0. Core and Gateway are AGPL-3.0. Desktop, Island, and shared UI packages are
+source-available under [`LICENSE-COMMERCIAL.md`](./LICENSE-COMMERCIAL.md). The official apps are free
+for personal use under [`EULA.md`](./EULA.md); team features are paid and not in this repository. See
 [`LICENSING.md`](./LICENSING.md) and [`TRADEMARK.md`](./TRADEMARK.md) for the full boundary. Ryu
 is pre-1.0, so interfaces, APIs, and on-disk formats may change between releases.
 

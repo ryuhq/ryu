@@ -36,6 +36,7 @@ export function sanitizeProxyOrigin(
 		}
 		return `${u.protocol}//${u.host}`;
 	} catch {
+		// Not a URL: rejected like any other unsafe origin.
 		return null;
 	}
 }

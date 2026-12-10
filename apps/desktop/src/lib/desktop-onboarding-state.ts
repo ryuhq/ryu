@@ -89,6 +89,7 @@ export function getDesktopOnboardingPhase(): DesktopOnboardingPhase | null {
 			return parsed.data;
 		}
 	} catch {
+		// Storage unavailable: no saved step, so the flow starts from its defaults.
 		return null;
 	}
 	return null;
@@ -166,6 +167,7 @@ export function isDesktopOnboardingComplete(): boolean {
 			return true;
 		}
 	} catch {
+		// Storage unavailable: showing onboarding again is the safe side (see below).
 		return false;
 	}
 	return false;
@@ -220,6 +222,7 @@ export function wasNodeSetupComplete(nodeUrl: string): boolean {
 			localStorage.getItem(`${NODE_SETUP_COMPLETE_PREFIX}${nodeUrl}`) === "true"
 		);
 	} catch {
+		// Storage unavailable: the next launch waits for the live answer instead.
 		return false;
 	}
 }

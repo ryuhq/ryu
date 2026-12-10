@@ -9,7 +9,7 @@
   "name": "Agent Status",
   "version": "0.1.15",
   "stability": "experimental",
-  "description": "Splits your agent runs across three sidebar sections — Working, Needs input and Done — each row showing the project it belongs to.",
+  "description": "Splits your agent runs across three sidebar sections: Working, Needs input and Done. Each row shows the project it belongs to.",
   "tagline": "See which agents are working, stuck, or done",
   "category": "Productivity",
   "icon": "lucide:activity",

@@ -3,6 +3,10 @@
 //! to a model, which account each session last used, and where the next new
 //! session starts. Nothing here is a credential. A Core restart forgets it,
 //! which costs one more try per account.
+//!
+//! [`spread`] is the part for child sessions that get an account of their own.
+
+pub(crate) mod spread;
 
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};

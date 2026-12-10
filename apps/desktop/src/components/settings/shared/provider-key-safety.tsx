@@ -1,6 +1,6 @@
 import { Alert02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useLiteralMessages } from "@ryu/i18n/react";
+import { type LiteralMessage, useLiteralMessages } from "@ryu/i18n/react";
 import {
 	Alert,
 	AlertDescription,
@@ -9,6 +9,7 @@ import {
 import { Checkbox } from "@ryu/ui/components/checkbox.tsx";
 import { FRONTEND_URL } from "@/lib/auth-client.ts";
 import { openExternal } from "@/lib/tauri-bridge.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 
 /** Public explanation of how provider keys are stored and what that protects against. */
 export const PROVIDER_KEY_DOCS_PATH = "/docs/security/provider-api-keys";
@@ -28,15 +29,18 @@ export function providerSpendLimitUrl(providerId: string): string | undefined {
 	return SPEND_LIMIT_URLS[providerId.toLowerCase()];
 }
 
-function openLink(url: string) {
-	Promise.resolve(openExternal(url)).catch(() => undefined);
+function openLink(url: string, tl: LiteralMessage) {
+	Promise.resolve(openExternal(url)).catch((error: unknown) => {
+		toastActionError(tl("Couldn't open the link"), error, tl);
+	});
 }
 
 function DocsLink({ detail }: { detail: string }) {
+	const tl = useLiteralMessages();
 	return (
 		<button
 			className="underline underline-offset-4"
-			onClick={() => openLink(`${FRONTEND_URL}${PROVIDER_KEY_DOCS_PATH}`)}
+			onClick={() => openLink(`${FRONTEND_URL}${PROVIDER_KEY_DOCS_PATH}`, tl)}
 			title={detail}
 			type="button"
 		>
@@ -117,7 +121,7 @@ export function SpendLimitConfirm({
 			{limitUrl ? (
 				<button
 					className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
-					onClick={() => openLink(limitUrl)}
+					onClick={() => openLink(limitUrl, tl)}
 					type="button"
 				>
 					{tl("Open {providerLabel} limits", { providerLabel })}

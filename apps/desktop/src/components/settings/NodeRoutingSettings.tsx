@@ -15,6 +15,7 @@ import { FRONTEND_URL } from "@/lib/auth-client.ts";
 import { openExternal } from "@/lib/tauri-bridge.ts";
 import { useActiveNode } from "@/src/hooks/useActiveNode.ts";
 import { useOrgBillingStatus } from "@/src/hooks/useOrgBillingStatus.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import { type ApiTarget, toTarget } from "@/src/lib/api/client.ts";
 import {
 	fetchOpenRouterProviders,
@@ -310,7 +311,9 @@ function ScopedNodeRoutingSettings({ target }: { target: ApiTarget }) {
 
 	const openPricing = () => {
 		void openExternal(`${FRONTEND_URL.replace(/\/$/, "")}/pricing#plans`).catch(
-			() => undefined
+			(error: unknown) => {
+				toastActionError(tl("Couldn't open the pricing page"), error, tl);
+			}
 		);
 	};
 

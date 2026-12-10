@@ -61,6 +61,7 @@ function queueOpenedFileWrite<T>(
 	const operation = (openedFileWriteQueues.get(path) ?? Promise.resolve()).then(
 		write
 	);
+	// Only orders the queue: the caller still gets `operation` with its rejection.
 	const settled = operation.catch(() => undefined);
 	openedFileWriteQueues.set(path, settled);
 	void settled.finally(() => {
@@ -116,6 +117,7 @@ export function createOpenedFileAccess(
 					}).decode(bytes),
 				};
 			} catch {
+				// Not UTF-8 text: hand over the raw bytes instead.
 				return { uri, revision, blob };
 			}
 		}

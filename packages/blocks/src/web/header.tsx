@@ -209,6 +209,7 @@ export default function Header({
 	links = MARKETING_LINKS,
 	showCatalogMenus = true,
 	homeHref = "/",
+	brandMark,
 	hiddenProductIds = NO_HIDDEN_PRODUCTS,
 	hiddenResourceHrefs = NO_HIDDEN_PRODUCTS,
 	// Account controls come from userMenu; signed-out portal pages show the brand link.
@@ -260,6 +261,8 @@ export default function Header({
 	hiddenResourceHrefs?: readonly string[];
 	/** Let a landing visual continue behind the marketing header. */
 	transparent?: boolean;
+	/** Replaces the outline logo (the release theme's painted Ryu). */
+	brandMark?: ReactNode;
 }) {
 	const pathname = usePathname();
 	const localizedBackToConsole = useLocalizedString("Back to Console");
@@ -302,7 +305,7 @@ export default function Header({
 									data-cuelume-hover="tick"
 									href={nextLinkHref(homeHref)}
 								>
-									<Logo size="28px" variant="outline" />
+									{brandMark ?? <Logo size="28px" variant="outline" />}
 								</Link>
 							)}
 							{userMenu ? (
@@ -407,7 +410,7 @@ export default function Header({
 						data-cuelume-hover="tick"
 						href={nextLinkHref(homeHref)}
 					>
-						<Logo size="28px" variant="outline" />
+						{brandMark ?? <Logo size="28px" variant="outline" />}
 						{/* The logo is decorative and the badge is hidden below lg, so the
 						    link needs text of its own. Not aria-label: that would drop the
 						    visible badge from the name (label in name). */}

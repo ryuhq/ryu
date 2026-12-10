@@ -28,6 +28,7 @@ function osNotify(
 		title: n.title,
 		body: n.body,
 		onClick: parseNotificationLink(n.link) ? onOpen : undefined,
+		// The in-app toast already showed this notification; the OS banner is extra.
 	}).catch(() => undefined);
 }
 
@@ -73,7 +74,8 @@ export function useDesktopNotificationsStream(): void {
 			);
 		};
 
-		// The shared event multiplexer owns reconnect/backoff for this channel.
+		// The shared event multiplexer owns reconnect/backoff for this channel, so
+		// a rejection here has nothing left to retry or show.
 		streamDesktopNotifications(target, onNotification, controller.signal).catch(
 			() => undefined
 		);

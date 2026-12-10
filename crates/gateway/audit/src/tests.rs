@@ -1575,10 +1575,29 @@ fn purpose_migration_is_idempotent_on_an_existing_database() {
                  eval_score REAL,
                  error TEXT
              );
-             INSERT INTO audit_log (timestamp, request_id, api_key, provider, model, input_tokens)
-             VALUES ('2026-08-22 10:01:00', 'legacy', 'master', 'anthropic', 'claude', 4);",
+             INSERT INTO audit_log (request_id, api_key, provider, model, input_tokens)
+             VALUES ('legacy', 'master', 'anthropic', 'claude', 4);",
         )
         .unwrap();
+    // The row is written now and read through a window around now: opening
+    // the logger applies the retention policy, which removes a row with a
+    // fixed date once that date is older than the retention period.
+    let bound = |shift: &str| -> String {
+        legacy
+            .query_row(
+                "SELECT strftime('%Y-%m-%dT%H:%M:%SZ', 'now', ?1)",
+                [shift],
+                |row| row.get(0),
+            )
+            .unwrap()
+    };
+    let window = AuditUsageQuery {
+        timestamp_from: bound("-1 day"),
+        timestamp_until: bound("+1 day"),
+        provider: None,
+        model: None,
+        purpose: None,
+    };
     drop(legacy);
 
     for _ in 0..2 {
@@ -1587,7 +1606,7 @@ fn purpose_migration_is_idempotent_on_an_existing_database() {
             db_path: db_path.to_str().unwrap().to_owned(),
         })
         .expect("migrated logger");
-        let events = logger.usage_rollup(&rollup_window(None)).expect("rollup");
+        let events = logger.usage_rollup(&window).expect("rollup");
         assert_eq!(events.len(), 1);
         assert_eq!(events[0].purpose, None);
         assert_eq!(events[0].input_tokens, 4);

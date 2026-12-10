@@ -14,6 +14,7 @@ import { RyuOnboardingAvatar } from "./RyuOnboardingPersona.tsx";
 export function ActivationStepShell({
 	children,
 	layout,
+	preview,
 	stepKey,
 	subtitle,
 	title,
@@ -21,6 +22,8 @@ export function ActivationStepShell({
 }: {
 	children: ReactNode;
 	layout?: OnboardingShellLayout;
+	/** The live preview pane beside the step, on a wide window. */
+	preview?: ReactNode;
 	stepKey?: string;
 	subtitle?: ReactNode;
 	title: ReactNode;
@@ -30,6 +33,7 @@ export function ActivationStepShell({
 		<OnboardingShell
 			avatar={<RyuOnboardingAvatar size={48} />}
 			layout={layout}
+			preview={preview}
 			stepKey={stepKey}
 			subtitle={subtitle}
 			title={title}

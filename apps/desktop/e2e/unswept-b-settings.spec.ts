@@ -72,7 +72,7 @@ test("a result that lives in the Gateway dialog closes Settings first, opens the
 	const hit = result(dialog, "Enable smart routing");
 	await expect(hit).toBeVisible();
 	await expect(
-		dialog.getByText("Model routing · Node", { exact: true })
+		dialog.getByText("Model routing · Computer", { exact: true })
 	).toBeVisible();
 
 	await hit.click();
@@ -96,8 +96,10 @@ test("a result that lives in the Gateway dialog closes Settings first, opens the
 });
 
 async function gatewayFromSettings(page: Page, dialog: Locator) {
+	// The level switch at the top of the sidebar replaced the link row.
 	await dialog
-		.getByRole("button", { name: /^(Gateway|Device) settings$/ })
+		.locator('[data-settings-level-switch="app"]')
+		.getByRole("button", { name: "Computer", exact: true })
 		.click();
 	await expect(page.getByTestId("settings-open-state")).toHaveText("closed");
 	const gateway = settingsDialog(page);

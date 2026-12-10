@@ -1,0 +1,334 @@
+/* The release hero: a painted sky with three bands of painted cloud drifting over
+   it at different speeds. Every band is laid out in the film's 1920x1080 frame,
+   scaled by --fh (the frame's height on screen): its cloud tile is 3840 frame
+   pixels wide, so it repeats every 355.56% of --fh, and the drift moves exactly
+   one tile per loop, so the loop has no seam. */
+.sky {
+	--fh: 100cqh;
+	container-type: size;
+}
+
+@media (max-aspect-ratio: 3 / 4) {
+	/* Portrait screens: a shorter frame, anchored to the bottom, and the plain
+	   sky above it. */
+	.sky {
+		--fh: 62cqh;
+	}
+}
+
+/* The film's day grade is deep for a page in the light theme; lift it. */
+.sky[data-release-tone="day"] {
+	filter: brightness(1.14) saturate(0.82);
+}
+
+.plate {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center bottom;
+}
+
+/* Night: each star group fades between faint and bright on its own cycle, and
+   the whole field drifts a little, as the sky turns. Durations and delays are
+   set per group inline (twinkle, then drift). */
+.stars {
+	animation-name: twinkle, star-drift;
+	animation-timing-function: ease-in-out;
+	animation-iteration-count: infinite;
+	animation-direction: alternate;
+}
+
+@keyframes twinkle {
+	from {
+		opacity: 0.08;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes star-drift {
+	from {
+		transform: translate(0, 0);
+	}
+	to {
+		transform: translate(-1.2%, 0.6%);
+	}
+}
+
+/* A shooting star: a short streak that slides down-left and fades, for a
+   moment at the start of each long cycle, then waits off. */
+.meteor {
+	position: absolute;
+	width: 11rem;
+	height: 2px;
+	background: linear-gradient(to right, transparent, rgb(255 255 255 / 0.95));
+	border-radius: 9999px;
+	opacity: 0;
+	filter: drop-shadow(0 0 3px rgb(190 210 255 / 0.9));
+	transform-origin: left center;
+	animation: meteor linear infinite;
+}
+
+@keyframes meteor {
+	0% {
+		opacity: 0;
+		transform: rotate(160deg) translateX(0);
+	}
+	1.5% {
+		opacity: 1;
+	}
+	9% {
+		opacity: 0;
+		transform: rotate(160deg) translateX(30rem);
+	}
+	100% {
+		opacity: 0;
+		transform: rotate(160deg) translateX(30rem);
+	}
+}
+
+/* Each band is one cloud tile wider than the sky and slides left by exactly one
+   tile per loop, with transform, so the drift runs on the compositor instead of
+   repainting the band every frame. */
+.band {
+	position: absolute;
+	left: 0;
+	width: calc(100% + var(--fh) * 3.5556);
+	background-repeat: repeat-x;
+	background-size: calc(var(--fh) * 3.5556) 100%;
+	animation: drift linear infinite;
+	will-change: transform;
+}
+
+/* Laid out like the release banners: open sky down to a low horizon, and the
+   cloud rows only in the lower part of the frame. The near row's flat foot sits
+   below the frame. */
+.far {
+	bottom: calc(var(--fh) * 0.0787);
+	height: calc(var(--fh) * 0.3519);
+	animation-duration: 720s;
+}
+
+.mid {
+	bottom: calc(var(--fh) * -0.125);
+	height: calc(var(--fh) * 0.6481);
+	animation-duration: 480s;
+}
+
+.near {
+	bottom: calc(var(--fh) * -0.3102);
+	height: calc(var(--fh) * 0.6481);
+	animation-duration: 320s;
+}
+
+@keyframes drift {
+	from {
+		transform: translateX(0);
+	}
+	to {
+		transform: translateX(calc(var(--fh) * -3.5556));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.band,
+	.stars {
+		animation: none;
+	}
+
+	.meteor {
+		display: none;
+	}
+}
+
+/* The painted Ryu mark: it floats a little, and its eyes glide toward the
+   pointer and blink. */
+.mark {
+	position: relative;
+	display: inline-block;
+	flex-shrink: 0;
+	animation: float 3.4s ease-in-out infinite;
+}
+
+.mark img {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.eye {
+	position: absolute;
+	background: #4a3340;
+	border-radius: 50%;
+	transition:
+		left 0.18s ease-out,
+		top 0.18s ease-out,
+		transform 0.08s ease-in-out;
+}
+
+.eye::after {
+	position: absolute;
+	top: 14%;
+	left: 22%;
+	width: 30%;
+	height: 15%;
+	content: "";
+	background: #fff;
+	border-radius: 50%;
+}
+
+@keyframes float {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	50% {
+		transform: translateY(-9%);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mark {
+		animation: none;
+	}
+}
+
+/* The rare meteor (release-meteor.tsx). Everything is placed around the point
+   of impact, on the cloud tops right of the headline. */
+/* The meteor falls toward the point of impact (frame 960, 700 of the boom),
+   just behind the far clouds' tops, shrinking as it goes. */
+.strike {
+	position: absolute;
+	bottom: calc(var(--fh) * 0.3519);
+	left: 70%;
+	width: 0;
+	height: 0;
+}
+
+.bolide {
+	position: absolute;
+	animation: bolide-fall 1.5s cubic-bezier(0.4, 0, 0.8, 0.7) forwards;
+}
+
+@keyframes bolide-fall {
+	from {
+		transform: translate(34rem, -30rem) scale(1.2);
+	}
+	to {
+		transform: translate(0, 0) scale(0.35);
+	}
+}
+
+/* The explosion: one frame of the film's boom in the film's 1920x1080 frame,
+   laid in the same frame as the cloud bands so the nearer clouds hide its base.
+   It is far away, beyond the horizon, so it plays at --boom of the frame's
+   size, scaled about its centre (frame 960, 700), which sits on the point of
+   impact (70% across, 0.352 of the frame up). */
+.boom {
+	--boom: 0.55;
+	position: absolute;
+	bottom: calc(var(--fh) * 0.352 * (1 - var(--boom)));
+	left: calc(70% - var(--fh) * 0.8889 * var(--boom));
+	width: calc(var(--fh) * 1.7778 * var(--boom));
+	max-width: none;
+	height: calc(var(--fh) * var(--boom));
+}
+
+/* The impact lights the cloud sea from behind the horizon, then fades. */
+.impactLight {
+	position: absolute;
+	inset: 0;
+	background: radial-gradient(
+		ellipse 45% 35% at 70% 64%,
+		rgb(255 170 90 / 0.55),
+		rgb(255 120 70 / 0.18) 55%,
+		transparent 75%
+	);
+	mix-blend-mode: screen;
+	animation: impact-light 4.4s ease-out forwards;
+}
+
+@keyframes impact-light {
+	0% {
+		opacity: 0;
+	}
+	6% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+
+/* A season's colours over the release sky, keeping its painted shading. */
+.seasonTint {
+	position: absolute;
+	inset: 0;
+	mix-blend-mode: color;
+	opacity: 0.38;
+}
+
+/* In the landing header, when the hero can play the release movie, the mark is
+   its (secret) play button: hovering it says so (release-movie/bus.ts). */
+/* biome-ignore lint/correctness/noUnknownPseudoClass: :global is CSS Modules syntax; the selector targets attributes set outside this module */
+:global(html[data-release-movie="ready"] [data-site-header]) .mark {
+	cursor: pointer;
+}
+
+/* biome-ignore lint/correctness/noUnknownPseudoClass: :global is CSS Modules syntax; the selector targets attributes set outside this module */
+:global(html[data-release-movie="ready"] [data-site-header]) .mark::after {
+	position: absolute;
+	top: calc(100% + 0.5rem);
+	left: 50%;
+	padding: 0.2rem 0.55rem;
+	font-size: 0.7rem;
+	font-weight: 500;
+	color: #f4f6ff;
+	white-space: nowrap;
+	pointer-events: none;
+	content: "Click to play";
+	background: rgb(14 18 44 / 0.85);
+	border-radius: 0.4rem;
+	opacity: 0;
+	transform: translate(-50%, -2px);
+	transition:
+		opacity 0.15s ease-out,
+		transform 0.15s ease-out;
+}
+
+/* biome-ignore lint/correctness/noUnknownPseudoClass: :global is CSS Modules syntax; the selector targets attributes set outside this module */
+:global(html[data-release-movie="ready"] [data-site-header])
+	.mark:hover::after {
+	opacity: 1;
+	transform: translate(-50%, 0);
+}
+
+/* The film's cel meteor (tools/ryu-pdoom-gauge-film `?layer=meteor`): six
+   flicker frames stacked in one image, played on twos. Each frame shows it
+   heading right, its head 78.5% across and halfway down. It is placed by its
+   head on its parent's origin and turned to its course (--meteor-angle), at
+   --meteor-w wide. */
+.meteorSprite {
+	position: absolute;
+	top: calc(var(--meteor-w) * -0.1983);
+	left: calc(var(--meteor-w) * -0.785);
+	width: var(--meteor-w);
+	aspect-ratio: 1210 / 480;
+	background-repeat: no-repeat;
+	background-size: 100% 600%;
+	transform: rotate(var(--meteor-angle));
+	transform-origin: 78.5% 50%;
+	animation: meteor-flicker 0.5s steps(6) infinite;
+}
+
+@keyframes meteor-flicker {
+	from {
+		background-position-y: 0%;
+	}
+	to {
+		background-position-y: 120%;
+	}
+}

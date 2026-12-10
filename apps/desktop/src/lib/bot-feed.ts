@@ -62,6 +62,7 @@ function storage(): Storage | null {
 	try {
 		return globalThis.localStorage ?? null;
 	} catch {
+		// Storage access can throw when blocked; callers treat null as no storage.
 		return null;
 	}
 }
@@ -104,6 +105,7 @@ export function loadBotFeedPreferences(): BotFeedPreferences {
 
 		return { sources: [...new Set(sources)] };
 	} catch {
+		// Unreadable or corrupt local preferences fall back to the defaults.
 		return { sources: [...DEFAULT_BOT_FEED_PREFERENCES.sources] };
 	}
 }
@@ -166,6 +168,7 @@ export function loadBotFeedEngagement(): BotFeedEngagement {
 
 		return { comments, liked: [...new Set(liked)] };
 	} catch {
+		// Unreadable or corrupt local engagement starts empty, as on first use.
 		return { comments: {}, liked: [] };
 	}
 }

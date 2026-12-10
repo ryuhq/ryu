@@ -68,6 +68,9 @@ const recommendationItemSchema = z
 			reason: item.reason ?? "A match for your current catalog setup.",
 		})
 	);
+// Only a response that already arrived is normalized here (a failed fetch rejects
+// before this), so a missing or malformed field falls back to its documented
+// default and a bad row is dropped instead of breaking the whole Home section.
 const recommendationsSchema = z
 	.object({
 		cadence: z.enum(["daily", "weekly", "monthly"]).catch("weekly"),

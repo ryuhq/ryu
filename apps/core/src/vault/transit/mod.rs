@@ -44,25 +44,20 @@ use chacha20poly1305::ChaCha20Poly1305;
 use ed25519_dalek::{Signer, Verifier};
 use hkdf::Hkdf;
 use hmac::{Hmac, Mac};
-// The P-256/P-384 stack (elliptic-curve 0.14) ships its own pkcs8 0.11 and
-// signature 3 traits, distinct from the pkcs8 0.10 / signature 2 traits the
-// `rsa` and `ed25519-dalek` crates use below; import them anonymously so both
-// generations resolve by method without name clashes.
+// The P-256/P-384 stack (elliptic-curve 0.14) and `rsa` 0.10 share one pkcs8
+// 0.11 and one signature 3, distinct from the signature 2 traits
+// `ed25519-dalek` uses above; import them anonymously so both generations
+// resolve by method without name clashes.
 use p256::ecdsa::signature::{Signer as _, Verifier as _};
 use p256::elliptic_curve::Generate;
-use p256::pkcs8::{
-    DecodePrivateKey as _, EncodePrivateKey as _, EncodePublicKey as _, LineEnding as EcLineEnding,
-};
-use rand::rngs::OsRng;
-use rsa::pkcs8::{DecodePrivateKey, EncodePrivateKey, EncodePublicKey, LineEnding};
-use rsa::signature::{RandomizedSigner, SignatureEncoding};
+use p256::pkcs8::{DecodePrivateKey as _, EncodePrivateKey as _, EncodePublicKey as _, LineEnding};
 use rsa::traits::PublicKeyParts;
-use rsa::{Oaep, RsaPrivateKey, RsaPublicKey};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use sha2::Sha256;
 
 use super::audit::{AuditActor, AuditEntry};
+use super::rsa_ops::{self, RsaPrivateKey, RsaPublicKey};
 use super::{now_millis, random_bytes, VaultError};
 use crate::plugin_secrets::PluginSecretStore;
 

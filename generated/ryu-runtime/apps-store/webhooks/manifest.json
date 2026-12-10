@@ -10,7 +10,7 @@
   "version": "0.1.15",
   "stability": "experimental",
   "category": "Automation",
-  "description": "Inbound webhook endpoint registry: resolved public URLs, signing-secret configuration, last-delivery times, and the ingress backend status.",
+  "description": "Lists the inbound webhooks on this computer with their public URLs, signing secret setup and last delivery times. It also shows the status of the service that receives them.",
   "tagline": "See every inbound webhook this node answers",
   "keywords": ["webhooks", "integrations", "ingress", "automation"],
   "icon": "webhook",

@@ -65,18 +65,18 @@ export function similarIssueQueries(report: TroubleshootReport): string[] {
 }
 
 const githubIssueSearchSchema = z.object({
-	items: z
-		.array(
-			z.object({
-				html_url: z.string(),
-				number: z.number(),
-				pull_request: z.unknown().optional(),
-				state: z.string(),
-				title: z.string(),
-				updated_at: z.string(),
-			})
-		)
-		.catch(() => []),
+	// A malformed list fails the parse and reports an unexpected response,
+	// rather than passing for "no similar issues".
+	items: z.array(
+		z.object({
+			html_url: z.string(),
+			number: z.number(),
+			pull_request: z.unknown().optional(),
+			state: z.string(),
+			title: z.string(),
+			updated_at: z.string(),
+		})
+	),
 });
 
 export interface SimilarIssueSearchResult {

@@ -122,6 +122,8 @@ export function DangerZoneSettings() {
 			// Only the LOCAL node's Core is ours to restart — a remote node runs on
 			// its own host, exactly as Reset node treats it.
 			if (isLocalNode(getNode())) {
+				// On failure the reload below starts Core again at boot, and
+				// Preflight shows a Core that still will not come up.
 				await restartRyuCore().catch(() => undefined);
 			}
 			window.location.reload();
@@ -139,6 +141,8 @@ export function DangerZoneSettings() {
 			// again so the page stays usable for a retry; `start_ryu_core` is a
 			// no-op when Core never stopped (e.g. an early "binary not found").
 			if (isLocalNode(getNode())) {
+				// The error is already toasted, and the Core status poll reports a
+				// Core that still did not start.
 				await startRyuCore().catch(() => undefined);
 			}
 			setDeepCleaning(false);
@@ -184,6 +188,7 @@ export function DangerZoneSettings() {
 			// runs; remote nodes are restarted by their own host. Always reload
 			// so MemoryRouter re-reads the cleared onboarding flag.
 			if (restartRequired && isLocalNode(node)) {
+				// On failure the reload starts Core again at boot (see deep clean).
 				await restartRyuCore().catch(() => undefined);
 			}
 			window.location.reload();
@@ -254,6 +259,7 @@ export function DangerZoneSettings() {
 						</p>
 						<Button
 							onClick={() => {
+								// A failed refetch keeps this error state (isError) on screen.
 								refetch().catch(() => undefined);
 							}}
 							size="sm"

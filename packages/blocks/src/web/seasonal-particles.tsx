@@ -8,6 +8,12 @@ import {
 	SEASON_PARTICLES,
 } from "./seasonal-particle-configs.ts";
 import { drawParticle } from "./seasonal-particle-shapes.ts";
+import {
+	createSnowflake,
+	type Snowflake,
+	stepSnowflake,
+	wrapAround,
+} from "./seasonal-snowfall.ts";
 import type { Season } from "./seasons.ts";
 import { whenBrowserIdle } from "./when-browser-idle.ts";
 import { whenUserEngaged } from "./when-user-engaged.ts";
@@ -20,6 +26,8 @@ interface Particle {
 	phase: number;
 	rotation: number;
 	size: number;
+	/** Set for a wind-blown kind, which moves by its own speed and wind. */
+	snow?: Snowflake;
 	speed: number;
 	spin: number;
 	sway: number;
@@ -68,19 +76,22 @@ function runParticles(
 	resize();
 
 	// `scattered` places a particle mid-life anywhere on screen, so the first
-	// frame is already full instead of filling in from one edge.
+	// frame is already full instead of filling in from one edge. Snow is the
+	// exception: it starts above the screen and falls in.
 	const spawn = (scattered: boolean): Particle => {
 		const kind = pickKind(config, totalWeight);
 		const spec = kindAt(kind);
 		const maxLife = between(spec.life);
+		const snow = spec.wind ? createSnowflake(spec.speed, spec.wind) : undefined;
+		const edge = direction === -1 ? height + 20 : -20;
+		const scatteredY = snow
+			? edge - direction * Math.random() * height
+			: Math.random() * height;
 		return {
 			kind,
+			snow,
 			x: Math.random() * width,
-			y: scattered
-				? Math.random() * height
-				: direction === -1
-					? height + 20
-					: -20,
+			y: scattered ? scatteredY : edge,
 			size: between(spec.size),
 			speed: between(spec.speed),
 			sway: between(spec.sway),
@@ -97,6 +108,28 @@ function runParticles(
 	let last = performance.now();
 	let frame = 0;
 
+	const paint = (
+		particle: Particle,
+		x: number,
+		alpha: number,
+		isDark: boolean
+	) => {
+		const spec = kindAt(particle.kind);
+		const colors = spec.colors(isDark);
+		ctx.save();
+		ctx.globalAlpha = alpha;
+		ctx.fillStyle = colors[particle.colorIndex % colors.length] ?? "#fff";
+		ctx.translate(x, particle.y);
+		drawParticle(
+			ctx,
+			spec.shape,
+			particle.size,
+			particle.phase,
+			particle.rotation
+		);
+		ctx.restore();
+	};
+
 	const tick = (now: number) => {
 		const dt = Math.min((now - last) / 1000, 0.05);
 		last = now;
@@ -105,6 +138,26 @@ function runParticles(
 
 		for (const [index, particle] of particles.entries()) {
 			const spec = kindAt(particle.kind);
+			const { snow } = particle;
+			if (snow && spec.wind) {
+				stepSnowflake(snow, spec.speed, spec.wind, dt);
+				const fall = direction * snow.speed;
+				particle.x = wrapAround(
+					particle.x + snow.wind * dt,
+					snow.wind,
+					particle.size,
+					width
+				);
+				particle.y = wrapAround(
+					particle.y + fall * dt,
+					fall,
+					particle.size,
+					height
+				);
+				paint(particle, particle.x, 1, isDark);
+				continue;
+			}
+
 			particle.life += dt;
 			particle.y += direction * particle.speed * dt;
 			particle.phase += dt * 1.6;
@@ -120,23 +173,12 @@ function runParticles(
 			const t = particle.life / particle.maxLife;
 			const fade = Math.min(1, t * 6) * Math.min(1, (1 - t) * 4);
 			const flicker = spec.shape === "dot" ? 0.7 + Math.random() * 0.3 : 1;
-			const colors = spec.colors(isDark);
-
-			ctx.save();
-			ctx.globalAlpha = fade * flicker;
-			ctx.fillStyle = colors[particle.colorIndex % colors.length] ?? "#fff";
-			ctx.translate(
+			paint(
+				particle,
 				particle.x + Math.sin(particle.phase) * particle.sway,
-				particle.y
+				fade * flicker,
+				isDark
 			);
-			drawParticle(
-				ctx,
-				spec.shape,
-				particle.size,
-				particle.phase,
-				particle.rotation
-			);
-			ctx.restore();
 		}
 
 		frame = window.requestAnimationFrame(tick);

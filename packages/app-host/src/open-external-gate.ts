@@ -62,6 +62,7 @@ export function describeExternalDestination(
 	try {
 		url = new URL(href);
 	} catch {
+		// Not a URL: it must not open, as documented above.
 		return null;
 	}
 	if (url.protocol !== "https:" && url.protocol !== "http:") {

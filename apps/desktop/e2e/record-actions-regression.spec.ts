@@ -32,7 +32,9 @@ async function mount(
 	await expect
 		.poll(() => page.evaluate(() => window.__recordCompanion.connected()))
 		.toBe(true);
-	return page.frameLocator('iframe[title="Record Companion regression"]');
+	return page
+		.frameLocator('iframe[title="Record Companion regression"]')
+		.frameLocator("#ryu-app-frame");
 }
 async function writes(page: Page): Promise<RecordCall[]> {
 	return await page.evaluate(() =>
@@ -134,7 +136,7 @@ for (const scenario of scenarios) {
 		const companion = await mount(page, scenario.app);
 		const baseline = await create(page, companion, scenario);
 		const records = baseline[scenario.app];
-		if (!records || records.length !== 1) {
+		if (records?.length !== 1) {
 			throw new Error("Expected one isolated acknowledged record.");
 		}
 		const original = records[0];

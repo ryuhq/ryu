@@ -381,6 +381,7 @@ export function readSidebarChatDrag(
 			return ids.length > 0 ? ids : null;
 		}
 	} catch {
+		// A payload that is not JSON is not a sidebar chat drag (documented null).
 		return null;
 	}
 	return null;

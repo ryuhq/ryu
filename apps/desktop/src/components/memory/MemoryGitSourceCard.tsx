@@ -57,6 +57,8 @@ function storedRoot(): string {
 	try {
 		return window.localStorage.getItem(MEMORY_GIT_PATH_KEY) ?? "";
 	} catch {
+		// Storage blocked: no folder chosen on this device, and Core's saved
+		// binding is still read below.
 		return "";
 	}
 }
@@ -119,8 +121,16 @@ export function MemoryGitSourceCard({
 					setRoot(saved);
 				}
 			})
-			.catch(() => undefined);
-	}, [apiTarget, root]);
+			.catch((cause) => {
+				// Without this the card says no folder is chosen when Core failed.
+				setError(
+					memoryErrorText(
+						cause,
+						tl("Couldn't read the saved Memory Git folder.")
+					)
+				);
+			});
+	}, [apiTarget, root, tl]);
 
 	const chooseFolder = useCallback(async () => {
 		const selected = await open({ directory: true, multiple: false });

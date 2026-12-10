@@ -80,6 +80,7 @@ export function readJwtExpiry(token: string): number | null {
 		const claims = jwtExpirySchema.safeParse(JSON.parse(atob(padded)));
 		return claims.success ? claims.data.exp : null;
 	} catch {
+		// Unreadable claims only schedule the refresh on the fallback lifetime.
 		return null;
 	}
 }
@@ -111,6 +112,7 @@ export function createUserJwtSource(
 		try {
 			minted = await options.exchange();
 		} catch {
+			// Same as no token: backed off, then retried on the next refresh().
 			minted = null;
 		}
 		if (exchangeGeneration !== generation) {
@@ -230,6 +232,7 @@ export function isLoopbackCoreUrl(url: string): boolean {
 			/^127(?:\.\d{1,3}){3}$/.test(host)
 		);
 	} catch {
+		// Fail closed: a malformed URL is never treated as this machine.
 		return false;
 	}
 }

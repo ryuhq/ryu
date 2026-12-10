@@ -36,10 +36,81 @@ Function RyuAdoptLegacyInstallLocation
   Pop $0
 FunctionEnd
 
+; Installer art (scripts/installer-art/render.mjs draws it from SVG; the .svg
+; next to each bitmap is the source). bundle.windows.nsis.sidebarImage is the
+; welcome and finish pages' 164x314 sidebar and headerImage the 150x57 banner
+; on every other page, the uninstaller's included. MUI stretches each bitmap
+; to its control, so at 125%, 150% and 200% display scale the 1x art would
+; come out blocky: the functions below swap in the copy drawn at the window's
+; scale. ${__FILEDIR__} is this file's folder (src-tauri\nsis), so the paths do
+; not depend on where makensis runs. On Windows before 10 1607 there is no
+; GetDpiForWindow, the call yields no number and the 1x art stays.
+!define RYU_ART_DIR "${__FILEDIR__}\..\windows"
+
+; Art on the right of the header, the side Windows wizards keep it on, so the
+; page title starts at the left edge.
+!define MUI_HEADERIMAGE_RIGHT
+
+; The uninstaller's icon. Tauri's NSIS template sets only the installer's icon
+; (MUI_ICON, from bundle.windows.nsis.installerIcon), so uninstall.exe kept the
+; stock NSIS icon. Both use the app icon with clear space round it
+; (scripts/installer-art/render.mjs), not the edge-to-edge app icon.
+!ifndef MUI_UNICON
+  !define MUI_UNICON "${RYU_ART_DIR}\installer-icon.ico"
+!endif
+
+; Swaps in the sidebar and header drawn at the window's scale. MUI's
+; .onGUIInit has already unpacked the 1x sidebar to modern-wizard.bmp (the
+; welcome page reads it when it is first shown) and loaded the 1x header into
+; control 1046, so the header is reloaded here. Only the UI runs .onGUIInit,
+; so /S installs skip it. 96 dpi is 100%; halfway points pick the nearest
+; drawn scale.
+!macro RYU_ART_FOR_SCALE UN
+  Push $0
+  System::Call "user32::GetDpiForWindow(p $HWNDPARENT) i .r0"
+  IntCmp $0 168 ryu_${UN}art200 0 ryu_${UN}art200
+  IntCmp $0 132 ryu_${UN}art150 0 ryu_${UN}art150
+  IntCmp $0 108 ryu_${UN}art125 0 ryu_${UN}art125
+  Goto ryu_${UN}art_done
+  ryu_${UN}art200:
+    !insertmacro RYU_ART_SWAP "${UN}" "-200"
+    Goto ryu_${UN}art_done
+  ryu_${UN}art150:
+    !insertmacro RYU_ART_SWAP "${UN}" "-150"
+    Goto ryu_${UN}art_done
+  ryu_${UN}art125:
+    !insertmacro RYU_ART_SWAP "${UN}" "-125"
+  ryu_${UN}art_done:
+  Pop $0
+!macroend
+
+; The uninstaller has no welcome or finish page, so it swaps the header only.
+!macro RYU_ART_SWAP UN SCALE
+  !if "${UN}" == ""
+    File "/oname=$PLUGINSDIR\modern-wizard.bmp" "${RYU_ART_DIR}\installer-sidebar${SCALE}.bmp"
+  !endif
+  File "/oname=$PLUGINSDIR\modern-header.bmp" "${RYU_ART_DIR}\installer-header${SCALE}.bmp"
+  SetBrandingImage /IMGID=1046 /RESIZETOFIT "$PLUGINSDIR\modern-header.bmp"
+!macroend
+
+Function RyuInstallerArtForScale
+  !insertmacro RYU_ART_FOR_SCALE ""
+FunctionEnd
+
+Function un.RyuInstallerArtForScale
+  !insertmacro RYU_ART_FOR_SCALE "un"
+FunctionEnd
+!define MUI_CUSTOMFUNCTION_UNGUIINIT un.RyuInstallerArtForScale
+
 ; Interactive and passive (updater) runs: adopt the legacy folder before the
-; reinstall and directory pages read the key. Modern UI calls this from
-; .onGUIInit, which runs after Tauri's .onInit has set its default $INSTDIR.
-!define MUI_CUSTOMFUNCTION_GUIINIT RyuAdoptLegacyInstallLocation
+; reinstall and directory pages read the key, then swap in the art for the
+; window's scale. Modern UI calls this from .onGUIInit, which runs after
+; Tauri's .onInit has set its default $INSTDIR.
+Function RyuGuiInit
+  Call RyuAdoptLegacyInstallLocation
+  Call RyuInstallerArtForScale
+FunctionEnd
+!define MUI_CUSTOMFUNCTION_GUIINIT RyuGuiInit
 
 ; Silent runs (/S) have no GUI init, so adopt the folder here instead, before
 ; any file is copied. In GUI runs the key is already set and this is a no-op.
@@ -50,7 +121,10 @@ FunctionEnd
 
 ; After a successful install the current key records the folder, so drop the
 ; legacy key (and its parent once no other Ryu product uses it).
+; Then tell the shell to refresh its icons: Windows caches them by file path,
+; so after an upgrade Explorer could go on drawing the old uninstall.exe icon.
 !macro NSIS_HOOK_POSTINSTALL
   DeleteRegKey SHCTX "${RYU_LEGACY_PUBLISHER_KEY}\$(^Name)"
   DeleteRegKey /ifempty SHCTX "${RYU_LEGACY_PUBLISHER_KEY}"
+  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0x0000, p 0, p 0)'
 !macroend

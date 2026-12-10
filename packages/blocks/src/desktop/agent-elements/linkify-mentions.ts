@@ -76,6 +76,7 @@ export function decodeMentionHref(href: string, prefix: string): string | null {
 	try {
 		return decodeURIComponent(href.slice(prefix.length));
 	} catch {
+		// Bad percent-encoding: not a mention link.
 		return null;
 	}
 }

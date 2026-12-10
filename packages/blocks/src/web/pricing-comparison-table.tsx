@@ -2,6 +2,7 @@
 
 import { MinusSignIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import type { SeasonalPromoOffer } from "@ryu/auth/lib/seasonal-promo";
 import { useLiteralMessages, useOptionalI18n } from "@ryu/i18n/react";
 import { Badge } from "@ryu/ui/components/badge";
 import { buttonVariants } from "@ryu/ui/components/button.tsx";
@@ -22,8 +23,11 @@ import {
 	comparisonSections,
 	recommendedComparisonPlan,
 } from "./pricing-comparison.ts";
+import { CONTRACTED } from "./pricing-comparison-plans.ts";
 import { priceRow } from "./pricing-comparison-rows.ts";
+import { SeasonalLicencePrice } from "./seasonal-licence-price.tsx";
 import { SectionHeading } from "./sections.tsx";
+import { useSeasonalPromo } from "./use-seasonal-promo.ts";
 
 /** Below this width the table shows one plan at a time (Tailwind `md`). */
 const ONE_PLAN_QUERY = "(max-width: 767px)";
@@ -63,6 +67,7 @@ const RECOMMENDED_COLUMN = "bg-muted";
 const NO_TOGGLED: ReadonlySet<string> = new Set();
 
 function CellValue({ value }: { value: ComparisonCell }) {
+	const i18n = useOptionalI18n();
 	if (value === true) {
 		return (
 			<>
@@ -91,7 +96,13 @@ function CellValue({ value }: { value: ComparisonCell }) {
 			</>
 		);
 	}
-	return <span className="tabular-nums">{value}</span>;
+	// An Enterprise term is set in each contract (ja 契約内容による). The bare
+	// catalog "Contracted" is the badge of a contracted data region (ja 契約済み).
+	const text =
+		value === CONTRACTED
+			? (i18n?.t("pricing.contractTerms", {}, CONTRACTED) ?? CONTRACTED)
+			: value;
+	return <span className="tabular-nums">{text}</span>;
 }
 
 function ComparisonGroup({
@@ -100,6 +111,7 @@ function ComparisonGroup({
 	onToggle,
 	open,
 	planIds,
+	season,
 	section,
 }: {
 	columnClass: (plan: ComparisonPlanId) => string | false;
@@ -107,6 +119,8 @@ function ComparisonGroup({
 	onToggle: () => void;
 	open: boolean;
 	planIds: readonly ComparisonPlanId[];
+	/** Black Friday to Cyber Monday: the licence price cell shows the deal. */
+	season: SeasonalPromoOffer | null;
 	section: ComparisonSection;
 }) {
 	return (
@@ -152,7 +166,11 @@ function ComparisonGroup({
 							data-plan={plan}
 							key={plan}
 						>
-							<CellValue value={row.values[plan]} />
+							{season && row.id === "price" && plan === "desktop-license" ? (
+								<SeasonalLicencePrice season={season} />
+							) : (
+								<CellValue value={row.values[plan]} />
+							)}
 						</td>
 					))}
 				</tr>
@@ -185,6 +203,7 @@ export function PricingComparisonTable(props: ComparisonOptions) {
 		format: pricingFormat(locale),
 		tl,
 	}).values;
+	const season = useSeasonalPromo();
 	const [pickedPlan, setPickedPlan] = useState<ComparisonPlanId | null>(null);
 	const shownPlan =
 		plans.find((plan) => plan.id === pickedPlan) ??
@@ -324,7 +343,11 @@ export function PricingComparisonTable(props: ComparisonOptions) {
 								>
 									<span className="block text-base">{plan.name}</span>
 									<span className="mt-0.5 block font-normal text-muted-foreground text-xs tabular-nums">
-										{prices[plan.id]}
+										{season && plan.id === "desktop-license" ? (
+											<SeasonalLicencePrice season={season} />
+										) : (
+											prices[plan.id]
+										)}
 									</span>
 									{plan.id === recommended ? (
 										<Badge className="mt-1.5" radius="pill" variant="default">
@@ -343,6 +366,7 @@ export function PricingComparisonTable(props: ComparisonOptions) {
 							onToggle={() => toggle(section.id)}
 							open={isOpen(section.id, index)}
 							planIds={plans.map((plan) => plan.id)}
+							season={season}
 							section={section}
 						/>
 					))}

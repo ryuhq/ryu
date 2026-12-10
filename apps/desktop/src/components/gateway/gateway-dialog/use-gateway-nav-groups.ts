@@ -4,13 +4,17 @@ import type { ComponentProps } from "react";
 import { useMemo } from "react";
 import type { buildEntityNavGroups } from "@/src/hooks/useScopedSettingsNav.ts";
 import type { GatewaySection } from "@/src/store/useGatewayDialog.ts";
-import { GATEWAY_NAV_GROUPS, sectionMatches } from "./gateway-nav.ts";
+import {
+	GATEWAY_NAV_GROUPS,
+	SYSTEM_GROUP_TITLE,
+	sectionMatches,
+} from "./gateway-nav.ts";
 import { GATEWAY_SECTIONS } from "./gateway-sections.ts";
 
 /**
- * The gateway dialog's sidebar groups: the static sections narrowed by the
- * search query, with the node-scoped app/plugin groups spliced in before the
- * "This device" group.
+ * The sidebar groups of the Computer settings dialog: the static sections
+ * narrowed by the search query, with the app/plugin groups of the computer
+ * placed directly before the "System" group.
  */
 export function useGatewayNavGroups(
 	entityGroups: ReturnType<typeof buildEntityNavGroups>,
@@ -43,7 +47,7 @@ export function useGatewayNavGroups(
 			}),
 		});
 		const nodeIdx = GATEWAY_NAV_GROUPS.findIndex(
-			(g) => g.title === "This device"
+			(g) => g.title === SYSTEM_GROUP_TITLE
 		);
 		const before = GATEWAY_NAV_GROUPS.slice(0, nodeIdx).map(toGroup);
 		const nodeAndAfter = GATEWAY_NAV_GROUPS.slice(nodeIdx).map(toGroup);

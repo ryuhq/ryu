@@ -121,6 +121,7 @@ export const PlaceholderElement = withHOC(
 
 		const replaceCurrentPlaceholder = useCallback(
 			(file: File) => {
+				// useUploadFile already shows the error toast before it rethrows.
 				uploadFile(file).catch(() => undefined);
 				// SAFETY: Native addUploadingFile uses the original id as a computed
 				// object key; it applies native property-key coercion, not a string

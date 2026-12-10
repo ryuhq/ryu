@@ -244,6 +244,7 @@ export async function installMarketplaceBundle<
 			total: boundedMembers.length,
 		});
 	}
+	// Download counting is best effort; the install result above is what matters.
 	await recordMarketplaceUsage(target, {
 		event: "download",
 		id: bundleId,

@@ -26,6 +26,7 @@ import { useQuery } from "@tanstack/react-query";
 import { FRONTEND_URL } from "@/lib/auth-client.ts";
 import { openExternal } from "@/lib/tauri-bridge.ts";
 import { useRecentUpdates } from "@/src/hooks/useRecentUpdates.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import type { RecentUpdateItem } from "@/src/lib/api/updates.ts";
 import { getAppVersion } from "@/src/lib/app-version.ts";
 import { compactAgo } from "@/src/lib/time.ts";
@@ -51,7 +52,7 @@ function itemUrl(item: RecentUpdateItem, frontendBase: string): string {
 }
 
 function openUpdate(item: RecentUpdateItem, frontendBase: string) {
-	openExternal(itemUrl(item, frontendBase)).catch(() => undefined);
+	return openExternal(itemUrl(item, frontendBase));
 }
 
 /** Account-menu submenu: help & support, then the "What's new?" feed. */
@@ -65,16 +66,20 @@ export function HelpSubmenu() {
 	});
 	const frontendBase = FRONTEND_URL.replace(TRAILING_SLASH_RE, "");
 
+	const toastOpenError = (error: unknown) => {
+		toastActionError(tl("Couldn't open the link"), error, tl);
+	};
+
 	const openDocs = () => {
-		openExternal(`${frontendBase}/docs`).catch(() => undefined);
+		openExternal(`${frontendBase}/docs`).catch(toastOpenError);
 	};
 
 	const openSupport = () => {
-		openExternal(`mailto:${SUPPORT_EMAIL}`).catch(() => undefined);
+		openExternal(`mailto:${SUPPORT_EMAIL}`).catch(toastOpenError);
 	};
 
 	const openAllReleases = () => {
-		openExternal(`${frontendBase}/changelog`).catch(() => undefined);
+		openExternal(`${frontendBase}/changelog`).catch(toastOpenError);
 	};
 
 	const whatsNew = items.slice(0, WHATS_NEW_LIMIT);
@@ -137,7 +142,9 @@ export function HelpSubmenu() {
 							{whatsNew.map((item) => (
 								<DropdownMenuItem
 									key={`${item.kind}-${item.id}`}
-									onClick={() => openUpdate(item, frontendBase)}
+									onClick={() => {
+										openUpdate(item, frontendBase).catch(toastOpenError);
+									}}
 								>
 									<span className="me-3 size-1.5 shrink-0 rounded-full bg-foreground/70" />
 									<span className="flex min-w-0 flex-1 flex-col gap-0.5">

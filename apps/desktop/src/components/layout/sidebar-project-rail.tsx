@@ -1,5 +1,6 @@
 import { Home01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useLiteralMessages } from "@ryu/i18n/react";
 import {
 	Tooltip,
 	TooltipContent,
@@ -12,6 +13,7 @@ import {
 	useRailProject,
 	useSidebarProjectRailPreference,
 } from "@/src/hooks/useSidebarProjectRail.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import { folderKey } from "@/src/lib/folder-path.ts";
 import { useWorkspaceStore } from "@/src/store/useWorkspaceStore.ts";
 import type { ProjectBucket } from "./sidebar-conversation-list.tsx";
@@ -119,6 +121,7 @@ export function SidebarProjectRail({
 }: {
 	projects: ProjectBucket[];
 }) {
+	const tl = useLiteralMessages();
 	const [focused, setFocused] = useRailProject();
 	const setFolder = useWorkspaceStore((state) => state.setFolder);
 	const focusedKey = focused ? folderKey(focused) : null;
@@ -127,7 +130,11 @@ export function SidebarProjectRail({
 		projects.some((project) => folderKey(project.path) === focusedKey);
 	const handleSelect = (path: string) => {
 		setFocused(path);
-		setFolder(path).catch(() => undefined);
+		setFolder(path).catch((error) => {
+			const label =
+				projects.find((project) => project.path === path)?.name ?? path;
+			toastActionError(tl("Couldn't switch to {label}", { label }), error, tl);
+		});
 	};
 	return (
 		<nav

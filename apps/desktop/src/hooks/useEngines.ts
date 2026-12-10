@@ -21,6 +21,7 @@ import {
 	fetchActiveEngine,
 } from "@/src/lib/api/engines.ts";
 import { useCoreRefresh } from "@/src/lib/core-refresh.ts";
+import { reportError } from "@/src/lib/crash.ts";
 import {
 	type CatalogItem,
 	fetchCatalog,
@@ -91,7 +92,12 @@ export function useEngines(): UseEnginesResult {
 			const target: ApiTarget = { url, token, userJwt };
 			const [catalog, active] = await Promise.all([
 				fetchCatalog(url, token, undefined, userJwt),
-				fetchActiveEngine(target).catch(() => null),
+				fetchActiveEngine(target).catch((activeError: unknown) => {
+					// The rows still render, but with no resident engine every row reads
+					// inactive (and Uninstall unlocks on the live one), so report it.
+					reportError(activeError, { tags: { area: "engines-active" } });
+					return null;
+				}),
 			]);
 			// The swappable local engines are exactly the catalog's providers.
 			const providers = catalog.filter((item) => item.category === "provider");
@@ -122,6 +128,7 @@ export function useEngines(): UseEnginesResult {
 	}, [url, token, userJwt]);
 
 	useEffect(() => {
+		// reload catches its own failures into `error`, which the pages render.
 		reload().catch(() => undefined);
 	}, [reload]);
 

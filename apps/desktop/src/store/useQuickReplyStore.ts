@@ -42,6 +42,8 @@ function handlerKey(targetUrl: string, conversationId: string): string {
 }
 
 function dispatch(handler: QuickReplySubmitter, content: string): void {
+	// The registered handler is the chat tab's own composer submit, which shows
+	// send failures in that chat; this only stops an unhandled rejection.
 	void Promise.resolve(handler(content)).catch(() => undefined);
 }
 

@@ -58,6 +58,7 @@ export function rendered(read: () => unknown) {
 	try {
 		return Boolean(read());
 	} catch {
+		// A query that throws on a missing node is the "not rendered" answer.
 		return false;
 	}
 }

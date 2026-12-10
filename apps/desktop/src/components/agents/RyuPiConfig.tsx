@@ -83,6 +83,7 @@ export function RyuPiConfig() {
 			sileo.success({
 				title: tl("Now serving {active}", { active: res.active }),
 			});
+			// The switch succeeded; a failed refetch lands in the active-model query.
 			qc.invalidateQueries({
 				queryKey: ["models", "active", activeNode.url],
 			}).catch(() => undefined);
@@ -284,6 +285,7 @@ export function RyuPiConfig() {
 			onModelChange={handleModelChange}
 			onProviderChange={setProvider}
 			onSave={() => {
+				// A failed save shows as saveError (usePiConfig's mutation error).
 				onSave().catch(() => undefined);
 			}}
 			onThinkingLevelChange={(v) => setThinkingLevel(v || THINKING_DEFAULT)}

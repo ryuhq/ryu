@@ -57,7 +57,10 @@ async fn status_of(response: Response) -> (StatusCode, Value) {
     let bytes = axum::body::to_bytes(response.into_body(), 1 << 20)
         .await
         .unwrap();
-    (status, serde_json::from_slice(&bytes).unwrap_or(Value::Null))
+    (
+        status,
+        serde_json::from_slice(&bytes).unwrap_or(Value::Null),
+    )
 }
 
 fn leaked_store() -> &'static PluginSecretStore {
@@ -66,7 +69,8 @@ fn leaked_store() -> &'static PluginSecretStore {
 
 /// Refused with the flag, allowed without it (so the flag is the reason).
 async fn assert_flag_forbidden(who: &Who, store: &PluginSecretStore) {
-    let (status, response) = status_of(dynamic_put_role_op(who, "ops-role", body(true)).await).await;
+    let (status, response) =
+        status_of(dynamic_put_role_op(who, "ops-role", body(true)).await).await;
     assert_eq!(status, StatusCode::FORBIDDEN, "{response}");
     assert!(store.dynamic_list_roles().await.unwrap().is_empty());
     let (status, response) =

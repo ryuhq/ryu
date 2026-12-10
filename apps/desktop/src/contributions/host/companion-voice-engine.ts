@@ -16,6 +16,8 @@ export async function companionVoiceEngine(
 		const engine = (await readPrefs()).engine.trim();
 		return engine.length > 0 ? engine : undefined;
 	} catch {
+		// Documented fallback above: an unreadable preference lets Core pick its
+		// default engine, and the transcription still runs.
 		return undefined;
 	}
 }

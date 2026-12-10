@@ -234,6 +234,7 @@ export function agentNotificationImage(
 	if (hit) {
 		return hit;
 	}
+	// Avatar art is optional: fall back to the monogram, then to no image; the notification still shows.
 	const pending = rasterize(plan)
 		.catch(() =>
 			plan.kind === "monogram" ? null : rasterize(monogram(sender))

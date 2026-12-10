@@ -364,6 +364,7 @@ export function getUrlHref(urlString: string): string {
 			return "";
 		}
 	} catch {
+		// Not a URL: the cell renders no link, the same as a disallowed scheme.
 		return "";
 	}
 	return candidate;

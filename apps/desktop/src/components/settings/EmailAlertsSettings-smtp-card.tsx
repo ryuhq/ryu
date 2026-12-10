@@ -65,6 +65,8 @@ export function SmtpTransportCard({ target }: { target: ApiTarget }) {
 	const [testing, setTesting] = useState(false);
 	const [testTo, setTestTo] = useState("");
 
+	// Never rejects: a failed load shows the loadFailed card, so the
+	// `.catch(() => undefined)` on its callers drops nothing.
 	const load = useCallback(async () => {
 		setLoading(true);
 		setLoadFailed(false);
@@ -124,6 +126,8 @@ export function SmtpTransportCard({ target }: { target: ApiTarget }) {
 		}
 	}, [form, password, savedPort, target]);
 
+	// save never rejects (it toasts a failed save) and the Test step toasts its
+	// own failure, so the trailing catches below drop nothing.
 	const handleSave = useCallback(() => {
 		save()
 			.then((ok) => {

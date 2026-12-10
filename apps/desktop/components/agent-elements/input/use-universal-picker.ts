@@ -56,6 +56,7 @@ import { useActiveNode } from "@/src/hooks/useActiveNode.ts";
 import { useAgentsCatalog } from "@/src/hooks/useAgentsCatalog.ts";
 import { useCanManagePermission } from "@/src/hooks/useGatewayConfigurable.ts";
 import { usePiConfig } from "@/src/hooks/usePiConfig.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import { engineForAgent } from "@/src/lib/agent-logos.tsx";
 import {
 	getActiveModel,
@@ -217,12 +218,11 @@ export function useUniversalPicker(
 				provider: providerId,
 				model,
 				thinkingLevel: thinkingLevel ?? config?.thinkingLevel ?? null,
-			}).catch(() => {
-				// A failed save leaves the previous config in place; the query
-				// invalidation the mutation triggers re-reads ground truth.
+			}).catch((error) => {
+				toastActionError(tl("Could not switch model"), error, tl);
 			});
 		},
-		[onSelectAgent, save, config]
+		[onSelectAgent, save, config, tl]
 	);
 
 	/**
@@ -240,6 +240,7 @@ export function useUniversalPicker(
 				stem
 			)
 				.then((res) => {
+					// A failed refetch shows in the active-model query's own state.
 					queryClient
 						.invalidateQueries({ queryKey: ["models", "active", node.url] })
 						.catch(() => undefined);
@@ -359,8 +360,8 @@ export function useUniversalPicker(
 				onSelectTeam: onSelectTeam ? (id) => onSelectTeam(id) : undefined,
 				onCreateAgent,
 				onInstallExternal: (id) => {
-					catalogAgents.install(id).catch(() => {
-						// Install errors surface via the catalog hook's error state.
+					catalogAgents.install(id).catch((error) => {
+						toastActionError(tl("Couldn't install this agent"), error, tl);
 					});
 				},
 				onConfigureCredentials: () => openGateway("providers"),

@@ -21,6 +21,7 @@ function read(): boolean {
 		// returning users who opted out are never silently opted back in.
 		return localStorage.getItem(STORAGE_KEY) !== "false";
 	} catch {
+		// Storage blocked (private mode): stay off rather than import unasked.
 		return false;
 	}
 }

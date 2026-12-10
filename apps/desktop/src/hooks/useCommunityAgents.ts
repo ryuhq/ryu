@@ -114,6 +114,7 @@ export function useCommunityAgents(): UseCommunityAgentsResult {
 	}, []);
 
 	useEffect(() => {
+		// load() catches into `error`, which callers render.
 		load().catch(() => undefined);
 	}, [load]);
 

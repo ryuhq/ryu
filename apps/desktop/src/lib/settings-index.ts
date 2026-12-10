@@ -162,13 +162,13 @@ export const SETTINGS_SECTION_LABELS = {
 	// App dialog
 	general: "General",
 	appearance: "Appearance",
-	keyboard: "Keyboard Shortcuts",
+	keyboard: "Keyboard shortcuts",
 	updates: "Updates",
 	voice: "Voice",
 	sounds: "Sounds",
 	developer: "Developer",
-	sync: "Settings Sync",
-	account: "Account",
+	sync: "Settings sync",
+	account: "Sign-in & security",
 	profile: "Profile",
 	stats: "Stats",
 	sessions: "Sessions & devices",
@@ -180,7 +180,7 @@ export const SETTINGS_SECTION_LABELS = {
 	credits: "Credits",
 	// Gateway dialog
 	overview: "Overview",
-	workspace: "Team & workspace",
+	workspace: "Members",
 	defaults: "Default agent & model",
 	providers: "AI providers",
 	keys: "API keys",
@@ -208,6 +208,8 @@ export const SETTINGS_SECTION_LABELS = {
 	audit: "Activity log",
 	evals: "Quality tests",
 	health: "Diagnostics",
+	computer: "Computer use",
+	onboarding: "Setup",
 	danger: "Danger zone",
 };
 const SETTINGS_SECTION_LABELS_BY_KEY = new Map(

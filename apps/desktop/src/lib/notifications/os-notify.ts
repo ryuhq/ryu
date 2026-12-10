@@ -1,3 +1,4 @@
+import { reportError } from "@/src/lib/crash.ts";
 import { localizeNativeCopy } from "@/src/lib/native-copy.ts";
 import {
 	invokeWhenReady,
@@ -135,6 +136,7 @@ export async function getOsNotificationPermission(): Promise<OsNotificationPermi
 					await extensionApi()?.permissions?.contains(EXTENSION_PERMISSION);
 				return granted ? "granted" : "default";
 			} catch {
+				// Unknown grant reads as not chosen yet; the settings toggle can ask again.
 				return "default";
 			}
 		}
@@ -159,6 +161,7 @@ export async function requestOsNotificationPermission(): Promise<OsNotificationP
 					await extensionApi()?.permissions?.request(EXTENSION_PERMISSION);
 				return granted ? "granted" : "denied";
 			} catch {
+				// Not silent: the caller shows the not-granted state it returns.
 				return "denied";
 			}
 		}
@@ -166,6 +169,7 @@ export async function requestOsNotificationPermission(): Promise<OsNotificationP
 			try {
 				return await Notification.requestPermission();
 			} catch {
+				// Older engines only take a callback; the current grant is still the true answer.
 				return Notification.permission;
 			}
 		default:
@@ -206,6 +210,7 @@ export async function resolveNotificationSender(
 		const { findNotificationSender } = await import("./notification-sender.ts");
 		return findNotificationSender(agentId);
 	} catch {
+		// No sender only means no avatar; the notification still shows.
 		return null;
 	}
 }
@@ -261,6 +266,7 @@ async function deliverDesktop(
 		DESKTOP_CLICK_EVENT,
 		(event) => runClick(event.payload?.tag)
 	).catch(() => {
+		// Clicks just do nothing this time; clearing lets the next notification retry the listener.
 		desktopClickListener = null;
 	});
 	await invokeWhenReady("show_os_notification", {
@@ -297,6 +303,7 @@ async function deliverExtension(
 	if (!extensionClickListener) {
 		extensionClickListener = true;
 		notifications.onClicked.addListener((clickedId) => {
+			// Focusing and clearing are best-effort; the click still routes below.
 			Promise.resolve(focusExtensionPage(api))
 				.catch(() => undefined)
 				.finally(() => runClick(clickedId));
@@ -370,8 +377,8 @@ async function deliverWeb(
 
 /**
  * Show an OS-level notification if the user enabled them on this device.
- * Best-effort: delivery failures are swallowed so a notification can never
- * break the event stream that raised it.
+ * Best-effort: delivery failures are reported, never thrown, so a notification
+ * can never break the event stream that raised it.
  */
 export async function showOsNotification(
 	input: OsNotificationInput
@@ -401,8 +408,10 @@ export async function showOsNotification(
 		} else {
 			await deliverWeb(id, payload, image);
 		}
-	} catch {
+	} catch (error) {
 		clickHandlers.delete(id);
+		// Never rethrown (see above), but reported so a broken delivery path is seen.
+		reportError(error, { tags: { area: "os-notify", platform } });
 	}
 }
 

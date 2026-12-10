@@ -285,6 +285,7 @@ struct RyuMcpHandler {
     permission_scope_id: Option<String>,
 }
 
+mod confirm;
 mod device;
 mod handler_catalog;
 mod handler_consent;
@@ -299,6 +300,7 @@ mod tool_defs;
 mod turn_sender;
 mod widget;
 
+pub(crate) use confirm::CONFIRM_ACTION_TOOL;
 #[cfg(test)]
 use handler_dispatch::*;
 pub(crate) use jsonrpc::*;

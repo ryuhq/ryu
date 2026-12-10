@@ -1,6 +1,10 @@
 import { useCallback, useSyncExternalStore } from "react";
+import { reportError } from "@/src/lib/crash.ts";
 import { registerSetting } from "@/src/lib/settings-registry.ts";
-import { invokeWhenReady } from "@/src/lib/tauri-ready.ts";
+import {
+	invokeWhenReady,
+	TauriUnavailableError,
+} from "@/src/lib/tauri-ready.ts";
 
 /** Folder used as the working directory for new chats without a project. */
 export const PROJECTLESS_TASK_FOLDER_KEY = "ryu:projectless-task-folder";
@@ -27,6 +31,7 @@ function readFolder(): string | null {
 		const value = localStorage.getItem(PROJECTLESS_TASK_FOLDER_KEY)?.trim();
 		return value || null;
 	} catch {
+		// Storage blocked (private mode, policy): no custom folder, use the default.
 		return null;
 	}
 }
@@ -54,7 +59,14 @@ export function initializeProjectlessTaskFolder(): Promise<string | null> {
 			DEFAULT_PROJECTLESS_TASK_FOLDER_COMMAND
 		)
 			.then((folder) => folder.trim() || null)
-			.catch(() => null)
+			.catch((error: unknown) => {
+				// No folder is right outside Tauri. Inside it the command failing
+				// (for example the folder could not be created) is a real fault.
+				if (!(error instanceof TauriUnavailableError)) {
+					reportError(error, { tags: { area: "projectless-task-folder" } });
+				}
+				return null;
+			})
 			.then((folder) => {
 				defaultFolder = folder;
 				publishSnapshot();

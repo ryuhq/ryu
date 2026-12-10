@@ -35,6 +35,7 @@ export function companionDocumentLocale(
 	try {
 		lang = Intl.getCanonicalLocales(input.locale)[0];
 	} catch {
+		// Malformed tag: the documented English fallback.
 		return FALLBACK;
 	}
 	if (!(lang && /^[A-Za-z0-9-]{1,64}$/.test(lang))) {
@@ -58,7 +59,9 @@ export function companionHtmlLocaleAttributes(
 
 /** Bootstrap fragment that applies a host i18n snapshot to `<html>` and follows
  *  later changes. Expects `callStream(method, args, onChunk)` in scope. Pass the
- *  initial locale to apply it immediately (Path B, whose `<html>` the app owns). */
+ *  initial locale to apply it immediately (Path B, whose `<html>` the app owns).
+ *  Following is best effort: a bad chunk, a refused or ended stream, or a frame
+ *  without the bridge only leaves `<html>` on the locale it already has. */
 export function companionLocaleScript(
 	initial?: CompanionLocale | null
 ): string {

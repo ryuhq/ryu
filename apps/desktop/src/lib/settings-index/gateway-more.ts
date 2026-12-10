@@ -315,8 +315,8 @@ export const GATEWAY_MORE_SETTINGS_ENTRIES: SettingsEntry[] = [
 		section: "workspace",
 		level: "computer",
 		group: "",
-		label: "Team & workspace",
-		keywords: "members seats invite org",
+		label: "Members",
+		keywords: "members seats invite org team workspace",
 	},
 	{
 		id: "gw.usage.cost",

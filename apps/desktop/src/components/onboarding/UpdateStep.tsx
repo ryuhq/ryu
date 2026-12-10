@@ -320,6 +320,7 @@ export function UpdateStep({ onContinue }: UpdateStepProps) {
 		}
 		setDownloading(true);
 		installUpdate(available, tl, { node })
+			// installUpdate shows its own failure toast; nothing reaches here.
 			.catch(() => undefined)
 			.finally(() => setDownloading(false));
 	}, [available, downloading, node, tl]);

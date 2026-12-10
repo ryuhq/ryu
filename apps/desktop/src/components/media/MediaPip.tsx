@@ -20,6 +20,7 @@ import {
 } from "react";
 import { z } from "zod";
 import { useAppSurface } from "@/src/contexts/app-surface-context.tsx";
+import { reportError } from "@/src/lib/crash.ts";
 import {
 	clearMediaSource,
 	getMediaSourceSnapshot,
@@ -345,6 +346,8 @@ function useAgentBrowserStream(): void {
 			}
 			const status = await invokeWhenReady("agent_browser_stream_status")
 				.then((value) => agentBrowserStreamStatusSchema.parse(value))
+				// No Agent Browser (or an unreadable status) means no extra source; the
+				// 5 s poll below asks again.
 				.catch(() => null);
 			if (disposed || !status?.enabled || !status.port) {
 				return;
@@ -389,6 +392,7 @@ function useAgentBrowserStream(): void {
 			socket.addEventListener("error", clearSocket);
 		};
 
+		// A failed connect leaves no socket, and the 5 s poll retries it.
 		connect().catch(() => undefined);
 		const timer = window.setInterval(() => {
 			connect().catch(() => undefined);
@@ -411,7 +415,10 @@ export function MediaPipWindow() {
 	}, []);
 
 	const close = () => {
-		invokeWhenReady("close_media_pip").catch(() => undefined);
+		// This window mounts no toaster, so report the stuck window instead.
+		invokeWhenReady("close_media_pip").catch((error) => {
+			reportError(error, { tags: { area: "media-pip" } });
+		});
 	};
 	const videoUrl = safeMediaUrl(source?.videoUrl);
 	const posterUrl = safeMediaUrl(source?.posterUrl);

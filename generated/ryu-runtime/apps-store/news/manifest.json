@@ -19,7 +19,7 @@
   "version": "0.1.14",
   "stability": "experimental",
   "category": "Productivity",
-  "description": "Your own newsroom, running on your node. Wire pulls RSS, Atom and JSON Feed in on a schedule — parsed natively, with conditional GET, per-source backoff, and a source marked `failing` after three consecutive misses rather than quietly going silent — then does the work an aggregator does for you and never shows its working. Duplicates die twice: URLs are canonicalized (redirects followed, `utm_*` and friends stripped, query pairs sorted) and content is fingerprinted with a banded 64-bit SimHash over word shingles, which is what catches one wire story running under six different headlines on six different sites. What survives is clustered across outlets by shingle similarity, entity overlap and title overlap, so the unit you read is a story with *n* sources attached and a visible spread of framings, not the same paragraph six times. A watch is a real boolean query — `AND` / `OR` / `NOT`, phrases, `title:` and `source:` scoping — parsed to an AST and evaluated against tokenized text, and it refuses to save on a parse error with the column, because a watch that silently matches nothing is worse than one that will not save. Breaking is defined, not guessed: a topic's hourly volume against a baseline built from the same hour of day over the trailing week, carrying its z-score and the articles that caused it. Ranking is recency half-life × source count × topic match × unread, every factor displayable. A model is involved in exactly two places — two sentences per cluster in the brief, and one neutral headline for a story eight outlets titled eight ways — and the raw cluster stays inspectable underneath both. Nothing leaves the node but the fetches, and those go to the sources you added.",
+  "description": "Wire pulls articles from RSS, Atom and JSON Feed sources on a schedule and removes duplicates. Stories covered by several outlets are grouped into one, with a daily brief and saved watches for topics you follow.",
   "tagline": "Every outlet covering the same story, collapsed into one",
   "keywords": [
     "news",
@@ -185,7 +185,7 @@
     "news": {
       "command": "ryu-news",
       "args": ["mcp"],
-      "description": "Your reviewed feed as tools. `search` queries the LOCAL corpus — the sources you added, already deduplicated and clustered — with no web call at all, so an agent answering \"what happened with X this week\" reads what you curated instead of whatever a fresh search returns. `brief` fetches a generated digest, `story` opens one cluster with every outlet covering it, and `topics` lists the saved watches and what they are currently matching."
+      "description": "Your reviewed feed as tools. `search` queries the LOCAL corpus: the sources you added, already deduplicated and clustered, with no web call at all, so an agent answering \"what happened with X this week\" reads what you curated instead of whatever a fresh search returns. `brief` fetches a generated digest, `story` opens one cluster with every outlet covering it, and `topics` lists the saved watches and what they are currently matching."
     }
   },
   "provides": [
@@ -324,7 +324,7 @@
             "type": "model_picker",
             "pref_key": "news-brief-model",
             "label": "Brief model",
-            "description": "Writes two sentences per cluster and one neutral headline per story. It never decides what is in the brief — clustering, burst detection and ranking are computed — so a fast model is usually the right choice."
+            "description": "Writes two sentences per cluster and one neutral headline per story. It never decides what is in the brief: clustering, burst detection and ranking are computed, so a fast model is usually the right choice."
           },
           {
             "type": "number",
@@ -345,15 +345,15 @@
             "options": [
               {
                 "value": "relaxed",
-                "label": "Relaxed — only near-identical copies"
+                "label": "Relaxed: only near-identical copies"
               },
               {
                 "value": "standard",
-                "label": "Standard — catches syndicated wire copy"
+                "label": "Standard: catches syndicated wire copy"
               },
               {
                 "value": "aggressive",
-                "label": "Aggressive — collapses rewrites too"
+                "label": "Aggressive: collapses rewrites too"
               }
             ]
           }
@@ -374,7 +374,7 @@
       {
         "id": "@ryu/news#brief.ready",
         "title": "The daily brief finished generating",
-        "description": "A brief was generated and stored — either on the schedule set in Settings → Wire, or because someone asked for one. Fires once per brief, after the prose is written and the source links are attached, so a workflow bound to it can read the finished document rather than poll for it. A poll cycle that ingested articles but produced no brief does NOT fire this, and neither does a brief that failed to generate.",
+        "description": "A brief was generated and stored: either on the schedule set in Settings → Wire, or because someone asked for one. Fires once per brief, after the prose is written and the source links are attached, so a workflow bound to it can read the finished document rather than poll for it. A poll cycle that ingested articles but produced no brief does NOT fire this, and neither does a brief that failed to generate.",
         "payload_example": {
           "brief_id": "br_2026-08-10",
           "generated_at": "2026-08-10T07:30:04Z",
@@ -387,7 +387,7 @@
       {
         "id": "@ryu/news#topic.breaking",
         "title": "A watch is bursting",
-        "description": "A saved topic's article rate crossed its burst threshold: the z-score against a baseline built from the same hour of day over the trailing seven days is at or above the threshold AND the absolute count clears the floor. Both conditions, because a topic that normally sees zero articles an hour has a standard deviation of zero and would otherwise fire forever on a single article. Fires at most once per topic per cooldown window, so a story that keeps climbing does not page repeatedly. A topic that merely matched new articles at its usual rate does NOT fire this — matching is not breaking.",
+        "description": "A saved topic's article rate crossed its burst threshold: the z-score against a baseline built from the same hour of day over the trailing seven days is at or above the threshold AND the absolute count clears the floor. Both conditions, because a topic that normally sees zero articles an hour has a standard deviation of zero and would otherwise fire forever on a single article. Fires at most once per topic per cooldown window, so a story that keeps climbing does not page repeatedly. A topic that merely matched new articles at its usual rate does NOT fire this: matching is not breaking.",
         "payload_example": {
           "topic_id": "tp_semis",
           "topic_name": "Semiconductor export controls",
@@ -403,7 +403,7 @@
       {
         "id": "@ryu/news#story.developing",
         "title": "A followed story picked up more outlets",
-        "description": "A story you follow gained new source articles since the last poll — the cluster grew, which is the signal that a one-outlet report is becoming a covered event. Fires once per poll per story that grew, carrying the outlets that joined. A story that is only followed and unchanged does NOT fire, a new cluster opening for the first time does NOT fire (there is nothing developing yet), and a cluster you do not follow never fires this however fast it grows.",
+        "description": "A story you follow gained new source articles since the last poll: the cluster grew, which is the signal that a one-outlet report is becoming a covered event. Fires once per poll per story that grew, carrying the outlets that joined. A story that is only followed and unchanged does NOT fire, a new cluster opening for the first time does NOT fire (there is nothing developing yet), and a cluster you do not follow never fires this however fast it grows.",
         "payload_example": {
           "story_id": "st_9f2c",
           "title": "Regulator opens inquiry into the merger",
@@ -422,7 +422,7 @@
         "title": "Delete the collected news",
         "noun": "articles",
         "confirm_word": "Wire",
-        "detail": "Every article, story cluster, dedupe fingerprint, brief and read/saved/archived mark on this node will be deleted. The sources you subscribed to and the watches you wrote are kept, so the feed refills from the next poll onward — but nothing older than that poll comes back."
+        "detail": "Every article, story cluster, dedupe fingerprint, brief and read/saved/archived mark on this node will be deleted. The sources you subscribed to and the watches you wrote are kept, so the feed refills from the next poll onward, but nothing older than that poll comes back."
       },
       {
         "id": "news_sources",

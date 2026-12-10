@@ -363,6 +363,7 @@ export function operationEventFromFrame(frame: string): OperationEvent | null {
 	try {
 		return parseOperationEvent(JSON.parse(dataLines.join("\n")));
 	} catch {
+		// Documented above: a malformed frame is skipped like a keep-alive.
 		return null;
 	}
 }
@@ -418,6 +419,7 @@ export async function streamOperations(
 			}
 		} finally {
 			decoder.finish();
+			// Cleanup only: a stream that already ended or failed has nothing to cancel.
 			await reader.cancel().catch(() => undefined);
 			reader.releaseLock();
 		}

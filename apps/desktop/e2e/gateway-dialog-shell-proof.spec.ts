@@ -245,7 +245,8 @@ test("section navigation and settings search open the exact Gateway or App desti
 	await page
 		.locator('[data-slot="dialog-content"]')
 		.first()
-		.getByRole("button", { name: "App settings", exact: true })
+		.locator('[data-settings-level-switch="computer"]')
+		.getByRole("button", { name: "App", exact: true })
 		.click();
 	await expect(page.getByTestId("gateway-state")).toHaveAttribute(
 		"data-open",

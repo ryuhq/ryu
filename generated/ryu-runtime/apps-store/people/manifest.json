@@ -10,7 +10,7 @@
   "version": "0.1.0",
   "stability": "experimental",
   "category": "Productivity",
-  "description": "A private local people directory for team roles, onboarding, and leave status. People keeps internal operations on the node and does not replace payroll, recruiting, or an HRIS.",
+  "description": "A private people directory on this computer for team roles, onboarding and leave status. People does not replace payroll, recruiting or an HR system.",
   "tagline": "Keep the team in view",
   "keywords": ["people", "hr", "onboarding", "directory", "operations"],
   "icon": "user-group-03",

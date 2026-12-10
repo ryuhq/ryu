@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { sileo } from "sileo";
 import { WEB_URL } from "@/lib/app-urls.ts";
 import { openExternal } from "@/lib/tauri-bridge.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import { toTarget } from "@/src/lib/api/client.ts";
 import { useNodeStore } from "@/src/store/useNodeStore.ts";
 import { loadOnboardingAgents } from "./OnboardingPage.agents.tsx";
@@ -153,6 +154,9 @@ export function useOnboardingNodeChoice({
 			// Point the app at the node we just verified, so the rest of onboarding
 			// and the app itself talk to it rather than a stale cloud default.
 			await activateOnboardingNode(node);
+			// Each leg of local setup shows its own failure: the node falls back,
+			// the stack wait runs to its deadline, and failed detection lands in
+			// the agents step's "couldn't check" notice.
 			await beginLocalSetup().catch(() => undefined);
 		})().catch(() => {
 			if (!cancelledRef.current) {
@@ -164,7 +168,13 @@ export function useOnboardingNodeChoice({
 	}, [activateOnboardingNode, beginLocalSetup, localChecking, localReport]);
 	// The only in-product path to a local node: the desktop app hosts it.
 	const handleDownloadDesktop = useCallback(() => {
-		openExternal(`${WEB_URL}/download`).catch(() => undefined);
+		openExternal(`${WEB_URL}/download`).catch((error: unknown) => {
+			toastActionError(
+				tlRef.current("Couldn't open this page"),
+				error,
+				tlRef.current
+			);
+		});
 	}, []);
 	// Open the connect form. Nothing is committed here — the address is probed on
 	// submit, and only a node that answers is written to nodes.json.
@@ -298,7 +308,13 @@ export function useOnboardingNodeChoice({
 	// user is never stranded waiting on a server to come up.
 	const handleChooseManaged = useCallback(async () => {
 		if (!entitlement?.managedInference) {
-			openExternal(`${WEB_URL}/pricing`).catch(() => undefined);
+			openExternal(`${WEB_URL}/pricing`).catch((error: unknown) => {
+				toastActionError(
+					tlRef.current("Couldn't open this page"),
+					error,
+					tlRef.current
+				);
+			});
 			return;
 		}
 		if (managedBusy) {
@@ -335,7 +351,13 @@ export function useOnboardingNodeChoice({
 			description:
 				"Buy or start a Ryu Cloud computer in your browser. It appears here once it registers.",
 		});
-		openExternal(`${WEB_URL}/organizations`).catch(() => undefined);
+		openExternal(`${WEB_URL}/organizations`).catch((error: unknown) => {
+			toastActionError(
+				tlRef.current("Couldn't open this page"),
+				error,
+				tlRef.current
+			);
+		});
 		// Fall back to the local path so onboarding still completes — which now
 		// means actually bringing a local Core up, since the app no longer starts
 		// one at boot. Same explicit local-node resolution as the local pick;
@@ -366,7 +388,15 @@ export function useOnboardingNodeChoice({
 					.then((node) => activateOnboardingNode(node))
 					.then(() => beginLocalSetup());
 			})
-			.catch(() => undefined);
+			.catch(() => {
+				// Same fallback as the direct local pick: back to the choice card
+				// with the local path marked unreachable, never stuck installing.
+				if (!cancelledRef.current) {
+					setLocalChecking(false);
+					setLocalUnreachable(true);
+					setPhase("choose");
+				}
+			});
 	}, [
 		entitlement,
 		managedBusy,

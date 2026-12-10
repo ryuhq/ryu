@@ -10,11 +10,9 @@ use ed25519_dalek::Signer as _;
 use p256::ecdsa::signature::Signer as _;
 use p256::elliptic_curve::Generate;
 use p256::pkcs8::{DecodePrivateKey as _, EncodePrivateKey as _, EncodePublicKey as _};
-use rsa::pkcs8::{DecodePrivateKey, EncodePrivateKey};
-use rsa::signature::SignatureEncoding;
 use rsa::traits::PublicKeyParts;
-use sha2::Sha512;
 
+use super::super::rsa_ops::{self, RsaPrivateKey};
 use super::*;
 
 /// The key type of a new CA.
@@ -32,7 +30,7 @@ pub enum SshCaKeyType {
 /// A loaded CA key.
 pub(super) enum CaKey {
     Ed25519(ed25519_dalek::SigningKey),
-    Rsa(Box<rsa::RsaPrivateKey>),
+    Rsa(Box<RsaPrivateKey>),
     P256(p256::SecretKey),
     P384(p384::SecretKey),
 }
@@ -82,7 +80,7 @@ impl CaKey {
             }
             (SshCaKeyType::Rsa, None | Some(2048 | 3072 | 4096)) => {
                 let bits = bits.unwrap_or(4096) as usize;
-                let key = rsa::RsaPrivateKey::new(&mut rand::rngs::OsRng, bits)
+                let key = rsa_ops::generate_key(bits)
                     .map_err(|error| anyhow!("generating RSA key: {error}"))?;
                 Self::Rsa(Box::new(key))
             }
@@ -143,7 +141,7 @@ impl CaKey {
         if let Ok(secret) = p384::SecretKey::from_pkcs8_der(bytes) {
             return Ok(Self::P384(secret));
         }
-        rsa::RsaPrivateKey::from_pkcs8_der(bytes)
+        RsaPrivateKey::from_pkcs8_der(bytes)
             .map(|key| Self::Rsa(Box::new(key)))
             .map_err(|_| anyhow!("stored CA key is not a supported key"))
     }
@@ -165,8 +163,8 @@ impl CaKey {
         match self {
             Self::Ed25519(key) => put_string(&mut blob, &key.verifying_key().to_bytes()),
             Self::Rsa(key) => {
-                put_mpint(&mut blob, &key.e().to_bytes_be());
-                put_mpint(&mut blob, &key.n().to_bytes_be());
+                put_mpint(&mut blob, &key.e_bytes());
+                put_mpint(&mut blob, &key.n_bytes());
             }
             Self::P256(key) => {
                 let spki = key
@@ -198,7 +196,7 @@ impl CaKey {
     }
 
     /// Sign `data` and return the SSH signature blob.
-    pub(super) fn sign(&self, data: &[u8]) -> Vec<u8> {
+    pub(super) fn sign(&self, data: &[u8]) -> Result<Vec<u8>> {
         let mut blob = Vec::new();
         match self {
             Self::Ed25519(key) => {
@@ -206,9 +204,10 @@ impl CaKey {
                 put_string(&mut blob, &key.sign(data).to_bytes());
             }
             Self::Rsa(key) => {
-                let signer = rsa::pkcs1v15::SigningKey::<Sha512>::new((**key).clone());
+                let signature = rsa_ops::pkcs1v15_sha512_sign((**key).clone(), data)
+                    .map_err(|error| anyhow!("signing with the RSA CA key: {error}"))?;
                 put_string(&mut blob, b"rsa-sha2-512");
-                put_string(&mut blob, &signer.sign(data).to_vec());
+                put_string(&mut blob, &signature);
             }
             Self::P256(key) => {
                 let signature: p256::ecdsa::Signature =
@@ -225,7 +224,7 @@ impl CaKey {
                 put_string(&mut blob, &inner);
             }
         }
-        blob
+        Ok(blob)
     }
 }
 

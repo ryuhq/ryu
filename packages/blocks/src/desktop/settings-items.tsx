@@ -48,6 +48,7 @@ import {
 	SettingsSurfaceProvider,
 	useSettingsSurface,
 } from "./settings-surface.tsx";
+import { SETTINGS_TOC_TITLE_SLOT } from "./settings-toc-slot.ts";
 
 export type { SettingsAppearance } from "./settings-items-grouped.tsx";
 
@@ -339,7 +340,10 @@ export const SettingsSection = ({
 				{localizedTitle || headerAction ? (
 					<div className="flex items-center justify-between px-3.5">
 						{localizedTitle ? (
-							<h3 className="font-medium text-foreground/70 text-xs">
+							<h3
+								className="font-medium text-foreground/70 text-xs"
+								data-slot={SETTINGS_TOC_TITLE_SLOT}
+							>
 								{localizedTitle}
 							</h3>
 						) : (
@@ -371,7 +375,10 @@ export const SettingsSection = ({
 					)}
 				>
 					{localizedTitle ? (
-						<h3 className="font-semibold text-foreground text-sm">
+						<h3
+							className="font-semibold text-foreground text-sm"
+							data-slot={SETTINGS_TOC_TITLE_SLOT}
+						>
 							{localizedTitle}
 						</h3>
 					) : (

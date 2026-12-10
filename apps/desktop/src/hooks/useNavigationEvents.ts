@@ -106,6 +106,8 @@ export function useNavigationEvents(): void {
 			return;
 		}
 		const controller = new AbortController();
+		// The shared channel reconnects on its own; this promise only settles on
+		// abort and never rejects.
 		streamNavigationRequests(
 			{ url, token, userJwt },
 			(request) =>

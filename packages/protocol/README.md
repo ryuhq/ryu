@@ -14,6 +14,7 @@
 - **Agent rules format** (`agent-rules.ts`): `composeRules` / split helpers that fold an agent's editable "Rules" list into and out of its single stored `systemPrompt`, using HTML-comment-delimited markers so the round-trip is unambiguous. Rules genuinely become part of the prompt, honored on every route (ACP and openai-compat alike).
 - **Ryu Node Protocol continuity** (`continuity.ts`): the bounded RNP v0 conversation bundle, strict parser, configured-node resolver, and portable context contract used for explicit node-to-node chat handoff. See [`RNP.md`](./RNP.md).
 - **`ryu://` deep links** (`deep-link.ts`): the canonical parser/builder for the scheme that opens the app from a link, covering navigation intents (`ryu://open/<page>`, `ryu://chat/new`) and confirm-gated action intents (`ryu://models/…`, `ryu://skills/…`, `ryu://nodes/connect`). A dedicated host per intent keeps navigation unambiguous with side-effecting actions.
+- **Node routes** (`node-routes.ts`): the addresses of one Core node. A `ryu://nodes/connect` link may repeat `url` to name up to six of them (Wi-Fi address, private network name or address, public URL). The module reads the list whole or not at all, and derives each route's kind (`lan`, `mesh`, `public`) from the address, never from the link, so every surface orders and labels routes the same way.
 
 ## Role
 

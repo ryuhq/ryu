@@ -308,10 +308,26 @@ test("section nav lists anchors and hides below its minimum", () => {
 	expect(html).toMatch(/^<nav aria-label="On this page"/);
 	expect(html).toContain('href="#code"');
 	expect(html).toContain(">Box<");
-	// It sits below the sticky site header (top-0, z-50), never under it.
-	expect(html).toContain("sticky top-18 z-40");
-	expect(html).not.toContain("top-0 z-");
-	expect(html).toContain("[body:has([data-header-hidden])_&amp;]:top-0");
+	// A floating pill at the bottom centre, not a strip under the header. On
+	// phones it rests above the mobile tab bar, one layer over that bar's blur,
+	// and hides while one of the bar's sheets is open; from md up it sits under
+	// the header layer (z-50).
+	expect(html).toContain("fixed inset-x-0");
+	expect(html).toContain("justify-center");
+	expect(html).toContain(
+		"bottom-[calc(6rem+env(safe-area-inset-bottom))] z-51"
+	);
+	expect(html).toContain("md:bottom-6 md:z-40");
+	expect(html).toContain(
+		"[body:has([data-mobile-nav][data-sheet-open])_&amp;]:hidden"
+	);
+	// The cookie banner shares the bottom edge, so the dock waits for it.
+	expect(html).toContain("[body:has([data-cookie-banner-open])_&amp;]:hidden");
+	expect(html).toMatch(/<div class="pointer-events-auto [^"]*rounded-full/);
+	expect(html).not.toContain("sticky");
+	expect(html).not.toContain("border");
+	// The scroll-linked reveal lives in apps/web/src/public-pages.css.
+	expect(html).toMatch(/^<nav aria-label="On this page" class="section-dock /);
 	expect(SECTION_ANCHOR_CLASS).toBe("scroll-mt-32");
 	expect(
 		renderToStaticMarkup(

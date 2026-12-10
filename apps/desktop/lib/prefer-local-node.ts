@@ -24,6 +24,8 @@ async function preferReachableLocalCore(): Promise<boolean> {
 	const localName =
 		store.nodes.find((n) => normalize(n.url) === localUrl)?.name ??
 		LOCAL_FALLBACK.name;
+	// A probe that cannot run means no reachable local Core; the caller then
+	// falls back to the hosted Core, which is the intended outcome.
 	const { online } = await invokeWhenReady<{ online: boolean }>("test_node", {
 		name: localName,
 	}).catch(() => ({ online: false }));
@@ -87,6 +89,7 @@ export function shouldNudgeLocalMissing(): boolean {
 	try {
 		return sessionStorage.getItem(LOCAL_NUDGE_KEY) !== "shown";
 	} catch {
+		// Storage is blocked (private mode); showing the nudge again is harmless.
 		return true;
 	}
 }
@@ -95,6 +98,6 @@ export function markLocalNudgeShown(): void {
 	try {
 		sessionStorage.setItem(LOCAL_NUDGE_KEY, "shown");
 	} catch {
-		// ignore
+		// Storage is blocked (private mode); the nudge may show once more.
 	}
 }

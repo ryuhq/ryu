@@ -45,6 +45,7 @@ import {
 	type ThemeVariant,
 } from "@/src/lib/themes/presets.ts";
 import { ActivationStepShell } from "./ActivationStepShell.tsx";
+import { OnboardingLivePreview } from "./OnboardingLivePreview.tsx";
 
 // Same three cards (and artwork) the Appearance panel uses, so the control the
 // user meets on day one is the one they'll recognise in Settings later.
@@ -212,7 +213,9 @@ export function ColorStep({ busy = false, onContinue }: ColorStepProps) {
 	};
 
 	return (
+		// The preview is real components, so it takes each pick at once.
 		<ActivationStepShell
+			preview={<OnboardingLivePreview />}
 			subtitle="Pick a look. You can change any of it later in Settings."
 			title="Make it yours"
 		>

@@ -17,6 +17,7 @@ function storedChoice(): Season | null | undefined {
 		}
 		return isSeasonId(value) ? value : undefined;
 	} catch {
+		// Blocked storage means no stored pick; the calendar season applies.
 		return;
 	}
 }

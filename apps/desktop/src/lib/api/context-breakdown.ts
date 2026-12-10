@@ -77,6 +77,7 @@ export async function getContextBreakdown(
 		);
 		return res.breakdown ?? null;
 	} catch {
+		// Deliberate: a missing breakdown must not break the panel (see the header).
 		return null;
 	}
 }

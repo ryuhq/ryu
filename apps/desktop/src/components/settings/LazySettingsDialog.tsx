@@ -9,6 +9,8 @@ type Props = ComponentProps<
 	typeof import("./SettingsDialog.tsx").SettingsDialog
 >;
 export function preloadSettingsDialog(): void {
+	// Only a warm-up: opening the dialog loads it again, and a failure there
+	// reaches the error boundary.
 	void load().catch(() => undefined);
 }
 export function SettingsDialog(props: Props) {

@@ -26,7 +26,12 @@ import type { IconSvgElement } from "@hugeicons/react";
 import type { GatewaySection } from "@/src/store/useGatewayDialog.ts";
 
 /**
- * The built-in gateway sections.
+ * The built-in sections of the Computer settings dialog.
+ *
+ * WORDING: a label, and a hint that is shown (`showHint`), says "computer",
+ * never "node", "device", "server" or "gateway" (the design test pins this).
+ * "Gateway" and "Core" stay only as the names of the two programs, "MCP
+ * server" as the name of the protocol's servers.
  *
  * `value` is a deep-link key (`openGateway("keys")`, `?section=privacy`, the
  * command palette) — **never rename one**. `label` and `hint` are free to change
@@ -56,10 +61,10 @@ export const GATEWAY_SECTIONS: {
 	},
 	{
 		value: "workspace",
-		label: "Team & workspace",
+		label: "Members",
 		hint: "Who can use this node, and what they're allowed to do.",
 		icon: UserGroupIcon,
-		keywords: "members seats roles org permissions",
+		keywords: "members seats roles org permissions team workspace people",
 	},
 	{
 		value: "defaults",
@@ -94,11 +99,11 @@ export const GATEWAY_SECTIONS: {
 	{
 		value: "computer",
 		showHint: true,
-		label: "Device settings",
-		hint: "Choose how Ghost may use this device, including locked-session access.",
+		label: "Computer use",
+		hint: "Choose how Ghost may use this computer, including locked-session access.",
 		icon: LaptopIcon,
 		keywords:
-			"computer computers ghost computer use locked lock background accessibility screen recording",
+			"computer computers ghost computer use device settings locked lock background accessibility screen recording",
 	},
 	{
 		value: "permissions",
@@ -145,7 +150,7 @@ export const GATEWAY_SECTIONS: {
 		value: "runtime",
 		showHint: true,
 		label: "Agent runtime",
-		hint: "Bound ACP session lifetime, parallel agents, and sleep behavior on this node.",
+		hint: "Bound ACP session lifetime, parallel agents, and sleep behavior on this computer.",
 		icon: CpuIcon,
 		keywords:
 			"acp agents idle timeout garbage collection memory oom concurrency parallel keep awake sleep power",
@@ -324,7 +329,7 @@ export const GATEWAY_SECTIONS: {
 	},
 	{
 		value: "onboarding",
-		label: "Onboarding",
+		label: "Setup",
 		hint: "Choose personal or team context for this node, or run setup again.",
 		icon: SparklesIcon,
 		keywords: "onboarding setup personal team company context reset first run",

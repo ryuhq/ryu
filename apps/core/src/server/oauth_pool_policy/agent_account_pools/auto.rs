@@ -178,10 +178,31 @@ pub(crate) struct Usage<'a> {
     pub refresh: &'a (dyn Fn(&str, &str) + Sync),
 }
 
-/// Try `plan`'s accounts and models in order. `attempt` runs one account,
-/// with `Some(model)` when the body's model must be replaced by a backup.
+/// [`run_as`] for a session that is not a child session.
+#[cfg(test)]
 pub(crate) async fn run<F, Fut>(
     plan: &Plan,
+    memory: &'static Mutex<Memory>,
+    attempt: F,
+    usage: &Usage<'_>,
+) -> Response
+where
+    F: FnMut(String, Option<String>) -> Fut,
+    Fut: Future<Output = Response>,
+{
+    run_as(plan, false, memory, attempt, usage).await
+}
+
+/// Try `plan`'s accounts and models in order. `attempt` runs one account,
+/// with `Some(model)` when the body's model must be replaced by a backup.
+///
+/// `child` is a child session that gets an account of its own
+/// ([`super::subagents`]): its order comes from [`Memory::child_order`], and
+/// its requests do not count as requests in flight, so they cannot push the
+/// conversation that started it off its account.
+pub(crate) async fn run_as<F, Fut>(
+    plan: &Plan,
+    child: bool,
     memory: &'static Mutex<Memory>,
     mut attempt: F,
     usage: &Usage<'_>,
@@ -195,27 +216,39 @@ where
     let mut tries = 0;
     let mut last = None;
     'models: for (index, model) in plan.models.iter().enumerate() {
-        let order = memory::lock(memory).order(
-            provider,
-            session,
-            model,
-            &plan.accounts,
-            plan.manual,
-            Instant::now(),
-        );
+        let order = {
+            let started = Instant::now();
+            let mut held = memory::lock(memory);
+            match session.filter(|_| child) {
+                Some(own) => {
+                    held.child_order(provider, own, model, &plan.accounts, plan.manual, started)
+                }
+                None => held.order(
+                    provider,
+                    session,
+                    model,
+                    &plan.accounts,
+                    plan.manual,
+                    started,
+                ),
+            }
+        };
         for account in order {
             if tries == MAX_TRIES {
                 break 'models;
             }
             tries += 1;
             let replaced = (index > 0).then(|| model.clone());
-            let busy = memory::Busy::start(memory, provider, &account);
+            let busy = (!child).then(|| memory::Busy::start(memory, provider, &account));
             let (response, answer) = judged(attempt(account.clone(), replaced).await, model).await;
             let now = Instant::now();
             match answer {
                 Answer::Served => {
                     memory::lock(memory).served(provider, session, &account, model, now);
-                    return memory::hold(response, busy);
+                    return match busy {
+                        Some(busy) => memory::hold(response, busy),
+                        None => response,
+                    };
                 }
                 Answer::Limited(wait) => {
                     let short = wait.is_none_or(|wait| wait < SHORT_WAIT);
@@ -249,18 +282,20 @@ where
 /// Serve one provider request of `agent_id` (on Auto, or with a pool that
 /// holds accounts of this provider) account by account. Runs inside the
 /// agent's request scope. Anything Auto does not cover goes to the proxy as
-/// before.
+/// before; a child session (`child`) then shares the session that started it,
+/// as it did before children had accounts of their own.
 pub(crate) async fn serve(
     preferences: &crate::server::preferences::PreferencesStore,
     mode: Mode,
     backups: &[Backup],
+    child: bool,
     request: Request<Body>,
     next: Next,
 ) -> Response {
     let Some((provider_id, vendor)) = route(request.method(), request.uri().path()) else {
         return next.run(request).await;
     };
-    let (parts, body) = request.into_parts();
+    let (mut parts, body) = request.into_parts();
     let Ok(bytes) = axum::body::to_bytes(body, MAX_BODY).await else {
         return answer::too_large(vendor);
     };
@@ -272,6 +307,9 @@ pub(crate) async fn serve(
     let accounts =
         candidates(provider_id, &policy).filter(|accounts| limits && !accounts.is_empty());
     let (Some(model), Some(accounts)) = (model, accounts) else {
+        if child {
+            super::scope::unspread(&mut parts.headers);
+        }
         return next
             .run(Request::from_parts(parts, Body::from(bytes)))
             .await;
@@ -308,7 +346,7 @@ pub(crate) async fn serve(
         observed: &observed,
         refresh: &refresh,
     };
-    run(&plan, memory::global(), attempt, &usage).await
+    run_as(&plan, child, memory::global(), attempt, &usage).await
 }
 
 /// Read the account's usage once more, in the background. When a usage

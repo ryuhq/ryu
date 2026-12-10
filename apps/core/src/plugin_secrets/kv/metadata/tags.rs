@@ -130,10 +130,9 @@ impl PluginSecretStore {
         let existing = list_locked(&conn)?;
         let previous = existing.iter().find(|held| held.slug == tag.slug);
         if previous.is_none() && existing.len() >= MAX_TAG_ENTITIES {
-            return Err(VaultError::Conflict(format!(
-                "at most {MAX_TAG_ENTITIES} tag entities"
-            ))
-            .into());
+            return Err(
+                VaultError::Conflict(format!("at most {MAX_TAG_ENTITIES} tag entities")).into(),
+            );
         }
         let now = now_millis();
         let stored = VaultTag {

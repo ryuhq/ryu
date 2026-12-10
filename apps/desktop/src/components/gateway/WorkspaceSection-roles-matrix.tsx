@@ -97,11 +97,6 @@ export function RolesMatrix({
 			});
 			sileo.success({ title: "Role deleted" });
 		},
-		onError: (e) => {
-			sileo.error({
-				title: e instanceof Error ? e.message : "Failed to delete role",
-			});
-		},
 	});
 
 	return (
@@ -186,11 +181,20 @@ export function RolesMatrix({
 													aria-label={tl("Delete {name}", { name: role.name })}
 													disabled={deleteMutation.isPending}
 													onClick={() =>
+														// One toast for the delete and for the step-up
+														// check before it; a dismissed prompt resolves.
 														void stepUp
 															.guard("org.members", () =>
 																deleteMutation.mutateAsync(role.key)
 															)
-															.catch(() => undefined)
+															.catch((e: unknown) => {
+																sileo.error({
+																	title:
+																		e instanceof Error
+																			? e.message
+																			: "Failed to delete role",
+																});
+															})
 													}
 													size="icon"
 													variant="ghost"

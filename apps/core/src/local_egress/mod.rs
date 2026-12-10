@@ -23,13 +23,27 @@
 //! Model providers are not routed by default. The node owner can opt one in
 //! from its provider settings ([`providers`]), for providers that refuse
 //! data-center addresses.
+//!
+//! The same route serves the user's own self-hosted computers (a server on
+//! their tailnet), narrowed twice: the routing computer reaches such a
+//! computer over the private network only ([`private_link`]) and carries model
+//! provider traffic only ([`scope`]). The node owner chooses per provider what
+//! happens while the routing computer is away ([`fallback`]): refuse (the
+//! default) or leave from the node's own network.
 
 pub(crate) mod entry;
+mod entry_dial;
+mod entry_env;
 pub(crate) mod exit;
+mod exit_link;
+pub(crate) mod fallback;
 mod frame;
 mod mux;
+mod prefixed;
+mod private_link;
 pub(crate) mod providers;
 mod proxy;
+pub(crate) mod scope;
 
 use frame::RefuseCode;
 use std::time::Duration;
@@ -41,6 +55,14 @@ pub(crate) const ENABLED_PREF_KEY: &str = "local-egress-route-enabled";
 pub(crate) const ROUTED_PREF_KEY: &str = "local-egress-routed";
 /// Node: provider routes the owner turned on (a JSON array of route ids).
 pub(crate) const PROVIDER_ROUTES_PREF_KEY: &str = "local-egress-provider-routes";
+/// Node: what the routing computer carries (`all` or `models`).
+pub(crate) const ROUTED_SCOPE_PREF_KEY: &str = "local-egress-routed-scope";
+/// Node: provider routes that may leave from the node's own network while the
+/// routing computer is away (a JSON array of route ids, empty by default).
+pub(crate) const PROVIDER_FALLBACK_PREF_KEY: &str = "local-egress-provider-fallback";
+/// Desktop: the self-hosted computers whose model traffic this computer routes
+/// (a JSON array of node ids).
+pub(crate) const MODEL_NODES_PREF_KEY: &str = "local-egress-model-nodes";
 /// Organization feature gate ("Allow local egress routing").
 pub(crate) const ORG_FEATURE_KEY: &str = "network.local_egress";
 /// Node route the desktop dials (WebSocket upgrade).
@@ -51,6 +73,8 @@ pub(crate) const ROUTE_PATH: &str = "/api/local-egress/route";
 pub(crate) const LOCKED_STATUS: u16 = 423;
 /// Header carrying the desktop's display name on attach.
 pub(crate) const DESKTOP_HEADER: &str = "x-ryu-egress-desktop";
+/// Header carrying what the routing computer carries on attach (see [`scope`]).
+pub(crate) const SCOPE_HEADER: &str = "x-ryu-egress-scope";
 /// Env var carrying the node proxy URL to the browser app sidecar.
 pub(crate) const BROWSER_PROXY_ENV: &str = "RYU_EGRESS_PROXY_URL";
 /// Env var carrying the provider proxy URL to the Gateway.

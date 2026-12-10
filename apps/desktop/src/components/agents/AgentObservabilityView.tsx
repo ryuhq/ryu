@@ -130,6 +130,7 @@ export function AgentObservabilityView({
 
 	useEffect(() => {
 		const controller = new AbortController();
+		// load sets the error state itself and never rejects.
 		load(controller.signal).catch(() => undefined);
 		// Polls share the effect's signal so cleanup also cancels an in-flight
 		// poll for the previous agent/target/range instead of letting it land.
@@ -199,6 +200,7 @@ export function AgentObservabilityView({
 				})
 			);
 		} catch {
+			// Blocked storage or a corrupt entry: start with no saved views.
 			setSavedViews([]);
 		}
 	}, [agentId]);
@@ -372,6 +374,8 @@ export function AgentObservabilityView({
 		}
 	}, [agentId, effectiveModel, target]);
 
+	// pruneAudit, load and runSecuritySweep set their own error state, so the
+	// catches in the handlers below drop nothing.
 	return (
 		<div
 			className="mx-auto flex w-full max-w-5xl flex-col"

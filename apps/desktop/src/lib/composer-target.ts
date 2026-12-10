@@ -39,6 +39,7 @@ export function readLastUsedAgentId(): string | null {
 	try {
 		return localStorage.getItem(LAST_USED_AGENT_KEY);
 	} catch {
+		// Storage denied reads as a fresh install; the seed is only a convenience.
 		return null;
 	}
 }

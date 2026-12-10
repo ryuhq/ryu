@@ -67,6 +67,7 @@ function safeCitationUrl(value: string | undefined): string | null {
 			? url.href
 			: null;
 	} catch {
+		// An unparseable source URL is not safe to link; the citation shows as text.
 		return null;
 	}
 }

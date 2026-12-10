@@ -40,6 +40,7 @@ export function artifactFileHost(
 			try {
 				return await fetchFile(target, file.spaceId, file.docId);
 			} catch {
+				// The host contract: null means the fetch failed, and the file card shows that with Retry.
 				return null;
 			}
 		},

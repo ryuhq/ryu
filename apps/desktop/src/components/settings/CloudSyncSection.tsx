@@ -92,6 +92,7 @@ export function CloudSyncSection() {
 		try {
 			endpoint = apiUrl(target, SYNC_PREFERENCE_PATH);
 		} catch {
+			// An unusable node URL fails the read below too, which shows loadError.
 			return;
 		}
 		const resource = getSyncResource(endpoint);
@@ -162,6 +163,7 @@ export function CloudSyncSection() {
 			try {
 				resource = apiUrl(target, SYNC_PREFERENCE_PATH);
 			} catch {
+				// Unreachable: the switch only enables after a read through this URL.
 				return;
 			}
 			const previous = enabled;
@@ -176,6 +178,7 @@ export function CloudSyncSection() {
 				saved = await setCloudSyncEnabled(target, next);
 			} catch {
 				// The captured node may refuse the write after its view is retired.
+				// saved stays false, so the error toast below still shows.
 			} finally {
 				if (pendingTarget.current === target) {
 					pendingTarget.current = null;

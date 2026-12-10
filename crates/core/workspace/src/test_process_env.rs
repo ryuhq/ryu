@@ -95,7 +95,11 @@ mod tests {
         let value = std::env::var_os("GIT_CEILING_DIRECTORIES").expect("ceiling is set");
         let ceilings: Vec<PathBuf> = std::env::split_paths(&value).collect();
         for temp in temp_ceilings() {
-            assert!(ceilings.contains(&temp), "{} missing from {value:?}", temp.display());
+            assert!(
+                ceilings.contains(&temp),
+                "{} missing from {value:?}",
+                temp.display()
+            );
         }
     }
 
@@ -130,6 +134,9 @@ mod tests {
     fn without_an_inherited_ceiling_only_the_temp_roots_are_set() {
         let temp = PathBuf::from("/srv/tmp");
         let value = ceiling_value(None::<OsString>, std::slice::from_ref(&temp));
-        assert_eq!(std::env::split_paths(&value).collect::<Vec<_>>(), vec![temp]);
+        assert_eq!(
+            std::env::split_paths(&value).collect::<Vec<_>>(),
+            vec![temp]
+        );
     }
 }

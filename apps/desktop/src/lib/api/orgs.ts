@@ -80,6 +80,7 @@ function authHeaders(token: string | null = getOrgSessionToken()): Headers {
 const BASE = BACKEND_URL.replace(/\/$/, "");
 
 async function readError(response: Response): Promise<string> {
+	// A non-JSON error body still yields the status message below.
 	const parsed = orgErrorProjectionSchema.safeParse(
 		await response.json().catch(() => null)
 	);
@@ -145,6 +146,7 @@ export async function getActiveOrgId(): Promise<string | null> {
 	if (!response.ok) {
 		return null;
 	}
+	// Same contract as the failed read above: no readable session, no active org.
 	const parsed = orgSessionOrganizationScopeSchema.safeParse(
 		await response.json().catch(() => null)
 	);
@@ -184,6 +186,7 @@ export async function getActiveTeamId(): Promise<string | null> {
 	if (!response.ok) {
 		return null;
 	}
+	// Same contract as the failed read above: no readable session, no active team.
 	const parsed = orgSessionTeamScopeSchema.safeParse(
 		await response.json().catch(() => null)
 	);

@@ -97,6 +97,7 @@ function isTransportValue(
 		}
 		return true;
 	} catch {
+		// A value that throws while read (getter, proxy) is not transportable.
 		return false;
 	}
 }

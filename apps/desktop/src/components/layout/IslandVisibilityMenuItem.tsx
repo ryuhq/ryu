@@ -6,14 +6,17 @@
 
 import { LaptopIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useLiteralMessages } from "@ryu/i18n/react";
 import { DropdownMenuItem } from "@ryu/ui/components/dropdown-menu.tsx";
 import { useEffect, useState } from "react";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import {
 	getIslandVisibility,
 	setIslandVisibility,
 } from "@/src/lib/api/island.ts";
 
 export function IslandVisibilityMenuItem() {
+	const tl = useLiteralMessages();
 	const [visible, setVisible] = useState<boolean | null>(null);
 	const [busy, setBusy] = useState(false);
 
@@ -26,6 +29,8 @@ export function IslandVisibilityMenuItem() {
 				}
 			})
 			.catch(() => {
+				// Feature detection: no reachable companion hides the menu item, the
+				// same as the command's own null answer.
 				if (active) {
 					setVisible(null);
 				}
@@ -54,7 +59,11 @@ export function IslandVisibilityMenuItem() {
 	return (
 		<DropdownMenuItem
 			disabled={busy}
-			onClick={() => toggle().catch(() => undefined)}
+			onClick={() =>
+				toggle().catch((error: unknown) => {
+					toastActionError(tl("Couldn't show or hide Island"), error, tl);
+				})
+			}
 		>
 			<HugeiconsIcon className="size-4" icon={LaptopIcon} />
 			{visible ? "Hide Island" : "Show Island"}

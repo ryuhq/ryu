@@ -232,12 +232,14 @@ test("project exploration and runs persist live HTTP and separate agent evidence
 	await capture(companion, "checks-companion-agent-live-http-report.png");
 
 	await mountChecks(page, { screen: "home", tenantUserId });
-	const home = page.frameLocator("iframe");
+	const home = page.frameLocator("iframe").frameLocator("#ryu-app-frame");
 	await expect(home.getByRole("button", { name: "See all" })).toBeVisible();
 	await home.getByRole("button", { name: "See all" }).click();
 	await expect(home.getByRole("heading", { name: "All Tests" })).toBeVisible();
 	await mountChecks(page, { screen: "home", tenantUserId });
-	const reloadedHome = page.frameLocator("iframe");
+	const reloadedHome = page
+		.frameLocator("iframe")
+		.frameLocator("#ryu-app-frame");
 	const recentRuns = reloadedHome.getByRole("option", {
 		name: /Checks Agent Fixture/,
 	});

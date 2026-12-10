@@ -124,6 +124,7 @@ export function NewCreatorDialog({
 						disabled={displayName.trim().length === 0}
 						loading={saving}
 						onClick={() => {
+							// submit shows its own failure in the dialog's error line.
 							submit().catch(() => undefined);
 						}}
 						type="button"
@@ -286,6 +287,7 @@ export function NewSubmissionDialog({
 						}
 						loading={saving}
 						onClick={() => {
+							// submit shows its own failure in the dialog's error line.
 							submit().catch(() => undefined);
 						}}
 						type="button"

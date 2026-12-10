@@ -204,6 +204,7 @@ export async function verifyDownloadUrl(url: string): Promise<boolean> {
 		const response = await fetch(url, { method: "HEAD" });
 		return response.ok;
 	} catch {
+		// Unreachable is exactly what false reports; the caller picks another URL.
 		return false;
 	}
 }

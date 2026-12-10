@@ -187,6 +187,7 @@ export async function fetchNextPromptSuggestions(
 		);
 		return response.suggestions ?? [];
 	} catch {
+		// Optional chips: without them the composer works exactly the same.
 		return [];
 	}
 }
@@ -213,6 +214,7 @@ export async function fetchComposerPrediction(
 		);
 		return response.prediction?.trim() || null;
 	} catch {
+		// Optional hint: no prediction leaves the composer empty, as designed.
 		return null;
 	}
 }

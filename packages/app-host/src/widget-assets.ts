@@ -31,6 +31,7 @@ export function resourceDomainHost(entry: string): string | null {
 	try {
 		return new URL(origin).hostname.toLowerCase();
 	} catch {
+		// Not a URL: not a safe host, so null as documented.
 		return null;
 	}
 }
@@ -52,6 +53,7 @@ export function proxiedAssetUrl(
 	try {
 		u = new URL(raw);
 	} catch {
+		// Not an absolute URL: left untouched, and the CSP blocks it.
 		return null;
 	}
 	if (u.protocol !== "https:" && u.protocol !== "http:") {

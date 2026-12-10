@@ -19,7 +19,7 @@
   "version": "0.1.14",
   "stability": "experimental",
   "category": "Productivity",
-  "description": "A tutor for one learner — you. Point it at your own syllabus, chapter or notes and it builds a mastery model you can read: every skill carries a Bayesian Knowledge Tracing posterior, its prerequisite edges, and a spaced-repetition schedule computed in whole days so a review due tomorrow does not move because you studied at 23:58. \"What should I study next\" is a topological answer — the weakest skill whose prerequisites you have already mastered — not a guess, and \"0.62 mastery, three more correct at this difficulty reaches 0.9\" is a projection you can check by hand. Multiple-choice, cloze, numeric-with-tolerance and exact answers are graded by comparison with no model in the loop at all; only free-response answers are marked by a model, and those always show the rubric they were graded against. Given an exam date it projects, from your observed rate over the last ten sessions, whether the syllabus will be covered in time, and says `unknown` rather than extrapolating off two data points. A model is used at exactly two edges — proposing skills from a document, and writing practice items and rubric marks — and both are reviewed by a person before they count.",
+  "description": "A study tutor that works from your own syllabus, chapter or notes. It tracks how well you know each skill, schedules reviews and tells you what to study next. Given an exam date, it says whether you will cover the syllabus in time.",
   "tagline": "Drill the weakest thing you are ready for, graded by arithmetic",
   "keywords": [
     "study",
@@ -264,7 +264,7 @@
     "tuition": {
       "command": "ryu-tuition",
       "args": ["mcp"],
-      "description": "Your own mastery model as tools, so any agent or workflow can tutor you and record what happened: `due` lists the skills whose review is owed and why, `quiz` hands back stored practice items for a skill, `grade` marks an answer (by comparison for objective kinds, against the written rubric for free response), `log` records an attempt so the posterior and the schedule actually move, and `mastery` reports the current posterior per skill with the projection of how many more correct answers reach the target. `due`, `quiz` and `mastery` are pure reads of computed state — a workflow branching on them takes the same path for the same data."
+      "description": "Your own mastery model as tools, so any agent or workflow can tutor you and record what happened: `due` lists the skills whose review is owed and why, `quiz` hands back stored practice items for a skill, `grade` marks an answer (by comparison for objective kinds, against the written rubric for free response), `log` records an attempt so the posterior and the schedule actually move, and `mastery` reports the current posterior per skill with the projection of how many more correct answers reach the target. `due`, `quiz` and `mastery` are pure reads of computed state: a workflow branching on them takes the same path for the same data."
     }
   },
   "provides": [
@@ -369,7 +369,7 @@
         "type": "toggle",
         "flag": "io.ryu.tuition",
         "label": "Study mode",
-        "description": "When an answer teaches you something, queue it as a review candidate for the active subject. Candidates are held for you to accept or reject — nothing enters the deck on its own."
+        "description": "When an answer teaches you something, queue it as a review candidate for the active subject. Candidates are held for you to accept or reject: nothing enters the deck on its own."
       }
     ],
     "settings_tabs": [
@@ -393,7 +393,7 @@
             "type": "model_picker",
             "pref_key": "tuition-grading-model",
             "label": "Rubric grading model",
-            "description": "Marks free-response answers against the item's written rubric. Objective items — multiple choice, cloze, numeric, exact — never reach a model at all."
+            "description": "Marks free-response answers against the item's written rubric. Objective items: multiple choice, cloze, numeric, exact, never reach a model at all."
           },
           {
             "type": "number",
@@ -428,7 +428,7 @@
       {
         "id": "@ryu/tuition#review.due",
         "title": "Reviews are due",
-        "description": "The scheduler's tick found at least one skill whose `due_at` has passed since the last emit. Fires once per tick per subject carrying every newly-due skill, not once per skill, and does not fire again for the same skill until it is reviewed and rescheduled. A skill that is merely weak is NOT due — the SM-2 interval decides due-ness, so a low-mastery skill reviewed an hour ago stays quiet. Pending review candidates from Study mode do NOT fire this either: they are not yet part of the deck and have their own accept/reject queue.",
+        "description": "The scheduler's tick found at least one skill whose `due_at` has passed since the last emit. Fires once per tick per subject carrying every newly-due skill, not once per skill, and does not fire again for the same skill until it is reviewed and rescheduled. A skill that is merely weak is NOT due: the SM-2 interval decides due-ness, so a low-mastery skill reviewed an hour ago stays quiet. Pending review candidates from Study mode do NOT fire this either: they are not yet part of the deck and have their own accept/reject queue.",
         "payload_example": {
           "subject_id": "01J8Z9K0QW3M4N5P6R7S8T9V0X",
           "subject": "Pharmacology II",
@@ -465,7 +465,7 @@
       {
         "id": "@ryu/tuition#goal.at-risk",
         "title": "The exam date is at risk",
-        "description": "The trajectory projection — remaining mastery work divided by the observed gain per session over the trailing ten sessions — needs more than 15% more sessions than the days remaining to the exam allow. Deterministic from stored state, so the numbers in the payload reproduce. It does NOT fire with fewer than three sessions of history (the trajectory reports `unknown` instead of extrapolating off one data point), does NOT fire when the subject has no exam date set, and fires at most once per day per subject so a run of bad sessions is one warning rather than five.",
+        "description": "The trajectory projection, remaining mastery work divided by the observed gain per session over the trailing ten sessions, needs more than 15% more sessions than the days remaining to the exam allow. Deterministic from stored state, so the numbers in the payload reproduce. It does NOT fire with fewer than three sessions of history (the trajectory reports `unknown` instead of extrapolating off one data point), does NOT fire when the subject has no exam date set, and fires at most once per day per subject so a run of bad sessions is one warning rather than five.",
         "payload_example": {
           "subject_id": "01J8Z9K0QW3M4N5P6R7S8T9V0X",
           "subject": "Pharmacology II",

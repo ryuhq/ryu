@@ -144,6 +144,7 @@ function ScopedBackupSettings({
 				retry: false,
 			});
 		} catch (error) {
+			// After unmount there is no panel left to show the error on.
 			if (mounted.current) {
 				throw error;
 			}
@@ -185,6 +186,8 @@ function ScopedBackupSettings({
 		setSchedule(policy?.schedule ?? "0 2 * * *");
 		setRetention(policy?.retentionCount ?? 7);
 	}, [policy?.schedule, policy?.retentionCount]);
+	// act and browse never reject: every failure lands in `error`, so the
+	// `.catch(() => undefined)` on their callers drops nothing.
 	async function act<TResult>(action: () => Promise<TResult>, success: string) {
 		setBusy(true);
 		setError(null);

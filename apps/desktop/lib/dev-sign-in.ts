@@ -25,6 +25,7 @@ export function isLoopbackUrl(url: string): boolean {
 	try {
 		return LOOPBACK_HOSTS.has(new URL(url).hostname);
 	} catch {
+		// A string that does not parse as a URL names no loopback host.
 		return false;
 	}
 }
@@ -99,6 +100,7 @@ export async function verifyDevSession(
 			`The local server answered HTTP ${response.status} to the dev session check. Try again in a moment.`
 		);
 	}
+	// An unreadable body counts as no user, which throws the error below.
 	const body: unknown = response.ok
 		? await response.json().catch(() => null)
 		: null;

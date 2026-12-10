@@ -274,6 +274,8 @@ export function BrowserAnnotationSurface({
 							onPointerDown={handlePointerDown}
 							onPointerMove={handlePointerMove}
 							onPointerUp={(event) =>
+								// onContext shows its own failure in the panel's error line
+								// and answers null, so nothing reaches here.
 								handlePointerUp(event).catch(() => undefined)
 							}
 							ref={frameRef}
@@ -398,6 +400,8 @@ export function BrowserAnnotationSurface({
 							<button
 								className="rounded-lg bg-primary px-3 py-2 font-medium text-primary-foreground text-xs disabled:cursor-not-allowed disabled:opacity-50"
 								disabled={!draftComment.trim() || isSaving}
+								// onAnnotate shows its own failure in the panel's error line
+								// and answers null, which keeps the draft for another try.
 								onClick={() => saveAnnotation().catch(() => undefined)}
 								type="button"
 							>

@@ -33,6 +33,7 @@ function isLoopbackTarget(url: string): boolean {
 			octets[0] === "127"
 		);
 	} catch {
+		// A malformed URL is not loopback, so it never receives the session.
 		return false;
 	}
 }

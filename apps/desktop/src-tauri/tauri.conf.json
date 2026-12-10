@@ -8,7 +8,8 @@
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",
     "beforeDevCommand": "bun run dev:vite",
-    "beforeBuildCommand": "bun run build:vite"
+    "beforeBuildCommand": "bun run build:vite",
+    "beforeBundleCommand": "bun scripts/dmg-background.mjs"
   },
   "app": {
     "withGlobalTauri": false,
@@ -48,6 +49,12 @@
     ],
     "createUpdaterArtifacts": true,
     "macOS": {
+      "dmg": {
+        "background": "macos/dmg-background.tiff",
+        "windowSize": { "width": 660, "height": 428 },
+        "appPosition": { "x": 170, "y": 196 },
+        "applicationFolderPosition": { "x": 490, "y": 196 }
+      },
       "files": {
         "Resources/en.lproj/InfoPlist.strings": "locales/en.lproj/InfoPlist.strings",
         "Resources/ar.lproj/InfoPlist.strings": "locales/ar.lproj/InfoPlist.strings",
@@ -86,10 +93,15 @@
           "Hindi": "nsis/Hindi.nsh",
           "Polish": "nsis/Polish.nsh"
         },
-        "installerHooks": "nsis/installer-hooks.nsh"
+        "installerHooks": "nsis/installer-hooks.nsh",
+        "installerIcon": "windows/installer-icon.ico",
+        "sidebarImage": "windows/installer-sidebar.bmp",
+        "headerImage": "windows/installer-header.bmp"
       },
       "wix": {
-        "language": "en-US"
+        "language": "en-US",
+        "bannerPath": "windows/wix-banner.bmp",
+        "dialogImagePath": "windows/wix-dialog.bmp"
       }
     }
   },

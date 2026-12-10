@@ -42,6 +42,7 @@ function loadOrder(key: string): string[] {
 				})
 			: [];
 	} catch {
+		// Storage blocked or a corrupt saved order: the default order is correct.
 		return [];
 	}
 }
@@ -50,7 +51,7 @@ function saveOrder(key: string, order: string[]) {
 	try {
 		localStorage.setItem(key, JSON.stringify(order));
 	} catch {
-		// best-effort
+		// Storage quota or private mode: the order still applies for this session.
 	}
 }
 

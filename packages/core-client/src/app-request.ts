@@ -113,6 +113,7 @@ export function resolveMountedAppPath(
 	try {
 		url = new URL(`${mount}${parsed.data}`, PARSE_BASE);
 	} catch {
+		// Null is the "invalid path" answer; the request validator throws on it.
 		return null;
 	}
 	if (url.pathname !== mount && !url.pathname.startsWith(`${mount}/`)) {

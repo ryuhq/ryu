@@ -28,6 +28,7 @@ function load(): SplitPreset[] {
 		const raw = localStorage.getItem(SPLIT_PRESETS_KEY);
 		return raw ? parsePresets(JSON.parse(raw)) : [];
 	} catch {
+		// Storage blocked or a corrupt value: no saved presets to offer.
 		return [];
 	}
 }

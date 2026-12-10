@@ -89,6 +89,7 @@ async function writeValues(values: Record<string, unknown>): Promise<boolean> {
 		await store.save();
 		return true;
 	} catch {
+		// Not silent: the caller turns `false` into `persistenceError`.
 		return false;
 	}
 }

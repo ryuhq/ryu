@@ -284,8 +284,11 @@ test("exercises the wallet and settings/cloud links for the active managed node"
 	);
 	await page.keyboard.press("Escape");
 	({ menu } = await openCompactMenu(page, /Cloud-managed/));
+	// Exact: the expand icon item at the top of the menu is named "Expand
+	// computer settings", and a role name matches a substring by default.
 	const gatewaySettings = menu.getByRole("menuitem", {
-		name: "Gateway settings",
+		name: "Computer settings",
+		exact: true,
 	});
 	await gatewaySettings.focus();
 	await gatewaySettings.press("Enter");

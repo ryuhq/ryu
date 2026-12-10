@@ -45,6 +45,9 @@ impl RyuMcpHandler {
         if tool_id == ASK_USER_TOOL {
             return self.dispatch_ask_user(&args).await;
         }
+        if tool_id == CONFIRM_ACTION_TOOL {
+            return self.dispatch_confirm_action(&args).await;
+        }
 
         // Phone device tools never reach the registry, PTC or `ryu_call_tool`:
         // they run only through the device lane (and only on a live own-chat

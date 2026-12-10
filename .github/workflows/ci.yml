@@ -8,17 +8,39 @@ name: ci
 # desktop browser certificates) run in this repository rather than the private
 # monorepo, which only gates what it alone contains.
 #
-#   * rust             — fmt, clippy, workspace tests, and the cargo-deny scan for
-#                        Core, Gateway, and their capability crates.
-#   * js               — type-checks and unit tests for the mirrored workspaces.
+#   * rust             - the five Rust jobs (fmt and clippy, the member tests,
+#                        the Gateway's tests, Core's tests, the license and
+#                        advisory scan). They live in ci-rust.yml, which this
+#                        workflow calls, and run inside this run.
+#   * js              — type-checks and unit tests for the mirrored workspaces.
 #   * plugin-runtime   — the extension sandbox security suite and its real-Chromium
 #                        certificate.
 #   * onboarding       — the desktop onboarding browser regressions.
 #   * secret-scan      — gitleaks over full history.
+#
+# Triggers:
+#   * main             — every mirror push.
+#   * pull_request     — outside contributions. Deliberately not
+#                        pull_request_target: a fork's code runs with a
+#                        read-only token and no secrets.
+#   * ci/**            — pre-merge checks of monorepo branches. A maintainer
+#                        projects an unmerged branch into this tree with
+#                        tools/public-ci.sh (monorepo), which pushes it here as
+#                        ci/<sha> and deletes the branch after the run. No other
+#                        workflow in this repository starts on these branches,
+#                        and no job below or in ci-rust.yml reads a repository
+#                        secret. GitHub
+#                        reads the workflow files from the pushed branch, not
+#                        from main, so that holds only while the branch leaves
+#                        them alone: the script enforces it, and refuses a
+#                        branch that changes a workflow, an action or the
+#                        gitleaks config until a second person has read the
+#                        change (--workflows-reviewed). It also scans the tree
+#                        for secrets before the push.
 
 on:
   push:
-    branches: [main]
+    branches: [main, "ci/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -31,129 +53,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The Rust jobs (rust-lint, rust, rust-gateway, rust-core, cargo-deny) live in
+  # ci-rust.yml so that both files stay under the monorepo's file size limit.
+  # A called workflow runs inside this run, on the same commit and events. It
+  # gets this workflow's read-only token and, with no `secrets:` key here, no
+  # repository secret.
   rust:
-    name: fmt + clippy + test + license scan (Rust)
-    runs-on: ubuntu-latest
-    env:
-      RYU_PROFILE: dev
-      RYU_KEYCHAIN: off
-      RYU_DIR: /tmp/ryu-ci
-      RYU_MASTER_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
-      # Hosted runners have limited disk; incremental/debug artifacts make an
-      # otherwise passing workspace test fail with ENOSPC.
-      CARGO_INCREMENTAL: 0
-      CARGO_PROFILE_DEV_DEBUG: 0
-      CARGO_PROFILE_TEST_DEBUG: 0
-      RUST_MANIFESTS: |
-        apps/core/Cargo.toml
-        apps/gateway/Cargo.toml
-        crates/ghost/core/Cargo.toml
-        crates/ghost/shadow/Cargo.toml
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      # This tree ships no root Cargo manifest: the release and channel builds
-      # compile each binary from its own manifest into `<dir>/target`. Create a
-      # job-local virtual workspace so the capability crates' own tests run once
-      # over one shared target dir, like the monorepo's root workspace.
-      - name: Generate CI workspace
-        run: |
-          cat > Cargo.toml <<'TOML'
-          [workspace]
-          resolver = "2"
-          members = ["apps/core", "apps/gateway", "crates/core/*", "crates/gateway/*", "crates/ghost/*"]
-          TOML
-          # Seed the workspace lock from Core's so tests run against the pinned
-          # dependency versions instead of a fresh resolution.
-          cp apps/core/Cargo.lock Cargo.lock
-      # The workspace test build needs more memory and disk than a hosted runner
-      # has free by default. Drop toolchains this job never uses and add swap.
-      - name: Free runner disk and add swap
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
-          sudo swapoff -a
-          sudo fallocate -l 12G /swapfile.ci
-          sudo chmod 600 /swapfile.ci
-          sudo mkswap /swapfile.ci
-          sudo swapon /swapfile.ci
-          free -h
-          df -h /
-      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
-        with:
-          components: clippy, rustfmt
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          # Cache registry downloads, not target artifacts. Restoring the
-          # workspace target fills the hosted runner before the full test pass.
-          cache-targets: false
-      # Core's prost-wkt-types build compiles protobufs → needs protoc; on Linux
-      # the dbus crate (keyring/secret-service) needs libdbus.
-      - uses: arduino/setup-protoc@c65c819552d16ad3c9b72d9dfd5ba5237b9c906b # v3.0.0
-        with:
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
-      # ripgrep: Core's command-tool tests run the real `rg` (the @ryu/ripgrep
-      # workspace-boundary check), and the hosted image does not ship it.
-      - name: Install Linux build deps
-        run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev libasound2-dev libdbus-1-dev ripgrep
-      - name: Format check
-        run: |
-          while IFS= read -r manifest; do
-            [ -z "$manifest" ] && continue
-            cargo fmt --manifest-path "$manifest" --all --check
-          done <<< "$RUST_MANIFESTS"
-      - name: Clippy
-        run: |
-          while IFS= read -r manifest; do
-            [ -z "$manifest" ] && continue
-            cargo clippy --manifest-path "$manifest" --all-targets
-          done <<< "$RUST_MANIFESTS"
-      # Clippy's check artifacts are not reused by the test profile. Reclaim them
-      # before the workspace test instead of letting the runner hit ENOSPC.
-      - name: Reclaim clippy artifacts before tests
-        run: cargo clean
-      # Building the workspace's test binaries in parallel exhausts the hosted
-      # runner's memory, which kills the runner itself ("received a shutdown
-      # signal", exit 143) rather than failing a test. Core's test binary is by
-      # far the largest compile, so it gets its own step with a single build
-      # job, after the other members. `vmstat` logs memory every 20 s so a
-      # runner loss still shows how close the build came.
-      # vendor/genai joins this workspace only because the Gateway path-depends
-      # on it (the monorepo's root workspace excludes it). Its tests_p_* targets
-      # call live providers with real API keys, so it runs its offline suite on
-      # its own: unit tests, the recorded-replay (yakbak) targets, and the
-      # doctests.
-      - name: Test every Rust workspace member except Core
-        env:
-          CARGO_BUILD_JOBS: 2
-        run: |
-          vmstat -S M 20 | tee "$RUNNER_TEMP/vmstat-members.log" &
-          cargo test --workspace --exclude ryu-core --exclude genai --no-fail-fast -- --test-threads=1
-      - name: Test the vendored genai client offline
-        env:
-          CARGO_BUILD_JOBS: 2
-        run: |
-          cargo test -p genai --lib --test 'tests_yakbak_*' --no-fail-fast
-          cargo test -p genai --doc --no-fail-fast
-      # Core's async runtime runs on 16 MiB worker stacks (apps/core/src/main.rs)
-      # because agent turns build deep futures; its tests get the same stack
-      # instead of libtest's 2 MiB default. The Gateway keeps Tokio's default,
-      # so its members step above runs with the default stack.
-      - name: Test Core
-        env:
-          CARGO_BUILD_JOBS: 1
-          RUST_MIN_STACK: 16777216
-        run: |
-          vmstat -S M 20 | tee "$RUNNER_TEMP/vmstat-core.log" &
-          cargo test -p ryu-core --no-fail-fast -- --test-threads=1
-      - name: Install cargo-deny
-        uses: taiki-e/install-action@a4d3f3f761dcd95cce1b72cb61cb6d1963438177 # v2.87.30
-        with:
-          tool: cargo-deny
-      - name: Dependency license + advisory scan
-        run: |
-          while IFS= read -r manifest; do
-            [ -z "$manifest" ] && continue
-            cargo deny --manifest-path "$manifest" check
-          done <<< "$RUST_MANIFESTS"
+    name: Rust
+    uses: ./.github/workflows/ci-rust.yml
 
   js:
     name: Type-check + test (TS/JS)
@@ -173,7 +80,7 @@ jobs:
           bun-version: 1.4.5
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 22.23.5
+          node-version: 22.24.0
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.bun/install/cache
@@ -208,8 +115,10 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=4096
         run: (cd apps/island && bun run build)
+      # A ci/<sha> branch is one commit on top of main (tools/public-ci.sh), so
+      # HEAD^1..HEAD is the projected change, as on a pull request merge commit.
       - name: Lint changed files (Ultracite / Biome)
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || startsWith(github.ref, 'refs/heads/ci/')
         run: |
           mapfile -t files < <(git diff --name-only --diff-filter=ACMR HEAD^1 HEAD)
           if [ "${#files[@]}" -eq 0 ]; then
@@ -218,8 +127,10 @@ jobs:
           fi
           bun x ultracite check --files-ignore-unknown=true "${files[@]}"
       # Core and Gateway Cargo tests are owned by the rust job above.
+      # --continue: a failing package does not stop the others, so one run
+      # reports every red suite instead of the first one.
       - name: Unit + integration tests (bun)
-        run: bun x turbo run test --filter='!core' --filter='!gateway' --force --output-logs=errors-only --concurrency=4
+        run: bun x turbo run test --filter='!core' --filter='!gateway' --force --continue --output-logs=errors-only --concurrency=4
       - name: Toolsmith harness tests
         run: bun run test:toolsmith
 

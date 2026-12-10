@@ -31,6 +31,7 @@ import { openExternal } from "@/lib/tauri-bridge.ts";
 import { useStepUp } from "@/src/components/StepUpDialog.tsx";
 import { CreditTransferCard } from "@/src/components/settings/CreditTransferCard.tsx";
 import { useCreditsWallet } from "@/src/hooks/useCreditsWallet.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import {
 	CREDIT_PACKS,
 	type CreditPack,
@@ -186,6 +187,7 @@ export default function CreditsPage() {
 			});
 			return;
 		}
+		// startTopup toasts its own failure.
 		Promise.resolve(
 			startTopup({ amountCents: Math.round(dollars * 100) })
 		).catch(() => undefined);
@@ -267,7 +269,9 @@ export default function CreditsPage() {
 				minTopupDollars={MIN_TOPUP_DOLLARS}
 				noOrgMessage={noOrgMessage}
 				onCreateOrganization={() => {
-					openExternal(ORGANIZATIONS_URL).catch(() => undefined);
+					openExternal(ORGANIZATIONS_URL).catch((openError: unknown) => {
+						toastActionError(tl("Couldn't open this page"), openError, tl);
+					});
 				}}
 				onCustomAmountChange={setCustomAmount}
 				onNextPage={() =>
@@ -275,17 +279,21 @@ export default function CreditsPage() {
 				}
 				onPrevPage={() => setLedgerPage(Math.max(0, safeLedgerPage - 1))}
 				onRefresh={() => {
+					// refresh shows its own failure in the page error.
 					refresh().catch(() => undefined);
 				}}
 				onSignIn={() => {
 					openExternal(`${FRONTEND_URL.replace(/\/$/, "")}/login`).catch(
-						() => undefined
+						(openError: unknown) => {
+							toastActionError(tl("Couldn't open this page"), openError, tl);
+						}
 					);
 				}}
 				onTopupCustom={handleCustomTopup}
 				onTopupPack={(pack) => {
 					const selected = CREDIT_PACKS.find((candidate) => candidate === pack);
 					if (selected !== undefined) {
+						// startTopup toasts its own failure.
 						void startTopup({ pack: selected }).catch(() => undefined);
 					}
 				}}

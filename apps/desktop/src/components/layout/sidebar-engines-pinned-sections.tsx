@@ -280,6 +280,8 @@ export function EnginesSection({
 				<SectionLoadError
 					message="Couldn't load your engines."
 					onRetry={() => {
+						// Both hooks record a failed read in their own error state, which
+						// keeps this load-error row on screen, so the rejection adds nothing.
 						reload().catch(() => undefined);
 						reloadRunAlongside().catch(() => undefined);
 					}}

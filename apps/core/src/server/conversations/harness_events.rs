@@ -74,6 +74,19 @@ impl ConversationStore {
             anyhow::bail!("set_harness_run_status accepts non-terminal states only");
         }
         let conn = self.conn.lock().await;
+        // The stream loop asks for `running` after every event. A run that is
+        // already in the requested state needs no write: an UPDATE to the same
+        // value still rewrites the row and commits, one disk sync per token.
+        // `status` is never terminal here, so a row it matches is one the
+        // UPDATE below would have matched too, and the answer stays `true`.
+        let unchanged: bool = conn
+            .prepare_cached(
+                "SELECT EXISTS(SELECT 1 FROM harness_runs WHERE id = ?2 AND status = ?1)",
+            )?
+            .query_row(params![status.as_str(), run_id], |row| row.get(0))?;
+        if unchanged {
+            return Ok(true);
+        }
         let updated = conn.execute(
             "UPDATE harness_runs SET status = ?1 WHERE id = ?2
              AND status NOT IN ('completed', 'failed', 'canceled', 'interrupted')",

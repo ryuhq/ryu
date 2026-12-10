@@ -24,10 +24,16 @@ import {
 import { formatNumber } from "@ryu/ui/lib/number-format.ts";
 import { formatTime, startOfTodayMs } from "@ryu/ui/lib/timezone.ts";
 import { cn } from "@ryu/ui/lib/utils";
-import { memo, useMemo, useState } from "react";
+import { memo, useId, useMemo, useState } from "react";
 import { dayLabel } from "../date-groups.ts";
 import { formatList } from "../locale-format.ts";
-import type { AgentMessageContext, AgentMessageIdentity } from "../types.ts";
+import type { AgentMessageIdentity } from "../types.ts";
+import {
+	AgentMessageRows,
+	AgentMessageRowsToggle,
+} from "./agent-message-rows.tsx";
+import { useAgentMessageRun } from "./agent-message-run.ts";
+import type { AgentMessageThreadContext } from "./agent-message-thread.ts";
 import {
 	AgentMessageExchange,
 	IdentityAvatar,
@@ -195,6 +201,10 @@ function AgentConversationView({
  * roster; choosing a recipient (or the only one) opens that pair's exchange
  * as a read-only "Sender ⇄ Recipient" conversation. The transcript stays one
  * line per fan-out however many agents were messaged.
+ *
+ * Under the line sit the messages themselves, one row each with its state and
+ * the reply once the peer has sent one: a lone message shows at once, several
+ * fold behind "Show messages" and open in place.
  */
 export const AgentMessagesMarker = memo(function AgentMessagesMarker({
 	chatStatus,
@@ -203,7 +213,7 @@ export const AgentMessagesMarker = memo(function AgentMessagesMarker({
 	sentAt,
 }: {
 	chatStatus?: string;
-	context?: AgentMessageContext;
+	context?: AgentMessageThreadContext;
 	parts: readonly AgentMessageToolPart[];
 	/** When the turn was sent, for the conversation's opening line. */
 	sentAt?: Date;
@@ -213,6 +223,9 @@ export const AgentMessagesMarker = memo(function AgentMessagesMarker({
 		() => summarizeAgentMessageRun(parts, chatStatus),
 		[parts, chatStatus]
 	);
+	const run = useAgentMessageRun({ chatStatus, context, peers, sentAt });
+	const rowsId = useId();
+	const [rowsOpen, setRowsOpen] = useState(false);
 	const [rosterOpen, setRosterOpen] = useState(false);
 	const [dialogOpen, setDialogOpen] = useState(false);
 	// Kept after close so the dialog's exit animation still has content.
@@ -307,79 +320,107 @@ export const AgentMessagesMarker = memo(function AgentMessagesMarker({
 		/>
 	);
 
+	const folded = run.rows.length > 1;
 	return (
 		<>
-			<Marker
-				data-testid="agent-messages-marker"
-				size="compact"
-				spacing="activity"
-			>
-				<MarkerIcon>
-					<HugeiconsIcon className="size-3.5" icon={BubbleChatIcon} />
-				</MarkerIcon>
-				<MarkerContent
-					className="flex min-w-0 flex-wrap items-center"
-					spacing="compact"
+			<div className="flex min-w-0 flex-wrap items-center gap-x-1.5">
+				<Marker
+					className="w-auto"
+					data-testid="agent-messages-marker"
+					size="compact"
+					spacing="activity"
 				>
-					<span>{verb}</span>
-					{onlyPeer ? (
-						<Button
-							aria-haspopup="dialog"
-							aria-label={summaryLabel}
-							onClick={() => openConversation(onlyPeer.peer)}
-							radius="pill"
-							size="micro"
-							title={summaryLabel}
-							variant="ghost-muted"
-						>
-							{stack}
-						</Button>
-					) : (
-						<Popover onOpenChange={setRosterOpen} open={rosterOpen}>
-							<PopoverTrigger render={triggerButton}>{stack}</PopoverTrigger>
-							<PopoverContent
-								align="start"
-								appearance="agent-recipient-list"
-								side="bottom"
-								sideOffset={6}
+					<MarkerIcon>
+						<HugeiconsIcon className="size-3.5" icon={BubbleChatIcon} />
+					</MarkerIcon>
+					<MarkerContent
+						className="flex min-w-0 flex-wrap items-center"
+						spacing="compact"
+					>
+						<span>{verb}</span>
+						{onlyPeer ? (
+							<Button
+								aria-haspopup="dialog"
+								aria-label={summaryLabel}
+								onClick={() => openConversation(onlyPeer.peer)}
+								radius="pill"
+								size="micro"
+								title={summaryLabel}
+								variant="ghost-muted"
 							>
-								<ul
-									aria-label={
-										sending
-											? tl(
-													"{count, plural, one {Messaging # agent} other {Messaging # agents}}",
-													{ count: peers.length }
-												)
-											: tl(
-													"{count, plural, one {Messaged # agent} other {Messaged # agents}}",
-													{ count: peers.length }
-												)
-									}
-									className="m-0 flex max-h-96 list-none flex-col gap-0.5 overflow-y-auto p-0"
-									data-testid="agent-messages-roster"
+								{stack}
+							</Button>
+						) : (
+							<Popover onOpenChange={setRosterOpen} open={rosterOpen}>
+								<PopoverTrigger render={triggerButton}>{stack}</PopoverTrigger>
+								<PopoverContent
+									align="start"
+									appearance="agent-recipient-list"
+									side="bottom"
+									sideOffset={6}
 								>
-									{peers.map((conversation, index) => (
-										<RecipientRow
-											conversation={conversation}
-											identity={
-												recipients[index] ??
-												identityFor(conversation.peer, context)
-											}
-											key={conversation.peer}
-											onOpen={() => openConversation(conversation.peer)}
-										/>
-									))}
-								</ul>
-							</PopoverContent>
-						</Popover>
-					)}
-					{failedCount > 0 ? (
-						<span className="text-status-destructive">
-							{tl("· {failedCount} not delivered", { failedCount })}
-						</span>
-					) : null}
-				</MarkerContent>
-			</Marker>
+									<ul
+										aria-label={
+											sending
+												? tl(
+														"{count, plural, one {Messaging # agent} other {Messaging # agents}}",
+														{ count: peers.length }
+													)
+												: tl(
+														"{count, plural, one {Messaged # agent} other {Messaged # agents}}",
+														{ count: peers.length }
+													)
+										}
+										className="m-0 flex max-h-96 list-none flex-col gap-0.5 overflow-y-auto p-0"
+										data-testid="agent-messages-roster"
+									>
+										{peers.map((conversation, index) => (
+											<RecipientRow
+												conversation={conversation}
+												identity={
+													recipients[index] ??
+													identityFor(conversation.peer, context)
+												}
+												key={conversation.peer}
+												onOpen={() => openConversation(conversation.peer)}
+											/>
+										))}
+									</ul>
+								</PopoverContent>
+							</Popover>
+						)}
+						{failedCount > 0 ? (
+							<span className="text-status-destructive">
+								{tl("· {failedCount} not delivered", { failedCount })}
+							</span>
+						) : null}
+						{folded && run.summary.replied > 0 ? (
+							<span data-testid="agent-messages-replied">
+								{tl("· {replied} of {total} replied", {
+									replied: run.summary.replied,
+									total: run.summary.total,
+								})}
+							</span>
+						) : null}
+					</MarkerContent>
+				</Marker>
+				{folded ? (
+					<AgentMessageRowsToggle
+						controls={rowsId}
+						expanded={rowsOpen}
+						onToggle={() => setRowsOpen((open) => !open)}
+					/>
+				) : null}
+			</div>
+			{run.rows.length > 0 && (rowsOpen || !folded) ? (
+				<AgentMessageRows
+					context={context}
+					id={rowsId}
+					loading={run.loading}
+					onRefresh={run.canRefresh ? run.refresh : undefined}
+					rows={run.rows}
+				/>
+			) : null}
 			<Dialog onOpenChange={setDialogOpen} open={dialogOpen}>
 				{activeConversation ? (
 					<DialogContent

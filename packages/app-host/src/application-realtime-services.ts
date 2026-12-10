@@ -88,6 +88,8 @@ export function buildApplicationRealtimeServices(
 						rejectJoin = reject;
 					}
 				);
+				// The await below carries a join failure to the caller; this only
+				// stops a rejection that lands after that wait from going unhandled.
 				void join.catch(() => undefined);
 				const timer = setTimeout(
 					() => rejectJoin(new Error("realtime join timed out")),

@@ -1,10 +1,11 @@
 //! Tests for RSA and ECDSA SSH CAs.
 
 use p256::ecdsa::signature::Verifier as _;
-use rsa::signature::Verifier as _;
 
 use super::ca_keys::*;
 use super::*;
+use crate::vault::rsa_ops::{self, RsaPublicKey};
+use crate::vault::rsa_ops_tests::OldRsaFixture;
 
 fn actor() -> AuditActor {
     AuditActor::new("user", Some("alice"))
@@ -32,20 +33,23 @@ fn scalar(mpint: &[u8], len: usize) -> Vec<u8> {
     out
 }
 
+/// An SSH mpint as an unsigned integer of its own width.
+fn uint(mpint: &[u8]) -> rsa::BoxedUint {
+    let start = mpint
+        .iter()
+        .position(|byte| *byte != 0)
+        .unwrap_or(mpint.len());
+    rsa::BoxedUint::from_be_slice_vartime(&mpint[start..])
+}
+
 /// Verify `signature_blob` over `data` with the CA public `key_blob`.
 fn verify(key_blob: &[u8], data: &[u8], signature_blob: &[u8]) -> bool {
     let key = strings(key_blob);
     let signature = strings(signature_blob);
     match (key[0].as_slice(), signature[0].as_slice()) {
         (b"ssh-rsa", b"rsa-sha2-512") => {
-            let public = rsa::RsaPublicKey::new(
-                rsa::BigUint::from_bytes_be(&key[2]),
-                rsa::BigUint::from_bytes_be(&key[1]),
-            )
-            .unwrap();
-            let verifier = rsa::pkcs1v15::VerifyingKey::<sha2::Sha512>::new(public);
-            rsa::pkcs1v15::Signature::try_from(signature[1].as_slice())
-                .is_ok_and(|sig| verifier.verify(data, &sig).is_ok())
+            let public = RsaPublicKey::new(uint(&key[2]), uint(&key[1])).unwrap();
+            rsa_ops::pkcs1v15_sha512_verify(public, data, &signature[1])
         }
         (b"ecdsa-sha2-nistp256", b"ecdsa-sha2-nistp256") => {
             let rs = strings(&signature[1]);
@@ -179,4 +183,32 @@ fn sealed_keys_round_trip_and_bad_sizes_are_refused() {
         serde_json::from_str::<SshCaKeyType>("\"rsa\"").unwrap(),
         SshCaKeyType::Rsa
     );
+}
+
+#[test]
+fn an_rsa_ca_sealed_by_rsa_0_9_loads_and_signs_the_same_bytes() {
+    let old = OldRsaFixture::load();
+    let ca = CaKey::from_sealed(&old.pkcs8_der).unwrap();
+    assert!(matches!(ca, CaKey::Rsa(_)));
+    assert_eq!(ca.to_sealed().unwrap(), old.pkcs8_der);
+    // `ssh-rsa`, then e and n as mpints: n takes a zero byte, its top bit is set.
+    let public_blob = ca.public_blob().unwrap();
+    let mut modulus = vec![0];
+    modulus.extend(&old.modulus);
+    assert_eq!(
+        strings(&public_blob),
+        [b"ssh-rsa".to_vec(), old.public_exponent.clone(), modulus]
+    );
+    // `rsa-sha2-512` is PKCS#1 v1.5 with SHA-512: deterministic, so the CA
+    // signs the bytes rsa 0.9 signed.
+    let signature = ca.sign(&old.message).unwrap();
+    assert_eq!(
+        strings(&signature),
+        [
+            b"rsa-sha2-512".to_vec(),
+            old.pkcs1v15_sha512_signature.clone()
+        ]
+    );
+    assert!(verify(&public_blob, &old.message, &signature));
+    assert!(!verify(&public_blob, b"another message", &signature));
 }

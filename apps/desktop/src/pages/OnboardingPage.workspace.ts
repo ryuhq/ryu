@@ -24,6 +24,7 @@ import {
 	setLaneAgentSelection,
 } from "@/src/lib/api/preferences.ts";
 import type { ConnectionAccessLevel } from "@/src/lib/connection-permissions.ts";
+import { reportError } from "@/src/lib/crash.ts";
 import { sleep } from "./OnboardingPage.local-stack.ts";
 import type { useOnboardingPhase } from "./OnboardingPage.phase.ts";
 import type { useOnboardingSetupState } from "./OnboardingPage.setup-state.ts";
@@ -113,24 +114,30 @@ export function useOnboardingWorkspace({
 					.filter((provider) => provider.configured)
 					.map((provider) => provider.id)
 			);
-		} catch {
+		} catch (error) {
+			// An empty list keeps the step usable, but it reads as "no providers",
+			// so the failed read is reported instead of vanishing.
+			reportError(error, { tags: { area: "onboarding-providers" } });
 			setPiProviders([]);
 			setConfiguredProviderIds([]);
 		}
 	}, []);
 	const loadOnboardingConnections = useCallback(async (target: ApiTarget) => {
-		const composio = await fetchComposioStatus(target).catch(() => ({
-			baseUrl: "",
-			configured: false,
-		}));
-		if (!composio.configured) {
+		const composio = await fetchComposioStatus(target).catch(() => null);
+		if (!composio?.configured) {
 			setToolkits([]);
 			setConnections([]);
-			setConnectionsCheckFailed(false);
+			// An unreadable status is not "connections are off": say the check
+			// failed, so onboarding does not start a duplicate connection.
+			setConnectionsCheckFailed(composio === null);
 			return;
 		}
 		const [loadedToolkits, loadedConnections] = await Promise.all([
-			fetchComposioToolkits(target).catch(() => []),
+			fetchComposioToolkits(target).catch((error: unknown) => {
+				// An empty app list reads as "nothing to connect"; report the read.
+				reportError(error, { tags: { area: "onboarding-toolkits" } });
+				return [];
+			}),
 			fetchComposioConnections(target).catch(() => null),
 		]);
 		setToolkits(loadedToolkits);
@@ -143,6 +150,8 @@ export function useOnboardingWorkspace({
 		setProfileAlreadyBuilt(null);
 		const activeNode = getActiveNode();
 		const target = toTarget(activeNode);
+		// Documented fallback: without an answer, gateway setup is offered on a
+		// self-hosted node and skipped on a managed one.
 		const access = await fetchGatewayOnboardingAccess(target).catch(() => null);
 		setGatewayAccess(access);
 		const allowed = access?.allowed ?? !activeNode.managed;
@@ -152,6 +161,8 @@ export function useOnboardingWorkspace({
 			setPhase("cloud-default");
 			return;
 		}
+		// null is the visible "could not verify" state of the Telegram and
+		// profile steps, which then create nothing.
 		const [existingChannels, profileAvailability] = await Promise.all([
 			listChannels().catch(() => null),
 			fetchProfileAvailability(target).catch(() => null),
@@ -159,6 +170,8 @@ export function useOnboardingWorkspace({
 		setChannelConfigs(existingChannels);
 		setProfileAlreadyBuilt(profileAvailability?.completed ?? null);
 		const paid = await waitForPaidPlan();
+		// Without the list, onboarding continues on the session's current
+		// organization instead of offering a choice.
 		const listed = await listOrgs().catch(() => []);
 		const active = await getActiveOrgId().catch(() => null);
 		const normalized = listed.map((organization) => ({
@@ -181,6 +194,8 @@ export function useOnboardingWorkspace({
 			return;
 		}
 		if (selected) {
+			// Picking the only organization is a convenience; on failure the
+			// session simply keeps its current organization.
 			await setActiveOrg(selected).catch(() => undefined);
 		}
 		await loadProviderCatalog(target);
@@ -229,11 +244,25 @@ export function useOnboardingWorkspace({
 		}
 		setSubmitting(true);
 		const paid = await waitForPaidPlan();
-		await setActiveOrg(selectedOrganizationId).catch(() => undefined);
+		const switched = await setActiveOrg(selectedOrganizationId).then(
+			() => true,
+			(error: unknown) => {
+				sileo.error({
+					title: "Could not switch to that organization.",
+					description: error instanceof Error ? error.message : undefined,
+				});
+				return false;
+			}
+		);
+		if (!switched) {
+			setSubmitting(false);
+			return;
+		}
 		const target = toTarget(getActiveNode());
 		const access = await fetchGatewayOnboardingAccess(target).catch(() => null);
 		setGatewayAccess(access);
 		setGatewaySetupAllowed(access?.allowed ?? !getActiveNode().managed);
+		// null is the profile step's visible "could not verify" state.
 		const profileAvailability = await fetchProfileAvailability(target).catch(
 			() => null
 		);
@@ -282,7 +311,12 @@ export function useOnboardingWorkspace({
 							.map((provider) => provider.id)
 					);
 				})
-				.catch(() => undefined)
+				.catch((error: unknown) => {
+					sileo.error({
+						title: "Could not connect this provider.",
+						description: error instanceof Error ? error.message : undefined,
+					});
+				})
 				.finally(() => setProviderBusyId(null));
 		},
 		[getActiveNode, providerBusyId]
@@ -304,6 +338,7 @@ export function useOnboardingWorkspace({
 					await openExternal(result.redirectUrl);
 				}
 				await sleep(1800);
+				// Still pending or unreadable: the next connections load picks it up.
 				const connection = await fetchComposioConnectionStatus(
 					target,
 					result.connectionId
@@ -338,6 +373,7 @@ export function useOnboardingWorkspace({
 		const cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000;
 		const groups: OnboardingThreadGroup[] = [];
 		for (const agentId of allowedAgentIds.filter((id) => id !== "ryu")) {
+			// Left out of the import offer only; its threads stay importable later.
 			const result = await listAgentThreads(target, agentId).catch(() => null);
 			if (!result?.supported) {
 				continue;

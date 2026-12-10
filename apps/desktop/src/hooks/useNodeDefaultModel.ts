@@ -37,9 +37,12 @@ export const NO_DEFAULT_MODEL_HINT =
 export const NO_DEFAULT_MODEL_INPUT_HINT =
 	"No default model is configured for this node. Enter a model id, or set one in Gateway → Default agent & model.";
 
+// A failed read rejects rather than resolving "": Core answers "" itself when it
+// serves nothing, so a blank from a failure would claim "no default configured"
+// while the node is unreachable. The query then keeps its last confirmed model.
 async function builtinLocalModel(target: ApiTarget): Promise<string> {
-	const active = await getActiveModel(target).catch(() => null);
-	return (active?.active || active?.default || "").trim();
+	const active = await getActiveModel(target);
+	return (active.active || active.default || "").trim();
 }
 
 /** Resolve the node's default model (see the module comment for the chain). */
@@ -59,7 +62,7 @@ export async function resolveNodeDefaultModel(
 	if (!agentId) {
 		return { model: "" };
 	}
-	const agents = await fetchAgents(target).catch(() => []);
+	const agents = await fetchAgents(target);
 	const agent = agents.find((a) => a.id === agentId);
 	return { agentId, model: agent?.model?.trim() ?? "" };
 }

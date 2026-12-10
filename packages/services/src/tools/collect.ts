@@ -68,6 +68,7 @@ export async function collectEvents<T>(
 			signal?.removeEventListener("abort", onAbort);
 		}
 		if (!done) {
+			// Cleanup of an abandoned stream; the collected events are returned either way.
 			Promise.resolve(iterator.return?.()).catch(() => undefined);
 		}
 	}

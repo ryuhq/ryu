@@ -210,6 +210,7 @@ export function readFeedbackDecision(
 		const parsed = decisionSchema.safeParse(JSON.parse(raw));
 		return parsed.success ? parsed.data : null;
 	} catch {
+		// Storage blocked or corrupt: no saved decision, the card asks again.
 		return null;
 	}
 }

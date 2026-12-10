@@ -99,6 +99,8 @@ export function PaywallModal({
 		);
 	};
 
+	// handleValidate toasts its own failure and never rejects, so the catches on
+	// Enter and Activate drop nothing.
 	return (
 		<Dialog onOpenChange={onOpenChange} open={open}>
 			<DialogContent className="sm:max-w-lg">

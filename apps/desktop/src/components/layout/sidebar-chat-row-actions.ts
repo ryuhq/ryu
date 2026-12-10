@@ -22,6 +22,7 @@ import {
 	pluginHostInvoke,
 } from "@/src/lib/api/plugins.ts";
 import { contributedRowFailedLabel } from "@/src/lib/contributed-row-feedback.ts";
+import { reportError } from "@/src/lib/crash.ts";
 import { type Node, useNodeStore } from "@/src/store/useNodeStore.ts";
 import type { Conversation } from "@/types/chat.ts";
 import type { ChatRowHandlers } from "./sidebar-chat-row-types.ts";
@@ -76,7 +77,11 @@ export function useChatRowActions(
 					setLearningExcluded(excluded);
 				}
 			})
-			.catch(() => undefined);
+			.catch((error: unknown) => {
+				// The label keeps its default and a toggle still writes the chosen
+				// value, but the failed read is reported instead of vanishing.
+				reportError(error, { tags: { area: "chat-learning-privacy" } });
+			});
 		return () => {
 			cancelled = true;
 		};

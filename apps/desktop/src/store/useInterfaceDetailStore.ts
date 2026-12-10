@@ -100,6 +100,7 @@ function parseKey(key: string): string[] | null {
 			? parsed
 			: null;
 	} catch {
+		// Not a key this store wrote; callers treat null as "no match".
 		return null;
 	}
 }

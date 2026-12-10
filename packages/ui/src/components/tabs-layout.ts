@@ -56,6 +56,7 @@ function tabValueKey(value: TabsValue) {
 	try {
 		return `json:${JSON.stringify(value)}`;
 	} catch {
+		// Cyclic or BigInt values cannot be JSON; String() still gives a stable key.
 		return `value:${String(value)}`;
 	}
 }
@@ -162,6 +163,7 @@ function readPersistedLayout(storageKey: string) {
 		}
 		return persistedTabsLayoutSchema.parse(JSON.parse(raw));
 	} catch {
+		// Storage blocked or a corrupt saved layout: the default tab order is used.
 		return null;
 	}
 }

@@ -14,6 +14,7 @@ export function safeMarkdownDestination(value: string): string | null {
 			? parsed.href
 			: null;
 	} catch {
+		// Not a URL: the link renders as plain text.
 		return null;
 	}
 }
@@ -59,6 +60,15 @@ export function normalizeCodeFenceLanguages(text: string): string {
 	});
 }
 
+/**
+ * Opens a web or mail link of a Markdown block. `url` is the address to open
+ * in the browser. `original` is the address as the text has it; it differs
+ * from `url` only for an agent's link that got Ryu's source tag, and it is
+ * the one for a request the app makes itself (a preview, a fetch). Whatever
+ * loads the page for the person, an in-app browser panel included, gets `url`.
+ */
+export type OpenLinkHandler = (url: string, original?: string) => void;
+
 export interface MarkdownProps {
 	/** Web-tool citations for this turn; bare `[n]` markers become inline chips. */
 	citations?: Citation[];
@@ -79,9 +89,15 @@ export interface MarkdownProps {
 	isStreaming?: boolean;
 	mentionItems?: MentionItem[];
 	onOpenFile?: (path: string) => void;
-	onOpenLink?: (url: string) => void;
+	onOpenLink?: OpenLinkHandler;
 	onOpenMention?: (item: MentionItem) => void;
 	previewResolvers?: LinkPreviewResolvers;
+	/**
+	 * Set for an agent's own text (a reply, a plan): its external web links open
+	 * with Ryu's source tag (`withRyuUtmSource`). Off for everything else, so the
+	 * person's own messages and catalog text keep their links as written.
+	 */
+	tagOutboundLinks?: boolean;
 	textContrast?: "normal" | "high";
 	/** Match Markdown blocks to the surface carrying them. */
 	tone?: MarkdownTone;
@@ -152,6 +168,7 @@ export function decodeMentionLabel(value: string): string {
 	try {
 		return decodeURIComponent(value);
 	} catch {
+		// Bad percent-encoding: keep the label as written.
 		return value;
 	}
 }

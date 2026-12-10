@@ -395,9 +395,14 @@ test("a mounted Companion follows live palette and appearance changes", async ({
 		})
 		.toBe(true);
 
+	// The app document is the innermost frame: the host mounts it inside its
+	// wrapper document (RB-2), so the page's first child frame is the wrapper.
 	const frame = page
 		.frames()
-		.find((candidate) => candidate !== page.mainFrame());
+		.find(
+			(candidate) =>
+				candidate !== page.mainFrame() && candidate.childFrames().length === 0
+		);
 	if (!frame) {
 		throw new Error("Companion iframe did not mount");
 	}

@@ -176,6 +176,8 @@ export function useAutoThreadImport({
 					try {
 						listing = await listAgentThreads(capturedTarget, agent.id);
 					} catch {
+						// One agent's history store failing must not stop the others;
+						// the next scan asks it again.
 						continue;
 					}
 					if (!ownsAuthority()) {
@@ -228,7 +230,9 @@ export function useAutoThreadImport({
 			}
 		};
 
-		// Initial scan shortly after mount (let the app settle first).
+		// Initial scan shortly after mount (let the app settle first). This is a
+		// background poll the person did not start: failures inside scan() are
+		// handled per agent and thread, and the next tick retries the rest.
 		const startTimer = setTimeout(() => {
 			scan().catch(() => undefined);
 		}, 4000);

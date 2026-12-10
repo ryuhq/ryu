@@ -335,6 +335,7 @@ export function supportsWebGL(
 		const canvas = createCanvas();
 		return Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
 	} catch {
+		// Feature detection: a throwing canvas means the static logo shows.
 		return false;
 	}
 }

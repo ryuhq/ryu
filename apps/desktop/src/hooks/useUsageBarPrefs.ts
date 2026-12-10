@@ -53,6 +53,8 @@ function readStoredRecord(): z.infer<typeof storedPreferences> {
 			: null;
 		return parsed?.success ? parsed.data : {};
 	} catch {
+		// Blocked storage or a corrupt value: the documented "nothing" result,
+		// which reads as the defaults.
 		return {};
 	}
 }

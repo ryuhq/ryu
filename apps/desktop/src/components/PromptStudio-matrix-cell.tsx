@@ -114,6 +114,7 @@ function jsonOutput(text: string): string {
 	try {
 		return JSON.stringify(parsePromptfooValue(JSON.parse(text)), null, 2);
 	} catch {
+		// Output that is not JSON is shown as the raw text it is.
 		return text;
 	}
 }
@@ -170,6 +171,8 @@ export function MatrixCell({
 	if (!score) {
 		return <span className="text-muted-foreground">—</span>;
 	}
+	// Toasts its own failure and never rejects, so the buttons' catches below
+	// drop nothing.
 	const review = async (
 		pass: boolean,
 		options: { highlighted?: boolean } = {}

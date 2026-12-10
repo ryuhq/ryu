@@ -56,6 +56,7 @@ export function localTimeZone(): string {
 	try {
 		return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 	} catch {
+		// Documented fallback when the runtime cannot name its zone.
 		return "UTC";
 	}
 }
@@ -132,6 +133,7 @@ export async function getPendingAppUpdate(): Promise<PendingAppUpdate | null> {
 			(await invoke<PendingAppUpdate | null>("get_pending_app_update")) ?? null
 		);
 	} catch {
+		// Outside Tauri the command does not exist, so a failed read is the documented "none booked".
 		return null;
 	}
 }
@@ -148,6 +150,7 @@ export async function dueAppUpdate(): Promise<PendingAppUpdate | null> {
 	try {
 		return (await invoke<PendingAppUpdate | null>("due_app_update")) ?? null;
 	} catch {
+		// Outside Tauri nothing is booked; inside it the booking stays and is read again next launch.
 		return null;
 	}
 }
@@ -194,6 +197,7 @@ export async function clearPendingAppUpdate(): Promise<boolean> {
 		await invoke("clear_pending_app_update");
 		return true;
 	} catch {
+		// Not silent: false is the load-bearing failure signal described above.
 		return false;
 	}
 }

@@ -48,7 +48,9 @@ async function mountTab(
 			timeout: 15_000,
 		})
 		.toBe(true);
-	const companion = page.frameLocator('iframe[title="Tuition proof"]');
+	const companion = page
+		.frameLocator('iframe[title="Tuition proof"]')
+		.frameLocator("#ryu-app-frame");
 	if (expectHeading) {
 		const heading =
 			tab === "review"
@@ -502,6 +504,7 @@ test("Settings submits the complete current values, retries failure, and reloads
 	await mountTab(page, "settings");
 	const reloadedMastery = page
 		.frameLocator('iframe[title="Tuition proof"]')
+		.frameLocator("#ryu-app-frame")
 		.getByRole("spinbutton", { name: "target mastery" });
 	await expect(reloadedMastery).toHaveValue("0.95");
 	expect((await state(page)).activeSettings).toMatchObject({
@@ -509,7 +512,9 @@ test("Settings submits the complete current values, retries failure, and reloads
 		sessions_per_day: 2,
 	});
 	await capture(
-		page.frameLocator('iframe[title="Tuition proof"]'),
+		page
+			.frameLocator('iframe[title="Tuition proof"]')
+			.frameLocator("#ryu-app-frame"),
 		"tuition-settings-persisted.png"
 	);
 });

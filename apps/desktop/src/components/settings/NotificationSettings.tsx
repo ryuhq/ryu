@@ -53,6 +53,8 @@ export function NotificationSettings() {
 					setPermission(current);
 				}
 			})
+			// Settles to a permission state instead of rejecting; on a throw the
+			// switch keeps "default", which only means "not asked yet".
 			.catch(() => undefined);
 		return () => {
 			cancelled = true;
@@ -94,6 +96,8 @@ export function NotificationSettings() {
 			title: "Ryu",
 			body: "Notifications are working on this device.",
 			tag: "ryu-settings-notification-test",
+			// showOsNotification catches its own delivery failures, so this never
+			// fires; it only keeps a future throw from going unhandled.
 		}).catch(() => undefined);
 	};
 
@@ -110,6 +114,8 @@ export function NotificationSettings() {
 							checked={enabled && permission !== "denied"}
 							disabled={busy || !copy.supported}
 							onCheckedChange={(next) => {
+								// The permission request settles to "denied" instead of
+								// rejecting, and the switch shows that state.
 								toggle(next).catch(() => undefined);
 							}}
 						/>
@@ -127,6 +133,7 @@ export function NotificationSettings() {
 								{platform === "desktop" && canOpenNotificationSettings() && (
 									<Button
 										onClick={() => {
+											// Never rejects: a refused open resolves to false.
 											openNotificationSettings().catch(() => undefined);
 										}}
 										size="sm"

@@ -7,12 +7,13 @@ import {
 	productNavKey,
 } from "./data/product-realms.ts";
 import { getProduct } from "./data/products.tsx";
+import { HERO_HEADLINE } from "./hero-copy.ts";
 import RealmsHero from "./realms-hero.tsx";
 
 test("homepage leads with a centered headline over the shader sky", () => {
 	const html = renderToStaticMarkup(<RealmsHero />);
 
-	expect(html).toContain("Open-source agentic infrastructure");
+	expect(html).toContain(HERO_HEADLINE);
 	expect(html).toContain('href="/setup-ryu.md"');
 	// Discord invites are personal and single-use (user menu → /discord), so
 	// the landing page carries no public invite.
@@ -128,6 +129,12 @@ test("the startup-program marquee server-renders one row of links", () => {
 	// The loop copy is client-only; the server row lists each program once.
 	expect(hrefs.length).toBeGreaterThan(0);
 	expect(new Set(hrefs).size).toBe(hrefs.length);
+	expect(hrefs).toContain("https://www.microsoft.com/en-us/startups");
+	expect(hrefs).toContain("https://www.startupschool.org/");
+	expect(marquee).toContain('aria-label="Microsoft for Startups"');
+	expect(marquee).toContain('aria-label="Y Combinator Startup School"');
+	expect(marquee).toContain('src="/logos/microsoft.svg"');
+	expect(marquee).toContain('src="/logos/ycombinator.svg"');
 	expect(marquee).not.toContain('tabindex="-1"');
 	// Without its loop copy the row stays still rather than sliding into a gap.
 	expect(
@@ -214,7 +221,7 @@ test("homepage cards hide unlaunched products until their flag opens", () => {
 
 test("the hero carries no sample workspace or embedded demo", () => {
 	const html = renderToStaticMarkup(<RealmsHero />);
-	expect(html).toContain("Open-source agentic infrastructure");
+	expect(html).toContain(HERO_HEADLINE);
 	expect(html).not.toContain('data-testid="hero-desktop-demo"');
 	expect(html).not.toContain('data-testid="live-desktop-demo"');
 	expect(html).not.toContain("Sample workspace");
@@ -248,19 +255,20 @@ test("each homepage card group is an uneven bento that fills the wide grid", () 
 	]);
 });
 
-test("the hero fills exactly the first viewport and the partner strip follows it", () => {
+test("the hero stops short of a full screen and the partner strip follows it", () => {
 	const html = renderToStaticMarkup(<RealmsHero />);
 	const viewport = html.match(
 		/<div class="([^"]*)" data-testid="hero-viewport"/
 	)?.[1];
-	// The small viewport height (URL bar shown) never jumps on mobile scroll;
-	// the landing header floats over the hero, so only the announcement bar's
-	// full height is subtracted (0 with no bar), and no pixel cap leaves the
-	// partner strip peeking in on a tall screen.
+	// A 740px cap leaves the partner strip and cards peeking in above the fold.
+	// On a short screen it is the small viewport height (URL bar shown, so it
+	// never jumps on mobile scroll) less 4rem and the announcement bar.
 	expect(viewport?.split(" ")).toContain(
+		"min-h-[min(740px,calc(100svh-4rem-var(--site-announcement-height,0px)))]"
+	);
+	expect(viewport).not.toContain(
 		"min-h-[calc(100svh-var(--site-announcement-height,0px))]"
 	);
-	expect(viewport).not.toMatch(/min\(/);
 	expect(viewport).toContain("justify-center");
 	// The partner strip sits after the hero section, not inside its 100svh.
 	const surfaceEnd = html.indexOf(
@@ -270,4 +278,11 @@ test("the hero fills exactly the first viewport and the partner strip follows it
 	expect(html.indexOf('data-testid="backed-by-carousel"')).toBeGreaterThan(
 		surfaceEnd
 	);
+});
+
+test("the headline names the alternative, not the licence", () => {
+	const html = renderToStaticMarkup(<RealmsHero />);
+	expect(HERO_HEADLINE).toBe("The Grok Bot alternative you can trust");
+	expect(HERO_HEADLINE.toLowerCase()).not.toContain("open");
+	expect(html).toContain(HERO_HEADLINE);
 });

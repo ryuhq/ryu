@@ -75,6 +75,7 @@ export function usePickerSelection(
 		try {
 			return localStorage.getItem(storageKey) ?? ALL_SELECTION;
 		} catch {
+			// Storage blocked: "All" is the correct default selection.
 			return ALL_SELECTION;
 		}
 	});
@@ -84,7 +85,7 @@ export function usePickerSelection(
 			try {
 				localStorage.setItem(storageKey, value);
 			} catch {
-				// best-effort
+				// Storage quota or private mode: the choice still applies this session.
 			}
 		},
 		[storageKey]
@@ -198,6 +199,7 @@ export function loadPageSizes() {
 		const stored = localStorage.getItem(SECTION_PAGE_SIZE_KEY);
 		return parseSidebarPageSizes(stored ? JSON.parse(stored) : null);
 	} catch {
+		// Storage blocked or corrupt saved sizes: the default sizes are correct.
 		return parseSidebarPageSizes(null);
 	}
 }
@@ -206,6 +208,6 @@ export function savePageSizes(sizes: Partial<Record<SectionKey, number>>) {
 	try {
 		localStorage.setItem(SECTION_PAGE_SIZE_KEY, JSON.stringify(sizes));
 	} catch {
-		// best-effort
+		// Storage quota or private mode: the sizes still apply this session.
 	}
 }

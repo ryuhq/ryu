@@ -22,6 +22,8 @@ function takeStorageRequest(): boolean {
 		localStorage.removeItem(RESET_INTERFACE_KEY);
 		return true;
 	} catch {
+		// Storage blocked: no one-shot request can be read, and the launch flag
+		// is still checked.
 		return false;
 	}
 }
@@ -30,6 +32,7 @@ function alreadyApplied(): boolean {
 	try {
 		return sessionStorage.getItem(APPLIED_KEY) === "1";
 	} catch {
+		// Without session storage a reload may reset again; harmless.
 		return false;
 	}
 }

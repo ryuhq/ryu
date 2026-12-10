@@ -108,6 +108,7 @@ export function SpaceImportsPanel({
 		(item) => item.status === "pending" || item.status === "running"
 	);
 
+	// Sets historyError on failure and never rejects, so callers ignore it.
 	const loadHistory = useCallback(async () => {
 		try {
 			const next = await fetchSpaceImports(target, spaceId);
@@ -160,6 +161,7 @@ export function SpaceImportsPanel({
 		setArgumentValues({});
 	}, [actionName, readActions]);
 
+	// Sets uploadError on failure and never rejects, so callers ignore it.
 	const importFiles = async (files: FileList) => {
 		setUploading(true);
 		setUploadError(null);
@@ -178,6 +180,7 @@ export function SpaceImportsPanel({
 		}
 	};
 
+	// Sets composioError on failure and never rejects, so callers ignore it.
 	const startComposioImport = async () => {
 		if (!(selectedAction && toolkit)) {
 			return;

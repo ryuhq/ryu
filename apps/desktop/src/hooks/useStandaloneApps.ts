@@ -33,6 +33,8 @@ function readRegistry(key: string): StandaloneAppInstallation[] {
 	try {
 		return parseStandaloneAppRegistry(localStorage.getItem(key));
 	} catch {
+		// Blocked storage or an unreadable registry: start empty. This is local
+		// window state only, and the next install rewrites it.
 		return [];
 	}
 }

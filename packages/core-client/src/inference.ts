@@ -236,6 +236,7 @@ export async function getModelLaunchConfig(
 		const { launch_config: legacy, ...flat } = json;
 		return legacy ?? flat;
 	} catch {
+		// Fail open by contract (see inference.test.ts): the editor still renders.
 		return {};
 	}
 }

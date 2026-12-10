@@ -23,6 +23,7 @@ import {
 	SettingsItem,
 	SettingsSection,
 } from "@/src/components/settings/shared/settings-items.tsx";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import {
 	fetchMyPermissions,
 	fetchOrgMembers,
@@ -386,7 +387,13 @@ export function WorkspaceSection() {
 								actions={
 									<Button
 										onClick={() => {
-											openExternal(ORGANIZATIONS_URL).catch(() => undefined);
+											openExternal(ORGANIZATIONS_URL).catch((error: unknown) => {
+												toastActionError(
+													tl("Couldn't open the organizations page"),
+													error,
+													tl
+												);
+											});
 										}}
 										size="sm"
 										variant="ghost"

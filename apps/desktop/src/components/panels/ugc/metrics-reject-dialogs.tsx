@@ -191,6 +191,7 @@ export function RecordMetricsDialog({
 					<Button
 						loading={saving}
 						onClick={() => {
+							// submit shows its own failure in the dialog's error line.
 							submit().catch(() => undefined);
 						}}
 						type="button"

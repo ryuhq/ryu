@@ -13,7 +13,7 @@
   "version": "0.1.1",
   "stability": "experimental",
   "category": "Games",
-  "description": "A cosmetic six-max no-limit Texas Hold'em table played with simulated tokens, run by a local sidecar. It never touches billing, quotas, wallets, or real money.",
+  "description": "A six-player no-limit Texas Hold'em table played with simulated tokens. It is cosmetic only and never touches billing, quotas or real money.",
   "tagline": "Play a friendly hand with simulated tokens",
   "keywords": ["poker", "texas-holdem", "table", "simulated-tokens"],
   "icon": "wallet-cards",

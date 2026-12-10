@@ -49,7 +49,11 @@ pub(crate) fn rebase_path(path: &str, from: &str, to: &str) -> Option<String> {
     })
 }
 
-fn rows_under(conn: &Connection, environment: &str, from: &str) -> Result<Vec<(String, VaultSecretInfo)>> {
+fn rows_under(
+    conn: &Connection,
+    environment: &str,
+    from: &str,
+) -> Result<Vec<(String, VaultSecretInfo)>> {
     let sql = format!(
         "SELECT {INFO_COLUMNS} FROM vault_secrets
          WHERE environment = ?1 AND (path = ?2 OR substr(path, 1, ?3) = ?4)
@@ -233,7 +237,9 @@ impl PluginSecretStore {
         let from = from.normalize()?;
         let to = to.normalize()?;
         if from.scope != to.scope || from.scope_id != to.scope_id || from.binding != to.binding {
-            return Err(VaultError::Invalid("a move keeps the value's scope and binding".into()).into());
+            return Err(
+                VaultError::Invalid("a move keeps the value's scope and binding".into()).into(),
+            );
         }
         if from == to {
             return Err(VaultError::Invalid("the value is already there".into()).into());
@@ -245,10 +251,14 @@ impl PluginSecretStore {
             return Err(VaultError::NotFound("secret".into()).into());
         };
         if find_row(&tx, &to)?.is_some() {
-            return Err(VaultError::Conflict("a value already exists at the destination".into()).into());
+            return Err(
+                VaultError::Conflict("a value already exists at the destination".into()).into(),
+            );
         }
         if pending_changes(&tx, |coords| *coords == from)? > 0 {
-            return Err(VaultError::Conflict("a pending change request targets this value".into()).into());
+            return Err(
+                VaultError::Conflict("a pending change request targets this value".into()).into(),
+            );
         }
         tx.execute(
             "UPDATE vault_secrets SET environment = ?1, path = ?2, name = ?3 WHERE id = ?4",
@@ -304,9 +314,8 @@ fn move_folder_rows(
         "INSERT OR IGNORE INTO vault_folders (environment, path, created_at) VALUES (?1, ?2, ?3)",
         params![to_environment, to, now_millis()],
     )?;
-    let mut stmt = tx.prepare(
-        "SELECT scope_id, path FROM vault_kv_folder_versions WHERE environment = ?1",
-    )?;
+    let mut stmt =
+        tx.prepare("SELECT scope_id, path FROM vault_kv_folder_versions WHERE environment = ?1")?;
     let versions = stmt
         .query_map(params![environment], |row| {
             Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
@@ -350,7 +359,10 @@ fn move_imports(
         };
         let (source_env, source_path) = match &source {
             Some(path) => (to_environment, path.as_str()),
-            None => (import.source_environment.as_str(), import.source_path.as_str()),
+            None => (
+                import.source_environment.as_str(),
+                import.source_path.as_str(),
+            ),
         };
         tx.execute(
             "UPDATE OR REPLACE vault_imports SET environment = ?1, path = ?2,

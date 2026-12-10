@@ -397,7 +397,9 @@ test("a codebase scan retries writes, scopes real results, supports triage, and 
 	await expect
 		.poll(() => page.evaluate(() => window.__securityProof.connected()))
 		.toBe(true);
-	const afterReload = page.frameLocator("iframe");
+	const afterReload = page
+		.frameLocator("iframe")
+		.frameLocator("#ryu-app-frame");
 	// Open findings list first after a reload; the persisted closed finding
 	// keeps its Closed status and opens from the saved list.
 	await afterReload

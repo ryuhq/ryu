@@ -12,7 +12,10 @@ fn the_tag_filter_requires_every_named_tag() {
     assert!(has_tags(&[], &[]));
     let both = json!({ "metadata": { "tags": ["pci", "prod"] } });
     assert!(wire_has_tags(&both, &wanted));
-    assert!(!wire_has_tags(&json!({ "metadata": { "tags": ["pci"] } }), &wanted));
+    assert!(!wire_has_tags(
+        &json!({ "metadata": { "tags": ["pci"] } }),
+        &wanted
+    ));
     assert!(!wire_has_tags(&json!({}), &wanted));
     assert!(wire_has_tags(&json!({}), &[]));
 }

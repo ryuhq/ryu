@@ -1,7 +1,9 @@
 "use client";
 
-// The hover card of a usage ring: every account of the source with its limit
-// windows, what each has left and when it resets. It only reads; the Usage
+// The hover card of a usage ring: for a pool, the whole pool first (what its
+// accounts have left together and the soonest reset of each window), then
+// every account of the source with its limit windows, what each has left and
+// when it resets. It only reads; the Usage
 // page, which a click on the ring opens, has the refresh and the history.
 
 import { useLiteralMessages } from "@ryu/i18n/react";
@@ -9,15 +11,20 @@ import { cn } from "@ryu/ui/lib/utils.ts";
 import { type CSSProperties, useEffect, useState } from "react";
 import { formatReset } from "@/components/agent-elements/input/usage-bar-helpers.tsx";
 import type { UsageBarMode } from "@/src/hooks/useUsageBarPrefs.ts";
-import type {
-	RailAccount,
-	RailWindow,
-	UsageRailSource,
+import {
+	type RailAccount,
+	type RailWindow,
+	summarizePool,
+	type UsageRailSource,
 } from "@/src/lib/usage-rail/usage-rail-sources.ts";
 import { RailLogoMark } from "./usage-rail-logo.tsx";
 import {
 	accountStateText,
 	limitedText,
+	poolCapacityLine,
+	poolHeadline,
+	poolNextResetText,
+	poolServeLine,
 	shownPercent,
 	sourceKindText,
 	windowLine,
@@ -44,17 +51,20 @@ function useCardClock(): number {
 function WindowRow({
 	mode,
 	now,
+	resetText,
 	window: usageWindow,
 }: {
 	mode: UsageBarMode;
 	now: number;
-	window: RailWindow;
+	/** Replaces the window's own "Resets in" line (the pool's next reset). */
+	resetText?: string;
+	window: Pick<RailWindow, "label" | "resetsAt" | "usedPercent">;
 }) {
 	const tl = useLiteralMessages();
 	const shown = shownPercent(usageWindow.usedPercent, mode);
 	const tone = usageToneClasses(usageWindow.usedPercent);
 	const fill: FillStyle = { "--usage-rail-fill": `${shown}%` };
-	const reset = formatReset(usageWindow.resetsAt, tl, now);
+	const reset = resetText ?? formatReset(usageWindow.resetsAt, tl, now);
 	return (
 		<span className="grid grid-cols-[minmax(0,1fr)_6rem] items-center gap-x-2 text-xs">
 			{/* One whole sentence per mode ("5h: 38% left"), so a language can
@@ -78,6 +88,60 @@ function WindowRow({
 				<span className="col-span-2 text-muted-foreground/80">{reset}</span>
 			) : null}
 		</span>
+	);
+}
+
+/**
+ * The whole pool at a glance, above its accounts: what they have left
+ * together, how many can serve now, and each window's soonest reset anywhere
+ * in the pool. Only for a source with several readable accounts.
+ */
+function PoolSummaryRows({
+	mode,
+	now,
+	source,
+}: {
+	mode: UsageBarMode;
+	now: number;
+	source: UsageRailSource;
+}) {
+	const tl = useLiteralMessages();
+	const summary = summarizePool(source, now);
+	return (
+		<div
+			className="flex flex-col gap-1 rounded-md border border-border/60 bg-muted/40 px-2 py-1.5"
+			data-testid="usage-rail-pool-summary"
+		>
+			<span className="font-medium text-xs tabular-nums">
+				{poolHeadline(source, mode, tl)}
+			</span>
+			<span className="text-muted-foreground text-xs tabular-nums">
+				{poolCapacityLine(summary, tl)}
+			</span>
+			<span
+				className={cn(
+					"text-xs tabular-nums",
+					summary.usable < summary.readable
+						? "text-status-warning"
+						: "text-muted-foreground"
+				)}
+			>
+				{poolServeLine(summary, now, tl)}
+			</span>
+			{summary.windows.map((usageWindow) => (
+				<WindowRow
+					key={usageWindow.key}
+					mode={mode}
+					now={now}
+					resetText={poolNextResetText(usageWindow.nextResetAt, now, tl)}
+					window={{
+						label: usageWindow.label,
+						resetsAt: usageWindow.nextResetAt,
+						usedPercent: 100 - usageWindow.leftPercent,
+					}}
+				/>
+			))}
+		</div>
 	);
 }
 
@@ -174,6 +238,9 @@ export function UsageRailCard({
 								</span>
 							</span>
 						</header>
+						{source.readable > 1 ? (
+							<PoolSummaryRows mode={mode} now={now} source={source} />
+						) : null}
 						<ul className="flex flex-col gap-2">
 							{source.accounts.map((account) => (
 								<AccountRows

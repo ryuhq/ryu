@@ -458,6 +458,7 @@ export function ProjectSettingsDialog({
 								disabled={markdown === null || name.trim().length === 0}
 								loading={saving}
 								onClick={() => {
+									// handleSave shows its own failures (saveError and a toast).
 									handleSave().catch(() => undefined);
 								}}
 								type="button"

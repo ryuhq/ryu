@@ -50,3 +50,52 @@
 		max-height: 26rem;
 	}
 }
+
+/*
+ * A card with a product UI mockup shows that first and its Anatomy drawing on
+ * hover or keyboard focus: the mockup steps back as the drawing comes forward,
+ * one crossfade, no blur. The mockup fades out above the label strip so the
+ * product name never sits on top of UI.
+ */
+.mockup {
+	mask-image: linear-gradient(
+		to bottom,
+		#000 calc(100% - 7rem),
+		transparent calc(100% - 3rem)
+	);
+	transition:
+		opacity 420ms cubic-bezier(0.2, 0.7, 0.2, 1),
+		transform 620ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.anatomy {
+	opacity: 0;
+	transform: scale(1.04);
+	transition:
+		opacity 420ms cubic-bezier(0.2, 0.7, 0.2, 1),
+		transform 620ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+[data-has-mockup]:has(:focus-visible) .mockup {
+	opacity: 0;
+	transform: scale(0.97);
+}
+[data-has-mockup]:has(:focus-visible) .anatomy {
+	opacity: 1;
+	transform: none;
+}
+@media (hover: hover) {
+	[data-has-mockup]:hover .mockup {
+		opacity: 0;
+		transform: scale(0.97);
+	}
+	[data-has-mockup]:hover .anatomy {
+		opacity: 1;
+		transform: none;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.mockup,
+	.anatomy {
+		transform: none !important;
+		transition: opacity 150ms linear;
+	}
+}

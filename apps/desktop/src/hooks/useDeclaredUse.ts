@@ -31,6 +31,7 @@ export function readStoredDeclaredUse(): DeclaredUse | null {
 		const stored = localStorage.getItem(DECLARED_USE_KEY);
 		return isDeclaredUse(stored) ? stored : null;
 	} catch {
+		// Storage blocked (private mode): read as never asked, which means personal.
 		return null;
 	}
 }

@@ -383,3 +383,81 @@ async fn harness_preempting_runs_jump_the_queue_and_rollback_removes_turns() {
     assert_eq!(next.run.id, waiting.run.id);
     assert_eq!(next.removed_messages, 0);
 }
+
+/// Rows changed on the store's connection since it was opened.
+async fn total_changes(store: &ConversationStore) -> i64 {
+    let conn = store.conn.lock().await;
+    conn.query_row("SELECT total_changes()", [], |row| row.get(0))
+        .unwrap()
+}
+
+async fn harness_status(store: &ConversationStore, run_id: &str) -> HarnessRunStatus {
+    store.get_harness_run(run_id).await.unwrap().unwrap().status
+}
+
+/// The harness stream loop asks for `running` after every event, so the call
+/// must cost no write while the run is already in that state.
+#[tokio::test]
+async fn setting_an_unchanged_harness_run_status_writes_nothing() {
+    let store = ConversationStore::open_in_memory().unwrap();
+    let session = double_text_session(&store).await;
+    let started = store
+        .start_harness_run(&session.id, &double_text_request("draft", None))
+        .await
+        .unwrap();
+    let run_id = started.run.id.clone();
+    assert_eq!(started.run.status, HarnessRunStatus::Running);
+
+    let before = total_changes(&store).await;
+    for _ in 0..3 {
+        assert!(store
+            .set_harness_run_status(&run_id, HarnessRunStatus::Running)
+            .await
+            .unwrap());
+    }
+    assert_eq!(total_changes(&store).await, before);
+
+    // A real transition still writes, in both directions.
+    assert!(store
+        .set_harness_run_status(&run_id, HarnessRunStatus::AwaitingApproval)
+        .await
+        .unwrap());
+    let waiting = total_changes(&store).await;
+    assert!(waiting > before);
+    assert_eq!(
+        harness_status(&store, &run_id).await,
+        HarnessRunStatus::AwaitingApproval
+    );
+    assert!(store
+        .set_harness_run_status(&run_id, HarnessRunStatus::AwaitingApproval)
+        .await
+        .unwrap());
+    assert_eq!(total_changes(&store).await, waiting);
+    assert!(store
+        .set_harness_run_status(&run_id, HarnessRunStatus::Running)
+        .await
+        .unwrap());
+    assert!(total_changes(&store).await > waiting);
+    assert_eq!(
+        harness_status(&store, &run_id).await,
+        HarnessRunStatus::Running
+    );
+
+    // A finished run and an unknown run answer `false`, as before.
+    store
+        .finish_harness_run(&run_id, HarnessRunStatus::Completed, None, None)
+        .await
+        .unwrap();
+    assert!(!store
+        .set_harness_run_status(&run_id, HarnessRunStatus::Running)
+        .await
+        .unwrap());
+    assert_eq!(
+        harness_status(&store, &run_id).await,
+        HarnessRunStatus::Completed
+    );
+    assert!(!store
+        .set_harness_run_status("no-such-run", HarnessRunStatus::Running)
+        .await
+        .unwrap());
+}

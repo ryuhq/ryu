@@ -18,6 +18,7 @@ function localStyles(documentSource: Document): string {
 		try {
 			return Array.from(sheet.cssRules, ruleText).join("\n");
 		} catch {
+			// The browser can refuse to read a sheet's rules; that sheet is left out of the export.
 			return "";
 		}
 	};

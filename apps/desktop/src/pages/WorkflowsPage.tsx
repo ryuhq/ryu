@@ -122,6 +122,7 @@ export default function WorkflowsPage({
 			setSelected(draft);
 			return draft.id;
 		} catch {
+			// The builder send turns a null id into a visible error.
 			return null;
 		}
 	}, [selected, create, tl]);

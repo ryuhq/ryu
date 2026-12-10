@@ -9,7 +9,7 @@
   "name": "Whiteboard",
   "version": "0.1.15",
   "stability": "experimental",
-  "description": "An Excalidraw whiteboard shipped as a Ryu app: draw, diagram, and rearrange freely, insert attributed Openverse or node-configured Unsplash images, and use Mermaid-to-Excalidraw to import a diagram straight from text. Each board persists as a Space document, so it stays editable, shareable, and searchable.",
+  "description": "Draw, diagram and rearrange things freely on a whiteboard, add images with their sources shown, and import a diagram from text. Each board is saved as a Space document, so you can edit, share and search it.",
   "tagline": "Draw, diagram, and add sourced images",
   "keywords": ["whiteboard", "drawing", "diagrams", "excalidraw"],
   "category": "Creative",

@@ -76,7 +76,9 @@ test("Help Center companion completes the support workflow in Chromium", async (
 				{ timeout: 15_000 }
 			)
 			.toBe(true);
-		const mountedApp = page.frameLocator("#host-root iframe");
+		const mountedApp = page
+			.frameLocator("#host-root iframe")
+			.frameLocator("#ryu-app-frame");
 		await expect(mountedApp.getByTestId("help-center-app")).toBeVisible({
 			timeout: 15_000,
 		});
@@ -96,7 +98,9 @@ test("Help Center companion completes the support workflow in Chromium", async (
 		)
 		.toBe(true);
 
-	let app = page.frameLocator("#host-root iframe");
+	let app = page
+		.frameLocator("#host-root iframe")
+		.frameLocator("#ryu-app-frame");
 	await expect(app.getByTestId("help-center-app")).toBeVisible({
 		timeout: 15_000,
 	});

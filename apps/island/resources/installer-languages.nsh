@@ -71,3 +71,6 @@
   LangString appClosing 2052 "正在关闭运行中的 ${PRODUCT_NAME}..." ; zh_CN
   !pragma warning pop
 !macroend
+
+; The setup and uninstaller art drawn for the display scale.
+!include "${__FILEDIR__}\installer-art.nsh"

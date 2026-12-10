@@ -199,11 +199,11 @@ export const DEPLOYMENT_ROWS: readonly DeploymentRow[] = [
 				},
 			},
 			{
-				text: "Apache-2.0 for Core, AGPL-3.0 for the Gateway",
+				text: "AGPL-3.0 for Core and the Gateway",
 				source: {
 					path: OPEN_CORE,
 					quote:
-						"1. **Core** (Apache-2.0), the orchestration engine on port 7980.",
+						"1. **Core** (AGPL-3.0), the orchestration engine on port 7980.",
 				},
 			},
 			{

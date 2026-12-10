@@ -120,7 +120,8 @@ export function AutoUpdater() {
 				if (booked.version === verdict.latest) {
 					// "Install later" already pins and authorizes this release. Prepare
 					// it now so the quiet-window handoff does not spend that window
-					// downloading, but do not install before the booked instant.
+					// downloading, but do not install before the booked instant. A failed
+					// prepare is safe to drop: the booked install downloads it then.
 					await prepareUpdate(verdict, tl, { node, pinned: true }).catch(
 						() => undefined
 					);
@@ -133,6 +134,8 @@ export function AutoUpdater() {
 				await clearPendingAppUpdate();
 			}
 
+			// An unreadable prepared artifact counts as none, so the switch below
+			// prepares or offers a fresh download instead.
 			const [automaticDownload, prepared] = await Promise.all([
 				getAutomaticAppUpdateDownload(),
 				getPreparedAppUpdate().catch(() => null),
@@ -179,6 +182,8 @@ export function AutoUpdater() {
 			}
 		};
 
+		// A launch check the person did not ask for: a failure (Core not reachable
+		// yet, say) has nothing to show, and Settings checks again on demand.
 		run().catch(() => undefined);
 	}, [getNode, tl]);
 
@@ -191,6 +196,8 @@ export function AutoUpdater() {
 	useEffect(() => {
 		const timer = setInterval(
 			() => {
+				// installUpdate shows its own failures; a failed due-check simply
+				// runs again on the next tick.
 				installDeferredUpdate(getNode(), tl).catch(() => undefined);
 			},
 			10 * 60 * 1000

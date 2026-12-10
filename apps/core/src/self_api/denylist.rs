@@ -15,6 +15,14 @@ pub(super) const DENIED_PREFIXES: &[&str] = &[
     // Mesh/node control — loopback self-API must not mint or expose peer
     // credentials on behalf of the calling agent.
     "/api/mesh/",
+    // Device pairing: a ticket, a code or an approval ends in a lasting device
+    // token for this node. Only a person hands one out, so no verb is a tool
+    // (security finding PT-1).
+    "/api/pair/",
+    // Which desktop this node's traffic leaves through, and for which model
+    // providers. Like the Gateway's `egress` settings, the network path is the
+    // person's choice in Settings.
+    "/api/local-egress/",
     // The unified tool routes themselves — recursion (search/describe/exec).
     "/api/tools/",
     // Rule discovery accepts a filesystem root. It remains available to the
@@ -73,6 +81,15 @@ pub(super) const DENIED_EXACT: &[&str] = &[
     // otherwise grant its own pending request (the same self-approval the
     // `/api/approvals/` rule below closes).
     "/api/chat/permission",
+    // Answers a pending Question card. An agent that could call it would answer
+    // the question it put to the person, a confirmation included.
+    "/api/chat/question",
+    // Shadow's capture consent: which devices are recorded (screen, microphone,
+    // keyboard and mouse, activity) is a person's decision. The route is not in
+    // the OpenAPI document today, so no CoreApi tool exists for it; this entry
+    // keeps one from appearing if it is ever documented. The route also refuses
+    // a change that carries the self-API mark.
+    "/api/shadow/capture/consent",
 ];
 
 /// Exact paths whose create/update verbs (POST/PUT/PATCH) are excluded. They

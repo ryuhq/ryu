@@ -11,7 +11,7 @@
   "stability": "experimental",
   "hidden": true,
   "category": "Media & Voice",
-  "description": "System-wide dictation and agent-ask hosted by the Island companion: speak anywhere to type a raw or locally cleaned transcript, or ask an agent and paste the answer into the focused app. Requires the Island companion, which is not available in this release, so it is hidden from the store until Island ships.",
+  "description": "Speak anywhere to type a raw or locally cleaned transcript into the focused app, or ask an agent and paste its answer. It needs the Island companion, which is not in this release, so it stays hidden until Island ships.",
   "tagline": "Speak anywhere, type anywhere",
   "keywords": ["dictation", "voice", "transcription", "speech", "cleanup"],
   "icon": "voice",
@@ -38,7 +38,7 @@
         "policy_type": "dictation",
         "definition": {
           "surface": "island",
-          "note": "On/off switch for system-wide dictation + agent-ask hosted by the Island companion. Enabling this plugin is the single switch — there is no separate settings master toggle. Island registers the global shortcuts and drives capture → Core Voice Recognition → optional Speech Processing → optional agent → ghost insert. Core-local — no gateway restart."
+          "note": "On/off switch for system-wide dictation + agent-ask hosted by the Island companion. Enabling this plugin is the single switch: there is no separate settings master toggle. Island registers the global shortcuts and drives capture → Core Voice Recognition → optional Speech Processing → optional agent → ghost insert. Core-local, no gateway restart."
         }
       }
     }

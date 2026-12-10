@@ -45,6 +45,8 @@ export function readStoredSnapshot() {
 		const value = localStorage.getItem(TAB_CANVAS_STORAGE_KEY);
 		return value ? pluginValueSchema.parse(JSON.parse(value)) : null;
 	} catch {
+		// Storage blocked or a stale or corrupt snapshot: the canvas falls back
+		// to its default layout, the same as a first open.
 		return null;
 	}
 }

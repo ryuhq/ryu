@@ -41,6 +41,7 @@ export function isGithubImageUrl(value: string | null | undefined): boolean {
 	try {
 		url = new URL(value);
 	} catch {
+		// Not a URL at all, so not a GitHub image either.
 		return false;
 	}
 	if (url.protocol !== "https:") {

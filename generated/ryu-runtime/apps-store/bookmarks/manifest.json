@@ -10,7 +10,7 @@
   "version": "0.1.1",
   "stability": "experimental",
   "category": "Knowledge & Memory",
-  "description": "A self-organizing bookmark library with HTML/browser imports, notes, inferred collections, and semantic search through Ryu Spaces.",
+  "description": "A bookmark library that sorts itself into collections. Import bookmarks from your browser or HTML, add notes, and search by meaning through Ryu Spaces.",
   "tagline": "Remember why you saved it",
   "keywords": [
     "bookmarks",

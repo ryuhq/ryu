@@ -34,6 +34,7 @@ import { useTheme } from "next-themes";
 import { useMemo, useState } from "react";
 import { useSession } from "@/lib/auth-client.ts";
 import { openExternal } from "@/lib/tauri-bridge.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import {
 	fetchProfileMe,
 	fetchProfileStats,
@@ -145,10 +146,12 @@ export function StatsTab() {
 			return;
 		}
 		// A native refusal (no default browser, no bridge outside the desktop
-		// shell) must not escape as an unhandled rejection, same as the other
-		// settings links.
+		// shell) is shown to the person instead of escaping as an unhandled
+		// rejection or leaving the click without an effect.
 		void Promise.resolve(openExternal(wrappedUrl(userId))).catch(
-			() => undefined
+			(error: unknown) => {
+				toastActionError(tl("Couldn't open the link"), error, tl);
+			}
 		);
 	};
 

@@ -39,6 +39,7 @@ function readCachedWaitlistApproval(
 	try {
 		return localStorage.getItem(waitlistApprovedKeyForUser(user.id)) === "1";
 	} catch {
+		// Storage is blocked; the gate then waits for the server check instead.
 		return false;
 	}
 }
@@ -161,6 +162,8 @@ export function useWaitlistGate({
 			disabledGuestCleanupStarted.current = true;
 			// Remove both the anonymous account and any browser credential. The reload
 			// below also clears the cached client session used by the webapp shell.
+			// Either call can fail on an already dead session; clearing the stored
+			// token and reloading signs the guest out regardless.
 			await authClient.deleteAnonymousUser().catch(() => undefined);
 			await authClient.signOut().catch(() => undefined);
 			await clearSessionToken();
@@ -188,6 +191,8 @@ export function useWaitlistGate({
 				earlyWaitlistMe.current = null;
 				me = await (early ?? fetchWaitlistMe());
 			} catch {
+				// Unresolved: the cached approval or the session probe below
+				// decides, and the 20s poll checks again.
 				me = null;
 			}
 			if (!active) {
@@ -231,6 +236,7 @@ export function useWaitlistGate({
 					// get-session answers 200 with a null body when the credentials are
 					// dead, so status alone can't tell "signed out" from "signed in" —
 					// checking only the status left a stuck account looking healthy.
+					// An unreadable 200 body is read like that null body.
 					const decoded = z
 						.object({
 							user: z

@@ -36,6 +36,8 @@ function storage(): Storage | null {
 	try {
 		return typeof localStorage === "undefined" ? null : localStorage;
 	} catch {
+		// Reading `localStorage` throws when storage is blocked; then nothing
+		// persists and the choice lives in memory.
 		return null;
 	}
 }
@@ -45,6 +47,7 @@ function readStoredWorkspaceInterfaceId(): string | null {
 		const stored = storage()?.getItem(WORKSPACE_INTERFACE_KEY) ?? null;
 		return isInterfaceId(stored) ? stored : null;
 	} catch {
+		// Unreadable storage means no remembered interface: start on the default.
 		return null;
 	}
 }

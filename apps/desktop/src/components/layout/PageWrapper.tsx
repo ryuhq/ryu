@@ -38,6 +38,8 @@ export function PageWrapper({ children }: PageWrapperProps) {
 			invokeWhenReady("set_window_corner_radius", {
 				radius: effectiveRadius,
 			}).catch(() => {
+				// Cosmetic only: forget the value so the next style or size change
+				// retries the native corner radius.
 				previous = -1;
 			});
 		};
@@ -74,7 +76,8 @@ export function PageWrapper({ children }: PageWrapperProps) {
 					setEdgeToEdge(isMax || isFull);
 				}
 			} catch {
-				// ignore — non-Tauri/browser context
+				// Cosmetic only: a failed window query keeps the current corners, and
+				// the next resize event syncs again.
 			}
 		};
 

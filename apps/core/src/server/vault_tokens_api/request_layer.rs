@@ -205,8 +205,8 @@ pub async fn request_layer(request: Request, next: Next) -> Response {
         .get::<crate::server::vault_broker_api::hosted_mcp::QuotaClientKey>()
         .map(|key| key.0.clone());
     let keyed = named.is_some();
-    let client_key = named
-        .unwrap_or_else(|| client.map_or_else(|| "unknown".to_owned(), |ip| ip.to_string()));
+    let client_key =
+        named.unwrap_or_else(|| client.map_or_else(|| "unknown".to_owned(), |ip| ip.to_string()));
     for quota in quotas::rate_quotas_for(&active, &path) {
         // An unknown address would put every tunneled and local caller in one
         // bucket a single client could drain, so the built-in per-client

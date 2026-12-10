@@ -20,6 +20,7 @@ export function readRevealed(): RevealedMap {
 			globalThis.localStorage?.getItem(REVEALED_STORAGE_KEY)
 		);
 	} catch {
+		// Blocked storage: every clue starts hidden again, nothing else is lost.
 		return {};
 	}
 }

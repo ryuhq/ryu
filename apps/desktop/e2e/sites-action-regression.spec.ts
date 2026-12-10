@@ -32,7 +32,9 @@ async function mount(page: Page, reset = true): Promise<FrameLocator> {
 	await expect
 		.poll(() => page.evaluate(() => window.__sitesProof.connected()))
 		.toBe(true);
-	return page.frameLocator('iframe[title="Sites proof"]');
+	return page
+		.frameLocator('iframe[title="Sites proof"]')
+		.frameLocator("#ryu-app-frame");
 }
 async function site(page: Page, id: string): Promise<RuntimeSite> {
 	const response = await page.request.get("/__proof/state");

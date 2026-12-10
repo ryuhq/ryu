@@ -124,6 +124,7 @@ describe("chat text direction follows its content", () => {
 describe("transcript, composer and Settings sources", () => {
 	const files = [
 		"./markdown-renderers.tsx",
+		"./markdown-external-link.tsx",
 		"./quote.tsx",
 		"./input-bar-editor.tsx",
 		"./input-bar-input-content.tsx",

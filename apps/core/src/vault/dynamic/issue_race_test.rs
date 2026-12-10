@@ -268,12 +268,20 @@ async fn only_a_real_change_moves_a_roles_version() {
     let actor = AuditActor::system();
     let config = webhook("https://hooks.example.com/hook");
     store
-        .dynamic_put_role_as("versioned", &config, (Some(600), Some(600)), RoleWriter::Delegate, &actor)
+        .dynamic_put_role_as(
+            "versioned",
+            &config,
+            (Some(600), Some(600)),
+            RoleWriter::Delegate,
+            &actor,
+        )
         .await
         .unwrap();
     let version = || async {
         let conn = store.conn.lock().await;
-        roles::role_version_locked(&conn, "versioned").unwrap().unwrap()
+        roles::role_version_locked(&conn, "versioned")
+            .unwrap()
+            .unwrap()
     };
     let v0 = version().await;
     // A keyring rewrap reseals every role: not a change.
@@ -282,7 +290,13 @@ async fn only_a_real_change_moves_a_roles_version() {
     // The same delegate saving the same config again: not a change either,
     // so it cannot be used to strand a pending revoke.
     store
-        .dynamic_put_role_as("versioned", &config, (Some(900), Some(900)), RoleWriter::Delegate, &actor)
+        .dynamic_put_role_as(
+            "versioned",
+            &config,
+            (Some(900), Some(900)),
+            RoleWriter::Delegate,
+            &actor,
+        )
         .await
         .unwrap();
     assert_eq!(version().await, v0);

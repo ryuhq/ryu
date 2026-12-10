@@ -44,7 +44,10 @@ fn message(error: &anyhow::Error) -> String {
 #[test]
 fn paths_rebase_only_inside_the_moved_folder() {
     assert_eq!(rebase_path("/a", "/a", "/b").as_deref(), Some("/b"));
-    assert_eq!(rebase_path("/a/x/y", "/a", "/b/c").as_deref(), Some("/b/c/x/y"));
+    assert_eq!(
+        rebase_path("/a/x/y", "/a", "/b/c").as_deref(),
+        Some("/b/c/x/y")
+    );
     assert_eq!(rebase_path("/a/x", "/a", "/").as_deref(), Some("/x"));
     assert_eq!(rebase_path("/ab", "/a", "/b"), None);
     assert_eq!(rebase_path("/", "/a", "/b"), None);
@@ -94,7 +97,10 @@ async fn a_folder_rename_carries_values_history_subfolders_and_imports() {
         .is_none());
     let folders = store.list_folders("dev").await.unwrap();
     assert!(folders.contains(&"/svc/api/db".to_owned()), "{folders:?}");
-    assert!(folders.contains(&"/svc/api/empty".to_owned()), "{folders:?}");
+    assert!(
+        folders.contains(&"/svc/api/empty".to_owned()),
+        "{folders:?}"
+    );
     assert!(!folders.contains(&"/app".to_owned()), "{folders:?}");
     assert!(folders.contains(&"/apple".to_owned()), "{folders:?}");
     let imports = store.list_imports().await.unwrap();

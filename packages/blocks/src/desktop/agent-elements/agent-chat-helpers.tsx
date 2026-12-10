@@ -8,6 +8,7 @@ import {
 import { Skeleton } from "@ryu/ui/components/skeleton.tsx";
 import { cn } from "@ryu/ui/lib/utils";
 import type { useAgentAvailability } from "../agent-availability.tsx";
+import { isConfirmCardPart } from "./confirm/confirm-card-model.ts";
 import {
 	isAsyncQuestionPart,
 	isQuestionPartOpen,
@@ -260,7 +261,8 @@ export function findPendingQuestion(
 			// part union. The tag and question existence checks below gate consumption;
 			// callbacks/output retain the native SDK producer contract unchanged.
 			const part = parts[p] as QuestionToolPartObservation;
-			if (part?.type !== "tool-Question") {
+			// A confirm card answers in the transcript, never in the composer bar.
+			if (part?.type !== "tool-Question" || isConfirmCardPart(part)) {
 				continue;
 			}
 			const input = part.input;

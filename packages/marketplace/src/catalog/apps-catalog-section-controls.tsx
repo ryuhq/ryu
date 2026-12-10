@@ -201,6 +201,7 @@ export function PluginSourcePicker({
 						<Button
 							loading={addingMarketplace}
 							onClick={() => {
+								// submit() already shows every failure in addError.
 								submit().catch(() => undefined);
 							}}
 							size="sm"

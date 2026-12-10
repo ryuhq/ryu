@@ -39,8 +39,8 @@ export const FOOTER_TAGLINE = "Run agents with the tools and rules they need.";
 /*
  * Link columns follow the header's product taxonomy. Each href appears once;
  * legal links and Contact stay in the legal row. Products, Platform and Build
- * carry no early-access or coming-soon catalog products; those stay reachable
- * from /products. Some links are flag-gated (closed standalone services such as
+ * carry no early-access catalog products; those stay reachable from
+ * /products. Some links are flag-gated (closed standalone services such as
  * Mail, unlaunched products such as Workflows): hosts filter unreleased and
  * closed products through footerColumnsFor. Platform ends with the standalone
  * services, then the self-hosted and overview pages. /startups and /students

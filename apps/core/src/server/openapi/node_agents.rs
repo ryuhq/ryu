@@ -179,6 +179,8 @@ use utoipa::OpenApi;
         crate::server::identity_api::poll_connection,
         crate::server::identity_api::import_connection,
         crate::server::identity_api::delete_connection,
+        crate::server::pair_ticket_create,
+        crate::server::pair_ticket_redeem,
     )
 )]
 pub(super) struct NodeAgentsPaths;

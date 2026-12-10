@@ -27,8 +27,6 @@ export const PUBLISHED_PRICING = {
 		/** Max, Teams, and Business; separately issued organization offers too. */
 		teamBps: 2600,
 		minimumUsd: 5,
-		/** Most Ryu keeps from one top-up (`DEPOSIT_MARGIN_CAP_MICRO_USD`). */
-		marginCapUsd: 10,
 	},
 	mail: {
 		/** Granted once per person; A Major Pass and the desktop license keep it. */

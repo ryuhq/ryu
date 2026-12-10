@@ -31,6 +31,7 @@ use crate::server::ServerState;
 
 mod capture_consent;
 mod computer_use_settings;
+pub(crate) use capture_consent::warn_configured_capture;
 
 /// Max request body Core buffers + forwards (mirrors the ext-proxy default).
 const MAX_PROXY_BYTES: usize = 10 * 1024 * 1024;

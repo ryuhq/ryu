@@ -21,7 +21,7 @@ test("standard app context, stable PiP, filesystem save, rich form and completed
 	await expect(
 		page.getByRole("heading", { name: "Extension host", exact: true })
 	).toBeVisible();
-	const frame = page.frameLocator("iframe");
+	const frame = page.frameLocator("iframe").frameLocator("#ryu-app-frame");
 	await expect(frame.getByText("Connected", { exact: true })).toBeVisible();
 	await frame.getByRole("button", { name: "Share selection" }).click();
 	await expect(page.getByTestId("model-context")).toContainText(

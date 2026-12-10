@@ -135,6 +135,16 @@ fn credential_audit_and_hook_override_routes_are_denied() {
     assert!(!is_denied("/api/gateway/providers/apply", "post"));
 }
 
+#[test]
+fn shadows_capture_consent_is_never_a_core_api_tool() {
+    for method in ["get", "post", "put", "patch", "delete"] {
+        assert!(is_denied("/api/shadow/capture/consent", method), "{method}");
+    }
+    // The entry is exact: Shadow's other routes are not caught by it.
+    assert!(!is_denied("/api/shadow/search", "get"));
+    assert!(!is_denied("/api/shadow/capture/control", "post"));
+}
+
 #[tokio::test]
 async fn an_acting_loopback_carries_the_proof_and_the_person() {
     use axum::{http::HeaderMap, routing::get, Json, Router};

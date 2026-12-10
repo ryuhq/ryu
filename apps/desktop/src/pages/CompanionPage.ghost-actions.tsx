@@ -87,6 +87,8 @@ export function GhostActionPanel({
 		setStaged(def);
 	}, []);
 
+	// execute() shows its own failure in ghost.error, so callers of this may
+	// drop the promise.
 	const handleConfirm = useCallback(async () => {
 		if (
 			!(staged && agentId) ||

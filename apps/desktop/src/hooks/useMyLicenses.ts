@@ -63,6 +63,7 @@ export function useMyLicenses(): UseMyLicenses {
 		}
 	}, []);
 
+	// `refresh` records its own failure in `error`, so these catches see nothing.
 	useEffect(() => {
 		refresh().catch(() => undefined);
 	}, [refresh]);

@@ -165,6 +165,8 @@ export function useProviderCardState({
 		return out;
 	}, [discovered, provider.suggestedModels, model]);
 
+	// Never rejects: a failed discovery is toasted below, so the
+	// `.catch(() => undefined)` on its callers drops nothing.
 	const runDiscovery = async () => {
 		const version = ++discoveryVersion.current;
 		setDiscovering(true);

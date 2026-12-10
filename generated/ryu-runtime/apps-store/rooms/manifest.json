@@ -10,7 +10,7 @@
   "version": "0.1.0",
   "stability": "experimental",
   "category": "Communication",
-  "description": "Shared model rooms hosted by your active Ryu node. Start a Mesh LLM session on the node, invite phones or browsers by QR, and keep the transcript synchronized without exposing node credentials.",
+  "description": "Shared model rooms hosted on this computer. Start a Mesh LLM session, invite phones or browsers with a QR code, and keep the transcript in sync without exposing this computer's credentials.",
   "tagline": "Share one model session across your devices",
   "keywords": ["rooms", "chat", "mesh-llm", "multi-device", "qr"],
   "icon": "message-multiple-01",

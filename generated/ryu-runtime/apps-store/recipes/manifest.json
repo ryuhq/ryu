@@ -10,7 +10,7 @@
   "version": "0.1.15",
   "stability": "experimental",
   "category": "Automation",
-  "description": "Desktop-automation recipes: record → save → replay UI action sequences. Backed by Ghost's RecipeStore, so it declares Ghost as a dependency and the graph refuses to disable Ghost out from under it.",
+  "description": "Record a sequence of actions on your desktop, save it as a recipe, and replay it later. Recipes needs the Ghost app, and Ghost stays on while Recipes is in use.",
   "tagline": "Record a UI sequence once, replay it forever",
   "keywords": ["automation", "recipes", "desktop", "replay"],
   "icon": "repeat",
@@ -112,7 +112,7 @@
       {
         "id": "@ryu/recipes#replay.ended",
         "title": "Recipe replay succeeded",
-        "description": "Fires when a recipe finished replaying against the native desktop without erroring. Carries ghost's structured run result (per-step success/timing), which is the only place that detail exists — nothing persists a run record. Fires once per replay, so a recipe run on a schedule fires on every run.",
+        "description": "Fires when a recipe finished replaying against the native desktop without erroring. Carries ghost's structured run result (per-step success/timing), which is the only place that detail exists: nothing persists a run record. Fires once per replay, so a recipe run on a schedule fires on every run.",
         "payload_example": {
           "recipe": "file-a-bug-in-linear",
           "result": {

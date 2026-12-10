@@ -50,7 +50,9 @@ export async function mountMail(
 			timeout: 15_000,
 		})
 		.toBe(true);
-	const companion = page.frameLocator('iframe[title="Mail proof"]');
+	const companion = page
+		.frameLocator('iframe[title="Mail proof"]')
+		.frameLocator("#ryu-app-frame");
 	await expect(
 		companion.getByRole("heading", { name: "Agent Inboxes" })
 	).toBeVisible();

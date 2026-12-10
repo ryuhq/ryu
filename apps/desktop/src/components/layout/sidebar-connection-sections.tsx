@@ -360,6 +360,7 @@ export function IntegrationsSection({
 				<SectionLoadError
 					message="Couldn't load your integrations."
 					onRetry={() => {
+						// A failed retry sets isError again, which keeps this error row.
 						connectionsQuery.refetch().catch(() => undefined);
 					}}
 				/>

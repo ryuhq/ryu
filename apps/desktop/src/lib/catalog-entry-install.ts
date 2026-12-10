@@ -19,6 +19,7 @@ export function readBuyerToken(): string | null {
 	try {
 		return getActiveToken();
 	} catch {
+		// The bearer is optional here (see above); unreadable storage installs without it.
 		return null;
 	}
 }

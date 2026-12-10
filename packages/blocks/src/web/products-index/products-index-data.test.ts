@@ -125,9 +125,9 @@ test("no row claims general availability the catalog never states", () => {
 		);
 	}
 	expect(rows.find((row) => row.slug === "box")?.status).toBe("Early access");
-	expect(rows.find((row) => row.slug === "devices")?.status).toBe(
-		"Coming soon"
-	);
+	// A product that has not shipped has no row at all.
+	expect(rows.some((row) => row.status === "Coming soon")).toBe(false);
+	expect(rows.find((row) => row.slug === "devices")).toBeUndefined();
 	expect(Object.keys(productsIndexSummary(groups).byAvailability)).toEqual([
 		"available",
 		"early-access",

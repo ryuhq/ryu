@@ -97,6 +97,7 @@ export function parseSoundPrefs(raw: string | null): SoundPrefs {
 	try {
 		return migrateSoundPrefs(JSON.parse(raw));
 	} catch {
+		// Corrupt stored prefs fall back to the defaults, which are valid.
 		return DEFAULT_SOUND_PREFS;
 	}
 }
@@ -105,6 +106,7 @@ function readRaw(key: string): string | null {
 	try {
 		return localStorage.getItem(key);
 	} catch {
+		// Storage unavailable (private mode): read as unset, so defaults apply.
 		return null;
 	}
 }

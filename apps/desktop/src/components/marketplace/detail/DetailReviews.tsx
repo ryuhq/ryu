@@ -57,6 +57,7 @@ export function ReviewsSection({
 	}, [kind, id, onRatingChange]);
 
 	useEffect(() => {
+		// load sets reviewsError itself; the shown error row covers any failure.
 		load().catch(() => undefined);
 	}, [load]);
 

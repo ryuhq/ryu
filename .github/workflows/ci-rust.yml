@@ -1,0 +1,350 @@
+name: ci (Rust)
+
+# The Rust half of the public checks. It was split out of ci.yml to keep both
+# files under the monorepo's file size limit, and nothing else changed: the
+# jobs below are the ones ci.yml held, line for line.
+#
+# This file has no trigger of its own. ci.yml calls it as a reusable workflow
+# (`uses: ./.github/workflows/ci-rust.yml`), so these jobs run inside the ci
+# run of the same commit, on the same events, and GitHub reads this file from
+# that commit too. The caller hands over no secret (no `secrets:` key), and
+# the job token cannot be wider here than the caller's `contents: read`.
+#
+#   * rust-lint        - fmt and clippy, with no test build in front of them.
+#   * rust             - the workspace tests of every member except Core and
+#                        the Gateway.
+#   * rust-gateway     - the Gateway's tests, on their own runner.
+#   * rust-core        - Core's tests, on their own runner.
+#   * cargo-deny       - license and advisory scan for Core, Gateway, and their
+#                        capability crates (no compile, reports first).
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  # Formatting and Clippy need no test build. On their own runner they report
+  # in about 12 minutes and no longer sit in front of the tests, and their
+  # check artifacts no longer have to be cleaned away before the test build.
+  rust-lint:
+    name: fmt + clippy (Rust)
+    runs-on: ubuntu-latest
+    env:
+      RYU_PROFILE: dev
+      RYU_KEYCHAIN: off
+      RYU_DIR: /tmp/ryu-ci
+      RYU_MASTER_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      # Hosted runners have limited disk; incremental/debug artifacts make an
+      # otherwise passing workspace test fail with ENOSPC.
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+      RUST_MANIFESTS: |
+        apps/core/Cargo.toml
+        apps/gateway/Cargo.toml
+        crates/ghost/core/Cargo.toml
+        crates/ghost/shadow/Cargo.toml
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # This tree ships no root Cargo manifest: the release and channel builds
+      # compile each binary from its own manifest into `<dir>/target`. Create a
+      # job-local virtual workspace so the capability crates' own tests run once
+      # over one shared target dir, like the monorepo's root workspace.
+      - name: Generate CI workspace
+        run: |
+          cat > Cargo.toml <<'TOML'
+          [workspace]
+          resolver = "2"
+          members = ["apps/core", "apps/gateway", "crates/core/*", "crates/gateway/*", "crates/ghost/*"]
+          TOML
+          # Seed the workspace lock from Core's so tests run against the pinned
+          # dependency versions instead of a fresh resolution.
+          cp apps/core/Cargo.lock Cargo.lock
+      # The workspace test build needs more memory and disk than a hosted runner
+      # has free by default. Drop toolchains this job never uses and add swap.
+      - name: Free runner disk and add swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo swapoff -a
+          sudo fallocate -l 12G /swapfile.ci
+          sudo chmod 600 /swapfile.ci
+          sudo mkswap /swapfile.ci
+          sudo swapon /swapfile.ci
+          free -h
+          df -h /
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          # Cache registry downloads, not target artifacts. Restoring the
+          # workspace target fills the hosted runner before the full test pass.
+          cache-targets: false
+      # Core's prost-wkt-types build compiles protobufs → needs protoc; on Linux
+      # the dbus crate (keyring/secret-service) needs libdbus.
+      - uses: arduino/setup-protoc@c65c819552d16ad3c9b72d9dfd5ba5237b9c906b # v3.0.0
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      # ripgrep: Core's command-tool tests run the real `rg` (the @ryu/ripgrep
+      # workspace-boundary check), and the hosted image does not ship it.
+      - name: Install Linux build deps
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev libasound2-dev libdbus-1-dev ripgrep
+      - name: Format check
+        run: |
+          while IFS= read -r manifest; do
+            [ -z "$manifest" ] && continue
+            cargo fmt --manifest-path "$manifest" --all --check
+          done <<< "$RUST_MANIFESTS"
+      - name: Clippy
+        run: |
+          while IFS= read -r manifest; do
+            [ -z "$manifest" ] && continue
+            cargo clippy --manifest-path "$manifest" --all-targets
+          done <<< "$RUST_MANIFESTS"
+  rust:
+    name: test (Rust members)
+    runs-on: ubuntu-latest
+    env:
+      RYU_PROFILE: dev
+      RYU_KEYCHAIN: off
+      RYU_DIR: /tmp/ryu-ci
+      RYU_MASTER_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      # Hosted runners have limited disk; incremental/debug artifacts make an
+      # otherwise passing workspace test fail with ENOSPC.
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+      RUST_MANIFESTS: |
+        apps/core/Cargo.toml
+        apps/gateway/Cargo.toml
+        crates/ghost/core/Cargo.toml
+        crates/ghost/shadow/Cargo.toml
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # This tree ships no root Cargo manifest: the release and channel builds
+      # compile each binary from its own manifest into `<dir>/target`. Create a
+      # job-local virtual workspace so the capability crates' own tests run once
+      # over one shared target dir, like the monorepo's root workspace.
+      - name: Generate CI workspace
+        run: |
+          cat > Cargo.toml <<'TOML'
+          [workspace]
+          resolver = "2"
+          members = ["apps/core", "apps/gateway", "crates/core/*", "crates/gateway/*", "crates/ghost/*"]
+          TOML
+          # Seed the workspace lock from Core's so tests run against the pinned
+          # dependency versions instead of a fresh resolution.
+          cp apps/core/Cargo.lock Cargo.lock
+      # The workspace test build needs more memory and disk than a hosted runner
+      # has free by default. Drop toolchains this job never uses and add swap.
+      - name: Free runner disk and add swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo swapoff -a
+          sudo fallocate -l 12G /swapfile.ci
+          sudo chmod 600 /swapfile.ci
+          sudo mkswap /swapfile.ci
+          sudo swapon /swapfile.ci
+          free -h
+          df -h /
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          # Cache registry downloads, not target artifacts. Restoring the
+          # workspace target fills the hosted runner before the full test pass.
+          cache-targets: false
+      # Core's prost-wkt-types build compiles protobufs → needs protoc; on Linux
+      # the dbus crate (keyring/secret-service) needs libdbus.
+      - uses: arduino/setup-protoc@c65c819552d16ad3c9b72d9dfd5ba5237b9c906b # v3.0.0
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      # ripgrep: Core's command-tool tests run the real `rg` (the @ryu/ripgrep
+      # workspace-boundary check), and the hosted image does not ship it.
+      - name: Install Linux build deps
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev libasound2-dev libdbus-1-dev ripgrep
+      # Building the workspace's test binaries in parallel exhausts the hosted
+      # runner's memory, which kills the runner itself ("received a shutdown
+      # signal", exit 143) rather than failing a test, so the build is kept to
+      # two jobs. `vmstat` logs memory every 20 s so a runner loss still shows
+      # how close the build came. Core and the Gateway have their own jobs
+      # (rust-core, rust-gateway).
+      # vendor/genai joins this workspace only because the Gateway path-depends
+      # on it (the monorepo's root workspace excludes it). Its tests_p_* targets
+      # call live providers with real API keys, so it runs its offline suite on
+      # its own: unit tests, the recorded-replay (yakbak) targets, and the
+      # doctests.
+      - name: Test every Rust workspace member except Core and the Gateway
+        env:
+          CARGO_BUILD_JOBS: 2
+        run: |
+          vmstat -S M 20 | tee "$RUNNER_TEMP/vmstat-members.log" &
+          cargo test --workspace --exclude ryu-core --exclude ryu-gateway --exclude genai --no-fail-fast -- --test-threads=1
+      - name: Test the vendored genai client offline
+        env:
+          CARGO_BUILD_JOBS: 2
+        run: |
+          cargo test -p genai --lib --test 'tests_yakbak_*' --no-fail-fast
+          cargo test -p genai --doc --no-fail-fast
+  # The Gateway's own suite (about 3,300 tests) is the longest test run of the
+  # members: about 25 minutes on one thread on a hosted runner. On its own
+  # runner it runs beside the other members, and on four threads it takes 6 to
+  # 10 minutes (six green runs of the whole suite at four threads on hosted
+  # runners, 24 Nov 2026). Core stays on one thread: its tests share
+  # process-wide state.
+  rust-gateway:
+    name: test Gateway (Rust)
+    runs-on: ubuntu-latest
+    env:
+      RYU_PROFILE: dev
+      RYU_KEYCHAIN: off
+      RYU_DIR: /tmp/ryu-ci
+      RYU_MASTER_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      # Hosted runners have limited disk; incremental/debug artifacts make an
+      # otherwise passing workspace test fail with ENOSPC.
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+      RUST_MANIFESTS: |
+        apps/core/Cargo.toml
+        apps/gateway/Cargo.toml
+        crates/ghost/core/Cargo.toml
+        crates/ghost/shadow/Cargo.toml
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # This tree ships no root Cargo manifest: the release and channel builds
+      # compile each binary from its own manifest into `<dir>/target`. Create a
+      # job-local virtual workspace so the capability crates' own tests run once
+      # over one shared target dir, like the monorepo's root workspace.
+      - name: Generate CI workspace
+        run: |
+          cat > Cargo.toml <<'TOML'
+          [workspace]
+          resolver = "2"
+          members = ["apps/core", "apps/gateway", "crates/core/*", "crates/gateway/*", "crates/ghost/*"]
+          TOML
+          # Seed the workspace lock from Core's so tests run against the pinned
+          # dependency versions instead of a fresh resolution.
+          cp apps/core/Cargo.lock Cargo.lock
+      # The workspace test build needs more memory and disk than a hosted runner
+      # has free by default. Drop toolchains this job never uses and add swap.
+      - name: Free runner disk and add swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo swapoff -a
+          sudo fallocate -l 12G /swapfile.ci
+          sudo chmod 600 /swapfile.ci
+          sudo mkswap /swapfile.ci
+          sudo swapon /swapfile.ci
+          free -h
+          df -h /
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          # Cache registry downloads, not target artifacts. Restoring the
+          # workspace target fills the hosted runner before the full test pass.
+          cache-targets: false
+      # Core's prost-wkt-types build compiles protobufs → needs protoc; on Linux
+      # the dbus crate (keyring/secret-service) needs libdbus.
+      - uses: arduino/setup-protoc@c65c819552d16ad3c9b72d9dfd5ba5237b9c906b # v3.0.0
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      # ripgrep: Core's command-tool tests run the real `rg` (the @ryu/ripgrep
+      # workspace-boundary check), and the hosted image does not ship it.
+      - name: Install Linux build deps
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev libasound2-dev libdbus-1-dev ripgrep
+      - name: Test the Gateway
+        env:
+          CARGO_BUILD_JOBS: 2
+        run: |
+          vmstat -S M 20 | tee "$RUNNER_TEMP/vmstat-gateway.log" &
+          cargo test -p ryu-gateway --no-fail-fast -- --test-threads=4
+  # Core's test build is the longest step in this workflow (about 25 minutes of a
+  # 57-minute run when it lived in the rust job). On its own runner it runs
+  # beside the other members' tests instead of after them, and it keeps the
+  # whole runner's memory for its single-job build.
+  rust-core:
+    name: test Core (Rust)
+    runs-on: ubuntu-latest
+    env:
+      RYU_PROFILE: dev
+      RYU_KEYCHAIN: off
+      RYU_DIR: /tmp/ryu-ci
+      RYU_MASTER_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # Same job-local workspace as the rust job, so Core resolves the same
+      # pinned dependency versions.
+      - name: Generate CI workspace
+        run: |
+          cat > Cargo.toml <<'TOML'
+          [workspace]
+          resolver = "2"
+          members = ["apps/core", "apps/gateway", "crates/core/*", "crates/gateway/*", "crates/ghost/*"]
+          TOML
+          cp apps/core/Cargo.lock Cargo.lock
+      - name: Free runner disk and add swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo swapoff -a
+          sudo fallocate -l 12G /swapfile.ci
+          sudo chmod 600 /swapfile.ci
+          sudo mkswap /swapfile.ci
+          sudo swapon /swapfile.ci
+          free -h
+          df -h /
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cache-targets: false
+          key: core
+      - uses: arduino/setup-protoc@c65c819552d16ad3c9b72d9dfd5ba5237b9c906b # v3.0.0
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install Linux build deps
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev libasound2-dev libdbus-1-dev ripgrep
+      # Core's async runtime runs on 16 MiB worker stacks (apps/core/src/main.rs)
+      # because agent turns build deep futures; its tests get the same stack
+      # instead of libtest's 2 MiB default. The Gateway keeps Tokio's default,
+      # so the rust job's members step runs with the default stack.
+      - name: Test Core
+        env:
+          CARGO_BUILD_JOBS: 1
+          RUST_MIN_STACK: 16777216
+        run: |
+          vmstat -S M 20 | tee "$RUNNER_TEMP/vmstat-core.log" &
+          cargo test -p ryu-core --no-fail-fast -- --test-threads=1
+
+  # The license and advisory scan needs no compile. As its own job it reports
+  # in about two minutes instead of after the full test pass, and a new
+  # advisory no longer hides the test results.
+  cargo-deny:
+    name: license + advisory scan (cargo-deny)
+    runs-on: ubuntu-latest
+    env:
+      RUST_MANIFESTS: |
+        apps/core/Cargo.toml
+        apps/gateway/Cargo.toml
+        crates/ghost/core/Cargo.toml
+        crates/ghost/shadow/Cargo.toml
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
+      - name: Install cargo-deny
+        uses: taiki-e/install-action@a4d3f3f761dcd95cce1b72cb61cb6d1963438177 # v2.87.30
+        with:
+          tool: cargo-deny
+      - name: Dependency license + advisory scan
+        run: |
+          while IFS= read -r manifest; do
+            [ -z "$manifest" ] && continue
+            cargo deny --manifest-path "$manifest" check
+          done <<< "$RUST_MANIFESTS"

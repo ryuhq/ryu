@@ -13,10 +13,12 @@ import { useCallback, useEffect, useState } from "react";
 import { useCreditsWallet } from "@/src/hooks/useCreditsWallet.ts";
 import {
 	type CreditAlertRecipients,
+	CreditsError,
 	fetchCreditAlert,
 	putCreditAlert,
 } from "@/src/lib/api/credits.ts";
 import { useActiveOrgId } from "@/src/lib/api/orgs.ts";
+import { reportError } from "@/src/lib/crash.ts";
 import {
 	centsToDollarText,
 	DollarField,
@@ -107,7 +109,13 @@ export function LowBalanceAlertCard() {
 				}
 				setLastError(s.lastError);
 			})
-			.catch(() => undefined)
+			.catch((error: unknown) => {
+				// The defaults above stay. A refusal the account explains (not an
+				// admin, no org) is expected; anything else is a fault they would hide.
+				if (!(error instanceof CreditsError && error.kind !== "unknown")) {
+					reportError(error, { tags: { area: "billing-low-balance-alert" } });
+				}
+			})
 			.finally(() => {
 				if (!cancelled) {
 					setLoadingSettings(false);
@@ -150,6 +158,7 @@ export function LowBalanceAlertCard() {
 		(next: CreditAlertRecipients) => {
 			const previous = recipients;
 			setRecipients(next);
+			// commit toasts its own failures; the catch only rolls the choice back.
 			commit(next)
 				.then((ok) => {
 					if (!ok) {
@@ -163,6 +172,7 @@ export function LowBalanceAlertCard() {
 
 	const handleThresholdBlur = useCallback(() => {
 		if (recipients !== "none") {
+			// commit never rejects: it toasts a refused save itself.
 			commit(recipients).catch(() => undefined);
 		}
 	}, [recipients, commit]);

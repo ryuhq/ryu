@@ -1,0 +1,24 @@
+# Cargo config for the Core server image. Every Core image build passes it:
+#   cargo build --config apps/core/ship-core.toml --profile ship-core ...
+# It lives here, not in the root Cargo.toml, because the public mirror ships
+# apps/core as its own root package without that file, and cargo reads profiles
+# only from the root manifest. A --config file works in both trees.
+#
+# Why: ryu-core is one very large crate, and its binary is a second full compile
+# of every module, since src/main.rs declares them again instead of using the
+# lib. At release settings that single rustc peaked at 12.1 GB in "opt cgu.00"
+# and was killed on build-1's 13 GiB builder (9 Dec 2026), with 2 jobs and 256
+# codegen units. Here only the ryu-core crate drops to opt-level 1, so LLVM
+# inlines far less into its huge async functions, and local thin LTO is off, so
+# its codegen units are never optimised together. Every dependency (tokio,
+# wasmtime, ort, crypto, regex) keeps opt-level 3. Optimisation level and LTO
+# change how fast the code runs, not what it does: the same features, panic
+# strategy, overflow checks and debug assertions as `release`. Desktop, CLI and
+# SDK release builds keep using `release`.
+[profile.ship-core]
+inherits = "release"
+lto = "off"
+
+[profile.ship-core.package.ryu-core]
+opt-level = 1
+codegen-units = 256

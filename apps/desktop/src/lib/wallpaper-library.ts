@@ -42,6 +42,7 @@ export function parseInstalledWallpaperIds(raw: string | null): string[] {
 		}
 		return ids;
 	} catch {
+		// Corrupt JSON reads as an empty library; the next install rewrites it.
 		return [];
 	}
 }
@@ -52,6 +53,7 @@ function readRaw(): string | null {
 			? null
 			: localStorage.getItem(WALLPAPER_LIBRARY_STORAGE_KEY);
 	} catch {
+		// Storage unavailable (private mode): no installed wallpapers.
 		return null;
 	}
 }
@@ -81,6 +83,7 @@ function publishInstalledIds(ids: readonly string[]): boolean {
 		window.dispatchEvent(new Event(WALLPAPER_LIBRARY_CHANGED));
 		return true;
 	} catch {
+		// Quota or private mode: every caller shows its own failure for false.
 		return false;
 	}
 }

@@ -121,6 +121,8 @@ export function useMessageReadReceipts(
 					merge(next);
 				}
 			})
+			// Receipts are a best-effort decoration: on failure the transcript shows
+			// none, and the next conversation switch loads them again.
 			.catch(() => undefined);
 		return () => {
 			cancelled = true;

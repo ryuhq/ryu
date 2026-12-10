@@ -18,6 +18,7 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from "@ryu/ui/components/tooltip";
+import { isVideoAttachment } from "@ryu/ui/components/video-player/video-link.ts";
 import { isNativeText } from "@ryu/ui/lib/native-primitive-observation.ts";
 import { safeMediaUrl } from "@ryu/ui/lib/safe-media-url.ts";
 import { formatDateTime, formatTime } from "@ryu/ui/lib/timezone.ts";
@@ -26,6 +27,8 @@ import type { UIMessage } from "ai";
 import { memo, useRef, useState } from "react";
 import { BIDI_AUTO } from "./bidi-text.ts";
 import { CollapsibleText } from "./collapsible-text.tsx";
+import { ImageCarousel } from "./image-carousel.tsx";
+import { splitCarouselAttachments } from "./image-carousel-split.ts";
 import { ImageLightbox } from "./image-lightbox.tsx";
 import { FileAttachment } from "./input/file-attachment.tsx";
 import { Markdown } from "./markdown.tsx";
@@ -33,6 +36,7 @@ import { getMessageAttachments } from "./message-attachments.ts";
 import { getAuthor } from "./message-author.ts";
 import { MessageReactionBadge } from "./message-reaction-badge.tsx";
 import { MessageReadReceipt } from "./message-read-receipt.tsx";
+import { MessageVideoAttachment } from "./message-video-attachment.tsx";
 import { stripQuestionAnswerMarkers } from "./question/async-question.ts";
 import {
 	messageSelectableProps,
@@ -116,6 +120,8 @@ export const UserMessage = memo(function UserMessage({
 		id: attachment.id,
 		url: safeMediaUrl(attachment.url) ?? "",
 	}));
+	const { carouselImages, showCarousel, tileAttachments } =
+		splitCarouselAttachments(attachments, lightboxImages);
 
 	// `editing` keeps an otherwise-empty message mounted: a turn that is only
 	// attachments still has an editor to show, and returning null here would
@@ -175,7 +181,15 @@ export const UserMessage = memo(function UserMessage({
 					data-align={isOwnMessage ? "end" : "start"}
 					data-slot="message-attachments"
 				>
-					{attachments.map((attachment) => {
+					{showCarousel ? (
+						<ImageCarousel
+							align={isOwnMessage ? "end" : "start"}
+							enablePreview={enableImagePreview}
+							images={carouselImages}
+							onAnnotate={onAnnotateImage}
+						/>
+					) : null}
+					{tileAttachments.map((attachment) => {
 						if (attachment.isImage && attachment.url) {
 							const imageIndex = imageAttachments.findIndex(
 								(image) => image.id === attachment.id
@@ -210,6 +224,16 @@ export const UserMessage = memo(function UserMessage({
 							);
 						}
 
+						if (attachment.url && isVideoAttachment(attachment)) {
+							return (
+								<MessageVideoAttachment
+									filename={attachment.filename}
+									key={attachment.id}
+									url={attachment.url}
+								/>
+							);
+						}
+
 						return (
 							<FileAttachment
 								filename={attachment.filename}
@@ -222,7 +246,7 @@ export const UserMessage = memo(function UserMessage({
 					})}
 				</div>
 			)}
-			{enableImagePreview && lightboxImages.length > 0 && (
+			{enableImagePreview && !showCarousel && lightboxImages.length > 0 && (
 				<ImageLightbox
 					images={lightboxImages}
 					initialIndex={lightboxIndex ?? 0}

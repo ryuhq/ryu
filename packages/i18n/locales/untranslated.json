@@ -1830,6 +1830,17 @@
     ],
     "reason": "Company name"
   },
+  "Black Friday": {
+    "locales": [
+      "de",
+      "es",
+      "fr",
+      "it",
+      "pl",
+      "pt-BR"
+    ],
+    "reason": "Black Friday is the retail event's name in these locales"
+  },
   "Bleach bypass": {
     "locales": [
       "es",
@@ -3163,6 +3174,17 @@
       "zh-CN"
     ],
     "reason": "product name"
+  },
+  "Cyber Monday": {
+    "locales": [
+      "de",
+      "es",
+      "fr",
+      "it",
+      "pl",
+      "pt-BR"
+    ],
+    "reason": "Cyber Monday is the retail event's name in these locales"
   },
   "Jules · Team": {
     "locales": [
@@ -14416,6 +14438,36 @@
     ],
     "reason": "Ryu Core component name (lowercase diagram/usage label)"
   },
+  "cron {expr}": {
+    "locales": [
+      "ar",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "ja",
+      "ko",
+      "pl",
+      "pt-BR",
+      "ru",
+      "zh-CN"
+    ],
+    "reason": "cron is the scheduler expression format the CLI prints with the expression itself; de writes the noun as Cron."
+  },
+  "cron {expr} ({zone})": {
+    "locales": [
+      "ar",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "ko",
+      "pl",
+      "pt-BR",
+      "ru"
+    ],
+    "reason": "cron expression with its IANA time zone, both technical; de capitalizes Cron, ja and zh-CN use full-width parentheses."
+  },
   "dev": {
     "locales": [
       "ar",
@@ -19524,5 +19576,192 @@
       "pl"
     ],
     "reason": "system is spelled the same in Polish"
+  },
+  "Loom": {
+    "locales": [
+      "ar",
+      "de",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "ja",
+      "ko",
+      "pl",
+      "pt-BR",
+      "ru",
+      "zh-CN"
+    ],
+    "reason": "brand name Loom"
+  },
+  "Vimeo": {
+    "locales": [
+      "ar",
+      "de",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "ja",
+      "ko",
+      "pl",
+      "pt-BR",
+      "ru",
+      "zh-CN"
+    ],
+    "reason": "brand name Vimeo"
+  },
+  "Apple": {
+    "locales": [
+      "ar",
+      "de",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "ja",
+      "ko",
+      "pl",
+      "pt-BR",
+      "ru",
+      "zh-CN"
+    ],
+    "reason": "Apple brand name"
+  },
+  "Asana": {
+    "locales": [
+      "ar",
+      "de",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "ja",
+      "ko",
+      "pl",
+      "pt-BR",
+      "ru",
+      "zh-CN"
+    ],
+    "reason": "Asana product name"
+  },
+  "Dana Lee": {
+    "locales": [
+      "ar",
+      "de",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "ja",
+      "ko",
+      "pl",
+      "pt-BR",
+      "ru",
+      "zh-CN"
+    ],
+    "reason": "Sample person's name in the home page mockup"
+  },
+  "Dropbox": {
+    "locales": [
+      "ar",
+      "de",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "ja",
+      "ko",
+      "pl",
+      "pt-BR",
+      "ru",
+      "zh-CN"
+    ],
+    "reason": "Dropbox product name"
+  },
+  "Google Calendar": {
+    "locales": [
+      "ar",
+      "de",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "ja",
+      "ko",
+      "pl",
+      "pt-BR",
+      "ru",
+      "zh-CN"
+    ],
+    "reason": "Google product name as shown in the home page mockup"
+  },
+  "Sentry": {
+    "locales": [
+      "ar",
+      "de",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "ja",
+      "ko",
+      "pl",
+      "pt-BR",
+      "ru",
+      "zh-CN"
+    ],
+    "reason": "Sentry product name"
+  },
+  "Studio Mac": {
+    "locales": [
+      "ar",
+      "de",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "ja",
+      "ko",
+      "pl",
+      "pt-BR",
+      "ru",
+      "zh-CN"
+    ],
+    "reason": "Sample computer name in the home page mockup"
+  },
+  "Microsoft for Startups": {
+    "locales": [
+      "ar",
+      "de",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "ja",
+      "ko",
+      "pl",
+      "pt-BR",
+      "ru",
+      "zh-CN"
+    ],
+    "reason": "third-party program name"
+  },
+  "Y Combinator Startup School": {
+    "locales": [
+      "ar",
+      "de",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "ja",
+      "ko",
+      "pl",
+      "pt-BR",
+      "ru",
+      "zh-CN"
+    ],
+    "reason": "third-party program name"
   }
 }

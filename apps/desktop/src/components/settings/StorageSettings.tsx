@@ -19,6 +19,7 @@ import {
 	SettingsSection,
 } from "@/src/components/settings/shared/settings-items.tsx";
 import { useAppSurface } from "@/src/contexts/app-surface-context.tsx";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import {
 	type DataPathInfo,
 	exportDataPath,
@@ -206,6 +207,7 @@ export function StorageSettings() {
 			});
 		});
 		return () => {
+			// A subscription that never attached has nothing to tear down.
 			unlisten.then((fn) => fn()).catch(() => undefined);
 		};
 	}, [canUseNativeShell]);
@@ -302,7 +304,8 @@ export function StorageSettings() {
 			setBusy(true);
 			// The Tauri command stops this profile's local Core (whichever node is
 			// active) and deliberately does not restart it, so restart it here when it
-			// was running, whether or not the copy succeeds.
+			// was running, whether or not the copy succeeds. An unreadable status
+			// counts as stopped: the same bridge would refuse the restart anyway.
 			const coreWasRunning =
 				(await getRyuStatus().catch(() => "stopped")) === "running";
 			try {
@@ -328,7 +331,9 @@ export function StorageSettings() {
 				});
 			} finally {
 				if (coreWasRunning) {
-					await startRyuCore().catch(() => undefined);
+					await startRyuCore().catch((error: unknown) =>
+						toastActionError(tl("Couldn't restart local Core"), error, tl)
+					);
 				}
 				setBusy(false);
 				setPendingProfileCopy(null);

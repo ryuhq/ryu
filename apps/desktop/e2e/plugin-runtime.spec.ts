@@ -142,6 +142,7 @@ test.describe("plugin runtime — REAL browser security certificate", () => {
 
 		const errorBox = page
 			.frameLocator("#host-root iframe")
+			.frameLocator("#ryu-app-frame")
 			.locator("#ryu-plugin-error");
 		// PRIMARY signal: the bundle's own fetch was rejected by CSP.
 		await expect(errorBox).toContainText("EGRESS-BLOCKED");
@@ -161,6 +162,7 @@ test.describe("plugin runtime — REAL browser security certificate", () => {
 
 		const errorBox = page
 			.frameLocator("#host-root iframe")
+			.frameLocator("#ryu-app-frame")
 			.locator("#ryu-plugin-error");
 		await expect(errorBox).toContainText("PARENT-DOM-BLOCKED");
 		await expect(errorBox).not.toContainText("PARENT-DOM-REACHED");
@@ -181,6 +183,7 @@ test.describe("plugin runtime — REAL browser security certificate", () => {
 		// The plugin root gets the projection → activate() ran (new Function worked).
 		const root = page
 			.frameLocator("#host-root iframe")
+			.frameLocator("#ryu-app-frame")
 			.locator("#ryu-plugin-root");
 		await expect(root).toContainText("LOADED:1");
 		const projected = await root.getAttribute("data-agents");
@@ -221,6 +224,7 @@ test.describe("plugin runtime — REAL browser security certificate", () => {
 
 		const errorBox = page
 			.frameLocator("#host-root iframe")
+			.frameLocator("#ryu-app-frame")
 			.locator("#ryu-plugin-error");
 		await expect(errorBox).toContainText("listAgents-ERR");
 		await expect(errorBox).toContainText("Capability not granted");

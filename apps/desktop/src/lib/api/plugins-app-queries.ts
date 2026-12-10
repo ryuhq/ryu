@@ -182,6 +182,7 @@ export async function runPluginEvals(
 		},
 		body: JSON.stringify(input),
 	});
+	// A non-JSON body still fails below: the status message, or the schema parse.
 	const payload = await resp.json().catch(() => null);
 	if (!resp.ok) {
 		const error = pluginRecord(pluginRecord(payload)?.error);

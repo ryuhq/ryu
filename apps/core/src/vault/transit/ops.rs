@@ -68,8 +68,7 @@ impl PluginSecretStore {
             if context.is_some() || associated.is_some() {
                 return Err(invalid("RSA encryption takes no context or associatedData"));
             }
-            RsaPublicKey::from(&rsa_key(&material)?)
-                .encrypt(&mut OsRng, Oaep::new::<Sha256>(), &plaintext)
+            rsa_ops::oaep_sha256_encrypt(&RsaPublicKey::from(&rsa_key(&material)?), &plaintext)
                 .map_err(|_| invalid("plaintext is too long for this RSA key"))?
         };
         let permitted = self.audit_locked(
@@ -123,8 +122,7 @@ impl PluginSecretStore {
             let (key, aad) = aead_key_and_aad(&meta, &material, context, associated)?;
             aead_decrypt(meta.key_type, &key, &bytes, &aad)?
         } else {
-            rsa_key(&material)?
-                .decrypt(Oaep::new::<Sha256>(), &bytes)
+            rsa_ops::oaep_sha256_decrypt(&rsa_key(&material)?, &bytes)
                 .map_err(|_| invalid("transit ciphertext failed to decrypt"))?
         };
         if !self.audit_locked(

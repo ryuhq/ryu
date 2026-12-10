@@ -33,6 +33,7 @@ function mirrorToExtensionStorage(enabled: boolean): void {
 		return;
 	}
 	try {
+		// A mirror of the page's own choice; a failed write leaves the extension on its last value.
 		Promise.resolve(
 			local.set({ [OS_NOTIFICATIONS_ENABLED_KEY]: enabled })
 		).catch(() => undefined);
@@ -53,6 +54,7 @@ export function readOsNotificationsChoice(): boolean | null {
 		}
 		return null;
 	} catch {
+		// Storage unavailable: treated as not chosen, which follows the platform default.
 		return null;
 	}
 }

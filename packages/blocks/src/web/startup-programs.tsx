@@ -54,6 +54,13 @@ const PROGRAMS: Program[] = [
 		src: `${SVGL}/google-wordmark.svg`,
 	},
 	{
+		name: "Microsoft",
+		label: "Microsoft for Startups",
+		href: "https://www.microsoft.com/en-us/startups",
+		shape: "symbol",
+		src: `${SVGL}/microsoft.svg`,
+	},
+	{
 		name: "NVIDIA",
 		label: "NVIDIA Inception",
 		href: "https://www.nvidia.com/en-us/deep-learning-ai/startups/",
@@ -87,6 +94,14 @@ const PROGRAMS: Program[] = [
 		href: "https://www.digitalocean.com/hatch",
 		shape: "symbol",
 		src: `${SVGL}/digitalocean.svg`,
+	},
+	{
+		// The mark is a square with the Y cut out, so it survives monochrome.
+		name: "Startup School",
+		label: "Y Combinator Startup School",
+		href: "https://www.startupschool.org/",
+		shape: "symbol",
+		src: `${SVGL}/ycombinator.svg`,
 	},
 ];
 

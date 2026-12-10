@@ -93,6 +93,8 @@ export function buildAccountHandlers({
 								"This agent keeps its own login. Run its sign-in again to switch accounts.",
 						});
 					}
+					// The switch already succeeded; a failed refetch lands in
+					// the accounts query's own error state, so nothing to add.
 					queryClient
 						.invalidateQueries({
 							queryKey: ["agent-accounts", node.url, agentId],
@@ -111,6 +113,8 @@ export function buildAccountHandlers({
 		onRemoveAgentAccount: (agentId, accountId) => {
 			removeAgentAccount(toTarget(node), agentId, accountId)
 				.then(() => {
+					// The removal already succeeded; a failed refetch lands in
+					// the accounts query's own error state, so nothing to add.
 					queryClient
 						.invalidateQueries({
 							queryKey: ["agent-accounts", node.url, agentId],

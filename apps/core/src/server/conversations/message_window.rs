@@ -9,6 +9,7 @@
 
 use std::collections::{HashSet, VecDeque};
 
+use super::version_tree::SealedThreadRow;
 use super::*;
 
 /// A chronological slice of one conversation around a requested message.
@@ -31,6 +32,15 @@ pub(super) struct WindowSlice {
     pub(super) target_index: usize,
     pub(super) has_earlier: bool,
     pub(super) has_later: bool,
+}
+
+/// A branched [`WindowSlice`] as read under the store lock: its rows are still
+/// sealed, so the caller decrypts them after it has released the lock.
+struct SealedWindowSlice {
+    rows: Vec<SealedThreadRow>,
+    target_index: usize,
+    has_earlier: bool,
+    has_later: bool,
 }
 
 impl ConversationStore {
@@ -77,15 +87,24 @@ impl ConversationStore {
                     .await?
             }
             Some(leaf) => {
-                let conn = self.conn.lock().await;
-                self.branched_window_locked(
-                    &conn,
-                    conversation_id,
-                    &leaf,
-                    message_id,
-                    before,
-                    after,
-                )?
+                let sealed = {
+                    let conn = self.conn.lock().await;
+                    Self::branched_window_locked(
+                        &conn,
+                        conversation_id,
+                        &leaf,
+                        message_id,
+                        before,
+                        after,
+                    )?
+                };
+                // Decrypt after releasing the store mutex, as the flat window does.
+                sealed.map(|slice| WindowSlice {
+                    messages: self.open_thread_rows(slice.rows),
+                    target_index: slice.target_index,
+                    has_earlier: slice.has_earlier,
+                    has_later: slice.has_later,
+                })
             }
         };
         let Some(slice) = slice else {
@@ -104,36 +123,40 @@ impl ConversationStore {
         }))
     }
 
-    /// The window in a branched conversation whose selected leaf is `leaf`.
+    /// The window in a branched conversation whose selected leaf is `leaf`,
+    /// with its rows still sealed.
     fn branched_window_locked(
-        &self,
         conn: &Connection,
         conversation_id: &str,
         leaf: &str,
         message_id: &str,
         before: usize,
         after: usize,
-    ) -> Result<Option<WindowSlice>> {
+    ) -> Result<Option<SealedWindowSlice>> {
         let (newer, on_thread) =
             Self::newer_thread_ids_locked(conn, conversation_id, leaf, message_id, after)?;
-        let (mut messages, has_earlier) = self.active_message_page_locked(
+        let (mut rows, has_earlier) = Self::active_message_page_locked(
             conn,
             conversation_id,
             message_id,
             None,
             before.saturating_add(1),
         )?;
-        if messages.last().is_none_or(|m| m.id != message_id) {
+        if rows.last().is_none_or(|row| row.0.id != message_id) {
             return Ok(None);
         }
-        let target_index = messages.len() - 1;
+        let target_index = rows.len() - 1;
         let has_later = on_thread && newer.len() > after;
         if on_thread {
             let later: Vec<String> = newer.into_iter().rev().take(after).collect();
-            messages.extend(self.load_thread_messages_locked(conn, conversation_id, &later)?);
+            rows.extend(Self::load_thread_rows_locked(
+                conn,
+                conversation_id,
+                &later,
+            )?);
         }
-        Ok(Some(WindowSlice {
-            messages,
+        Ok(Some(SealedWindowSlice {
+            rows,
             target_index,
             has_earlier,
             has_later,

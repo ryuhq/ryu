@@ -342,7 +342,7 @@ function SurfaceBackgroundEditor({ surface }: { surface: BackgroundSurface }) {
 								const file = e.target.files?.[0];
 								// Reset so picking the same file again still fires change.
 								e.target.value = "";
-								onPickImage(file).catch(() => undefined);
+								onPickImage(file).catch(() => undefined); // never rejects; toasts a failed save
 							}}
 							ref={fileInputRef}
 							type="file"
@@ -364,7 +364,7 @@ function SurfaceBackgroundEditor({ surface }: { surface: BackgroundSurface }) {
 								<Button
 									aria-label="Remove image"
 									onClick={() => {
-										onRemoveImage().catch(() => undefined);
+										onRemoveImage().catch(() => undefined); // never rejects: cleanup is best-effort
 									}}
 									size="sm"
 									variant="ghost"

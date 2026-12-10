@@ -176,6 +176,7 @@ export function useSpacesPageActions({
 	};
 	const handleImportCompleted = useCallback(() => {
 		if (selected) {
+			// loadDocuments shows its own failure in docsError.
 			loadDocuments(selected.id).catch(() => undefined);
 		}
 	}, [loadDocuments, selected]);

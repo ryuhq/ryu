@@ -48,6 +48,7 @@ export function OnboardingShell({
 	children,
 	layout = "stacked",
 	liveSubtitle = false,
+	preview,
 	stepKey,
 	width = "form",
 }: {
@@ -62,6 +63,14 @@ export function OnboardingShell({
 	 * subtitle stays plain text and wraps inside the column.
 	 */
 	liveSubtitle?: boolean;
+	/**
+	 * A live preview of what the step sets up (`OnboardingWorkspacePreview`).
+	 * From the `lg` breakpoint it takes a pane of its own beside the step, and
+	 * the step scrolls on its own. A narrower window shows the step alone, so
+	 * no control is ever pushed out of reach by the preview. A step with a
+	 * preview always uses the `stacked` layout.
+	 */
+	preview?: ReactNode;
 	/** Changes when the step changes, so the frame fades in again. */
 	stepKey?: string;
 	subtitle?: ReactNode;
@@ -81,7 +90,10 @@ export function OnboardingShell({
 			<GhostOrb size="48px" variant="outline" />
 		);
 	}
-	const split = layout === "split";
+	const hasPreview = preview !== undefined && preview !== null;
+	// A step with a preview already shares the window with the pane, so it
+	// keeps the stacked frame: a split step beside a pane would be three columns.
+	const split = layout === "split" && !hasPreview;
 	const header = (
 		// Full-size header: the subtitle matches the title's size and weight. The
 		// `max-w-md` cap keeps both lines to a readable measure rather than running
@@ -104,7 +116,7 @@ export function OnboardingShell({
 			titleClassName={cn("text-balance", split && "lg:text-2xl")}
 		/>
 	);
-	return (
+	const step = (
 		// The shell fills the window and sits on top of the page wrapper, so the
 		// drag region lives here (as it does on LoginView); interactive children
 		// override it. The outer box owns the scroll and the inner column uses
@@ -148,6 +160,27 @@ export function OnboardingShell({
 					{children}
 				</div>
 			</div>
+		</div>
+	);
+	if (!hasPreview) {
+		return step;
+	}
+	return (
+		// The step keeps its own frame and scroll in the first column. The pane
+		// is a sibling, not a child of the step, so it does not fade out and in
+		// again when the step changes.
+		<div
+			className="h-full w-full lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-[minmax(0,1fr)]"
+			data-slot="onboarding-with-preview"
+		>
+			{step}
+			<aside
+				className="hidden min-h-0 min-w-0 items-center justify-center py-10 pe-10 lg:flex"
+				data-slot="onboarding-preview-pane"
+				data-tauri-drag-region="true"
+			>
+				{preview}
+			</aside>
 		</div>
 	);
 }

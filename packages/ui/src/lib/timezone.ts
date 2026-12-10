@@ -56,6 +56,7 @@ function storedTimezone(): string | null {
 	try {
 		return localStorage.getItem(TIMEZONE_KEY);
 	} catch {
+		// Storage blocked (private mode, sandbox): no stored preference, the default applies.
 		return null;
 	}
 }
@@ -70,6 +71,7 @@ function documentToken(name: string): string | null {
 			.trim();
 		return value.length > 0 ? value : null;
 	} catch {
+		// No computed style (detached document): no hosted token, the local preference rules.
 		return null;
 	}
 }
@@ -140,6 +142,7 @@ export function systemTimeZone(): string {
 	try {
 		return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 	} catch {
+		// Documented above: UTC when the runtime cannot name its zone.
 		return "UTC";
 	}
 }
@@ -168,6 +171,7 @@ export function subscribeTimezone(cb: () => void): () => void {
 				return;
 			}
 		} catch {
+			// Storage blocked: there is no stored preference this event could change.
 			return;
 		}
 		if (e.key === TIMEZONE_KEY || e.key === null) {
@@ -360,6 +364,7 @@ function formatInZone(
 		try {
 			return dateFormatter(getDisplayLocale(), options).format(date);
 		} catch {
+			// Options this runtime rejects: plain default formatting still shows the time.
 			return dateFormatter(getDisplayLocale()).format(date);
 		}
 	}

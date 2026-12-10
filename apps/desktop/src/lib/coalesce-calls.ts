@@ -17,6 +17,7 @@ export function coalesceCalls<TResult>(
 		}
 		inFlight = true;
 		run()
+			// Fire-and-forget trigger: the run owns its error state; a rejection here could only go unhandled.
 			.catch(() => undefined)
 			.finally(() => {
 				inFlight = false;

@@ -29,6 +29,7 @@ pub(super) async fn shadow_fixture_request(
         "query": query,
         "host": parts.headers.get(header::HOST).and_then(|value| value.to_str().ok()),
         "authorization": parts.headers.get(header::AUTHORIZATION).and_then(|value| value.to_str().ok()),
+        "toolCall": parts.headers.get("x-ryu-tool-call").and_then(|value| value.to_str().ok()),
         "body": body,
     });
     observed.lock().await.push(record);

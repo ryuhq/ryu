@@ -192,6 +192,7 @@ export default function SpacesPage({
 				uploadPanel: (
 					<SpaceUploadPanel
 						onUploadComplete={() => {
+							// loadDocuments shows its own failure in docsError.
 							loadDocuments(selected.id).catch(() => undefined);
 						}}
 						spaceId={selected.id}
@@ -233,6 +234,8 @@ export default function SpacesPage({
 						target={toTarget(node)}
 					/>
 				),
+				// Each handler below sets its own error state (portableError,
+				// docsError, retrievalModeError, searchError) and never rejects.
 				onExportPackage: () => {
 					handleExportPackage().catch(() => undefined);
 				},
@@ -286,6 +289,7 @@ export default function SpacesPage({
 				app={appDisabled.app}
 				message={appDisabled.message}
 				onEnabled={() => {
+					// A failed refetch lands in the spaces query's error state.
 					reload().catch(() => undefined);
 				}}
 			/>
@@ -299,6 +303,7 @@ export default function SpacesPage({
 			loading={loading}
 			onCreateSpace={() => openTab("/library/space", { title: "Spaces" })}
 			onRetry={() => {
+				// A failed refetch lands in the spaces query's error state.
 				reload().catch(() => undefined);
 			}}
 			onSelectSpace={setSelectedId}

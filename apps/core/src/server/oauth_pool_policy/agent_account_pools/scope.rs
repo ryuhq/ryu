@@ -5,6 +5,9 @@
 //! selection, bound-session check, rotation, cooldown retry and failover step
 //! of the native proxies and of the SDK capture already asks that one
 //! predicate, so none of them can pick an account outside the pool.
+//!
+//! A child session that chooses from another pool ([`super::subagents`]) is
+//! limited the same way, to that pool instead of the agent's own.
 
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -20,6 +23,7 @@ use sha2::{Digest, Sha256};
 
 use super::model::Catalog;
 use super::modes::Mode;
+use super::subagents::{self, OwnAccount};
 use super::{engine_token, store};
 use crate::server::oauth_pool_policy::{Policy, Strategy};
 use crate::server::preferences::PreferencesStore;
@@ -32,6 +36,9 @@ tokio::task_local! {
     static REQUEST_AGENT: String;
     /// The one account an attempt of [`super::auto`] runs on.
     static REQUEST_ACCOUNT: String;
+    /// The pool a child session of the agent chooses from instead of the
+    /// agent's own accounts.
+    static REQUEST_CHILD_POOL: String;
 }
 
 /// Whether two provider ids list the same saved accounts. Several ids can
@@ -125,8 +132,39 @@ pub(crate) async fn restrict(
     );
 }
 
-/// Apply the pool of the agent this request task serves, if it has one. A
-/// task outside [`provider_route_scope`] has no agent and changes nothing.
+/// The accounts pool `pool_id` holds for the provider that are still saved.
+/// When the vault cannot be read the stored members stand as they are.
+fn saved_members(catalog: &Catalog, pool_id: &str, provider_id: &str) -> BTreeSet<String> {
+    let mut members =
+        catalog.pool_accounts(pool_id, |member| same_account_list(member, provider_id));
+    if let Some(listed) = listed_accounts(provider_id) {
+        members.retain(|id| listed.iter().any(|(saved, _)| saved == id));
+    }
+    members
+}
+
+/// Limit `policy` to pool `pool_id`, the pool a child session chooses from.
+/// A pool that is gone, cannot be read, or holds no saved account of this
+/// provider any more allows no account at all, so a child never leaves it.
+async fn restrict_to_pool(
+    preferences: &PreferencesStore,
+    policy: &mut Policy,
+    provider_id: &str,
+    pool_id: &str,
+) {
+    let members = match store::load(preferences).await {
+        Ok(catalog) => saved_members(&catalog, pool_id, provider_id),
+        Err(error) => {
+            tracing::error!(%error, "account pools could not be read; refusing to choose an account");
+            BTreeSet::new()
+        }
+    };
+    policy.pool = Some(Arc::new(members));
+}
+
+/// Apply the pool of the agent this request task serves, if it has one, or
+/// the pool its child session chooses from. A task outside
+/// [`provider_route_scope`] has no agent and changes nothing.
 pub(crate) async fn restrict_for_request(
     preferences: &PreferencesStore,
     policy: &mut Policy,
@@ -135,7 +173,10 @@ pub(crate) async fn restrict_for_request(
     let Ok(agent_id) = REQUEST_AGENT.try_with(Clone::clone) else {
         return;
     };
-    restrict(preferences, policy, provider_id, &agent_id).await;
+    match REQUEST_CHILD_POOL.try_with(Clone::clone) {
+        Ok(pool_id) => restrict_to_pool(preferences, policy, provider_id, &pool_id).await,
+        Err(_) => restrict(preferences, policy, provider_id, &agent_id).await,
+    }
     if let Ok(account) = REQUEST_ACCOUNT.try_with(Clone::clone) {
         narrow_to(policy, account);
     }
@@ -188,6 +229,50 @@ fn usable_session(headers: &HeaderMap) -> bool {
         })
 }
 
+/// Give a child session that gets no account of its own the session id of
+/// the session that started it, so it shares that session's account as it
+/// did before children could have their own.
+fn share_parent_session(headers: &mut HeaderMap) {
+    let parent = headers
+        .get(SESSION_HEADER)
+        .and_then(|value| value.to_str().ok())
+        .and_then(subagents::parent_session)
+        .and_then(|parent| HeaderValue::from_str(parent).ok());
+    if let Some(parent) = parent {
+        headers.insert(SESSION_HEADER, parent);
+    }
+}
+
+/// A child session for which [`super::auto`] found nothing to run shares the
+/// session that started it again. A child that chooses from another pool
+/// keeps its own session id instead, so a proxy never binds the session that
+/// started it to an account of the child's pool.
+pub(crate) fn unspread(headers: &mut HeaderMap) {
+    if REQUEST_CHILD_POOL.try_with(|_| ()).is_err() {
+        share_parent_session(headers);
+    }
+}
+
+/// Whether this request is one of a child session that gets an account of
+/// its own, and from where. Only the routes [`super::auto`] runs on can give
+/// it one. The session id comes from the agent process: it decides how an
+/// account is chosen, and the accounts to choose from come from the catalog.
+fn own_account(
+    catalog: Option<&Catalog>,
+    agent_id: &str,
+    request: &Request<Body>,
+) -> Option<OwnAccount> {
+    let (provider_id, _) = super::auto::route(request.method(), request.uri().path())?;
+    let session = request.headers().get(SESSION_HEADER)?.to_str().ok()?;
+    if !usable_session(request.headers()) || !subagents::is_child(session) {
+        return None;
+    }
+    let catalog = catalog?;
+    catalog.child_account(agent_id, |pool_id| {
+        !saved_members(catalog, pool_id, provider_id).is_empty()
+    })
+}
+
 pub(crate) fn fallback_session(agent_id: &str) -> String {
     let digest = hex::encode(Sha256::digest(agent_id.as_bytes()));
     format!("agent-pool-{}", &digest[..32])
@@ -236,12 +321,24 @@ pub(crate) async fn scope_request(
         .as_ref()
         .map(|catalog| catalog.backups_of(&agent_id).to_vec())
         .unwrap_or_default();
+    let own = own_account(catalog.as_ref(), &agent_id, &request);
+    if own.is_none() {
+        share_parent_session(request.headers_mut());
+    }
     REQUEST_AGENT
         .scope(agent_id, async move {
-            if mode == Mode::None {
-                next.run(request).await
-            } else {
-                super::auto::serve(preferences, mode, &backups, request, next).await
+            match own {
+                None if mode == Mode::None => next.run(request).await,
+                None => super::auto::serve(preferences, mode, &backups, false, request, next).await,
+                Some(OwnAccount { pool: None }) => {
+                    super::auto::serve(preferences, mode, &backups, true, request, next).await
+                }
+                // The child's pool stands in for the agent's own accounts.
+                Some(OwnAccount { pool: Some(pool) }) => {
+                    let serve =
+                        super::auto::serve(preferences, Mode::Pool, &backups, true, request, next);
+                    REQUEST_CHILD_POOL.scope(pool, serve).await
+                }
             }
         })
         .await

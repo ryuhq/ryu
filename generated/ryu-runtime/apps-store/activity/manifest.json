@@ -10,7 +10,7 @@
   "version": "0.1.16",
   "stability": "experimental",
   "category": "Productivity",
-  "description": "The unified activity feed and agent observability workspace: inspect local audits, correlated traces, quality, and security evidence alongside monitor alerts, finished tasks, runs, approvals, meetings, and notes.",
+  "description": "A single activity feed for your agents and this computer. It shows alerts, finished tasks and approvals, and lets you inspect local audits, traces and security evidence.",
   "tagline": "Everything happening on this node, newest first",
   "keywords": ["activity", "feed", "notifications", "history"],
   "icon": "activity-03",

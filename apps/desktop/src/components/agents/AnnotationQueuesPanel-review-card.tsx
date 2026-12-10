@@ -66,6 +66,8 @@ export function ReviewCard({
 		}
 	};
 
+	// submit shows its own failure (ErrorLine) and never rejects, so the
+	// catches on Submit and Skip drop nothing.
 	return (
 		<div className="flex flex-col gap-3 rounded-lg border border-border p-3">
 			<div className="flex flex-wrap items-center gap-2 text-muted-foreground text-xs">

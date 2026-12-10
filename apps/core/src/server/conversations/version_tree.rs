@@ -4,6 +4,10 @@
 
 use super::*;
 
+/// One thread message as read under the store lock: its `content` is still
+/// sealed, and the sealed `parts` and `metadata` columns ride beside it.
+pub(super) type SealedThreadRow = (StoredMessage, Option<String>, Option<String>);
+
 impl ConversationStore {
     /// The conversation's active leaf, or `None` for a never-branched (flat)
     /// conversation or a missing row.
@@ -54,14 +58,15 @@ impl ConversationStore {
 
     /// Read only the selected ancestry and returned page's payloads. Sibling
     /// decoration uses the parent index and never reads alternate message bodies.
+    /// The rows come back sealed: the caller opens them with
+    /// [`Self::open_thread_rows`] once it has released the store lock.
     pub(super) fn active_message_page_locked(
-        &self,
         conn: &Connection,
         conversation_id: &str,
         leaf: &str,
         before: Option<&str>,
         limit: usize,
-    ) -> Result<(Vec<StoredMessage>, bool)> {
+    ) -> Result<(Vec<SealedThreadRow>, bool)> {
         let mut parent_query = conn.prepare_cached(
             "SELECT parent_message_id FROM messages WHERE id = ?1 AND conversation_id = ?2",
         )?;
@@ -110,19 +115,19 @@ impl ConversationStore {
             cursor = parent;
         }
         selected.reverse();
-        let messages = self.load_thread_messages_locked(conn, conversation_id, &selected)?;
-        Ok((messages, has_older))
+        let rows = Self::load_thread_rows_locked(conn, conversation_id, &selected)?;
+        Ok((rows, has_older))
     }
 
-    /// Decrypt the payloads of `ids` (in the given order) and decorate each with
-    /// its version-pager siblings. Reads alternate versions' ids, never their
-    /// bodies.
-    pub(super) fn load_thread_messages_locked(
-        &self,
+    /// Read the sealed payloads of `ids` (in the given order) and decorate each
+    /// with its version-pager siblings. Reads alternate versions' ids, never
+    /// their bodies. Nothing is decrypted here, so the store lock is held for
+    /// the queries only.
+    pub(super) fn load_thread_rows_locked(
         conn: &Connection,
         conversation_id: &str,
         ids: &[String],
-    ) -> Result<Vec<StoredMessage>> {
+    ) -> Result<Vec<SealedThreadRow>> {
         let mut message_query = conn.prepare_cached(
             "SELECT id, role, content, agent_id, created_at, author_user_id, author_name,
                     source, widget_instance_id, origin_server, parts, parent_message_id, interrupted, metadata
@@ -132,7 +137,7 @@ impl ConversationStore {
             "SELECT id FROM messages WHERE conversation_id = ?1 AND parent_message_id IS ?2
              ORDER BY created_at ASC, rowid ASC",
         )?;
-        let mut messages = Vec::with_capacity(ids.len());
+        let mut rows = Vec::with_capacity(ids.len());
         for id in ids {
             let (mut message, parts, metadata) =
                 message_query.query_row(params![id, conversation_id], |row| {
@@ -160,9 +165,6 @@ impl ConversationStore {
                         row.get::<_, Option<String>>(13)?,
                     ))
                 })?;
-            message.content = self.open_content(std::mem::take(&mut message.content));
-            message.parts = self.open_parts(parts);
-            message.metadata = self.open_parts(metadata);
             let siblings = sibling_query
                 .query_map(params![conversation_id, message.parent_message_id], |row| {
                     row.get::<_, String>(0)
@@ -176,9 +178,24 @@ impl ConversationStore {
             if siblings.len() > 1 {
                 message.sibling_ids = siblings;
             }
-            messages.push(message);
+            rows.push((message, parts, metadata));
         }
-        Ok(messages)
+        Ok(rows)
+    }
+
+    /// Decrypt and parse the rows of [`Self::load_thread_rows_locked`]. Call it
+    /// after the store lock is released: a long thread's content and parts can
+    /// be megabytes, and every other chat's reads and streaming checkpoints
+    /// queue on that lock.
+    pub(super) fn open_thread_rows(&self, rows: Vec<SealedThreadRow>) -> Vec<StoredMessage> {
+        rows.into_iter()
+            .map(|(mut message, parts, metadata)| {
+                message.content = self.open_content(std::mem::take(&mut message.content));
+                message.parts = self.open_parts(parts);
+                message.metadata = self.open_parts(metadata);
+                message
+            })
+            .collect()
     }
 
     /// The active thread of a conversation: the parent chain walked up from the
@@ -204,9 +221,11 @@ impl ConversationStore {
         };
 
         let conn = self.conn.lock().await;
-        Ok(self
-            .active_message_page_locked(&conn, conversation_id, &leaf, None, usize::MAX)?
-            .0)
+        let (rows, _) =
+            Self::active_message_page_locked(&conn, conversation_id, &leaf, None, usize::MAX)?;
+        // Decrypt after releasing the store mutex, as the flat path does.
+        drop(conn);
+        Ok(self.open_thread_rows(rows))
     }
 
     /// How many versions share `parent` in `conversation_id` — the fan-out at a

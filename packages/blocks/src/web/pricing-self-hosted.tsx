@@ -42,7 +42,9 @@ import type { PricingAudience } from "./pricing-plan-prices.ts";
  * Ryu is open-CORE, not uniformly permissive, and the split is exactly what the
  * paid tier sells relief from (`docs/open-core.md` is the source of truth):
  *
- *  - `apps/core` and the SDK/CLI are **Apache-2.0** — permissive, no obligations.
+ *  - The SDK/CLI are **Apache-2.0**, permissive with no obligations.
+ *  - `apps/core` is **AGPL-3.0-only** since 5 Dec 2026, because it links the
+ *    AGPL Gateway crates. Earlier Core releases stay Apache-2.0.
  *  - `apps/gateway` and `crates/gateway/*` are **AGPL-3.0** — and the gateway is
  *    the piece a company actually deploys for routing, firewall, PII/DLP,
  *    budgets and audit. AGPL's network clause means an org that MODIFIES the
@@ -89,7 +91,7 @@ export function SelfHostedOssCard({
 				<PlanFeatureList>
 					<li className="flex items-center">
 						<Scale className="me-2 size-4 shrink-0" />
-						<span>The core uses Apache-2.0 and the gateway uses AGPL-3.0</span>
+						<span>The core and the gateway both use AGPL-3.0</span>
 					</li>
 					<li className="flex items-center">
 						<Bot className="me-2 size-4 shrink-0" />

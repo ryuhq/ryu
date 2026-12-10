@@ -84,6 +84,7 @@ export async function loadReactEmailRender(
 	try {
 		loaded = await importer(REACT_EMAIL_RENDER_MODULE);
 	} catch {
+		// Documented null: renderReact turns it into a react_renderer_missing error.
 		return null;
 	}
 	const render =
@@ -357,6 +358,7 @@ function originOf(url: string): string | null {
 	try {
 		return new URL(url).origin;
 	} catch {
+		// No origin means no match, so the organization header is never attached.
 		return null;
 	}
 }

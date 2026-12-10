@@ -40,6 +40,7 @@ function osNotify(event: UserNotificationEvent, onOpen: () => void): void {
 				onOpen();
 			}
 		},
+		// The in-app toast already showed this ping; the OS banner is extra.
 	}).catch(() => undefined);
 }
 
@@ -117,6 +118,7 @@ export function useNotificationEvents(): void {
 					openTab("/inbox");
 				}
 			});
+			// A failed refetch lands in the notifications query's error state.
 			Promise.resolve(
 				qc.invalidateQueries({ queryKey: ["notifications"] })
 			).catch(() => undefined);
@@ -142,6 +144,7 @@ export function useNotificationEvents(): void {
 				});
 			}
 		};
+		// `run` catches each stream failure and retries; nothing reaches here.
 		run().catch(() => undefined);
 
 		return () => {

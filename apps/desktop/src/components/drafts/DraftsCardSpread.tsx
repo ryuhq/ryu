@@ -432,6 +432,7 @@ function CardTable({
 				<Button
 					disabled={pileCards.length === 0 || sending}
 					onClick={() => {
+						// send turns a failed onSend into the error status line itself.
 						send().catch(() => undefined);
 					}}
 					size="sm"

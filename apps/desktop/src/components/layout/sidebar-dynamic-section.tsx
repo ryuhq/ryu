@@ -20,6 +20,7 @@ import { parseContributedTarget } from "@/src/contributions/contributed-target.t
 import { useActiveNode } from "@/src/hooks/useActiveNode.ts";
 import { useChatDateGrouping } from "@/src/hooks/useChatDateGrouping.ts";
 import { sidebarSectionQueryOptions } from "@/src/hooks/useSidebarSectionSource.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import { apiUrl, requestHeaders, toTarget } from "@/src/lib/api/client.ts";
 import { pluginSidebarSpec } from "@/src/lib/api/plugin-contribution-specs.ts";
 import type { PluginSidebarSection } from "@/src/lib/api/plugins.ts";
@@ -195,11 +196,16 @@ export function DynamicSidebarSection({
 						? undefined
 						: JSON.stringify(rendered.body),
 			});
-			if (resp.ok) {
-				await reload();
+			if (!resp.ok) {
+				throw new Error(`HTTP ${resp.status}`);
 			}
-		} catch {
-			// best-effort
+			await reload();
+		} catch (error) {
+			toastActionError(
+				tl("Couldn't update {name}", { name: contribution.title }),
+				error,
+				tl
+			);
 		} finally {
 			setPendingAction((current) => (current === actionKey ? null : current));
 		}
@@ -243,7 +249,7 @@ export function DynamicSidebarSection({
 						: JSON.stringify(rendered.body),
 			});
 			if (!resp.ok) {
-				return;
+				throw new Error(`HTTP ${resp.status}`);
 			}
 			const created = viewSourceRowSchema.parse(await resp.json());
 			const newId = spec.create.targetFrom
@@ -257,8 +263,12 @@ export function DynamicSidebarSection({
 			} else {
 				await reload();
 			}
-		} catch {
-			// best-effort
+		} catch (error) {
+			toastActionError(
+				tl("Couldn't add {name}", { name: contribution.title }),
+				error,
+				tl
+			);
 		} finally {
 			setPendingCreate(false);
 		}

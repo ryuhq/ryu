@@ -6,6 +6,8 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import { modelBytesLabel } from "@ryu/blocks/desktop/model-byte-label.ts";
 import { isBlockedFit } from "@ryu/blocks/desktop/model-fit.ts";
+import { errorText } from "@ryu/i18n/error-text";
+import { useLiteralMessages } from "@ryu/i18n/react";
 import { Button } from "@ryu/ui/components/button.tsx";
 import {
 	Tooltip,
@@ -13,6 +15,7 @@ import {
 	TooltipTrigger,
 } from "@ryu/ui/components/tooltip.tsx";
 import { useState } from "react";
+import { sileo } from "sileo";
 import {
 	friendlyQuant,
 	type GgufRole,
@@ -221,6 +224,7 @@ function FileRow({
 	const blocked = isBlockedFit(file.fit);
 	const compression = friendlyQuant(file.quant);
 	const sizeLabel = modelBytesLabel(file.sizeBytes, file.sizeHuman);
+	const tl = useLiteralMessages();
 	const { attempt, error: installError } = useInstallAttempt();
 	const handleInstall = () => {
 		if (!blocked) {
@@ -228,7 +232,12 @@ function FileRow({
 		}
 	};
 	const handleUninstall = () => {
-		uninstall(file.filename).catch(() => undefined);
+		uninstall(file.filename).catch((error: unknown) => {
+			sileo.error({
+				title: tl("Couldn't remove this model."),
+				description: errorText(error, tl("Try again.")),
+			});
+		});
 	};
 
 	// Auxiliary files (vision adapter / draft head) aren't model quants, so they

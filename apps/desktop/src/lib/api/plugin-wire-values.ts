@@ -30,6 +30,8 @@ export const pluginValueSchema = z.custom<z.output<typeof jsonValueSchema>>(
 			}
 			return true;
 		} catch {
+			// A value that throws while being inspected (a hostile getter) is not
+			// plain JSON, so the schema refuses it.
 			return false;
 		}
 	}

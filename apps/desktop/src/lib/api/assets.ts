@@ -204,7 +204,7 @@ export async function searchLogos(query: string): Promise<LogoHit[]> {
 				]),
 			})
 		)
-		.safeParse(await resp.json().catch(() => []));
+		.safeParse(await resp.json());
 	if (!parsed.success) {
 		return [];
 	}

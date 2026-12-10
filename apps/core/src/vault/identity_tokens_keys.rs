@@ -7,6 +7,7 @@ use rsa::pkcs8::{DecodePrivateKey, EncodePrivateKey};
 use rsa::traits::PublicKeyParts;
 
 use super::*;
+use crate::vault::rsa_ops::{self, RsaPrivateKey};
 
 const RSA_BITS: usize = 2048;
 
@@ -61,7 +62,7 @@ impl SigningKey {
             IdentitySigningAlgorithm::ES256 => EncodingKey::from_ec_der(&self.pkcs8),
             IdentitySigningAlgorithm::EdDSA => EncodingKey::from_ed_der(&self.pkcs8),
             IdentitySigningAlgorithm::RS256 => {
-                let key = rsa::RsaPrivateKey::from_pkcs8_der(&self.pkcs8)
+                let key = RsaPrivateKey::from_pkcs8_der(&self.pkcs8)
                     .map_err(|_| anyhow!("stored identity key is not PKCS#8"))?;
                 let pkcs1 = key
                     .to_pkcs1_der()
@@ -113,24 +114,29 @@ fn generate(alg: IdentitySigningAlgorithm) -> Result<NewKey> {
             })
         }
         IdentitySigningAlgorithm::RS256 => {
-            let key = rsa::RsaPrivateKey::new(&mut rand::rngs::OsRng, RSA_BITS)
-                .map_err(|error| failed(&error))?;
-            let n = key.n().to_bytes_be();
-            let e = key.e().to_bytes_be();
-            let pkcs8 = key
-                .to_pkcs8_der()
-                .map_err(|error| failed(&error))?
-                .as_bytes()
-                .to_vec();
-            Ok(NewKey {
-                pkcs8,
-                kid: sha256_hex(&n)[..16].to_owned(),
-                jwk: json!({ "kty": "RSA", "n": B64URL.encode(&n), "e": B64URL.encode(&e) }),
-                x: String::new(),
-                y: String::new(),
-            })
+            let key = rsa_ops::generate_key(RSA_BITS).map_err(|error| failed(&error))?;
+            rsa_new_key(&key)
         }
     }
+}
+
+/// The stored and published forms of an RS256 key. The JWK's `n` and `e` are
+/// minimal big-endian bytes (RFC 7518, section 6.3.1) and the kid is derived
+/// from `n`, so both stay what earlier releases wrote for the same key.
+fn rsa_new_key(key: &RsaPrivateKey) -> Result<NewKey> {
+    let (n, e) = (key.n_bytes(), key.e_bytes());
+    let pkcs8 = key
+        .to_pkcs8_der()
+        .map_err(|error| anyhow!("generating identity key: {error}"))?
+        .as_bytes()
+        .to_vec();
+    Ok(NewKey {
+        pkcs8,
+        kid: sha256_hex(&n)[..16].to_owned(),
+        jwk: json!({ "kty": "RSA", "n": B64URL.encode(&n), "e": B64URL.encode(&e) }),
+        x: String::new(),
+        y: String::new(),
+    })
 }
 
 /// Add the algorithm columns to databases created before RS256 and EdDSA.
@@ -294,5 +300,44 @@ mod tests {
         assert_eq!(published["crv"], "Ed25519");
         assert_eq!(published["kid"], key.kid.as_str());
         assert_eq!(published["use"], "sig");
+    }
+
+    #[test]
+    fn an_rs256_key_stored_by_rsa_0_9_keeps_its_kid_and_jwk_and_signs() {
+        let old = crate::vault::rsa_ops_tests::OldRsaFixture::load();
+        let stored = old.key();
+        let key = rsa_new_key(&stored).unwrap();
+        assert_eq!(key.pkcs8, old.pkcs8_der);
+        assert_eq!(key.kid, old.kid);
+        let (n, e) = (
+            B64URL.encode(&old.modulus),
+            B64URL.encode(&old.public_exponent),
+        );
+        assert_eq!(key.jwk, json!({ "kty": "RSA", "n": n, "e": e }));
+        // jsonwebtoken signs with the PKCS#1 form of the stored key.
+        assert_eq!(stored.to_pkcs1_der().unwrap().as_bytes(), old.pkcs1_der);
+        let signing = SigningKey {
+            kid: key.kid,
+            alg: IdentitySigningAlgorithm::RS256,
+            pkcs8: key.pkcs8,
+        };
+        let token = jsonwebtoken::encode(
+            &signing.header(),
+            &json!({ "sub": "fixture" }),
+            &signing.encoding_key().unwrap(),
+        )
+        .unwrap();
+        let mut validation = jsonwebtoken::Validation::new(Algorithm::RS256);
+        validation.required_spec_claims.clear();
+        validation.validate_exp = false;
+        validation.validate_aud = false;
+        let decoded = jsonwebtoken::decode::<Value>(
+            &token,
+            &jsonwebtoken::DecodingKey::from_rsa_components(&n, &e).unwrap(),
+            &validation,
+        )
+        .unwrap();
+        assert_eq!(decoded.claims["sub"], "fixture");
+        assert_eq!(decoded.header.kid.as_deref(), Some(old.kid.as_str()));
     }
 }

@@ -5,6 +5,7 @@ import {
 	forecastAccountQuota,
 	forecastQuotaPool,
 	formatTimeUntil,
+	nextPoolReset,
 	projectWindow,
 } from "./quota-forecast.ts";
 
@@ -138,4 +139,30 @@ test("formatTimeUntil uses the locale's own units outside English", () => {
 		/[a-z]/u
 	);
 	expect(formatTimeUntil(NOW + 1.25 * HOUR_MS, NOW, "en")).toBe("1h 15m");
+});
+
+describe("nextPoolReset", () => {
+	test("is the soonest account-wide reset still ahead across live accounts", () => {
+		const soon = window(10, 8); // resets in 2h
+		const later = window(10, 2); // resets in 8h
+		const past = {
+			...window(10, 0),
+			resetsAt: new Date(NOW - HOUR_MS).toISOString(),
+		};
+		const perModel = { ...window(10, 9), model: "opus" }; // 1h, per model
+		expect(
+			nextPoolReset(
+				[
+					account("a", [later, past]),
+					account("b", [soon, perModel]),
+					account("c", [window(10, 9.5)], false),
+				],
+				NOW
+			)
+		).toBe(NOW + 2 * HOUR_MS);
+	});
+
+	test("is null with no known reset", () => {
+		expect(nextPoolReset([], NOW)).toBeNull();
+	});
 });

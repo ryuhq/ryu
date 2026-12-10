@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 
 use super::modes::Backup;
+use super::subagents::SubagentAccounts;
 
 pub(crate) const MAX_POOLS: usize = 50;
 pub(crate) const MAX_POOL_ACCOUNTS: usize = 200;
@@ -47,6 +48,10 @@ pub struct Catalog {
     /// can serve the model a request names.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub backups: BTreeMap<String, Vec<Backup>>,
+    /// Agent id to the accounts its subagents use. An agent that is absent
+    /// has the default (`Catalog::child_account`).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub subagents: BTreeMap<String, SubagentAccounts>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -114,6 +119,7 @@ impl Catalog {
         self.agents
             .retain(|agent, pool| valid_id(agent) && known.contains(pool.as_str()));
         self.sanitize_modes();
+        self.sanitize_subagents();
         self
     }
 
@@ -171,7 +177,8 @@ impl Catalog {
         Ok(pool.clone())
     }
 
-    /// Delete a pool and clear it from every agent that had it.
+    /// Delete a pool and clear it from every agent that had it, and from
+    /// every agent whose subagents used it.
     pub(crate) fn delete(&mut self, pool_id: &str) -> Result<(), PoolError> {
         let before = self.pools.len();
         self.pools.retain(|pool| pool.id != pool_id);
@@ -179,6 +186,9 @@ impl Catalog {
             return Err(PoolError::NotFound);
         }
         self.agents.retain(|_, assigned| assigned != pool_id);
+        // Subagents that used the deleted pool have the default again.
+        self.subagents
+            .retain(|_, choice| choice.pool_id.as_deref() != Some(pool_id));
         Ok(())
     }
 

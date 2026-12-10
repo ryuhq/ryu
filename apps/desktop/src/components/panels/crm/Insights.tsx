@@ -29,11 +29,12 @@ import { formatNumber } from "@ryu/ui/lib/number-format.ts";
 import { cn } from "@ryu/ui/lib/utils.ts";
 import { useCallback, useEffect, useState } from "react";
 import { formatCents } from "@/src/components/panels/crm/fields.tsx";
-import type {
-	Activity,
-	CrmClient,
-	CrmSummary,
-	PipelineReport,
+import {
+	type Activity,
+	type CrmClient,
+	CrmError,
+	type CrmSummary,
+	type PipelineReport,
 } from "@/src/lib/api/crm.ts";
 import { formatDateTime } from "@/src/lib/timezone.ts";
 
@@ -68,17 +69,31 @@ export function Insights({
 			try {
 				// Issued together: the page is not usable until all three land, so
 				// awaiting them in sequence would triple time-to-paint for no gain.
-				// The pipeline read is allowed to fail on its own — a node with no
-				// status field anywhere has no pipeline, and that is not an error
-				// worth blanking the task inbox over.
+				// The pipeline read is allowed to fail on its own, so a failed
+				// pipeline never blanks the task inbox. A 400 (no status field) or
+				// 404 (no deal object) means there is no pipeline; any other failure
+				// is shown in the error line instead of reading as "no pipeline".
+				const pipelineFailure: { cause?: unknown } = {};
 				const [taskPage, summaryResult, pipelineResult] = await Promise.all([
 					client.getTasks({ window }, signal),
 					client.getSummary(signal),
-					client.getPipeline({}, signal).catch(() => null),
+					client.getPipeline({}, signal).catch((cause: unknown) => {
+						const noPipeline =
+							cause instanceof CrmError &&
+							(cause.status === 400 || cause.status === 404);
+						if (!noPipeline) {
+							pipelineFailure.cause = cause;
+						}
+						return null;
+					}),
 				]);
 				setTasks(taskPage.items);
 				setSummary(summaryResult);
 				setPipeline(pipelineResult);
+				if ("cause" in pipelineFailure && !signal?.aborted) {
+					const cause = pipelineFailure.cause;
+					setError(cause instanceof Error ? cause.message : String(cause));
+				}
 			} catch (cause) {
 				if (!signal?.aborted) {
 					setError(cause instanceof Error ? cause.message : String(cause));

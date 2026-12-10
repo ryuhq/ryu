@@ -169,6 +169,7 @@ export function loadHiddenSections(): Set<string> {
 			? new Set(hiddenKeysSchema.parse(JSON.parse(stored)))
 			: new Set();
 	} catch {
+		// Unreadable or corrupt local layout prefs: show every section.
 		return new Set();
 	}
 }
@@ -224,6 +225,7 @@ export function loadHiddenChrome(): Set<string> {
 			? new Set(hiddenKeysSchema.parse(JSON.parse(stored)))
 			: new Set();
 	} catch {
+		// Unreadable or corrupt local layout prefs: show all chrome.
 		return new Set();
 	}
 }
@@ -260,7 +262,7 @@ export function seedDefaultHiddenChrome(): void {
 		localStorage.setItem(CHROME_HIDDEN_KEY, JSON.stringify([...hidden]));
 		localStorage.setItem(CHROME_HIDDEN_SEEDED_KEY, JSON.stringify([...seeded]));
 	} catch {
-		// best-effort
+		// Storage blocked: the chrome simply shows until the next run seeds it.
 	}
 }
 

@@ -10,7 +10,7 @@
   "version": "0.1.0",
   "stability": "experimental",
   "category": "Productivity",
-  "description": "A local-first campaign workspace for thoughtful outbound work. Keep a small audience brief, draft with Ryu's configured model, review every recipient, and send only from an existing Ryu Mail inbox after an explicit confirmation. Outreach owns campaign intent and send status; Harbor CRM remains the system of record for customer data.",
+  "description": "A workspace for outbound email campaigns. Draft with Ryu's configured model, review every recipient, and send from an existing Ryu Mail inbox after you confirm. Customer data stays in Harbor CRM.",
   "tagline": "Thoughtful outreach, sent on purpose",
   "keywords": ["outreach", "campaigns", "email", "sales", "follow-up"],
   "icon": "mail-send-01",

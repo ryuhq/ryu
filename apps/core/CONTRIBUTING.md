@@ -5,7 +5,7 @@ Thanks for your interest in improving **Ryu Core**, an open-source component of
 
 ## License of contributions
 
-Ryu Core is licensed under **Apache-2.0**. By submitting a contribution you agree that your work is
+Ryu Core is licensed under **AGPL-3.0-only**. By submitting a contribution you agree that your work is
 provided under that same license and that you have the right to submit it. We may ask you to
 sign off your commits (`git commit -s`) under the
 [Developer Certificate of Origin](https://developercertificate.org/).

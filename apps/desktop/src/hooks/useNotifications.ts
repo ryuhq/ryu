@@ -70,6 +70,7 @@ export function useNotifications(archived?: boolean): UseNotificationsResult {
 	});
 
 	const invalidate = useCallback(() => {
+		// A failed refetch lands in `listQuery.error`; the promise carries nothing.
 		Promise.resolve(
 			qc.invalidateQueries({ queryKey: ["notifications"] })
 		).catch(() => undefined);

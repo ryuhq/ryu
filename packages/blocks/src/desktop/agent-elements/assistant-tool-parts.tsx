@@ -1,5 +1,6 @@
 import type React from "react";
 import type { AssistantPartsProps } from "./assistant-parts-types.ts";
+import { isConfirmCardPart } from "./confirm/confirm-card-model.ts";
 import { isAgentMessageSdkPart } from "./message-list-helpers.ts";
 import type { ToolPartBase } from "./message-list-types.ts";
 import { isHiddenAtNoDetail } from "./tool-detail-visibility.ts";
@@ -64,7 +65,12 @@ export function pushAssistantToolPart(
 	part: SdkToolPart,
 	i: number
 ): number {
-	if (suppressQuestionTool && part.type === "tool-Question") {
+	// The composer bar never takes a confirm card, so it is never suppressed.
+	if (
+		suppressQuestionTool &&
+		part.type === "tool-Question" &&
+		!isConfirmCardPart(part)
+	) {
 		return i + 1;
 	}
 	if (part.toolCallId && nestedToolIds.has(part.toolCallId)) {

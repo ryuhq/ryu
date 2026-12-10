@@ -412,6 +412,7 @@ export function AddWidgetDialog({
 					<Button
 						disabled={!sourceTypes.includes(sourceType)}
 						onClick={() => {
+							// The host's onCreate toasts its own failure and resolves.
 							handleSubmit().catch(() => undefined);
 						}}
 					>

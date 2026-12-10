@@ -46,6 +46,8 @@ export function AlertDeliveryCard({ target }: { target: ApiTarget }) {
 	const [loadFailed, setLoadFailed] = useState(false);
 	const [saving, setSaving] = useState(false);
 
+	// Never rejects: a failed load shows the loadFailed card, so the
+	// `.catch(() => undefined)` on its callers drops nothing.
 	const load = useCallback(async () => {
 		setLoading(true);
 		setLoadFailed(false);

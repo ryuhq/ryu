@@ -58,6 +58,8 @@ function readOverrides(): InterfaceOverrides {
 				: localStorage.getItem(INTERFACE_SETTINGS_KEY);
 		return stored ? sanitizeOverrides(JSON.parse(stored)) : {};
 	} catch {
+		// Blocked storage or a corrupt entry: every interface uses its defaults,
+		// and the next change rewrites the entry.
 		return {};
 	}
 }

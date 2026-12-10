@@ -6,12 +6,16 @@
 //!   owner (or the node token) may attach a desktop, read status, or detach;
 //!   see [`crate::local_egress::entry`].
 //! - `/api/local-egress/route/providers` (node owner) turns individual model
-//!   providers' routes on or off; see [`crate::local_egress::providers`].
+//!   providers' routes on or off, and chooses per provider whether it may
+//!   leave from the node's own network while the routing computer is away;
+//!   see [`crate::local_egress::providers`] and
+//!   [`crate::local_egress::fallback`].
 
 use super::{ResolvedAuthorization, ServerState};
 use crate::local_egress::{
-    self, entry, exit,
+    self, entry, exit, fallback,
     providers::{self, ProviderRoute},
+    scope::RouteScope,
     AdminPolicy,
 };
 use axum::{
@@ -55,8 +59,11 @@ pub(crate) struct DesktopRouteConfig {
     /// Name shown on the cloud node while this computer is attached.
     #[serde(default)]
     pub device_name: Option<String>,
-    /// The user's cloud nodes: `{ nodeId, url, token }`. Tokens are held in
-    /// memory only and must be re-supplied after Core restarts.
+    /// The nodes to route: `{ nodeId, url, token, scope?, detach? }`. A cloud
+    /// node has no `scope`. One of the user's own computers has `scope`
+    /// `models`, so it is reached over the private network only and only its
+    /// model provider traffic is carried; `detach` turns it off. Tokens are
+    /// held in memory only and must be re-supplied after Core restarts.
     #[serde(default)]
     #[schema(value_type = Vec<Object>)]
     pub nodes: Vec<exit::ExitTarget>,
@@ -151,6 +158,10 @@ pub(crate) struct ProviderRouteConfig {
     pub id: String,
     /// Send this provider's traffic through the routing desktop.
     pub enabled: bool,
+    /// Let this provider leave from the node's own network while the routing
+    /// desktop is unreachable. Off unless set; omit to leave it unchanged.
+    #[serde(default)]
+    pub fallback: Option<bool>,
 }
 
 async fn provider_routes_body() -> serde_json::Value {
@@ -234,6 +245,15 @@ pub(crate) async fn configure_provider_route(
             &message,
         );
     }
+    if let (Some(allow), Some(store)) = (body.fallback, providers::store()) {
+        if let Err(message) = fallback::set_allowed(store, route, allow).await {
+            return error(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "local_egress_provider_route_failed",
+                &message,
+            );
+        }
+    }
     Json(provider_routes_body().await).into_response()
 }
 
@@ -299,14 +319,26 @@ pub(crate) async fn route_ws(
         })
         .filter(|value| !value.is_empty())
         .unwrap_or_else(|| "Desktop".to_owned());
+    let scope = attach_scope(&headers);
     ws.max_message_size(MAX_FRAME_BYTES)
         .max_frame_size(MAX_FRAME_BYTES)
-        .on_upgrade(move |socket| entry::run_session(socket, desktop))
+        .on_upgrade(move |socket| entry::run_session(socket, desktop, scope))
+}
+
+/// What the attaching computer says it carries. No header is a computer from
+/// before scopes existed, which carries everything; a value this node cannot
+/// read is treated as the narrow scope, so web traffic is never sent to a
+/// route that may refuse it.
+fn attach_scope(headers: &HeaderMap) -> RouteScope {
+    match headers.get(local_egress::SCOPE_HEADER) {
+        None => RouteScope::All,
+        Some(value) => RouteScope::from_value(Some(value.to_str().unwrap_or("unreadable"))),
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{node_owner, ResolvedAuthorization};
+    use super::{attach_scope, node_owner, ResolvedAuthorization, RouteScope};
     use crate::authorization::{
         AuthorizationContext, CapabilitySet, CredentialKind, GrantConstraints, Principal,
         RequestBindings,
@@ -362,6 +394,35 @@ mod tests {
             caller: None,
             verified_user_jwt: None,
         }
+    }
+
+    #[test]
+    fn the_attach_scope_defaults_to_everything_and_unknown_values_to_models_only() {
+        let mut headers = axum::http::HeaderMap::new();
+        assert_eq!(attach_scope(&headers), RouteScope::All);
+        for (value, scope) in [
+            ("all", RouteScope::All),
+            ("models", RouteScope::Models),
+            ("something-newer", RouteScope::Models),
+        ] {
+            headers.insert(
+                crate::local_egress::SCOPE_HEADER,
+                axum::http::HeaderValue::from_static(value),
+            );
+            assert_eq!(attach_scope(&headers), scope, "{value}");
+        }
+    }
+
+    #[test]
+    fn a_provider_route_request_leaves_the_fallback_alone_unless_it_names_it() {
+        let body: super::ProviderRouteConfig =
+            serde_json::from_value(serde_json::json!({"id": "claude", "enabled": true})).unwrap();
+        assert_eq!(body.fallback, None);
+        let body: super::ProviderRouteConfig = serde_json::from_value(
+            serde_json::json!({"id": "claude", "enabled": true, "fallback": true}),
+        )
+        .unwrap();
+        assert_eq!(body.fallback, Some(true));
     }
 
     #[tokio::test]

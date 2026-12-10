@@ -41,7 +41,7 @@ test("Slides fixture mounts in the real Path-B Companion host", async ({
 		})
 		.toBe(true);
 
-	const companion = page.frameLocator("iframe");
+	const companion = page.frameLocator("iframe").frameLocator("#ryu-app-frame");
 	// A real fresh install has no host-backed project yet. The gallery owns that
 	// first-run decision, so create the project through its empty-state CTA before
 	// asserting the editor content; expecting an editor immediately made this

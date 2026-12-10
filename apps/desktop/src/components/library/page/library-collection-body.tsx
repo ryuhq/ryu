@@ -159,6 +159,7 @@ export function LibraryCollectionBody({
 									openTab("/store/skills", { title: "Skills" })
 								}
 								onRetry={() => {
+									// A failed refetch sets isError, which the graph shows above.
 									installedSkillsResult.refetch().catch(() => undefined);
 								}}
 								query={query}

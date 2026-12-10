@@ -149,6 +149,7 @@ function sessionToken(): string | null {
 	try {
 		return getActiveToken();
 	} catch {
+		// No readable storage reads as signed out; the caller asks for sign-in.
 		return null;
 	}
 }
@@ -157,6 +158,7 @@ async function cloudError(response: Response): Promise<string> {
 	const fallback = translate("Could not create enrollment code ({status}).", {
 		status: response.status,
 	});
+	// A non-JSON error body still yields the status message below.
 	const value: FleetResponseInput = await response.json().catch(() => null);
 	const parsed = fleetErrorSchema.safeParse(value);
 	if (!parsed.success) {

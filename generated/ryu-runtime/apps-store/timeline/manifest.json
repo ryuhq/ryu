@@ -10,7 +10,7 @@
   "version": "0.1.15",
   "stability": "experimental",
   "category": "Productivity",
-  "description": "The activity timeline with Replay lanes and a chronological History view over Shadow's captured screen/input/window/audio lanes, plus a keyframe preview, Dayflow work journal, and jump-to-moment focus.",
+  "description": "Scrub back through what Shadow captured on your screen, windows, input and audio, in a replay view or a history list in time order. Includes a preview of key moments and a Dayflow work journal.",
   "tagline": "Scrub back through everything your screen did",
   "keywords": ["timeline", "replay", "screen", "journal"],
   "icon": "timeline",

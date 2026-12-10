@@ -41,28 +41,37 @@ describe("systemic-round senses", () => {
 		// memory (de Gedächtnis, zh-CN 记忆), "Contents" what a thing holds
 		// (ja 内容), "Incoming" a change's new side (ja 新規), "Destination" a
 		// save location (ja 保存先), "Entry" admission (de Einlass) and "Note"
-		// an annotation (zh-CN 批注).
+		// an annotation (zh-CN 批注). "Contracted" is a data region's badge
+		// (ja 契約済み, zh-CN 已签约, fr Contractuelle).
 		const expected: Record<string, Record<string, string>> = {
 			de: {
 				"hardware.memory": "Arbeitsspeicher",
 				"journal.entry": "Eintrag",
 				"usage.lifetime": "Gesamt",
 			},
-			fr: { "nav.tableOfContents": "Sommaire" },
+			fr: {
+				"nav.tableOfContents": "Sommaire",
+				"pricing.contractTerms": "Selon le contrat",
+			},
 			ja: {
 				"calls.incoming": "着信",
 				"dataGrid.checked": "チェックあり",
 				"departures.destinationColumn": "行き先",
 				"import.created": "作成",
 				"nav.tableOfContents": "目次",
+				"pricing.contractTerms": "契約内容による",
 				"runs.started": "開始済み",
 				"usage.lifetime": "累計",
 			},
-			ko: { "nav.tableOfContents": "목차" },
+			ko: {
+				"nav.tableOfContents": "목차",
+				"pricing.contractTerms": "계약에 따름",
+			},
 			ru: { "nav.tableOfContents": "Содержание" },
 			"zh-CN": {
 				"hardware.memory": "内存",
 				"nav.tableOfContents": "目录",
+				"pricing.contractTerms": "按合同约定",
 				"records.noteField": "备注",
 			},
 		};
@@ -82,7 +91,13 @@ describe("systemic-round senses", () => {
 				}).toEqual({ id, locale, value });
 			}
 		}
-		for (const word of ["Contents", "Destination", "Lifetime", "Memory"]) {
+		for (const word of [
+			"Contents",
+			"Contracted",
+			"Destination",
+			"Lifetime",
+			"Memory",
+		]) {
 			expect(messageIdForLiteral(word).startsWith("literal.")).toBe(true);
 		}
 	});

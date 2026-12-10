@@ -2,20 +2,18 @@ import { ArrowDataTransferHorizontalIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { activeLocale, translate } from "@ryu/i18n/lite";
 import { useOptionalI18n } from "@ryu/i18n/react";
-import {
-	type CitationItem,
-	CitationList,
-} from "@ryu/ui/components/agents/citations";
 import { BubbleContent } from "@ryu/ui/components/bubble";
 import { Marker, MarkerContent, MarkerIcon } from "@ryu/ui/components/marker";
 import type React from "react";
 import { useMemo } from "react";
+import { AgentSourceList } from "./agent-source-list.tsx";
 import { AssistantFileCard } from "./assistant-file-card.tsx";
 import { assistantFileCardMeta } from "./assistant-file-meta.ts";
 import {
 	AssistantGeneratedImage,
 	AssistantGeneratedVideo,
 } from "./assistant-generated-media.tsx";
+import { assistantImageRing } from "./assistant-image-run.tsx";
 import { foldAssistantProse } from "./assistant-parts-fold.tsx";
 import { indexAssistantParts } from "./assistant-parts-index.ts";
 import type { AssistantPartsProps } from "./assistant-parts-types.ts";
@@ -26,7 +24,6 @@ import {
 import { useChatDisplayPrefs } from "./chat-display-prefs.tsx";
 import { ErrorMessage } from "./error-message.tsx";
 import { Markdown } from "./markdown.tsx";
-import { hostnameOfCitation } from "./message-list-helpers.ts";
 import { messageSelectableProps } from "./quote.tsx";
 import {
 	deriveEditedFiles,
@@ -244,6 +241,7 @@ export function AssistantParts({
 								onOpenLink={onOpenLink}
 								onOpenMention={onOpenMention}
 								previewResolvers={previewResolvers}
+								tagOutboundLinks
 								wideBlocks
 							/>
 						</BubbleContent>,
@@ -254,6 +252,13 @@ export function AssistantParts({
 				continue;
 			}
 
+			// Two or more finished images in a row share one ring.
+			const ring = assistantImageRing(parts, i, msg.id, onAnnotateImage);
+			if (ring) {
+				pushPart(ring.node);
+				i += ring.length;
+				continue;
+			}
 			const generation = getImageGenerationPart(part);
 			if (generation) {
 				// Retry re-runs the SAME prompt against the same message, so it needs
@@ -416,19 +421,8 @@ export function AssistantParts({
 		// Cited sources from this turn's web tools (WebFetch/WebSearch) render as
 		// a beUI citation list footer under the reply. Empty when no web tools ran.
 		if (citations.length > 0) {
-			const citationItems: CitationItem[] = citations.map((citation) => ({
-				id: citation.url,
-				title: citation.title,
-				domain: hostnameOfCitation(citation.url),
-				url: citation.url,
-			}));
 			pushPart(
-				<CitationList
-					citations={citationItems}
-					className="mt-2"
-					key={`${msg.id}-citations`}
-					surface="transcript"
-				/>
+				<AgentSourceList citations={citations} key={`${msg.id}-citations`} />
 			);
 		}
 

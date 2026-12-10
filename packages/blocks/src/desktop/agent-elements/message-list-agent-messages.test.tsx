@@ -16,6 +16,11 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 Reflect.set(Element.prototype, "getAnimations", () => []);
 const { MessageList } = await import("./message-list.tsx");
 const { ChatDisplayPrefsProvider } = await import("./chat-display-prefs.tsx");
+// Load the Markdown renderer before the first mount. Left lazy it finishes
+// loading in the middle of a later test, outside act(), and React can run that
+// retry after the DOM is unregistered ("window is not defined").
+const { preloadMarkdown } = await import("./markdown.tsx");
+await preloadMarkdown();
 afterAll(async () => {
 	await GlobalRegistrator.unregister();
 });
@@ -145,6 +150,36 @@ describe("agent messages in the transcript", () => {
 		expect(container.textContent).not.toContain("Check the terms");
 	});
 
+	test("a folded run opens its messages in place and a lone message shows at once", async () => {
+		const container = mount(
+			turn([
+				send("reviewer", "Ship it?", "c1"),
+				send("marketing", "Draft the post", "c2"),
+				{ text: "Now legal.", type: "text" },
+				send("legal", "Check the terms", "c3"),
+			])
+		);
+		const rowTexts = () =>
+			[
+				...container.querySelectorAll<HTMLElement>(
+					'[data-testid="agent-message-text"]'
+				),
+			].map((node) => node.textContent);
+		// The lone message after the prose is on screen; the run of two is folded.
+		expect(rowTexts()).toEqual(["Check the terms"]);
+		const toggle = container.querySelector<HTMLElement>(
+			'[data-testid="agent-messages-toggle"]'
+		);
+		expect(toggle?.textContent).toContain("Show messages");
+		await act(async () => toggle?.click());
+		expect(rowTexts()).toEqual([
+			"Ship it?",
+			"Draft the post",
+			"Check the terms",
+		]);
+		expect(toggle?.textContent).toContain("Hide messages");
+	});
+
 	test("the marker counts recipients, not calls, and names a lone one", () => {
 		const container = mount(
 			turn([
@@ -174,7 +209,10 @@ describe("agent messages in the transcript", () => {
 				send("marketing", "Draft the post", "c2"),
 			])
 		);
-		expect(sentences(container)).toEqual(["Messaged 2 agents"]);
+		// The ask came back with its reply, which the folded line counts.
+		expect(sentences(container)).toEqual([
+			"Messaged 2 agents · 1 of 2 replied",
+		]);
 	});
 
 	test("prose between two runs splits them into two markers", () => {

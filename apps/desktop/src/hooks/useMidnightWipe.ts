@@ -22,7 +22,11 @@
 // apply to a different profile's data folder — is exactly wrong.
 
 import { useCallback, useEffect, useState } from "react";
-import { invokeWhenReady } from "@/src/lib/tauri-ready.ts";
+import { reportError } from "@/src/lib/crash.ts";
+import {
+	invokeWhenReady,
+	TauriUnavailableError,
+} from "@/src/lib/tauri-ready.ts";
 
 /** Mirrors `MidnightWipeStatus` in `src-tauri/src/midnight_wipe.rs`. */
 export interface MidnightWipeStatus {
@@ -52,7 +56,12 @@ export interface MidnightWipeControls {
 async function read(): Promise<MidnightWipeStatus | null> {
 	try {
 		return await invokeWhenReady<MidnightWipeStatus>("get_midnight_wipe");
-	} catch {
+	} catch (error) {
+		// `null` hides the row, which is right outside Tauri. Inside it a failed
+		// read hides a real fault, so report that one.
+		if (!(error instanceof TauriUnavailableError)) {
+			reportError(error, { tags: { area: "midnight-wipe" } });
+		}
 		return null;
 	}
 }

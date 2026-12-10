@@ -55,6 +55,7 @@ export function useAnnouncements(): UseAnnouncements {
 	}, []);
 
 	useEffect(() => {
+		// refresh() catches its own failures; this only satisfies the promise.
 		refresh().catch(() => undefined);
 	}, [refresh]);
 
@@ -65,6 +66,7 @@ export function useAnnouncements(): UseAnnouncements {
 	// the user returns to the app, without a manual reload.
 	useEffect(() => {
 		const onFocus = () => {
+			// refresh() catches its own failures; this only satisfies the promise.
 			refresh().catch(() => undefined);
 		};
 		window.addEventListener("focus", onFocus);
@@ -88,6 +90,8 @@ export function useAnnouncements(): UseAnnouncements {
 		try {
 			await dismissAnnouncement(id);
 		} catch {
+			// Roll back to server truth: the announcement comes back, so the person
+			// sees the dismiss did not stick.
 			await refreshFrom(setAnnouncements);
 		}
 	}, []);
@@ -112,6 +116,7 @@ async function refreshFrom(
 	try {
 		setAnnouncements(await fetchAnnouncements());
 	} catch {
-		// Leave the optimistic state as-is if even the re-sync fails.
+		// Leave the optimistic state as-is if even the re-sync fails; the next
+		// focus or Core refresh pulls the feed again.
 	}
 }

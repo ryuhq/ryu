@@ -27,6 +27,7 @@ import { isNativeNumber } from "@ryu/ui/lib/native-primitive-observation.ts";
 import { cn } from "@ryu/ui/lib/utils.ts";
 import { type CSSProperties, useId } from "react";
 import { z } from "zod";
+import { useAgentLinkHref } from "../outbound-link-tagging.ts";
 import { localizeA2uiDefaultLabel } from "./a2ui-default-labels.ts";
 import { formatChartValue } from "./registry-chart.tsx";
 import {
@@ -374,27 +375,32 @@ export const LinkPreviewRenderer: Render<{
 	href: string;
 	description?: string;
 	imageSrc?: string;
-}> = ({ props }) => (
-	<a
-		className="flex overflow-hidden rounded-lg border border-border bg-card transition-colors hover:bg-muted/40"
-		href={sanitizeUrl(props.href, LINK_SCHEMES)}
-		rel="noopener noreferrer"
-		target="_blank"
-	>
-		{props.imageSrc && (
-			<img
-				alt=""
-				className="h-20 w-20 shrink-0 object-cover"
-				src={sanitizeUrl(props.imageSrc, IMAGE_SCHEMES)}
-			/>
-		)}
-		<span className="flex min-w-0 flex-col justify-center gap-1 p-3">
-			<span className="font-medium text-sm">{props.title}</span>
-			{props.description && (
-				<span className="line-clamp-2 text-muted-foreground text-xs">
-					{props.description}
-				</span>
+}> = ({ props }) => {
+	// The card opens the address for agent links of this chat; its image is a
+	// request the app makes itself and keeps the agent's own address.
+	const agentHref = useAgentLinkHref();
+	return (
+		<a
+			className="flex overflow-hidden rounded-lg border border-border bg-card transition-colors hover:bg-muted/40"
+			href={agentHref(sanitizeUrl(props.href, LINK_SCHEMES))}
+			rel="noopener noreferrer"
+			target="_blank"
+		>
+			{props.imageSrc && (
+				<img
+					alt=""
+					className="h-20 w-20 shrink-0 object-cover"
+					src={sanitizeUrl(props.imageSrc, IMAGE_SCHEMES)}
+				/>
 			)}
-		</span>
-	</a>
-);
+			<span className="flex min-w-0 flex-col justify-center gap-1 p-3">
+				<span className="font-medium text-sm">{props.title}</span>
+				{props.description && (
+					<span className="line-clamp-2 text-muted-foreground text-xs">
+						{props.description}
+					</span>
+				)}
+			</span>
+		</a>
+	);
+};

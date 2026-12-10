@@ -206,12 +206,16 @@ export function AgentEvalsView({
 			});
 			setEntries(res.entries);
 			setReachable(res.reachable);
+		} catch {
+			// A failed read is an unavailable audit, not "No runs recorded yet".
+			setReachable(false);
 		} finally {
 			setHistoryLoading(false);
 		}
 	}, [target]);
 
 	useEffect(() => {
+		// loadHistory shows its own failure (reachable = false); never rejects.
 		loadHistory().catch(() => undefined);
 	}, [loadHistory]);
 
@@ -314,6 +318,8 @@ export function AgentEvalsView({
 		}
 	};
 
+	// deleteCustom, loadHistory and run each set their own error state, so the
+	// catches in the handlers below drop nothing.
 	const catalogNode = (
 		<EvaluatorCatalog
 			disabled={deletingId !== null}

@@ -123,6 +123,7 @@ export function useSpaceDocEditorPersistence({
 		}
 		setSaveState("saving");
 		timerRef.current = setTimeout(() => {
+			// flush toasts and marks a failed save itself.
 			flush().catch(() => undefined);
 		}, SAVE_DEBOUNCE_MS);
 	}, [flush]);
@@ -132,6 +133,7 @@ export function useSpaceDocEditorPersistence({
 		() => () => {
 			if (timerRef.current) {
 				clearTimeout(timerRef.current);
+				// flush toasts and marks a failed save itself.
 				flush().catch(() => undefined);
 			}
 		},

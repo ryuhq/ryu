@@ -19,6 +19,7 @@ export function takeExtensionQuickMessageSeed(
 		storage.removeItem(EXTENSION_QUICK_MESSAGE_KEY);
 		return seed.trim() ? seed : undefined;
 	} catch {
+		// Storage blocked: no seed, and the composer simply opens empty.
 		return undefined;
 	}
 }

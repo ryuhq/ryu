@@ -49,6 +49,7 @@ export function StreamdownMarkdown({
 	onOpenLink,
 	onOpenMention,
 	previewResolvers,
+	tagOutboundLinks = false,
 	tone = "default",
 	wideBlocks = false,
 }: MarkdownProps) {
@@ -92,6 +93,7 @@ export function StreamdownMarkdown({
 			onOpenLink,
 			onOpenMention,
 			previewResolvers,
+			tagOutboundLinks,
 			tone,
 			wideBlocks,
 		}),
@@ -103,6 +105,7 @@ export function StreamdownMarkdown({
 			onOpenLink,
 			onOpenMention,
 			previewResolvers,
+			tagOutboundLinks,
 			tone,
 			wideBlocks,
 		]

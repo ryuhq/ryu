@@ -64,10 +64,10 @@ mod rotate;
 mod store;
 #[cfg(test)]
 mod tests;
+mod vendor_keys;
 #[cfg(test)]
 #[path = "webhook_account_test.rs"]
 mod webhook_account_test;
-mod vendor_keys;
 
 pub use provider::StaticProvider;
 

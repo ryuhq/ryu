@@ -410,7 +410,9 @@ export async function mountInbox(page: Page): Promise<FrameLocator> {
 			timeout: 20_000,
 		})
 		.toBe(true);
-	const inbox = page.frameLocator('iframe[title="Social Inbox proof"]');
+	const inbox = page
+		.frameLocator('iframe[title="Social Inbox proof"]')
+		.frameLocator("#ryu-app-frame");
 	await expect(inbox.getByRole("heading", { name: "Inbox" })).toBeVisible();
 	return inbox;
 }

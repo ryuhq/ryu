@@ -245,7 +245,7 @@ test("global activation exposes pending form and real composer; idle widget form
 	});
 	await page.getByRole("spinbutton", { name: "Quantity" }).fill("3");
 	await page.getByRole("button", { name: "Submit", exact: true }).click();
-	const frame = page.frameLocator("iframe");
+	const frame = page.frameLocator("iframe").frameLocator("#ryu-app-frame");
 	await expect(frame.getByText("Connected", { exact: true })).toBeVisible();
 	await frame.getByRole("button", { name: "Share selected bolt" }).click();
 	await expect(
@@ -379,7 +379,7 @@ test("standalone file app resolves an opener form and an idle widget form withou
 	await expect(page.getByTestId("mcp-app-thread-layout")).toHaveCount(0);
 	await page.getByRole("spinbutton", { name: "Quantity" }).fill("3");
 	await page.getByRole("button", { name: "Submit", exact: true }).click();
-	const frame = page.frameLocator("iframe");
+	const frame = page.frameLocator("iframe").frameLocator("#ryu-app-frame");
 	await expect(frame.getByText("Connected", { exact: true })).toBeVisible();
 	await frame.getByRole("button", { name: "Open quantity form" }).click();
 	await expect(

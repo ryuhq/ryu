@@ -262,6 +262,7 @@ export function cronFireTimes(
 			.take(MAX_OCCURRENCES_PER_JOB)
 			.map((fire) => fire.toDate());
 	} catch {
+		// Documented: an unparseable expression projects no fires rather than crashing the calendar.
 		return [];
 	}
 }

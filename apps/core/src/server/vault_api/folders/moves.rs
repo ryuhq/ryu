@@ -100,7 +100,9 @@ pub(crate) async fn move_secret_with(ctx: &Ctx, name: &str, body: SecretMoveBody
     }
     let from = try_response!(coords_for(ctx, name, body.coords.clone()));
     let target = CoordsBody {
-        environment: body.to_environment.or_else(|| Some(from.environment.clone())),
+        environment: body
+            .to_environment
+            .or_else(|| Some(from.environment.clone())),
         path: body.to_path.or_else(|| Some(from.path.clone())),
         ..body.coords
     };

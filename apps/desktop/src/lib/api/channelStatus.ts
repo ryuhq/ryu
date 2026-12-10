@@ -68,6 +68,7 @@ function authToken(): string | null {
 	try {
 		return getActiveToken();
 	} catch {
+		// No readable storage reads as signed out; the loop retries later.
 		return null;
 	}
 }
@@ -155,6 +156,7 @@ async function pump(token: string, signal: AbortSignal): Promise<void> {
 			}
 		}
 	} finally {
+		// Cleanup only: a stream that already ended or failed has nothing to cancel.
 		await reader.cancel().catch(() => undefined);
 		reader.releaseLock();
 	}

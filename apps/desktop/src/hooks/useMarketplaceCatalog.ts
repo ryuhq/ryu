@@ -10,7 +10,9 @@
 // `loadMore` appends the next page while `hasMore` is true. A new kind or query
 // starts over at page one and abandons any in-flight page.
 
+import { useLiteralMessages } from "@ryu/i18n/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import {
 	fetchCatalogPage,
 	type MarketplaceCard,
@@ -66,6 +68,7 @@ export function useMarketplaceCatalog(
 	const [loadingMore, setLoadingMore] = useState(false);
 	const [error, setError] = useState<MarketplaceError | null>(null);
 	const activeRequestRef = useRef<AbortController | null>(null);
+	const tl = useLiteralMessages();
 
 	useEffect(() => {
 		const id = setTimeout(() => setDebouncedQuery(query), DEBOUNCE_MS);
@@ -129,18 +132,22 @@ export function useMarketplaceCatalog(
 			}
 			setItems((current) => appendUnique(current, page.items));
 			setNextCursor(page.nextCursor);
-		} catch {
-			// A failed next page keeps what is already shown; the control stays
-			// available so the user can retry.
+		} catch (e) {
+			// A failed next page keeps what is already shown and the control stays
+			// available so the user can retry, but the click must not fail silently.
+			if (!controller.signal.aborted) {
+				toastActionError(tl("Couldn't load more items"), e, tl);
+			}
 		} finally {
 			if (activeRequestRef.current === controller) {
 				activeRequestRef.current = null;
 				setLoadingMore(false);
 			}
 		}
-	}, [kind, debouncedQuery, nextCursor]);
+	}, [kind, debouncedQuery, nextCursor, tl]);
 
 	useEffect(() => {
+		// `load` records its own failures in `error`; nothing reaches here.
 		load().catch(() => undefined);
 		return () => {
 			activeRequestRef.current?.abort();

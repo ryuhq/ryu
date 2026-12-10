@@ -263,7 +263,8 @@ export function buildPluginHostRequestServices({
 				resolveJoin = resolve;
 				rejectJoin = reject;
 			});
-			// A transport can fail before the join await is reached.
+			// A transport can fail before the join await is reached. This only stops
+			// an unhandled rejection; the await below still throws it to the plugin.
 			void join.catch(() => undefined);
 			const timeout = window.setTimeout(() => {
 				rejectJoin(new Error("realtime join timed out"));

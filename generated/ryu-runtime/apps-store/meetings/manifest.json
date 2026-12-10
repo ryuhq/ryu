@@ -10,7 +10,7 @@
   "version": "0.2.0",
   "stability": "experimental",
   "category": "Communication",
-  "description": "Meeting notes: record → live transcript → AI notes, auto-saved into the Meetings Space so they stay editable and RAG-searchable. Also hosts Recaps: user-started, owner-only conversation recaps uploaded from a phone or watch.",
+  "description": "Records your meetings, shows a live transcript, and writes notes with AI. Notes are saved in the Meetings Space, where you can edit and search them. It also hosts Recaps, which only you can see, started from a phone or watch.",
   "tagline": "Record, transcribe, and write up your meetings",
   "keywords": ["meetings", "transcription", "notes", "recording"],
   "icon": "mic-01",
@@ -399,7 +399,7 @@
       {
         "id": "@ryu/meetings#meeting.started",
         "title": "Meeting started",
-        "description": "A meeting record was created and audio ingest began. Fires once per meeting on both paths: a live recording (Shadow capture is starting) and a file import, where it is followed within the same request by the transcription pass and meeting.ended — `app` is \"import\" in that case.",
+        "description": "A meeting record was created and audio ingest began. Fires once per meeting on both paths: a live recording (Shadow capture is starting) and a file import, where it is followed within the same request by the transcription pass and meeting.ended: `app` is \"import\" in that case.",
         "payload_example": {
           "meeting_id": "mtg_9f0c2a1b4d3e4f5a8b7c6d5e4f3a2b1c",
           "title": "Zoom call",
@@ -411,7 +411,7 @@
       {
         "id": "@ryu/meetings#meeting.ended",
         "title": "Meeting ended",
-        "description": "A meeting was finalized: capture stopped, notes were generated from the transcript, and the auto-title was applied — so the title here is the one the user sees. Fires again if the same meeting is finalized a second time (finalizing is not one-shot), and not at all when note generation failed. The transcript is NOT in the payload; read it from GET /api/meetings/{id}/transcript.",
+        "description": "A meeting was finalized: capture stopped, notes were generated from the transcript, and the auto-title was applied, so the title here is the one the user sees. Fires again if the same meeting is finalized a second time (finalizing is not one-shot), and not at all when note generation failed. The transcript is NOT in the payload; read it from GET /api/meetings/{id}/transcript.",
         "payload_example": {
           "meeting_id": "mtg_9f0c2a1b4d3e4f5a8b7c6d5e4f3a2b1c",
           "title": "Pricing review with Acme",
@@ -425,7 +425,7 @@
       {
         "id": "@ryu/meetings#notes.ready",
         "title": "Meeting notes filed",
-        "description": "The generated notes landed in the Meetings Space as an editable, RAG-searchable document, immediately after meeting.ended. Filing is best-effort, so this does NOT fire when the Space save failed — the notes still exist on the meeting record, they are just not mirrored. Subscribe here (not to meeting.ended) when you need a document to link to.",
+        "description": "The generated notes landed in the Meetings Space as an editable, RAG-searchable document, immediately after meeting.ended. Filing is best-effort, so this does NOT fire when the Space save failed. The notes still exist on the meeting record, they are just not mirrored. Subscribe here (not to meeting.ended) when you need a document to link to.",
         "payload_example": {
           "meeting_id": "mtg_9f0c2a1b4d3e4f5a8b7c6d5e4f3a2b1c",
           "title": "Pricing review with Acme",
@@ -446,7 +446,7 @@
       {
         "id": "meeting-templates",
         "title": "Meeting Notes",
-        "subtitle": "Note styles tuned to the kind of meeting you're in — pick the one that fits.",
+        "subtitle": "Note styles tuned to the kind of meeting you're in. Pick the one that fits.",
         "icon": "lucide:notebook-pen",
         "group": "catalog",
         "order": 70,
@@ -524,7 +524,7 @@
         "spec": {
           "view": "list-detail",
           "items": [],
-          "emptyText": "No meetings yet — record one from the desktop app.",
+          "emptyText": "No meetings yet. Record one from the desktop app.",
           "source": {
             "http": { "method": "GET", "path": "/api/meetings" },
             "items": "meetings",

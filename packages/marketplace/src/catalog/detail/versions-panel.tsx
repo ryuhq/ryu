@@ -189,6 +189,7 @@ export function HistoricalVersionInstallAction({
 					setConfirmOpen(true);
 					return;
 				}
+				// install() already shows every failure in its error line.
 				install().catch(() => undefined);
 			}}
 			size="sm"
@@ -221,6 +222,7 @@ export function HistoricalVersionInstallAction({
 					</AlertDialogHeader>
 					<AlertDialogFooter>
 						<AlertDialogCancel>Cancel</AlertDialogCancel>
+						{/* install() already shows every failure in its error line. */}
 						<AlertDialogAction onClick={() => install().catch(() => undefined)}>
 							Install version
 						</AlertDialogAction>

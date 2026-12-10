@@ -448,3 +448,110 @@ export function buildUsageRailSources({
 export function limitedAccounts(source: UsageRailSource): RailAccount[] {
 	return source.accounts.filter((account) => account.limited);
 }
+
+/** One account-wide limit window, taken over every account of a source. */
+export interface PoolWindowSummary {
+	/** The accounts that report this window. */
+	accounts: number;
+	key: string;
+	label: string;
+	/** The mean of what each of those accounts has left in it, 0 to 100. */
+	leftPercent: number;
+	/** The soonest reset still ahead among those accounts, or null. */
+	nextResetAt: string | null;
+}
+
+/** The whole of a source with several accounts, read as one pool. */
+export interface PoolSummary {
+	/**
+	 * What the pool has left, counted in whole accounts: the sum of what each
+	 * readable account has left in its tightest window, over 100.
+	 */
+	accountsLeft: number;
+	/** The soonest time a used-up account can serve again, or null. */
+	nextBackAt: string | null;
+	/** The accounts with a reading. */
+	readable: number;
+	/** Every account of the source, also those with no reading. */
+	total: number;
+	/** The readable accounts with no used-up account-wide window. */
+	usable: number;
+	/** Each account-wide window over the pool, the shortest first. */
+	windows: PoolWindowSummary[];
+}
+
+/** The earlier of two reset times still ahead of `now`. */
+function soonerReset(
+	current: string | null,
+	candidate: string | null,
+	now: number
+): string | null {
+	const at = candidate ? Date.parse(candidate) : Number.NaN;
+	if (Number.isNaN(at) || at <= now) {
+		return current;
+	}
+	return current === null || at < Date.parse(current) ? candidate : current;
+}
+
+/**
+ * The pool line of a source: how much the accounts have left together, how
+ * many can serve now, and when each window next resets somewhere in the pool.
+ * Pure, like the rest of this file: `now` only decides which resets are ahead.
+ */
+export function summarizePool(
+	source: Pick<UsageRailSource, "accounts">,
+	now = Date.now()
+): PoolSummary {
+	const readable = source.accounts.filter(
+		(account) => account.leftPercent !== null
+	);
+	let nextBackAt: string | null = null;
+	const windows = new Map<
+		string,
+		PoolWindowSummary & { leftTotal: number; seconds: number }
+	>();
+	for (const account of readable) {
+		if (account.limited) {
+			nextBackAt = soonerReset(nextBackAt, account.limitedUntil, now);
+		}
+		for (const usageWindow of accountWide(account.windows)) {
+			const entry = windows.get(usageWindow.label) ?? {
+				accounts: 0,
+				key: usageWindow.label,
+				label: usageWindow.label,
+				leftPercent: 0,
+				leftTotal: 0,
+				nextResetAt: null,
+				seconds: usageWindow.windowSeconds ?? Number.POSITIVE_INFINITY,
+			};
+			entry.accounts += 1;
+			entry.leftTotal += 100 - usageWindow.usedPercent;
+			entry.nextResetAt = soonerReset(
+				entry.nextResetAt,
+				usageWindow.resetsAt,
+				now
+			);
+			windows.set(usageWindow.label, entry);
+		}
+	}
+	return {
+		accountsLeft:
+			readable.reduce((sum, account) => sum + (account.leftPercent ?? 0), 0) /
+			100,
+		nextBackAt,
+		readable: readable.length,
+		total: source.accounts.length,
+		usable: readable.filter((account) => !account.limited).length,
+		windows: [...windows.values()]
+			.sort((a, b) =>
+				a.seconds === b.seconds ? 0 : Math.sign(a.seconds - b.seconds)
+			)
+			.map(({ accounts, key, label, leftTotal, nextResetAt }) => ({
+				accounts,
+				key,
+				label,
+				leftPercent: leftTotal / accounts,
+				nextResetAt,
+			})),
+	};
+}

@@ -2,7 +2,7 @@
 
 > Minimal RESP2 client for Ryu's pluggable state stores. Part of [Ryu](../../../README.md).
 
-[![License](https://shieldcn.dev/badge/License-Apache--2.0-73DC8C.svg?logo=apache&logoColor=white)](../../../apps/core/LICENSE)
+[![License](https://shieldcn.dev/badge/License-Apache--2.0-73DC8C.svg?logo=apache&logoColor=white)](../LICENSE)
 [![Stack](https://shieldcn.dev/badge/Rust-Crate-dea584.svg?logo=rust&logoColor=white)](../../../README.md)
 
 `ryu-redis-wire` speaks just enough of the Redis/Valkey protocol for Ryu's Redis-backed stores: the
@@ -36,4 +36,4 @@ cargo test -p ryu-redis-wire --features testing
 
 ## License
 
-Apache-2.0; see [LICENSE](../../../apps/core/LICENSE). © 2026 A Major Pte. Ltd.
+Apache-2.0; see [LICENSE](../LICENSE). © 2026 A Major Pte. Ltd.

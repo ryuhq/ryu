@@ -227,6 +227,7 @@ function systemTimeZone(): string {
 	try {
 		return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 	} catch {
+		// No Intl time zone support: UTC is the documented default.
 		return "UTC";
 	}
 }
@@ -349,6 +350,7 @@ export function readCompanionThemeTokens(
 		try {
 			return view?.localStorage?.getItem(key) ?? null;
 		} catch {
+			// Storage blocked: fall back to the host and system values below.
 			return null;
 		}
 	};

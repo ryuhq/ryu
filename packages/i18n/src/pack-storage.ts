@@ -7,6 +7,7 @@ export function readStoredPackId(): string | null {
 	try {
 		return localStorage.getItem(LANGUAGE_PACK_STORAGE_KEY);
 	} catch {
+		// Denied storage means no stored choice; the default language applies.
 		return null;
 	}
 }

@@ -36,6 +36,7 @@ import {
 	useWorktreeDiff,
 	useWorktreeStatus,
 } from "@/src/hooks/useGitStatus.ts";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import type { ApiTarget } from "@/src/lib/api/client.ts";
 import {
 	checkoutBranch,
@@ -151,13 +152,19 @@ export function WorkspacePicker({
 			if (folderReadOnly) {
 				return;
 			}
-			// Browsed paths come from Core's own listing; on a transient activation
-			// failure keep the current folder rather than clearing it.
-			setFolder(selected).catch(() => {
-				// no-op
+			// Browsed paths come from Core's own listing; on an activation failure
+			// keep the current folder rather than clearing it, and say why.
+			setFolder(selected).catch((error: unknown) => {
+				toastActionError(
+					tl("Couldn't switch to {label}", {
+						label: selected.split(PATH_SEP).at(-1) || selected,
+					}),
+					error,
+					tl
+				);
 			});
 		},
-		[folderReadOnly, setFolder]
+		[folderReadOnly, setFolder, tl]
 	);
 
 	// Branch state. Branch / dirty / line counts all come from the shared git
@@ -240,6 +247,7 @@ export function WorkspacePicker({
 			setPickerOpen((current) => (next ? id : current === id ? null : current));
 			if (next && id === "branch" && folder && isRepo) {
 				setBranchError(null);
+				// fetchGitBranches answers no branches instead of rejecting.
 				loadBranches().catch(() => undefined);
 			}
 		},
@@ -285,6 +293,7 @@ export function WorkspacePicker({
 			setCreatingBranch(false);
 			if (result.success) {
 				invalidateGitStatus(folder);
+				// A refresh of the list only; the new branch is already checked out.
 				loadBranches().catch(() => undefined);
 				closeMenus();
 				return null;

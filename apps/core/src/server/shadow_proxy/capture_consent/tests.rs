@@ -283,3 +283,70 @@ async fn a_shadow_that_cannot_restart_is_stopped() {
     assert_eq!(apply(&stuck).await, Applied::Failed);
     assert!(stuck.is_running());
 }
+
+/// What a client on this device sends to the consent route. The in-process
+/// request has no connect info, so it counts as a local peer.
+fn consent_post(body: &str, mark: Option<&'static str>) -> Request {
+    let mut builder = axum::http::Request::builder()
+        .method(Method::POST)
+        .uri("/api/shadow/capture/consent");
+    if let Some(mark) = mark {
+        builder = builder.header(mark, "1");
+    }
+    builder
+        .body(axum::body::Body::from(body.to_owned()))
+        .unwrap()
+}
+
+#[tokio::test]
+async fn a_tool_call_changes_nothing_even_from_this_device() {
+    let shadow = FakeShadow::new(true, true, true);
+    for mark in [
+        crate::tool_exec::consent_route_guard::TOOL_CALL_HEADER,
+        crate::self_api::SELF_API_CALL_HEADER,
+    ] {
+        for enabled in [true, false] {
+            let directory = tempfile::tempdir().unwrap();
+            let body = format!(r#"{{"kind":"microphone","enabled":{enabled}}}"#);
+            let response = post(&shadow, directory.path(), consent_post(&body, Some(mark))).await;
+            assert_eq!(response.status(), StatusCode::FORBIDDEN, "{mark} {enabled}");
+            let bytes = axum::body::to_bytes(response.into_body(), MAX_REQUEST_BYTES)
+                .await
+                .unwrap();
+            let answer: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+            assert_eq!(answer["error"]["code"], "capture_consent_not_from_a_tool");
+            assert!(!record_path(directory.path()).exists(), "{mark} {enabled}");
+        }
+    }
+    // The running Shadow was neither restarted nor stopped.
+    assert_eq!(shadow.restarts.load(Ordering::SeqCst), 0);
+    assert_eq!(shadow.stops.load(Ordering::SeqCst), 0);
+}
+
+#[tokio::test]
+async fn the_same_request_without_a_tool_mark_is_saved() {
+    let shadow = FakeShadow::new(false, true, true);
+    let directory = tempfile::tempdir().unwrap();
+    let body = r#"{"kind":"microphone","enabled":true}"#;
+    let response = post(&shadow, directory.path(), consent_post(body, None)).await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let stored = read_record(&record_path(directory.path()));
+    assert_eq!(
+        stored
+            .decision("microphone")
+            .map(|decision| decision.enabled),
+        Some(true)
+    );
+    assert!(stored.decision("screen").is_none());
+}
+
+#[test]
+fn only_kinds_no_person_decided_count_as_on_by_configuration() {
+    let on = |stored: &Stored| kinds_on_by_configuration(stored, [true, true, false, false]);
+    assert_eq!(on(&Stored::Missing), ["screen", "microphone"]);
+    // A person's decision, on or off, is not "by configuration".
+    assert_eq!(on(&decided(&[("screen", false)])), ["microphone"]);
+    assert!(on(&decided(&[("screen", true), ("microphone", true)])).is_empty());
+    assert!(on(&Stored::Unusable).is_empty());
+    assert!(kinds_on_by_configuration(&Stored::Missing, [false; 4]).is_empty());
+}

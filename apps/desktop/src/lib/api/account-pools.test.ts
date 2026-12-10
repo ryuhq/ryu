@@ -4,7 +4,11 @@
 
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import type { AccountPoolMember } from "./account-pools.ts";
+import type {
+	AccountPoolCatalog,
+	AccountPoolMember,
+	SubagentAccountMode,
+} from "./account-pools.ts";
 import type { ApiTarget } from "./client.ts";
 
 // The client module graph loads react-dom. Register the DOM before it loads,
@@ -16,14 +20,17 @@ if (!GlobalRegistrator.isRegistered) {
 const {
 	accountPoolsUnsupported,
 	agentAccountMode,
+	agentSubagentAccounts,
 	createAccountPool,
 	deleteAccountPool,
 	fetchAccountPools,
+	liveSessionsOn,
 	memberKey,
 	moveBackup,
 	setAgentAccountMode,
 	setAgentAccountPool,
 	supportsAutoMode,
+	supportsSubagentAccounts,
 	toggleMember,
 	updateAccountPool,
 } = await import("./account-pools.ts");
@@ -245,5 +252,117 @@ describe("Auto and backup models", () => {
 		expect(moveBackup(list, 0, -1)).toBe(list);
 		expect(moveBackup(list, 2, 1)).toBe(list);
 		expect(list).toEqual([OPUS, SONNET, GPT]);
+	});
+});
+
+describe("accounts for subagents", () => {
+	const HOME = { accountId: "home", providerId: "claude-pro-max" };
+	const SPARE = { accounts: [HOME], id: "pool-2", name: "Spare" };
+	const MODES: SubagentAccountMode[] = ["same", "spread", "pool"];
+	const base: AccountPoolCatalog = {
+		agents: { security: "pool-1" },
+		auto: ["writer"],
+		backups: {},
+		maxBackups: 8,
+		maxPoolAccounts: 200,
+		maxPools: 50,
+		pools: [POOL, SPARE],
+	};
+
+	it("reads the stored choices, the modes and the live sessions", async () => {
+		const catalog: AccountPoolCatalog = {
+			...base,
+			liveSessions: [{ ...MEMBER, sessions: 3 }],
+			subagentModes: MODES,
+			subagents: {
+				security: { mode: "pool", poolId: "pool-2" },
+				writer: { mode: "same" },
+			},
+		};
+		respond = () => Response.json(catalog);
+		const read = await fetchAccountPools(target);
+		expect(read).toEqual(catalog);
+		expect(supportsSubagentAccounts(read)).toBe(true);
+		expect(liveSessionsOn(read, MEMBER)).toBe(3);
+		expect(liveSessionsOn(read, HOME)).toBe(0);
+		// The same account id under another provider is another account.
+		const other = { accountId: "work", providerId: "chatgpt" };
+		expect(liveSessionsOn(read, other)).toBe(0);
+	});
+
+	it("knows a Core that does not spread subagents by the missing modes", () => {
+		expect(supportsSubagentAccounts(base)).toBe(false);
+		expect(liveSessionsOn(base, MEMBER)).toBe(0);
+	});
+
+	it("refuses a mode Core does not have", async () => {
+		respond = () =>
+			Response.json({ ...base, subagents: { security: { mode: "random" } } });
+		await expect(fetchAccountPools(target)).rejects.toBeDefined();
+	});
+
+	it("gives Core's default when nothing is stored", () => {
+		const catalog: AccountPoolCatalog = { ...base, subagentModes: MODES };
+		// A pool or Auto: each subagent gets an account of its own.
+		expect(agentSubagentAccounts(catalog, "security")).toEqual({
+			mode: "spread",
+		});
+		expect(agentSubagentAccounts(catalog, "writer")).toEqual({
+			mode: "spread",
+		});
+		// Neither: nothing to spread over, so they share the agent's account.
+		expect(agentSubagentAccounts(catalog, "other")).toEqual({ mode: "same" });
+	});
+
+	it("gives the stored choice, and the default for a pool that is gone", () => {
+		const catalog: AccountPoolCatalog = {
+			...base,
+			subagents: {
+				other: { mode: "pool", poolId: "pool-2" },
+				security: { mode: "same" },
+				writer: { mode: "pool", poolId: "deleted" },
+			},
+		};
+		expect(agentSubagentAccounts(catalog, "security")).toEqual({
+			mode: "same",
+		});
+		expect(agentSubagentAccounts(catalog, "other")).toEqual({
+			mode: "pool",
+			poolId: "pool-2",
+		});
+		expect(agentSubagentAccounts(catalog, "writer")).toEqual({
+			mode: "spread",
+		});
+	});
+
+	it("sends the choice beside the agent's mode, and only when given", async () => {
+		respond = (call) =>
+			Response.json({
+				agentId: "security",
+				backups: [],
+				mode: "none",
+				poolId: null,
+				...(call.body as object),
+			});
+		const saved = await setAgentAccountMode(target, "security", {
+			mode: "pool",
+			poolId: "pool-1",
+			subagents: { mode: "pool", poolId: "pool-2" },
+		});
+		expect(saved.subagents).toEqual({ mode: "pool", poolId: "pool-2" });
+		await setAgentAccountMode(target, "security", {
+			mode: "auto",
+			subagents: { mode: "same" },
+		});
+		await setAgentAccountMode(target, "security", { mode: "auto" });
+		expect(calls.map((call) => call.body)).toEqual([
+			{
+				mode: "pool",
+				poolId: "pool-1",
+				subagents: { mode: "pool", poolId: "pool-2" },
+			},
+			{ mode: "auto", subagents: { mode: "same" } },
+			{ mode: "auto" },
+		]);
 	});
 });

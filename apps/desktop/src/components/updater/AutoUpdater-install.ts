@@ -39,6 +39,7 @@ export function showPreparedUpdatePrompt(
 		button: {
 			title: "Install and restart",
 			onClick: () => {
+				// installUpdate shows its own failure toast; nothing reaches here.
 				installUpdate(verdict, tl, options).catch(() => undefined);
 			},
 		},
@@ -176,6 +177,8 @@ export async function installUpdate(
 		verdict.html_url ?? "https://ryuhq.com/downloads?ref=ryu-app";
 	let progressId: ReturnType<typeof sileo.info> | undefined;
 	try {
+		// An unreadable prepared artifact counts as none: the install below
+		// downloads and verifies a fresh one, so nothing is lost.
 		const prepared = await getPreparedAppUpdate().catch(() => null);
 		if (prepared?.version !== verdict.latest) {
 			if (prepared) {
@@ -249,6 +252,7 @@ export async function installUpdate(
 			button: {
 				title: "Retry",
 				onClick: () => {
+					// A failed retry raises this same toast again from the catch above.
 					installUpdate(verdict, tl, options).catch(() => undefined);
 				},
 			},

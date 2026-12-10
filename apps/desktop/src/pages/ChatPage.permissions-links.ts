@@ -3,12 +3,14 @@ import type {
 	ContributedSelectionAction,
 } from "@ryu/blocks/desktop/agent-elements/types.ts";
 import { toast } from "@ryu/ui/components/sileo.tsx";
+import { registerRyuServiceHosts } from "@ryu/ui/lib/ryu-utm-source.ts";
 import { useCallback, useMemo, useState } from "react";
 import { openExternal, previewLinkMetadata } from "@/lib/tauri-bridge.ts";
 import type { ActivePermission } from "@/src/components/chat/PermissionPrompt.tsx";
 import { pluginCompanionPath } from "@/src/hooks/usePluginContributions.ts";
 import { respondPermission } from "@/src/lib/api/acp.ts";
 import type { PluginSelectionAction } from "@/src/lib/api/plugins.ts";
+import { openChatWebsiteLink } from "@/src/lib/chat-website-link.ts";
 import { openContributedLink } from "@/src/lib/contributed-link-handler.ts";
 import { basename, readProjectFile } from "@/src/lib/files.ts";
 import { permissionPartKey } from "@/src/lib/interface-live-tab.ts";
@@ -76,6 +78,15 @@ export function useChatPermissionsAndLinks({
 		() => new Set()
 	);
 	const permissionNodeUrl = activeNode.url;
+	// Links to the node this chat talks to and to the page the app itself runs
+	// on (a web build on its own domain) are Ryu's own and are never tagged.
+	// Named while rendering, before the transcript below renders its links;
+	// the list only grows, so repeating the call changes nothing.
+	registerRyuServiceHosts(
+		activeNode.url,
+		chatTarget.url,
+		globalThis.location?.origin ?? ""
+	);
 	const answeredPermissions = useInterfaceDetailStore(
 		(state) => state.answeredPermissions
 	);
@@ -174,18 +185,25 @@ export function useChatPermissionsAndLinks({
 		},
 		[chatFolder, openTab]
 	);
+	// `href` carries Ryu's source tag for an agent's link. An app's panel (the
+	// in-app browser) and the system browser open that same address.
 	const handleOpenWebsiteLink = useCallback(
 		async (href: string) => {
-			const opened = await openContributedLink(
-				chatTarget,
-				pluginContributions.dock_panels,
+			const opened = await openChatWebsiteLink(
+				{
+					openInApp: (address) =>
+						openContributedLink(
+							chatTarget,
+							pluginContributions.dock_panels,
+							address
+						),
+					openInBrowser: openExternal,
+				},
 				href
-			).catch(() => null);
+			);
 			if (opened) {
 				useDockPanelRequestStore.getState().open(opened.kind, opened.label);
-				return;
 			}
-			await openExternal(href).catch(() => undefined);
 		},
 		[chatTarget, pluginContributions.dock_panels]
 	);

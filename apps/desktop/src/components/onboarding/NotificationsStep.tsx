@@ -17,6 +17,7 @@ import {
 	useRyuOnboardingPersona,
 } from "@/src/components/onboarding/RyuOnboardingPersona.tsx";
 import { useAppSurface } from "@/src/contexts/app-surface-context.tsx";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import {
 	detectDeviceOs,
 	notificationOnboardingCopy,
@@ -95,6 +96,8 @@ export function NotificationsStep({
 					setPermission(current);
 				}
 			})
+			// "default" keeps the Enable button, and Enable asks the OS for the
+			// real answer, so an unreadable permission loses nothing.
 			.catch(() => undefined);
 		return () => {
 			cancelled = true;
@@ -176,7 +179,16 @@ export function NotificationsStep({
 				{showSettingsLink && (
 					<OnboardingCta
 						onClick={() => {
-							openNotificationSettings().catch(() => undefined);
+							const title = tl("Couldn't open notification settings");
+							// It answers false rather than throwing when the OS refuses.
+							openNotificationSettings().then(
+								(opened) => {
+									if (!opened) {
+										toastActionError(title, undefined, tl);
+									}
+								},
+								(error: unknown) => toastActionError(title, error, tl)
+							);
 						}}
 						tone="secondary"
 						type="button"

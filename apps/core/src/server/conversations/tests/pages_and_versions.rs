@@ -298,6 +298,52 @@ async fn branched_pages_read_only_returned_payloads_and_preserve_cursor_order() 
     );
 }
 
+/// A branched thread is decrypted after the store lock is released, like a
+/// flat one, so a long page load never holds up the other chats' reads and
+/// streaming checkpoints.
+#[tokio::test]
+async fn branched_reads_open_their_payloads_after_releasing_the_store_lock() {
+    use crate::server::conversations::message_reads::CONTENT_OPENS_UNDER_LOCK;
+
+    let store = ConversationStore::open_in_memory().unwrap();
+    let (u, _a) = seed_flat(&store, "conv-lock").await;
+    let edited = store
+        .edit_user_message("conv-lock", &u, "q1-edited")
+        .await
+        .unwrap()
+        .expect("edit returns new id");
+    store
+        .append_message("conv-lock", "assistant", "a2", Some("agent-x"), None, None)
+        .await
+        .unwrap();
+    assert!(store.active_leaf("conv-lock").await.unwrap().is_some());
+
+    CONTENT_OPENS_UNDER_LOCK.with(|count| count.set(0));
+    store.content_reads.store(0, Ordering::Relaxed);
+    let thread = store.get_active_messages("conv-lock").await.unwrap();
+    assert_eq!(thread.len(), 2);
+    assert_eq!(thread[0].content, "q1-edited");
+    assert_eq!(thread[0].sibling_count, 2);
+    assert_eq!(thread[1].content, "a2");
+    let page = store
+        .get_conversation_message_page("conv-lock", None, 20)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(page.messages.len(), 2);
+    assert_eq!(page.messages[0].content, "q1-edited");
+    let window = store
+        .message_window("conv-lock", &edited, 1, 1)
+        .await
+        .unwrap()
+        .expect("the edited turn is on the selected thread");
+    assert_eq!(window.messages.len(), 2);
+    assert_eq!(window.messages[window.target_index].content, "q1-edited");
+    // Each of the three reads opened its two messages, none under the lock.
+    assert_eq!(store.content_reads.load(Ordering::Relaxed), 6);
+    assert_eq!(CONTENT_OPENS_UNDER_LOCK.with(|count| count.get()), 0);
+}
+
 #[tokio::test]
 async fn flat_conversation_stays_flat_until_edited() {
     let store = ConversationStore::open_in_memory().unwrap();

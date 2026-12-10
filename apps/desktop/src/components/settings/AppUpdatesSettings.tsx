@@ -97,7 +97,8 @@ export function AppUpdatesSettings() {
 		void (async () => {
 			// The app's own version comes from Tauri. Outside a Tauri shell (the
 			// browser dev server) that call rejects, so fall back to Core's
-			// reported version rather than showing nothing.
+			// reported version rather than showing nothing. With neither, the row
+			// shows no version, which is the truth.
 			const [appVersion, info, enabled, booked] = await Promise.all([
 				getVersion().catch(() => null),
 				getVersionInfo(target).catch(() => null),
@@ -111,6 +112,8 @@ export function AppUpdatesSettings() {
 			savedAutomaticDownload.current = enabled;
 			setAutomaticDownload(enabled);
 			setPending(booked);
+			// Only refreshes the prepared-update notice; on failure it keeps its last
+			// value and installUpdate reads the prepared build again anyway.
 			await getPreparedAppUpdate().catch(() => null);
 		})();
 		return () => {
@@ -129,6 +132,7 @@ export function AppUpdatesSettings() {
 			() => undefined,
 			() => undefined
 		);
+		// A rejected write is a refusal: rolled back and toasted below.
 		const saved = await write.catch(() => false);
 		if (saved) {
 			savedAutomaticDownload.current = next;
@@ -302,6 +306,7 @@ export function AppUpdatesSettings() {
 				return;
 			}
 			if (!(await verdictAppliesToApp(verdict))) {
+				// Best-effort refresh of the notice; the result shown is the toast.
 				await getPreparedAppUpdate().catch(() => null);
 				sileo.success({ title: "Ryu is up to date" });
 				return;
@@ -352,6 +357,7 @@ export function AppUpdatesSettings() {
 				}
 				installPreparedDisabled={checking}
 				installPreparedLabel={APP_UPDATE_INSTALL_ACTION}
+				// Each handler below toasts its own failures, so the catches drop nothing.
 				onCancelDeferredInstall={
 					pending
 						? () => {

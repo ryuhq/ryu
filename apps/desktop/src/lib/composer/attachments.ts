@@ -90,6 +90,7 @@ export async function resolveAcceptAttribute(
 		acceptCache.set(target.url, accept);
 		return accept;
 	} catch {
+		// Unable to ask: the documented fallback list, uncached so the next mount asks again.
 		return FALLBACK_ACCEPT;
 	}
 }
@@ -243,6 +244,7 @@ async function looksLikeUtf8Text(file: File): Promise<boolean> {
 		new TextDecoder("utf-8", { fatal: true }).decode(sample, { stream: true });
 		return true;
 	} catch {
+		// A fatal decode means the sample is not UTF-8, which is the answer.
 		return false;
 	}
 }

@@ -8,6 +8,7 @@ import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { FileTypeIcon } from "@ryu/blocks/desktop/agent-elements/file-type-icon.tsx";
 import { useLiteralMessages } from "@ryu/i18n/react";
 import { Button } from "@ryu/ui/components/button.tsx";
+import { withRyuUtmSource } from "@ryu/ui/lib/ryu-utm-source.ts";
 import { cn } from "@ryu/ui/lib/utils.ts";
 import { type ReactNode, useId, useState } from "react";
 import { openExternal } from "@/lib/tauri-bridge.ts";
@@ -298,12 +299,16 @@ export function SourceItemRow({ item }: { item: SourceItem }) {
 		);
 	}
 	const url = item.url;
+	// The address is an agent's (a citation or a tool's input), so it opens as
+	// the same link does in the reply: with Ryu's source tag, unless it points
+	// to the node the chat page named or to another address the rules leave
+	// alone. The row's text, its tooltip and its id keep the agent's address.
 	return (
 		<li>
 			<button
 				className={PANEL_ROW}
 				onClick={() => {
-					Promise.resolve(openExternal(url)).catch(() => {
+					Promise.resolve(openExternal(withRyuUtmSource(url))).catch(() => {
 						/* the link stays visible; nothing else to do */
 					});
 				}}

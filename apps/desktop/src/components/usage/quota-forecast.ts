@@ -127,6 +127,31 @@ export function forecastQuotaPool(
 }
 
 /**
+ * The soonest reset still ahead of `now` among the account-wide windows of
+ * the accounts' live readings: when the pool next gets headroom back.
+ */
+export function nextPoolReset(
+	accounts: readonly SubscriptionUsageAccount[],
+	now = Date.now()
+): number | null {
+	let soonest: number | null = null;
+	for (const account of accounts) {
+		const snapshot = account.snapshot;
+		if (!snapshot?.available) {
+			continue;
+		}
+		for (const window of snapshot.windows) {
+			const at = window.resetsAt ? Date.parse(window.resetsAt) : Number.NaN;
+			if (window.model || Number.isNaN(at) || at <= now) {
+				continue;
+			}
+			soonest = soonest === null ? at : Math.min(soonest, at);
+		}
+	}
+	return soonest;
+}
+
+/**
  * "45m" / "3h 10m" / "2d 4h" until `at`, for pace projections (in the active
  * locale's own short units outside English).
  */

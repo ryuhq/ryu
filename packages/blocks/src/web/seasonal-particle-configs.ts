@@ -16,6 +16,13 @@ export interface ParticleKind {
 	sway: Range;
 	/** Relative share of the particles. */
 	weight: number;
+	/**
+	 * Sideways wind in px/s. A kind with wind falls like snow (see
+	 * seasonal-snowfall.ts): `speed` and `wind` are the ranges its flakes ease
+	 * between, and it has no sway, lifetime or fading, so `sway` and `life` are
+	 * not used.
+	 */
+	wind?: Range;
 }
 
 export interface ParticleConfig {
@@ -165,21 +172,25 @@ export const SEASON_PARTICLES: Record<Season, ParticleConfig> = {
 			},
 		],
 	},
-	// Soft snow. On the light theme it is a pale blue-grey so it still shows.
+	// Snow, with the count, size, speed, wind and dark-theme color that
+	// jiaweing.com and amajor.ai use (react-snowfall's defaults, per second
+	// instead of per frame). That color is near white, so the light theme keeps
+	// a pale blue-grey that still shows.
 	christmas: {
 		direction: "down",
-		count: 70,
+		count: 50,
 		kinds: [
 			{
 				shape: "flake",
 				weight: 1,
 				colors: (isDark) =>
 					isDark
-						? ["rgba(255, 255, 255, 0.9)", "rgba(226, 232, 240, 0.8)"]
+						? ["#dee4fd"]
 						: ["rgba(148, 163, 184, 0.75)", "rgba(125, 211, 252, 0.6)"],
-				size: [1, 4],
-				speed: [20, 60],
-				sway: [10, 40],
+				size: [0.5, 3],
+				speed: [60, 180],
+				wind: [-30, 120],
+				sway: [0, 0],
 				life: [40, 40],
 			},
 		],

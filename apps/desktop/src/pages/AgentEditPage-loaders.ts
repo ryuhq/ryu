@@ -7,6 +7,7 @@ import { fetchAgent, fetchAgentTools } from "@/src/lib/api/agents.ts";
 import { fetchMcpTools } from "@/src/lib/api/mcp.ts";
 import { listSkills } from "@/src/lib/api/skills.ts";
 import { fetchSpaces } from "@/src/lib/api/spaces.ts";
+import { reportError } from "@/src/lib/crash.ts";
 import type { AgentEditBase } from "./AgentEditPage-base.ts";
 import type { AgentEditComposio } from "./AgentEditPage-composio.ts";
 import type { AgentEditFormState } from "./AgentEditPage-form-state.ts";
@@ -69,6 +70,8 @@ export function useAgentEditLoaders(
 				const names = mcpTools.map((t) => t.name);
 				setAvailableTools(names.length > 0 ? names : FALLBACK_TOOLS);
 			} catch {
+				// The built-in tool list keeps the picker usable; saved tools are
+				// kept as configured, never filtered by this list.
 				setAvailableTools(FALLBACK_TOOLS);
 			} finally {
 				setToolsLoading(false);
@@ -83,7 +86,10 @@ export function useAgentEditLoaders(
 			setSkillsLoading(true);
 			try {
 				setAvailableSkills(await listSkills(target));
-			} catch {
+			} catch (error) {
+				// An empty picker keeps the form usable, but it reads as "no skills
+				// installed", so the failed read is reported instead of vanishing.
+				reportError(error, { tags: { area: "agent-editor-skills" } });
 				setAvailableSkills([]);
 			} finally {
 				setSkillsLoading(false);
@@ -137,7 +143,9 @@ export function useAgentEditLoaders(
 			try {
 				const spaces = await fetchSpaces(target);
 				setAvailableSpaces(spaces.map((s) => ({ id: s.id, name: s.name })));
-			} catch {
+			} catch (error) {
+				// An empty list reads as "no Spaces", so report the failed read.
+				reportError(error, { tags: { area: "agent-editor-spaces" } });
 				setAvailableSpaces([]);
 			}
 		};
@@ -160,6 +168,7 @@ export function useAgentEditLoaders(
 			try {
 				const [record, toolList] = await Promise.all([
 					fetchAgent(target, agentId),
+					// Optional health detail: null only hides the MCP tool rows.
 					fetchAgentTools(target, agentId).catch(() => null),
 				]);
 				if (

@@ -157,8 +157,7 @@ pub fn load(conn: &Connection) -> Result<Vec<NamespaceLock>> {
             id: row.get(0)?,
             // A scope this binary does not parse keeps its row under a scope
             // no request names rather than dropping the lock.
-            scope: SecretScope::from_str(&row.get::<_, String>(1)?)
-                .unwrap_or(SecretScope::Project),
+            scope: SecretScope::from_str(&row.get::<_, String>(1)?).unwrap_or(SecretScope::Project),
             scope_id: row.get(2)?,
             environment: row.get(3)?,
             path: row.get(4)?,

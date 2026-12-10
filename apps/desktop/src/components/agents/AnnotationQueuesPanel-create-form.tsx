@@ -109,6 +109,7 @@ export function CreateQueueForm({
 				<Button
 					disabled={busy || name.trim() === ""}
 					onClick={() => {
+						// create shows its own failure (ErrorLine) and never rejects.
 						create().catch(() => undefined);
 					}}
 					size="sm"

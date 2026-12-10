@@ -9,7 +9,7 @@
   "name": "Simulators",
   "version": "0.1.15",
   "stability": "experimental",
-  "description": "Drive iOS Simulators (macOS + Xcode) and Android Emulators from a workspace tab. Ryu runs the device-control toolchain (`simctl`, `adb`) as a local sidecar and exposes the grant-gated `simulator.control` capability: list/boot devices, install & launch apps, open deep links, screenshot, and (Android) tap/swipe/type. The desktop Simulator panel shows whichever platform the connected node supports.",
+  "description": "Control iOS Simulators (on a Mac with Xcode) and Android Emulators from a workspace tab. Start devices, install and launch apps, open links and take screenshots. On Android you can also tap, swipe and type.",
   "keywords": ["ios", "android", "simulator", "emulator", "mobile"],
   "icon": "smart-phone-01",
   "iconDither": { "from": 11, "to": "transparent", "direction": "down" },

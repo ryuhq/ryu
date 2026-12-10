@@ -108,9 +108,15 @@ async fn a_role_change_between_the_check_and_the_target_read_is_refused() {
     let (revoked, ()) = tokio::join!(store.dynamic_revoke(&id, &actor), change);
     let error = revoked.unwrap_err();
     assert!(
-        matches!(error.downcast_ref::<VaultError>(), Some(VaultError::Conflict(_))),
+        matches!(
+            error.downcast_ref::<VaultError>(),
+            Some(VaultError::Conflict(_))
+        ),
         "{error:#}"
     );
-    assert!(seen.lock().unwrap().is_empty(), "the revoke reached the target");
+    assert!(
+        seen.lock().unwrap().is_empty(),
+        "the revoke reached the target"
+    );
     assert!(store.lease_get(&id).await.unwrap().revoked_at.is_none());
 }

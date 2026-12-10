@@ -10,10 +10,10 @@
 #
 # The os-arch labels match Core's updater (`update::platform_tag` / install.rs
 # platform_slug) so asset names line up across trains. On macOS the label is
-# MACOS_PLAT when set (the rolling workflows build on Apple Silicon
-# `macos-latest` and pass `macos-aarch64`); otherwise it follows `uname -m`, so
-# the stable release's macos-15 (Apple Silicon) and macos-15-intel legs are each
-# labelled accurately.
+# MACOS_PLAT when set; no workflow sets it today. Otherwise it follows
+# `uname -m`, so the Apple Silicon and the Intel leg of each workflow are each
+# labelled accurately. Never set it in a matrix that has both legs: they would
+# upload the same name and replace each other.
 #
 # A Linux binary is packaged only when it starts on glibc 2.39 (Ubuntu 24.04,
 # what v0.5.1 needs). The canary of 26 Nov 2026 was linked on ubuntu-latest

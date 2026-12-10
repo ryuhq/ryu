@@ -1,0 +1,48 @@
+diff --git a/v4/classic/external.cjs b/v4/classic/external.cjs
+index 15a0faa..c8be408 100644
+--- a/v4/classic/external.cjs
++++ b/v4/classic/external.cjs
+@@ -67,7 +67,6 @@ Object.defineProperty(exports, "deepPartial", { enumerable: true, get: function
+ var in_out_js_1 = require("./in-out.cjs");
+ Object.defineProperty(exports, "input", { enumerable: true, get: function () { return in_out_js_1.input; } });
+ Object.defineProperty(exports, "output", { enumerable: true, get: function () { return in_out_js_1.output; } });
+-exports.locales = __importStar(require("../locales/index.cjs"));
+ // iso must be exported from top-level https://github.com/colinhacks/zod/issues/4491
+ var iso_js_1 = require("./iso.cjs");
+ Object.defineProperty(exports, "ZodISODateTime", { enumerable: true, get: function () { return iso_js_1.ZodISODateTime; } });
+diff --git a/v4/classic/external.d.cts b/v4/classic/external.d.cts
+index 7e9ce5e..f844c52 100644
+--- a/v4/classic/external.d.cts
++++ b/v4/classic/external.d.cts
+@@ -12,7 +12,6 @@ export { toJSONSchema } from "../core/json-schema-processors.cjs";
+ export { fromJSONSchema } from "./from-json-schema.cjs";
+ export { deepPartial } from "./deep-partial.cjs";
+ export { input, output } from "./in-out.cjs";
+-export * as locales from "../locales/index.cjs";
+ export { ZodISODateTime, ZodISODate, ZodISOTime, ZodISODuration } from "./iso.cjs";
+ export * as iso from "./iso.cjs";
+ export type { ZodCoercedString, ZodCoercedNumber, ZodCoercedBigInt, ZodCoercedBoolean, ZodCoercedDate, } from "./coerce.cjs";
+diff --git a/v4/classic/external.d.ts b/v4/classic/external.d.ts
+index 8b5af44..e335dc4 100644
+--- a/v4/classic/external.d.ts
++++ b/v4/classic/external.d.ts
+@@ -12,7 +12,6 @@ export { toJSONSchema } from "../core/json-schema-processors.js";
+ export { fromJSONSchema } from "./from-json-schema.js";
+ export { deepPartial } from "./deep-partial.js";
+ export { input, output } from "./in-out.js";
+-export * as locales from "../locales/index.js";
+ export { ZodISODateTime, ZodISODate, ZodISOTime, ZodISODuration } from "./iso.js";
+ export * as iso from "./iso.js";
+ export type { ZodCoercedString, ZodCoercedNumber, ZodCoercedBigInt, ZodCoercedBoolean, ZodCoercedDate, } from "./coerce.js";
+diff --git a/v4/classic/external.js b/v4/classic/external.js
+index 435be16..af256c9 100644
+--- a/v4/classic/external.js
++++ b/v4/classic/external.js
+@@ -10,7 +10,6 @@ export { fromJSONSchema } from "./from-json-schema.js";
+ export { deepPartial } from "./deep-partial.js";
+ // Types and values both, from one module — re-exporting the types from core would collide.
+ export { input, output } from "./in-out.js";
+-export * as locales from "../locales/index.js";
+ // iso must be exported from top-level https://github.com/colinhacks/zod/issues/4491
+ export { ZodISODateTime, ZodISODate, ZodISOTime, ZodISODuration } from "./iso.js";
+ export * as iso from "./iso.js";

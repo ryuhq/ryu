@@ -46,7 +46,7 @@ export function registerAppearanceThemeSettings(): void {
 			try {
 				localStorage.setItem("theme", APPEARANCE_DEFAULTS.themeMode);
 			} catch {
-				// best-effort
+				// Storage blocked or full; the theme below still resets for this session.
 			}
 			themeModeSetter?.(APPEARANCE_DEFAULTS.themeMode);
 		},

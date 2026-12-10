@@ -126,6 +126,8 @@ export function MeetingsSettings() {
 		[templates]
 	);
 
+	// Each update and save below rolls back and toasts its own failure, so it
+	// never rejects and the `.catch(() => undefined)` in the switches drops nothing.
 	const updateTemplate = useCallback(async (next: string | null) => {
 		if (next === null) {
 			return;

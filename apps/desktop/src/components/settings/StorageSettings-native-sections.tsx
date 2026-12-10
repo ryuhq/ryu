@@ -9,6 +9,7 @@ import {
 	SettingsItem,
 	SettingsSection,
 } from "@/src/components/settings/shared/settings-items.tsx";
+import { toastActionError } from "@/src/lib/action-error.ts";
 import {
 	humanBytes,
 	type PickedTarget,
@@ -82,6 +83,7 @@ export function renderChangeLocationBody({
 					<Button
 						disabled={busy || !picked.validation.ok}
 						onClick={() => {
+							// doMigrate and doSwitch toast their own failures.
 							doMigrate().catch(() => undefined);
 						}}
 						size="sm"
@@ -148,7 +150,13 @@ export function NativeStorageSections({
 								<Button
 									disabled={busy}
 									onClick={() => {
-										pickFolder().catch(() => undefined);
+										pickFolder().catch((error: unknown) => {
+											toastActionError(
+												tl("Couldn't choose a folder"),
+												error,
+												tl
+											);
+										});
 									}}
 									size="sm"
 									variant="ghost"
@@ -218,7 +226,9 @@ export function NativeStorageSections({
 							<Button
 								disabled={busy}
 								onClick={() => {
-									doImport().catch(() => undefined);
+									doImport().catch((error: unknown) => {
+										toastActionError(tl("Restore failed"), error, tl);
+									});
 								}}
 								size="sm"
 								variant="ghost"
