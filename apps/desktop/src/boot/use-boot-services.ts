@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { initAnalytics } from "@/src/lib/analytics.ts";
 import { initCrashReporting } from "@/src/lib/crash.ts";
+import { startPendingPrivacySync } from "@/src/lib/pending-privacy-sync.ts";
 import { startSettingsSync } from "@/src/lib/settings-sync/engine.ts";
 import { reloadWhenSettingsOwnerChanges } from "@/src/lib/settings-sync/owner-reload.ts";
 import { useNodeStore } from "../store/useNodeStore.ts";
@@ -28,6 +29,9 @@ export function useBootServices(setNodesReady: (ready: boolean) => void): void {
 		// window's switch or another window's), before any of them can write.
 		const stopOwnerReload = reloadWhenSettingsOwnerChanges();
 		const stopSettingsSync = startSettingsSync();
+		// Web build: privacy choices kept in the browser while no node answered
+		// go to the active node once it comes online. A no-op on desktop.
+		const stopPrivacySync = startPendingPrivacySync();
 		let active = true;
 		let unlisten: (() => void) | undefined;
 		// The gate inside the store makes a too-early `list_nodes` wait for Tauri's
@@ -54,6 +58,7 @@ export function useBootServices(setNodesReady: (ready: boolean) => void): void {
 			active = false;
 			unlisten?.();
 			stopSettingsSync();
+			stopPrivacySync();
 			stopOwnerReload();
 		};
 	}, [initNodes]);

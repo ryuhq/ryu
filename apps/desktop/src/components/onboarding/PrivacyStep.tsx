@@ -13,6 +13,13 @@
 // This unit owns the onboarding explanation and controls only, exactly like
 // PrivacySettings: no analytics SDK, crash reporter, or OTLP exporter is wired
 // here.
+//
+// The web build often has no node that can hold these preferences (no local
+// node, and the shared Ryu Cloud Core is not the user's node). There the step
+// never blocks on a node: when the prefs cannot be read or written it keeps the
+// choices in the browser (`browser-privacy-choices.ts`), applies them to the
+// live gates, and lets the user finish. The choices reach the node's
+// preferences once one answers (`pending-privacy-sync.ts`).
 
 import {
 	OnboardingActions,
@@ -46,9 +53,25 @@ import {
 	setDiagnosticsExportEnabled,
 	setProductAnalyticsEnabled,
 } from "@/src/lib/api/preferences.ts";
+import {
+	isWebSurface,
+	type PrivacyChoice,
+	type PrivacyChoices,
+	readBrowserPrivacyChoices,
+	readPendingPrivacyChoices,
+	recordBrowserPrivacyChoice,
+	syncPendingPrivacyChoices,
+} from "@/src/lib/browser-privacy-choices.ts";
 import { setCrashReportingEnabled } from "@/src/lib/crash.ts";
 import { ActivationStepShell } from "./ActivationStepShell.tsx";
 import { privacySaveFailureToast } from "./privacy-save-failure-copy.ts";
+
+/**
+ * How long the web build waits for a node to return the privacy prefs before it
+ * keeps the choices in the browser instead. A missing local node usually fails
+ * at once; this bounds a node that accepts the connection but never answers.
+ */
+export const WEB_PRIVACY_LOAD_TIMEOUT_MS = 4000;
 
 interface PrivacyStepProps {
 	/** Onboarding is finishing; the step locks so the user can't double-submit. */
@@ -80,7 +103,11 @@ export function PrivacyStep({ busy = false, onContinue }: PrivacyStepProps) {
 	const [loadError, setLoadError] = useState<string | null>(null);
 	const [loadAttempt, setLoadAttempt] = useState(0);
 	const [saving, setSaving] = useState(false);
-	type Choice = "analytics" | "community" | "crashes" | "export";
+	// Web build only: no node holds the prefs, so the choices live in the
+	// browser until one does. Nothing waits on a node in this mode.
+	const [browserMode, setBrowserMode] = useState(false);
+	const browser = useRef(false);
+	type Choice = PrivacyChoice;
 	const [failedWrite, setFailedWrite] = useState<{
 		choice: Choice;
 		next: boolean;
@@ -118,46 +145,117 @@ export function PrivacyStep({ busy = false, onContinue }: PrivacyStepProps) {
 		setSaving(false);
 		setFailedWrite(null);
 		setLoadError(null);
+		browser.current = false;
+		setBrowserMode(false);
+		const web = isWebSurface();
+		const stale = () =>
+			cancelled || !mounted.current || currentTarget.current !== target;
+		let settled = false;
+		const show = (choices: PrivacyChoices) => {
+			acknowledged.current = { ...choices };
+			setProductAnalytics(choices.analytics);
+			setCommunityStats(choices.community);
+			setCrashReports(choices.crashes);
+			setDiagnosticsExport(choices.export);
+			setAnalyticsEnabled(choices.analytics);
+			setCrashReportingEnabled(choices.crashes);
+		};
+		// Web build: no node answered, so the step runs on the browser's choices.
+		const fallBackToBrowser = () => {
+			if (settled || stale()) {
+				return;
+			}
+			settled = true;
+			show(readBrowserPrivacyChoices());
+			browser.current = true;
+			setBrowserMode(true);
+		};
+		const timer = web
+			? setTimeout(fallBackToBrowser, WEB_PRIVACY_LOAD_TIMEOUT_MS)
+			: undefined;
 		Promise.all([
 			getProductAnalyticsEnabled(target),
 			getCommunityStatsEnabled(target),
 			getCrashReportsEnabled(target),
 			getDiagnosticsExportEnabled(target),
 		])
-			.then(([analytics, community, crashes, exportOn]) => {
-				if (cancelled || !mounted.current || currentTarget.current !== target) {
-					return;
-				}
-				acknowledged.current = {
+			.then(async ([analytics, community, crashes, exportOn]) => {
+				let choices: PrivacyChoices = {
 					analytics,
 					community,
 					crashes,
 					export: exportOn,
 				};
-				setProductAnalytics(analytics);
-				setCommunityStats(community);
-				setCrashReports(crashes);
-				setDiagnosticsExport(exportOn);
-				setAnalyticsEnabled(analytics);
-				setCrashReportingEnabled(crashes);
+				if (web) {
+					// Choices made earlier without a node go to this node first, so
+					// the step shows what the user picked rather than the node's
+					// defaults. Any the node refuses keep the browser running.
+					const pending = readPendingPrivacyChoices();
+					if (Object.keys(pending).length > 0) {
+						const left = await syncPendingPrivacyChoices(target);
+						if (Object.keys(left).length > 0) {
+							fallBackToBrowser();
+							return;
+						}
+						choices = { ...choices, ...pending };
+					}
+				}
+				if (settled || stale()) {
+					return;
+				}
+				settled = true;
+				show(choices);
 				ready.current = target;
 				setReadyTarget(target);
 			})
 			.catch(() => {
-				if (cancelled || !mounted.current || currentTarget.current !== target) {
+				if (stale()) {
+					return;
+				}
+				if (web) {
+					fallBackToBrowser();
 					return;
 				}
 				setLoadError(
 					"Couldn't load your privacy choices. Check your connection and retry."
 				);
+			})
+			.finally(() => {
+				if (timer !== undefined) {
+					clearTimeout(timer);
+				}
 			});
 		return () => {
 			cancelled = true;
+			if (timer !== undefined) {
+				clearTimeout(timer);
+			}
 		};
 	}, [target, loadAttempt]);
 
 	const saveChoice = useCallback(
 		async (choice: Choice, next: boolean, retry = false) => {
+			if (browser.current) {
+				if (!mounted.current || busyRef.current) {
+					return;
+				}
+				const setters = {
+					analytics: setProductAnalytics,
+					community: setCommunityStats,
+					crashes: setCrashReports,
+					export: setDiagnosticsExport,
+				};
+				setters[choice](next);
+				if (choice === "analytics") {
+					setAnalyticsEnabled(next);
+				}
+				if (choice === "crashes") {
+					setCrashReportingEnabled(next);
+				}
+				acknowledged.current[choice] = next;
+				recordBrowserPrivacyChoice(choice, next);
+				return;
+			}
 			if (
 				!mounted.current ||
 				currentTarget.current !== target ||
@@ -205,9 +303,21 @@ export function PrivacyStep({ busy = false, onContinue }: PrivacyStepProps) {
 				await writes[choice](target, next);
 				if (current()) {
 					acknowledged.current[choice] = next;
+					if (isWebSurface()) {
+						recordBrowserPrivacyChoice(choice, next, { pending: false });
+					}
 				}
 			} catch {
 				if (!current()) {
+					return;
+				}
+				if (isWebSurface()) {
+					// The node stopped answering. Keep the choice in the browser and
+					// carry on without it rather than block the step on a node.
+					acknowledged.current[choice] = next;
+					recordBrowserPrivacyChoice(choice, next);
+					browser.current = true;
+					setBrowserMode(true);
 					return;
 				}
 				apply(previous);
@@ -240,8 +350,9 @@ export function PrivacyStep({ busy = false, onContinue }: PrivacyStepProps) {
 		(next: boolean) => saveChoice("export", next),
 		[saveChoice]
 	);
-	const locked =
-		busy || readyTarget !== target || saving || failedWrite !== null;
+	const locked = browserMode
+		? busy
+		: busy || readyTarget !== target || saving || failedWrite !== null;
 
 	// Open the published privacy/data page in the browser so the reference is a
 	// real, followable link rather than a dead file path.
@@ -252,12 +363,15 @@ export function PrivacyStep({ busy = false, onContinue }: PrivacyStepProps) {
 	}, []);
 
 	const handleContinue = useCallback(() => {
+		if (busyRef.current) {
+			return;
+		}
 		if (
-			busyRef.current ||
-			ready.current !== target ||
-			currentTarget.current !== target ||
-			pending.current ||
-			failed.current
+			!browser.current &&
+			(ready.current !== target ||
+				currentTarget.current !== target ||
+				pending.current ||
+				failed.current)
 		) {
 			return;
 		}
@@ -287,7 +401,7 @@ export function PrivacyStep({ busy = false, onContinue }: PrivacyStepProps) {
 							Retry
 						</Button>
 					</div>
-				) : readyTarget === target ? null : (
+				) : readyTarget === target || browserMode ? null : (
 					<p aria-live="polite" className="text-muted-foreground text-sm">
 						Loading privacy choices…
 					</p>
@@ -310,7 +424,7 @@ export function PrivacyStep({ busy = false, onContinue }: PrivacyStepProps) {
 						</Button>
 					</div>
 				) : null}
-				{saving ? (
+				{saving && !browserMode ? (
 					<p aria-live="polite" className="text-muted-foreground text-sm">
 						Saving privacy choice…
 					</p>
