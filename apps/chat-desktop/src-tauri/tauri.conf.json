@@ -1,0 +1,46 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Ryu",
+  "mainBinaryName": "Ryu",
+  "version": "0.1.0",
+  "identifier": "com.ryuhq.chat",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "publisher": "A Major Pte. Ltd.",
+    "copyright": "Copyright © 2026 A Major Pte. Ltd.",
+    "category": "Productivity",
+    "shortDescription": "Ryu",
+    "longDescription": "The Ryu chat app (chat.ryuhq.com) in its own desktop window.",
+    "homepage": "https://chat.ryuhq.com",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "11.0",
+      "signingIdentity": "-"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      },
+      "wix": {
+        "language": "en-US"
+      }
+    }
+  }
+}

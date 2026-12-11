@@ -1,0 +1,29 @@
+[package]
+name = "ryu-chat-desktop"
+version = "0.1.0"
+description = "Ryu for Windows and macOS: chat.ryuhq.com in its own window"
+authors = ["A Major Pte. Ltd."]
+edition = "2021"
+rust-version = "1.77.2"
+publish = false
+
+[lib]
+name = "ryu_chat_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-opener = "2"
+
+# Standalone crate: keep it out of any parent Cargo workspace.
+[workspace]
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "s"
+strip = "symbols"
