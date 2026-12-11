@@ -8,15 +8,15 @@ import {
 } from "./app-update-policy.ts";
 
 describe("desktop app update copy", () => {
-	it("explains that background downloading still asks before install", () => {
+	it("explains when a background download installs", () => {
 		expect(APP_UPDATE_DOWNLOAD_TITLE).toBe("Download updates automatically");
 		expect(APP_UPDATE_DOWNLOAD_DESCRIPTION).toBe(
-			"Download updates in the background. Ryu asks before installing and restarting."
+			"Download updates in the background. Ryu installs them when it restarts or quits, never while local work is running."
 		);
 		expect(APP_UPDATE_DOWNLOAD_ARIA_LABEL).toBe(
 			"Download app updates automatically"
 		);
-		expect(APP_UPDATE_INSTALL_ACTION).toBe("Install and restart");
+		expect(APP_UPDATE_INSTALL_ACTION).toBe("Restart to update");
 	});
 
 	it("makes the new preference discoverable from app settings search", () => {

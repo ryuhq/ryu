@@ -342,9 +342,10 @@ export function AppUpdatesSettings() {
 	return (
 		<div className="space-y-6">
 			<p className="text-muted-foreground text-sm">
-				App updates can restart the local runtime and stop running chats, tools,
-				and workflows. Ryu asks before installation so you can keep working.
-				Remote nodes continue running.
+				App updates can restart the local runtime. Ryu checks for updates every
+				4 hours and installs a downloaded update when you restart or quit Ryu,
+				never while local chats, tools, or workflows are running. Remote nodes
+				continue running.
 			</p>
 			<UpdatesView
 				automaticUpdateAriaLabel={APP_UPDATE_DOWNLOAD_ARIA_LABEL}

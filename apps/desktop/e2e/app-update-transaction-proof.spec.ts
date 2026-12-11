@@ -159,9 +159,9 @@ test("cancelling the native update keeps the verified update ready", async ({
 		page.getByText(/App updates can restart the local runtime/)
 	).toBeVisible({ timeout: 60_000 });
 	await expect(
-		page.getByRole("button", { name: "Install and restart" })
+		page.getByRole("button", { name: "Restart to update" })
 	).toBeEnabled();
-	await page.getByRole("button", { name: "Install and restart" }).click();
+	await page.getByRole("button", { name: "Restart to update" }).click();
 	await expect
 		.poll(() =>
 			page.evaluate(() =>
@@ -170,7 +170,7 @@ test("cancelling the native update keeps the verified update ready", async ({
 		)
 		.toBe(true);
 	await expect(
-		page.getByRole("button", { name: "Install and restart" })
+		page.getByRole("button", { name: "Restart to update" })
 	).toBeEnabled();
 	await expect(page.getByText("Update failed", { exact: true })).toHaveCount(0);
 	await expect(page.getByText("Update installed", { exact: true })).toHaveCount(
@@ -198,14 +198,14 @@ test("failed preparation offers retry and leaves the update ready", async ({
 	await page.goto("/app-update-transaction-proof.html?failure=1", {
 		waitUntil: "domcontentloaded",
 	});
-	await page.getByRole("button", { name: "Install and restart" }).click();
+	await page.getByRole("button", { name: "Restart to update" }).click();
 	await expect(page.getByText("Update failed", { exact: true })).toBeVisible();
 	await page.getByText("Update failed", { exact: true }).hover();
 	await expect(
 		page.getByText(/The previous runtime remains available/)
 	).toBeVisible();
 	await expect(
-		page.getByRole("button", { name: "Install and restart" })
+		page.getByRole("button", { name: "Restart to update" })
 	).toBeEnabled();
 	expect(
 		await page.evaluate(() =>
@@ -242,7 +242,7 @@ test("mounted renderer waits for runtime health before acknowledging startup", a
 	).toBe(false);
 	await expect(page.getByText("Verifying your update")).toBeVisible();
 	await expect(
-		page.getByRole("button", { name: "Install and restart" })
+		page.getByRole("button", { name: "Restart to update" })
 	).toHaveCount(0);
 	await page.evaluate(() => {
 		window.updateProofRuntimeReady = true;
@@ -255,7 +255,7 @@ test("mounted renderer waits for runtime health before acknowledging startup", a
 		)
 		.toBe(true);
 	await expect(
-		page.getByRole("button", { name: "Install and restart" })
+		page.getByRole("button", { name: "Restart to update" })
 	).toHaveCount(0);
 	await page.screenshot({
 		path: proofPath("app-update-transactions/startup-awaiting-commit.png"),
@@ -266,7 +266,7 @@ test("mounted renderer waits for runtime health before acknowledging startup", a
 		window.updateProofCommitted = true;
 	});
 	await expect(
-		page.getByRole("button", { name: "Install and restart" })
+		page.getByRole("button", { name: "Restart to update" })
 	).toBeEnabled();
 	await page.screenshot({
 		path: proofPath("app-update-transactions/startup-ready.png"),
@@ -281,7 +281,7 @@ test("failed startup verification keeps work closed", async ({ page }) => {
 	);
 	await expect(page.getByText("Update verification stopped")).toBeVisible();
 	await expect(
-		page.getByRole("button", { name: "Install and restart" })
+		page.getByRole("button", { name: "Restart to update" })
 	).toHaveCount(0);
 	expect(
 		await page.evaluate(() =>
@@ -300,7 +300,7 @@ test("ordinary launch opens work without an update acknowledgement", async ({
 }) => {
 	await page.goto("/app-update-transaction-proof.html?ordinary=1");
 	await expect(
-		page.getByRole("button", { name: "Install and restart" })
+		page.getByRole("button", { name: "Restart to update" })
 	).toBeEnabled();
 	await expect(page.getByText("Verifying your update")).toHaveCount(0);
 	const calls = await page.evaluate(() => window.updateProofCalls);
@@ -413,7 +413,7 @@ for (const retryAction of ["Settings", "notification"] as const) {
 		page,
 	}) => {
 		await page.goto("/app-update-transaction-proof.html?failure=1");
-		const install = page.getByRole("button", { name: "Install and restart" });
+		const install = page.getByRole("button", { name: "Restart to update" });
 		await expect(install).toBeEnabled();
 		await install.click();
 		await expect(

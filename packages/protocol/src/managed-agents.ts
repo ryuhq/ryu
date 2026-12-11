@@ -20,7 +20,6 @@ export const MANAGED_AGENT_BACKENDS = [
 	"openai",
 	"gemini",
 	"ryu_node",
-	"ryu_serverless",
 ] as const;
 
 export const MANAGED_AGENT_VENDOR_PROVIDERS = [
@@ -227,7 +226,6 @@ export const MANAGED_AGENTS_ERROR_STATUS = {
 	session_limit_reached: 429,
 	stream_limit_reached: 429,
 	internal_error: 500,
-	backend_not_implemented: 501,
 	vendor_error: 502,
 	managed_agents_disabled: 503,
 	backend_disabled: 503,
@@ -638,14 +636,11 @@ export type RyuNodeEnvironmentConfigInput = Omit<
 	"runAsUserId"
 >;
 
-export type RyuServerlessEnvironmentConfig = Record<string, never>;
-
 export interface ManagedAgentBackendConfigMap {
 	anthropic: AnthropicEnvironmentConfig;
 	gemini: GeminiEnvironmentConfig;
 	openai: OpenAiEnvironmentConfig;
 	ryu_node: RyuNodeEnvironmentConfig;
-	ryu_serverless: RyuServerlessEnvironmentConfig;
 }
 
 /** Config shapes after input parsing (defaults filled, `runAsUserId` dropped). */
@@ -654,7 +649,6 @@ export interface ManagedAgentBackendConfigInputMap {
 	gemini: GeminiEnvironmentConfig;
 	openai: OpenAiEnvironmentConfig;
 	ryu_node: RyuNodeEnvironmentConfigInput;
-	ryu_serverless: RyuServerlessEnvironmentConfig;
 }
 
 export type ManagedAgentEnvironment = {
@@ -1566,10 +1560,6 @@ const ryuNodeConfigSchema = wireObject(
 	})
 );
 
-const ryuServerlessConfigSchema = wireObject({}, true).transform(
-	(): RyuServerlessEnvironmentConfig => ({})
-);
-
 /** Closed config schema per backend, each typed by its input contract. */
 type EnvironmentConfigSchemaMap = {
 	readonly [B in ManagedAgentBackend]: z.ZodType<
@@ -1582,7 +1572,6 @@ const environmentConfigSchemas: EnvironmentConfigSchemaMap = {
 	openai: openAiConfigSchema,
 	gemini: geminiConfigSchema,
 	ryu_node: ryuNodeConfigSchema,
-	ryu_serverless: ryuServerlessConfigSchema,
 } as const;
 
 const byokCredentialSchema = wireObject(
@@ -1644,15 +1633,6 @@ const createEnvironmentSchema: z.ZodType<CreateManagedAgentEnvironmentInput> =
 				backend: z.literal("ryu_node"),
 				credential: noneCredentialSchema.default({ source: "none" }),
 				config: ryuNodeConfigSchema,
-			},
-			true
-		),
-		wireObject(
-			{
-				...environmentCommonFields,
-				backend: z.literal("ryu_serverless"),
-				credential: noneCredentialSchema.default({ source: "none" }),
-				config: ryuServerlessConfigSchema.prefault({}),
 			},
 			true
 		),

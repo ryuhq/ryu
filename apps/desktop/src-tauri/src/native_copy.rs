@@ -1,5 +1,5 @@
-//! Localized copy for the native shell: tray labels, the quit and app-update
-//! confirmations, and the macOS application menu.
+//! Localized copy for the native shell: tray labels, the quit confirmation,
+//! and the macOS application menu.
 //!
 //! Rust carries no catalog. The webview translates every label with the UI
 //! language and hands the finished strings over through [`set_native_copy`]
@@ -34,12 +34,6 @@ pub(crate) mod ids {
     pub const QUIT_CANCEL: &str = "quit.cancel";
     /// Plural base: the stored ids are `quit.message.<category>`.
     pub const QUIT_MESSAGE: &str = "quit.message";
-    pub const UPDATE_TITLE: &str = "update.title";
-    pub const UPDATE_CONFIRM: &str = "update.confirm";
-    pub const UPDATE_CANCEL: &str = "update.cancel";
-    /// Plural base: the stored ids are `update.messageActive.<category>`.
-    pub const UPDATE_MESSAGE_ACTIVE: &str = "update.messageActive";
-    pub const UPDATE_MESSAGE_IDLE: &str = "update.messageIdle";
     pub const MENU_ABOUT: &str = "menu.about";
     pub const MENU_SERVICES: &str = "menu.services";
     pub const MENU_HIDE: &str = "menu.hide";
@@ -77,10 +71,6 @@ const ENGLISH: &[(&str, &str)] = &[
     (ids::QUIT_TITLE, "Quit Ryu?"),
     (ids::QUIT_CONFIRM, "Quit anyway"),
     (ids::QUIT_CANCEL, "Keep working"),
-    (ids::UPDATE_TITLE, "Install update and restart Ryu?"),
-    (ids::UPDATE_CONFIRM, "Update and restart"),
-    (ids::UPDATE_CANCEL, "Keep working"),
-    (ids::UPDATE_MESSAGE_IDLE, "Installing this app update restarts Ryu. Any local chats, tools, and workflows running when it restarts will stop. Finish your work first or update now. Remote nodes continue running."),
     (ids::MENU_ABOUT, "About {app}"),
     (ids::MENU_SERVICES, "Services"),
     (ids::MENU_HIDE, "Hide {app}"),
@@ -110,11 +100,6 @@ const ENGLISH_PLURALS: &[(&str, &str, &str)] = &[
         ids::QUIT_MESSAGE,
         "{count} local task is still running. Quitting Ryu will stop it. Keep the app open until it finishes, or quit anyway.",
         "{count} local tasks are still running. Quitting Ryu will stop them. Keep the app open until they finish, or quit anyway.",
-    ),
-    (
-        ids::UPDATE_MESSAGE_ACTIVE,
-        "{count} local task is running. Installing this app update restarts Ryu and stops local chats, tools, and workflows, including work waiting for approval. Finish your work first or update now. Remote nodes continue running.",
-        "{count} local tasks are running. Installing this app update restarts Ryu and stops local chats, tools, and workflows, including work waiting for approval. Finish your work first or update now. Remote nodes continue running.",
     ),
 ];
 
@@ -294,20 +279,6 @@ pub(crate) fn quit_confirmation(active: u64) -> ConfirmCopy {
         message: plural(ids::QUIT_MESSAGE, active),
         confirm: label(ids::QUIT_CONFIRM),
         cancel: label(ids::QUIT_CANCEL),
-    }
-}
-
-/// Install an app update, which restarts Ryu and stops `active` local runs.
-pub(crate) fn update_confirmation(active: u64) -> ConfirmCopy {
-    ConfirmCopy {
-        title: label(ids::UPDATE_TITLE),
-        message: if active > 0 {
-            plural(ids::UPDATE_MESSAGE_ACTIVE, active)
-        } else {
-            label(ids::UPDATE_MESSAGE_IDLE)
-        },
-        confirm: label(ids::UPDATE_CONFIRM),
-        cancel: label(ids::UPDATE_CANCEL),
     }
 }
 

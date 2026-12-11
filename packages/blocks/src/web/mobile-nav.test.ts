@@ -71,6 +71,7 @@ test("sheets mirror the desktop menus: the same groups, items, and summaries", a
 	const { PRODUCT_SHEET, RESOURCE_SHEET } = await import("./mobile-nav.tsx");
 	const { PRODUCT_NAV_GROUPS } = await import("./data/product-realms.ts");
 	const { resourceCategories } = await import("./data/resources.tsx");
+	const { hasEvents, hasOpenRoles } = await import("./data/company.ts");
 
 	// Available products only (early-access ones stay on /products), then Features.
 	expect(PRODUCT_SHEET.map((group) => group.title)).toEqual([
@@ -98,11 +99,12 @@ test("sheets mirror the desktop menus: the same groups, items, and summaries", a
 		...resourceCategories,
 		"Company",
 	]);
+	// Careers and Events are listed only while they hold a role or an event.
 	expect(RESOURCE_SHEET.at(-1)?.links.map((link) => link.href)).toEqual([
 		"/about",
-		"/careers",
+		...(hasOpenRoles() ? ["/careers"] : []),
 		"/press",
-		"/events",
+		...(hasEvents() ? ["/events"] : []),
 	]);
 	expect(
 		RESOURCE_SHEET.find((group) => group.title === "Learn")?.links.map(

@@ -77,7 +77,9 @@ describe("appUpdateErrorSentence", () => {
 		const wireNames = [...rust.matchAll(/\(\w+, "([a-z_]+)"\)/g)].map(
 			(match) => match[1] ?? ""
 		);
-		expect(wireNames.length).toBeGreaterThanOrEqual(15);
+		// 14 since the native install confirmation (`confirm_failed`) was removed:
+		// clicking "Restart to update" is the consent.
+		expect(wireNames.length).toBeGreaterThanOrEqual(14);
 		for (const code of wireNames) {
 			expect(appUpdateErrorSentence({ code }, tl)).toStartWith("«");
 		}

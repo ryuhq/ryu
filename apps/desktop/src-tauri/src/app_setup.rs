@@ -13,7 +13,7 @@ use crate::core_lifecycle::{resolve_core_binary, CoreState};
 use crate::window_chrome::apply_macos_titlebar_mask;
 use crate::{
     clips_quick_attach, notification_identity, profile, quick_capture, standalone, startup, tray,
-    update_recovery,
+    update_recovery, update_resume,
 };
 
 /// Runs once the app is built, before the event loop starts.
@@ -27,6 +27,9 @@ pub(crate) fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Erro
     if startup::should_start_hidden(app) {
         let _ = win.hide();
     }
+    // The first launch after an app update puts the main window back where
+    // it was before the restart (once; see `update_resume`).
+    update_resume::restore_at_startup(app.handle());
     #[cfg(not(target_os = "macos"))]
     win.create_overlay_titlebar().unwrap();
     #[cfg(target_os = "macos")]

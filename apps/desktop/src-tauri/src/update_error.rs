@@ -47,8 +47,6 @@ pub enum AppUpdateErrorCode {
     RuntimeRestartFailed,
     /// The recovery guard did not take over the install.
     HandoffFailed,
-    /// The install confirmation could not be shown or answered.
-    ConfirmFailed,
 }
 
 /// A coded failure: `{ "code": "...", "values"?: {...}, "detail"?: "..." }`.
@@ -172,7 +170,6 @@ mod tests {
             (RuntimeStillRunning, "runtime_still_running"),
             (RuntimeRestartFailed, "runtime_restart_failed"),
             (HandoffFailed, "handoff_failed"),
-            (ConfirmFailed, "confirm_failed"),
         ] {
             assert_eq!(serde_json::to_value(code).unwrap(), wire);
         }

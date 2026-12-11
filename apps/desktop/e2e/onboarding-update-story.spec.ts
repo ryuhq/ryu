@@ -18,7 +18,7 @@ test.describe("desktop onboarding update step", () => {
 			})
 		).toBeChecked();
 		await expect(
-			page.getByRole("button", { name: "Install and restart" })
+			page.getByRole("button", { name: "Restart to update" })
 		).toBeVisible();
 		await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
 	});

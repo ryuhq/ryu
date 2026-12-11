@@ -251,7 +251,7 @@ export default function MobileNavSheets({
 				{open ? (
 					<motion.div
 						animate={{ opacity: 1, y: 0 }}
-						className="absolute start-3 end-3 bottom-full z-50 mb-8"
+						className="absolute start-2 end-2 bottom-full z-50 mb-8"
 						exit={{ opacity: 0, y: 24 }}
 						initial={{ opacity: 0, y: 24 }}
 						key="sheet"

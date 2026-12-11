@@ -382,14 +382,14 @@ test("with automatic download off, Check for updates offers the download instead
 		title: `Update available — v${LATEST}`,
 		button: { title: "Download update" },
 	});
-	expect(button("Install and restart")).toBeUndefined();
+	expect(button("Restart to update")).toBeUndefined();
 });
 
-test("with automatic download on, Check for updates stages the release and offers Install and restart", async () => {
+test("with automatic download on, Check for updates stages the release and offers Restart to update", async () => {
 	await mount();
 	await act(async () => button("Check for updates")?.click());
 	await until(
-		() => button("Install and restart") !== undefined,
+		() => button("Restart to update") !== undefined,
 		"The staged update was never offered for install"
 	);
 	expect(commands("prepare_app_update").map((c) => c.args)).toEqual([

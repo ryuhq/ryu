@@ -9,7 +9,6 @@ import type { LiteralMessage } from "@ryu/i18n/react";
 export type AppUpdateErrorCode =
 	| "already_waiting"
 	| "cache_failed"
-	| "confirm_failed"
 	| "download_failed"
 	| "feed_moved"
 	| "handoff_failed"
@@ -93,8 +92,6 @@ export function appUpdateErrorSentence(
 			);
 		case "handoff_failed":
 			return tl("Ryu couldn't hand the update to its installer. Try again.");
-		case "confirm_failed":
-			return tl("Ryu couldn't ask before installing the update. Try again.");
 		default:
 			return null;
 	}

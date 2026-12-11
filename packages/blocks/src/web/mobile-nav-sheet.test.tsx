@@ -16,6 +16,7 @@ mock.module("next/navigation", () => ({
 const { act } = await import("react");
 const { createRoot } = await import("react-dom/client");
 const { MobileNav } = await import("./mobile-nav.tsx");
+const { hasEvents, hasOpenRoles } = await import("./data/company.ts");
 
 afterAll(async () => {
 	if (registeredDom) {
@@ -262,16 +263,18 @@ test("on a company page the Resources sheet opens on its Company group", async (
 		const links = Array.from(
 			company?.querySelectorAll<HTMLAnchorElement>("a[href]") ?? []
 		);
+		// Careers and Events are listed only while they hold a role or an event.
 		expect(links.map((link) => link.getAttribute("href"))).toEqual([
 			"/about",
-			"/careers",
+			...(hasOpenRoles() ? ["/careers"] : []),
 			"/press",
-			"/events",
+			...(hasEvents() ? ["/events"] : []),
 		]);
 		// Internal pages open in this tab, each name over its summary.
 		expect(links.some((link) => link.hasAttribute("target"))).toBe(false);
-		expect(links[2]?.textContent).toContain("Press");
-		expect(links[2]?.textContent).toContain(
+		const press = links.find((link) => link.getAttribute("href") === "/press");
+		expect(press?.textContent).toContain("Press");
+		expect(press?.textContent).toContain(
 			"Company facts, announcements, and brand files."
 		);
 	} finally {

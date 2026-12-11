@@ -88,10 +88,6 @@
         "backend": "ryu_node",
         "credential": { "source": "none" },
         "config": { "nodeId": "4f0c2a9e-6d4b-4f1e-9a63-2b8f0d7c5e11" }
-      },
-      "ryu_serverless": {
-        "name": "serverless-preview",
-        "backend": "ryu_serverless"
       }
     },
     "updateEnvironment": {
@@ -319,18 +315,6 @@
         "archivedAt": null,
         "createdAt": "2026-10-10T12:00:00.000Z",
         "updatedAt": "2026-10-10T12:00:00.000Z"
-      },
-      "ryu_serverless": {
-        "id": "menv_726bafce455850785a20deb6a7267dcb",
-        "name": "serverless-preview",
-        "description": null,
-        "backend": "ryu_serverless",
-        "credential": { "source": "none" },
-        "config": {},
-        "revision": 1,
-        "archivedAt": "2026-10-10T13:00:00.000Z",
-        "createdAt": "2026-10-10T12:00:00.000Z",
-        "updatedAt": "2026-10-10T13:00:00.000Z"
       }
     },
     "credential": {

@@ -269,9 +269,6 @@ describe("native shell copy", () => {
 		expect(copy?.labels["quit.message.one"]).toBe(
 			"{count} local task is still running. Quitting Ryu will stop it. Keep the app open until it finishes, or quit anyway."
 		);
-		expect(copy?.labels["update.messageActive.other"]).toStartWith(
-			"{count} local tasks are running."
-		);
 	});
 
 	it("tells the shell whether the language was chosen explicitly", async () => {

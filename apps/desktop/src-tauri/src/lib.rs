@@ -46,6 +46,7 @@ mod tray;
 mod update_handoff;
 mod update_install_worker;
 mod update_recovery;
+mod update_resume;
 mod update_schedule;
 mod webview_locale;
 mod win_process;
@@ -126,6 +127,7 @@ pub fn run() {
         .manage(window_registry::WindowRegistry::default())
         .manage(tab_transfer::TabTransfers::default())
         .manage(app_update::AppUpdateState::default())
+        .manage(update_resume::UpdateResumeState::default())
         // Single-instance MUST be the first plugin. On Windows/Linux a `ryu://`
         // link spawns a second process; this forwards the URL to the live
         // instance (the deep-link plugin's `onOpenUrl` fires there) and the

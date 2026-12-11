@@ -48,10 +48,12 @@ type AppUpdateNativeCommand =
 	| "get_prepared_app_update"
 	| "prepare_app_update"
 	| "install_prepared_app_update"
-	| "clear_prepared_app_update";
+	| "clear_prepared_app_update"
+	| "get_active_local_run_count";
 type AppUpdateNativeArgs =
 	| { enabled: boolean }
-	| { request: PrepareAppUpdateRequest };
+	| { request: PrepareAppUpdateRequest }
+	| { resumeRoute: string };
 
 export type PreparedAppUpdateSnapshot =
 	| { kind: "empty" }
@@ -191,9 +193,17 @@ export class AppUpdatePreparationCoordinator {
 		return operation;
 	}
 
-	async install(): Promise<boolean | null> {
+	/**
+	 * Install the prepared artifact. `null` means nothing started and the
+	 * prepared update is kept: local work began running, so the caller waits.
+	 * `resumeRoute` is reopened once after the update restart.
+	 */
+	async install(resumeRoute?: string): Promise<boolean | null> {
 		const operationId = ++this.nextOperationId;
-		const value = await this.invokeNative("install_prepared_app_update");
+		const value = await this.invokeNative(
+			"install_prepared_app_update",
+			resumeRoute === undefined ? undefined : { resumeRoute }
+		);
 		const installed = z.boolean().nullable().safeParse(value);
 		if (!installed.success) {
 			throw new Error("Invalid prepared app update install result from Tauri");
@@ -202,6 +212,18 @@ export class AppUpdatePreparationCoordinator {
 			this.publish(operationId, { kind: "empty" });
 		}
 		return installed.data;
+	}
+
+	/** Local chats, agent runs and workflows running now; 0 when unknown. */
+	async activeLocalRunCount(): Promise<number> {
+		try {
+			const value = await this.invokeNative("get_active_local_run_count");
+			const parsed = z.number().int().nonnegative().safeParse(value);
+			return parsed.success ? parsed.data : 0;
+		} catch {
+			// Same reading as the native quit guard: an unreachable Core has nothing running.
+			return 0;
+		}
 	}
 
 	async clear(): Promise<boolean> {
@@ -246,8 +268,11 @@ export const getPreparedAppUpdate = (): Promise<PreparedAppUpdate | null> =>
 export const prepareAppUpdate = (
 	request: PrepareAppUpdateRequest
 ): Promise<PreparedAppUpdate | null> => coordinator.prepare(request);
-export const installPreparedAppUpdate = (): Promise<boolean | null> =>
-	coordinator.install();
+export const installPreparedAppUpdate = (
+	resumeRoute?: string
+): Promise<boolean | null> => coordinator.install(resumeRoute);
+export const getActiveLocalRunCount = (): Promise<number> =>
+	coordinator.activeLocalRunCount();
 export const clearPreparedAppUpdate = (): Promise<boolean> =>
 	coordinator.clear();
 export const subscribePreparedAppUpdate = (

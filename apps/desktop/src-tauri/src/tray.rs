@@ -29,8 +29,7 @@ const CLOSE_TO_TRAY_KEY: &str = "close-to-tray";
 static QUITTING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 /// Prevent repeated native close events from opening multiple confirmation
 /// dialogs while the first active-run check is still in flight.
-static CLOSE_CONFIRMING: std::sync::atomic::AtomicBool =
-    std::sync::atomic::AtomicBool::new(false);
+static CLOSE_CONFIRMING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// Mark a real quit as in progress (tray Quit, app-menu Quit, `quit_app`).
 pub(crate) fn begin_quit() {
@@ -99,7 +98,9 @@ fn running_conversation_count(value: &serde_json::Value) -> u64 {
         .and_then(serde_json::Value::as_array)
         .map(|runs| {
             runs.iter()
-                .filter(|run| run.get("run_status").and_then(serde_json::Value::as_str) == Some("running"))
+                .filter(|run| {
+                    run.get("run_status").and_then(serde_json::Value::as_str) == Some("running")
+                })
                 .count() as u64
         })
         .unwrap_or(0)
@@ -127,10 +128,7 @@ pub(crate) async fn active_local_run_count() -> u64 {
         .as_ref()
         .map(running_conversation_count)
         .unwrap_or(0)
-        + workflows
-            .as_ref()
-            .map(running_workflow_count)
-            .unwrap_or(0)
+        + workflows.as_ref().map(running_workflow_count).unwrap_or(0)
 }
 
 fn complete_quit<R: Runtime>(app: tauri::AppHandle<R>) {
@@ -144,17 +142,16 @@ fn complete_quit<R: Runtime>(app: tauri::AppHandle<R>) {
 }
 
 /// Check local work before a real application quit. Closing to the tray does
-/// not call this path because it deliberately keeps Core alive.
-pub(crate) fn request_quit<R: Runtime>(app: &tauri::AppHandle<R>) {
+/// not call this path because it deliberately keeps Core alive. With nothing
+/// running, a prepared and verified app update is applied on the way out.
+pub(crate) fn request_quit(app: &tauri::AppHandle) {
     if crate::core::process::preserve_desktop_core_on_exit() {
         if !is_quitting() {
             complete_quit(app.clone());
         }
         return;
     }
-    if is_quitting()
-        || CLOSE_CONFIRMING.swap(true, std::sync::atomic::Ordering::SeqCst)
-    {
+    if is_quitting() || CLOSE_CONFIRMING.swap(true, std::sync::atomic::Ordering::SeqCst) {
         return;
     }
     let handle = app.clone();
@@ -169,12 +166,23 @@ pub(crate) fn request_quit<R: Runtime>(app: &tauri::AppHandle<R>) {
             }
         };
         if active == 0 {
+            if crate::app_update::install_prepared_on_quit(&handle).await {
+                CLOSE_CONFIRMING.store(false, std::sync::atomic::Ordering::SeqCst);
+                return;
+            }
             finish(true);
             return;
         }
 
-        tracing::info!(active_runs = active, "delaying Ryu quit for active local runs");
-        crate::native_copy::show_confirm(&handle, crate::native_copy::quit_confirmation(active), finish);
+        tracing::info!(
+            active_runs = active,
+            "delaying Ryu quit for active local runs"
+        );
+        crate::native_copy::show_confirm(
+            &handle,
+            crate::native_copy::quit_confirmation(active),
+            finish,
+        );
     });
 }
 
@@ -321,7 +329,11 @@ struct TrayLabelItems<R: Runtime>(Vec<(&'static str, MenuItem<R>)>);
 
 fn tray_label(id: &str) -> String {
     let paused = CAPTURE_PAUSED.load(std::sync::atomic::Ordering::SeqCst);
-    let id = if id == ids::TRAY_CAPTURE_PAUSE && paused { ids::TRAY_CAPTURE_RESUME } else { id };
+    let id = if id == ids::TRAY_CAPTURE_PAUSE && paused {
+        ids::TRAY_CAPTURE_RESUME
+    } else {
+        id
+    };
     crate::native_copy::label(id)
 }
 
@@ -334,21 +346,24 @@ pub(crate) fn relabel_tray<R: Runtime>(app: &tauri::AppHandle<R>) {
     }
 }
 
-pub fn setup_tray<R: Runtime>(app: &tauri::App<R>) -> tauri::Result<()> {
-    let mut labelled: Vec<(&'static str, MenuItem<R>)> = Vec::new();
-    let mut rows: Vec<Box<dyn tauri::menu::IsMenuItem<R>>> = Vec::with_capacity(TRAY_ROWS.len());
+pub fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
+    let mut labelled: Vec<(&'static str, MenuItem<tauri::Wry>)> = Vec::new();
+    let mut rows: Vec<Box<dyn tauri::menu::IsMenuItem<tauri::Wry>>> =
+        Vec::with_capacity(TRAY_ROWS.len());
     for row in TRAY_ROWS {
         match row {
             None => rows.push(Box::new(PredefinedMenuItem::separator(app)?)),
             Some(("companion", _)) if !crate::ISLAND_ENABLED => {}
             Some((menu_id, label_id)) => {
-                let item = MenuItem::with_id(app, *menu_id, tray_label(label_id), true, None::<&str>)?;
+                let item =
+                    MenuItem::with_id(app, *menu_id, tray_label(label_id), true, None::<&str>)?;
                 labelled.push((label_id, item.clone()));
                 rows.push(Box::new(item));
             }
         }
     }
-    let items: Vec<&dyn tauri::menu::IsMenuItem<R>> = rows.iter().map(|row| row.as_ref()).collect();
+    let items: Vec<&dyn tauri::menu::IsMenuItem<tauri::Wry>> =
+        rows.iter().map(|row| row.as_ref()).collect();
     let menu = Menu::with_items(app, &items)?;
 
     // On macOS the menu bar recolors a "template" image automatically for the

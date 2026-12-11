@@ -225,7 +225,7 @@ test("production update switch prepares exact signed source and explicit install
 		await automatic.click();
 		await expect(automatic).toBeChecked();
 		await expect(
-			page.getByRole("button", { name: "Install and restart", exact: true })
+			page.getByRole("button", { name: "Restart to update", exact: true })
 		).toBeVisible();
 		expect(
 			n.calls.find((c) => c.command === "prepare_app_update")?.args
@@ -234,7 +234,7 @@ test("production update switch prepares exact signed source and explicit install
 		});
 		expect((await n.read()).installed).toBe(false);
 		await page
-			.getByRole("button", { name: "Install and restart", exact: true })
+			.getByRole("button", { name: "Restart to update", exact: true })
 			.click();
 		await expect.poll(async () => (await n.read()).installed).toBe(true);
 		await screenshot(page, "update-prepared-install-projection");

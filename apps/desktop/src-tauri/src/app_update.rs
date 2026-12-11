@@ -94,19 +94,6 @@ use store::{
     PreparedUpdateCandidate, PreparedUpdateStore,
 };
 
-async fn confirm_app_update(app: &tauri::AppHandle) -> Result<bool, AppUpdateError> {
-    let active = crate::tray::active_local_run_count().await;
-    let (sender, receiver) = tokio::sync::oneshot::channel();
-    crate::native_copy::show_confirm(
-        app,
-        crate::native_copy::update_confirmation(active),
-        move |accepted| {
-            let _ = sender.send(accepted);
-        },
-    );
-    receiver.await.coded(Code::ConfirmFailed)
-}
-
 async fn stop_runtime_for_update(
     app: &tauri::AppHandle,
 ) -> Result<Option<crate::core::process::RyuCoreProcess>, AppUpdateError> {
@@ -336,15 +323,80 @@ pub async fn prepare_app_update(
     Ok(Some(prepared))
 }
 
+/// How many local chats, agent runs and workflows are running right now. The
+/// webview waits for zero before it starts an update restart.
+#[tauri::command]
+pub async fn get_active_local_run_count() -> u64 {
+    crate::tray::active_local_run_count().await
+}
+
+/// Install the prepared update. Clicking "Restart to update" (or the next idle
+/// launch) is the consent, so there is no native confirmation. `resume_route`
+/// is where the webview is, reopened once after the restart.
+///
+/// `Ok(None)` means nothing was started and the prepared update is kept: local
+/// work began running after the webview checked, so the caller waits again.
 #[tauri::command]
 pub async fn install_prepared_app_update(
     window: tauri::Window,
     app: tauri::AppHandle,
     state: State<'_, AppUpdateState>,
+    resume_route: Option<String>,
 ) -> Result<Option<bool>, AppUpdateError> {
     require_update_window(window.label()).coded(Code::NotMainWindow)?;
+    install_prepared(&app, &state, resume_route).await
+}
+
+/// Apply a prepared, verified update while the user quits from the tray or the
+/// app menu. Returns `true` when the install took over the exit; on `false` the
+/// caller quits normally and the update is offered again next launch. The
+/// update guard relaunches the new build to confirm it is healthy, so Ryu opens
+/// once on the new version, with the same window and tabs.
+pub(crate) async fn install_prepared_on_quit(app: &tauri::AppHandle) -> bool {
+    let Some(state) = app.try_state::<AppUpdateState>() else {
+        return false;
+    };
+    // A download or install already running owns the cache; never make the
+    // quit wait for it.
+    if state.operation.try_lock().is_err() {
+        return false;
+    }
+    match cache_store(app).map(|store| store.read()) {
+        Ok(Ok(Some(prepared)))
+            if is_prepared_newer(&prepared.version, &app.package_info().version.to_string()) => {}
+        _ => return false,
+    }
+    if !quit_install_allowed(
+        crate::update_schedule::get_pending_app_update().is_some(),
+        crate::update_schedule::due_app_update().is_some(),
+    ) {
+        tracing::info!("app_update install_on_quit_skipped; booked for the quiet hour");
+        return false;
+    }
+    match install_prepared(app, &state, None).await {
+        Ok(Some(true)) => true,
+        Ok(_) => false,
+        Err(error) => {
+            tracing::warn!(error = ?error, "app_update install_on_quit_failed");
+            false
+        }
+    }
+}
+
+/// "Install later" books the install for the quiet hour; a quit before then
+/// keeps that promise and leaves the machine alone. A booking already due (or
+/// none at all) lets the quit install.
+pub(crate) fn quit_install_allowed(booked: bool, booking_due: bool) -> bool {
+    !booked || booking_due
+}
+
+async fn install_prepared(
+    app: &tauri::AppHandle,
+    state: &AppUpdateState,
+    resume_route: Option<String>,
+) -> Result<Option<bool>, AppUpdateError> {
     let _guard = state.operation.lock().await;
-    let store = cache_store(&app).coded(Code::CacheFailed)?;
+    let store = cache_store(app).coded(Code::CacheFailed)?;
     let Some(prepared) = store.read().coded(Code::CacheFailed)? else {
         return Ok(Some(false));
     };
@@ -352,11 +404,11 @@ pub async fn install_prepared_app_update(
         store.clear().coded(Code::CacheFailed)?;
         return Ok(Some(false));
     }
-    let public_key = updater_public_key(&app).coded(Code::NotConfigured)?;
+    let public_key = updater_public_key(app).coded(Code::NotConfigured)?;
     let bytes = store
         .verified_artifact(&prepared, &public_key)
         .coded(Code::SignatureInvalid)?;
-    let updater = updater_for_source(&app, &prepared.source).coded(Code::NotConfigured)?;
+    let updater = updater_for_source(app, &prepared.source).coded(Code::NotConfigured)?;
     let update = match updater.check().await {
         Ok(Some(update)) => update,
         Ok(None) => {
@@ -375,19 +427,29 @@ pub async fn install_prepared_app_update(
         return Err(AppUpdateError::new(Code::PreparedMismatch));
     }
 
-    crate::core::install::prepare_app_runtime(&app, &prepared.version)
+    crate::core::install::prepare_app_runtime(app, &prepared.version)
         .await
         .coded(Code::RuntimePrepareFailed)?;
-    let mut handoff = crate::update_handoff::prepare(&app, &prepared, &update, &bytes)
+    let mut handoff = crate::update_handoff::prepare(app, &prepared, &update, &bytes)
         .await
         .coded(Code::HandoffUnavailable)?;
-    if !confirm_app_update(&app).await? {
-        tracing::info!(version = %prepared.version, "app_update install_cancelled; prepared update retained");
+    // Never stop Core under running work. The webview already waited for zero;
+    // this closes the gap between its last poll and the stop below.
+    let active = crate::tray::active_local_run_count().await;
+    if active > 0 {
+        tracing::info!(version = %prepared.version, active_runs = active, "app_update install_waiting; prepared update retained");
         return Ok(None);
     }
-    tracing::info!(version = %prepared.version, "app_update install_explicit");
+    tracing::info!(version = %prepared.version, "app_update install_started");
     let mut runtime_guard = RuntimeUpdateGuard::enter()?;
-    let stopped_runtime = stop_runtime_for_update(&app).await?;
+    crate::update_resume::save(app, &prepared.version, resume_route);
+    let stopped_runtime = match stop_runtime_for_update(app).await {
+        Ok(stopped) => stopped,
+        Err(error) => {
+            crate::update_resume::discard();
+            return Err(error);
+        }
+    };
     let installed =
         match crate::update_handoff::verify_quiesced(&handoff, stopped_runtime.is_some()).await {
             Ok(()) => crate::update_handoff::accept(&mut handoff)
@@ -399,9 +461,10 @@ pub async fn install_prepared_app_update(
             )),
         };
     if let Err(error) = installed {
+        crate::update_resume::discard();
         let cleanup = ryu_runtime_install::handoff::cancel_handoff(&handoff.request).err();
         if let Some(process) = stopped_runtime {
-            if let Err(recovery) = restore_runtime_after_update_failure(&app, process).await {
+            if let Err(recovery) = restore_runtime_after_update_failure(app, process).await {
                 return Err(recovery.also(error));
             }
         }

@@ -52,12 +52,14 @@ html[data-dialog-overlay-blur="off"] .ryu-dialog-overlay {
 
 html[data-dialog-overlay-blur="off"] [data-slot="dialog-content"],
 html[data-dialog-overlay-blur="off"] [data-slot="alert-dialog-content"],
-html[data-dialog-overlay-blur="off"] [data-slot="sheet-content"],
-html[data-dialog-overlay-blur="off"] [data-slot="drawer-content"] {
+html[data-dialog-overlay-blur="off"] [data-slot="sheet-content"] {
 	border: 1px solid color-mix(in oklch, var(--border) 50%, transparent) !important;
 	box-shadow: none !important;
 }
 
+/* The drawer's card is its ::before; the content box around it is transparent
+   and must not draw a frame of its own around the floating card. */
 html[data-dialog-overlay-blur="off"] [data-slot="drawer-content"]::before {
+	border-color: color-mix(in oklch, var(--border) 50%, transparent) !important;
 	box-shadow: none !important;
 }

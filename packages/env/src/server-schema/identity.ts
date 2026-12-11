@@ -22,6 +22,9 @@ export const identityServerEnv = {
 		.enum(["first-party", "hosted"])
 		.default("first-party"),
 	CORS_ORIGIN: z.string().optional(),
+	// Token-only browser origins (comma-separated): CORS without credentials,
+	// never trusted for the session cookie. See apps/server/src/cors-token-origins.ts.
+	CORS_TOKEN_ORIGINS: z.string().optional(),
 	// Trusted Core-to-Gateway relay of a single-org (self-hosted) Gateway.
 	// Never handed to managed nodes: provisioning derives per-org keys from
 	// GATEWAY_CORE_RELAY_MASTER_KEY instead. Never inject it into agents.

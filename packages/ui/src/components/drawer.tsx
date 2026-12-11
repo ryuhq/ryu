@@ -52,6 +52,14 @@ function DrawerOverlay({
 	);
 }
 
+/*
+ * Floats as a card on every side. The content box stays transparent: Vaul paints
+ * an `::after` strip in the content's own background past its open edge (it
+ * covers an over-drag), so a filled box would also fill the gap under the card.
+ * The card is the `::before`, 8px inside the box. The box sits on the screen
+ * edge on phones (8px gap) and 4px in from md up (12px gap), and lifts by the
+ * home-indicator safe area on every side that reaches the bottom.
+ */
 function DrawerContent({
 	className,
 	children,
@@ -63,7 +71,7 @@ function DrawerContent({
 			<DrawerOverlay />
 			<DrawerPrimitive.Content
 				className={cn(
-					"group/drawer-content fixed z-50 flex h-auto flex-col bg-transparent p-4 text-sm before:absolute before:inset-2 before:-z-10 before:rounded-2xl before:border before:border-border before:bg-popover before:shadow-(--shadow-popover) data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=top]:inset-x-0 data-[vaul-drawer-direction=left]:inset-y-0 data-[vaul-drawer-direction=right]:inset-y-0 data-[vaul-drawer-direction=top]:top-0 data-[vaul-drawer-direction=right]:right-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=left]:left-0 data-[vaul-drawer-direction=bottom]:mt-24 data-[vaul-drawer-direction=top]:mb-24 data-[vaul-drawer-direction=bottom]:max-h-[80vh] data-[vaul-drawer-direction=top]:max-h-[80vh] data-[vaul-drawer-direction=left]:w-3/4 data-[vaul-drawer-direction=right]:w-3/4 data-[vaul-drawer-direction=left]:sm:max-w-sm data-[vaul-drawer-direction=right]:sm:max-w-sm",
+					"group/drawer-content fixed z-50 flex h-auto flex-col bg-transparent p-4 text-sm before:absolute before:inset-2 before:-z-10 before:rounded-2xl before:border before:border-border before:bg-popover before:shadow-(--shadow-popover) data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=top]:inset-x-0 data-[vaul-drawer-direction=left]:top-0 data-[vaul-drawer-direction=right]:top-0 data-[vaul-drawer-direction=top]:top-0 data-[vaul-drawer-direction=right]:right-0 data-[vaul-drawer-direction=bottom]:bottom-[env(safe-area-inset-bottom)] data-[vaul-drawer-direction=left]:bottom-[env(safe-area-inset-bottom)] data-[vaul-drawer-direction=right]:bottom-[env(safe-area-inset-bottom)] data-[vaul-drawer-direction=left]:left-0 data-[vaul-drawer-direction=bottom]:mt-24 data-[vaul-drawer-direction=top]:mb-24 data-[vaul-drawer-direction=bottom]:max-h-[80vh] data-[vaul-drawer-direction=top]:max-h-[80vh] data-[vaul-drawer-direction=left]:w-3/4 data-[vaul-drawer-direction=right]:w-3/4 data-[vaul-drawer-direction=left]:sm:max-w-sm data-[vaul-drawer-direction=right]:sm:max-w-sm md:data-[vaul-drawer-direction=bottom]:inset-x-1 md:data-[vaul-drawer-direction=top]:inset-x-1 md:data-[vaul-drawer-direction=left]:top-1 md:data-[vaul-drawer-direction=right]:top-1 md:data-[vaul-drawer-direction=top]:top-1 md:data-[vaul-drawer-direction=right]:right-1 md:data-[vaul-drawer-direction=bottom]:bottom-[calc(0.25rem+env(safe-area-inset-bottom))] md:data-[vaul-drawer-direction=left]:bottom-[calc(0.25rem+env(safe-area-inset-bottom))] md:data-[vaul-drawer-direction=right]:bottom-[calc(0.25rem+env(safe-area-inset-bottom))] md:data-[vaul-drawer-direction=left]:left-1",
 					className
 				)}
 				data-slot="drawer-content"

@@ -56,6 +56,11 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
 	);
 }
 
+/*
+ * Floats as a card, like the Drawer: 8px off its own edge and the two edges
+ * beside it on phones, 12px from md up, lifted by the home-indicator safe area,
+ * with a full hairline and all four corners rounded.
+ */
 function SheetContent({
 	className,
 	children,
@@ -73,7 +78,7 @@ function SheetContent({
 			<SheetOverlay />
 			<SheetPrimitive.Popup
 				className={cn(
-					"fixed z-50 flex flex-col border-border bg-popover bg-clip-padding text-popover-foreground text-sm shadow-(--shadow-popover) transition duration-(--duration-slow) ease-(--ease-enter) data-[side=left]:data-ending-style:translate-x-[-2.5rem] data-[side=left]:data-starting-style:translate-x-[-2.5rem] data-[side=right]:data-ending-style:translate-x-[2.5rem] data-[side=right]:data-starting-style:translate-x-[2.5rem] data-[side=bottom]:data-ending-style:translate-y-[2.5rem] data-[side=bottom]:data-starting-style:translate-y-[2.5rem] data-[side=top]:data-ending-style:translate-y-[-2.5rem] data-[side=top]:data-starting-style:translate-y-[-2.5rem] data-[side=bottom]:inset-x-0 data-[side=top]:inset-x-0 data-[side=left]:inset-y-0 data-[side=right]:inset-y-0 data-[side=top]:top-0 data-[side=right]:right-0 data-[side=bottom]:bottom-0 data-[side=left]:left-0 data-[side=bottom]:h-auto data-[side=left]:h-full data-[side=right]:h-full data-[side=top]:h-auto data-[side=left]:w-3/4 data-[side=right]:w-3/4 data-[side=top]:rounded-t-[var(--ryu-window-radius,0px)] data-[side=right]:rounded-r-[var(--ryu-window-radius,0px)] data-[side=bottom]:rounded-b-[var(--ryu-window-radius,0px)] data-[side=left]:rounded-l-[var(--ryu-window-radius,0px)] data-[side=bottom]:border-t data-[side=left]:border-r data-[side=top]:border-b data-[side=right]:border-l data-ending-style:opacity-0 data-starting-style:opacity-0 data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm",
+					"fixed z-50 flex h-auto flex-col rounded-2xl border border-border bg-popover bg-clip-padding text-popover-foreground text-sm shadow-(--shadow-popover) transition duration-(--duration-slow) ease-(--ease-enter) data-[side=left]:data-ending-style:translate-x-[-2.5rem] data-[side=left]:data-starting-style:translate-x-[-2.5rem] data-[side=right]:data-ending-style:translate-x-[2.5rem] data-[side=right]:data-starting-style:translate-x-[2.5rem] data-[side=bottom]:data-ending-style:translate-y-[2.5rem] data-[side=bottom]:data-starting-style:translate-y-[2.5rem] data-[side=top]:data-ending-style:translate-y-[-2.5rem] data-[side=top]:data-starting-style:translate-y-[-2.5rem] data-[side=bottom]:inset-x-2 data-[side=top]:inset-x-2 data-[side=left]:top-2 data-[side=right]:top-2 data-[side=top]:top-2 data-[side=right]:right-2 data-[side=bottom]:bottom-[calc(0.5rem+env(safe-area-inset-bottom))] data-[side=left]:bottom-[calc(0.5rem+env(safe-area-inset-bottom))] data-[side=right]:bottom-[calc(0.5rem+env(safe-area-inset-bottom))] data-[side=left]:left-2 data-[side=left]:w-3/4 data-[side=right]:w-3/4 data-ending-style:opacity-0 data-starting-style:opacity-0 data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm md:data-[side=bottom]:inset-x-3 md:data-[side=top]:inset-x-3 md:data-[side=left]:top-3 md:data-[side=right]:top-3 md:data-[side=top]:top-3 md:data-[side=right]:right-3 md:data-[side=bottom]:bottom-[calc(0.75rem+env(safe-area-inset-bottom))] md:data-[side=left]:bottom-[calc(0.75rem+env(safe-area-inset-bottom))] md:data-[side=right]:bottom-[calc(0.75rem+env(safe-area-inset-bottom))] md:data-[side=left]:left-3",
 					className
 				)}
 				data-side={resolveSheetSide(side, direction)}

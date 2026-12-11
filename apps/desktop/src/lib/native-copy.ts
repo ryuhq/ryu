@@ -43,7 +43,7 @@ export function localizeNativeCopy(
 	}
 }
 
-// ── Native shell copy (tray, quit/update confirmations, macOS app menu) ──────
+// ── Native shell copy (tray, quit confirmation, macOS app menu) ─────────────
 //
 // The Tauri process has no catalog, so the webview sends it every label already
 // translated (`set_native_copy`, `src-tauri/src/native_copy.rs`). Counted
@@ -101,12 +101,6 @@ function plainLabels(
 		"quit.title": tl("Quit Ryu?"),
 		"quit.confirm": tl("Quit anyway"),
 		"quit.cancel": tl("Keep working"),
-		"update.title": tl("Install update and restart Ryu?"),
-		"update.confirm": tl("Update and restart"),
-		"update.cancel": tl("Keep working"),
-		"update.messageIdle": tl(
-			"Installing this app update restarts Ryu. Any local chats, tools, and workflows running when it restarts will stop. Finish your work first or update now. Remote nodes continue running."
-		),
 		"menu.about": tl("About {app}", APP),
 		"menu.services": tl("Services"),
 		"menu.hide": tl("Hide {app}", APP),
@@ -139,11 +133,6 @@ function countedLabels(
 		"quit.message": (count) =>
 			tl(
 				"{count, plural, one {# local task is still running. Quitting Ryu will stop it. Keep the app open until it finishes, or quit anyway.} other {# local tasks are still running. Quitting Ryu will stop them. Keep the app open until they finish, or quit anyway.}}",
-				{ count }
-			),
-		"update.messageActive": (count) =>
-			tl(
-				"{count, plural, one {# local task is running. Installing this app update restarts Ryu and stops local chats, tools, and workflows, including work waiting for approval. Finish your work first or update now. Remote nodes continue running.} other {# local tasks are running. Installing this app update restarts Ryu and stops local chats, tools, and workflows, including work waiting for approval. Finish your work first or update now. Remote nodes continue running.}}",
 				{ count }
 			),
 	};

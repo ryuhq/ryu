@@ -123,7 +123,7 @@ test("installs a verified prepared update only after the explicit action", async
 		page.getByText("v1.1.0 is downloaded and signature-verified.")
 	).toBeVisible();
 	const install = page.getByRole("button", {
-		name: "Install and restart",
+		name: "Restart to update",
 		exact: true,
 	});
 	await expect(install).toBeVisible();

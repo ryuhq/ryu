@@ -6,10 +6,10 @@ import type { ReleaseChannel } from "@/src/lib/release-channel.ts";
 
 export const APP_UPDATE_DOWNLOAD_TITLE = "Download updates automatically";
 export const APP_UPDATE_DOWNLOAD_DESCRIPTION =
-	"Download updates in the background. Ryu asks before installing and restarting.";
+	"Download updates in the background. Ryu installs them when it restarts or quits, never while local work is running.";
 export const APP_UPDATE_DOWNLOAD_ARIA_LABEL =
 	"Download app updates automatically";
-export const APP_UPDATE_INSTALL_ACTION = "Install and restart";
+export const APP_UPDATE_INSTALL_ACTION = "Restart to update";
 
 export type PreparedUpdateAction =
 	| { kind: "clear_and_notify" }

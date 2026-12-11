@@ -66,6 +66,12 @@ import {
 } from "@/src/lib/tab-memory-policy.ts";
 import type { TabTransfer } from "@/src/lib/tab-transfer.ts";
 import {
+	noteUpdateResumeRoute,
+	readUpdateResume,
+	registerUpdateResumeFlush,
+	resumeActiveTabId,
+} from "@/src/lib/update-resume.ts";
+import {
 	listenForEntityActivation,
 	registerWindowTabs,
 	tabEntityKey,
@@ -1566,6 +1572,22 @@ function restoreSession(): StartupState | null {
     "On startup" preference (see `useStartupBehavior`). Tear-off windows bypass
     this — they seed from their `InitialTab` instead. */
 function computeStartupState(): StartupState {
+	// The first launch after an app update reopens the saved tabs and route
+	// once, whatever "On startup" says: the user did not choose that restart.
+	const resume = readUpdateResume();
+	if (resume) {
+		const restored = restoreSession();
+		if (restored) {
+			return {
+				...restored,
+				activeId: resumeActiveTabId(
+					restored.tabs,
+					restored.activeId,
+					resume.route
+				),
+			};
+		}
+	}
 	const behavior = readStartupBehavior();
 	if (behavior === "restore") {
 		return restoreSession() ?? { tabs: [], activeId: "", splits: [] };
@@ -3623,6 +3645,23 @@ function WorkbenchTabsProvider({
 		const timer = window.setTimeout(flushSession, 150);
 		return () => window.clearTimeout(timer);
 	}, [tabs, activeTabId, splits, tabOverrides, initialTab, flushSession]);
+	// An app update restart reopens this window's tabs and focuses the one on
+	// screen now (`lib/update-resume.ts`). Only the main window owns that.
+	useEffect(() => {
+		if (initialTab) {
+			return;
+		}
+		const active = tabs.find((tab) => tab.id === activeTabId);
+		if (active) {
+			noteUpdateResumeRoute(active.path);
+		}
+	}, [tabs, activeTabId, initialTab]);
+	useEffect(() => {
+		if (initialTab) {
+			return;
+		}
+		return registerUpdateResumeFlush(flushSession);
+	}, [initialTab, flushSession]);
 	useEffect(() => {
 		const onVisibilityChange = () => {
 			if (document.visibilityState === "hidden") {

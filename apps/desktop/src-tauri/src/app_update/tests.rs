@@ -352,3 +352,10 @@ fn auxiliary_windows_cannot_change_app_updates() {
         assert!(super::require_update_window(label).is_err());
     }
 }
+
+#[test]
+fn a_quit_installs_unless_the_update_is_booked_for_the_quiet_hour() {
+    assert!(super::quit_install_allowed(false, false));
+    assert!(!super::quit_install_allowed(true, false));
+    assert!(super::quit_install_allowed(true, true));
+}

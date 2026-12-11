@@ -1,4 +1,4 @@
-import { COMPANY_ROUTES } from "./data/company.ts";
+import { COMPANY_ROUTES, hasEvents, hasOpenRoles } from "./data/company.ts";
 import { FEATURE_NAV_GROUP } from "./data/feature-nav.ts";
 import { productMenuGroupsFor } from "./data/product-realms.ts";
 import {
@@ -56,7 +56,8 @@ export const PRODUCT_SHEET: readonly SheetGroup[] =
  * Who makes Ryu. The desktop header keeps its Resources menu to three groups
  * and leaves these to the footer; on mobile there is no footer in reach, so the
  * Resources sheet ends with them. Each summary restates the page's own
- * description, so the row promises only what the page holds.
+ * description, so the row promises only what the page holds. Careers and
+ * Events join the group only while they list a role or an event.
  */
 export const COMPANY_SHEET_GROUP: SheetGroup = {
 	title: "Company",
@@ -67,25 +68,33 @@ export const COMPANY_SHEET_GROUP: SheetGroup = {
 			href: COMPANY_ROUTES.about,
 			external: false,
 		},
-		{
-			label: "Careers",
-			description: "How the team works, open roles, and contributing.",
-			href: COMPANY_ROUTES.careers,
-			external: false,
-		},
+		...(hasOpenRoles()
+			? [
+					{
+						label: "Careers",
+						description: "How the team works, open roles, and contributing.",
+						href: COMPANY_ROUTES.careers,
+						external: false,
+					},
+				]
+			: []),
 		{
 			label: "Press",
 			description: "Company facts, announcements, and brand files.",
 			href: COMPANY_ROUTES.press,
 			external: false,
 		},
-		{
-			label: "Events",
-			description:
-				"Scheduled events, on-demand Academy courses, and community links.",
-			href: COMPANY_ROUTES.events,
-			external: false,
-		},
+		...(hasEvents()
+			? [
+					{
+						label: "Events",
+						description:
+							"Scheduled events, on-demand Academy courses, and community links.",
+						href: COMPANY_ROUTES.events,
+						external: false,
+					},
+				]
+			: []),
 	],
 };
 

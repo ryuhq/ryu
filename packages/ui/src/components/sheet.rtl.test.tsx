@@ -59,22 +59,36 @@ async function sheetClasses(
 	};
 }
 
-describe("Sheet divider", () => {
+// The sheet floats as a card: a full hairline, four rounded corners, and
+// physical insets off the edge it resolved to (never logical ones, which would
+// flip a second time under RTL).
+describe("Floating sheet", () => {
 	for (const direction of ["ltr", "rtl"] as const) {
-		test(`faces the page from a right sheet (${direction})`, async () => {
+		test(`a right sheet floats off the right edge (${direction})`, async () => {
 			const { classes, dir, side } = await sheetClasses(direction, "right");
 			expect(dir).toBe(direction);
 			expect(side).toBe("right");
-			expect(classes).toContain("data-[side=right]:border-l");
+			expect(classes).toContain("border");
+			expect(classes).toContain("rounded-2xl");
+			expect(classes).toContain("data-[side=right]:right-2");
+			expect(classes).toContain("md:data-[side=right]:right-3");
+			expect(classes).toContain(
+				"data-[side=right]:bottom-[calc(0.5rem+env(safe-area-inset-bottom))]"
+			);
 			expect(classes).not.toContain("data-[side=right]:border-s");
+			expect(classes).not.toContain("data-[side=right]:end-2");
 		});
 
-		test(`faces the page from a left sheet (${direction})`, async () => {
+		test(`a left sheet floats off the left edge (${direction})`, async () => {
 			const { classes, dir, side } = await sheetClasses(direction, "left");
 			expect(dir).toBe(direction);
 			expect(side).toBe("left");
-			expect(classes).toContain("data-[side=left]:border-r");
+			expect(classes).toContain("border");
+			expect(classes).toContain("rounded-2xl");
+			expect(classes).toContain("data-[side=left]:left-2");
+			expect(classes).toContain("md:data-[side=left]:left-3");
 			expect(classes).not.toContain("data-[side=left]:border-e");
+			expect(classes).not.toContain("data-[side=left]:start-2");
 		});
 	}
 });

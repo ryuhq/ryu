@@ -50,13 +50,6 @@ fn falls_back_to_english_before_the_webview_registers() {
         copy.message
     );
     assert!(plural(ids::QUIT_MESSAGE, 3).starts_with("3 local tasks are still running."));
-    // The update dialog no longer says "tasks are" for one task.
-    assert!(update_confirmation(1)
-        .message
-        .starts_with("1 local task is running."));
-    assert!(update_confirmation(0)
-        .message
-        .starts_with("Installing this app update"));
 }
 
 #[test]

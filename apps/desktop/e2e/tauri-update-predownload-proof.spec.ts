@@ -24,13 +24,13 @@ test("downloads first and waits for explicit Tauri install", async ({
 		fullPage: true,
 	});
 
-	await page.getByRole("button", { name: "Install and restart" }).click();
+	await page.getByRole("button", { name: "Restart to update" }).click();
 	await expect(page.getByTestId("proof-status")).toHaveText("Complete");
 	await expect(page.getByTestId("proof-log")).toContainText(
 		"install → explicit user action"
 	);
 	await expect(
-		page.getByRole("button", { name: "Install and restart" })
+		page.getByRole("button", { name: "Restart to update" })
 	).toBeDisabled();
 	await page.screenshot({
 		path: "e2e/harness/tauri-update-predownload-proof.png",

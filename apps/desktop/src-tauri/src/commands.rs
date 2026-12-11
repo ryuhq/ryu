@@ -6,7 +6,7 @@ use crate::{
     hardware_acceleration, keep_awake, link_preview, macos_glass, midnight_wipe, native_copy,
     nodes, os_notifications, permissions, project_files, projectless_task_folder, quick_capture,
     secrets, security_key_commands, shell_exec, standalone, startup, tab_transfer, tab_windows,
-    tray, update_recovery, update_schedule, window_registry, workspace_items,
+    tray, update_recovery, update_resume, update_schedule, window_registry, workspace_items,
 };
 
 /// The handler passed to `Builder::invoke_handler`.
@@ -36,6 +36,8 @@ pub(crate) fn invoke_handler(
         app_update::get_prepared_app_update,
         app_update::prepare_app_update,
         app_update::install_prepared_app_update,
+        app_update::get_active_local_run_count,
+        update_resume::take_update_resume,
         update_recovery::get_update_startup_health,
         update_recovery::acknowledge_update_startup,
         app_update::clear_prepared_app_update,

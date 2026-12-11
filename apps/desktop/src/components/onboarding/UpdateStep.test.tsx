@@ -14,7 +14,7 @@ describe("desktop onboarding update preference", () => {
 
 		expect(html).toContain("Download updates automatically");
 		expect(html).toContain(
-			"Download updates in the background. Ryu asks before installing and restarting."
+			"Download updates in the background. Ryu installs them when it restarts or quits, never while local work is running."
 		);
 		expect(html).toContain('aria-label="Download app updates automatically"');
 		expect(html).toContain('aria-checked="true"');
@@ -31,7 +31,7 @@ describe("desktop onboarding update preference", () => {
 			/>
 		);
 
-		expect(html).toContain("Install and restart");
+		expect(html).toContain("Restart to update");
 		expect(html).not.toContain("Download and install");
 	});
 });

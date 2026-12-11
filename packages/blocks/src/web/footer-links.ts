@@ -2,6 +2,8 @@ import {
 	COMPANY_PROFILES,
 	COMPANY_ROUTES,
 	type CompanyProfileId,
+	hasEvents,
+	hasOpenRoles,
 } from "./data/company.ts";
 
 /*
@@ -112,10 +114,17 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
 		links: [
 			{ href: COMPANY_ROUTES.about, label: "About" },
 			{ href: COMPANY_ROUTES.manifesto, label: "Manifesto" },
-			{ href: COMPANY_ROUTES.careers, label: "Careers" },
+			// Careers and Events are linked only while they list a role or an
+			// event; until then their addresses redirect
+			// (apps/web/src/lib/site-redirects.ts).
+			...(hasOpenRoles()
+				? [{ href: COMPANY_ROUTES.careers, label: "Careers" }]
+				: []),
 			{ href: COMPANY_ROUTES.press, label: "Press" },
 			{ href: COMPANY_ROUTES.brandAssets, label: "Brand assets" },
-			{ href: COMPANY_ROUTES.events, label: "Events" },
+			...(hasEvents()
+				? [{ href: COMPANY_ROUTES.events, label: "Events" }]
+				: []),
 			{ href: "/enterprise", label: "Enterprise" },
 			{ href: "/security", label: "Security" },
 			{ href: "/partners", label: "Partners" },

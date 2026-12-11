@@ -51,7 +51,6 @@ export const MANAGED_AGENTS_ERROR_CODES = [
 	"session_limit_reached",
 	"stream_limit_reached",
 	"internal_error",
-	"backend_not_implemented",
 	"vendor_error",
 	"managed_agents_disabled",
 	"backend_disabled",

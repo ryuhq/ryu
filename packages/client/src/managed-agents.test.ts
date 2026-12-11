@@ -161,7 +161,6 @@ const createEnvironmentInputs: Record<
 		credential: { source: "none" },
 		config: { nodeId: "4f0c2a9e-6d4b-4f1e-9a63-2b8f0d7c5e11" },
 	},
-	ryu_serverless: { name: "serverless-preview", backend: "ryu_serverless" },
 };
 const updateEnvironmentInput: UpdateManagedAgentEnvironmentInput = {
 	expectedRevision: 1,

@@ -52,8 +52,7 @@ export type ManagedAgentBackend =
 	| "anthropic"
 	| "openai"
 	| "gemini"
-	| "ryu_node"
-	| "ryu_serverless";
+	| "ryu_node";
 export type ManagedAgentVendorProvider = "anthropic" | "openai" | "gemini";
 export type ManagedAgentReasoningEffort = "low" | "medium" | "high";
 export type ManagedAgentBuiltinTool =
@@ -222,14 +221,11 @@ export interface RyuNodeEnvironmentConfig {
 	timeoutSeconds: number;
 }
 
-export type RyuServerlessEnvironmentConfig = Record<string, never>;
-
 export interface ManagedAgentBackendConfigMap {
 	anthropic: AnthropicEnvironmentConfig;
 	gemini: GeminiEnvironmentConfig;
 	openai: OpenAiEnvironmentConfig;
 	ryu_node: RyuNodeEnvironmentConfig;
-	ryu_serverless: RyuServerlessEnvironmentConfig;
 }
 
 export type ManagedAgentEnvironment = {
@@ -718,11 +714,6 @@ export type CreateManagedAgentEnvironmentInput =
 	| (ManagedAgentEnvironmentInputBase & {
 			backend: "ryu_node";
 			config: RyuNodeEnvironmentConfigInput;
-			credential?: { source: "none" };
-	  })
-	| (ManagedAgentEnvironmentInputBase & {
-			backend: "ryu_serverless";
-			config?: RyuServerlessEnvironmentConfig;
 			credential?: { source: "none" };
 	  });
 

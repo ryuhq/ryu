@@ -9,6 +9,7 @@ import {
 	isManagedAgentsIdempotencyKey,
 	isTerminalSessionStatus,
 	isUserEventType,
+	MANAGED_AGENT_BACKENDS,
 	MANAGED_AGENT_EVENT_TYPES,
 	MANAGED_AGENT_SESSION_ERROR_CODES,
 	MANAGED_AGENT_SESSION_ERROR_INFO,
@@ -777,10 +778,12 @@ describe("managed agents environment defaults", () => {
 			credential: { source: "none" },
 			config: { nodeId: "node-1", timeoutSeconds: 60 },
 		});
-		expect(minimal("ryu_serverless")).toMatchObject({
-			credential: { source: "none" },
-			config: {},
-		});
+		// `ryu_serverless` is not offered: it is an unknown backend like any other.
+		expect<readonly string[]>(MANAGED_AGENT_BACKENDS).not.toContain(
+			"ryu_serverless"
+		);
+		expect(minimal("ryu_serverless")).toBeUndefined();
+		expect(minimal("bogus")).toBeUndefined();
 		expect(DEFAULT_GEMINI_AGENT).toBe("antigravity-preview-09-2026");
 	});
 
@@ -900,9 +903,6 @@ describe("managed agents environment defaults", () => {
 		).toBeUndefined();
 		expect(
 			parseManagedAgentEnvironmentConfig("ryu_node", { nodeId: "../etc" })
-		).toBeUndefined();
-		expect(
-			parseManagedAgentEnvironmentConfig("ryu_serverless", { nodeId: "x" })
 		).toBeUndefined();
 	});
 });
@@ -1483,7 +1483,7 @@ describe("managed agents tolerant response parsers", () => {
 		const session = { ...responses.session, stopReason: "context_full" };
 		expect<unknown>(parseManagedAgentSession(session)).toBe(session);
 		const environment = {
-			...responses.environments.ryu_serverless,
+			...responses.environments.ryu_node,
 			backend: "future_backend",
 			credential: { source: "future_source" },
 		};
@@ -1641,7 +1641,6 @@ describe("managed agents error codes", () => {
 			session_limit_reached: 429,
 			stream_limit_reached: 429,
 			internal_error: 500,
-			backend_not_implemented: 501,
 			vendor_error: 502,
 			managed_agents_disabled: 503,
 			backend_disabled: 503,

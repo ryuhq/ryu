@@ -7,7 +7,12 @@ import {
 	prepareUpdate,
 } from "@/src/components/updater/AutoUpdater-source.ts";
 import { notifyUpdateOutsideWindow } from "@/src/components/updater/AutoUpdater-window-notices.ts";
+import {
+	BUSY_POLL_MS,
+	installGate,
+} from "@/src/components/updater/app-update-cadence.ts";
 import { updateErrorSentence } from "@/src/components/updater/app-update-error.ts";
+import { APP_UPDATE_INSTALL_ACTION } from "@/src/components/updater/app-update-policy.ts";
 import {
 	updateToastBody,
 	updateToastId,
@@ -15,9 +20,11 @@ import {
 import type { UpdateCheck } from "@/src/lib/api/update.ts";
 import {
 	clearPreparedAppUpdate,
+	getActiveLocalRunCount,
 	getPreparedAppUpdate,
 	installPreparedAppUpdate,
 } from "@/src/lib/app-update-preparation.ts";
+import { prepareUpdateResume } from "@/src/lib/update-resume.ts";
 
 export function showPreparedUpdatePrompt(
 	verdict: UpdateCheck,
@@ -37,9 +44,10 @@ export function showPreparedUpdatePrompt(
 		id: updateToastId(verdict.latest),
 		duration: null,
 		button: {
-			title: "Install and restart",
+			title: APP_UPDATE_INSTALL_ACTION,
 			onClick: () => {
-				// installUpdate shows its own failure toast; nothing reaches here.
+				// The click is the consent: no native dialog follows. installUpdate
+				// shows its own failure toast; nothing reaches here.
 				installUpdate(verdict, tl, options).catch(() => undefined);
 			},
 		},
@@ -149,9 +157,88 @@ export function offerManualDownload(
 		},
 	});
 }
+/** The restart waiting for local work to finish, if any. */
+let busyWait: { timer: ReturnType<typeof setTimeout>; version: string } | null =
+	null;
+
+/** Whether a restart into `version` is already waiting for local work. */
+export function isWaitingToInstall(version: string): boolean {
+	return busyWait?.version === version;
+}
+
+function stopWaitingToInstall(): void {
+	if (busyWait) {
+		clearTimeout(busyWait.timer);
+		busyWait = null;
+	}
+}
+
+function showWaitingNotice(
+	verdict: UpdateCheck,
+	tl: LiteralMessage,
+	options: AppUpdateOptions | undefined
+): void {
+	toast.info({
+		title: "Restarts when your work finishes",
+		description: tl(
+			"Ryu installs v{latest} once local chats, agent runs, and workflows are done.",
+			{ latest: verdict.latest }
+		),
+		id: updateToastId(verdict.latest),
+		duration: null,
+		button: {
+			title: "Not now",
+			onClick: () => {
+				stopWaitingToInstall();
+				showPreparedUpdatePrompt(verdict, tl, options);
+			},
+		},
+	});
+}
+
+/**
+ * Hold the restart while local chats, agent runs or workflows are running, and
+ * start it once they are done. Restarting stops Core, so starting under running
+ * work would end it. The notice replaces the ready prompt (same toast id), and
+ * "Not now" puts the prompt back.
+ */
+function waitForIdleThenInstall(
+	verdict: UpdateCheck,
+	tl: LiteralMessage,
+	options: AppUpdateOptions | undefined
+): void {
+	// A poll that finds work still running keeps the notice already on screen.
+	const showing = isWaitingToInstall(verdict.latest);
+	stopWaitingToInstall();
+	if (!showing) {
+		showWaitingNotice(verdict, tl, options);
+	}
+	const poll = async () => {
+		const activeRuns = await getActiveLocalRunCount();
+		if (busyWait !== wait) {
+			return; // "Not now", or a newer wait replaced this one.
+		}
+		if (installGate(activeRuns).kind === "wait") {
+			waitForIdleThenInstall(verdict, tl, options);
+			return;
+		}
+		busyWait = null;
+		sileo.dismiss(updateToastId(verdict.latest));
+		await installUpdate(verdict, tl, options);
+	};
+	const wait = {
+		// installUpdate shows its own failures.
+		timer: setTimeout(() => {
+			poll().catch(() => undefined);
+		}, BUSY_POLL_MS),
+		version: verdict.latest,
+	};
+	busyWait = wait;
+}
+
 // Install only through the native prepared-artifact boundary. An explicit click
-// may download first when no verified artifact exists; automatic launch checks
-// call `prepareUpdate` instead and never enter this function.
+// may download first when no verified artifact exists; background checks call
+// `prepareUpdate` instead and never enter this function.
 let installFailureToastId: string | undefined;
 let installFailureToastSequence = 0;
 
@@ -186,7 +273,7 @@ export async function installUpdate(
 			}
 			progressId = sileo.info({
 				title: tl("Downloading update v{latest}…", { latest: verdict.latest }),
-				description: "Ryu will ask before installing and restarting.",
+				description: "Ryu restarts once the download is verified.",
 				duration: null,
 			});
 			const downloaded = await prepareUpdate(verdict, tl, options);
@@ -200,15 +287,22 @@ export async function installUpdate(
 			}
 		}
 
+		if (installGate(await getActiveLocalRunCount()).kind === "wait") {
+			waitForIdleThenInstall(verdict, tl, options);
+			return;
+		}
+		stopWaitingToInstall();
 		progressId = sileo.info({
 			title: tl("Preparing to install v{latest}…", { latest: verdict.latest }),
-			description: "Checking the runtime release. Ryu asks before restarting.",
+			description: "Checking the runtime release before restarting.",
 			duration: null,
 		});
-		const installed = await installPreparedAppUpdate();
+		const installed = await installPreparedAppUpdate(prepareUpdateResume());
 		sileo.dismiss(progressId);
 		progressId = undefined;
 		if (installed === null) {
+			// Local work started after the check above; nothing was stopped.
+			waitForIdleThenInstall(verdict, tl, options);
 			return;
 		}
 		if (!installed) {
