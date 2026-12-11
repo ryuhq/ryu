@@ -90,7 +90,7 @@ export function PresetSelectItem({ variant }: { variant: ThemeVariant }) {
 // Section headers for the preset picker, in render order. "My themes" leads because
 // a user's own saved theme is the one they came here to re-select; "Installed" holds
 // themes that arrived with a marketplace plugin (`contributes.themes`); "Built-in"
-// is the shipped set — named for provenance, matching how VS Code and Zed label the
+// is the shipped set, named for provenance, matching how VS Code and Zed label the
 // bundled half of their theme lists.
 export const PRESET_GROUP_LABELS = {
 	custom: "My themes",
@@ -103,7 +103,7 @@ export const PRESET_GROUP_ORDER = ["custom", "plugin", "builtin"] as const;
 /**
  * Hand the user a publishable plugin manifest for one of their own themes.
  *
- * Sharing a theme is publishing a plugin here — there is no theme-shaped upload
+ * Sharing a theme is publishing a plugin here, there is no theme-shaped upload
  * endpoint, because a theme IS a plugin that contributes one. The clipboard is the
  * whole handoff: what comes back is a complete `manifest.json`, so the next step is
  * the same `ryu publish` any other plugin author runs.
@@ -158,7 +158,7 @@ export function PresetSelectGroups({ groups }: { groups: GroupedVariants }) {
 	// Every group holds one mode's variants; the note needs to know which.
 	const mode = populated.map((key) => groups[key][0]?.mode).find(Boolean);
 	const note = <InterfaceThemeOverrideNote mode={mode} />;
-	// A single group needs no header at all — the trigger already says what it is.
+	// A single group needs no header at all, the trigger already says what it is.
 	if (populated.length < 2) {
 		return (
 			<>

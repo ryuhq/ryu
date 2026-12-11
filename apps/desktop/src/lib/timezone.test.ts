@@ -1,7 +1,7 @@
 // apps/desktop/src/lib/timezone.test.ts
 //
 // The display time zone only earns its keep if the formatters actually shift
-// with it and day buckets move too — a 09:00 Tokyo stamp filed under the
+// with it and day buckets move too, a 09:00 Tokyo stamp filed under the
 // machine's midnight would read "Yesterday". These pin both.
 //
 // bun's test runtime has no localStorage, which is exactly the "persistence
@@ -29,7 +29,7 @@ import {
 	zoneOffsetLabel,
 } from "./timezone.ts";
 
-// 2026-01-15T23:30Z — deliberately late enough in the UTC day that Tokyo
+// 2026-01-15T23:30Z: deliberately late enough in the UTC day that Tokyo
 // (+09:00) is already on the 16th and Los Angeles (-08:00) is still on the 15th.
 const NOW = new Date("2026-01-15T23:30:00.000Z").getTime();
 

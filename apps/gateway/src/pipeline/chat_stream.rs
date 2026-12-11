@@ -175,7 +175,7 @@ pub(super) async fn run_stream_unaliased(
         // NOT dropped at the end of this function. A streaming handler returns as
         // soon as the response HEAD is ready and the bytes flow afterwards, so
         // releasing here would free the claim while the request is still running
-        // — the exact window the reservation exists to cover. It is moved into
+        // the exact window the reservation exists to cover. It is moved into
         // `StreamObserverState` below and released when the stream ends by ANY
         // means, including a client that hangs up mid-answer.
         reservation: credit_reservation,
@@ -227,7 +227,7 @@ pub(super) async fn run_stream_unaliased(
     // Per-minute token rate limit, streaming pre-admission. The non-streaming
     // path checks the bucket with real usage at step 10; a stream's real usage
     // is only known at stream end, so admission is gated on the prompt estimate
-    // here and the observer settles the remainder when the stream finishes —
+    // here and the observer settles the remainder when the stream finishes,
     // without this, `stream: true` bypasses the TPM bucket entirely. Key
     // derivation mirrors the non-streaming check exactly.
     if estimated_tokens > 0

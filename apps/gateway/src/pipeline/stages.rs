@@ -9,7 +9,7 @@
 //! This module turns that order into DATA. [`StageOrder`] is a resolved,
 //! validated `Vec<PipelineStage>` built ONCE at config-apply time (in
 //! [`crate::state::AppState::new`]) and stored on the state, so the request hot
-//! path pays **zero** per-request allocation to know the order — it borrows the
+//! path pays **zero** per-request allocation to know the order, it borrows the
 //! pre-resolved slice. `pre_process` iterates that slice and dispatches each id
 //! to the same inline logic it always ran.
 //!
@@ -25,7 +25,7 @@
 //! - **audit is always last**.
 //!
 //! [`StageOrder::resolve`] REJECTS any config that violates these (returns
-//! [`StageOrderError`]) — attempting to disable the firewall or move audit is a
+//! [`StageOrderError`]), attempting to disable the firewall or move audit is a
 //! config error, not a silently-ignored request. The default (empty config)
 //! reproduces the exact pre-W6d sequence ([`DEFAULT_ORDER`]).
 
@@ -34,7 +34,7 @@ use serde::{Deserialize, Serialize};
 /// One stage of the request pre-processing pipeline. The variant set is closed;
 /// each maps to one block of [`crate::pipeline::pre_process`].
 ///
-/// [`PipelineStage::Audit`] is the ordering ANCHOR only — it never executes
+/// [`PipelineStage::Audit`] is the ordering ANCHOR only, it never executes
 /// inside `pre_process` (auditing needs the provider response). Its real
 /// `audit.log` runs post-provider in [`crate::pipeline::run`] /
 /// [`crate::pipeline::run_stream`], which is genuinely last. It is modelled as a
@@ -88,7 +88,7 @@ impl PipelineStage {
     }
 }
 
-/// The canonical, immutable default order — the exact sequence `pre_process` ran
+/// The canonical, immutable default order, the exact sequence `pre_process` ran
 /// as hardcoded numbered steps before W6d. An empty [`PipelineOrderConfig`]
 /// resolves to this, so an absent `[pipeline]` table is byte-for-byte today's
 /// behavior.
@@ -125,7 +125,7 @@ const DEFAULT_REORDERABLE: [PipelineStage; 4] = [
 pub struct PipelineOrderConfig {
     /// Explicit execution order for the ENABLED reorderable governance stages.
     /// When non-empty it is the complete ordered set of enabled reorderable
-    /// stages — a reorderable stage omitted here is disabled. Listing a pinned
+    /// stages, a reorderable stage omitted here is disabled. Listing a pinned
     /// stage (rate-limit / firewall / route / audit) is a config error.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub order: Vec<PipelineStage>,
@@ -139,16 +139,16 @@ pub struct PipelineOrderConfig {
 /// testable safety violation; [`StageOrder::resolve`] fails closed on the first.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StageOrderError {
-    /// `order` names a pinned stage (rate-limit / firewall / route / audit) —
+    /// `order` names a pinned stage (rate-limit / firewall / route / audit),
     /// only reorderable stages may be positioned by config. This is how
     /// "attempting to move audit / rate-limit / route = rejected" is enforced.
     NotReorderable(PipelineStage),
-    /// `disabled` names a pinned stage — the firewall (and the rest of the
+    /// `disabled` names a pinned stage, the firewall (and the rest of the
     /// skeleton) cannot be switched off. This enforces "firewall not disableable".
     CannotDisable(PipelineStage),
     /// A stage appears twice in `order` or `disabled`.
     Duplicate(PipelineStage),
-    /// A stage is present in both `order` (enabled) and `disabled` — contradictory.
+    /// A stage is present in both `order` (enabled) and `disabled`, contradictory.
     DisabledAndOrdered(PipelineStage),
 }
 
@@ -190,7 +190,7 @@ pub struct StageOrder {
 }
 
 impl Default for StageOrder {
-    /// [`DEFAULT_ORDER`] — the exact pre-W6d sequence.
+    /// [`DEFAULT_ORDER`]: the exact pre-W6d sequence.
     fn default() -> Self {
         Self {
             stages: DEFAULT_ORDER.to_vec(),

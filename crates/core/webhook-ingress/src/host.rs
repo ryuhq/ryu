@@ -1,4 +1,4 @@
-//! The `WebhookIngressHost` seam — the narrow inversion of every kernel coupling
+//! The `WebhookIngressHost` seam: the narrow inversion of every kernel coupling
 //! this crate needs, so the crate has ZERO dependency on `apps/core`.
 //!
 //! Precedent: `RecipesHost`/`QuestsHost`/`ClipsHost` (`apps/core/src/*_host.rs`).
@@ -6,7 +6,7 @@
 //! `apps/core/src/webhook_ingress_host.rs` is the kernel side.
 //!
 //! **Acceptance line (why the trait is only leaf lookups + crypto):** all the
-//! *decisions* stay in this crate — kind resolution, URL composition, SSE parse,
+//! *decisions* stay in this crate, kind resolution, URL composition, SSE parse,
 //! delivery dedup, the replay window, path routing, and the fail-closed
 //! `WorkflowWebhookOutcome` ladder. The host only performs leaf operations that
 //! genuinely live in the kernel: composio signature crypto over the configured
@@ -145,7 +145,7 @@ fn host_slot() -> &'static OnceLock<Arc<dyn WebhookIngressHost>> {
 }
 
 /// Install the host implementation. Called once from `apps/core` at startup
-/// (unconditionally — Core consumes this crate as a non-optional dependency and
+/// (unconditionally, Core consumes this crate as a non-optional dependency and
 /// the public webhook routes reach it in every build). Idempotent: a second call
 /// is ignored.
 pub fn set_global_host(host: Arc<dyn WebhookIngressHost>) {
@@ -161,7 +161,7 @@ pub(crate) fn host() -> Result<Arc<dyn WebhookIngressHost>> {
 }
 
 /// The installed host, or `None` when uninstalled (for the sync, best-effort
-/// callers that must not panic — e.g. [`crate::relay_inbound_url`]).
+/// callers that must not panic, e.g. [`crate::relay_inbound_url`]).
 pub(crate) fn host_opt() -> Option<Arc<dyn WebhookIngressHost>> {
     host_slot().get().cloned()
 }

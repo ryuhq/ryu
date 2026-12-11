@@ -2,7 +2,7 @@
 //!
 //! User-scoped notifications a workflow (or any Core subsystem) pushes to a
 //! specific member: list, mark read, acknowledge, and an SSE live stream. A
-//! notification carrying `ack_required` + a `workflow_run_id` is a HITL gate — its
+//! notification carrying `ack_required` + a `workflow_run_id` is a HITL gate, its
 //! acknowledgement resumes the suspended run via
 //! [`crate::workflow::notify_user::ack_gate`].
 //!
@@ -178,7 +178,7 @@ fn mutation_reply(result: anyhow::Result<bool>) -> Reply {
     }
 }
 
-/// `GET /api/notifications?user_id=..&limit=..` — a member's inbox, newest first.
+/// `GET /api/notifications?user_id=..&limit=..`: a member's inbox, newest first.
 /// The feed served is always the verified caller's own (an org-bound node rejects
 /// an unauthenticated or mismatched request).
 #[utoipa::path(
@@ -229,7 +229,7 @@ pub async fn list_notifications(
 #[cfg(test)]
 mod streaming_privacy_tests;
 
-/// `GET /api/notifications/mention-targets` — the human rows the active Inbox
+/// `GET /api/notifications/mention-targets`: the human rows the active Inbox
 /// app may expose in the chat `@` picker. Core resolves the organization/team
 /// scope from the node's gateway credential; the verified caller requirement
 /// prevents an anonymous node-token holder from enumerating that roster.
@@ -259,7 +259,7 @@ pub async fn mention_targets(
     }
 }
 
-/// `POST /api/notifications/:id/read` — mark a notification read.
+/// `POST /api/notifications/:id/read`: mark a notification read.
 ///
 /// Only the notification's own recipient may mark it read: the row is fetched and
 /// the verified caller is authorized against `row.user_id` BEFORE any mutation
@@ -285,7 +285,7 @@ pub async fn read_notification(
     }
 }
 
-/// `POST /api/notifications/:id/archive` — move a notification into the archive.
+/// `POST /api/notifications/:id/archive`: move a notification into the archive.
 ///
 /// Only the notification's own recipient may archive it (same recipient check as
 /// [`read_notification`]): the row is fetched and the verified caller is
@@ -311,7 +311,7 @@ pub async fn archive_notification(
     }
 }
 
-/// `POST /api/notifications/:id/unarchive` — restore an archived notification to
+/// `POST /api/notifications/:id/unarchive`: restore an archived notification to
 /// the live inbox. Recipient-gated exactly like [`archive_notification`].
 #[utoipa::path(
     post,
@@ -333,14 +333,14 @@ pub async fn unarchive_notification(
     }
 }
 
-/// `POST /api/notifications/:id/ack` — acknowledge a notification. When it is a
+/// `POST /api/notifications/:id/ack`: acknowledge a notification. When it is a
 /// workflow HITL gate, this records the member's ack and resumes the run once the
 /// gate's policy (first / all / quorum / percentage) is met.
 ///
 /// Only the notification's own recipient may ack it: the actor is the verified
 /// caller and must equal `row.user_id` (an org-bound node rejects an
 /// unauthenticated or cross-member ack, so a gate cannot be resumed by a
-/// non-target). The verified actor — not the stored row id — is what
+/// non-target). The verified actor (not the stored row id) is what
 /// [`crate::workflow::notify_user::ack_gate`] records.
 #[utoipa::path(
     post,
@@ -393,7 +393,7 @@ pub async fn ack_notification(
             StatusCode::OK,
             Json(json!({ "ok": true, "resumed": outcome.satisfied })),
         ),
-        // The run may already have been resumed/failed by another member's ack —
+        // The run may already have been resumed/failed by another member's ack,
         // surface it without failing the inbox action.
         Err(e) => (
             StatusCode::OK,
@@ -402,7 +402,7 @@ pub async fn ack_notification(
     }
 }
 
-/// `GET /api/notifications/stream?user_id=..` — SSE feed of live notifications for
+/// `GET /api/notifications/stream?user_id=..`: SSE feed of live notifications for
 /// one member. The filter key is the verified caller (an org-bound node rejects an
 /// unauthenticated or mismatched subscribe); events addressed to a different
 /// member are dropped, broadcasts are forwarded.

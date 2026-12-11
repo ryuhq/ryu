@@ -1,9 +1,9 @@
 //! Core's kernel side of the extracted [`ryu_image`] seam.
 //!
-//! The `ryu-image` crate owns the image-generation primitive — the image-gen
+//! The `ryu-image` crate owns the image-generation primitive, the image-gen
 //! abstraction + routing (`generate`), the local-vs-cloud dispatch, and the media
-//! proxy/gateway-forward mechanics. What it cannot own — because they read Core
-//! config/sidecar state — are three couplings: the local sd-server base-url, the
+//! proxy/gateway-forward mechanics. What it cannot own, because they read Core
+//! config/sidecar state, are three couplings: the local sd-server base-url, the
 //! Gateway url + token, and lazy-starting the off-by-default sd.cpp sidecar (the
 //! [`SidecarManager`](crate::sidecar::SidecarManager) that owns the process stays
 //! Core-side sidecar lifecycle). This shim wires all three behind the crate's
@@ -22,7 +22,7 @@ use ryu_image::ImageHost;
 
 use crate::sidecar::SidecarManager;
 
-/// Core's [`ImageHost`] — resolves the local sd-server base-url and the Gateway
+/// Core's [`ImageHost`]: resolves the local sd-server base-url and the Gateway
 /// url/token from Core config, and lazily starts the `sdcpp` sidecar through the
 /// [`SidecarManager`].
 pub struct CoreImageHost {

@@ -3,7 +3,7 @@
 use super::*;
 
 /// Pin a provider's [`ProvidesEntry`] to a concrete [`ProviderRoute`] (provider id +
-/// sidecar key + upstream path + optional wake target) — resolving the named sidecar's
+/// sidecar key + upstream path + optional wake target), resolving the named sidecar's
 /// mount + route. Returns a 501 for an in-process capability (no sidecar/route) the
 /// broker cannot proxy.
 ///
@@ -57,7 +57,7 @@ pub(crate) fn resolve_provider_route(
 }
 
 /// Wake (when lazy) and pin a resolved provider route to the manager's live,
-/// registered target — the broker's step 3b + 3c, shared with the Core-as-consumer
+/// registered target, the broker's step 3b + 3c, shared with the Core-as-consumer
 /// helper ([`crate::sidecar::capability_consumer`]) so both lanes apply the SAME
 /// registration gate before handing a provider its minted token. The returned guard
 /// (if any) must stay alive across the hop so an idle-stop sidecar is not reaped
@@ -87,8 +87,8 @@ pub(crate) async fn provider_target(
     Ok((target, activity))
 }
 
-/// POST a JSON body to a resolved provider route through [`forward_to_sidecar`] —
-/// the single Core→sidecar hop the ext-proxy and the broker share — stamping the
+/// POST a JSON body to a resolved provider route through [`forward_to_sidecar`],
+/// the single Core→sidecar hop the ext-proxy and the broker share, stamping the
 /// PROVIDER's minted token. No caller identity, cookies, or payment headers are
 /// forwarded: Core itself is the consumer.
 pub(crate) async fn post_to_provider(
@@ -146,7 +146,7 @@ pub(super) async fn post_to_provider_hop(
 
 /// A resolved broker target: where to forward + how to wake the provider sidecar.
 ///
-/// `pub(crate)` alongside [`resolve_provider_route`] — the facade in
+/// `pub(crate)` alongside [`resolve_provider_route`]: the facade in
 /// [`crate::document_parse`] holds one of these across its submit/poll hops.
 #[derive(Debug, Clone)]
 pub(crate) struct ProviderRoute {

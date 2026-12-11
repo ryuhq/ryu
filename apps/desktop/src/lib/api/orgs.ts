@@ -15,7 +15,7 @@
 // `/api/affiliate/*`) resolves its org from `session.activeOrganizationId` and
 // falls back to the caller's earliest membership. There is no `?orgId=` on any
 // of them. The desktop's bearer token is backed by a REAL Better Auth session
-// row — the same row `set-active` writes — so switching once rescopes all of
+// row (the same row `set-active` writes) so switching once rescopes all of
 // them at their existing seam, with nothing to thread through.
 //
 // The transfer routes are the exception and take explicit org ids, because a
@@ -23,7 +23,7 @@
 //
 // Because the active org is the fact every org-scoped surface is implicitly
 // parameterised by, this module also owns the ONE cached read of it that the
-// whole app shares — `useActiveOrgId` at the bottom. It lives next to
+// whole app shares, `useActiveOrgId` at the bottom. It lives next to
 // `getActiveOrgId`/`setActiveOrg` rather than in a hook of its own so the
 // accessor, the mutation and the cache key that ties them together cannot drift
 // apart.
@@ -59,7 +59,7 @@ export function getOrgSessionToken(): string | null {
 	try {
 		return getActiveToken();
 	} catch {
-		// No storage — treated as signed out.
+		// No storage: treated as signed out.
 		return null;
 	}
 }
@@ -114,7 +114,7 @@ export async function listOrgs(): Promise<OrgListEntry[]> {
 	// Normalized rather than cast straight through: the desktop talks to whatever
 	// control plane it is pointed at, and one older than the field is a plausible
 	// pairing. `undefined` reaching `EntityAvatar` as `src` would be harmless, but
-	// `isPersonal` deciding a branch on `undefined` is not — spell both out here
+	// `isPersonal` deciding a branch on `undefined` is not, spell both out here
 	// so the rest of the app sees the declared shape.
 	return (body.organizations ?? []).map((org) => ({
 		createdAt: org.createdAt ?? null,
@@ -134,7 +134,7 @@ export async function listOrgs(): Promise<OrgListEntry[]> {
  * Deliberately a server read: the same account may be signed in on the web and
  * in another desktop window, and a locally remembered id would keep showing the
  * org this window last picked while every API response came back scoped to a
- * different one — a switcher that lies is worse than no switcher.
+ * different one, a switcher that lies is worse than no switcher.
  */
 export async function getActiveOrgId(): Promise<string | null> {
 	if (!getOrgSessionToken()) {
@@ -265,8 +265,8 @@ export function activeOrgSwitchState(): ActiveOrgSwitchState {
  *
  * Every org-scoped surface needs it for one of two reasons: to put it in a
  * TanStack query key (so the previous org's response is not served for a paint
- * after a switch), or — for the surfaces that are plain state + `useEffect`
- * rather than queries — as an effect DEPENDENCY, so the switch re-runs a load
+ * after a switch), or, for the surfaces that are plain state + `useEffect`
+ * rather than queries, as an effect DEPENDENCY, so the switch re-runs a load
  * whose request is byte-identical but whose answer is not. `/api/credits/*` and
  * friends carry no `?orgId=`; they resolve the org from the session row, so the
  * id is a re-run key here, never an argument.

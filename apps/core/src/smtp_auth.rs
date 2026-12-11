@@ -1,12 +1,12 @@
 //! SMTP password (BYOK) resolution for the Core email sink.
 //!
 //! Mirrors [`crate::hf_auth`] byte-for-byte: a process-global secret resolved
-//! **preferences-first** — the user sets it in desktop Settings, persisted to
-//! `~/.ryu/preferences.db` under [`SMTP_PASSWORD_PREF_KEY`] — then falls back to
+//! **preferences-first**, the user sets it in desktop Settings, persisted to
+//! `~/.ryu/preferences.db` under [`SMTP_PASSWORD_PREF_KEY`], then falls back to
 //! the `RYU_SMTP_PASSWORD` environment variable for headless / self-host setups.
 //!
 //! Placement note (Core vs Gateway): this is a user-supplied credential for the
-//! node's own mail transport — *what the user picked*, not org policy — so it
+//! node's own mail transport (*what the user picked*, not org policy) so it
 //! lives in Core alongside the other `*_auth.rs` BYO-key siblings. It is never
 //! logged.
 

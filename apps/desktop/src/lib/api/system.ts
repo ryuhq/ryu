@@ -40,7 +40,7 @@ export interface HealthResult {
  * The merged system-status snapshot from Core (`GET /api/system/status`). Core
  * composes the engine/sidecar/gateway/mesh probes and applies the degrade rules
  * in one place, so every client makes ONE call instead of 4+ and re-deriving the
- * merge. Shadow is NOT included — it is a device-local sensor probed directly.
+ * merge. Shadow is NOT included, it is a device-local sensor probed directly.
  */
 export interface SystemStatusSnapshot {
 	activeEngine: string | null;
@@ -145,7 +145,7 @@ export async function fetchSystemInfo(
  * Restart the managed gateway child (`POST /api/gateway/restart`). Resolves to
  * true when Core respawned it, false when the gateway is externally managed (Core
  * does not own its process) or the restart failed. Never throws for the
- * externally-managed / failure cases — Core answers 200 with `{ success }`.
+ * externally-managed / failure cases, Core answers 200 with `{ success }`.
  */
 export async function restartGateway(target: ApiTarget): Promise<boolean> {
 	const json = await request<{ success?: boolean }>(

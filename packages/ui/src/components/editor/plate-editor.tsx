@@ -40,7 +40,7 @@ const suggestionMark = (
 	userId: string
 ) => ({ id, createdAt: Date.now(), type, userId });
 
-/** A comparison-table row: the feature, Plate's centered ✅, and Tiptap's offer. */
+/** A comparison-table row: the feature, Plate's centered check mark, and Tiptap's offer. */
 const comparisonRow = (feature: string, tiptap: string) => ({
 	children: [
 		{ children: [{ children: [{ text: feature }], type: "p" }], type: "td" },
@@ -154,19 +154,6 @@ const value = normalizeStaticValue([
 		],
 		type: "p",
 	},
-	// {
-	//   children: [
-	//     {
-	//       text: 'Block-level suggestions are also supported for broader feedback.',
-	//     },
-	//   ],
-	//   suggestion: {
-	//     suggestionId: 'suggestionBlock1',
-	//     type: 'block',
-	//     userId: 'charlie',
-	//   },
-	//   type: 'p',
-	// },
 	// AI Section
 	{
 		children: [{ text: "AI-Powered Editing" }],

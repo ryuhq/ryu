@@ -2,9 +2,9 @@
 // the seat is wired so the tool is actually callable, and whether what the
 // manifest carries is what the cases tested.
 //
-// Split out of the CLI on purpose. These checks have to run in BOTH places — in
+// Split out of the CLI on purpose. These checks have to run in BOTH places, in
 // `index.mjs verify` (the interactive gate) and inside `defineToolTests` (the
-// automated suite) — and a check that exists in only one of them is worse than no
+// automated suite), and a check that exists in only one of them is worse than no
 // check: `test:plugins` would go green on a body that had been edited but never
 // resealed, i.e. certify code that is not what ships.
 //
@@ -27,7 +27,7 @@ export function normalizeLineEndings(value) {
  * Find the manifest entry that carries this tool's body.
  *
  * Returns `{ manifest, manifestPath, seat }`, where `seat` is `null` when the
- * manifest does not declare the tool at all — a body nothing references is a body
+ * manifest does not declare the tool at all, a body nothing references is a body
  * that never runs, so callers treat that as a failure rather than a skip.
  *
  * Throws when there is no manifest to read; that is a broken package, not a
@@ -51,7 +51,7 @@ export function findManifestSeat(dir, spec, kind) {
 	}
 
 	if (kind === "turn_hook") {
-		// A hook is seated by id in `contributes.turn_hooks`, not by slug — so for
+		// A hook is seated by id in `contributes.turn_hooks`, not by slug, so for
 		// this kind `cases.json`'s `tool` field carries the hook id.
 		for (const hook of manifest.contributes?.turn_hooks ?? []) {
 			if (hook.id === spec.tool) {
@@ -78,7 +78,7 @@ export function findManifestSeat(dir, spec, kind) {
  *
  * For an `inline_js` tool the manifest's `code` string is the ONLY form Core
  * loads, and it is sealed from the authored file by `toolsmith sync`. Nothing
- * else notices when the two diverge — the file is what gets reviewed and tested,
+ * else notices when the two diverge, the file is what gets reviewed and tested,
  * the string is what gets executed.
  *
  * For an adapter there is nothing to seal: Core hydrates `code_file` from the
@@ -136,12 +136,12 @@ const CODE_FILE_PATH =
 const INLINE_JS_BACKENDS = new Set(["inline_js", "inline_deno"]);
 
 /**
- * Mirror, in JS, the load-time rules Core applies to the tool seat — the subset a
+ * Mirror, in JS, the load-time rules Core applies to the tool seat, the subset a
  * generated tool can plausibly get wrong.
  *
  * Not a reimplementation of `PluginManifest::validate`: that lives in Rust and is
  * authoritative. This is the fast feedback loop for the handful of rules whose
- * violation produces a *silent* failure rather than a load error — chiefly the
+ * violation produces a *silent* failure rather than a load error, chiefly the
  * missing `tool:execute` grant, which lets an `inline_js` tool register, appear
  * in discovery, and then refuse every call it receives.
  */

@@ -8,13 +8,13 @@ import {
 
 /** A declarative-view contribution as served by Core (`contributes.views[]`), tagged
  *  with its owning `plugin`. Shape-identical to the shared `@ryu/app-host/views`
- *  {@link ViewContribution} — re-exported here so contributions consumers need only
+ *  {@link ViewContribution}, re-exported here so contributions consumers need only
  *  the plugins API. */
 export type PluginView = RawViewContribution;
 
 /** A live-activity contribution as served by Core (`contributes.live_activities[]`),
  *  tagged with its owning `plugin`. Shape-identical to the shared
- *  `@ryu/app-host/live-activity` {@link LiveActivityContribution} — re-exported here
+ *  `@ryu/app-host/live-activity` {@link LiveActivityContribution}, re-exported here
  *  so contributions consumers need only the plugins API. */
 export type PluginLiveActivity = Omit<
 	LiveActivityContribution,
@@ -34,7 +34,7 @@ export type PluginDockPlacement =
 /** An app-registered workspace workbench tab as served by Core
  *  (`contributes.dock_panels[]`), tagged with its owning `plugin`.
  *
- *  `panel` is the render-mode discriminant (the `DockPanelKind` vocabulary — `"companion"`,
+ *  `panel` is the render-mode discriminant (the `DockPanelKind` vocabulary, `"companion"`,
  *  `"view"`, `"native"`) and stays a bare string so a member this build predates is
  *  still delivered; the renderer must ignore what it does not know. `spec` carries the
  *  mode's payload ({@link DockPanelSpec}). */
@@ -73,18 +73,18 @@ export interface PluginComposerControlOption {
  * A composer control an enabled plugin contributes (`contributes.composer_controls`,
  * tagged server-side with its owning `plugin`).
  *
- * `type` is the render discriminant and stays a bare string on purpose — Core forwards
+ * `type` is the render discriminant and stays a bare string on purpose, Core forwards
  * every entry verbatim, so a control type newer than this build still arrives and must
  * simply be skipped rather than break the composer. The vocabulary (kept in lockstep
  * with the Rust `Contributes::composer_controls` doc comment):
  *
- * - `"toggle"` — switch row in the "+" menu. Sets `plugin_flags[flag] = true|false`.
- * - `"select"` — menu/segmented picker over `options`; the chosen `value` (a string)
+ * - `"toggle"`: switch row in the "+" menu. Sets `plugin_flags[flag] = true|false`.
+ * - `"select"`: menu/segmented picker over `options`; the chosen `value` (a string)
  *   lands in `plugin_flags[flag]`, with `default` used until the user picks.
- * - `"chip"` — inline pill in the composer bar showing a LIVE value polled from
+ * - `"chip"`: inline pill in the composer bar showing a LIVE value polled from
  *   `source` (the same {@link ViewSource} a declarative view uses) rather than a menu
  *   row; `flag` is where it exposes (and clears) that value.
- * - `"action"` — button that dispatches `capability` (with optional `args`) through the
+ * - `"action"`: button that dispatches `capability` (with optional `args`) through the
  *   owning plugin's granted capability seam instead of storing state.
  *
  * Every field beyond `id`/`type`/`label`/`plugin` is therefore optional: which ones are
@@ -132,7 +132,7 @@ export interface PluginChannel {
 /** A per-message toolbar action an enabled plugin contributes
  *  (`contributes.message_actions`), tagged with its owning `plugin`.
  *
- *  `kind` is the render discriminant and stays a bare string on purpose — a kind
+ *  `kind` is the render discriminant and stays a bare string on purpose, a kind
  *  this build predates still arrives and must be skipped, not break the toolbar.
  *  The vocabulary today: `"button"` (fire-and-forget dispatch), `"toggle-group"`
  *  (mutually-exclusive states, what thumbs is), `"menu"`. `target` narrows which
@@ -234,7 +234,7 @@ export interface PluginCreateAction {
  *  `approvedGrants` is the GATEWAY-VALIDATED grant subset for the owning plugin
  *  (from `enable_app`), the ONLY correct source for building the host capability
  *  set (never the manifest's `permissionGrants` CLAIM). `hasUi` is true when the
- *  plugin carries a bundled UI (a `ui-bundle` is fetchable) — the third-party
+ *  plugin carries a bundled UI (a `ui-bundle` is fetchable), the third-party
  *  code-execution path only engages when this is true. */
 /** A per-app CSP allowlist (the OpenAI-Apps-SDK `_meta.ui.csp` model). Declared in
  *  the companion manifest; the Path-B host widens the frame CSP for exactly these

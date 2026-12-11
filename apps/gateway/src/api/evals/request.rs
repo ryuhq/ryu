@@ -6,7 +6,7 @@ use super::*;
 #[derive(Debug, Deserialize)]
 pub struct RunEvalsRequest {
     /// Model to evaluate (forwarded to the gateway pipeline as-is). The router
-    /// decides which provider to use — no provider is hardcoded here. When
+    /// decides which provider to use; no provider is hardcoded here. When
     /// omitted (and `models` is empty) the Gateway's configured default model
     /// is used (see [`configured_default_model`]); with none configured the
     /// request is rejected with 400 rather than assuming a vendor model.
@@ -82,7 +82,7 @@ pub struct RunEvalsRequest {
 /// The model an eval run or online score uses when the request names none, in
 /// precedence order: `[evals].default_model`, then the model pinned for the
 /// chat modality (`routing.modality_map.chat.model`, which already replaces the
-/// caller's model on every chat request). `None` when neither is configured —
+/// caller's model on every chat request). `None` when neither is configured;
 /// callers must then name a model; no vendor model is assumed.
 pub(crate) fn configured_default_model(config: &crate::config::GatewayConfig) -> Option<String> {
     let pinned_chat = config

@@ -3,7 +3,7 @@ use super::*;
 /// …and the plugin-scoped clear must reach BOTH of them. `deactivate_plugin` and
 /// `update_app_handler` know only the plugin id, so a sidecar-keyed store with a
 /// `map.remove(plugin_id)` clear would leave the second sidecar's rows searchable
-/// and callable for an app the user just disabled — tools that the ext-proxy then
+/// and callable for an app the user just disabled, tools that the ext-proxy then
 /// refuses at the hop, i.e. tools that can only fail.
 ///
 /// The look-alike plugin is the other half of the keying invariant: ownership
@@ -20,7 +20,7 @@ async fn deactivate_clears_every_sidecar_for_the_plugin() {
         &alpha,
         vec![derived_row("ryu_ext.ryu_twin.get_alpha", "@ryu/twin")],
     );
-    // A zero-route entry is still an entry — it is what makes the latch terminate,
+    // A zero-route entry is still an entry, it is what makes the latch terminate,
     // so a clear that only removed non-empty ones would re-arm nothing.
     registry.set_ext_api_routes_for_sidecar("@ryu/twin", &beta, vec![]);
     registry.set_ext_api_routes_for_sidecar(
@@ -60,7 +60,7 @@ async fn deactivate_clears_every_sidecar_for_the_plugin() {
 /// `apply_sidecars`: it reloads `state.app_manifests` and clears the derived rows,
 /// leaving the next Healthy edge to re-lower. If the lowering inputs were the
 /// arm-time snapshot, that re-lowering would intersect the NEW spec against the OLD
-/// declared routes and strip the OLD mount — deriving tools for paths the update
+/// declared routes and strip the OLD mount, deriving tools for paths the update
 /// withdrew (which then 404 at the proxy) while silently dropping the ones it added.
 ///
 /// So the inputs are a live read, with the snapshot as the fallback. All three

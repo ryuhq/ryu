@@ -46,7 +46,7 @@ export function useGatewayDialogConfig({
 		setWebServiceSchema(undefined);
 		setAppliedProviderRevision(undefined);
 	}
-	// (Re)load whenever the gateway is reachable — including when it comes back
+	// (Re)load whenever the gateway is reachable, including when it comes back
 	// after a transient outage. Account editors are keyed by account ID, so a
 	// refetch keeps their drafts.
 	useEffect(() => {
@@ -86,7 +86,7 @@ export function useGatewayDialogConfig({
 			setWebServiceSchema(cfg.webServiceSchema);
 			setAppliedProviderRevision(cfg.appliedProviderRevision);
 		} catch {
-			// Config fetch fails silently — health view is the primary surface.
+			// Config fetch fails silently, health view is the primary surface.
 		}
 	};
 

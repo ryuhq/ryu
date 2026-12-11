@@ -36,7 +36,7 @@ import {
 import type { PricingAudience } from "./pricing-plan-prices.ts";
 
 /**
- * THE LICENCE COPY ON THESE TWO CARDS IS LOAD-BEARING — do not simplify it to
+ * THE LICENCE COPY ON THESE TWO CARDS IS LOAD-BEARING, do not simplify it to
  * "open source" or to a single licence name.
  *
  * Ryu is open-CORE, not uniformly permissive, and the split is exactly what the
@@ -45,7 +45,7 @@ import type { PricingAudience } from "./pricing-plan-prices.ts";
  *  - The SDK/CLI are **Apache-2.0**, permissive with no obligations.
  *  - `apps/core` is **AGPL-3.0-only** since 5 Dec 2026, because it links the
  *    AGPL Gateway crates. Earlier Core releases stay Apache-2.0.
- *  - `apps/gateway` and `crates/gateway/*` are **AGPL-3.0** — and the gateway is
+ *  - `apps/gateway` and `crates/gateway/*` are **AGPL-3.0**, and the gateway is
  *    the piece a company actually deploys for routing, firewall, PII/DLP,
  *    budgets and audit. AGPL's network clause means an org that MODIFIES the
  *    gateway and offers it over a network owes those modifications back.
@@ -60,7 +60,7 @@ import type { PricingAudience } from "./pricing-plan-prices.ts";
  * the most expensive error this file can carry.
  *
  * No price is quoted for the licensed tier. There is no per-annum figure to
- * quote — `docs/enterprise-pricing-framework.md` prices contracts case by case.
+ * quote, `docs/enterprise-pricing-framework.md` prices contracts case by case.
  */
 export function SelfHostedOssCard({
 	individual = false,
@@ -204,7 +204,7 @@ export function SelfHostedLicensedCard() {
  * Enterprise view keeps the open-source and commercial-license options.
  *
  * Two columns for two cards, matching the platform shelf's rule that column
- * count tracks card count — a wider grid holding two cards reads as a page that
+ * count tracks card count, a wider grid holding two cards reads as a page that
  * failed to load.
  */
 export function SelfHostedPlanGrid({

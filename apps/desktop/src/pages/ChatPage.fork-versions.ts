@@ -186,7 +186,7 @@ export function useChatForkAndVersions({
 				return;
 			}
 			// Rebuild the local thread: keep everything before the edited message,
-			// then the edited user turn (under its new id). Drop the rest — the new
+			// then the edited user turn (under its new id). Drop the rest, the new
 			// reply will stream in beneath it.
 			setMessages((prev) => {
 				const idx = prev.findIndex((m) => m.id === messageId);

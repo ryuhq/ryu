@@ -256,7 +256,7 @@ pub(crate) fn openai_registry_tool_frames<'a>(
         {
             yield ui_tool_widget(&ev);
         }
-        // Feed the result back to the model as a `tool` message —
+        // Feed the result back to the model as a `tool` message,
         // neutralized first, exactly like the ACP fold and the gateway
         // loop: raw web/tool output re-entering the model can carry
         // template-token transcript spoofing and prompt injection. This

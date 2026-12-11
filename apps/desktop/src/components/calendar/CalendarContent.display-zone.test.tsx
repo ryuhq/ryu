@@ -310,9 +310,10 @@ test("the agenda starts at the display-zone today and lists its runs under their
 	await click(button(container, "Agenda"));
 	// June 10 in New York is already past in Tokyo's today, so it is not listed.
 	const days = [...container.querySelectorAll("section")]
-		.filter((section) => section.querySelector(".border-b.pb-1\\.5"))
+		.filter((section) => section.querySelector(".items-baseline.px-2.pb-0\\.5"))
 		.map((section) => ({
-			heading: section.querySelector(".border-b.pb-1\\.5")?.textContent,
+			heading: section.querySelector(".items-baseline.px-2.pb-0\\.5")
+				?.textContent,
 			times: [...section.querySelectorAll("span.tabular-nums")]
 				.map((span) => span.textContent ?? "")
 				.filter((text) => /^\d\d:\d\d$/.test(text)),
@@ -326,7 +327,7 @@ test("the agenda starts at the display-zone today and lists its runs under their
 	// The overview's 24-hour strip spans Tokyo's June 11 (from 15:00Z to 15:00Z):
 	// the 07:30 run is 31.25% along it and the 05:00 now line 5/24 along it.
 	const overview = container.querySelector(
-		"[aria-label='All scheduled job status for June 11, 2026']"
+		"[aria-label='All routine status for June 11, 2026']"
 	);
 	expect(overview).toBeTruthy();
 	expect(left(overview?.querySelector("[role='img']"))).toBe("31.25%");
@@ -421,5 +422,5 @@ test("a month cell's day button opens that display-zone day, with or without run
 	panel = container.querySelector("aside");
 	expect(panel?.textContent).toContain("Monday");
 	expect(panel?.textContent).toContain("June 15, 2026");
-	expect(panel?.textContent).toContain("No runs scheduled");
+	expect(panel?.textContent).toContain("No runs on this day.");
 });

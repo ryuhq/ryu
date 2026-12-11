@@ -244,7 +244,7 @@ export function chatRowPreviewContent({
 			{(conv.participants?.length || conv.agentId) && (
 				// `items-center`, not `items-baseline`: the value column holds avatars,
 				// and a baseline box aligns the text's baseline while the 14px image sits
-				// on it — which reads as the logo hanging below its own name.
+				// on it, which reads as the logo hanging below its own name.
 				<div className="flex min-w-0 items-center gap-2 text-xs">
 					<span className="shrink-0 text-muted-foreground">Agents</span>
 					<span className="flex min-w-0 flex-wrap items-center gap-1.5">

@@ -23,8 +23,8 @@ export interface RuleRow {
 // ── Local classify tier (shared by the two "cheap model" fields) ──────────────
 //
 // Both the guardrail inspector and smart routing want a small, fast, free model
-// that runs per turn. Core ships one — a lazy `llama.cpp` sidecar serving Gemma
-// 3 270M, exposed by the gateway as the `classify` provider — but nothing in
+// that runs per turn. Core ships one, a lazy `llama.cpp` sidecar serving Gemma
+// 3 270M, exposed by the gateway as the `classify` provider, but nothing in
 // this dialog used to say so, so the fields read as "type a model id and hope".
 // These two pieces make the tier visible: read its live state off the node, and
 // offer its model id as a one-click value. The state MACHINE (and the copy, and
@@ -45,11 +45,11 @@ const CLASSIFY_WEIGHTS_POLL_MS = 30_000;
  * Live state of the classify tier on the node this dialog is configuring, from
  * two independent probes:
  *
- *  - `/api/sidecar/status` — is the sidecar registered, and is it resident?
+ *  - `/api/sidecar/status`: is the sidecar registered, and is it resident?
  *    Read through the shared system API client (the same endpoint the node
  *    selector and the Store's sidecar toggles use) because the sidecar is Core's,
  *    not the gateway's, and no gateway route reports it.
- *  - `/api/models/installed` — are its WEIGHTS on disk? Registered-but-idle is
+ *  - `/api/models/installed`: are its WEIGHTS on disk? Registered-but-idle is
  *    the sidecar's normal resting state, so the run state alone cannot tell a
  *    lazy tier apart from one whose non-fatal onboarding download failed and
  *    which will therefore bail on every start attempt. That failure is the whole
@@ -73,7 +73,7 @@ export function useClassifyTier(target: ApiTarget, enabled: boolean) {
 	});
 	// `undefined` for either probe while pending OR on failure (an older Core has
 	// no `/api/models/installed`), which keeps the row silent instead of crying
-	// "not downloaded" — the derivation, not this hook, decides what that means.
+	// "not downloaded", the derivation, not this hook, decides what that means.
 	return deriveClassifyTierState({
 		sidecarStatus: status.isSuccess ? status.data : undefined,
 		weightsPresent: weights.isSuccess ? weights.data : undefined,
@@ -100,7 +100,7 @@ function classifyTone(
 /**
  * Status + one-click adopt row for the local classify tier, rendered under a
  * "cheap model" picker. The button only appears when this node can actually
- * serve the tier and it isn't already the selected value — offering it otherwise
+ * serve the tier and it isn't already the selected value, offering it otherwise
  * would hand the user a model id whose call is guaranteed to fail.
  */
 export function ClassifyTierNote({

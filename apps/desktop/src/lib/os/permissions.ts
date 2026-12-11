@@ -40,7 +40,7 @@ export function canOpenMicrophoneSettings(): boolean {
 
 /**
  * Open the OS microphone-privacy settings pane. Returns false when no deep-link
- * is known for the platform (e.g. Linux) or the shell open fails — callers
+ * is known for the platform (e.g. Linux) or the shell open fails, callers
  * should fall back to a plain "open your system settings" instruction.
  */
 export async function openMicrophoneSettings(): Promise<boolean> {

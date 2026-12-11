@@ -3,7 +3,7 @@
 // The libraries.dev voice glow (`voice-glow`'s `VoiceBeam`), used as-is around a
 // live voice call surface: a colorful glow along the wrapped element's bottom
 // edge that rises and blooms with the voice. This wrapper only adapts Ryu's
-// voice state to it — the rolling mic level history becomes `level`, and the
+// voice state to it, the rolling mic level history becomes `level`, and the
 // assistant "thinking" state gathers the lobes into one beam that sweeps the
 // edge through the package's public `motion` prop.
 
@@ -50,8 +50,8 @@ function documentTheme(): "dark" | "light" {
 /**
  * The theme of the surface `host` sits on: its nearest `.dark` / `.light`
  * scope, falling back to <html>. Ryu themes apps by toggling `dark` on <html>,
- * but some surfaces force their own scope — the Island notch is always a black
- * `.dark` surface, whatever the app theme — and the glow must match the
+ * but some surfaces force their own scope, the Island notch is always a black
+ * `.dark` surface, whatever the app theme, and the glow must match the
  * surface it actually draws on.
  */
 export function resolveHostTheme(host: Element | null): "dark" | "light" {

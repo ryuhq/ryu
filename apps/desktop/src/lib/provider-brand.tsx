@@ -2,7 +2,7 @@
 //
 // Shared LLM-provider brand-mark resolution. Maps a provider's id/label/api text
 // onto a bundled svgl.app slug (themed light/dark where the mark needs it), read
-// from `/logos/<slug>.svg` via {@link SvglIcon} — no remote fetch. Used by both
+// from `/logos/<slug>.svg` via {@link SvglIcon}, no remote fetch. Used by both
 // the standalone LLM Providers settings surface and the composer's universal
 // picker so a provider's logo is identical everywhere.
 
@@ -10,12 +10,12 @@ import { SvglIcon, type SvglSpec } from "@ryu/blocks/web/svgl-icon.tsx";
 
 // Ordered most-specific-first so "openai-codex" resolves to the OpenAI mark, etc.
 // A provider with no known mark (custom endpoints, Fireworks) resolves to null so
-// the caller can fall back to its own placeholder — never a wrong brand.
+// the caller can fall back to its own placeholder, never a wrong brand.
 export const PROVIDER_SVGL: [string, SvglSpec][] = [
 	["anthropic", "claude"],
 	["claude", "claude"],
 	["chatgpt", { light: "openai", dark: "openai_dark" }],
-	// Azure OpenAI's label literally contains "openai" — match its own brand FIRST
+	// Azure OpenAI's label literally contains "openai", match its own brand FIRST
 	// so it resolves to the Azure mark, not the OpenAI one.
 	["azure", "azure"],
 	["codex", { light: "openai", dark: "openai_dark" }],
@@ -65,7 +65,7 @@ export const PROVIDER_SVGL: [string, SvglSpec][] = [
 /** Resolve a provider id/label/api string onto a bundled brand mark, else null. */
 /**
  * Ryu-managed rows (`managed`, `managed-bedrock`, `managed-anthropic-credits`, …)
- * are sold as Ryu tiers — Ryu Fast, Ryu Frontier, Ryu Code — and must never show
+ * are sold as Ryu tiers (Ryu Fast, Ryu Frontier, Ryu Code) and must never show
  * the supplier behind them. Callers render the Ryu mark for these instead.
  */
 export function isRyuManagedProvider(haystack: string): boolean {
@@ -88,7 +88,7 @@ export function svglForProvider(haystack: string): SvglSpec | null {
 
 /**
  * A provider's bundled brand mark, or `null` when none is known (so the caller
- * renders its own placeholder). Just the logo — no border or background chrome.
+ * renders its own placeholder). Just the logo, no border or background chrome.
  */
 export function ProviderBrandLogo({
 	providerKey,

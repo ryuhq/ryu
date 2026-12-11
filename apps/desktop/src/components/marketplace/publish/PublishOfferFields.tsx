@@ -34,7 +34,7 @@ export function PublishOfferFields({
 	setOfferModel: (value: OfferModel) => void;
 }) {
 	return (
-		<div className="flex flex-col gap-3 border-border border-t pt-3">
+		<div className="flex flex-col gap-3 pt-2">
 			<div className="flex flex-col gap-1.5">
 				<Label htmlFor="publish-offer-model">Offer</Label>
 				<Select<OfferModel>

@@ -46,7 +46,7 @@ export function appDisabledFromBody(
 			);
 		}
 	} catch {
-		// Non-JSON 503 — not the app_disabled contract.
+		// Non-JSON 503: not the app_disabled contract.
 	}
 	return null;
 }
@@ -57,7 +57,7 @@ export function appDisabledFromBody(
  * "this Core is too old to have the route" (404) apart from "Core refused"
  * (403) instead of guessing from a bare message string.
  *
- * `message` keeps the historical `"<path> failed: <status>"` shape — callers that
+ * `message` keeps the historical `"<path> failed: <status>"` shape, callers that
  * only log or match on the text are unaffected.
  */
 export class ApiError extends Error {

@@ -2,7 +2,7 @@
 // reloads with a trailing user message, no assistant reply, and `status:
 // "ready"`. It used to shimmer "Thinking" forever, and because the composer's
 // Stop button derives from the same streaming flag, the trailing slot stayed on
-// voice mode — a chat that looked busy with no way to stop it.
+// voice mode, a chat that looked busy with no way to stop it.
 
 import { describe, expect, test } from "bun:test";
 import { shouldShowPlanning } from "./planning-visibility.ts";

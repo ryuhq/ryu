@@ -17,7 +17,7 @@ export interface SeasonConfig {
 	color?: string;
 	/** Emoji shown in the settings dropdown (falls back to the first emoji). */
 	displayEmoji?: string;
-	/** Single emoji, or an array — each particle then picks one at random. */
+	/** Single emoji, or an array from which each particle picks one at random. */
 	emoji: string | string[];
 	id: SeasonalTheme;
 	isActive: (date: Date) => boolean;
@@ -36,7 +36,7 @@ const APRIL = 3;
 const OCTOBER = 9;
 
 /**
- * Ordered — the FIRST match wins, so a narrow window (New Year's Eve) must come
+ * Ordered: the FIRST match wins, so a narrow window (New Year's Eve) must come
  * before the month it sits inside (Christmas covers all of December).
  */
 export const SEASONS: SeasonConfig[] = [
@@ -105,7 +105,7 @@ export const SEASONS: SeasonConfig[] = [
 		id: "christmas",
 		label: "Christmas",
 		emoji: "*",
-		// Theme-aware on purpose — see the tokens in index.css. White snow on a
+		// Theme-aware on purpose (see the tokens in index.css). White snow on a
 		// light theme is a blank titlebar.
 		color: "var(--ryu-seasonal-snow)",
 		displayEmoji: "❄️",
@@ -118,7 +118,7 @@ export function getCurrentSeason(date = new Date()): SeasonConfig | null {
 	return SEASONS.find((s) => s.isActive(date)) ?? null;
 }
 
-/** The emoji to show in menus — `displayEmoji` if set, else the first emoji. */
+/** The emoji to show in menus: `displayEmoji` if set, else the first emoji. */
 export function getSeasonDisplayEmoji(season: SeasonConfig): string {
 	if (season.displayEmoji) {
 		return season.displayEmoji;

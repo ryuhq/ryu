@@ -1,4 +1,4 @@
-//! Skills catalog — browse and install Agent Skills from the public skills.sh
+//! Skills catalog: browse and install Agent Skills from the public skills.sh
 //! directory. **All logic lives here in Core** so the desktop, mobile, and
 //! extension are pure GUI layers over one HTTP API, exactly like the model
 //! catalog ([`crate::model_catalog`]).
@@ -7,8 +7,8 @@
 //! installing a Skill is "what runs" (orchestration), so it belongs in Core. A
 //! freshly installed Skill lands in the universal Agent Skills directory as
 //! `~/.claude/skills/<slug>/SKILL.md`, exactly where
-//! [`ryu_skills::SkillRegistry`] loads from — and the same location Claude
-//! Code and the skills CLI read — so it's usable everywhere immediately.
+//! [`ryu_skills::SkillRegistry`] loads from, and the same location Claude
+//! Code and the skills CLI read, so it's usable everywhere immediately.
 //!
 //! Zero setup, no key: the public `skills.sh` CLI talks to two anonymous
 //! endpoints (the token-gated `/api/v1` surface is a separate paid product we
@@ -88,7 +88,7 @@ pub struct SkillCard {
     /// Populated for INSTALLED cards (read straight out of the on-disk SKILL.md
     /// front matter, which is already being parsed here for `name`) and for the
     /// detail card. `None` for a browse result, because `skills.sh`'s
-    /// `/api/search` returns only `id`/`name`/`installs`/`source` — filling it
+    /// `/api/search` returns only `id`/`name`/`installs`/`source`, filling it
     /// there would mean one extra HTTP request per card. Clients fall back to the
     /// source + install count, which is what they showed for every card before.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -108,7 +108,7 @@ pub struct SkillCard {
     /// community registry is open-publish, so everything it serves is
     /// `"community"` regardless of how popular the entry is. Clients render it
     /// as a badge so an open-publish registry can never be mistaken for a
-    /// curated one — see the ClawHub note in `catalog_source::skill_registries`.
+    /// curated one, see the ClawHub note in `catalog_source::skill_registries`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trust_level: Option<String>,
 }
@@ -148,7 +148,7 @@ pub struct SkillDetail {
     pub card: SkillCard,
     /// One-line description from the SKILL.md front-matter.
     pub description: Option<String>,
-    /// The SKILL.md body (front-matter stripped) — the "what this does" docs.
+    /// The SKILL.md body (front-matter stripped), the "what this does" docs.
     pub readme: Option<String>,
     /// Optional marketplace metadata shown on skills.sh detail pages.
     pub metadata: SkillDetailMetadata,
@@ -179,7 +179,7 @@ struct SearchItem {
     installs: u64,
     #[serde(default)]
     source: String,
-    /// Not returned by skills.sh `/api/search` today — accepted so a source that
+    /// Not returned by skills.sh `/api/search` today, accepted so a source that
     /// does supply it (or a future skills.sh) flows straight through to the card
     /// without a Core change.
     #[serde(default)]
@@ -265,7 +265,7 @@ fn installed_cards() -> Vec<SkillCard> {
         let (fm, _) = split_front_matter(&contents);
         let name = front_matter_field(&fm, "name").unwrap_or_else(|| slug.clone());
         // The front matter is already open and already being read for `name`, so
-        // the one-line description is free here — and it is the only place a
+        // the one-line description is free here, and it is the only place a
         // description exists without a network round trip.
         let description = front_matter_field(&fm, "description");
         // Provenance gives the full id (clickable detail); else fall back to the
@@ -433,7 +433,7 @@ pub(crate) fn skill_provenance_matches(slug: &str, id: &str) -> bool {
 
 // ── Installed detection ─────────────────────────────────────────────────────
 
-/// Slugs of Skills currently present in any standard skills root — `~/.claude/skills`
+/// Slugs of Skills currently present in any standard skills root, `~/.claude/skills`
 /// or the vendor-neutral `~/.agents/skills` (standard `<slug>/SKILL.md` layout, or
 /// a legacy flat `<slug>.md` in the primary root).
 pub(crate) fn installed_slugs() -> std::collections::HashSet<String> {

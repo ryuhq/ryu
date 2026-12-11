@@ -62,6 +62,9 @@ function DropdownMenuContent({
 		return (
 			<MenuPrimitive.Portal container={portalContainer}>
 				<DrawerContent
+					// A menu has a title and no description; say so, so the
+					// dialog underneath does not warn about a missing one.
+					aria-describedby={undefined}
 					className={cn(
 						"!max-h-[90dvh] !w-full !max-w-none !overflow-hidden !rounded-b-none !p-3"
 					)}
@@ -102,7 +105,6 @@ function DropdownMenuContent({
 										<DirectionalIcon
 											aria-hidden="true"
 											icon={ArrowLeft01Icon}
-											strokeWidth={2}
 										/>
 									</MenuPrimitive.Item>
 									<span

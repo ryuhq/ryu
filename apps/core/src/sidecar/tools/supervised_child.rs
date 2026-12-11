@@ -37,6 +37,10 @@ pub(super) struct SupervisedChild {
     state: ProcessState,
     /// Handles for stdout/stderr forwarding tasks.
     log_tasks: Vec<tokio::task::JoinHandle<()>>,
+    /// The child ended on its own (not through [`Self::stop`]). Kept after
+    /// [`Self::is_running`] drops the dead child, so [`Self::has_exited`] still
+    /// reports the crash to the health monitor, which then stops polling.
+    exited_on_its_own: bool,
 }
 
 impl SupervisedChild {
@@ -47,6 +51,7 @@ impl SupervisedChild {
             pid_path,
             state: ProcessState::Stopped,
             log_tasks: Vec::new(),
+            exited_on_its_own: false,
         }
     }
 
@@ -87,6 +92,7 @@ impl SupervisedChild {
 
         self.child = Some(child);
         self.state = ProcessState::Running;
+        self.exited_on_its_own = false;
         Ok(())
     }
 
@@ -160,6 +166,7 @@ impl SupervisedChild {
         let _ = tokio::fs::remove_file(&self.pid_path).await;
         self.state = ProcessState::Stopped;
         self.child = None;
+        self.exited_on_its_own = false;
         Ok(())
     }
 
@@ -170,12 +177,27 @@ impl SupervisedChild {
         };
         match child.try_wait() {
             Ok(None) => true,
-            _ => {
+            result => {
+                if let Ok(Some(status)) = result {
+                    tracing::warn!("{} exited on its own ({status})", self.name);
+                    self.exited_on_its_own = true;
+                }
                 self.state = ProcessState::Stopped;
                 self.child = None;
                 false
             }
         }
+    }
+
+    /// Whether the child ended on its own rather than through [`Self::stop`].
+    /// Stays true after [`Self::is_running`] has dropped the dead child, until
+    /// the next [`Self::spawn`].
+    pub(super) fn has_exited(&mut self) -> bool {
+        if self.child.is_some() {
+            // `is_running` records an exit it observes.
+            let _ = self.is_running();
+        }
+        self.exited_on_its_own
     }
 
     #[cfg(test)]
@@ -216,7 +238,7 @@ mod tests {
     use super::*;
 
     // NOTE: these cover only the pure state-machine defaults. `spawn`/`stop`/
-    // `cleanup_orphan` are deliberately NOT exercised — they spawn or signal real
+    // `cleanup_orphan` are deliberately NOT exercised, they spawn or signal real
     // processes, which a unit test must never do. The orphan identity checks are
     // covered in `sidecar::tools::orphan`.
 
@@ -227,5 +249,45 @@ mod tests {
         // No child was spawned, so it is not running and the state is unchanged.
         assert!(!child.is_running());
         assert_eq!(child.state(), &ProcessState::Stopped);
+        assert!(!child.has_exited(), "never spawned is not a crash");
+    }
+
+    /// A child that ends on its own stays reported as exited after
+    /// `is_running` has dropped it, so the health monitor sees the crash once
+    /// and stops polling instead of logging "process exited" forever.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn an_exit_on_its_own_stays_reported_after_is_running_drops_the_child() {
+        let stand_in = Command::new("true").spawn().expect("spawn true");
+        let mut child = SupervisedChild::new("tool", PathBuf::from("/tmp/tool.pid"));
+        child.adopt_for_test(stand_in);
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        while child.is_running() {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "stand-in never exited"
+            );
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        assert_eq!(child.state(), &ProcessState::Stopped);
+        assert!(child.has_exited());
+        assert!(child.has_exited(), "still reported on the next poll");
+    }
+
+    /// A deliberate stop is not a crash.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_requested_stop_is_not_reported_as_exited() {
+        let stand_in = Command::new("sleep")
+            .arg("30")
+            .spawn()
+            .expect("spawn sleep");
+        let mut child = SupervisedChild::new(
+            "tool",
+            std::env::temp_dir().join(format!("tool-stop-{}.pid", std::process::id())),
+        );
+        child.adopt_for_test(stand_in);
+        child.stop().await.unwrap();
+        assert!(!child.has_exited());
     }
 }

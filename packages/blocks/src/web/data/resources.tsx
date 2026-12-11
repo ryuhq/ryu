@@ -1,6 +1,7 @@
 import {
 	BadgeCheck,
 	BookOpen,
+	Clapperboard,
 	GitCommitHorizontal,
 	GraduationCap,
 	LibraryBig,
@@ -210,6 +211,15 @@ export const resources: Resource[] = [
 		description: "Community activity, protection, and savings at a glance.",
 		href: "/community",
 		Icon: Users,
+	},
+	/* Videos sits here because Updates already holds the four entries a
+	 * group may show (header.test.tsx keeps each group at 3 to 4). */
+	{
+		category: "Community",
+		label: "Videos",
+		description: "Every Ryu launch film, in 16:9 and vertical cuts.",
+		href: "/videos",
+		Icon: Clapperboard,
 	},
 ];
 

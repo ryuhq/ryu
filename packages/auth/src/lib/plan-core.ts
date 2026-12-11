@@ -142,13 +142,13 @@ export interface Plan {
 	 * Whether this plan may REMOVE the "Sent from Ryu" branding footer from
 	 * outbound agent email. The footer is a growth loop (every agent email markets
 	 * Ryu to a non-user), so it is ON by default for everyone; only paid plans may
-	 * toggle it off. Trial/free senders stay branded — they are the distribution.
+	 * toggle it off. Trial/free senders stay branded, they are the distribution.
 	 * The toggle itself is per-inbox (`Inbox.brandingRemoved`); this is the plan
 	 * capability that gates whether the toggle is allowed at all.
 	 */
 	readonly emailBrandingRemovable: boolean;
 	/**
-	 * Whether this plan adds its own Agent Inboxes allowance (Ryu Mail — the
+	 * Whether this plan adds its own Agent Inboxes allowance (Ryu Mail, the
 	 * AgentMail-style email-as-a-service over AWS SES: store inboxes, receive +
 	 * send email). Managed recurring plans include one. The apps-only A Major
 	 * Pass and the desktop license add none, so their holders keep the free
@@ -169,7 +169,7 @@ export interface Plan {
 	readonly emailMonthlySendLimit: number;
 	/**
 	 * Max total stored Agent Inbox bytes the plan may hold, expressed in whole
-	 * GiB (0 when the plan adds no allowance). This — not inbox count — is what
+	 * GiB (0 when the plan adds no allowance). This (not inbox count) is what
 	 * caps Agent Inboxes: plus 10, pro 10, max 100, teams 20, and business 20; the free
 	 * baseline holds {@link FREE_EMAIL_STORAGE_LIMIT_GB}. Enforced by the mail
 	 * router; the byte figure is derived via {@link emailStorageLimitBytes}.
@@ -195,7 +195,7 @@ export interface Plan {
 	 */
 	readonly monthlyCreditPoolMicroUsd: number;
 	/**
-	 * The plan's RECURRING price in micro-USD — per month for single plans, per
+	 * The plan's RECURRING price in micro-USD, per month for single plans, per
 	 * SEAT per month for per-seat plans (Teams, Teams Lite, and Business). 0 for plans with no recurring
 	 * price (the one-time desktop license). The base the included credit pool is
 	 * derived from; the yearly binding's discounted price is a checkout concern
@@ -204,7 +204,7 @@ export interface Plan {
 	readonly monthlyPriceMicroUsd: number;
 	/** Human label for surfaces. */
 	readonly name: string;
-	/** Seat model — single entitlement vs per-seat org plan. */
+	/** Seat model: single entitlement vs per-seat org plan. */
 	readonly seatModel: SeatModel;
 	/** Graduated per-seat prices, when a plan has more than one seat band. */
 	readonly seatPriceTiers?: readonly PlanSeatPriceTier[];

@@ -92,7 +92,7 @@ export async function installCatalogEntry(
 		return;
 	}
 	// A built-in is shipped with Core, so its version IS Core's version and
-	// there is no separate train to follow — a channel is meaningless here
+	// there is no separate train to follow, a channel is meaningless here
 	// and is deliberately not forwarded rather than quietly ignored downstream.
 	await installApp(target, entry.id);
 }

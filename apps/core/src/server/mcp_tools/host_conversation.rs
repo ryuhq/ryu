@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/acp/mcp` — Core's governed MCP bridge for a managed Pi session.
+/// `POST /api/acp/mcp`: Core's governed MCP bridge for a managed Pi session.
 ///
 /// Authenticated exactly like [`call_acp_tool`]: only a Core-minted, session-bound
 /// capability is accepted, and every principal (caller, conversation, agent,
@@ -93,7 +93,7 @@ pub(in crate::server) fn is_billable_composio_tool(tool_id: &str) -> bool {
     tool_id.starts_with("composio.") || tool_id.starts_with("composio__")
 }
 
-/// `POST /api/mcp/tools/call` — invoke a registered MCP tool. This is the path
+/// `POST /api/mcp/tools/call`: invoke a registered MCP tool. This is the path
 /// the chat tool loop (U12) uses to execute a tool the agent requested.
 pub(in crate::server) async fn authorize_tool_host_conversation(
     state: &ServerState,

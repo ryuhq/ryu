@@ -1,4 +1,4 @@
-//! The `LearningHost` seam — every Core-owned callback the learning loop needs,
+//! The `LearningHost` seam: every Core-owned callback the learning loop needs,
 //! inverted so this crate has ZERO dependency on `apps/core`.
 //!
 //! The learning engine reads the conversation store, calls the Gateway PRM/synth
@@ -15,7 +15,7 @@ use serde_json::Value;
 
 use crate::engine::{LearnedSkill, SkillsDir};
 
-/// A lightweight conversation summary — the subset of Core's `ConversationSummary`
+/// A lightweight conversation summary, the subset of Core's `ConversationSummary`
 /// the sweep / skills pass reads. `updated_at` is carried verbatim (Unix millis in
 /// Core today); the engine only compares it against its own persisted watermark, so
 /// the unit is opaque to this crate.
@@ -28,7 +28,7 @@ pub struct ConvMeta {
     pub archived: bool,
 }
 
-/// One stored message — the subset of Core's `StoredMessage` the sweep + synthesis
+/// One stored message: the subset of Core's `StoredMessage` the sweep + synthesis
 /// transcript read.
 #[derive(Debug, Clone)]
 pub struct Msg {
@@ -78,11 +78,11 @@ pub trait LearningHost: Send + Sync {
         user: &str,
     ) -> Result<String, String>;
 
-    /// Default PRM (judge) model id — Core resolves this from its model registry
+    /// Default PRM (judge) model id, Core resolves this from its model registry
     /// (a remote-capable default, since the judge must beat the trained model).
     fn default_prm_model(&self) -> String;
 
-    /// Default skill-synthesis model id — Core resolves this local-first (synthesis
+    /// Default skill-synthesis model id, Core resolves this local-first (synthesis
     /// is summarization, not a correctness judgement).
     fn default_synth_model(&self) -> String;
 

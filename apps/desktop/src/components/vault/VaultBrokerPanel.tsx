@@ -96,7 +96,7 @@ function CardApprovals({ target }: { target: ApiTarget }) {
 			caption="Every use of a payment card waits here until someone approves it. Card numbers are never shown."
 			title="Card spend approvals"
 		>
-			<SettingsCard className="divide-y p-0">
+			<SettingsCard className="px-0 py-1.5">
 				{approvalsQuery.isLoading ? (
 					<SkeletonRows inset="panel" rows={2} />
 				) : approvalsQuery.error ? (
@@ -125,10 +125,10 @@ function CardApprovals({ target }: { target: ApiTarget }) {
 							>
 								<div className="min-w-0">
 									<div className="flex flex-wrap items-center gap-2">
-										<code className="font-medium font-mono text-sm">
+										<code className="font-medium font-sans text-sm">
 											{approval.key}
 										</code>
-										<Badge variant="outline">{approval.environment}</Badge>
+										<Badge variant="secondary">{approval.environment}</Badge>
 									</div>
 									<p
 										className="mt-1 truncate text-muted-foreground text-xs"

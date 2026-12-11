@@ -1,6 +1,6 @@
 // apps/desktop install buttons share one shape: an idle "Download" affordance
 // that, while a download is in flight, turns into a progress bar whose fill
-// tracks completion. This is the single presentational primitive for that —
+// tracks completion. This is the single presentational primitive for that,
 // pure (no store dependency), so every catalog section + the engine cards route
 // through it. The live percent is computed at the call site (via the desktop
 // `useInstallProgress` hook) and passed in.
@@ -29,9 +29,9 @@ type InstallProgressButtonProps = Omit<
 
 /**
  * Install action button. At rest it renders `children` with `idleVariant`; while
- * `installing` it switches to the `progress` Button variant — the background
+ * `installing` it switches to the `progress` Button variant, the background
  * fills to `percent` (or stays a flat track with just a spinner when the size is
- * unknown) — and becomes non-interactive.
+ * unknown), and becomes non-interactive.
  */
 function InstallProgressButton({
 	installing,

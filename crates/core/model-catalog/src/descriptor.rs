@@ -71,13 +71,13 @@ pub async fn install_from_descriptor(
         size_bytes: None,
         format: ModelFormat::Gguf,
         // Single-URL descriptor installs (non-HF seam sources) carry no repo
-        // tree to discover a companion projector — text-only binding.
+        // tree to discover a companion projector, text-only binding.
         mmproj: None,
         // Plain weight install, not a fine-tune merge.
         finetune_base: None,
     })?;
 
-    // Installed state changed — drop cached detail for this repo + all lists.
+    // Installed state changed: drop cached detail for this repo + all lists.
     cache_invalidate(repo_id);
     cache_invalidate("list:");
 

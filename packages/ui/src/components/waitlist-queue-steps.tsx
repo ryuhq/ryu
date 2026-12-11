@@ -225,7 +225,6 @@ export function WaitlistShareStep({
 					className="rotate-45 text-current"
 					icon={Ticket01Icon}
 					size={18}
-					strokeWidth={2}
 				/>
 				{referralGoal.nearGoal ? "Finish the checkpoint" : "Share your pass"}
 				<span className="text-primary-foreground/70 tabular-nums">

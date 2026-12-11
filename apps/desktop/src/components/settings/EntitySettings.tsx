@@ -5,7 +5,7 @@
 // manifest `contributes.settings_tabs`; each tab is EITHER:
 //   - declarative `fields` (bound to preference keys) → rendered generically by
 //     PluginSettingsFields, no per-app code; or
-//   - a `view` — a rich settings UI the app ships. First-party built-in apps
+//   - a `view`, a rich settings UI the app ships. First-party built-in apps
 //     resolve it to a desktop component through SETTINGS_VIEWS below (the settings
 //     analogue of the route table in `contributions/builtins.ts`). Third-party
 //     apps declare an owned `companion` to mount their sandboxed settings UI.
@@ -84,7 +84,7 @@ function ShadowSettingsWithConsent() {
  *
  * Keying on the plugin **id** (not the opaque `view` string) is the trust gate: a
  * third-party app can declare `"view": "meetings"` but its id isn't a key here, so
- * it can never borrow a first-party component. (`built_in` is NOT usable for this —
+ * it can never borrow a first-party component. (`built_in` is NOT usable for this,
  * in Core it flags the 5 sidecar system apps only, not compiled-in first-party
  * apps.) A third-party `view` falls back to its declared `fields`; a sandboxed
  * settings UI for third-party apps uses an explicit owned `companion` reference.
@@ -117,7 +117,7 @@ function firstPartyView(tab: PluginSettingsTab): ComponentType | null {
 /**
  * Banner shown when the owning app is installed but not enabled.
  *
- * Its settings are still editable — they are ordinary preferences, written
+ * Its settings are still editable, they are ordinary preferences, written
  * through the generic KV store, and configuring a plugin is usually what makes it
  * worth enabling (an API key being the standard case). What the user must not
  * conclude is that the plugin is running, so the state is stated outright and the

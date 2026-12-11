@@ -19,7 +19,7 @@
 //!
 //! Both are pure functions over an iterator of `(key, value)` pairs so callers
 //! pass `std::env::vars()` and the result is fed to `Command::envs(...)` **after**
-//! `Command::env_clear()` (clearing first is load-bearing — without it the child
+//! `Command::env_clear()` (clearing first is load-bearing, without it the child
 //! still inherits the full parent env and the scrub is a no-op).
 
 /// Case-insensitive substrings that mark an env KEY as secret-like. Matched as an
@@ -77,7 +77,7 @@ pub const MCP_SAFE_ALLOWLIST: &[&str] = &[
     // Ghost sidecar (moved from a hardcoded built-in MCP server to its plugin
     // manifest's `mcp_servers`): these profile-aware values are seeded into Core's
     // process env in `main.rs::seed_ghost_sidecar_env` and must survive the
-    // env-clear allowlist to reach the spawned Ghost child. None is a secret —
+    // env-clear allowlist to reach the spawned Ghost child. None is a secret,
     // one is a loopback overlay URL, the others data-dir paths.
     "RYU_GHOST_OVERLAY_URL",
     "GHOST_DATA_DIR",
@@ -271,7 +271,7 @@ mod tests {
             // Read by ghost-hands `headless_session()` to gate physical input.
             ("WAYLAND_DISPLAY", "wayland-0"),
             ("RYU_GHOST_HEADLESS", "1"),
-            // A neighbouring RYU_* var that is NOT allowlisted must still drop —
+            // A neighbouring RYU_* var that is NOT allowlisted must still drop,
             // the entries above are individual decisions, not a prefix rule.
             ("RYU_GATEWAY_URL", "http://127.0.0.1:7981"),
         ]);

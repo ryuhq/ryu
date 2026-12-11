@@ -2,9 +2,9 @@
  * Folding a resumed turn back into the assistant message it continues.
  *
  * Extracted from the chat page purely so it can be tested: the bug class this
- * guards against — a reconnect that wrote `parts` wholesale from a partial
+ * guards against, a reconnect that wrote `parts` wholesale from a partial
  * stream, deleting every tool row, Thinking trace and stats part of a turn it
- * had merely RECONNECTED to — is invisible until you reload a chat that was
+ * had merely RECONNECTED to, is invisible until you reload a chat that was
  * resumed.
  */
 
@@ -22,7 +22,7 @@ import type { NativeSdkValue } from "./utils/native-sdk-observation.ts";
  * Either way the message keeps its id, role and server metadata, and
  * `_interrupted` is cleared: the history mapper stamps that flag on a turn Core
  * recorded as cut off (`apps/desktop/src/lib/chat-history-hydrate.ts`), and the
- * transcript draws it as an "Interrupted — this reply was cut off" marker under
+ * transcript draws it as an "Interrupted, this reply was cut off" marker under
  * the turn. A live reattach is proof the turn is running again, so leaving the
  * flag on parks a crash notice underneath a reply that is still streaming.
  */

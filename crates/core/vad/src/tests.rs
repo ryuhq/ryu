@@ -143,7 +143,7 @@ fn endpoint_fires_after_hangover() {
 fn mid_sentence_pause_does_not_end_turn() {
     let mut gate = VadGate::new(VadConfig::default());
     run(&mut gate, &[1.0; 8]);
-    // A short 400ms silence (25 hops) then speech again — no SpeechEnd.
+    // A short 400ms silence (25 hops) then speech again, no SpeechEnd.
     assert!(run(&mut gate, &[0.0; 25]).is_empty());
     assert!(run(&mut gate, &[1.0; 5]).is_empty());
     assert!(gate.in_speech());

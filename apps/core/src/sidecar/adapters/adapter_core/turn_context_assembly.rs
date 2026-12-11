@@ -46,7 +46,7 @@ pub(crate) fn apply_max_tokens_cap(sampling: &mut crate::inference::SamplingConf
 /// (spec unit U11). Returns `None` when there is no prior context to replay.
 /// Finalize a turn's context breakdown and remember it for the desktop Context
 /// panel. A turn with no conversation id (a one-shot / programmatic call) has
-/// nothing to key on and is simply not recorded — the panel is a
+/// nothing to key on and is simply not recorded, the panel is a
 /// per-conversation view.
 pub(crate) fn record_context_breakdown(
     conversation_id: Option<&str>,

@@ -19,7 +19,7 @@ export const SESSION_ACTIONS = [
 	"Quick reply",
 	"Copy",
 	"Fork…",
-	"Add scheduled task…",
+	"Add routine…",
 	"Open in new window",
 	"Mark as unread",
 ];
@@ -81,7 +81,7 @@ export async function openCopySubmenu(page: Page, surface: MenuSurface) {
  * Open the ⋯ dropdown. Two quirks make this fiddlier than a click: the trigger
  * is `display:none` until the row is hovered, and that same hover opens the
  * row's HoverCard preview. So the pointer opens the trigger and the keyboard
- * activates it — the one combination that is not a race with the preview.
+ * activates it, the one combination that is not a race with the preview.
  */
 export async function openDropdown(page: Page) {
 	const selectedBefore = await page.getByTestId("selection-state").innerText();

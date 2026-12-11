@@ -260,8 +260,8 @@ pub(crate) async fn clone_project_folder_authorized(
 /// its absolute path so the desktop's "Start from scratch" flow can open it. This
 /// is Core: it owns the local filesystem (the desktop's Tauri fs ACL is
 /// intentionally narrow), so folder creation lives here rather than in the client.
-/// `name` is validated to a single path segment — no separators, `..`, or control
-/// characters — so it can never escape the Ryu projects root. Returns HTTP 409
+/// `name` is validated to a single path segment, no separators, `..`, or control
+/// characters, so it can never escape the Ryu projects root. Returns HTTP 409
 /// when a folder of that name already exists (so the picker asks for another).
 #[utoipa::path(
     post,

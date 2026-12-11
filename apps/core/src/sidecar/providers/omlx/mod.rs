@@ -1,4 +1,4 @@
-//! oMLX provider — Apple-Silicon multi-model inference server (`omlx serve`).
+//! oMLX provider: Apple-Silicon multi-model inference server (`omlx serve`).
 //!
 //! oMLX (jundot/omlx) is a high-performance local LLM inference server for Apple
 //! Silicon with continuous batching and a two-tier (RAM + SSD) KV cache. It is
@@ -8,7 +8,7 @@
 //!
 //! Integration notes / honest caveats:
 //!   - oMLX is **not on PyPI**; it is PATH-adopted with a best-effort install
-//!     (Homebrew / `pip install git+…`) — see [`installer`].
+//!     (Homebrew / `pip install git+…`), see [`installer`].
 //!   - It serves **nothing until a model is present** in its model dir, so a
 //!     freshly-activated oMLX is an empty engine until the user adds a model
 //!     (via oMLX's own `/admin` dashboard or by populating `models/chat/omlx/`

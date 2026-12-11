@@ -31,6 +31,11 @@
       "sharedStreamsPerVisitor": 4,
       "remixesPerDay": 20
     },
+    "sitePlan": {
+      "licensed": false,
+      "limit": null,
+      "published": 1
+    },
     "sealing": {
       "store": "sites",
       "state": "unmanaged",

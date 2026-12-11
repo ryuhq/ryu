@@ -232,7 +232,7 @@ export function MatrixCell({
 			<p className="line-clamp-4 whitespace-pre-wrap break-words text-muted-foreground">
 				{score.response_text}
 			</p>
-			<details className="type-compact rounded border border-dashed px-2 py-1">
+			<details className="type-compact motion-details rounded border border-dashed px-2 py-1">
 				<summary className="cursor-pointer text-muted-foreground">
 					Inspect full cell
 				</summary>

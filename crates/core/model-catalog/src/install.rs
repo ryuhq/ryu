@@ -47,7 +47,7 @@ pub fn gguf_download_spec(
         role,
         label: label.to_string(),
         url: weight_url.to_string(),
-        // `models/<modality>/<id>.gguf`, the modality picked from `role` —
+        // `models/<modality>/<id>.gguf`, the modality picked from `role`,
         // matches the local model registry's `LocalModelEntry::weight_path()`
         // so the file the downloader writes is the file the engine serves.
         dest: gguf_dir_for_role(role).join(format!("{id}.gguf")),
@@ -117,7 +117,7 @@ pub(crate) fn pick_mmproj(
     }
 
     // Stable sort by size first (smallest = the deterministic baseline), then by
-    // precision score — the stable pass preserves smallest-first within a score.
+    // precision score, the stable pass preserves smallest-first within a score.
     candidates.sort_by_key(|(_, size, _)| size.unwrap_or(u64::MAX));
     let score = |name: &str| -> u8 {
         let l = name.to_ascii_lowercase();
@@ -265,7 +265,7 @@ pub async fn install_preflight(
 /// model in `repo_id`, binding it to `model_stem`. Fetches the repo tree, picks
 /// the best projector ([`pick_mmproj`]), and downloads it. Returns the installed
 /// projector filename, or `None` when the repo is text-only. Surfaces failures
-/// as `Err` so callers can warn-and-continue — vision is a bonus, never a
+/// as `Err` so callers can warn-and-continue, vision is a bonus, never a
 /// blocker for chat. Reused by the onboarding default-model path.
 pub async fn install_companion_mmproj(
     client: &reqwest::Client,
@@ -309,7 +309,7 @@ pub async fn install_file(
     // A FAILED tree lookup during an UPDATE is an error, not "no checksum".
     // Defaulting it let an update with a rate-limited Hub skip the download (the
     // old file matched its own recorded checksum), report success, and record no
-    // size — which then hid the model from `/api/models/updates` for good.
+    // size, which then hid the model from `/api/models/updates` for good.
     //
     // A FIRST install keeps the old posture (download unverified, as before):
     // a gated repo, a Hub 429 or a mirror without the tree API must not make a
@@ -332,7 +332,7 @@ pub async fn install_file(
 
     // Route through the global DownloadCenter: streams to a `.part` file with
     // live progress + pause/resume/cancel, verifies the checksum, and records the
-    // version — replacing the old whole-file-into-RAM GgufDownloader path.
+    // version, replacing the old whole-file-into-RAM GgufDownloader path.
     let path = downloads
         .download_blocking(gguf_download_spec(
             &stem,
@@ -378,7 +378,7 @@ pub async fn install_file(
         finetune_base: None,
     })?;
 
-    // The installed state just changed — drop cached detail for this repo and all
+    // The installed state just changed, drop cached detail for this repo and all
     // cached lists so the "Installed" badge is correct on the next fetch.
     cache_invalidate(repo_id);
     cache_invalidate("list:");

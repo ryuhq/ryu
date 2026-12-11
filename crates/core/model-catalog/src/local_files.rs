@@ -6,7 +6,7 @@ use super::*;
 /// (the onboarding default chat + embedding GGUFs). Derives the origin repo and
 /// original filename from the Hugging Face `weight_url` so the installed view
 /// resolves the same repo, friendly name, and quantization as a catalog install
-/// — instead of a bare `local:<stem>` card with no metadata. Idempotent on
+/// instead of a bare `local:<stem>` card with no metadata. Idempotent on
 /// `stem`; best-effort (a write failure is logged by the caller, never fatal).
 pub fn record_default_download(
     stem: &str,
@@ -48,7 +48,7 @@ pub fn uninstall_file(repo_id: &str, filename: &str) -> Result<()> {
     if path.exists() {
         std::fs::remove_file(&path).with_context(|| format!("removing {}", path.display()))?;
     }
-    // Remove the bound vision adapter too, if this model had one — the projector
+    // Remove the bound vision adapter too, if this model had one, the projector
     // is keyed to the model's stem (`<stem>.mmproj.gguf`), so it would otherwise
     // be orphaned. Best-effort: a missing file is fine.
     let mmproj = installed::mmproj_file_path(&stem);
@@ -59,7 +59,7 @@ pub fn uninstall_file(repo_id: &str, filename: &str) -> Result<()> {
     }
     installed::remove(&stem)?;
 
-    // Installed state changed — drop cached detail for this repo + all lists.
+    // Installed state changed: drop cached detail for this repo + all lists.
     cache_invalidate(repo_id);
     cache_invalidate("list:");
     Ok(())

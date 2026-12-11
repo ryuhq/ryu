@@ -33,7 +33,7 @@ export function AgentPendingIdentityModeNotice({
 	const accepted = selectedMode === pendingMode;
 	return (
 		<div
-			className="flex flex-col gap-2 rounded-2xl border border-status-warning/40 bg-status-warning/5 px-3.5 py-3"
+			className="flex flex-col gap-2 rounded-xl bg-status-warning/10 px-3.5 py-3"
 			data-testid="agent-pending-identity-mode"
 			role="status"
 		>

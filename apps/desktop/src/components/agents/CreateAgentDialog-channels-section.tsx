@@ -31,8 +31,8 @@ export function CreateAgentChannelsSection({
 					The first selected setup opens after creation.
 				</p>
 			</div>
-			<div className="flex flex-col">
-				<label className="flex min-h-10 items-center justify-between gap-3 border-border border-b py-2 text-sm last:border-b-0">
+			<div className="mt-2 flex flex-col rounded-xl bg-muted/40 px-3 py-1">
+				<label className="flex min-h-10 items-center justify-between gap-3 py-2 text-sm">
 					<span>{CHANNEL_LABELS.telegram}</span>
 					<Switch
 						aria-label={tl("Set up {telegram} after creation", {
@@ -43,7 +43,7 @@ export function CreateAgentChannelsSection({
 						onCheckedChange={setAutoSetupTelegram}
 					/>
 				</label>
-				<label className="flex min-h-10 items-center justify-between gap-3 border-border border-b py-2 text-sm last:border-b-0">
+				<label className="flex min-h-10 items-center justify-between gap-3 py-2 text-sm">
 					<span>{CHANNEL_LABELS.discord}</span>
 					<Switch
 						aria-label={tl("Set up {discord} after creation", {
@@ -54,7 +54,7 @@ export function CreateAgentChannelsSection({
 						onCheckedChange={setAutoSetupDiscord}
 					/>
 				</label>
-				<label className="flex min-h-10 items-center justify-between gap-3 border-border border-b py-2 text-sm last:border-b-0">
+				<label className="flex min-h-10 items-center justify-between gap-3 py-2 text-sm">
 					<span>{tl(CHANNEL_LABELS.whatsapp)}</span>
 					<Switch
 						aria-label={tl("Set up {whatsapp} after creation", {

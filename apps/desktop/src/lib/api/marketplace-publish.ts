@@ -42,7 +42,7 @@ export interface PublishResult {
 	approved: string[];
 	id: string;
 	kind: MarketplaceKind;
-	/** Always "pending" on a fresh publish — a moderator flips it live. */
+	/** Always "pending" on a fresh publish, a moderator flips it live. */
 	status: string;
 }
 
@@ -183,7 +183,7 @@ export async function completeGithubInstallation(input: {
  * Upload an icon or screenshot for a listing you own and get back its URL. AUTH
  * required and ownership-gated server-side. Sends multipart/form-data, so it does
  * NOT reuse {@link authHeaders} (which forces a JSON content type that would drop
- * the multipart boundary) — only the bearer is attached and the browser sets the
+ * the multipart boundary), only the bearer is attached and the browser sets the
  * content type + boundary from the FormData body.
  */
 export async function uploadListingMedia(input: {
@@ -205,7 +205,7 @@ export async function uploadListingMedia(input: {
 			headers.set("Authorization", `Bearer ${token}`);
 		}
 	} catch {
-		// No storage — request will 401 and the UI prompts to sign in.
+		// No storage: request will 401 and the UI prompts to sign in.
 	}
 
 	const resp = await fetch(`${BASE}/media`, {

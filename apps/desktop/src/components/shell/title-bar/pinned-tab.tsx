@@ -58,7 +58,7 @@ export function DropIndicator({ side }: { side: "start" | "end" }) {
 	);
 }
 
-// Compact, icon-only chip for a pinned tab (Chrome-style — no title, no X).
+// Compact, icon-only chip for a pinned tab (Chrome-style, no title, no X).
 export function PinnedTab({ tab, isActive }: { tab: Tab; isActive: boolean }) {
 	const activateTab = useTabSelector((state) => state.activateTab);
 	const closeTab = useTabSelector((state) => state.closeTab);
@@ -161,7 +161,7 @@ export function PinnedTab({ tab, isActive }: { tab: Tab; isActive: boolean }) {
 					<HugeiconsIcon className="size-4" icon={ZzzIcon} />
 					Unload tab
 				</ContextMenuItem>
-				{/* Same entity section the regular pill gets — a pinned tab is still
+				{/* Same entity section the regular pill gets, a pinned tab is still
 				    showing a chat/space/agent, so the verbs for it belong here too. */}
 				<TabEntityMenuSection tab={tab} />
 				<ContextMenuSeparator />

@@ -79,7 +79,7 @@ impl SatelliteBinary {
     }
 
     /// `Some(reason)` when this host has no published satellite archive and no
-    /// override points at one — checked before any network I/O, so an unsupported
+    /// override points at one, checked before any network I/O, so an unsupported
     /// platform reads as itself rather than as a missing checksum or a 404.
     fn unpublished_platform_error(&self) -> Option<String> {
         if self.release_url_override().is_some() {
@@ -188,7 +188,7 @@ impl SatelliteDownloader {
             .join(format!("{}.{archive_ext}", spec.tmp_stem));
 
         // Integrity: verify the ARCHIVE against the sibling `.sha256` the release
-        // publishes. Note the scope — this digest covers the downloaded archive
+        // publishes. Note the scope, this digest covers the downloaded archive
         // (`DownloadSpec::dest`), NOT the binary extracted from it, which is hashed
         // separately below and recorded in `versions.json` under the `name` key.
         // The two are different values over different bytes; feeding either into
@@ -382,7 +382,7 @@ mod tests {
                 "got: {url}"
             );
             assert!(url.ends_with(&(spec.artifact_name)()), "got: {url}");
-            // `latest`, not a pinned tag — mirrors `manifest_sidecar`.
+            // `latest`, not a pinned tag, mirrors `manifest_sidecar`.
             assert!(url.contains("/releases/latest/download/"), "got: {url}");
         }
     }
@@ -435,7 +435,7 @@ mod tests {
 
     #[test]
     fn sha256_url_is_the_published_asset_plus_the_suffix() {
-        // The release workflow emits `<asset>.sha256` — an exact sibling, not a
+        // The release workflow emits `<asset>.sha256`, an exact sibling, not a
         // separate SHASUMS manifest. If this ever drifts, every download silently
         // falls back to unverified, so pin it against the URL we really request.
         let _lock = lock_env();

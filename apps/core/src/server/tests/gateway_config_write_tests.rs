@@ -20,7 +20,7 @@ fn firewall_custom_patterns_round_trip_through_config_write() {
     let cfg_path = dir.join("gateway.toml");
 
     // Seed an existing config whose [firewall] mixes scalars with a nested
-    // table — the case that trips toml if a scalar is appended after a table.
+    // table, the case that trips toml if a scalar is appended after a table.
     std::fs::write(
         &cfg_path,
         "[firewall]\nenabled = true\npolicy = \"warn_and_continue\"\n\n[firewall.inspector]\nenabled = false\n",
@@ -59,7 +59,7 @@ fn firewall_custom_patterns_round_trip_through_config_write() {
     assert_eq!(p0.get("kind").and_then(|v| v.as_str()), Some("pii"));
 
     // Phase 2: an empty array clears the persisted set (None would keep it,
-    // Some([]) replaces — matches the editor's read-modify-write semantics).
+    // Some([]) replaces, matches the editor's read-modify-write semantics).
     let clear: GatewayConfigPatch = serde_json::from_value(serde_json::json!({
         "firewall": { "enabled": true, "custom_patterns": [] }
     }))

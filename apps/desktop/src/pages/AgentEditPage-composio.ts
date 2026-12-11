@@ -145,7 +145,7 @@ export function useAgentEditComposio(ctx: AgentEditBase & AgentEditFormState) {
 	};
 
 	// "All tools" for the selected connection: bulk-add every action currently
-	// listed for the chosen toolkit. Snapshot semantics — tools Composio adds to
+	// listed for the chosen toolkit. Snapshot semantics, tools Composio adds to
 	// the toolkit later need a re-select (see the live-wildcard follow-up).
 	const selectAllComposio = () => {
 		const names = (composioActionsQuery.data ?? []).map((a) => a.name);

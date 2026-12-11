@@ -8,14 +8,14 @@
 //!
 //! Why a resolver and not a bare env read (A4 / #501): the gateway child
 //! inherits Core's environment, so a plain `OPENROUTER_API_KEY` already flows
-//! through. The resolver adds the **preference** source — a key set in the UI
-//! and persisted (never on Core's process env) still reaches the gateway — and
+//! through. The resolver adds the **preference** source, a key set in the UI
+//! and persisted (never on Core's process env) still reaches the gateway, and
 //! gives the spawn path one place to ask. Key presence alone activates the
 //! gateway's `openrouter` provider (`apps/gateway/src/config.rs`).
 //!
 //! Placement note (Core vs Gateway): this is a credential for reaching a
-//! provider account — *what is configured to run*, supplied to the data-plane
-//! gateway — so it lives in Core. The key is never logged.
+//! provider account, *what is configured to run*, supplied to the data-plane
+//! gateway, so it lives in Core. The key is never logged.
 //!
 //! Managed nodes (D8): a Ryu-managed node never holds a Ryu provider key. The
 //! env fallback is ignored there, and the node's managed traffic goes to the

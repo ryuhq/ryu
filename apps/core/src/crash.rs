@@ -1,9 +1,9 @@
-//! Crash reporting tier (#544, P3) — Sentry for Rust PANICS, gated on the
+//! Crash reporting tier (#544, P3), Sentry for Rust PANICS, gated on the
 //! `crash-reports-enabled` pref (a consent tier SEPARATE from product analytics)
 //! and a DSN env var.
 //!
 //! This is the §4.2 "crash tier (separate, separately consentable)" made literal
-//! for the Rust data plane. It captures *panics only* — never `tracing`/log events
+//! for the Rust data plane. It captures *panics only*, never `tracing`/log events
 //! (those can carry prompt/agent content and `~/.ryu` paths), so we deliberately do
 //! NOT add `sentry-tracing`/`sentry-log`. The only integrations are panic +
 //! backtrace + contexts, and a `before_send` scrubs the user's home-dir prefix out
@@ -13,7 +13,7 @@
 //! never leaves the box.
 //!
 //! Gates (both must hold, else a true no-op):
-//!   1. `crash-reports-enabled` is on (default ON, opt-out) — resolved via
+//!   1. `crash-reports-enabled` is on (default ON, opt-out), resolved via
 //!      [`crate::privacy::crash_reports_enabled`] from the pref → env → default.
 //!   2. A DSN is configured (`SENTRY_DSN`). With no DSN the
 //!      whole module is a graceful no-op, so a fresh local install reports nothing
@@ -81,7 +81,7 @@ fn home_dir_string() -> Option<String> {
 
 /// Initialize Sentry crash reporting if (and only if) the user consented AND a DSN
 /// is configured. Returns the `ClientInitGuard` the caller MUST keep alive for the
-/// whole process — dropping it early tears down the transport before a panic event
+/// whole process, dropping it early tears down the transport before a panic event
 /// can flush. Returns `None` (a no-op) when disabled or unconfigured.
 ///
 /// The returned guard is bound (NOT leaked) in `main.rs` so it flushes on a clean

@@ -74,7 +74,7 @@ impl RyuMcpHandler {
     /// out of `list_tools` so it is unit-testable without an rmcp
     /// `RequestContext` (which has no public constructor).
     ///
-    /// # The registry is read HERE, per request — never snapshotted at build time
+    /// # The registry is read HERE, per request, never snapshotted at build time
     ///
     /// This used to be a `Vec<RegistryTool>` field, resolved once in
     /// [`build_ryu_mcp_server`] and cloned into every connection. That froze the
@@ -82,7 +82,7 @@ impl RyuMcpHandler {
     /// interesting registers *later*: an app's tools land on the sidecar's Healthy
     /// edge (`register_app_tool`), an MCP server's `tools/list` is fetched lazily,
     /// a plugin enabled mid-session adds rows. A client that connected first saw
-    /// none of it, forever, with no error anywhere to explain why — the failure
+    /// none of it, forever, with no error anywhere to explain why, the failure
     /// mode is silence, which is why this carries a regression test
     /// (`list_tools_reflects_registry_mutations_between_requests`) rather than a
     /// comment alone.
@@ -95,7 +95,7 @@ impl RyuMcpHandler {
     /// `self.allowlist` is the *effective* list (registry grants + merged
     /// `composio.*` ids) where the pre-fix snapshot used the raw one. The merged
     /// entries live in the `composio.` namespace, which `list_all_tools` never
-    /// emits — Composio is searchable-not-listed — so the filter result is
+    /// emits (Composio is searchable-not-listed) so the filter result is
     /// unchanged.
     pub(super) async fn build_tool_list(&self) -> Vec<Tool> {
         let verified_plan_only = self.verified_plan_only().await;
@@ -162,7 +162,7 @@ impl RyuMcpHandler {
                 tools.extend(device::device_tool_defs().iter().map(tool_from_def));
             }
 
-            // Programmatic tool calling — only when the JS sandbox is built and its
+            // Programmatic tool calling: only when the JS sandbox is built and its
             // embedded guest compiled (nothing to download or install).
             if tool_exec::is_available() {
                 tools.push(tool_from_def(&tool_exec::schema::execute_tool_def()));
@@ -191,11 +191,11 @@ impl RyuMcpHandler {
     ///
     /// A different list from `self.allowlist`, which is the TOOL allowlist
     /// `call_tool` enforces. Resolved here so `tool_search` scopes Agent-Skill rows
-    /// exactly as `skills.search` / `skills.load` do on this plane — otherwise the
+    /// exactly as `skills.search` / `skills.load` do on this plane, otherwise the
     /// merged catalog would list skills this agent's own `skills.load` refuses.
     ///
-    /// Fail-open to the empty list — which `SkillRegistry::enabled_for` defines as
-    /// "all enabled" — on every degraded path (no agent store wired, unknown id,
+    /// Fail-open to the empty list, which `SkillRegistry::enabled_for` defines as
+    /// "all enabled", on every degraded path (no agent store wired, unknown id,
     /// store error), matching `McpRegistry::call_tool_with_identity_no_gate`'s
     /// resolution of the same list for the same reason: a skill is instruction text
     /// with no secrets, so this list scopes an agent to its own skills rather than
@@ -280,7 +280,7 @@ impl RyuMcpHandler {
         // `describe_scoped`, for the same reason `dispatch_tool_search` is scoped:
         // otherwise an agent could recover the name + description of a skill this
         // plane's search just withheld from it, simply by guessing `skills.<slug>`.
-        // Only the skill branch is affected — tool descriptions are unchanged.
+        // Only the skill branch is affected, tool descriptions are unchanged.
         let skills_allowlist = self.skills_allowlist().await;
         let (owner, identity) = self.catalog_identity().await;
         match self

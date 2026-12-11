@@ -47,7 +47,7 @@ import type { McpCatalogCard, McpCatalogSource } from "@/src/lib/api/mcp.ts";
  * for the selected server. Browses MCP servers from the active source (the
  * official MCP registry by default), shows each server's launch surface
  * (packages/remotes), and installs a chosen server as a disabled
- * `~/.ryu/state/mcp.json` entry — Core never auto-launches a registry command.
+ * `~/.ryu/state/mcp.json` entry, Core never auto-launches a registry command.
  * Installed-state is derived from the registered server set, not the payload.
  */
 export default function McpCatalogSection({
@@ -56,7 +56,7 @@ export default function McpCatalogSection({
 }: {
 	/** Seed the search box (e.g. carried over from the store-wide search). */
 	initialQuery?: string;
-	/** Open this item's preview on arrival — the id of a card clicked on the
+	/** Open this item's preview on arrival, the id of a card clicked on the
 	 *  Store's Home shelves. */
 	initialSelectedId?: string;
 } = {}) {
@@ -113,7 +113,7 @@ export default function McpCatalogSection({
 
 	// Per-card install without a per-id hook: the hook's install() acts on the
 	// SELECTED server, so a card's Install selects its row and defers the call
-	// until the selection lands (non-racy — the effect fires only once selectedId
+	// until the selection lands (non-racy, the effect fires only once selectedId
 	// matches). MCP has no enable/disable, so install is the only card action.
 	const [pendingInstallId, setPendingInstallId] = useState<string | null>(null);
 
@@ -203,7 +203,7 @@ export default function McpCatalogSection({
 
 /**
  * Source dropdown (the official MCP registry plus any registries behind the
- * seam). List + select only — mirrors the Models catalog source picker. Only
+ * seam). List + select only, mirrors the Models catalog source picker. Only
  * shown when there is a real choice.
  */
 function McpSourcePicker({
@@ -282,7 +282,7 @@ function McpServerList({
 }) {
 	const tl = useLiteralMessages();
 	// The IntersectionObserver root is StoreCatalogLayout's own scroll container,
-	// which wraps this list — so the grid must not add a second scroll region.
+	// which wraps this list, so the grid must not add a second scroll region.
 	const [scrollEl, setScrollEl] = useState<HTMLElement | null>(null);
 
 	if (loading && servers.length === 0) {

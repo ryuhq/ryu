@@ -6,7 +6,7 @@
 ///
 /// Both matter here and neither is interchangeable with the other. `resets_at`
 /// is what orders a wait; `window_seconds` only ever labels one ("5h", "7d").
-/// Sorting a wait by length would be wrong in the ordinary case — a 5-hour
+/// Sorting a wait by length would be wrong in the ordinary case, a 5-hour
 /// window that just refilled loses to a weekly one rolling over in ten minutes.
 #[derive(Debug, Clone, PartialEq)]
 pub struct WindowReading {
@@ -15,7 +15,7 @@ pub struct WindowReading {
     pub model: Option<String>,
     /// Percent of the cap consumed, 0–100.
     pub used_percent: f64,
-    /// RFC3339, when the vendor said so. `None` means unknown — never "now".
+    /// RFC3339, when the vendor said so. `None` means unknown, never "now".
     pub resets_at: Option<String>,
     /// The window's own length in seconds, for labelling only.
     pub window_seconds: Option<i64>,
@@ -34,7 +34,7 @@ pub struct AgentWindows {
     pub agent_id: String,
     /// Plan label when the vendor gave one ("Max 20x"), for the note text.
     pub plan: Option<String>,
-    /// False when the snapshot was unavailable for ANY reason — not logged in,
+    /// False when the snapshot was unavailable for ANY reason, not logged in,
     /// no plan on the account, token expired, the usage endpoint itself rate
     /// limited, unsupported. All of them mean the same thing to this module:
     /// nothing here can be trusted to answer a turn, so the agent is neither a
@@ -47,7 +47,7 @@ impl AgentWindows {
     /// The windows that actually gate a turn on `model`.
     ///
     /// Account-wide windows (`model: None`) always gate. A model-scoped window
-    /// gates only when it names the model the turn will use — Opus being spent
+    /// gates only when it names the model the turn will use, Opus being spent
     /// says nothing about a Sonnet turn.
     ///
     /// When the model is unknown, model-scoped windows are **excluded** rather
@@ -70,8 +70,8 @@ impl AgentWindows {
     ///
     /// **MIN, not max.** A plan carries several windows at once (Claude has a
     /// 5-hour, a weekly, and per-model weeklies) and a turn needs *every* one of
-    /// them to have room. Taking the maximum — the natural reading of "how much
-    /// headroom does this plan have" — picks an account whose weekly is at 99%
+    /// them to have room. Taking the maximum, the natural reading of "how much
+    /// headroom does this plan have", picks an account whose weekly is at 99%
     /// on the strength of a freshly reset 5-hour window, and the retry fails
     /// exactly like the turn it was replacing.
     pub fn headroom_percent(&self, model: Option<&str>) -> Option<f64> {
@@ -98,7 +98,7 @@ impl AgentWindows {
     /// spent, paired with that window's label.
     ///
     /// Only spent windows are considered: a 5-hour window sitting at 3% used
-    /// will reset soon and tells us nothing — waiting for it changes nothing
+    /// will reset soon and tells us nothing, waiting for it changes nothing
     /// because it is not what is blocking. A window with no `resets_at` is
     /// skipped entirely rather than sorted as "now", following the same abstain
     /// rule the proactive module states: an absent signal never fires a verdict.

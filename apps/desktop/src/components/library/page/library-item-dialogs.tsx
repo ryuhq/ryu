@@ -38,7 +38,7 @@ export function LibraryItemDialogs({
 	} = actions;
 	return (
 		<>
-			{/* One rename dialog for the whole page — the card menu only names which
+			{/* One rename dialog for the whole page, the card menu only names which
 			    item it is for. Submitting on Enter matches the sidebar's inline
 			    rename, which is the gesture this replaces on this surface. */}
 			<Dialog

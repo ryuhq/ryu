@@ -1,6 +1,6 @@
 // Contract test for the CatalogHost context seam: useCatalogHost throws when no
 // provider is mounted (a misuse guard), and reads the injected services when one
-// is. Rendered to static markup, no DOM — like the rest of the package's tests.
+// is. Rendered to static markup, no DOM, like the rest of the package's tests.
 
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";

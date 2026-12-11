@@ -1,9 +1,9 @@
 //! Core's implementation of the extracted [`ryu_mesh::MeshHost`] seam.
 //!
-//! The `ryu-mesh` crate owns the network read/shape side — the
+//! The `ryu-mesh` crate owns the network read/shape side, the
 //! `RYU_MESH_ENABLED` gate, the `GET /api/mesh/status` (Contract 6) shaping, the
 //! fail-closed shared-mesh-token bearer resolution, and the Funnel helpers. What
-//! it cannot own — because it is process machinery, the "what runs" half — are
+//! it cannot own (because it is process machinery, the "what runs" half) are
 //! the `tailscale`/`tailscaled` and Tailcat process adapters (the `Sidecar`s
 //! managed by `SidecarManager`). This shim implements the provider dispatch, and
 //! Core installs it once at boot via [`install`], mirroring the
@@ -21,11 +21,11 @@ use ryu_mesh::MeshHost;
 
 /// The Core preference holding the desktop-driven mesh enable (written by
 /// `POST /api/mesh/config`, seeded into [`ryu_mesh::set_pref_enabled`] at boot).
-/// The `RYU_MESH_ENABLED` env var still wins when set — see
+/// The `RYU_MESH_ENABLED` env var still wins when set, see
 /// [`ryu_mesh::is_enabled`].
 pub const MESH_ENABLED_PREF_KEY: &str = "mesh-enabled";
 
-/// The Core preference holding which network backend the tunnel uses —
+/// The Core preference holding which network backend the tunnel uses,
 /// `"headscale"` (self-hosted), `"tailscale"` (SaaS), `"tailcat"` (the
 /// short-lived no-setup default), `"cloudflared"`, `"opentunnel"`, or `"plugin"`
 /// (the bound `network.tunnel` adapter). Written by the node selector's **Tunnel** layer;
@@ -52,7 +52,7 @@ pub const MESH_BACKEND_PREF_KEY: &str = "mesh-backend";
 /// official Tailscale client pair, while Tailcat uses its own managed CLI.
 pub const MESH_PREINSTALL_PREF_KEY: &str = "mesh-preinstall-client";
 
-/// Default for [`MESH_PREINSTALL_PREF_KEY`] when the pref was never written —
+/// Default for [`MESH_PREINSTALL_PREF_KEY`] when the pref was never written,
 /// i.e. on the fresh install this exists to serve. ON, matching how llama.cpp and
 /// the default Gemma GGUF are fetched unconditionally on first run: a user who
 /// later flips the Tunnel toggle then connects immediately instead of waiting out
@@ -170,7 +170,7 @@ impl MeshHost for CoreMeshHost {
 mod tests {
     // Fail-closed integration tests: the mesh-enabled signal + the shared-mesh
     // bearer resolved by `ryu-mesh` against Core's `enforce_remote_auth` gate (the
-    // trust root, which stays in `server`). These assert the two halves agree —
+    // trust root, which stays in `server`). These assert the two halves agree,
     // they intentionally live Core-side because they cross the crate boundary.
 
     // Pre-install pref: the fresh-install default is the whole point of the key
@@ -226,7 +226,7 @@ mod tests {
         let r = crate::server::enforce_remote_auth(Some("   ".to_owned()), None, true, false);
         assert!(r.is_err());
         // A real token under mesh is accepted unchanged (provenance no longer
-        // gates startup — see `enforce_remote_auth`; the shared-fleet precondition
+        // gates startup, see `enforce_remote_auth`; the shared-fleet precondition
         // is surfaced honestly at peer-add instead).
         let strong_token = [
             "mesh",
@@ -282,7 +282,7 @@ mod tests {
     fn bind_flag_value_is_caught_by_gate() {
         // #478 V1 regression: a `--bind=0.0.0.0:7980` value (the chain `main()`
         // resolves and passes to `create_router`) must trip the fail-closed gate
-        // when tokenless, even with mesh off — the old gate only read RYU_BIND and
+        // when tokenless, even with mesh off, the old gate only read RYU_BIND and
         // missed the flag entirely.
         let exposed = crate::server::host_is_non_loopback("0.0.0.0:7980");
         assert!(exposed);

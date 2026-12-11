@@ -117,7 +117,7 @@ pub async fn chat_completions(
         .unwrap_or(false);
 
     // Per-request provider prompt-cache override (`off` | `auto` | `explicit`)
-    // and TTL. An unparseable value is ignored rather than guessed — a typo must
+    // and TTL. An unparseable value is ignored rather than guessed, a typo must
     // not silently start billing cache writes. The node can refuse overrides
     // entirely via `[prompt_cache].allow_request_override = false`.
     let prompt_cache_mode = header_string(&headers, "x-ryu-prompt-cache")
@@ -126,7 +126,7 @@ pub async fn chat_completions(
 
     // The node's own routing preferences (`v1.<base64url-nopad(JSON)>`). Same
     // discipline as the prompt-cache block above: an unparseable value is ignored
-    // rather than guessed at, for the same reason — a typo must not change
+    // rather than guessed at, for the same reason, a typo must not change
     // routing, and must not fail the turn either. What survives here is still
     // RAW; every knob is clamped against the fleet's own decision before it can
     // touch anything (see `pipeline::node_routing`).
@@ -196,7 +196,7 @@ pub async fn chat_completions(
         }
         // What the prompt-cache stage did. Read/write token counts are not
         // available yet on a stream (they arrive in the terminal usage frame,
-        // after the headers are on the wire) — the observer records them into
+        // after the headers are on the wire), the observer records them into
         // metrics at stream end instead.
         response.headers_mut().insert(
             "x-ryu-prompt-cache",
@@ -259,7 +259,7 @@ pub async fn chat_completions(
         // the aggregate `/metrics` counters: what we did (`x-ryu-prompt-cache`)
         // and what the provider reported back (`x-ryu-cache-read` / `-write`).
         // Together these are how a caller verifies markers actually reached the
-        // provider and hit — note `x-cache: HIT` above means this gateway's own
+        // provider and hit, note `x-cache: HIT` above means this gateway's own
         // response cache answered instead, so the two are never both meaningful.
         hdrs.insert(
             "x-ryu-prompt-cache",

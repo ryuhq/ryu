@@ -144,7 +144,7 @@ export function useConversationSortAccessors(): SortAccessors<Conversation> {
 // Date-grouping accessors, at module scope so {@link DateGroupedRows} memoizes on a
 // stable identity instead of re-bucketing on every parent render.
 
-/** A chat is dated by last activity — the same stamp its rows already show. */
+/** A chat is dated by last activity, the same stamp its rows already show. */
 export const conversationStamp = (c: Conversation) => c.updatedAt;
 
 /** A Space page is dated by its latest edit, falling back to creation for legacy
@@ -230,7 +230,7 @@ export function usePaged<T>(items: T[], pageSize: number) {
 		pageSize > 0 ? Math.min(pageSize, Math.max(0, limit - pageSize)) : 0;
 	return {
 		// The full (sorted) source list, so the popover-overflow mode can offer a
-		// searchable view over every item — not just the page-1 slice shown inline.
+		// searchable view over every item, not just the page-1 slice shown inline.
 		items,
 		visible: items.slice(0, limit),
 		hasMore: pageSize > 0 && remaining > 0,

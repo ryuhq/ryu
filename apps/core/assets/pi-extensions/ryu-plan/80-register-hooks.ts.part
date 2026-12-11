@@ -1,0 +1,201 @@
+// Fragment of ryu-plan.ts, built by tools/build-ryu-plan.mjs; not a module on its own.
+	/**
+	 * PLAN-MODE ENTRY. The one and only entry point — see the preamble for why
+	 * every other channel is dead.
+	 *
+	 * This handler ALWAYS logs one line, including when no sentinel is found.
+	 * That is what makes the failure modes distinguishable: no line at all means
+	 * the `input` event is not firing under ACP at all, whereas a line with
+	 * `action=none` on a turn where the user did type `/plan` means the matching
+	 * rule is wrong for the observed text shape. Without the always-log, those
+	 * two look identical from the log and the wrong thing gets "fixed".
+	 */
+	pi.on("input", (event, ctx) => {
+		try {
+			const text = event.text;
+			const match = findSentinel(text);
+			const head = text
+				.slice(0, LOG_HEAD_CHARS)
+				.replaceAll(WHITESPACE_RUN_RE, " ");
+			log(
+				`input source=${event.source} len=${text.length} action=${match?.action ?? "none"} where=${match?.where ?? "-"} head="${head}"`
+			);
+			if (!match) {
+				// No sentinel: fall through as `continue`, prompt untouched.
+				return;
+			}
+			if (match.action === "on") {
+				planMode = true;
+				enterPlanMode(pi);
+				persistPlanState(pi);
+				paintPlanStatus(ctx);
+				return {
+					action: "transform" as const,
+					text: planPromptText(match),
+					images: event.images,
+				};
+			}
+			planMode = false;
+			exitPlanMode(pi);
+			persistPlanState(pi);
+			paintPlanStatus(ctx);
+			return {
+				action: "transform" as const,
+				text: offPromptText(match),
+				images: event.images,
+			};
+		} catch (err) {
+			// Fail OPEN here, unlike the tool gate: the worst case of passing the
+			// prompt through unchanged is that the literal `/plan` reaches the model,
+			// which is visible and harmless. Swallowing the user's turn is not.
+			log(
+				`input hook failed (${errorText(err instanceof Error ? err : new Error(String(err)))}); prompt passed through unchanged.`
+			);
+			return;
+		}
+	});
+
+	/**
+	 * THE GATE. Ordering is the whole reason plan mode and permissions share this
+	 * file, and it is:
+	 *
+	 *     0. agent tool scope   — outside the agent's allowlist, nothing else matters
+	 *     1. plan-mode denial   — the mode the user explicitly asked for wins
+	 *     2. local hard deny    — irreversible, no prompt can make it safe
+	 *     3. gateway exec scan  — the node's own command policy, via Core
+	 *     4. policy confirm     — legitimate but destructive, ask the human
+	 *
+	 * Steps 2 and 3 are both refusals, and the LOCAL one runs first on purpose:
+	 * it needs no network, so a command nothing could make safe is refused even
+	 * when Core is unreachable. Step 3 can only ever tighten the answer — it
+	 * denies (including when it cannot produce a verdict at all), or it raises
+	 * step 4's prompt for a command the local list did not
+	 * know about.
+	 *
+	 * IT MUST NOT THROW. Pi's `emitToolCall` has no try/catch of its own (unlike
+	 * `emitUserBash`), so an escaping exception is reported as an extension error
+	 * against a tool call in unknown state. The whole body is wrapped and fails
+	 * SAFE — a guard that cannot evaluate a call blocks it.
+	 */
+	pi.on("tool_call", async (event: ToolCallEvent, ctx) => {
+		try {
+			if (toolScope && !toolScope.has(event.toolName)) {
+				log(`refused ${event.toolName}: outside this agent's tool scope.`);
+				return { block: true, reason: TOOL_SCOPE_REASON };
+			}
+			if (planMode && isPlanDeniedTool(event.toolName)) {
+				return { block: true, reason: PLAN_BLOCK_REASON };
+			}
+			const input: GuardInput = {
+				command: Check(commandInputSchema, event.input)
+					? event.input.command
+					: undefined,
+				path: Check(pathInputSchema, event.input)
+					? event.input.path
+					: undefined,
+				to_path: Check(toPathInputSchema, event.input)
+					? event.input.to_path
+					: undefined,
+				move: Check(moveInputSchema, event.input)
+					? event.input.move
+					: undefined,
+			};
+			const denied = hardDeny(event.toolName, input);
+			if (denied) {
+				log(`hard-denied ${event.toolName}.`);
+				return { block: true, reason: denied };
+			}
+			let ask = needsConfirm(event.toolName, input);
+			// Gateway governance for shell commands, between the local hard denies
+			// and the local confirm list. It runs for a subagent child too — a child
+			// cannot answer a prompt, but a `deny` needs no answer, and the child's
+			// shell is exactly as unsupervised as the parent's.
+			const command = COMMAND_TOOLS.has(event.toolName)
+				? (input.command ?? "")
+				: "";
+			if (command) {
+				const verdict = await scanExecCommand(command);
+				if (!verdict) {
+					// Fail closed. The local lists above are a floor, not the shared
+					// deletion classifier, so an unclassified command must not run.
+					log(`no exec scan verdict for ${event.toolName}; blocking.`);
+					return { block: true, reason: SCAN_UNAVAILABLE_REASON };
+				}
+				if (verdict.decision === "deny") {
+					log(`gateway exec scan denied ${event.toolName}.`);
+					return {
+						block: true,
+						reason: `Refused by Ryu's command policy: ${verdict.reason ?? "this command is not allowed on this node"}.`,
+					};
+				}
+				if (verdict.decision === "approval_required" && !ask) {
+					// Escalate to the same confirm the local list would have raised, so
+					// there is exactly one prompt shape for the user to learn.
+					ask = { title: `run \`${commandHead(command)}\`` };
+				}
+			}
+			if (!ask) {
+				return;
+			}
+			if (IS_SUBAGENT) {
+				// A headless child has no user who can approve a consequential command.
+				// Never turn ApprovalRequired into an unattended allow.
+				return {
+					block: true,
+					reason:
+						"This command requires interactive user approval, which is unavailable in a headless subagent.",
+				};
+			}
+			if (!uiAvailable(ctx)) {
+				return {
+					block: true,
+					reason:
+						"This command requires interactive user approval, which is unavailable in headless mode.",
+				};
+			}
+			// Fails closed by construction: any ACP transport failure lands in
+			// pi-acp's `requestExtensionPermission` catch, which answers
+			// `{ cancelled: true }`, so this resolves false and we block.
+			const ok = await ctx.ui.confirm(ask.title, "");
+			if (!ok) {
+				log(`user declined ${event.toolName}.`);
+				return { block: true, reason: USER_DENIED_REASON };
+			}
+			return;
+		} catch (err) {
+			log(
+				`guard failed for ${event.toolName} (${errorText(err instanceof Error ? err : new Error(String(err)))}); blocking.`
+			);
+			return { block: true, reason: GUARD_ERROR_REASON };
+		}
+	});
+
+	/**
+	 * Rehydrate the plan flag after a reload or a pool respawn. Best-effort by
+	 * design: if it misses, plan mode falls off and the user retypes `/plan`,
+	 * which is a far better failure than a session that thinks it is planning
+	 * when the tool set says otherwise. Logged either way so the miss is visible.
+	 */
+	pi.on("session_start", (_event, ctx) => {
+		// Scope first, so a rehydrated plan mode snapshots the scoped set and
+		// `ExitPlanMode` can never restore an out-of-scope tool.
+		applyToolScope(pi, toolScope);
+		try {
+			const restored = readPersistedPlanState(ctx);
+			if (restored === undefined) {
+				log("session_start: no persisted plan state; plan mode is off.");
+				return;
+			}
+			planMode = restored;
+			if (restored) {
+				enterPlanMode(pi);
+			}
+			log(`session_start: plan mode rehydrated ${restored ? "ON" : "OFF"}.`);
+			paintPlanStatus(ctx);
+		} catch (err) {
+			log(
+				`session_start rehydrate failed (${errorText(err instanceof Error ? err : new Error(String(err)))}).`
+			);
+		}
+	});
+}

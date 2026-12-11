@@ -231,7 +231,7 @@ impl MemoryStore {
     /// [`MemoryScope::Org`] is deliberately excluded from this default. Every agent
     /// created before org scope existed has an empty slot, so including it would
     /// silently hand every one of them read access to organization-wide memory the
-    /// moment the variant shipped — a privacy default change disguised as a schema
+    /// moment the variant shipped, a privacy default change disguised as a schema
     /// addition. An agent must name `org` in its `read_levels` to see org facts.
     pub(crate) fn effective_levels(read_levels: &[MemoryScope]) -> Vec<MemoryScope> {
         if read_levels.is_empty() {

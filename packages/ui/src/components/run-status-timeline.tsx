@@ -86,7 +86,7 @@ function RunStatusTimelineScale() {
 	return (
 		<div
 			aria-hidden="true"
-			className="type-micro mt-1 flex justify-between font-mono text-muted-foreground tabular-nums"
+			className="type-caption mt-1 flex justify-between font-mono text-muted-foreground tabular-nums"
 		>
 			{HOUR_TICKS.map((hour) => (
 				<span key={hour}>{runStatusHourLabel(locale, hour)}</span>

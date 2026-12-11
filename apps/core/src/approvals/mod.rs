@@ -4,7 +4,7 @@
 //! agents, workflows, and automations that were **explicitly configured** to
 //! require approval. Nothing enters this queue unless a user opted that source
 //! into human-in-the-loop (a scheduler job flagged `require_approval`, a workflow
-//! `Awakeable` gate, a gated tool — slice 2). The inverse of an autonomous run:
+//! `Awakeable` gate, a gated tool, slice 2). The inverse of an autonomous run:
 //! the system does everything up to the decision point, parks the action here,
 //! notifies the user, and resumes (or runs) on approve. Modeled in spirit on
 //! Hermes' approval modes (manual/smart/off) and pause→notify→approve→continue.
@@ -13,7 +13,7 @@
 //!
 //! The **queue** and the **resume/dispatch machinery** decide *what runs*, so they
 //! are Core (this module). Whether an action *required* approval is the policy
-//! question — for the deferred sources it is a plain user-set config flag
+//! question, for the deferred sources it is a plain user-set config flag
 //! (legitimately Core orchestration config); the tool-risk-tag layer (slice 2)
 //! routes that decision through a Gateway consult, mirroring how the `Guardrails`
 //! workflow node defers to the firewall. Core never classifies risk inline.
@@ -152,7 +152,7 @@ pub enum PendingAction {
     /// Run an agent prompt from a fired trigger.
     TriggerAgent { agent_id: String, prompt: String },
     /// Add a learning-synthesized skill to the library on approve. Carries the
-    /// full validated `SKILL.md` so the write is deferred until approve — a
+    /// full validated `SKILL.md` so the write is deferred until approve, a
     /// rejected suggestion never touches the skill library.
     ActivateSkill { slug: String, skill_md: String },
     /// Re-run a failed run with the self-healing loop's corrected prompt on
@@ -170,8 +170,8 @@ pub enum PendingAction {
     /// Post a turn on the user's behalf, requested by an APP through the
     /// `chat.startTurn` kernel capability (see `server::host_chat`).
     ///
-    /// Unlike [`PendingAction::TriggerAgent`] directly above — which runs with
-    /// `persist = false` and leaves no conversation — this writes a real thread the
+    /// Unlike [`PendingAction::TriggerAgent`] directly above, which runs with
+    /// `persist = false` and leaves no conversation, this writes a real thread the
     /// user can open, because "send this message for me" that produces nothing to
     /// read is not a send.
     ///
@@ -210,7 +210,7 @@ pub enum PendingAction {
         session_id: Option<String>,
         /// The SERVER-DERIVED host conversation this gated tool call ran on behalf
         /// of. Carried across the approval so the re-dispatch resolves the SAME
-        /// `ToolPrincipal` the original call would have — an approval must not
+        /// `ToolPrincipal` the original call would have, an approval must not
         /// silently widen (or narrow) what the tool can reach. `None` on an
         /// approval queued before this field existed ⇒ `Unresolved` ⇒ fail closed.
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -302,7 +302,7 @@ pub struct ApprovalEngine {
     registry: Option<std::sync::Arc<crate::sidecar::mcp::McpRegistry>>,
     /// Preferences store, read for the global `approval-mode` (Layer B).
     preferences: Option<crate::server::preferences::PreferencesStore>,
-    /// Skills registry (cloned — shares the inner `Arc`), used to *materialize* an
+    /// Skills registry (cloned: shares the inner `Arc`), used to *materialize* an
     /// approved [`PendingAction::ActivateSkill`]: write the deferred `SKILL.md`,
     /// flip it active, and hot-reload. Optional so the engine works in tests.
     skills: Option<ryu_skills::SkillRegistry>,

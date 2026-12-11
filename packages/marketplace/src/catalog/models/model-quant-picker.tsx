@@ -29,7 +29,7 @@ import {
  * The "Download options" read, collapsed into one dropdown: every available
  * quantization is an option, defaulting to the best device fit for this machine
  * (badged "Recommended"). The selected quant's fit line renders under the select
- * and the Add button installs whatever is currently selected — no more scanning
+ * and the Add button installs whatever is currently selected, no more scanning
  * a full list of quants to find the one that runs.
  */
 export function QuantizationPicker({

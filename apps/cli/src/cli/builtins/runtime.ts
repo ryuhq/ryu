@@ -49,7 +49,7 @@ function writeObservabilityResult(
 	ctx.io.out(`${JSON.stringify(result, null, 2)}\n`);
 }
 
-/** `ryu trace <run-id>` — inspect the Core spans correlated to one run. */
+/** `ryu trace <run-id>`: inspect the Core spans correlated to one run. */
 export const traceCommand: Command = {
 	aliases: ["traces"],
 	name: "trace",

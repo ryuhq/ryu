@@ -1,6 +1,6 @@
 "use client";
 
-// beui.dev/components/motion/range-slider — shared value + input plumbing for
+// beui.dev/components/motion/range-slider: shared value + input plumbing for
 // every slider design in `components/motion/range-slider*`.
 
 import { useDirection } from "@ryu/ui/components/direction.tsx";
@@ -56,7 +56,7 @@ export interface SliderOptions {
 	"aria-label"?: string;
 	defaultValue?: number;
 	disabled?: boolean;
-	/** Announced instead of the raw number — pass one when the value carries a
+	/** Announced instead of the raw number, pass one when the value carries a
 	 * unit or a suffix ("72.5 kg", "35%"); a bare number needs no valueText. */
 	formatValueText?: (value: number) => string;
 	max?: number;
@@ -201,7 +201,7 @@ export function useSlider({
 		max: hi,
 		step: stride,
 		commit,
-		/** Pointer handlers for the track element — drag anywhere on it. */
+		/** Pointer handlers for the track element, drag anywhere on it. */
 		trackProps: {
 			ref: trackRef,
 			onPointerDown,

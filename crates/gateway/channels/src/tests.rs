@@ -234,7 +234,7 @@ fn dm_from(sender: &str) -> InboundMessage {
     m
 }
 
-/// The read-only gate must never mint a pairing code — that is the whole
+/// The read-only gate must never mint a pairing code, that is the whole
 /// reason it exists rather than reusing `decide_dm`.
 #[tokio::test]
 async fn already_admitted_does_not_mint_a_code() {

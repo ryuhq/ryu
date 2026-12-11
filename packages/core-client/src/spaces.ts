@@ -3,7 +3,7 @@
 // Typed client for Core's Spaces / RAG endpoints (`/api/spaces`). A Space is a
 // named document collection backed by a sqlite-vec vector store; documents are
 // ingested (chunked + embedded) and searched by whichever retrieval algorithm
-// the Space is set to — vector KNN or entity-graph traversal — after which hits
+// the Space is set to (vector KNN or entity-graph traversal) after which hits
 // are link-expanded and neurally reranked. See {@link searchSpace}. Wire shapes
 // mirror the Core handlers in `apps/core/src/server/{mod,spaces}.rs`
 // (snake_case on the wire).

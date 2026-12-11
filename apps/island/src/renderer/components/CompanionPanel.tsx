@@ -5,7 +5,7 @@
 //
 // Each companion tab mounts `IslandPluginHost`, which renders the plugin's bundled
 // UI in `@ryu/app-host`'s sandboxed iframe. The iframe is `h-full`, so a companion
-// tab needs a height-bounded parent AND the tall expanded surface — this component
+// tab needs a height-bounded parent AND the tall expanded surface, this component
 // forces `expandedTall` while a companion is active (so the expanded panel takes its
 // full fixed height) and fills that height like the chat does, giving the frame real
 // bounds; switching back to chat hands height control back to the chat (which sizes
@@ -22,7 +22,7 @@ import { ContributedView } from "./ContributedView.tsx";
 import { IslandChat } from "./chat/IslandChat.tsx";
 import { IslandMorphingPage } from "./IslandMorphingPage.tsx";
 
-/** The chat tab's sentinel id (companion ids never collide — they are `app__…`). */
+/** The chat tab's sentinel id (companion ids never collide, they are `app__…`). */
 const CHAT_TAB = "chat";
 
 /** The tab id for a contributed declarative view. Scoped by the owning plugin so two
@@ -76,7 +76,7 @@ export function CompanionPanel() {
 		[companions]
 	);
 	// Only views with a renderable spec and a known owning plugin (the tab key needs
-	// it) are tabbable — mirrors the desktop `usePluginContributionRoutes` filter.
+	// it) are tabbable, mirrors the desktop `usePluginContributionRoutes` filter.
 	const renderableViews = useMemo(
 		() =>
 			views.filter(

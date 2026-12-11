@@ -47,7 +47,7 @@ export function usePluginHostSrcdoc({
 		const locale = { locale: activeLocale(), direction: activeDirection() };
 		// Path B (ui_format:"html"): a full self-contained HTML bundle (a heavy app
 		// like the whiteboard, built via vite-plugin-singlefile) is mounted directly
-		// as srcdoc with the window.ryu bridge injected inline — no new Function eval.
+		// as srcdoc with the window.ryu bridge injected inline, no new Function eval.
 		// Content-sniff the fetched bundle so the panel needs no extra plumbing: a
 		// `ui_format:"html"` companion's ui_code always starts with a doctype/<html>,
 		// while a Path A ESM module never does.

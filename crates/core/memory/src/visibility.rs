@@ -3,18 +3,18 @@
 
 use ryu_kernel_contracts::ResourceKey;
 
-/// The SQL twin of the memory per-caller ACL — the ONE place memory read
+/// The SQL twin of the memory per-caller ACL, the ONE place memory read
 /// visibility is expressed (mirrors `conversations.rs::TENANCY_VISIBLE_PREDICATE`,
 /// but keyed on SCOPE, since memory sharing is scope-based, not org/visibility-based):
 ///   - `:bound = 0` (node UNBOUND / personal): no restriction. One principal; the
-///     node token is the boundary — byte-identical to the pre-ACL behaviour.
-///   - node ORG-BOUND: an `agent`/`user`-scope fact is PRIVATE — visible only to its owner
+///     node token is the boundary, byte-identical to the pre-ACL behaviour.
+///   - node ORG-BOUND: an `agent`/`user`-scope fact is PRIVATE, visible only to its owner
 ///     (`user_id = :uid`). `node`/`project`-scope facts are the shared "company
-///     brain" — visible to every member. A `user`-scope row whose `user_id` is the
+///     brain", visible to every member. A `user`-scope row whose `user_id` is the
 ///     legacy `'local'` sentinel matches no real caller (fail closed) until the
 ///     bind-time backfill re-stamps it to the real owner.
 ///   - ORG scope: visible only to a caller in THAT org. Memory has no `org_id`
-///     column, so the owning org id lives in `scope_id` — the same "the id that
+///     column, so the owning org id lives in `scope_id`, the same "the id that
 ///     qualifies this scope" contract `scope_id` already serves for `project` (a
 ///     folder path) and `node` (a node id). The comparison is against the caller's
 ///     org, so a NULL `scope_id`, a NULL caller org, or a mismatch all fail CLOSED.
@@ -37,7 +37,7 @@ pub struct MemoryVisibility<'a> {
     /// The verified caller's user id, or `None` for an anonymous caller.
     pub caller_user_id: Option<&'a str>,
     /// The caller's org id, or `None` when the caller has no org. `None` makes
-    /// every `org`-scope fact invisible — the fail-closed direction.
+    /// every `org`-scope fact invisible, the fail-closed direction.
     pub caller_org_id: Option<&'a str>,
 }
 
@@ -75,7 +75,7 @@ impl<'a> MemoryVisibility<'a> {
     /// Derive the read filter from the shared [`ResourceKey`] composition layer.
     /// Only the key's `user` participates (memory shares by scope, not org), so
     /// this is byte-identical to [`Self::for_caller`] fed `key.user`. `node_bound
-    /// = false` collapses to [`Self::unrestricted`] regardless of the key — the
+    /// = false` collapses to [`Self::unrestricted`] regardless of the key, the
     /// UNBOUND-node no-op that keeps a personal node from ever filtering itself out.
     pub fn from_resource_key(key: &'a ResourceKey, node_bound: bool) -> Self {
         Self::for_caller_in_org(key.user.as_deref(), key.org.as_deref(), node_bound)

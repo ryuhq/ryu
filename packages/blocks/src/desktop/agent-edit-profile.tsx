@@ -84,7 +84,7 @@ function DitherLayer({ className }: { className?: string }) {
 }
 
 /** The editor's identity row: picture, name, one-line description, and the save
- *  actions. Deliberately small — the profile card (banner, badge, lanyard) is a
+ *  actions. Deliberately small, the profile card (banner, badge, lanyard) is a
  *  cosmetic extra and lives under Advanced, not above every setting. */
 export function ProfileHeader({
 	agentIcon,
@@ -181,7 +181,7 @@ export function ProfileHeader({
 
 /** Cosmetic profile extras: the banner (with its customise dialog), the
  *  lanyard badge, the short badge text, and the persona display name. Advanced
- *  only — none of it changes what the agent does. */
+ *  only, none of it changes what the agent does. */
 export function ProfileCardSection({
 	agentTitle,
 	badge,

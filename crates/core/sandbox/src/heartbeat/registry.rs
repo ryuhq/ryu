@@ -42,7 +42,7 @@ pub(super) fn lock_pending_completions() -> std::sync::MutexGuard<'static, HashS
 
 /// Read the default per-run budget (micro-USD) from the Core preferences store.
 /// Returns `0` (no cap) when the pref is unset, unparseable, or the store cannot
-/// be opened — a budget cap is opt-in, never fail-closed. The preferences read
+/// be opened, a budget cap is opt-in, never fail-closed. The preferences read
 /// itself lives Core-side, injected via the [`crate::host`] seam.
 pub async fn default_run_budget_micro_usd() -> u64 {
     crate::host::default_run_budget_micro_usd().await
@@ -362,7 +362,7 @@ pub fn list_active_runs() -> Vec<SandboxRunSnapshot> {
 pub struct RunResidual {
     /// Seconds already metered by the ticker; subtract from the measured total.
     pub ticked_seconds: u64,
-    /// The next unused, monotonic tick index — dedup-safe for the final debit
+    /// The next unused, monotonic tick index, dedup-safe for the final debit
     /// (the ticker never sent this index).
     pub next_tick_index: u64,
     /// The Box size the run registered with, carried into the final debit so
@@ -380,7 +380,7 @@ pub struct RunResidual {
 /// Deregister a run and return its residual metering state for a final debit.
 ///
 /// Returns `None` when the run is not live (already deregistered, or stopped by
-/// a budget/balance/accounting kill verdict — the Gateway already handled or
+/// a budget/balance/accounting kill verdict, the Gateway already handled or
 /// stopped it, so there is no residual tail to bill). A run whose kill verdict
 /// is still waiting for a confirmed provider stop is recorded as killed and
 /// also returns `None`: the Gateway keeps it terminal and charges nothing more,

@@ -59,7 +59,7 @@ pub(crate) async fn route_openai_stream<F, Fut>(
     // the `via_gateway && gateway_healthy` OpenAI-compat branch, so every tool
     // dispatch is governed by the Gateway `/v1/exec/tool` front (D5). `false`
     // everywhere else (direct-provider / local-engine / SDK-app) preserves the
-    // exact prior single-shot behaviour — no tools, no loop.
+    // exact prior single-shot behaviour, no tools, no loop.
     tools_enabled: bool,
     // Run the local, cache-safe capability preflight for this Gateway hop.
     capability_suggestions_enabled: bool,
@@ -75,7 +75,7 @@ pub(crate) async fn route_openai_stream<F, Fut>(
     // the same reason `smart_route_override` is.
     node_routing: Option<String>,
     // The verified caller's JWT for `x-ryu-user-jwt`. `Some` only on the
-    // gateway-forward path, for the same reason `node_routing` is — and more
+    // gateway-forward path, for the same reason `node_routing` is, and more
     // so, because it is a credential.
     gateway_user_jwt: Option<String>,
     // A provider-native in-flight reasoning control target. Only direct
@@ -276,7 +276,7 @@ where
             // Read the gateway policy-alert stamp off the response HEAD before the
             // branch below consumes the body. This single read covers BOTH the
             // success path AND the error/402 path (the latter early-returns after
-            // reading `.text()`, discarding the head) — the highest-value budget
+            // reading `.text()`, discarding the head), the highest-value budget
             // `Stop` (402) and firewall `block` alerts ride the error head, so
             // reading here (above that return) is the only place both are caught.
             // Lenient + fire-and-forget: a missing/bad header is a no-op and

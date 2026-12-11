@@ -43,7 +43,7 @@ pub fn query_git_state(cwd: &str) -> GitState {
         };
     }
 
-    // Dirty state from porcelain output — one line per changed file.
+    // Dirty state from porcelain output, one line per changed file.
     // `--untracked-files=all` lists new files individually rather than collapsing
     // a new directory into a single row, so `changed_files_count` counts the same
     // files the insertion total below is summed over.
@@ -53,7 +53,7 @@ pub fn query_git_state(cwd: &str) -> GitState {
     let dirty = !changed.is_empty();
 
     // Ahead / behind relative to the upstream branch. Fails gracefully when no
-    // tracking branch is configured — defaults to 0/0.
+    // tracking branch is configured, defaults to 0/0.
     let ahead_behind = run_git(cwd, &["rev-list", "--count", "--left-right", "@{u}...HEAD"]);
     let (behind, ahead) = parse_ahead_behind(ahead_behind.as_deref());
 
@@ -231,8 +231,8 @@ pub fn list_branches(cwd: &str) -> GitBranches {
     }
 
     // Most-recently-committed first, not git's default alphabetical order. The
-    // list is NOT paged — `checkout_branch` re-lists to validate its argument, so
-    // a server-side limit would make any branch past the cut unreachable — but a
+    // list is NOT paged, `checkout_branch` re-lists to validate its argument, so
+    // a server-side limit would make any branch past the cut unreachable, but a
     // client that shows only the head of a long list should be showing the
     // branches actually in play, not the ones that happen to start with "a".
     let raw = run_git(
@@ -263,7 +263,7 @@ pub fn list_branches(cwd: &str) -> GitBranches {
 /// argument injection (a name beginning with `-`). Returns the raw git stderr on
 /// failure so the caller can surface it (e.g. uncommitted-changes conflicts).
 pub fn checkout_branch(cwd: &str, branch: &str) -> Result<String, String> {
-    // Only switch to a branch git itself reports — guards against typos and any
+    // Only switch to a branch git itself reports, guards against typos and any
     // argument-injection (e.g. a name beginning with '-').
     let known = list_branches(cwd);
     if !known.is_repo {
@@ -403,7 +403,7 @@ pub fn run_git_action(
     let mut pushed = false;
     if action != "commit" {
         // Push to the configured upstream. When there is no tracking branch git
-        // exits non-zero with a helpful message — surface it verbatim.
+        // exits non-zero with a helpful message, surface it verbatim.
         let push = git_without_hooks(&["push", "--no-verify"])
             .current_dir(cwd)
             .no_window()

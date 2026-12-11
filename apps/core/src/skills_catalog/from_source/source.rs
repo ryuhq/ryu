@@ -71,7 +71,7 @@ pub fn parse_source(raw: &str) -> Result<ParsedSource> {
         anyhow::bail!("source must not be empty");
     }
 
-    // Form 5: git@ SSH — clone-only (no archive endpoint).
+    // Form 5: git@ SSH, clone-only (no archive endpoint).
     if source.starts_with("git@") || source.starts_with("ssh://") {
         return Ok(ParsedSource {
             strategy: FetchStrategy::GitClone {
@@ -332,7 +332,7 @@ async fn guard_clone_url(url: &str) -> Result<()> {
 /// helper, proxy, external diff). We neutralize these on the child so a value
 /// inherited from the parent process can't be hijacked into code execution during
 /// a clone of an attacker-named source. We do NOT `env_clear` (git still needs
-/// `PATH`/`SYSTEMROOT`/`HOME` to run, especially on Windows) — only these are
+/// `PATH`/`SYSTEMROOT`/`HOME` to run, especially on Windows), only these are
 /// removed, plus prompts are disabled so a clone can never block on credentials.
 const GIT_UNSAFE_ENV: &[&str] = &[
     "GIT_SSH_COMMAND",

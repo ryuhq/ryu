@@ -1,4 +1,4 @@
-import type { WorkbenchState } from "@ryu/workbench/model";
+import type { WorkbenchRegion, WorkbenchState } from "@ryu/workbench/model";
 import type { WorkbenchAction } from "@ryu/workbench/reducer";
 import {
 	createContext,
@@ -6,6 +6,8 @@ import {
 	useEffect,
 	useSyncExternalStore,
 } from "react";
+import { isConversationPanelSourceOpen } from "./conversation-panel-registry.ts";
+import { isDormantConversationPanel } from "./shell-panels.ts";
 import type {
 	WorkbenchToolOption,
 	WorkbenchTools,
@@ -53,11 +55,31 @@ export function regionHasTabs(
 	);
 }
 
+/**
+ * Whether a region has a tab that can show something now. Panels of a chat
+ * that is not open do not count: alone they would only say the chat is closed.
+ */
+export function regionHasLiveTabs(
+	state: WorkbenchState,
+	region: WorkbenchRegion
+): boolean {
+	const itemIds = new Set(
+		state.groups
+			.filter((group) => group.region === region)
+			.flatMap((group) => group.itemIds)
+	);
+	return state.items.some(
+		(item) =>
+			itemIds.has(item.id) &&
+			!isDormantConversationPanel(item, isConversationPanelSourceOpen)
+	);
+}
+
 export function isDockRegionShown(
 	state: WorkbenchState,
 	region: DockRegion
 ): boolean {
-	return state.openRegions[region] && regionHasTabs(state, region);
+	return state.openRegions[region] && regionHasLiveTabs(state, region);
 }
 
 const DEFAULT_REGION_PANELS: Record<DockRegion, string> = {
@@ -114,7 +136,7 @@ export function toggleDockRegion(
 		dispatch({ type: "region/hide", region });
 		return;
 	}
-	if (regionHasTabs(state, region)) {
+	if (!state.openRegions[region] && regionHasLiveTabs(state, region)) {
 		dispatch({ type: "region/show", region });
 		return;
 	}

@@ -117,7 +117,7 @@ export function NodeSelector({ mode }: NodeSelectorProps) {
 	};
 
 	// Island is a device-local Electron companion the shell installs + launches
-	// (Core can't — it's not a Core sidecar). The Island row surfaces this only when
+	// (Core can't, it's not a Core sidecar). The Island row surfaces this only when
 	// the local island isn't reachable; the status dot goes green on the next probe.
 	// The row itself is behind the ISLAND_ENABLED release gate.
 	const handleIslandLaunch = async () => {
@@ -190,10 +190,10 @@ export function NodeSelector({ mode }: NodeSelectorProps) {
 			// Attach the candidate bearer so the added peer's protected routes don't
 			// 401. The endpoint only surfaces an addable peer when a bearer exists
 			// (the "none" case renders as a non-addable "needs token" row), so
-			// `peer.bearer` is present here — `?? undefined` stays defensive.
+			// `peer.bearer` is present here, `?? undefined` stays defensive.
 			await addNode(name, peer.url, peer.bearer ?? undefined);
 		} catch {
-			// Already added — nothing to surface.
+			// Already added: nothing to surface.
 		}
 	};
 
@@ -209,7 +209,7 @@ export function NodeSelector({ mode }: NodeSelectorProps) {
 		services.push({ label: "Island", up: islandReachable });
 	}
 	// Mesh feeds the same amber tone as the services, so the line must name it
-	// too — otherwise an amber dot sits next to "All running".
+	// too, otherwise an amber dot sits next to "All running".
 	if (meshStatus !== null) {
 		services.push({ label: "Network", up: meshReachable });
 	}
@@ -253,7 +253,7 @@ export function NodeSelector({ mode }: NodeSelectorProps) {
 				target={target}
 			/>
 			{/* Island is a device-local Electron companion (loopback :7989), not
-			    a Core sidecar — Core can't start/stop it, so the row is
+			    a Core sidecar, Core can't start/stop it, so the row is
 			    read-only status only. Hidden on remote nodes (islandReachable
 			    is null = not relevant for another machine) and while the
 			    ISLAND_ENABLED release gate is off. */}
@@ -286,7 +286,7 @@ export function NodeSelector({ mode }: NodeSelectorProps) {
 	);
 
 	// The expanded node selector: an iOS-Settings-style page stack. The root lists
-	// computers and one row per area; every area — and every layer inside it —
+	// computers and one row per area; every area, and every layer inside it,
 	// pushes its own page instead of nesting a submenu in a 380px popover.
 	const settingsRoot = (
 		<NodeSelectorSettingsRoot
@@ -419,9 +419,9 @@ export function NodeSelector({ mode }: NodeSelectorProps) {
 		);
 	}
 
-	// compact-dropdown mode — trigger dot reflects system health. The dropdown is
-	// the quick switcher (pick a computer, see its health); everything else —
-	// engines, voice, toolkits, network — lives one click away in the expanded
+	// compact-dropdown mode: trigger dot reflects system health. The dropdown is
+	// the quick switcher (pick a computer, see its health); everything else,
+	// engines, voice, toolkits, network, lives one click away in the expanded
 	// settings dialog, so the popover stays short.
 	return (
 		<>

@@ -8,13 +8,13 @@ impl McpRegistry {
     // Capability tool facade (swappable layers): a stable verb id
     // (`web.search`, `browser.navigate`, `memory.store`, …) whose concrete
     // provider is whatever the user has selected for that capability. Resolved
-    // per call — an override taken mid-session takes effect on the next call
-    // with no re-registration — then forwarded to the provider's own tool.
+    // per call, an override taken mid-session takes effect on the next call
+    // with no re-registration, then forwarded to the provider's own tool.
     //
     // The allowlist is enforced HERE, on the stable verb id, which is the point:
     // an agent allowed `web.search` keeps that permission across a provider
     // swap. The inner call carries NO allowlist because the target is fixed by
-    // the provider's manifest, not chosen by the caller — the same reasoning as
+    // the provider's manifest, not chosen by the caller, the same reasoning as
     // the app-tool alias arm below, and the facade grants no authority the
     // provider's own tool would not have granted on a direct call.
     pub(super) async fn dispatch_capability_facade(
@@ -96,7 +96,7 @@ impl McpRegistry {
         let layer_defaults = self.layer_defaults(resolved.verb).await;
         let arguments = capability_tools::apply_layer_defaults(&layer_defaults, arguments);
         // Resolve any `pref:` tokens the provider declared in its `arg_defaults`
-        // — per-install configuration that is not a canonical verb argument
+        // per-install configuration that is not a canonical verb argument
         // (Mem0's entity id, for instance). Without this a manifest could only
         // hard-code such a value, giving every install the same fixed bucket.
         let provider_defaults = self.resolve_provider_defaults(&resolved.binding).await;
@@ -106,8 +106,8 @@ impl McpRegistry {
         // It REPLACES the declarative mapping for this verb (arg rename/template/
         // clamp and the response map are that same job, done in JSON), so the
         // canonical arguments go in untouched and the returned value comes out
-        // untouched. Everything the adapter can reach — one fixed tool, no
-        // `host.*`, deny-all sandbox — is a subset of the declarative path's
+        // untouched. Everything the adapter can reach, one fixed tool, no
+        // `host.*`, deny-all sandbox, is a subset of the declarative path's
         // authority, so this widens the trust surface only by the code itself,
         // which is why it is gated on `tool:execute`.
         if let Some(adapter) = resolved.binding.adapter.as_ref() {
@@ -139,7 +139,7 @@ impl McpRegistry {
         // declarative `http` tool whose `secret_headers` may resolve an Identity
         // Vault credential, and `run_http_tool` reads the caller's bound profiles
         // to do that. Dropping them would silently downgrade a vault-backed
-        // provider to anonymous — a swap-visible behaviour difference, which is
+        // provider to anonymous, a swap-visible behaviour difference, which is
         // exactly what this facade exists to prevent.
         let raw = CAPABILITY_PROVIDER_DISPATCH
             .scope(
@@ -273,7 +273,7 @@ impl McpRegistry {
     // Built-in authenticated web-fetch provider (Identity Vault consumer):
     // fetches a page over HTTPS, injecting the user's sealed session for the
     // URL's domain (resolved by the consult above) server-side. The credential
-    // is passed out-of-band — never through `arguments`, never to the model.
+    // is passed out-of-band, never through `arguments`, never to the model.
     pub(super) async fn dispatch_web_fetch(
         &self,
         call: Dispatch<'_>,

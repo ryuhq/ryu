@@ -116,7 +116,7 @@ describe("customTokensToVariant / variantToCustomTokens", () => {
 	test("destructive flips with mode; primary-foreground follows primary luminance", () => {
 		const light = customTokensToVariant("i", "l", "light", tokens);
 		const dark = customTokensToVariant("i", "d", "dark", tokens);
-		// #2563eb is a mid/dark blue — white ink in both modes (not mode-hardcoded black).
+		// #2563eb is a mid/dark blue, white ink in both modes (not mode-hardcoded black).
 		expect(light.tokens["--primary-foreground"]).toBe("#ffffff");
 		expect(dark.tokens["--primary-foreground"]).toBe("#ffffff");
 		expect(light.tokens["--destructive"]).toBe("#ef4444");
@@ -213,7 +213,7 @@ describe("customTokensToVariant / variantToCustomTokens", () => {
 // ── Well-known third-party presets ─────────────────────────────────────────
 
 // The third-party themes are authored in hex, so unlike the OKLCH brand tokens
-// there is no conversion needed — the guard is simply "this preset's palette
+// there is no conversion needed, the guard is simply "this preset's palette
 // really is the theme's canonical palette". Every value below was verified
 // against the theme's own source (see the comments in presets.ts). In
 // particular, Codex is BLUE (#3A83F7), not the old #10A37F OpenAI green, and

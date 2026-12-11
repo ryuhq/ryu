@@ -34,16 +34,16 @@ fn canvases_dir() -> PathBuf {
 /// `ensure_system_space("Canvas")` ran on every start, for every user, and THEN the
 /// importer looked for legacy files and almost always found none. The visible cost
 /// of that ordering was an undeletable, empty "Canvas" Space on machines that had
-/// never installed the Canvas app — created fresh on the next boot after any reset.
+/// never installed the Canvas app, created fresh on the next boot after any reset.
 ///
 /// Same predicate the importer applies (`*.json`, not `*.json.migrated` or a
 /// quarantined `*.json.invalid`), so a `true` here means the pass has real work
 /// and a `false` means it would have migrated nothing. Cheap: one `read_dir`, short-circuiting on the first match,
-/// and an absent directory — the case for every install that post-dates the App
-/// port — is `false` without touching a file.
+/// and an absent directory, the case for every install that post-dates the App
+/// port, is `false` without touching a file.
 pub fn has_pending_legacy_canvases() -> bool {
     let Ok(entries) = std::fs::read_dir(canvases_dir()) else {
-        return false; // no legacy store — nothing to import.
+        return false; // no legacy store: nothing to import.
     };
     entries
         .flatten()
@@ -58,7 +58,7 @@ pub fn has_pending_legacy_canvases() -> bool {
 pub async fn migrate_legacy_canvases(store: &SpaceStore, space_id: &str) -> usize {
     let dir = canvases_dir();
     let Ok(entries) = std::fs::read_dir(&dir) else {
-        return 0; // no legacy store — nothing to do.
+        return 0; // no legacy store: nothing to do.
     };
     let mut migrated = 0usize;
     for entry in entries.flatten() {

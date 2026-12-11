@@ -57,6 +57,8 @@
   "Form unpublished. Its public link no longer accepts responses.": "表单已取消发布。其公开链接不再接受回复。",
   "Forms": "表单",
   "Forms could not connect": "表单无法连接",
+  "Forms could not finish that request. Try again.": "表单无法完成该请求。请重试。",
+  "Forms isn't running right now. Try again in a moment.": "表单当前未运行。请稍后重试。",
   "Helper text": "帮助文本",
   "Insert a question": "插入问题",
   "Insert anything": "插入任意内容",

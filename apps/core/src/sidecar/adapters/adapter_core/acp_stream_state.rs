@@ -8,8 +8,8 @@ use super::*;
 // time, so this threshold only caps unflushed text on a very fast stream.
 pub(crate) const INCREMENTAL_FLUSH_BYTES: usize = 16 * 1024;
 // Wall-clock companion to the byte threshold. The byte counter only ever
-// advances on `AcpEvent::Text`, so a turn whose tail is tool calls — or one
-// that streams slowly — could sit unflushed indefinitely, and the sealed
+// advances on `AcpEvent::Text`, so a turn whose tail is tool calls, or one
+// that streams slowly, could sit unflushed indefinitely, and the sealed
 // `parts` column was written at the two TERMINAL points only. A process
 // killed before either (crash / force-quit / OOM) therefore left the row at
 // the last byte-threshold boundary with `parts` NULL, which is why tool rows and
@@ -78,7 +78,7 @@ impl AcpTurnState {
         let text_open = false;
         let text_seq = 0u32;
         // Reasoning (thinking) state: accumulated content of the open Thinking
-        // part. Each chunk re-emits `tool-input-available` under the same id —
+        // part. Each chunk re-emits `tool-input-available` under the same id,
         // the AI SDK updates the existing part in place, so the desktop's
         // Thinking card grows live and closes when the agent moves on.
         //
@@ -88,7 +88,7 @@ impl AcpTurnState {
         // client's parse + per-chunk message snapshot. Snapshots are therefore
         // coalesced to at most one per `THOUGHT_EMIT_INTERVAL` (the first delta
         // still shows immediately), and `close_thought` flushes the final text
-        // before the part closes, so nothing is lost — only intermediate frames.
+        // before the part closes, so nothing is lost, only intermediate frames.
         let thought_acc = String::new();
         let thought_seq = 0u32;
         let thought_open = false;
@@ -114,12 +114,12 @@ impl AcpTurnState {
         // Nested sub-step fan-out (`AcpEvent::ToolSteps`), keyed by synthetic child
         // part id (`<parent>:<n>`). The producer re-sends the WHOLE `ryuSteps` array
         // on every tool update, so both of these exist to make the fan-out idempotent
-        // — but they are NOT the same kind of guard:
+        // but they are NOT the same kind of guard:
         //
         // - `steps_opened` remembers the `(tool_name, input)` last emitted for a
         //   child, and the opening frame is re-emitted whenever that pair CHANGES. A
         //   one-shot "seen this id" set would be wrong: a step can first appear with
-        //   an empty or partial `input` (the ACP wire does exactly this — the first
+        //   an empty or partial `input` (the ACP wire does exactly this, the first
         //   `tool_call` carries `rawInput: {}` and later updates fill it) and the row
         //   would then be pinned to empty arguments forever. Re-emitting on change is
         //   safe at both layers: the SSE part reconciles by `toolCallId` and
@@ -151,7 +151,7 @@ impl AcpTurnState {
         // for a reasoning agent the thought IS the first thing the user sees, so
         // measuring only to the first reply text would report several seconds of
         // "nothing" that were visibly not nothing. Note this is not comparable to
-        // the local engine's `ttftMs` — on a session's first turn it includes
+        // the local engine's `ttftMs`, on a session's first turn it includes
         // process spawn and `session/new`, which is why the UI labels it
         // "First response", not "First token".
         let first_response_at: Option<std::time::Instant> = None;
@@ -288,7 +288,7 @@ impl AcpTurnState {
 
     // Periodic durability checkpoint: re-seal the reply text AND the structured
     // parts built so far, at most once per `INCREMENTAL_FLUSH_INTERVAL`. This is
-    // what a crashed turn is recovered from — the terminal writes below only run
+    // what a crashed turn is recovered from, the terminal writes below only run
     // when the loop reaches an exit, and a killed process never does.
     //
     // Invoked at the TOP of the loop body rather than at the bottom because

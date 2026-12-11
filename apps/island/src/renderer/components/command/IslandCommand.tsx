@@ -1,13 +1,13 @@
 // The island's command surface: a Cmd+K-style palette that morphs into a mini
 // chat, rendered inside the expanded island. It is the merged-in replacement for
-// the old standalone `apps/command` "Golden Gate" bar — same shared @ryu/blocks
+// the old standalone `apps/command` "Golden Gate" bar, same shared @ryu/blocks
 // command-bar shell + @ryu/command palette/chat, but hosted in the island window
 // and talking to Core through `window.island`.
 //
 // It owns all Core access here (agents/conversations + the injected IPC
 // transport) and reuses the island's existing agent preference (`island-agents`,
 // the `voiceAgent` slot) so the command chat routes to the same agent as the
-// island's other chat surfaces — one ambient surface, one agent choice.
+// island's other chat surfaces, one ambient surface, one agent choice.
 
 import { CommandBar as CommandBarShell } from "@ryu/blocks/command/command-bar";
 // The pure routing engine is re-exported from the `smart-bar` block (the bundler
@@ -194,7 +194,7 @@ export function IslandCommand() {
 	// the web / ask Ryu / run a skill / @mention), shown first as deterministic
 	// suggestion rows, then the static agents/recents/new-chat rows narrowed to the
 	// query. cmdk's own fuzzy filter is bypassed (`shouldFilter={false}` below) so
-	// the order — best guess on top — is exactly this list.
+	// the order (best guess on top) is exactly this list.
 	const actions = useMemo<CommandAction[]>(() => {
 		const trimmed = search.trim();
 		const items: CommandAction[] = [];

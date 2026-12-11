@@ -10,7 +10,7 @@ use super::*;
 /// store has no record for them and `lifecycle::install_app` carries the bundle
 /// at Install time instead.
 ///
-/// What must never come back is the limbo state in between — an app that is
+/// What must never come back is the limbo state in between, an app that is
 /// automatically-created, disabled, and bundle-less. So this asserts the INVARIANT rather
 /// than a list: every compiled-in companion bundle is reachable by exactly one of
 /// the two live carriages (pre-installed seed, or install-time sourcing), and no
@@ -73,7 +73,7 @@ async fn every_companion_bundle_has_a_live_carriage() {
 /// lands the exact record the old seed used to write.
 ///
 /// Both halves matter. Asserting only the absence would pass just as well for the
-/// broken version of this change — the one where the old seed is gone, nothing
+/// broken version of this change, the one where the old seed is gone, nothing
 /// replaces it, and enabling the app from the Store mounts "this app has no
 /// interface" (the A3 regression the sibling test above exists for). The install
 /// leg is what proves the carriage moved instead of disappearing.
@@ -122,7 +122,7 @@ async fn opt_in_apps_get_no_record_but_stay_fully_installable() {
              step"
         );
 
-        // The bundle leg applies only to COMPANION apps — the ones whose UI is a
+        // The bundle leg applies only to COMPANION apps, the ones whose UI is a
         // compiled-in `ui_code` blob. The five sidecar apps demoted out of
         // `CORE_PREINSTALLED` are also install-on-demand but ship no such blob:
         // their UI is served by their own sidecar over the ext-proxy, so there is

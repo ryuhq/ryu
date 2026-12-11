@@ -63,7 +63,7 @@ fn both_topics_classify_as_app_and_dedupe_by_full_name() {
     let as_app = repo_item_to_record(&repo("acme/dual", 5), true).unwrap();
     let as_plugin = repo_item_to_record(&repo("ACME/Dual", 5), false).unwrap();
     let other = repo_item_to_record(&repo("other/one", 1), false).unwrap();
-    // Apps group first — the same repo discovered under both topics collapses
+    // Apps group first: the same repo discovered under both topics collapses
     // to ONE row, and it is the app-topic row that survives. Which TAB that row
     // ends up in is settled separately, from the manifest; see
     // `a_dual_tagged_repo_is_classified_by_its_manifest_not_by_query_order`.
@@ -74,7 +74,7 @@ fn both_topics_classify_as_app_and_dedupe_by_full_name() {
 }
 
 /// A repo tagged `ryu-app` AND `ryu-plugin` used to be an app purely because
-/// this source queries the app topic first — so every publisher who tagged both
+/// this source queries the app topic first, so every publisher who tagged both
 /// for discoverability (most of them) filled the Apps tab. The tie is now broken
 /// by the manifest, and ONLY for dual-tagged repos.
 #[test]
@@ -122,7 +122,7 @@ fn a_dual_tagged_repo_is_classified_by_its_manifest_not_by_query_order() {
     assert!(records[0].is_app);
 
     // SINGLE-topic repos are never touched, even carrying a manifest that would
-    // have said otherwise — the publisher answered the question.
+    // have said otherwise, the publisher answered the question.
     let mut records = vec![repo_item_to_record(&repo("acme/solo", 5), true).unwrap()];
     hydrate(
         &mut records[0],
@@ -146,7 +146,7 @@ fn a_dual_tagged_repo_is_classified_by_its_manifest_not_by_query_order() {
 
 /// The icon plate a community repo declares for itself. Without it the shelf's
 /// cards fall through `AppIcon`'s flat `bg-muted` branch while every listing
-/// beside them gets a painted gradient — the same card component looking like
+/// beside them gets a painted gradient, the same card component looking like
 /// two different ones.
 #[test]
 fn a_manifest_can_declare_its_icon_plate_and_only_within_a_closed_alphabet() {
@@ -261,7 +261,7 @@ fn a_banner_from_an_unsigned_repo_is_rebuilt_never_passed_through() {
     .is_none());
     assert!(scrub_banner(&serde_json::json!({ "imageUrl": "javascript:alert(1)" })).is_none());
 
-    // One bad stop drops the WHOLE ramp — the stops are joined into a single
+    // One bad stop drops the WHOLE ramp, the stops are joined into a single
     // gradient downstream, so the survivors would paint something unwritten.
     assert!(scrub_banner(&serde_json::json!({
         "colors": ["#111111", "url(https://tracker.example/p.png)"]
@@ -290,7 +290,7 @@ fn a_banner_from_an_unsigned_repo_is_rebuilt_never_passed_through() {
     );
 
     // An existing disk cache predates the field, so a record without one must
-    // still deserialize — the banner simply stays absent until a re-probe.
+    // still deserialize, the banner simply stays absent until a re-probe.
     let cached: RepoManifestDisplay =
         serde_json::from_value(serde_json::json!({ "name": "Thing" })).unwrap();
     assert!(cached.banner.is_none());

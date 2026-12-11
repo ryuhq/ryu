@@ -33,7 +33,7 @@ fn tool_clock_reuses_the_opening_stamp_across_reemits() {
     // The load-bearing property: an ACP `tool_call_update` re-emits the
     // opening frame to fill in late arguments, and a plan/thought snapshot
     // re-emits on every chunk. If either restarted the clock, a long call
-    // would perpetually read as just-started — erasing exactly the wait this
+    // would perpetually read as just-started, erasing exactly the wait this
     // feature exists to show.
     let mut clock = ToolClock::default();
     let first = clock.start("call-a");
@@ -81,7 +81,7 @@ fn tool_frames_carry_timing_under_the_ryu_provider_namespace() {
         Some((1_000, 4_000)),
     ));
     // The closing frame REPEATS `startedAt` because the SDK replaces
-    // `callProviderMetadata` wholesale rather than merging it — contributing
+    // `callProviderMetadata` wholesale rather than merging it, contributing
     // `completedAt` alone would drop the start.
     assert_eq!(
         output["providerMetadata"]["ryu"]["startedAt"],
@@ -139,7 +139,7 @@ fn persisted_parts_carry_the_same_timing_as_the_wire_frames() {
     // The whole point of the Core-side stamp: a reopened conversation must
     // show the same duration the user watched live. If the accumulator
     // dropped the metadata, timing would be visible during the turn and gone
-    // on reload — the exact failure this replaced.
+    // on reload, the exact failure this replaced.
     let mut acc = PartsAccumulator::default();
     acc.tool_input(
         "call-a",

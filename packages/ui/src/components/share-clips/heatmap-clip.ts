@@ -11,7 +11,7 @@
  * The grid mirrors `ContributionsGraph` (`../contributions-graph.tsx`): 53
  * Sunday-first weeks ending on the week of the latest day, four intensity
  * buckets scaled against the busiest day. On a tall frame one 53-column strip
- * would leave the cells tiny, so the year is wrapped into stacked bands —
+ * would leave the cells tiny, so the year is wrapped into stacked bands,
  * `heatmapGridLayout` picks whichever band count gives the largest cells.
  *
  * Everything here is a pure function of (data, time, size, palette): the

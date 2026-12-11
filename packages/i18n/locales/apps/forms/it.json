@@ -57,6 +57,8 @@
   "Form unpublished. Its public link no longer accepts responses.": "Pubblicazione annullata. Il link pubblico non accetta più risposte.",
   "Forms": "Moduli",
   "Forms could not connect": "Impossibile connettere Moduli",
+  "Forms could not finish that request. Try again.": "Moduli non è riuscito a completare la richiesta. Riprova.",
+  "Forms isn't running right now. Try again in a moment.": "Moduli non è in esecuzione al momento. Riprova tra un momento.",
   "Helper text": "Testo di aiuto",
   "Insert a question": "Inserisci una domanda",
   "Insert anything": "Inserisci qualsiasi elemento",

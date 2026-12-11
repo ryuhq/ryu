@@ -1,4 +1,4 @@
-//! Live hardware snapshot for a Core node — the data behind the desktop node
+//! Live hardware snapshot for a Core node, the data behind the desktop node
 //! selector's "what's this machine" view (CPU cores, RAM used/total, disk
 //! used/total, GPU). Each node runs its own Core, so every client asks the node
 //! it's pointed at and the numbers reflect *that* machine.
@@ -10,7 +10,7 @@
 //! Static totals + GPU come from [`crate::model_catalog::device::DeviceInfo`]
 //! (the same zero-dep probe the model-fit verdict uses); the *dynamic* numbers
 //! (used RAM, disk used/total, CPU brand/cores) come from `sysinfo`, which
-//! samples them in-process — no per-poll process spawns, and no fragile
+//! samples them in-process, no per-poll process spawns, and no fragile
 //! `vm_stat`/`df` parsing across platforms.
 
 use serde::Serialize;
@@ -28,7 +28,7 @@ pub struct SystemInfo {
     pub os: String,
     /// CPU model string, e.g. `"AMD Ryzen 9 7950X"`.
     pub cpu_name: Option<String>,
-    /// Logical CPU count (cores × SMT threads) — the headline "cores" number.
+    /// Logical CPU count (cores × SMT threads), the headline "cores" number.
     pub cpu_cores: Option<u32>,
     /// Physical CPU core count, when distinguishable from the logical count.
     pub physical_cores: Option<u32>,
@@ -72,7 +72,7 @@ pub struct SystemInfo {
 }
 
 impl SystemInfo {
-    /// Probe the current machine. Never fails — undetectable fields stay `None`.
+    /// Probe the current machine. Never fails, undetectable fields stay `None`.
     pub fn detect() -> Self {
         let mut sys = System::new();
         sys.refresh_memory();
@@ -136,8 +136,8 @@ impl SystemInfo {
     }
 }
 
-/// Capacity of the *system* disk — the volume that actually holds the user's
-/// data — as `(total, used)` bytes. We deliberately pick the mount that contains
+/// Capacity of the *system* disk, the volume that actually holds the user's
+/// data, as `(total, used)` bytes. We deliberately pick the mount that contains
 /// the home directory (the deepest-nested matching mount point) rather than
 /// summing every mount or grabbing an arbitrary one, so "disk space" is
 /// deterministic. Falls back to the largest disk when home can't be matched.

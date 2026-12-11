@@ -336,6 +336,10 @@ fn default_true() -> bool {
     true
 }
 
+/// The provider of a new scan or a saved profile. Mastra and LangChain are
+/// frameworks, not sources, so a new write naming one is refused like any
+/// unknown provider. A profile an older build stored with either still reads
+/// as it is (rows are not normalized on read) and scans as a plain folder.
 fn normalize_provider(input: &str) -> Result<String> {
     let provider = input.trim().to_ascii_lowercase();
     if provider.is_empty() {
@@ -349,8 +353,6 @@ fn normalize_provider(input: &str) -> Result<String> {
             | "openclaw"
             | "hermes"
             | "muse"
-            | "mastra"
-            | "langchain"
             | "persona"
             | "chatgpt"
             | "claude-ai"

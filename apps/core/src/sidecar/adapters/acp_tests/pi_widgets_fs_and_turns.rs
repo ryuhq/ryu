@@ -3,12 +3,12 @@ use super::*;
 #[tokio::test]
 async fn pi_widget_synthesis_builds_tool_widget_event() {
     // End-to-end (minus the live Pi subprocess): the exact two-step the ACP
-    // `ToolCallUpdate` handler runs — extract the binding, then feed it to the
+    // `ToolCallUpdate` handler runs, extract the binding, then feed it to the
     // SHARED `build_widget_event`. `checklist.render` used to be an in-process
     // app whose binding + HTML resolved without a live MCP server; the eight
     // inline-chat widget-apps were retired in 1af518d8, so the fixture is now
-    // seeded directly. It stands in for the producer that IS still live — an
-    // external MCP server declaring `ryu/outputTemplate` in its tool `_meta` —
+    // seeded directly. It stands in for the producer that IS still live, an
+    // external MCP server declaring `ryu/outputTemplate` in its tool `_meta`,
     // which is what this synthesis path serves in production.
     let mcp = McpRegistry::empty();
     mcp.seed_widget_tool_for_test("checklist", "render", "ui://widget/checklist.html");
@@ -42,7 +42,7 @@ async fn pi_widget_synthesis_builds_tool_widget_event() {
 
 #[tokio::test]
 async fn pi_widget_synthesis_skips_error_results() {
-    // An `isError` MCP result NEVER emits a widget (spec §1.1) — even when the
+    // An `isError` MCP result NEVER emits a widget (spec §1.1), even when the
     // Pi extension stamped the marker. Seed the binding: without it
     // `build_widget_event` would bail one step EARLIER (no widget at all) and
     // the assertion would pass without ever reaching the `isError` guard.
@@ -213,7 +213,7 @@ fn fs_confinement_rejects_escapes_lexically() {
         std::path::Path::new("/ws/project/sub/../a.txt")
     ));
     assert!(path_within_root(root, std::path::Path::new("rel/b.txt")));
-    // Escapes — absolute elsewhere, `..` climbing out, sibling-prefix trick.
+    // Escapes: absolute elsewhere, `..` climbing out, sibling-prefix trick.
     assert!(!path_within_root(root, std::path::Path::new("/etc/passwd")));
     assert!(!path_within_root(
         root,

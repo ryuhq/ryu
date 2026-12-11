@@ -1,6 +1,6 @@
 // Unit tests for the multi-node config reader/writer (core/nodes.ts), ported from
 // apps/cli/src/nodes.rs. Every test redirects HOME + USERPROFILE to a fresh temp
-// dir so `nodesPath()` never resolves the real ~/.ryu — an explicit isolation
+// dir so `nodesPath()` never resolves the real ~/.ryu, an explicit isolation
 // assertion (the written file lives under the temp home) proves the redirect took
 // before any test relies on it.
 
@@ -52,7 +52,7 @@ beforeEach(() => {
 	}
 	tempHome = mkdtempSync(join(tmpdir(), "ryu-nodes-test-"));
 	// Set BOTH: nodesPath() reads USERPROFILE || HOME, and Windows short-circuits
-	// on USERPROFILE — setting only one would leak to the real home on the other OS.
+	// on USERPROFILE, setting only one would leak to the real home on the other OS.
 	process.env.HOME = tempHome;
 	process.env.USERPROFILE = tempHome;
 	process.env.XDG_CONFIG_HOME = join(tempHome, ".config");
@@ -300,7 +300,7 @@ function writeRaw(path: string, contents: string): void {
 
 describe("nodes config", () => {
 	test("loadNodes tolerates garbage array elements (documents current behavior)", () => {
-		// loadNodes only checks `Array.isArray && length > 0` — it does NOT validate
+		// loadNodes only checks `Array.isArray && length > 0`, it does NOT validate
 		// element shape, so malformed node entries pass straight through. This pins
 		// the current (permissive) contract so a future tightening is a conscious change.
 		writeConfig(nodesPath(), {

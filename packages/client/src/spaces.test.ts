@@ -9,14 +9,14 @@ import { z } from "zod";
 // similarity search within a Space" for the whole life of Core's graph retrieval
 // mode, and `SpaceMatch.distance` said "squared L2 distance from the query
 // vector" for results that are frequently a hard-coded `0.0` or `1.0`. Both ship
-// to npm inside `dist/index.d.ts`, so they are what a consumer's editor shows —
+// to npm inside `dist/index.d.ts`, so they are what a consumer's editor shows,
 // a wrong sentence there is a wrong sentence in someone else's codebase.
 //
 // Three copies of this prose exist (here, `@ryuhq/core-client`, and the desktop's
 // own `apps/desktop/src/lib/api/spaces.ts`) and they cannot be sourced from one
 // module without a dependency edge between separately published packages or
 // codegen. So each copy carries its own guard, and each guard also anchors the
-// Rust it now describes — a doc-only assertion would keep passing if Core dropped
+// Rust it now describes, a doc-only assertion would keep passing if Core dropped
 // the branch, at which point the corrected wording becomes the overclaim.
 
 import { afterEach, describe, expect, test } from "bun:test";
@@ -532,7 +532,7 @@ describe("the Core behaviour those docs now claim", () => {
 		const body = rustFnBody(spacesRs, SPACES_RS, "async fn apply_reranking(");
 		// The proof is positive and specific: the cross-encoder score is bound to
 		// `_score` and thrown away, and the surviving chunk is pushed through as a
-		// clone. A `not.toContain("distance =")` here would be theatre — the
+		// clone. A `not.toContain("distance =")` here would be theatre, the
 		// realistic mutation is a struct literal (`ChunkMatch { .., distance: score
 		// }`), which that string never matches.
 		expect(body).toContain(

@@ -4,7 +4,7 @@
 // so a user who learns them in one menu finds them in the others.
 //
 // The save flow needs a name, and a context menu unmounts the instant an item
-// is clicked — so the dialog is hosted ONCE (next to the command palette in
+// is clicked, so the dialog is hosted ONCE (next to the command palette in
 // Layout) and driven by a tiny store, the same shape as `useCreateAgentDialog`.
 
 import {
@@ -189,7 +189,7 @@ export function SaveSplitPresetDialog() {
 	);
 }
 
-/** The "Apply preset" list — built-ins first, then the user's own.
+/** The "Apply preset" list, built-ins first, then the user's own.
  *
  *  A preset applies one of two ways, and the row's subtitle says which:
  *  when it has exactly as many panes as the split the menu was opened on, it
@@ -199,14 +199,14 @@ export function SaveSplitPresetDialog() {
  *
  *  The pane-count match is exact on purpose. `buildPresetTree` ignores surplus
  *  ids, so re-tiling a 4-pane split with a 3-slot preset would leave the fourth
- *  tab out of the new tree — and `reconcileSplits` would graft it back onto the
+ *  tab out of the new tree, and `reconcileSplits` would graft it back onto the
  *  root flat, quietly mangling the nesting the preset was chosen for. */
 function ApplyPresetSubmenu({ split }: { split: Split | null }) {
 	const tl = useLiteralMessages();
 	const { applySplitPreset, applySplitPresetToNewTabs } = useTabsContext();
 	const presets = useSplitPresetStore((s) => s.presets);
 	const rows: SplitPreset[] = [...BUILTIN_PRESETS, ...presets];
-	// Pane order, so slot i takes the tab currently in pane i — re-tiling keeps
+	// Pane order, so slot i takes the tab currently in pane i, re-tiling keeps
 	// panes as close to where they were as the new shape allows.
 	const paneIds = split ? leafOrder(split.root) : [];
 	return (
@@ -269,7 +269,7 @@ export function SplitPresetMenuItems({ split }: { split: Split | null }) {
 						<HugeiconsIcon className="size-4" icon={BookmarkAdd01Icon} />
 						Save layout as preset
 					</ContextMenuItem>
-					{/* Disabled once the panes are already even — the action would do
+					{/* Disabled once the panes are already even, the action would do
 					    nothing, and greying it out says why. */}
 					<ContextMenuItem
 						disabled={isEqualized(split.root)}

@@ -8,8 +8,8 @@ use super::*;
 /// Why this exists: a card used to be titled `<repo>` and iconed with the repo
 /// OWNER's GitHub avatar, so every listing from one org looked identical and none
 /// of them matched the name the plugin actually ships under. A listing's name and
-/// icon are declared by its manifest — the rule every other catalog source already
-/// follows — and `detail` was ALREADY lifting `icon` from the manifest
+/// icon are declared by its manifest, the rule every other catalog source already
+/// follows, and `detail` was ALREADY lifting `icon` from the manifest
 /// so the list path was simply not doing what the detail path did.
 ///
 /// Three constraints shape what is in here:
@@ -21,13 +21,13 @@ use super::*;
 /// - **Never identity.** The manifest's `id` is not lifted at all, and the card's
 ///   `id` / `developer` / `owner` stay GitHub's own namespace. The manifest
 ///   supplies the *title*; GitHub supplies *who published it*; the card keeps its
-///   `origin:"community"` + `reviewed:false` stamps. Attributed, not laundered — a
+///   `origin:"community"` + `reviewed:false` stamps. Attributed, not laundered, a
 ///   topic-squatting repo may title itself anything and still renders as
 ///   `<owner>`'s unreviewed listing under the community trust notice.
 /// - **Bounded and scrubbed.** Every string is control-char-stripped and length
 ///   capped, `iconUrl` goes through [`sanitize_url`], `icon` must look like a
 ///   glyph id ([`scrub_icon_id`]), and the `banner` is rebuilt key by key
-///   ([`scrub_banner`]) — a card renders whatever it is handed.
+///   ([`scrub_banner`]), a card renders whatever it is handed.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 pub(crate) struct RepoManifestDisplay {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -46,7 +46,7 @@ pub(crate) struct RepoManifestDisplay {
     pub(super) tagline: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(super) category: Option<String>,
-    /// The icon square's painted plate — the same two keys every first-party
+    /// The icon square's painted plate, the same two keys every first-party
     /// manifest declares. Without them a community card falls through `AppIcon`'s
     /// flat `bg-muted` branch while every listing beside it gets a coloured
     /// gradient, which is the whole reason the community shelf read as a different
@@ -56,14 +56,14 @@ pub(crate) struct RepoManifestDisplay {
     pub(super) icon_dither: Option<Value>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(super) icon_background: Option<String>,
-    /// The hero band's own art — the `banner` key a first-party manifest declares,
+    /// The hero band's own art, the `banner` key a first-party manifest declares,
     /// including the `animated-gradient` style and its preset/config. Dropping it
     /// was why a community listing could never open with anything but the wash
     /// derived from its icon, no matter what its manifest said.
     ///
     /// `#[serde(default)]` matters here beyond the usual: an existing disk cache
     /// was written before this field existed, so every cached record has to keep
-    /// deserializing — a banner simply stays `None` until the repo is re-probed.
+    /// deserializing, a banner simply stays `None` until the repo is re-probed.
     ///
     /// Rebuilt key by key, never passed through ([`scrub_banner`]): the colours
     /// reach a CSS background AND a WebGL uniform, and the numbers reach the
@@ -103,14 +103,14 @@ pub(crate) struct RepoManifestDisplay {
     /// enrichment runs.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(super) surface_support: Vec<Value>,
-    /// Does the manifest claim a UI DESTINATION — a companion runnable, a dock
+    /// Does the manifest claim a UI DESTINATION, a companion runnable, a dock
     /// panel, or a top-level sidebar-button target? The same three keys Core's own
     /// `manifest_declares_destination` reads, so one rule decides app-vs-plugin for
     /// a community repo and for a built-in.
     ///
     /// Used for ONE thing: breaking the tie when a repo carries BOTH topics (see
     /// [`resolve_dual_topic_classification`]). A single-topic repo is classified by
-    /// its topic, full stop — this never overrides a publisher who tagged one topic.
+    /// its topic, full stop, this never overrides a publisher who tagged one topic.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub(super) has_destination: bool,
 }
@@ -123,7 +123,7 @@ impl RepoManifestDisplay {
     pub(crate) fn from_manifest(manifest: &Value) -> Option<Self> {
         let obj = manifest.as_object()?;
         // `icon` falls back to the Companion surface's glyph, which is how an app
-        // authors its icon — the same fallback `plugin_manifest_to_entry` applies.
+        // authors its icon, the same fallback `plugin_manifest_to_entry` applies.
         let icon = manifest_interface_value(obj, "composerIcon", &["icon"])
             .and_then(Value::as_str)
             .or_else(|| {

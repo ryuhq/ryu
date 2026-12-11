@@ -6,7 +6,7 @@ import { proofEvidencePath } from "./proof-evidence-path.ts";
 const STORY_URL = "/ryu-personalization-proof.html";
 const PROOF_DIR = proofEvidencePath("ryu-personalization");
 
-test("personalizes Ryu before opening Add your agents", async ({ page }) => {
+test("personalizes Ryu before opening the next step", async ({ page }) => {
 	const response = await page.goto(STORY_URL, {
 		waitUntil: "domcontentloaded",
 	});
@@ -31,8 +31,10 @@ test("personalizes Ryu before opening Add your agents", async ({ page }) => {
 	await name.fill("Nova");
 	await page.getByRole("button", { name: "Save and continue" }).click();
 	await expect(
-		page.getByRole("heading", { name: "Add your agents" })
+		page.getByRole("heading", { name: "Choose how you talk to Ryu" })
 	).toBeVisible();
+	// Onboarding has no agent picker: the step after personalization is not one.
+	await expect(page.getByText("Add your agents")).toHaveCount(0);
 	const saved = page.getByTestId("personalization-saved");
 	await expect(saved).toHaveAttribute("data-agent-name", "Nova");
 	await expect(saved).toHaveAttribute("data-avatar-kind", "expressive");
@@ -48,7 +50,7 @@ test("skips personalization with the default Ryu setup", async ({ page }) => {
 	);
 	await page.getByRole("button", { name: "Skip" }).click();
 	await expect(
-		page.getByRole("heading", { name: "Add your agents" })
+		page.getByRole("heading", { name: "Choose how you talk to Ryu" })
 	).toBeVisible();
 	expect(
 		await page.evaluate(() => window.__ryuPersonalizationProof.agentWrite)

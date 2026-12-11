@@ -16,7 +16,7 @@ use process::default_port;
 
 /// Default model MLX serves when none is configured. Like vLLM/SGLang, MLX binds
 /// to a specific model at launch, so activation needs *a* model to start at all.
-/// MLX needs MLX-format weights — the idiomatic source is the `mlx-community/*`
+/// MLX needs MLX-format weights, the idiomatic source is the `mlx-community/*`
 /// org on the Hub, so the default is a small 4-bit Qwen there (not a raw
 /// safetensors repo, which MLX cannot load). Not a lock: override with the
 /// `RYU_MLX_MODEL` env var (any MLX-format Hub repo id), or `with_model(...)`.
@@ -138,7 +138,7 @@ impl Sidecar for MlxManager {
             *process.lock().unwrap() = Some(proc);
 
             // Readiness is the live child answering `/health` and the OpenAI
-            // API — never a bare TCP connect, which a stale listener on the port
+            // API, never a bare TCP connect, which a stale listener on the port
             // would satisfy. `mlx_lm server`'s `/v1/models` lists only Hub-cache
             // repos with a sharded index (verified against ml-explore/mlx-lm
             // `server.py`), so the served model id cannot be required there; the
@@ -208,7 +208,7 @@ impl Sidecar for MlxManager {
 
     fn uninstall(&self, delete_data: bool) -> crate::sidecar::BoxFuture<anyhow::Result<()>> {
         Box::pin(async move {
-            // MLX is a Python package — uninstall via pip.
+            // MLX is a Python package, uninstall via pip.
             let python = installer::python_cmd()
                 .await
                 .unwrap_or_else(|_| "python3".to_string());

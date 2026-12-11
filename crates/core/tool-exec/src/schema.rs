@@ -4,14 +4,14 @@
 //! These are the single source of truth for both planes (Contract 4): the
 //! gateway search-based loop (P2, via `/v1/exec/tool kind=execute|resume`) and
 //! the ACP bridge (P3) surface the *same* defs so the model sees one consistent
-//! contract regardless of which path runs it. Pure data — no I/O, fully unit
+//! contract regardless of which path runs it. Pure data, no I/O, fully unit
 //! testable without running the sandbox.
 
 use serde_json::{json, Value};
 
 /// The `execute` meta-tool definition. The model emits JavaScript that calls
 /// tools through the injected `tools` proxy; only the final `return` value and
-/// console logs come back (the context-saving PTC win — intermediate tool
+/// console logs come back (the context-saving PTC win, intermediate tool
 /// results never re-enter the model).
 pub fn execute_tool_def() -> Value {
     json!({
@@ -73,7 +73,7 @@ mod tests {
             "string"
         );
         // The description must steer the model to `tool_search` first and warn
-        // that intermediate results are hidden — load-bearing for the PTC win.
+        // that intermediate results are hidden, load-bearing for the PTC win.
         let desc = def["function"]["description"].as_str().unwrap();
         assert!(desc.contains("tool_search"));
         assert!(desc.contains("Needle 2"));

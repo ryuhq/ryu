@@ -81,7 +81,7 @@
 .an-edit-diff,
 .an-edit-diff pre,
 .an-edit-diff code {
-	font-size: 12px;
+	font-size: var(--text-xs, 0.75rem);
 }
 
 .an-markdown pre code {
@@ -130,7 +130,7 @@
 	position: relative;
 	height: 28px;
 	padding: 0px 10px 0px 8px;
-	font-size: 12px;
+	font-size: var(--text-xs, 0.75rem);
 	background: transparent;
 	background-color: var(--muted);
 	border-bottom: 1px solid var(--border);
@@ -257,7 +257,7 @@
 
 .an-markdown [data-streamdown="code-block"] pre,
 .an-markdown [data-streamdown="code-block"] code {
-	font-size: 12px;
+	font-size: var(--text-xs, 0.75rem);
 	background: transparent;
 }
 

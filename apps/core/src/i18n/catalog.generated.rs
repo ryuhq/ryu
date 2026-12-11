@@ -4817,23 +4817,6 @@ static ENTRIES: &[(&str, &[(&str, &str)])] = &[
         ],
     ),
     (
-        "One agent whose instructions are built at runtime was not imported ({names}); copy its prompt into a Ryu agent manually.",
-        &[
-            ("ar", "لم يتم استيراد وكيل واحد تُنشأ تعليماته وقت التشغيل ({names})؛ انسخ موجّهه يدويًا إلى وكيل Ryu."),
-            ("de", "Ein Agent, dessen Anweisungen zur Laufzeit erstellt werden, wurde nicht importiert ({names}); kopieren Sie seinen Prompt manuell in einen Ryu-Agenten."),
-            ("es", "No se importó un agente cuyas instrucciones se generan en tiempo de ejecución ({names}); copia su prompt manualmente en un agente de Ryu."),
-            ("fr", "Un agent dont les instructions sont générées à l’exécution n’a pas été importé ({names}) ; copiez manuellement son prompt dans un agent Ryu."),
-            ("hi", "एक एजेंट, जिसके निर्देश रनटाइम पर बनते हैं, इम्पोर्ट नहीं किया गया ({names}); उसका प्रॉम्प्ट मैन्युअल रूप से किसी Ryu एजेंट में कॉपी करें।"),
-            ("it", "Un agente le cui istruzioni vengono generate in fase di runtime non è stato importato ({names}); copia manualmente il suo prompt in un agente Ryu."),
-            ("ja", "指示が実行時に生成されるエージェント 1 件がインポートされませんでした（{names}）。プロンプトを手動で Ryu エージェントにコピーしてください。"),
-            ("ko", "런타임에 지침이 생성되는 에이전트 1개를 가져오지 못했습니다({names}). 해당 프롬프트를 Ryu 에이전트에 직접 복사하세요."),
-            ("pl", "Nie zaimportowano jednego agenta, którego instrukcje są budowane w czasie działania ({names}). Skopiuj jego prompt ręcznie do agenta Ryu."),
-            ("pt-BR", "Um agente cujas instruções são geradas em tempo de execução não foi importado ({names}); copie o prompt dele manualmente para um agente do Ryu."),
-            ("ru", "Один агент, инструкции которого формируются во время выполнения, не импортирован ({names}); скопируйте его промпт в агент Ryu вручную."),
-            ("zh-CN", "有一个指令在运行时生成的智能体未被导入（{names}）；请手动将其提示词复制到 Ryu 智能体中。"),
-        ],
-    ),
-    (
         "Open Ryu on your phone to continue.",
         &[
             ("ar", "افتح Ryu على هاتفك للمتابعة."),
@@ -9611,23 +9594,6 @@ static ENTRIES: &[(&str, &[(&str, &str)])] = &[
         ],
     ),
     (
-        "Tools, workflows, and graphs in {source} code are not converted. Expose existing tools to Ryu through an MCP server, or point the project's model client at Ryu Gateway's OpenAI-compatible endpoint to keep running it unchanged.",
-        &[
-            ("ar", "لا يتم تحويل الأدوات وسير العمل والرسوم البيانية في كود {source}. اعرض الأدوات الحالية على Ryu عبر خادم MCP، أو وجّه عميل النموذج في المشروع إلى نقطة النهاية المتوافقة مع OpenAI في Ryu Gateway لمواصلة تشغيله دون تغيير."),
-            ("de", "Tools, Workflows und Graphen in {source}-Code werden nicht konvertiert. Vorhandene Tools über einen MCP-Server für Ryu bereitstellen oder den Modell-Client des Projekts auf den OpenAI-kompatiblen Endpunkt von Ryu Gateway richten, um es unverändert weiter auszuführen."),
-            ("es", "Las herramientas, los flujos de trabajo y los grafos del código de {source} no se convierten. Expón las herramientas existentes a Ryu mediante un servidor MCP o dirige el cliente de modelo del proyecto al endpoint compatible con OpenAI de Ryu Gateway para seguir ejecutándolo sin cambios."),
-            ("fr", "Les outils, workflows et graphes du code {source} ne sont pas convertis. Exposez les outils existants à Ryu via un serveur MCP, ou pointez le client de modèle du projet vers le point de terminaison compatible OpenAI de Ryu Gateway pour continuer à l'exécuter sans modification."),
-            ("hi", "{source} कोड में टूल, वर्कफ़्लो और ग्राफ़ कन्वर्ट नहीं किए जाते। मौजूदा टूल को MCP सर्वर के ज़रिए Ryu के लिए उपलब्ध कराएँ, या प्रोजेक्ट को बिना बदलाव के चलाते रहने के लिए उसके मॉडल क्लाइंट को Ryu Gateway के OpenAI-संगत एंडपॉइंट पर पॉइंट करें।"),
-            ("it", "Strumenti, workflow e grafi nel codice {source} non vengono convertiti. Esponi gli strumenti esistenti a Ryu tramite un server MCP oppure indirizza il client del modello del progetto all'endpoint compatibile con OpenAI di Ryu Gateway per continuare a eseguirlo senza modifiche."),
-            ("ja", "{source} のコード内のツール、ワークフロー、グラフは変換されません。既存のツールを MCP サーバー経由で Ryu に公開するか、プロジェクトのモデルクライアントの接続先を Ryu Gateway の OpenAI 互換エンドポイントに変更すると、そのまま実行し続けられます。"),
-            ("ko", "{source} 코드의 도구, 워크플로, 그래프는 변환되지 않습니다. MCP 서버를 통해 기존 도구를 Ryu에 노출하거나, 프로젝트의 모델 클라이언트가 Ryu Gateway의 OpenAI 호환 엔드포인트를 가리키도록 설정하면 변경 없이 계속 실행할 수 있습니다."),
-            ("pl", "Narzędzia, przepływy pracy i grafy w kodzie {source} nie są konwertowane. Udostępnij istniejące narzędzia w Ryu przez serwer MCP albo wskaż klientowi modelu projektu punkt końcowy Ryu Gateway zgodny z OpenAI, aby nadal uruchamiać go bez zmian."),
-            ("pt-BR", "Ferramentas, fluxos de trabalho e grafos no código {source} não são convertidos. Exponha as ferramentas existentes ao Ryu por meio de um servidor MCP ou aponte o cliente de modelo do projeto para o endpoint compatível com OpenAI do Ryu Gateway para continuar executando-o sem alterações."),
-            ("ru", "Инструменты, рабочие процессы и графы в коде {source} не преобразуются. Предоставьте Ryu доступ к существующим инструментам через MCP-сервер или направьте клиент модели проекта на OpenAI-совместимую конечную точку Ryu Gateway, чтобы продолжать запускать его без изменений."),
-            ("zh-CN", "{source} 代码中的工具、工作流和图不会被转换。请通过 MCP 服务器将现有工具提供给 Ryu，或将项目的模型客户端指向 Ryu Gateway 的 OpenAI 兼容端点，以便无需修改即可继续运行。"),
-        ],
-    ),
-    (
         "Training failed.",
         &[
             ("ar", "فشل التدريب."),
@@ -11852,23 +11818,6 @@ static ENTRIES: &[(&str, &[(&str, &str)])] = &[
             ("pt-BR", "{completed} de {total} tarefas delegadas concluídas."),
             ("ru", "Выполнено делегированных задач: {completed} из {total}."),
             ("zh-CN", "已完成 {completed}/{total} 个委派任务。"),
-        ],
-    ),
-    (
-        "{count} agents whose instructions are built at runtime were not imported ({names}); copy their prompts into a Ryu agent manually.",
-        &[
-            ("ar", "لم يتم استيراد {count} من الوكلاء الذين تُبنى تعليماتهم أثناء التشغيل ({names})؛ انسخ موجّهاتهم يدويًا إلى وكيل Ryu."),
-            ("de", "{count} Agenten, deren Anweisungen zur Laufzeit erstellt werden, wurden nicht importiert ({names}). Ihre Prompts manuell in einen Ryu-Agenten kopieren."),
-            ("es", "No se importaron {count} agentes cuyas instrucciones se generan en tiempo de ejecución ({names}); copia sus prompts manualmente en un agente de Ryu."),
-            ("fr", "{count} agents dont les instructions sont générées à l'exécution n'ont pas été importés ({names}) ; copiez manuellement leurs prompts dans un agent Ryu."),
-            ("hi", "रनटाइम पर बनने वाले निर्देशों वाले {count} एजेंट इम्पोर्ट नहीं किए गए ({names}); उनके प्रॉम्प्ट मैन्युअल रूप से किसी Ryu एजेंट में कॉपी करें।"),
-            ("it", "{count} agenti le cui istruzioni vengono generate in fase di esecuzione non sono stati importati ({names}); copia manualmente i loro prompt in un agente Ryu."),
-            ("ja", "実行時に指示が生成される {count} 件のエージェントはインポートされませんでした ({names})。プロンプトを Ryu エージェントに手動でコピーしてください。"),
-            ("ko", "런타임에 지침이 생성되는 에이전트 {count}개를 가져오지 못했습니다({names}). 해당 프롬프트를 Ryu 에이전트에 직접 복사하세요."),
-            ("pl", "Agenci, których instrukcje są tworzone w czasie działania, nie zostali zaimportowani ({count}: {names}); skopiuj ich prompty ręcznie do agenta Ryu."),
-            ("pt-BR", "{count} agentes cujas instruções são criadas em tempo de execução não foram importados ({names}); copie os prompts deles manualmente para um agente do Ryu."),
-            ("ru", "Агенты, инструкции которых формируются во время выполнения, не импортированы ({count}: {names}); скопируйте их промпты в агента Ryu вручную."),
-            ("zh-CN", "有 {count} 个智能体的指令在运行时构建，未能导入（{names}）；请手动将其提示词复制到 Ryu 智能体中。"),
         ],
     ),
     (

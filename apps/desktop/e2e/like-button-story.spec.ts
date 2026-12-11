@@ -8,7 +8,7 @@
 //      reason is a rendering fact: Chromium rasterises a transformed inline SVG at
 //      1x, so the heart is visibly pixelated on hi-DPI for the length of every pop.
 //      Only `getComputedStyle` can say which element the animation actually landed
-//      on — a prop-shape assertion would pass on the broken version.
+//      on, a prop-shape assertion would pass on the broken version.
 //   2. `.is-bursting` IS ADDED **AND REMOVED**. A class-present check passes on the
 //      exact bug the CSS note warns about: if the class is never removed, the first
 //      like animates and every like after it does nothing, because the class never
@@ -41,7 +41,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("a seeded card paints its true state with no flash", async ({ page }) => {
-	// Seeded with `liked: true` — it must be filled on the FIRST paint. If the
+	// Seeded with `liked: true`, it must be filled on the FIRST paint. If the
 	// component waited for a request, this would be "false" here and flip later,
 	// which is the flash the seed exists to prevent.
 	await expect(page.locator(SEEDED)).toHaveAttribute("data-liked", "true");
@@ -117,7 +117,7 @@ test("`.is-bursting` is REMOVED, so a second like re-fires the burst", async ({
 	// present-only check would pass on it.
 	await expect(button).not.toHaveClass(/is-bursting/, { timeout: 3000 });
 
-	// Unlike (no burst — a burst on an unlike would read as a second like)…
+	// Unlike (no burst: a burst on an unlike would read as a second like)…
 	await button.click();
 	await expect(button).toHaveAttribute("data-liked", "false");
 	await expect(button).not.toHaveClass(/is-bursting/);
@@ -140,7 +140,7 @@ test("a failed write rolls back and leaves no phantom count", async ({
 	await expect(button).toContainText("8");
 
 	// …then the rejection lands and the control returns to server truth. Not 7
-	// and liked, not 8 and unliked — both of those are the phantom.
+	// and liked, not 8 and unliked, both of those are the phantom.
 	await expect(button).toHaveAttribute("data-liked", "false", {
 		timeout: 3000,
 	});
@@ -158,7 +158,7 @@ test("the control carries no button chrome (it is a GHOST)", async ({
 			padding: style.paddingTop + style.paddingLeft,
 		};
 	});
-	// No pill, no border, no background wash — bare glyph + number.
+	// No pill, no border, no background wash, bare glyph + number.
 	expect(box.background).toBe("rgba(0, 0, 0, 0)");
 	expect(box.borderWidth).toBe("0px");
 	expect(box.padding).toBe("0px0px");
@@ -190,7 +190,7 @@ test("a SIGNED-OUT visitor sees the count, and a click prompts instead of liking
 			)
 		)
 		.toBe(1);
-	// …and NOTHING moved. Not the heart, not the count — and critically, no
+	// …and NOTHING moved. Not the heart, not the count, and critically, no
 	// burst: eight particles celebrating a like that did not happen is the bug
 	// this asserts against.
 	await expect(button).toHaveAttribute("data-liked", "false");
@@ -236,7 +236,7 @@ test.describe("reduced motion", () => {
 		// NOT reach the page in this harness (`matchMedia("(prefers-reduced-motion:
 		// reduce)").matches` stayed false), so a spec relying on it would have
 		// asserted the reduced-motion block while the browser was still in its
-		// default state — a green that proves nothing. This call is verified by the
+		// default state, a green that proves nothing. This call is verified by the
 		// assertion immediately below it.
 		await page.emulateMedia({ reducedMotion: "reduce" });
 		await page.goto("/like-button-story.html");
@@ -260,7 +260,7 @@ test.describe("reduced motion", () => {
 		for (const name of dotAnimations) {
 			expect(name).toBe("none");
 		}
-		// The state still changes — reduced motion removes the animation, not the
+		// The state still changes, reduced motion removes the animation, not the
 		// feature.
 		await expect(button).toContainText("13");
 	});

@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 /**
  * transitions.dev "icon swap" (09) as a React primitive.
  *
- * Cross-fades two icons stacked in the same grid cell — copy <-> check,
+ * Cross-fades two icons stacked in the same grid cell, copy <-> check,
  * download <-> remove, play <-> pause. Both stay mounted; the inactive one
  * fades out with blur + scale. Pure CSS, driven by the `state` prop. Honors
  * prefers-reduced-motion via the shared guard in globals.css.

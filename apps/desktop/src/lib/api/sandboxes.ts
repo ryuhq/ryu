@@ -10,7 +10,7 @@ import { gatewayJsonValueSchema } from "@/src/lib/api/gateway-json-contracts.ts"
 //
 // Sandbox membership is already org-scoped: a managed (Ryu Cloud) node is bound
 // to one org, so "which sandboxes run here" is implicitly "this org's sandboxes
-// on this node". No client-side org filter is applied — we render what the node
+// on this node". No client-side org filter is applied, we render what the node
 // returns.
 //
 // Soft dependency: an older Core without the surface (or an unreachable node)
@@ -63,7 +63,7 @@ export interface SandboxRun {
 	elapsedSeconds: number;
 	/** Org the run is billed to, or null on a local (unmanaged) node. */
 	orgId: string | null;
-	/** Stable run id — the list key. */
+	/** Stable run id: the list key. */
 	runId: string;
 	spec: SandboxSpec;
 }
@@ -128,13 +128,13 @@ export async function fetchNodeSandboxes(
 // execs against it, destroy explicitly. It is metered per-second by Core's
 // heartbeat (registered on create, deregistered on destroy) and budget-killed if
 // it runs over cap. These three write ops are RYU_TOKEN-only on Core, which the
-// node bearer in `target.token` already carries — no JWT carve-out needed.
+// node bearer in `target.token` already carries, no JWT carve-out needed.
 
 /** A newly created persistent sandbox (normalized to camelCase). */
 export interface CreatedSandbox {
 	/** The remote backend that owns the workspace. */
 	backend: string;
-	/** Stable run id — pass this to {@link execSandbox} / {@link destroySandbox}. */
+	/** Stable run id: pass this to {@link execSandbox} / {@link destroySandbox}. */
 	runId: string;
 	/** The real provider workspace id backing the run. */
 	workspaceId: string;

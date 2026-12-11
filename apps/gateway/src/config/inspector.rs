@@ -2,7 +2,7 @@
 
 use super::*;
 
-/// The swappable cheap-LLM traffic inspector — a detection *method* that runs
+/// The swappable cheap-LLM traffic inspector, a detection *method* that runs
 /// alongside the regex scanner. It calls a model directly (never the tool loop,
 /// so it cannot recurse). A judge that gives no usable verdict (a refusal, a
 /// filtered, cut-off, empty or unparseable reply, an outage or a timeout)
@@ -13,15 +13,15 @@ use super::*;
 #[derive(Debug, Clone, Deserialize, Serialize, PartialEq)]
 #[serde(rename_all = "snake_case")]
 pub struct InspectorConfig {
-    /// Master switch. Default: false (opt-in — it adds a model round-trip).
+    /// Master switch. Default: false (opt-in, it adds a model round-trip).
     #[serde(default)]
     pub enabled: bool,
     /// Model id used for inspection, resolved through the normal
     /// [`crate::router::ModelRouter`] so it stays swappable (local, hosted, or an
     /// `openrouter/…` slug).
     ///
-    /// Defaults to [`classify_model_id`] — the classify-tier classifier, resolved
-    /// from the id Core published for the sidecar it actually runs — and an
+    /// Defaults to [`classify_model_id`]: the classify-tier classifier, resolved
+    /// from the id Core published for the sidecar it actually runs, and an
     /// **empty value is resolved to that default at deserialization** (see
     /// [`de_inspector_model`]), so this field is never empty in practice.
     ///
@@ -32,8 +32,8 @@ pub struct InspectorConfig {
     /// real upstream. The inspector failed open then, so turning the guardrail on
     /// without *also* remembering to pick a model produced a guardrail that
     /// silently never fired while `action` still read `Block`. Resolving the
-    /// empty case here — at the one construction seam every reader flows through
-    /// — is what makes "enabled" mean "working".
+    /// empty case here, at the one construction seam every reader flows through
+    /// is what makes "enabled" mean "working".
     #[serde(
         default = "default_inspector_model",
         deserialize_with = "de_inspector_model"
@@ -173,7 +173,7 @@ pub(super) const ENV_CLASSIFY_MODEL_ID: &str = "RYU_CLASSIFY_MODEL_ID";
 /// with Core's `registry::DEFAULT_LOCAL_CLASSIFIER_MODEL_ID`; it is the id the
 /// `"gemma-3-270m"` built-in prefix routes to the `classify` provider (see
 /// `ryu_gw_router::builtin_prefixes`). Cheap enough to sit in front of every turn,
-/// and local — so the default guardrail never leaks traffic to a hosted provider
+/// and local, so the default guardrail never leaks traffic to a hosted provider
 /// or spends a cent.
 ///
 /// Prefer [`classify_model_id`] over this constant: on a Core-spawned gateway the
@@ -190,7 +190,7 @@ pub fn classify_model_id() -> String {
     resolve_classify_model_id(std::env::var(ENV_CLASSIFY_MODEL_ID).ok().as_deref())
 }
 
-/// Pure core of [`classify_model_id`] — split out so the precedence is testable
+/// Pure core of [`classify_model_id`], split out so the precedence is testable
 /// without mutating the process environment (the gateway has no env test lock).
 /// A blank published value is treated as absent: Core pushes the var
 /// unconditionally, so an empty string must never become "the classifier is
@@ -214,10 +214,10 @@ pub(super) fn default_inspector_model() -> String {
 /// an *absent* field, but the UI and the `PUT /v1/config` overlay path both send
 /// an explicit `""` when an operator clears the box, and `firewall/resolve.rs`
 /// clones deserialized overlays wholesale into the resolved config. Normalizing
-/// here means every consumer that reads the plain `model` field — the inspector
+/// here means every consumer that reads the plain `model` field, the inspector
 /// (`firewall/inspector.rs`) *and* the `EvaluatorImpl::LlmJudge` arm in
 /// `pipeline/inline_flags.rs`, which reads `scanner.config().inspector.model` regardless
-/// of `inspector.enabled` — gets a working id without either of them needing a
+/// of `inspector.enabled`, gets a working id without either of them needing a
 /// resolution call of its own.
 pub(super) fn de_inspector_model<'de, D>(deserializer: D) -> Result<String, D::Error>
 where
@@ -243,8 +243,8 @@ impl Default for InspectorConfig {
     fn default() -> Self {
         Self {
             enabled: false,
-            // Non-empty by default so `..InspectorConfig::default()` — how every
-            // struct-literal construction in the codebase fills this field — can
+            // Non-empty by default so `..InspectorConfig::default()`, how every
+            // struct-literal construction in the codebase fills this field, can
             // never reintroduce the empty-model trap documented on `model`.
             model: default_inspector_model(),
             mode: InspectorMode::default(),

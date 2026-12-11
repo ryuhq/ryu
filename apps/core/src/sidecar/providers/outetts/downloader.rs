@@ -1,5 +1,5 @@
 //! OuteTTS downloader: ensures the shared `llama-tts` binary plus the two GGUF
-//! models text-to-speech needs — the OuteTTS language model and the WavTokenizer
+//! models text-to-speech needs, the OuteTTS language model and the WavTokenizer
 //! vocoder that turns its output tokens into audio.
 //!
 //! TTS reuses the llama.cpp release machinery: `llama-tts` ships in the same zip
@@ -19,19 +19,19 @@ use crate::sidecar::download_manager::{
 };
 use crate::sidecar::providers::llamacpp::LlamaCppDownloader;
 
-/// OuteTTS language model (0.2 500M, Q4_K_M GGUF — ~400 MB, CPU-friendly).
+/// OuteTTS language model (0.2 500M, Q4_K_M GGUF, ~400 MB, CPU-friendly).
 const MODEL_FILE: &str = "OuteTTS-0.2-500M-Q4_K_M.gguf";
 const MODEL_URL: &str =
     "https://huggingface.co/OuteAI/OuteTTS-0.2-500M-GGUF/resolve/main/OuteTTS-0.2-500M-Q4_K_M.gguf";
 pub(crate) const MODEL_STORE_KEY: &str = "outetts-model:oute-0.2-500m-q4_k_m";
 
-/// WavTokenizer vocoder (F16 GGUF — ~130 MB) that decodes OuteTTS output to audio.
+/// WavTokenizer vocoder (F16 GGUF, ~130 MB) that decodes OuteTTS output to audio.
 const VOCODER_FILE: &str = "WavTokenizer-Large-75-F16.gguf";
 const VOCODER_URL: &str =
     "https://huggingface.co/ggml-org/WavTokenizer/resolve/main/WavTokenizer-Large-75-F16.gguf";
 pub(crate) const VOCODER_STORE_KEY: &str = "outetts-vocoder:wavtokenizer-large-75-f16";
 
-/// `<data dir>/models/text-to-speech/outetts` — the OuteTTS language model and
+/// `<data dir>/models/text-to-speech/outetts`: the OuteTTS language model and
 /// its WavTokenizer vocoder.
 pub fn models_dir() -> PathBuf {
     model_family_dir(Modality::TextToSpeech, "outetts")
@@ -104,7 +104,7 @@ impl OuteTtsDownloader {
     /// Download a single GGUF into `dest` if absent, recording its checksum.
     ///
     /// The model file streams through the global [`DownloadCenter`] (#456) straight
-    /// to `dest` (no temp/extract — it is the final artifact), so it shows in the
+    /// to `dest` (no temp/extract, it is the final artifact), so it shows in the
     /// overlay; we then compute the checksum and record it in `versions.json`.
     async fn ensure_file(
         &self,

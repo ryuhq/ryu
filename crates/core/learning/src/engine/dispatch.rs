@@ -44,7 +44,7 @@ pub fn inline_samples_within_budget(rows: &[Experience], budget: usize) -> Vec<V
 }
 
 /// Build and dispatch the retrain. A real retrain always derives a FRESH LoRA
-/// from the ORIGINAL base (never a previous merge — that drifts into collapse) via
+/// from the ORIGINAL base (never a previous merge, that drifts into collapse) via
 /// Core's fine-tune dispatch path, which GPU-gates and records the job. Training
 /// is async in the sidecar; the produced adapter is merged→served separately, so we
 /// only dispatch and report the job id. Sets `error` (distinct from a benign no-op)
@@ -71,7 +71,7 @@ pub(super) async fn dispatch_cycle(
         return out;
     };
     if rows.is_empty() {
-        // Not an error — just nothing cleared the reward filter this cycle.
+        // Not an error: just nothing cleared the reward filter this cycle.
         out.note = "nothing to train: no samples cleared the reward filter".to_string();
         return out;
     }

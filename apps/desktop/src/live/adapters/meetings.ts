@@ -1,6 +1,6 @@
 // apps/desktop/src/live/adapters/meetings.ts
 //
-// Built-in live-activity adapter for MEETING RECORDING — the "recording" card.
+// Built-in live-activity adapter for MEETING RECORDING, the "recording" card.
 // Reads the existing `useMeetingRecordingStore` (fed by `useMeetingStream`,
 // mounted app-wide) and publishes a single card while ≥1 meeting is recording.
 // When nothing records, the card is removed.

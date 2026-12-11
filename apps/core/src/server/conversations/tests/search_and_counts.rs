@@ -89,7 +89,7 @@ async fn fts_search_none_without_index() {
 async fn fts_search_backfills_existing_and_returns_decrypted_snippet() {
     // Append messages to an FTS-wired store, then search. The inline lazy
     // backfill on the first search indexes the stored (decrypted) messages and
-    // finds them — and the returned snippet is the decrypted plaintext, not the
+    // finds them, and the returned snippet is the decrypted plaintext, not the
     // sealed blob. Network-free (no embedder).
     let index = ryu_search::MessageFtsIndex::open_in_memory().unwrap();
     let store = ConversationStore::open_in_memory()
@@ -173,7 +173,7 @@ async fn learning_projection_excludes_structured_and_identity_fields() {
     assert_eq!(messages[1].content, "answer");
 
     // The general read still has the identity/structured fields, proving the
-    // learning projection—not the fixture—is what excludes them.
+    // learning projection (not the fixture) is what excludes them.
     let general = store.get_messages("learning-safe").await.unwrap();
     assert_eq!(general[0].author_user_id.as_deref(), Some("verified-user"));
     assert!(general[1].parts.is_some());

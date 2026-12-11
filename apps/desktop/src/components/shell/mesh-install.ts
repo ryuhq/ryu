@@ -4,7 +4,7 @@
 // surfaces that can turn the mesh on: the node selector's Tunnel layer and
 // Gateway → Network. Core installs the selected Tailscale/Headscale client or
 // Tailcat binary itself and starts the sidecar when it lands (`installing: true`
-// on `POST /api/mesh/config`), so both surfaces need the same thing — show
+// on `POST /api/mesh/config`), so both surfaces need the same thing, show
 // progress, wait, report what actually happened.
 //
 // One toast SLOT, not one toast per call: sileo has no caller-supplied id, so the
@@ -12,7 +12,7 @@
 // Without that, two enables (or an enable from each surface) leave a progress
 // toast on screen that nothing ever expires.
 //
-// Byte-level progress is NOT duplicated here — the install registers with the
+// Byte-level progress is NOT duplicated here, the install registers with the
 // download center, so the existing downloads overlay already shows the transfer.
 // This only answers "did it work", which the overlay cannot.
 
@@ -34,7 +34,7 @@ const POLL_INTERVAL_MS = 3000;
 /**
  * When to stop waiting. Generous because the leg decides the duration: a ~38 MB
  * archive over a bad link, or a `brew install tailscale` that decides to update
- * Homebrew first. Hitting it is not a failure verdict — the install may still
+ * Homebrew first. Hitting it is not a failure verdict, the install may still
  * land, so the message says so rather than claiming it broke.
  */
 const INSTALL_DEADLINE_MS = 10 * 60 * 1000;
@@ -125,7 +125,7 @@ export async function watchMeshInstall(
 				dismissOwnedProgress();
 				return last;
 			}
-			// A transient read failure is not a verdict — Core may be busy with the
+			// A transient read failure is not a verdict, Core may be busy with the
 			// install. Keep waiting until the deadline.
 			continue;
 		}
@@ -158,7 +158,7 @@ export async function watchMeshInstall(
 			});
 			return status;
 		}
-		// The user turned the mesh back off while we waited — stop, silently. They
+		// The user turned the mesh back off while we waited, stop, silently. They
 		// know what they did; a toast about an install they abandoned is noise.
 		if (!status.enabled) {
 			dismissOwnedProgress();

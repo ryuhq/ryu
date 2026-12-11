@@ -14,8 +14,8 @@ import {
 //
 // Harbor's schema is user-defined, so nothing in the panel can switch on a fixed
 // set of columns: a grid cell, a board card line, and a detail row all have to ask
-// the SAME question — "given this field's type and config, how do I show and edit
-// this value?" — and get the same answer. That question is answered exactly once,
+// the SAME question, "given this field's type and config, how do I show and edit
+// this value?", and get the same answer. That question is answered exactly once,
 // here. A new field type is one case added to two switches, not a hunt through
 // four components.
 //
@@ -61,7 +61,7 @@ const PERCENT = { maximumFractionDigits: 4, style: "percent" } as const;
 /** Integer cents → a localized amount, dividing exactly once.
  *
  *  `Intl` is given the currency so it places the symbol and the decimal count the
- *  way that currency actually does — a JPY amount has no minor unit, and hardcoding
+ *  way that currency actually does, a JPY amount has no minor unit, and hardcoding
  *  `/ 100` with two decimals would render ¥4,200.00 for ¥420,000. */
 export function formatCents(cents: number, currency = "USD"): string {
 	try {
@@ -98,7 +98,7 @@ function optionFor<TValue>(
 }
 
 /**
- * The display string for one value. Pure — no JSX, so it is also what search,
+ * The display string for one value. Pure, no JSX, so it is also what search,
  * export, and a card's subtitle use. A rendering component passes its `tl` so
  * the Yes/No words follow a live locale change.
  */
@@ -138,7 +138,7 @@ export function formatValue<TValue>(
 		}
 		case "relation":
 			// The grid shows a count; the detail view resolves the actual records
-			// through `getRelated`, which is a separate read on purpose — resolving
+			// through `getRelated`, which is a separate read on purpose, resolving
 			// every relation for every row would be N+1 per page.
 			return Array.isArray(value) ? `${value.length} linked` : String(value);
 		default:
@@ -205,7 +205,7 @@ export function FieldValue({ field, value }: { field: Field; value: unknown }) {
 	}
 
 	if (field.field_type === "url" && isNativeText(value)) {
-		// A `url` field's value is USER DATA and reaches an `href` — and the widest
+		// A `url` field's value is USER DATA and reaches an `href`, and the widest
 		// path into it is CSV import, which means the author of a spreadsheet
 		// somebody else imports gets to choose the scheme. `javascript:` in an href
 		// executes in the desktop app's own origin on click, so the scheme is
@@ -220,7 +220,7 @@ export function FieldValue({ field, value }: { field: Field; value: unknown }) {
 			);
 		}
 		return (
-			// `rel="noopener"` is required alongside `target="_blank"` — the opened
+			// `rel="noopener"` is required alongside `target="_blank"`, the opened
 			// page gets a `window.opener` handle without it.
 			<a
 				className="text-primary underline-offset-2 hover:underline"
@@ -265,8 +265,8 @@ export function FieldValue({ field, value }: { field: Field; value: unknown }) {
  * Uncontrolled-on-blur rather than controlled-on-change: a grid commits a cell
  * edit when focus leaves, and re-rendering the whole page on every keystroke of a
  * 500-row table is the difference between a usable grid and a janky one. `onCommit`
- * receives the value already coerced to its field's wire type — cents as an
- * integer, a checkbox as a boolean — so no caller has to re-parse.
+ * receives the value already coerced to its field's wire type, cents as an
+ * integer, a checkbox as a boolean, so no caller has to re-parse.
  */
 export function FieldEditor({
 	autoFocus,
@@ -430,7 +430,7 @@ export function FieldEditor({
 						}
 						// The store wants RFC-3339. A `date` input yields `YYYY-MM-DD`
 						// and a `datetime-local` yields `YYYY-MM-DDTHH:mm` with no
-						// zone — parsing through `Date` stamps the user's own zone,
+						// zone, parsing through `Date` stamps the user's own zone,
 						// which is what they meant when they picked it.
 						const at = new Date(raw);
 						commit(Number.isNaN(at.getTime()) ? null : at.toISOString());

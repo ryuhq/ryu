@@ -70,7 +70,7 @@ pub(super) fn render_skill_md(
     ))
 }
 
-/// Read a required non-empty string argument, or `Err` (a malformed call — same
+/// Read a required non-empty string argument, or `Err` (a malformed call, same
 /// contract as `do_load`'s missing-`id` behavior).
 pub(super) fn required_str<'a>(arguments: &'a Value, key: &str) -> Result<&'a str> {
     arguments

@@ -2,7 +2,7 @@
 //!
 //! A Ryu *collection* maps to a Pinecone **namespace** inside one configured index
 //! (`index`), because Pinecone indexes are heavyweight, billed resources while
-//! namespaces are free partitions — the layout Pinecone itself recommends for
+//! namespaces are free partitions, the layout Pinecone itself recommends for
 //! multi-tenant data.
 //!
 //! - control plane (`url`, default `https://api.pinecone.io`):

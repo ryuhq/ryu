@@ -1,12 +1,12 @@
 // Real-browser spec for the timezone-picker story (`e2e/harness/
 // timezone-picker-story.{html,tsx}`), which mounts the REAL Appearance
-// "Date & time" row — the app's only `Combobox` consumer.
+// "Date & time" row, the app's only `Combobox` consumer.
 //
 // The contract under test:
 //   • the trigger shows the human LABEL ("(GMT+09:00) Asia/Tokyo"), never the
-//     raw stored id — the failure mode when the item stringifier is missing;
+//     raw stored id, the failure mode when the item stringifier is missing;
 //   • typing filters against that same label, so a city name finds its zone;
-//   • picking a zone reaches the shared formatters, not just the trigger — the
+//   • picking a zone reaches the shared formatters, not just the trigger, the
 //     sample stamp beside the row is formatted by `formatDateTime`;
 //   • the choice survives a reload, because it is persisted.
 //
@@ -75,7 +75,7 @@ test("filters by city name and commits the picked zone", async ({ page }) => {
 	await search(page, "tokyo");
 
 	// Filtering runs against the offset-prefixed label, so a bare city name has
-	// to match — this is the assertion a missing `itemToStringLabel` fails.
+	// to match, this is the assertion a missing `itemToStringLabel` fails.
 	const option = page.getByRole("option", { name: /Asia\/Tokyo/ });
 	await expect(option).toHaveCount(1);
 	await option.click();

@@ -299,6 +299,41 @@
         assert_eq!(store.profiles().await.unwrap().len(), 1);
     }
 
+    /// Mastra and LangChain are frameworks, not import sources: a new profile
+    /// naming one is refused, and a profile an older build stored with one
+    /// still reads back as it was.
+    #[tokio::test]
+    async fn framework_providers_are_refused_but_stored_ones_still_read() {
+        let store = AgentSyncStore::open_in_memory().unwrap();
+        let dir = tempdir().unwrap();
+        for provider in ["mastra", "langchain", "LangChain"] {
+            let result = store
+                .upsert_profile(ProfileInput {
+                    id: None,
+                    provider: provider.to_owned(),
+                    root: dir.path().to_string_lossy().to_string(),
+                    import_enabled: false,
+                    export_enabled: false,
+                    include_conversations: None,
+                })
+                .await;
+            assert!(result.is_err(), "{provider}");
+        }
+        assert!(store.profiles().await.unwrap().is_empty());
+
+        let conn = store.conn.lock().await;
+        conn.execute(
+            "INSERT INTO sync_profiles (id, provider, root, updated_at) \
+             VALUES ('profile-old-mastra', 'mastra', '/old/mastra-app', 1)",
+            [],
+        )
+        .unwrap();
+        drop(conn);
+        let stored = store.profile("profile-old-mastra").await.unwrap().unwrap();
+        assert_eq!(stored.provider, "mastra");
+        assert_eq!(store.profiles().await.unwrap().len(), 1);
+    }
+
     #[cfg(unix)]
     #[test]
     fn hash_rejects_symlink_traversal() {

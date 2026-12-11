@@ -225,7 +225,7 @@ pub(super) fn commit_staged_for_pull_request(
 
 /// Optionally commit local changes, push the current branch, and create a pull
 /// request through the authenticated GitHub CLI. Arguments are passed directly
-/// to `git`/`gh` — no shell interpolation is used. When `credit` is set, the
+/// to `git`/`gh`, no shell interpolation is used. When `credit` is set, the
 /// commit made here carries [`RYU_COAUTHOR_TRAILER`].
 pub fn create_pull_request(
     cwd: &str,

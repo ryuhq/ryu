@@ -62,7 +62,7 @@ pub(in crate::server) async fn sidecar_status(
     // serde, so adopt-mode/serverless engines stay `{name, running}`.
     //
     // ADDITIVE fields (existing readers ignore unknown keys):
-    // - `native_permissions`: the C1 seam — each native (unsandboxed) manifest
+    // - `native_permissions`: the C1 seam, each native (unsandboxed) manifest
     //   sidecar's DECLARED permission set plus `enforced:false`, so a reader can
     //   see the recorded-but-not-OS-enforced posture that only the JS sandbox /
     //   wasmtime / Docker lanes actually enforce.
@@ -87,7 +87,7 @@ pub(in crate::server) async fn sidecar_status(
 /// exactly as `manifest_sidecar::resolve_node_runtime(None)` does (prefer `bun`,
 /// then `node`). Returns `None` when neither is installed. Duplicated here (a bare
 /// two-entry PATH probe) rather than reaching into `manifest_sidecar` so this stays
-/// inside the status-handler change set. Purely informational — the spawn path
+/// inside the status-handler change set. Purely informational, the spawn path
 /// does its own authoritative resolution.
 pub(in crate::server) fn resolved_node_runtime_kind() -> Option<&'static str> {
     let Some(path) = std::env::var_os("PATH") else {
@@ -127,14 +127,14 @@ pub(in crate::server) const SUPPORT_REPORTED_PREF_KEYS: &[&str] = &[
     crate::privacy::SUPPORT_ACCESS_LOCAL_EXPIRY_PREF_KEY,
 ];
 
-/// `GET /api/support-access/diagnostics` — the gated, read-only local diagnostic
+/// `GET /api/support-access/diagnostics`: the gated, read-only local diagnostic
 /// surface (#546, P5).
 ///
 /// Refuses (403) unless the user has granted the local support channel
-/// (`support-access-local-enabled`) AND the hard expiry has not passed — checked
+/// (`support-access-local-enabled`) AND the hard expiry has not passed, checked
 /// live so a grant that expired since startup is also refused (and lazily swept).
 /// On grant it returns ONLY the allowlist [`crate::support_access::DiagnosticBundle`]
-/// (version, active engine, sidecar liveness, set-pref KEYS, redacted spans) —
+/// (version, active engine, sidecar liveness, set-pref KEYS, redacted spans),
 /// never prompt/agent content, never credentials/`auth.json`. Every call (grant
 /// or refusal) is recorded in the local append-only audit log with the actor
 /// (`x-ryu-support-actor` header) stamped.
@@ -216,7 +216,7 @@ pub(in crate::server) async fn support_access_diagnostics(
 
     // Recent redacted spans across the most recent conversations. The trace store
     // is keyed by conversation; reuse the conversation list to gather a bounded,
-    // already-content-free window. Spans carry `args_hash` only — never raw args.
+    // already-content-free window. Spans carry `args_hash` only, never raw args.
     let recent_spans = collect_recent_redacted_spans(&state).await;
 
     let bundle = crate::support_access::build_bundle(
@@ -232,7 +232,7 @@ pub(in crate::server) async fn support_access_diagnostics(
     // (a capped span `error`) that could echo a secret or PII. Per the
     // Core-vs-Gateway rule, "what is allowed to leave" is the Gateway's job, so
     // we route the egressing bundle text through the gateway firewall
-    // (`POST /v1/firewall/check`, pii + secret checks) before it leaves the box —
+    // (`POST /v1/firewall/check`, pii + secret checks) before it leaves the box,
     // the same governance the workflow Guardrails node uses. On a block we
     // WITHHOLD (the firewall has no sanitize surface for Core to call; block-and-
     // refuse is the design, not rewrite). Fail-CLOSED when the gateway is
@@ -266,7 +266,7 @@ pub(in crate::server) async fn support_access_diagnostics(
 /// enforceable content is present), and `Err(reason)` when a guardrail trips OR
 /// the gateway is unreachable (fail-closed). Mirrors the workflow `run_guardrails`
 /// posture, including the `RYU_ALLOW_GATEWAY_FALLBACK=1` escape hatch, so the two
-/// egress gates agree. Only the `pii`/`secret` checks are requested — the
+/// egress gates agree. Only the `pii`/`secret` checks are requested, the
 /// `jailbreak`/`injection` patterns target inbound prompts, not outbound diagnostics.
 pub(in crate::server) async fn support_bundle_dlp_check(
     bundle: &crate::support_access::DiagnosticBundle,

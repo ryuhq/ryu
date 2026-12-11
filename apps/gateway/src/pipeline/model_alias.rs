@@ -3,8 +3,8 @@
 //! A managed tier ("Ryu Code", "Ryu Fast", …) is sold under a Ryu-branded alias
 //! (`ryu-code/max`) and must never name the supplier behind it. The router
 //! resolves the alias to the supplier's own id before dispatch
-//! (`ryu_gw_router::POOL_MODEL_ALIASES`), so everything the provider sends back —
-//! the response `model`, every streamed chunk's `model` — carries the upstream
+//! (`ryu_gw_router::POOL_MODEL_ALIASES`), so everything the provider sends back,
+//! the response `model`, every streamed chunk's `model`, carries the upstream
 //! id. This module puts the alias back:
 //!
 //! - [`requested_alias`] / [`apply_to_output`] / [`alias_stream`] rewrite the
@@ -31,7 +31,7 @@ use serde_json::Value;
 use crate::error::GatewayError;
 
 /// Provider id reported (`x-provider`) for Ryu-served work in place of the
-/// supplier's slot id — the Ryu Router's provider id.
+/// supplier's slot id, the Ryu Router's provider id.
 pub(super) const ALIAS_PROVIDER_LABEL: &str = "ryu";
 
 /// The provider NAME a managed caller reads in an error, in place of a slot id.

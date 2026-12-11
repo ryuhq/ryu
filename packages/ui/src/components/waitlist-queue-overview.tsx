@@ -26,7 +26,7 @@ const REFRESH_COOLDOWN_MS = 60_000;
 /**
  * Persisted so the cooldown survives a reload. On the web build this screen is
  * an ordinary route, so refreshing the browser would otherwise reset the limit
- * and make it decorative — the one place a cooldown has to hold is exactly where
+ * and make it decorative, the one place a cooldown has to hold is exactly where
  * reloading is free.
  */
 const REFRESH_COOLDOWN_KEY = "ryu_waitlist_refresh_until";
@@ -211,7 +211,7 @@ export function WaitlistOverviewStep({
 						Join our Discord
 					</Button>
 				) : null}
-				{/* The door swings open on hover — the same gesture the account menu's
+				{/* The door swings open on hover, the same gesture the account menu's
 					    sign-out used to carry, moved here now that this is the only
 					    sign-out on the screen. */}
 				<Button
@@ -230,14 +230,14 @@ export function WaitlistOverviewStep({
 
 			{/* The numbers the pass doesn't carry: how many are behind you and
 					    roughly how long it takes. Held back until the queue is big
-					    enough for them to read as momentum — a two-digit "in line"
+					    enough for them to read as momentum, a two-digit "in line"
 					    undersells the product to the very people who joined earliest. */}
 			{showStats ? (
 				// The same metal edge the pass wears, so the numbers beside it
 				// read as part of the same object rather than as plain panels
 				// parked next to a fancy card. The fill sits inside the ring's
 				// own gutter (see `MetalEdge`), so its radius is the outer one
-				// less the ring — otherwise the band thins at the corners.
+				// less the ring, otherwise the band thins at the corners.
 				<div className="grid grid-cols-2 gap-3">
 					<MetalEdge
 						borderRadius={TILE_RADIUS_PX}

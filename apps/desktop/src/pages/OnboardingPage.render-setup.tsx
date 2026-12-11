@@ -82,7 +82,6 @@ type OnboardingSetupPhaseInput = Pick<
 	Pick<
 		ReturnType<typeof useOnboardingFlowState>,
 		| "agentsNode"
-		| "allowedAgentIds"
 		| "cloudSelection"
 		| "companyContext"
 		| "laneSaveError"
@@ -138,7 +137,7 @@ type OnboardingSetupPhaseInput = Pick<
 	> &
 	Pick<
 		ReturnType<typeof useOnboardingAgentsStep>,
-		"continueToAgents" | "continueToFirstProject"
+		"continueToFirstProject" | "continueToNodeDefaults"
 	> &
 	Pick<
 		ReturnType<typeof useOnboardingPhase>,
@@ -157,7 +156,6 @@ export function renderOnboardingSetupPhase({
 	agentSuggestionsError,
 	agentSuggestionsSubmitting,
 	agentsNode,
-	allowedAgentIds,
 	autoImport,
 	backgroundOnboardingProfile,
 	cancelOnboardingProfile,
@@ -180,8 +178,8 @@ export function renderOnboardingSetupPhase({
 	continueLocalDefault,
 	continueOrganization,
 	continueProviders,
-	continueToAgents,
 	continueToFirstProject,
+	continueToNodeDefaults,
 	coreFailed,
 	createOnboardingAgents,
 	freeCloud,
@@ -258,7 +256,6 @@ export function renderOnboardingSetupPhase({
 	const setupProps = {
 		busy: submitting,
 		laneSaveError,
-		allowedAgentIds,
 		agentSuggestions,
 		agentSuggestionsError,
 		agentSuggestionsIdentityModes: agentSuggestionIdentityModes,
@@ -383,12 +380,12 @@ export function renderOnboardingSetupPhase({
 							);
 						}
 						persistAcknowledgedOnboardingProject(project, binding);
-						continueToAgents();
+						continueToNodeDefaults();
 					}}
 					onSkip={() => {
 						clearOnboardingProjectPointer();
 						markFirstProjectSkipped();
-						continueToAgents();
+						continueToNodeDefaults();
 					}}
 					target={toTarget(agentsNode ?? getActiveNode())}
 				/>

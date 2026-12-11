@@ -28,8 +28,8 @@ import { type AgentEgress, describeEgressBadge } from "./agent-egress.ts";
 
 describe("the spawn-time premise the timing caveat rests on", () => {
 	it("each family's routing is baked into its spawn configuration", () => {
-		// If any of these stopped returning a *different command string* — say one
-		// started writing a config file a live agent re-reads — that family would no
+		// If any of these stopped returning a *different command string*, say one
+		// started writing a config file a live agent re-reads, that family would no
 		// longer need the caveat, and a caveat nobody needs is the fastest way to
 		// teach a reader to skip the ones that matter.
 		expect(
@@ -67,7 +67,7 @@ describe("the spawn-time premise the timing caveat rests on", () => {
 		// carries the resolved spawn command, so a flipped preference produces a
 		// different key, misses the warm instance, and Core spawns a fresh one on
 		// the chat's next message. Drop `spawn_cmd` from this key and the change
-		// would instead reach a warm chat NEVER (until its idle TTL) — the copy
+		// would instead reach a warm chat NEVER (until its idle TTL), the copy
 		// would become wrong in the other direction, so it must fail loudly.
 		expect(
 			anchor(
@@ -103,7 +103,7 @@ describe("the timing sentence is the agent editor's, verbatim", () => {
 				);
 			}
 		}
-		// Three families, three distinct sentences — not one generic string used
+		// Three families, three distinct sentences, not one generic string used
 		// three times, which would drop "Claude Code"/"Codex" from the rows where
 		// the editor names them.
 		expect(new Set(shown).size).toBe(3);

@@ -1,4 +1,4 @@
-//! Swappable cheap-LLM traffic inspector — an opt-in detection *method* that runs
+//! Swappable cheap-LLM traffic inspector, an opt-in detection *method* that runs
 //! alongside the regex firewall scanner.
 //!
 //! The inspector asks a cheap model whether the inbound turn is a prompt

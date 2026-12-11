@@ -1,11 +1,11 @@
-// Standalone browser story for the REAL `AvailableUpdates` section — the
+// Standalone browser story for the REAL `AvailableUpdates` section, the
 // "Available updates" list in the download center, and the surface behind the
 // report that pressing Update did nothing.
 //
 // Unlike the other stories this one is NOT prop-driven: the whole point is the
 // round trip. It renders the real component over the real `useAvailableUpdates`
 // hook against a REAL Core (`VITE_CORE_URL`, default the dev profile's :8980),
-// so the spec exercises the actual chain — Core's catalog verdict decides
+// so the spec exercises the actual chain, Core's catalog verdict decides
 // whether a row exists, the press issues the forced install, and the outcome is
 // reported as a toast. A prop-driven story could not have caught either half of
 // the bug: the row that could never clear, or the press that returned success
@@ -22,7 +22,7 @@ import { useNodeStore } from "../../src/store/useNodeStore.ts";
 import "../../src/index.css";
 
 // The Core under test. It must allow this harness origin, or the browser blocks
-// every call before it is sent — start it with:
+// every call before it is sent, start it with:
 //   RYU_CORS_ORIGINS=http://localhost:5177
 // (Core's supported extension point for extra allowed origins; the built-in list
 // covers the app's own dev servers, not this harness.)

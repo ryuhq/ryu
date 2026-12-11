@@ -118,7 +118,7 @@ interface SettingsCardProps {
 }
 
 /**
- * A container for arbitrary (non-row) settings content — sliders, colour
+ * A container for arbitrary (non-row) settings content, sliders, colour
  * pickers, forms, an avatar uploader. On the default `card` surface it is a
  * padded rounded grouped card, like the row groups around it; `bare` drops the
  * fill and padding so the child's own border is the only edge.
@@ -174,8 +174,8 @@ interface SettingsItemProps {
 	/**
 	 * Optional stable id from the desktop settings search index. Emitted as
 	 * `data-setting-id`, which is the authoritative anchor a search result jumps
-	 * to. Rows without one are still reachable — the reveal falls back to
-	 * matching this row's `title` text — so this is an opt-in precision upgrade
+	 * to. Rows without one are still reachable, the reveal falls back to
+	 * matching this row's `title` text, so this is an opt-in precision upgrade
 	 * for rows whose title is ambiguous (several "Light theme"s, say), not
 	 * something every row must carry.
 	 */
@@ -313,7 +313,7 @@ interface SettingsSectionProps {
 }
 
 /**
- * The standard settings block: a semibold title, a body (any children —
+ * The standard settings block: a semibold title, a body (any children,
  * typically a {@link SettingsGroup} but can be sliders, grids, lists), and an
  * optional caption, both inset to the card's rows on a `card` surface. Sections are 32px apart; the first one has no top margin.
  */

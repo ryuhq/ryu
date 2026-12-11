@@ -57,7 +57,7 @@ import {
 export function registerChatPatternRoutes(
 	pattern: PatternRouteRegistrar
 ): void {
-	// /chat/agent/<agentId> — the merged agent view. Same ChatPage, seeded with
+	// /chat/agent/<agentId>: the merged agent view. Same ChatPage, seeded with
 	// the agent whose threads it stitches; `mergedAgentId` also pins the composer
 	// target so a send can never land on the global default agent.
 	pattern(CHAT_MERGED_AGENT, (tab) => {
@@ -79,7 +79,7 @@ export function registerChatPatternRoutes(
 export function registerShellPatternRoutes(
 	pattern: PatternRouteRegistrar
 ): void {
-	// /channels/:id ("new" => create form) — channel-bot manage page.
+	// /channels/:id ("new" => create form), channel-bot manage page.
 	pattern(
 		CHANNEL_DETAIL,
 		(tab) => {
@@ -91,7 +91,7 @@ export function registerShellPatternRoutes(
 		},
 		ChannelsPage.preload
 	);
-	// /identities/profile/:profileId — manage page focused on a profile.
+	// /identities/profile/:profileId: manage page focused on a profile.
 	pattern(
 		IDENTITY_PROFILE,
 		(tab) => {
@@ -160,7 +160,7 @@ export function registerShellPatternRoutes(
 		},
 		SpaceDatabaseEditorPage.preload
 	);
-	// /spaces/:spaceId/wb/:documentId — a legacy whiteboard link mounts the
+	// /spaces/:spaceId/wb/:documentId: a legacy whiteboard link mounts the
 	// Whiteboard Ryu App's Companion (which owns the document) via SpaceAppDocPage.
 	pattern(
 		SPACE_WB,
@@ -174,7 +174,7 @@ export function registerShellPatternRoutes(
 		},
 		SpaceAppDocPage.preload
 	);
-	// /spaces/:spaceId/app/:pluginId/:documentId — a Space doc owned by a Ryu App.
+	// /spaces/:spaceId/app/:pluginId/:documentId: a Space doc owned by a Ryu App.
 	pattern(
 		SPACE_APP,
 		(tab) => {
@@ -187,7 +187,7 @@ export function registerShellPatternRoutes(
 		},
 		SpaceAppDocPage.preload
 	);
-	// /spaces/:spaceId — open Spaces with that space pre-selected.
+	// /spaces/:spaceId: open Spaces with that space pre-selected.
 	pattern(
 		SPACE_DETAIL,
 		(tab) =>
@@ -232,7 +232,7 @@ export function registerShellPatternRoutes(
 				ProjectGitGraphPage.preload(),
 			]).then<void>(() => undefined)
 	);
-	// /workflows/build/:id — NL builder for an existing workflow (registered before
+	// /workflows/build/:id: NL builder for an existing workflow (registered before
 	// WORKFLOW_DETAIL for clarity; the two regexes are disjoint by segment count).
 	pattern(
 		WORKFLOW_BUILD,
@@ -242,7 +242,7 @@ export function registerShellPatternRoutes(
 			}),
 		WorkflowsPage.preload
 	);
-	// /workflows/:id ("new" => blank canvas) — the visual canvas belongs to whichever
+	// /workflows/:id ("new" => blank canvas), the visual canvas belongs to whichever
 	// app answers to `/workflows` (its own exact route above is the Library list, so
 	// the alias is only ever used as a lookup key here). The deep-linked workflow id
 	// is baked into the frame as `window.ryu.context.workflowId`.
@@ -278,7 +278,7 @@ export function registerShellPatternRoutes(
 			contextId: tab.path.split("/")[2],
 		})
 	);
-	// /timeline/:ts — "open captured moment": mount the app that answers to `/timeline`
+	// /timeline/:ts: "open captured moment": mount the app that answers to `/timeline`
 	// with the target timestamp (Unix µs) baked into the frame as
 	// `window.ryu.context.focusTs`, so it scrubs straight to that moment (the desktop
 	// page received this via the `ryu:timeline-focus` window event, which cannot cross
@@ -290,7 +290,7 @@ export function registerShellPatternRoutes(
 			Number.isFinite(focusTs) ? { focusTs } : undefined
 		);
 	});
-	// /meetings/:id — a specific meeting's detail (transcript + notes): mount the app
+	// /meetings/:id: a specific meeting's detail (transcript + notes): mount the app
 	// that answers to `/meetings` with the meeting id baked into the frame as
 	// `window.ryu.context.meetingId` via the mount context (the desktop page received
 	// it as a route prop, which cannot cross the sandbox).
@@ -299,9 +299,9 @@ export function registerShellPatternRoutes(
 			meetingId: tab.path.split("/")[2],
 		})
 	);
-	// /social/:id — one scheduled post inside Outpost: mount the app that answers to
+	// /social/:id: one scheduled post inside Outpost: mount the app that answers to
 	// `/social` with the post id baked into the frame as `window.ryu.context.postId`.
-	// Same shape as `/meetings/:id`, and needed for the same reason — the bare
+	// Same shape as `/meetings/:id`, and needed for the same reason, the bare
 	// `/social` alias resolves through the single-segment catch-all below, but a
 	// two-segment path never reaches it, so without this a deep link into a post would
 	// render blank rather than opening Outpost on that post.
@@ -310,11 +310,11 @@ export function registerShellPatternRoutes(
 			postId: tab.path.split("/")[2],
 		})
 	);
-	// /skills/:id/edit — the SKILL.md editor for an existing skill, with the skill id
+	// /skills/:id/edit: the SKILL.md editor for an existing skill, with the skill id
 	// baked into the frame as `window.ryu.context.skillId` (the desktop page received
 	// it as a route prop, which cannot cross the sandbox). `/skills` belongs to the
 	// skills store, not the editor, so this verb route names SKILL_EDITOR_ALIAS rather
-	// than deriving the app from its own path — see that constant.
+	// than deriving the app from its own path, see that constant.
 	pattern(SKILL_EDIT, (tab) =>
 		companionAlias(SKILL_EDITOR_ALIAS, { skillId: tab.path.split("/")[2] })
 	);
@@ -334,7 +334,7 @@ export function registerShellPatternRoutes(
 			}),
 		AgentEditPage.preload
 	);
-	// /artifact/:id — a workspace tab showing an artifact the agent surfaced this
+	// /artifact/:id: a workspace tab showing an artifact the agent surfaced this
 	// session (session-local store, so a restored tab renders "no longer available").
 	pattern(
 		ARTIFACT_VIEW,

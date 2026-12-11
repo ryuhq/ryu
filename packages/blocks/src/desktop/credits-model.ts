@@ -30,7 +30,7 @@ export interface CreditEntitlementView {
  *
  * This is a DECOMPOSITION of the wallet total, not an addition to it: granted
  * money already sits inside `CreditWalletView.balanceMicroUsd`. The view never
- * sums these and never subtracts them — it only explains which part of the total
+ * sums these and never subtracts them, it only explains which part of the total
  * is spendable on what.
  *
  * The container supplies every string. `label` is the pool's user-facing tier
@@ -87,7 +87,7 @@ export interface CreditsViewProps {
 	/**
 	 * Pool-restricted grant balances that make up part of the total. Empty or
 	 * absent for the overwhelming majority of accounts, which must then see
-	 * EXACTLY the pre-grant page — no header, no placeholder, no empty state.
+	 * EXACTLY the pre-grant page, no header, no placeholder, no empty state.
 	 */
 	grantPools?: CreditGrantPoolView[];
 	/** True while the optional provider-allocation read is in flight. */

@@ -99,7 +99,7 @@ impl TailscaleDownloader {
     ) -> Result<String> {
         let (url, is_override) = archive_url()?;
         // An override may point at any build, so claiming the pin for it would be a
-        // lie the catalog would later repeat. Record a sentinel instead — and use
+        // lie the catalog would later repeat. Record a sentinel instead, and use
         // the SAME string in the fast path, so an override install is not
         // re-downloaded on every mesh enable.
         let record_version = if is_override {
@@ -120,7 +120,7 @@ impl TailscaleDownloader {
 
         // Integrity. `pkgs.tailscale.com` publishes a `.sha256` next to EVERY asset
         // (verified on every asset probed, including old pins), so a missing digest
-        // there means something is wrong and we FAIL CLOSED — this artifact is a
+        // there means something is wrong and we FAIL CLOSED, this artifact is a
         // network daemon Ryu then executes, and enabling the mesh neutralizes
         // loopback-admin trust gates elsewhere in Core.
         //
@@ -130,7 +130,7 @@ impl TailscaleDownloader {
         // closed there would make the documented knob unusable. The warning says
         // "unverified" in as many words; it must never read as though verification
         // happened. (`fetch_sibling_sha256` is https-only, so a plaintext override
-        // lands here too — a digest fetched over http next to an http archive is
+        // lands here too, a digest fetched over http next to an http archive is
         // verification theatre.)
         let sha256 = fetch_sibling_sha256(&self.client, &url).await;
         if sha256.is_none() {
@@ -176,7 +176,7 @@ impl TailscaleDownloader {
                 version_record: None,
             })
             .await
-            // Name the exact asset in the 404 case, in ghost's style — a bare
+            // Name the exact asset in the 404 case, in ghost's style, a bare
             // "HTTP 404" is a worse diagnosis than "this architecture has no
             // published build".
             .with_context(|| {
@@ -235,7 +235,7 @@ impl TailscaleDownloader {
         // DELIBERATELY no `PathManager::add_to_path()`, unlike every other
         // downloader here. The mesh reaches its binaries by ABSOLUTE path
         // (`resolve_mesh_pair`), so appending `~/.ryu/bin` to the user's shell
-        // profile buys nothing locally — and doing it for an infra daemon is a
+        // profile buys nothing locally, and doing it for an infra daemon is a
         // global, persistent edit to a file the user owns. It would also put a
         // second `tailscale` on their interactive PATH, shadowing whichever client
         // they meant to use. Do not "fix" this back.

@@ -7,7 +7,7 @@ import { type CSSProperties, Fragment, useEffect, useState } from "react";
 import type { Highlighter } from "shiki";
 
 /**
- * Languages the agent code surfaces highlight — a command, a diff, a JSON
+ * Languages the agent code surfaces highlight, a command, a diff, a JSON
  * payload, a source excerpt. Anything else normalises to `text` rather than
  * throwing.
  *
@@ -106,7 +106,7 @@ function getAgentCodeHighlighter() {
 /** Resolve the highlighter with `language`'s grammar loaded, and only that one. */
 async function getHighlighterFor(language: AgentCodeLanguage) {
 	const highlighter = await getAgentCodeHighlighter();
-	// `text` is shiki's built-in no-op grammar — asking to load it throws.
+	// `text` is shiki's built-in no-op grammar, asking to load it throws.
 	if (
 		language !== "text" &&
 		!highlighter.getLoadedLanguages().includes(language)
@@ -169,7 +169,7 @@ export function useAgentCodeTokens(code: string, language: AgentCodeLanguage) {
 				setResult({ key, code, language, lines });
 			})
 			.catch(() => {
-				// Highlighting is decorative — an unknown grammar or a failed
+				// Highlighting is decorative: an unknown grammar or a failed
 				// grammar fetch leaves the block as plain monospace text.
 			});
 		return () => {

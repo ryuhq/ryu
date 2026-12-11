@@ -63,7 +63,7 @@ function ActiveSet({
 			<ul className="flex flex-col gap-1 text-sm">
 				{set.items.map((item) => (
 					<li className="flex justify-between gap-3" key={item.handle}>
-						<span className="truncate font-mono text-xs">
+						<span className="truncate text-xs">
 							{item.path === "/" ? "" : item.path}
 							{item.path === "/" ? "" : "/"}
 							{item.key}
@@ -253,7 +253,7 @@ export function AgentFillSetPanel({
 							</div>
 							<fieldset
 								aria-label="How long the agent may use them"
-								className="m-0 inline-flex min-w-0 items-center self-start rounded-lg border p-0.5"
+								className="m-0 inline-flex min-w-0 items-center self-start rounded-lg bg-muted p-0.5"
 							>
 								{FILL_SET_TTL_CHOICES.map((seconds) => (
 									<Button

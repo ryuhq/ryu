@@ -6,7 +6,7 @@
 // normalizes both to `{ data: [{ b64_json }] }` for this client. Cloud images
 // may also carry a `media_type`, which their `data:` URL keeps.
 //
-// Placement: this is a Core data-path call (it decides *what runs* — which local
+// Placement: this is a Core data-path call (it decides *what runs*, which local
 // image engine generates), reached through the same node target as every other
 // Core client module (see lib/api/voice.ts for the sibling speech path).
 
@@ -133,7 +133,7 @@ export async function generateImage(
 				detail = errorBody.error;
 			}
 		} catch {
-			// Non-JSON error body — keep the status-based message.
+			// Non-JSON error body: keep the status-based message.
 		}
 		throw new Error(detail);
 	}

@@ -148,7 +148,7 @@ fn builtin_app_sidecars_declare_distinct_bind_ports() {
         assert_ne!(port, 0, "{app}: manifest must declare a real sidecar port");
     }
     // Two sidecars sharing a port means whichever binds second dies and its
-    // driver becomes unavailable — worth catching at fixture-edit
+    // driver becomes unavailable, worth catching at fixture-edit
     // time rather than at runtime.
     let mut ports: Vec<u16> = resolved.iter().map(|(_, p)| *p).collect();
     ports.sort_unstable();

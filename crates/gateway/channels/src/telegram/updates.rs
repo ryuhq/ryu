@@ -11,7 +11,7 @@ impl TelegramChannel {
     /// Only speech is fetched: `ingest_media` skips anything else, and
     /// [`handle_turn`] annotates images and documents from their metadata alone,
     /// so downloading a 20 MB video would buy nothing. Failures are logged and the
-    /// attachment is skipped — one unreadable file must not lose the turn.
+    /// attachment is skipped, one unreadable file must not lose the turn.
     pub(super) async fn download_speech(
         &self,
         attachments: &[Attachment],
@@ -65,7 +65,7 @@ impl TelegramChannel {
         out
     }
 
-    /// Show a "Thinking…" draft, ingest media, then run the shared path — all on
+    /// Show a "Thinking…" draft, ingest media, then run the shared path, all on
     /// a dedicated task so a slow agent call never stalls polling for other chats.
     ///
     /// The draft goes FIRST, before the download and transcription of a voice

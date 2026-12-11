@@ -102,7 +102,7 @@ export function SkillList({
 				/>
 			}
 			// The same verbs the card's own control offers, installed states
-			// included — the gesture used to work only on skills you had not
+			// included, the gesture used to work only on skills you had not
 			// added yet, which is the half with the least to do to it.
 			contextMenu={storeItemContextMenu({
 				enabled: s.installed ? enabledByKey[s.id] : undefined,
@@ -126,8 +126,8 @@ export function SkillList({
 			}
 			icon={<HugeiconsIcon className="size-5" icon={REALM_ICONS.skills} />}
 			key={s.id}
-			// A skill's `owner/repo[/subdir]` id IS its namespace — the same
-			// string the fetcher installs from — so it keys likes exactly as
+			// A skill's `owner/repo[/subdir]` id IS its namespace, the same
+			// string the fetcher installs from, so it keys likes exactly as
 			// an app's `@scope/name` does.
 			likeNamespace={s.id}
 			name={s.name}

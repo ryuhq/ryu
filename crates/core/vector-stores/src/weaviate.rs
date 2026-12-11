@@ -4,10 +4,10 @@
 //! with its first letter upper-cased (Weaviate requires that). Objects are stored
 //! with caller-supplied vectors (`vectorizer: none`):
 //!
-//! - `GET  /v1/schema/{Class}` / `POST /v1/schema` — existence + create;
-//! - `POST /v1/batch/objects` — upsert (an object with an existing id is replaced);
-//! - `POST /v1/graphql` — `Get { Class(nearVector, limit, where) }`;
-//! - `DELETE /v1/objects/{Class}/{uuid}` — delete (404 is not an error).
+//! - `GET  /v1/schema/{Class}` / `POST /v1/schema`, existence + create;
+//! - `POST /v1/batch/objects`, upsert (an object with an existing id is replaced);
+//! - `POST /v1/graphql`, `Get { Class(nearVector, limit, where) }`;
+//! - `DELETE /v1/objects/{Class}/{uuid}`, delete (404 is not an error).
 //!
 //! Each object carries `ryuId` (the original id; object ids are
 //! [`crate::derive_uuid`]s), the text under `textKey`, `ryuMetadata` (the

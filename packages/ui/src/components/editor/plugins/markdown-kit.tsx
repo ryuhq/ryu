@@ -53,7 +53,7 @@ function splitWikilinkText(text: string): MdastNode[] {
  * Remark plugin: converts Ryu's canonical `[Title](wikilink:Title)` links AND raw
  * `[[Title]]` text into `wikilink` mdast nodes on load, so the editor renders them
  * as chips. Mirrors `remarkMention` (which handles the `@`/`mention:` forms). No
- * `unist-util-visit` dependency — walks the tree directly.
+ * `unist-util-visit` dependency, walks the tree directly.
  */
 function remarkWikiLink() {
 	const walk = (node: MdastNode) => {

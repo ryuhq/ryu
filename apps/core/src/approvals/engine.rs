@@ -98,7 +98,7 @@ impl ApprovalEngine {
 
     /// Decide a request. **Idempotent**: only a `Pending` request transitions, so
     /// a double-approve (or approve-after-expire) never re-runs the action. On
-    /// approve the status is flipped *durably first*, then the action executes —
+    /// approve the status is flipped *durably first*, then the action executes,
     /// so a crash mid-execute fails safe (the action is lost, never double-run).
     /// Returns the updated request, or `None` if no such id.
     ///
@@ -135,7 +135,7 @@ impl ApprovalEngine {
         // crash mid-execute leaves an Approved row whose action was lost, never
         // double-run).
         if !self.store.try_transition(&req).await? {
-            // Someone else decided it first — return the current persisted state.
+            // Someone else decided it first, return the current persisted state.
             return Ok(self.store.get(id).await?);
         }
 
@@ -251,7 +251,7 @@ impl ApprovalEngine {
             req.status = ApprovalStatus::Expired;
             req.decided_at = Some(now.clone());
             // CAS from Pending: only expire (and tear down) if we win the race
-            // against a concurrent approve/reject — otherwise the decider owns it.
+            // against a concurrent approve/reject, otherwise the decider owns it.
             if self.store.try_transition(&req).await.unwrap_or(false) {
                 // A rejected/expired workflow gate must fail its run so it doesn't
                 // hang suspended forever.

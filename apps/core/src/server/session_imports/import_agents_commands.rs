@@ -4,7 +4,7 @@
 use crate::server::*;
 
 /// Import a Codex subagent (`~/.codex/agents/<name>.md`), an OpenClaw / Hermes /
-/// Muse persona workspace, or a Mastra / LangChain code-defined agent as a Ryu
+/// Muse persona workspace as a Ryu
 /// agent through the SAME portable template the export/import endpoints use — there is no
 /// second importer to drift from the first. The subagent's front-matter
 /// `name`/`description`/`model` and its body (the system prompt) map onto
@@ -35,6 +35,22 @@ pub(in crate::server) async fn import_agent_item(
             crate::i18n::messages::IMPORT_OUTCOME_UNREADABLE_AGENT_MESSAGE,
         );
     };
+    let system_prompt = Some(sub.system_prompt.clone());
+    create_imported_agent(state, &selection.id, sub, system_prompt).await
+}
+
+/// Create the Ryu agent an import item describes, unless an agent of the same
+/// name exists already. `system_prompt` is the prompt the agent gets; the one
+/// inside `sub` is not read here, so a source can import an agent that has
+/// no instructions without giving it an empty prompt.
+pub(in crate::server) async fn create_imported_agent(
+    state: &ServerState,
+    id: &str,
+    sub: crate::import::CodexSubagent,
+    system_prompt: Option<String>,
+) -> crate::import::ImportOutcome {
+    use crate::import::kind;
+
     let title_msg = crate::import::named_title(
         crate::i18n::messages::IMPORT_OUTCOME_AGENT_TITLE_MESSAGE,
         &sub.name,
@@ -42,7 +58,7 @@ pub(in crate::server) async fn import_agent_item(
     let title = crate::import::english(&title_msg);
     match state.agent_store.list().await {
         Ok(records) if records.iter().any(|r| r.name == sub.name) => {
-            return crate::import::ImportOutcome::already(kind::AGENT, &selection.id, &title);
+            return crate::import::ImportOutcome::already(kind::AGENT, id, &title);
         }
         Ok(_) => {}
         Err(_) => {}
@@ -54,7 +70,7 @@ pub(in crate::server) async fn import_agent_item(
         agent_config: crate::agents::AgentTemplateConfig {
             title: String::new(),
             description: sub.description,
-            system_prompt: Some(sub.system_prompt),
+            system_prompt,
             tools: sub.tools,
             required_plugins: Vec::new(),
             composio_actions: Vec::new(),
@@ -75,11 +91,9 @@ pub(in crate::server) async fn import_agent_item(
         },
     };
     match state.agent_store.create(template.into_create_agent()).await {
-        Ok(_) => crate::import::ImportOutcome::ok(kind::AGENT, &selection.id, &title),
-        Err(e) => {
-            crate::import::ImportOutcome::failed(kind::AGENT, &selection.id, &title, &e.to_string())
-                .titled(title_msg)
-        }
+        Ok(_) => crate::import::ImportOutcome::ok(kind::AGENT, id, &title),
+        Err(e) => crate::import::ImportOutcome::failed(kind::AGENT, id, &title, &e.to_string())
+            .titled(title_msg),
     }
 }
 

@@ -1,9 +1,9 @@
-//! models.dev catalog — context windows **and** rich model metadata (cost,
+//! models.dev catalog: context windows **and** rich model metadata (cost,
 //! modalities, limits, capabilities) from the public <https://models.dev/api.json>.
 //!
 //! Placement rationale (Core vs Gateway): this is read-only model metadata used
 //! to render model attributes (context-usage meter, agent-picker hover cards).
-//! It is discovery/display data — "what runs" — so it lives in Core with the rest
+//! It is discovery/display data ("what runs") so it lives in Core with the rest
 //! of the catalog, not in the Gateway.
 //!
 //! Fail-open: on any fetch/parse miss we return `None` / empty and callers hide

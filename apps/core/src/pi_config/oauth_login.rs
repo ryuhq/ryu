@@ -1,7 +1,7 @@
 //! Subscription OAuth login for the managed Pi (ChatGPT / Claude / Copilot …).
 //!
 //! The "Login" buttons on the provider cards used to run the agent-advertised ACP
-//! method, which for pi-acp is `pi_terminal_login` — a *hint* ("go start pi in a
+//! method, which for pi-acp is `pi_terminal_login`, a *hint* ("go start pi in a
 //! terminal") that answers the RPC in about a second having logged nobody in. The
 //! app had no way to complete an interactive login at all: nothing carried a URL,
 //! a device code, or a prompt back to the user.
@@ -9,8 +9,8 @@
 //! This module is that missing channel. It drives pi-ai's OWN flow modules
 //! (`@earendil-works/pi-ai/dist/auth/oauth/*`) through a small Node bridge
 //! ([`pi_oauth_login.mjs`], embedded below), turning each flow into a stream of
-//! events the desktop can render — an authorization URL, a device code, a prompt
-//! awaiting an answer — and feeding the user's answers back in.
+//! events the desktop can render, an authorization URL, a device code, a prompt
+//! awaiting an answer, and feeding the user's answers back in.
 //!
 //! Reusing pi-ai's flows rather than reimplementing OAuth in Rust is deliberate:
 //! - the client ids and endpoints stay out of Ryu entirely, including refresh;
@@ -20,7 +20,7 @@
 //! - the credential comes back in exactly the shape Pi stores, so
 //!   [`super::provider_configured`] flips to `true` with no translation.
 //!
-//! The bridge never writes `auth.json` — Core merges the credential itself, so
+//! The bridge never writes `auth.json`, Core merges the credential itself, so
 //! the file keeps the single 0600-owning writer it already had.
 
 use std::collections::{HashMap, VecDeque};
@@ -50,8 +50,8 @@ const BRIDGE_PROXY_SOURCE: &str = include_str!("pi_oauth_proxy.mjs");
 const BRIDGE_PROXY_FILE: &str = "ryu-oauth-proxy.mjs";
 static BRIDGE_WRITE_LOCK: Mutex<()> = Mutex::new(());
 
-/// Ceiling on one login attempt. Generous — a user may need to find a password
-/// manager, switch devices, or complete an MFA challenge — but not unbounded, so
+/// Ceiling on one login attempt. Generous, a user may need to find a password
+/// manager, switch devices, or complete an MFA challenge, but not unbounded, so
 /// an abandoned attempt cannot hold its callback port (see [`start`]) forever.
 const LOGIN_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(15 * 60);
 
@@ -315,7 +315,7 @@ pub async fn start_with_options(
                 _ => reader_session.emit(event),
             }
         }
-        // Stream closed. If the child died without a terminal event, say so —
+        // Stream closed. If the child died without a terminal event, say so,
         // and say WHY. `cancel()` marks `finished` before it kills, so reaching
         // here means the bridge died on its own, and the only evidence of that
         // is its exit status plus whatever it managed to print on stderr.
@@ -323,7 +323,7 @@ pub async fn start_with_options(
             // Take the child OUT of the session before waiting on it: `child` is
             // a std `Mutex`, and holding its guard across an `.await` would make
             // this future non-`Send` and refuse to spawn. Taking it also means
-            // `cancel()` below — and the 15-minute backstop — can no longer
+            // `cancel()` below (and the 15-minute backstop) can no longer
             // reach this child, so [`reap_or_kill`] has to leave it dead on
             // every path out.
             let orphan = reader_session

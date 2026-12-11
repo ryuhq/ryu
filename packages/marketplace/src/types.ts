@@ -14,7 +14,7 @@
 import { formatMinorCurrency } from "@ryu/ui/lib/number-format.ts";
 
 /** The catalog kinds the money layer covers, matching the server's kind.
- *  `agent` is a user-published Agent Template — a configuration rather than
+ *  `agent` is a user-published Agent Template, a configuration rather than
  *  executable code. `knowledge` is a published knowledge bundle (an OKF
  *  concept collection), also content rather than code. */
 export type MarketplaceKind =
@@ -94,7 +94,7 @@ export interface PurchaseResult {
 /**
  * A classified degrade-cleanly error the store surfaces read to render a tailored
  * message. Both surfaces' error classes (desktop MarketplaceError/SellerError, web
- * MarketplaceError) structurally satisfy this — the components only ever read
+ * MarketplaceError) structurally satisfy this, the components only ever read
  * `.kind` (e.g. "no_org", "stripe") and `.message`.
  */
 export interface MarketplaceHostError {

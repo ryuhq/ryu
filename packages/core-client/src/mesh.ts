@@ -5,13 +5,13 @@
 // superset Core emits in snake_case; this module normalizes raw → camelCase.
 //
 // Null handling is load-bearing (P7 review fix): a vanilla install has mesh
-// disabled (`enabled: false`) — that must read as NEUTRAL, never amber. Callers
+// disabled (`enabled: false`), that must read as NEUTRAL, never amber. Callers
 // map `enabled: false` (and the 404/absent case) to `null` so `resolveTone`
 // ignores the mesh slice entirely. Only `enabled && !reachable` is a real
 // "mesh down" signal.
 //
 // The webhook-ingress mode is read from a SEPARATE endpoint
-// (`GET /api/webhook-ingress/status`), NOT from mesh-status — the two planes are
+// (`GET /api/webhook-ingress/status`), NOT from mesh-status, the two planes are
 // independent (a node can have ingress with mesh off), so folding the field into
 // mesh-status would under-report it when mesh is disabled.
 
@@ -21,7 +21,7 @@ import { webhookIngressResponseSchema } from "./webhooks.ts";
 
 /** A peer node on the tailnet, as surfaced in Contract 6. */
 export interface MeshPeer {
-	/** MagicDNS name (preferred) or first Tailscale IP — what to dial. */
+	/** MagicDNS name (preferred) or first Tailscale IP, what to dial. */
 	hostOrDns: string;
 	/** Full MagicDNS name, empty when none. */
 	magicDnsName: string;
@@ -143,7 +143,7 @@ export interface WebhookIngressStatus {
 	 * spelling this comment used to give never appeared on the wire, and a
 	 * consumer that matched on it would have fallen through every branch.
 	 *
-	 * Left as `string` rather than a union on purpose — Core owns the enum and
+	 * Left as `string` rather than a union on purpose, Core owns the enum and
 	 * may add a backend, so a consumer should map unknown values to a readable
 	 * fallback instead of failing to compile.
 	 */
@@ -156,7 +156,7 @@ export interface WebhookIngressStatus {
 
 /**
  * Fetch webhook-ingress status. Soft dependency: Core always answers HTTP 200,
- * with `up:false` when no public URL is resolved — so callers gate the ingress
+ * with `up:false` when no public URL is resolved, so callers gate the ingress
  * line on `up && kind`. A Core build without the plane (older binary) 404s, which
  * callers catch and render as no ingress line.
  */

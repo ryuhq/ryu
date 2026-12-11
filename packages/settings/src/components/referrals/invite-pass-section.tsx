@@ -31,7 +31,7 @@ export function InvitePassSection({
 	const tl = useLiteralMessages();
 	return (
 		/* THE INVITE IS AN OBJECT, NOT A FORM FIELD. This was a read-only input
-		    with a Copy button — the same control the app uses for an API key,
+		    with a Copy button, the same control the app uses for an API key,
 		    which is a thing you hide, where a referral is the one artefact whose
 		    whole job is to be shown to another person. It is now the same
 		    laminated, turning pass the waitlist queue hands out, printed with the
@@ -46,7 +46,7 @@ export function InvitePassSection({
 								"Earn Ryu credits when a friend you invite starts paying, plus a cash commission."
 							)
 						: tl("Earn Ryu credits when a friend you invite starts paying.")}
-					{/* Credit rewards land in the earner's PERSONAL org, always — never
+					{/* Credit rewards land in the earner's PERSONAL org, always, never
 					    in whichever org is active when the payout fires, which may be a
 					    client's. Said here because it is surprising the first time and
 					    because the Credits tab is where the money can then be moved. */}{" "}

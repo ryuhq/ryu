@@ -131,7 +131,7 @@ describe("openSse frame parsing", () => {
 
 	// The status is what lets a reconnect loop tell a restarting server (retry
 	// soon) from a permanent refusal like a 409 (retry rarely, or not at all), so
-	// it has to survive as DATA — matching on the message string does not scale.
+	// it has to survive as DATA, matching on the message string does not scale.
 	test("carries the HTTP status on the thrown SseConnectError", async () => {
 		mockFetch(streamResponse([], { status: 409 }));
 		const error = await collect("http://x/stream").catch((error) => {

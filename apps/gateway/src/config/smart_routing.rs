@@ -4,14 +4,14 @@ use super::*;
 
 /// How a routing decision is reached. Shared vocabulary across both routing
 /// planes (Gateway model routing here, and Core agent routing) so a route is
-/// always resolved by one of a small, swappable set of strategies — never a
+/// always resolved by one of a small, swappable set of strategies, never a
 /// hardcoded classifier. Every strategy fails open (see [`SmartRoutingConfig`]).
 ///
 /// - `Llm`: a cheap classifier model reads the message and picks a rule. Most
 ///   capable, one extra LLM round-trip per (uncached) decision.
 /// - `Embedding` (RAG): embed each rule's description once and embed the query,
 ///   then route to the nearest rule by cosine similarity above a threshold. No
-///   LLM call — cheap and local when the embedder is local.
+///   LLM call, cheap and local when the embedder is local.
 /// - `Keyword`: case-insensitive substring match of a rule's description terms
 ///   against the message. Zero cost, zero network; the crude fallback.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, Default)]
@@ -51,14 +51,14 @@ pub enum StagePicker {
 
 /// Model routing ("custom routing instructions") for Gateway Plane A.
 ///
-/// The default `llm_classifier` router uses plain-language rules — e.g.
-/// *"coding or debugging questions → claude-sonnet-4-5"* — and picks how the
+/// The default `llm_classifier` router uses plain-language rules, e.g.
+/// *"coding or debugging questions → claude-sonnet-4-5"*, and picks how the
 /// sorting happens via [`RouteStrategy`]. `random` uses the same rules as a
 /// weighted target list, `stage_router` chooses capable/efficient tiers from
 /// recent request signals, and `escalation` asks a judge before a weak/strong
 /// tier decision. `passthrough` is an explicit no-op. Every selected model then
 /// flows through the ordinary [`crate::router::ModelRouter`] so the target's
-/// provider is resolved exactly as a hand-picked model would — nothing about
+/// provider is resolved exactly as a hand-picked model would, nothing about
 /// providers is hardcoded here.
 ///
 /// Everything fails open: an empty classifier/embedder, no rules, a classifier
@@ -139,8 +139,8 @@ pub struct SmartRoutingConfig {
     /// the normal model router, so it can be a local model (e.g. `"gemma-…"`), a
     /// hosted mini model, or an `openrouter/…` slug. Nothing hardcoded.
     ///
-    /// Defaults to [`classify_model_id`] — the same classify-tier id the
-    /// inspector takes — and an **empty value is resolved to that default at
+    /// Defaults to [`classify_model_id`]: the same classify-tier id the
+    /// inspector takes, and an **empty value is resolved to that default at
     /// deserialization** (see [`de_classifier_model`]), so this field is never
     /// blank in practice.
     ///
@@ -148,17 +148,17 @@ pub struct SmartRoutingConfig {
     /// routing is inert (fail-open)". Inert is the charitable reading; the real
     /// behaviour was worse. [`Self::is_active`] returns false on a blank
     /// classifier, and `pipeline::apply_smart_routing` treats a per-agent
-    /// override as *present* the moment the agent has one — so an agent saved
+    /// override as *present* the moment the agent has one, so an agent saved
     /// with routing switched on and the model box left empty did not fall back to
     /// the global smart router, it took the early return and DISABLED routing
-    /// that would otherwise have worked. Resolving the blank here — the one
-    /// construction seam every reader flows through — is what makes "enabled"
+    /// that would otherwise have worked. Resolving the blank here, the one
+    /// construction seam every reader flows through, is what makes "enabled"
     /// mean "working", exactly as [`de_inspector_model`] does for the inspector.
     ///
     /// The behavioural shift is small and stays inside the module's fail-open
     /// contract: enabled + rules + blank was previously a silent no-op, and is
     /// now an attempt against the local classify tier whose failure lands on the
-    /// same untouched-model outcome — minus the silence.
+    /// same untouched-model outcome, minus the silence.
     #[serde(
         default = "default_classifier_model",
         deserialize_with = "de_classifier_model"
@@ -193,7 +193,7 @@ pub struct SmartRoutingConfig {
     pub allowed_models: Vec<String>,
 
     /// The auto-routing **provider pool**: provider ids (as resolved by the model
-    /// router — `anthropic`, `openrouter`, a `[providers.compatible.<id>]`
+    /// router, `anthropic`, `openrouter`, a `[providers.compatible.<id>]`
     /// endpoint, `core` for Core-hosted agents, …) a routed target may resolve
     /// to. Empty ⇒ any provider. See [`RoutePool`].
     #[serde(default)]
@@ -231,7 +231,7 @@ pub(super) fn default_classifier_model() -> String {
 }
 
 /// Resolve a blank `smart_routing.classifier_model` to [`classify_model_id`] as
-/// the value is read off the wire — the sibling of [`de_inspector_model`], and
+/// the value is read off the wire, the sibling of [`de_inspector_model`], and
 /// for the same reason: `#[serde(default = …)]` alone only covers an *absent*
 /// field, while the desktop editor and the `PUT /v1/config` overlay both send an
 /// explicit `""` when an operator clears the box.

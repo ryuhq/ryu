@@ -6,46 +6,33 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useLiteralMessages } from "@ryu/i18n/react";
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-} from "@ryu/ui/components/alert-dialog.tsx";
 import { Button } from "@ryu/ui/components/button.tsx";
 import {
 	RunStatusTimeline,
 	RunStatusTimelineLegend,
 } from "@ryu/ui/components/run-status-timeline.tsx";
-import { toast } from "@ryu/ui/components/sileo.tsx";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { ErrorLine } from "@/src/components/agents/shared/error-line.tsx";
 import { QuietEmpty } from "@/src/components/agents/shared/quiet-empty.tsx";
+import { RoutineListRow } from "@/src/components/routines/routine-list-row.tsx";
+import { useRoutineActions } from "@/src/components/routines/use-routine-actions.tsx";
+import { useRoutineEditor } from "@/src/components/routines/use-routine-editor.tsx";
 import { SettingsSection } from "@/src/components/settings/shared/settings-items.tsx";
-import { useChatHistoryContext } from "@/src/contexts/ChatHistoryContext.tsx";
+import { useTabSelector } from "@/src/contexts/TabsContext.tsx";
 import { useSchedules } from "@/src/hooks/useSchedules.ts";
-import type { ScheduledJob } from "@/src/lib/api/schedules.ts";
 import {
 	buildCalendarEvents,
 	buildRunStatusTimelineEntries,
 	groupEventsByJob,
 } from "@/src/lib/calendar/events.ts";
-import { RoutineEditor } from "./AgentRoutinesPanel-editor.tsx";
 import {
-	defaultDraft,
-	draftFromJob,
-	type EditorMode,
-	type RoutineDraft,
+	filterRoutinesByAgent,
+	nextRunAt,
+} from "@/src/lib/routines/routines-model.ts";
+import {
 	type RoutineStatus,
 	statusForJob,
-	toSchedule,
-	toTarget,
 } from "./AgentRoutinesPanel-model.ts";
-import { RoutineRow } from "./AgentRoutinesPanel-routine-row.tsx";
 import { StatusPill } from "./AgentRoutinesPanel-status-pill.tsx";
 
 export function AgentRoutinesPanel({
@@ -56,32 +43,20 @@ export function AgentRoutinesPanel({
 	disabled?: boolean;
 }) {
 	const tl = useLiteralMessages();
-	const { conversations } = useChatHistoryContext();
+	const openTab = useTabSelector((state) => state.openTab);
 	const { create, error, jobs, loading, reload, remove, runNow, update } =
 		useSchedules();
-	const [editorMode, setEditorMode] = useState<EditorMode>(null);
-	const [draft, setDraft] = useState<RoutineDraft>(defaultDraft);
-	const [editorError, setEditorError] = useState<string | null>(null);
-	const [saving, setSaving] = useState(false);
-	const [runningId, setRunningId] = useState<string | null>(null);
-	const [deletingId, setDeletingId] = useState<string | null>(null);
-	const [deleteTarget, setDeleteTarget] = useState<ScheduledJob | null>(null);
+	const editor = useRoutineEditor({
+		create,
+		disabled,
+		fixedAgentId: agentId,
+		update,
+	});
+	const actions = useRoutineActions({ remove, runNow, update });
 
-	const agentConversations = useMemo(
-		() =>
-			conversations
-				.filter((conversation) => conversation.agentId === agentId)
-				.sort((a, b) => b.updatedAt - a.updatedAt),
-		[agentId, conversations]
-	);
+	// The same routines the Routines page lists for this agent.
 	const routines = useMemo(
-		() =>
-			jobs.filter(
-				(job) =>
-					!job.system &&
-					job.target.type === "agent" &&
-					job.target.agentId === agentId
-			),
+		() => filterRoutinesByAgent(jobs, agentId),
 		[agentId, jobs]
 	);
 	const { events, eventsByJob, overview, windowEnd, windowStart } =
@@ -120,100 +95,9 @@ export function AgentRoutinesPanel({
 						? "scheduled"
 						: "none";
 
-	const openNew = () => {
-		setEditorMode({ kind: "new" });
-		setDraft(defaultDraft());
-		setEditorError(null);
-	};
-	const openEdit = (job: ScheduledJob) => {
-		setEditorMode({ kind: "edit", job });
-		setDraft(draftFromJob(job));
-		setEditorError(null);
-	};
-	const closeEditor = () => {
-		if (saving) {
-			return;
-		}
-		setEditorMode(null);
-		setEditorError(null);
-	};
-	const saveRoutine = async () => {
-		if (!draft.name.trim()) {
-			setEditorError("Give this routine a name.");
-			return;
-		}
-		if (!draft.scheduleValue.trim()) {
-			setEditorError("Enter a cron expression or interval.");
-			return;
-		}
-		if (!draft.prompt.trim()) {
-			setEditorError("Add instructions for the agent to run.");
-			return;
-		}
-		if (draft.destination === "existing" && !draft.conversationId) {
-			setEditorError("Select a persistent chat.");
-			return;
-		}
-		setSaving(true);
-		setEditorError(null);
-		try {
-			const input = {
-				name: draft.name.trim(),
-				schedule: toSchedule(draft),
-				target: toTarget(agentId, draft),
-				enabled: draft.enabled,
-				requireApproval: draft.requireApproval,
-			};
-			if (editorMode?.kind === "edit") {
-				await update(editorMode.job.id, input);
-				toast.success("Routine saved");
-			} else {
-				await create(input);
-				toast.success("Routine added");
-			}
-			setEditorMode(null);
-		} catch (cause) {
-			setEditorError(
-				cause instanceof Error ? cause.message : "Routine could not be saved."
-			);
-		} finally {
-			setSaving(false);
-		}
-	};
-	const executeRun = async (job: ScheduledJob) => {
-		setRunningId(job.id);
-		try {
-			await runNow(job.id);
-			toast.success("Routine run completed");
-		} catch (cause) {
-			toast.error(
-				cause instanceof Error ? cause.message : "Routine run failed"
-			);
-		} finally {
-			setRunningId(null);
-		}
-	};
-	const executeDelete = async () => {
-		if (!deleteTarget) {
-			return;
-		}
-		setDeletingId(deleteTarget.id);
-		try {
-			await remove(deleteTarget.id);
-			toast.success("Routine deleted");
-			setDeleteTarget(null);
-		} catch (cause) {
-			toast.error(
-				cause instanceof Error ? cause.message : "Routine could not be deleted."
-			);
-		} finally {
-			setDeletingId(null);
-		}
-	};
+	const openNew = () => editor.openNew();
+	const openAllRoutines = () => openTab("/routines");
 
-	const mode = editorMode;
-	// saveRoutine sets editorError and executeDelete toasts its failure, so the
-	// catches on their handlers below drop nothing.
 	return (
 		<>
 			<SettingsSection
@@ -229,6 +113,9 @@ export function AgentRoutinesPanel({
 							<HugeiconsIcon className="size-4" icon={Refresh01Icon} />
 							Refresh
 						</Button>
+						<Button onClick={openAllRoutines} size="sm" variant="ghost">
+							All routines
+						</Button>
 						<Button
 							disabled={disabled}
 							onClick={openNew}
@@ -236,7 +123,7 @@ export function AgentRoutinesPanel({
 							variant="outline"
 						>
 							<HugeiconsIcon className="size-4" icon={PlusSignIcon} />
-							Add routine
+							New routine
 						</Button>
 					</div>
 				}
@@ -320,31 +207,51 @@ export function AgentRoutinesPanel({
 									variant="outline"
 								>
 									<HugeiconsIcon className="size-4" icon={PlusSignIcon} />
-									Add first routine
+									New routine
 								</Button>
 							}
 							description="Let this agent work on its own, with every result traceable."
 							icon={Time04Icon}
-							title="No routines yet"
+							title="No routines yet."
 						/>
 					) : (
-						<div className="flex flex-col" role="list">
+						<div className="flex flex-col gap-2" role="list">
 							{routines.map((job) => {
 								const jobEvents = eventsByJob.get(job.id) ?? [];
 								const status = statusForJob(job, jobEvents);
 								return (
-									<RoutineRow
+									<RoutineListRow
 										disabled={disabled}
 										job={job}
-										jobEvents={jobEvents}
 										key={job.id}
-										onDelete={() => setDeleteTarget(job)}
-										onEdit={() => openEdit(job)}
-										onRun={() => executeRun(job)}
-										running={runningId === job.id}
+										kind="agent"
+										nextRun={nextRunAt(job, windowEnd)}
+										onDelete={() => actions.requestDelete(job)}
+										onEdit={() => editor.openEdit(job)}
+										onEnabledChange={(enabled) =>
+											actions.setEnabled(job, enabled)
+										}
+										onRun={() => actions.run(job)}
+										running={actions.runningIds.has(job.id)}
 										status={status}
-										windowEnd={windowEnd}
-										windowStart={windowStart}
+										testId="agent-routine-row"
+										timeline={
+											<RunStatusTimeline
+												ariaLabel={tl(
+													"{name} run status for the last 24 hours",
+													{ name: job.name }
+												)}
+												endAt={windowEnd.getTime()}
+												entries={buildRunStatusTimelineEntries(
+													windowStart,
+													windowEnd,
+													jobEvents,
+													tl
+												)}
+												startAt={windowStart.getTime()}
+											/>
+										}
+										toggling={actions.togglingIds.has(job.id)}
 									/>
 								);
 							})}
@@ -353,50 +260,8 @@ export function AgentRoutinesPanel({
 				</div>
 			</SettingsSection>
 
-			{mode ? (
-				<RoutineEditor
-					conversations={agentConversations}
-					disabled={disabled}
-					draft={draft}
-					error={editorError}
-					mode={mode}
-					onChange={(patch) =>
-						setDraft((current) => ({ ...current, ...patch }))
-					}
-					onClose={closeEditor}
-					onSave={() => saveRoutine().catch(() => undefined)}
-					saving={saving}
-				/>
-			) : null}
-
-			<AlertDialog
-				onOpenChange={(open) => !open && setDeleteTarget(null)}
-				open={deleteTarget !== null}
-			>
-				<AlertDialogContent>
-					<AlertDialogHeader>
-						<AlertDialogTitle>Delete this routine?</AlertDialogTitle>
-						<AlertDialogDescription>
-							{tl(
-								"Delete {name} and its saved schedule. Existing chat transcripts remain available in history.",
-								{ name: deleteTarget?.name ?? tl("this routine") }
-							)}
-						</AlertDialogDescription>
-					</AlertDialogHeader>
-					<AlertDialogFooter>
-						<AlertDialogCancel disabled={deletingId !== null}>
-							Cancel
-						</AlertDialogCancel>
-						<AlertDialogAction
-							disabled={deletingId !== null}
-							loading={deletingId !== null}
-							onClick={() => executeDelete().catch(() => undefined)}
-						>
-							Delete routine
-						</AlertDialogAction>
-					</AlertDialogFooter>
-				</AlertDialogContent>
-			</AlertDialog>
+			{editor.editor}
+			{actions.deleteDialog}
 		</>
 	);
 }

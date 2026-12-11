@@ -1,4 +1,4 @@
-//! SGLang installer — checks for Python ≥ 3.9 and installs sglang via pip.
+//! SGLang installer: checks for Python ≥ 3.9 and installs sglang via pip.
 //!
 //! Mirrors the vLLM installer: SGLang is also a Python package launched as an
 //! OpenAI-compatible server. We install the base `sglang` distribution; GPU

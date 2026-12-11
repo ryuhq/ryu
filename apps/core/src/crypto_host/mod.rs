@@ -3,7 +3,7 @@
 //! The `ryu-crypto` crate owns the encryption-at-rest primitives and the
 //! master-key custody ladder (env → OS keychain → file fallback, with legacy
 //! `memory.key` migration, key check values, retired keys and recovery). What it
-//! cannot own — because they are kernel utilities — are the couplings the key
+//! cannot own (because they are kernel utilities) are the couplings the key
 //! resolver needs: the profile-scoped keychain-account suffix
 //! ([`crate::profile::suffix`]), the active data dir ([`crate::paths::ryu_dir`]),
 //! and the probe that tells a wrong key from the right one by opening a few
@@ -27,7 +27,7 @@ use ryu_crypto::{CryptoHost, FieldCipher, KeyProbe};
 /// store opens; also from the `#[cfg(test)]` in-memory store constructors, since
 /// unit tests never run `main` yet still seal/open at-rest state through the real
 /// `global_cipher()` (the host resolves profile + `~/.ryu`, which work fine in a
-/// test binary — behaviour identical to before the crypto extraction).
+/// test binary, behaviour identical to before the crypto extraction).
 pub fn install() {
     ryu_crypto::set_global_host(std::sync::Arc::new(CoreCryptoHost));
 }
@@ -69,7 +69,7 @@ fn remove_test_data_dir() {
     }
 }
 
-/// Core's `CryptoHost` — the kernel side of the crypto seam.
+/// Core's `CryptoHost`: the kernel side of the crypto seam.
 pub struct CoreCryptoHost;
 
 impl CryptoHost for CoreCryptoHost {
@@ -137,16 +137,16 @@ pub fn mark_data_format() -> Result<()> {
 
 /// The `ryu-core keys` subcommand. `args` are the words after `keys`.
 ///
-/// * `status` — custody, the recorded key check value, every candidate's KCV
+/// * `status`: custody, the recorded key check value, every candidate's KCV
 ///   (never key material), the retired set, and which databases match;
-/// * `adopt --from file|keychain|env|retired:<kcv> [--accept-unreadable]` —
+/// * `adopt --from file|keychain|env|retired:<kcv> [--accept-unreadable]`,
 ///   make a candidate the current key after a KCV/probe check, retiring the
 ///   previous one (run with Core stopped). `--accept-unreadable` adopts a key
 ///   the probe rejects (messages it cannot open stay unreadable);
-/// * `retire <kcv>` — move a non-current candidate into the retired set;
-/// * `rotate` — replace the master key with a fresh one, retire the old one,
+/// * `retire <kcv>`, move a non-current candidate into the retired set;
+/// * `rotate`, replace the master key with a fresh one, retire the old one,
 ///   and rewrap the vault data keys under the new key (Core stopped);
-/// * `rewrap-vault` — rewrap the vault data keys under the current master key
+/// * `rewrap-vault`, rewrap the vault data keys under the current master key
 ///   (finishes an interrupted `rotate`).
 pub fn run_keys_cli(args: &[String]) -> Result<()> {
     install();

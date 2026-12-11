@@ -3,7 +3,7 @@
 // Apps and plugins share ONE Core lifecycle API: `POST /api/plugins/:id/{install,
 // enable,disable,uninstall}` is byte-identical for both, and `GET /api/plugins`
 // and `GET /api/plugins/catalog` already return both. "app" vs "plugin" is a
-// CATALOG CLASSIFICATION, not a second install path — so the only thing the CLI
+// CATALOG CLASSIFICATION, not a second install path, so the only thing the CLI
 // needs is a way to LABEL a row and FILTER a list, which is all this module does.
 // Nothing here branches the lifecycle, and nothing should ever start to.
 //
@@ -14,7 +14,7 @@
 // An APP ships a Companion UI surface; everything else is a plugin. It is
 // re-expressed here rather than imported because the shared helper lives in
 // `@ryu/marketplace`, a React/tsx package the tui does not (and must not) depend
-// on — a terminal binary that prints a table has no business pulling in a
+// on, a terminal binary that prints a table has no business pulling in a
 // component tree, `@ryu/ui`, and react-dom to do it. Core's `is_app` is the
 // upstream source of truth: if the derivation changes it changes there first and
 // every mirror, this one included, follows.
@@ -46,7 +46,7 @@ const catalogClassificationSchema = z.object({
 });
 
 /** Classify a catalog entry. Prefers Core's explicit `type`; falls back to the
- *  legacy "ships a Companion runnable" derivation for wires that predate it —
+ *  legacy "ships a Companion runnable" derivation for wires that predate it,
  *  identical to the desktop's `e.type ? e.type === "app" : e.kinds.includes(…)`. */
 export function catalogEntryKind(entry: CatalogEntry): AppKind {
 	const explicit = catalogClassificationSchema.parse(entry).type;
@@ -58,7 +58,7 @@ export function catalogEntryKind(entry: CatalogEntry): AppKind {
 
 /** Classify an INSTALLED item. `AppInfo` carries no `kinds`/`type` (it is the
  *  lifecycle view, not the catalog view), so this reads the manifest runnables it
- *  does carry — which is the very list Core derives both `kinds` and `type` from,
+ *  does carry, which is the very list Core derives both `kinds` and `type` from,
  *  so an installed row and its catalog row always agree. */
 export function installedAppKind(app: AppInfo): AppKind {
 	return app.runnables.some((r) => r.kind === COMPANION_RUNNABLE_KIND)

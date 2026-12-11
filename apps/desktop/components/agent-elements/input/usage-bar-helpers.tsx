@@ -12,7 +12,7 @@ import { usagePercentText } from "./usage-percent.ts";
  * How many of each row kind the bar shows inline before the rest move
  * into the "+N" overflow chip. Two windows is the canonical Session/Weekly pair
  * every vendor reports (Core emits them first); one meter covers the single row
- * that is usually worth watching — a credit balance, or banked resets that are
+ * that is usually worth watching, a credit balance, or banked resets that are
  * about to expire.
  */
 export const INLINE_WINDOW_LIMIT = 2;
@@ -88,16 +88,16 @@ const HOURS_PER_DAY = 24;
 
 /**
  * Short axis label. The two rolling windows every vendor reports collapse to
- * their duration ("5h" / "7d") when the vendor told us how long the window is —
+ * their duration ("5h" / "7d") when the vendor told us how long the window is,
  * so a per-model or vendor-specific window ("Sonnet", "Spark", "Web searches")
  * keeps its own name instead of needing a case here. Labels are data now: Core
  * reads Claude's per-model weekly limits straight out of the API's `limits`
  * array, so this can't be a closed set.
  */
 /**
- * React key for a window. Labels alone aren't guaranteed unique — a vendor can
+ * React key for a window. Labels alone aren't guaranteed unique, a vendor can
  * report two windows of different lengths whose canonical names collide, and Core
- * names them from the data — so the length participates in the key.
+ * names them from the data, so the length participates in the key.
  */
 export function windowKey(usageWindow: UsageWindow): string {
 	return `${usageWindow.label}:${usageWindow.windowSeconds ?? "?"}`;
@@ -201,7 +201,7 @@ function formatDollars(value: number): string {
 	});
 }
 
-/** "$32.84" / "821 credits" / "42%" — one figure, formatted for its kind. */
+/** "$32.84" / "821 credits" / "42%", one figure, formatted for its kind. */
 function formatValue(value: UsageValue): string {
 	if (value.kind === "dollars") {
 		return formatDollars(value.number);

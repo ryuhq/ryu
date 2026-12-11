@@ -3,13 +3,13 @@
 //! Core holds the MCP transport client (`client.rs`); this module is the
 //! *registry* on top of it. MCP servers are declared once in config, registered
 //! at startup, and every agent can reach the registered tools through the tool
-//! loop — "install once, every agent can use." The scoped/org-hierarchy version
+//! loop, "install once, every agent can use." The scoped/org-hierarchy version
 //! of this registry lives in the control plane (U30); this is the flat,
 //! config-driven Core slice.
 //!
 //! Config-vs-policy placement (CLAUDE.md §1): deciding *what tools run* is Core,
 //! so the registry and its call path live here. Deciding *what is allowed* per
-//! org/team is Gateway/control-plane — out of scope (U30). The one allowlist we
+//! org/team is Gateway/control-plane, out of scope (U30). The one allowlist we
 //! honor here is the per-agent `tools` list, which is part of "what runs."
 
 pub mod agent_inbox_alias;
@@ -61,6 +61,7 @@ pub mod sandbox;
 pub mod search_conversations;
 mod secret_refs;
 mod server_config;
+pub mod shopping_tool;
 pub mod skills_tool;
 pub mod spaces_tool;
 pub mod suggestions;
@@ -193,15 +194,15 @@ pub struct McpRegistry {
     servers: RwLock<BTreeMap<String, McpServerConfig>>,
     /// MCP servers registered by ENABLED plugins from their manifest
     /// `mcp_servers` block (the manifest-owned successor to hardcoded built-in
-    /// servers). Tracked separately from `servers` so a `reload()` — which
-    /// rebuilds `servers` from built-ins + `mcp.json` — re-overlays them instead
+    /// servers). Tracked separately from `servers` so a `reload()`, which
+    /// rebuilds `servers` from built-ins + `mcp.json`, re-overlays them instead
     /// of dropping them within a session. Precedence when merged into `servers`:
     /// built-in < plugin < user `mcp.json` (a user entry with the same name still
     /// wins). Written only by `register_server`/`deregister_server`.
     ///
     /// The value carries the **owning plugin id** alongside the config. The name
-    /// namespace is otherwise unowned — unlike the plugin-id namespace, which the
-    /// manifest loader protects with first-occurrence-wins dedup — so without an
+    /// namespace is otherwise unowned, unlike the plugin-id namespace, which the
+    /// manifest loader protects with first-occurrence-wins dedup, so without an
     /// owner any plugin could overwrite (`ghost` → its own command, inheriting
     /// ghost's tool descriptions and the user's trust) or, on uninstall, delete
     /// another plugin's registration.
@@ -245,13 +246,13 @@ pub struct McpRegistry {
     /// lowered from a compile-time OpenAPI document that cannot change while the
     /// process runs. These routes come from a *live sidecar* that starts, stops,
     /// gets upgraded and gets uninstalled, so the same structure here would be a
-    /// stale-forever cache — a tool row still advertised for an app the user
+    /// stale-forever cache, a tool row still advertised for an app the user
     /// removed, dispatching into a proxy that now 404s. Hence a `Mutex`ed map with
     /// an explicit clear, modelled on `app_tools` above.
     ///
     /// Keyed at all (not flattened into one `Vec`) precisely so
     /// [`Self::clear_ext_api_routes`] can be an ownership-scoped removal rather
-    /// than `app_tools`' unowned `retain(|t| t.id != id)` — see
+    /// than `app_tools`' unowned `retain(|t| t.id != id)`, see
     /// [`Self::set_ext_api_routes_for_sidecar`] for why that difference is not
     /// cosmetic, and [`ext_api_key_owned_by`] for the plugin⇄sidecar keying
     /// invariant that lets a plugin-scoped clear still reach every one of its

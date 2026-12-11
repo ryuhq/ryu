@@ -53,7 +53,7 @@ export function useSchedules(): UseSchedulesResult {
 			setJobs(list);
 		} catch (e) {
 			console.error("Failed to load schedules", e);
-			setError("We couldn't load your schedules. Please try again.");
+			setError("We couldn't load your routines. Please try again.");
 		} finally {
 			setLoading(false);
 		}

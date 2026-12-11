@@ -170,7 +170,7 @@ export function McpDetailPanel({
 					)}
 					icon={
 						// Registry servers ship no art, so the tile is the generative one
-						// keyed on the server id — the same rule the Apps hero uses for an
+						// keyed on the server id, the same rule the Apps hero uses for an
 						// artless listing.
 						<DitherAvatar
 							animate={false}
@@ -199,7 +199,7 @@ export function McpDetailPanel({
 					<div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
 						{packages.map((p) => (
 							<div
-								className="rounded-lg border border-border px-3 py-2"
+								className="rounded-lg bg-muted/50 px-3 py-2"
 								key={`${p.registryType}:${p.identifier}:${p.version}`}
 							>
 								<div className="flex items-center gap-2">
@@ -214,7 +214,7 @@ export function McpDetailPanel({
 										</Badge>
 									)}
 								</div>
-								<div className="mt-1 truncate font-mono text-sm">
+								<div className="mt-1 truncate text-sm">
 									{p.identifier ?? "—"}
 									{p.version ? `@${p.version}` : ""}
 								</div>
@@ -233,7 +233,7 @@ export function McpDetailPanel({
 					<div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
 						{remotes.map((r) => (
 							<div
-								className="rounded-lg border border-border px-3 py-2"
+								className="rounded-lg bg-muted/50 px-3 py-2"
 								key={`${r.transportType}:${r.url}`}
 							>
 								{r.transportType && (
@@ -241,9 +241,7 @@ export function McpDetailPanel({
 										{r.transportType}
 									</Badge>
 								)}
-								<div className="mt-1 break-all font-mono text-sm">
-									{r.url ?? "—"}
-								</div>
+								<div className="mt-1 break-all text-sm">{r.url ?? "—"}</div>
 							</div>
 						))}
 					</div>

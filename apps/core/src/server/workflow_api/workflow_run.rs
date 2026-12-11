@@ -3,10 +3,10 @@
 
 use crate::server::*;
 
-/// `POST /workflows/:id/run` — execute a persisted workflow end-to-end, or
+/// `POST /workflows/:id/run`: execute a persisted workflow end-to-end, or
 /// evaluate it as a read-only dry run when `dryRun` is true.
 ///
-/// Routes through the durable engine selected by `durable::select_engine()` —
+/// Routes through the durable engine selected by `durable::select_engine()`,
 /// the in-process petgraph topological executor with file-backed resumable
 /// state, crash-recoverable at the node checkpoint level. Re-POST with the same
 /// `run_id` to resume a run after a Core restart (already-Completed nodes are
@@ -106,10 +106,10 @@ pub(in crate::server) async fn run_workflow(
     }
 }
 
-/// `GET /workflows/runs/live` — how much work a restart would destroy.
+/// `GET /workflows/runs/live`: how much work a restart would destroy.
 ///
 /// The input to the "restart now or tonight?" decision. Answered by the NODE
-/// because the node is the only party that knows what is running on it — the
+/// because the node is the only party that knows what is running on it, the
 /// control plane cannot reach in, and a number it guessed would be worse than
 /// none: it would read as a promise that nothing will be lost.
 ///
@@ -177,7 +177,7 @@ pub(in crate::server) struct ResumeWorkflowBody {
     pub(in crate::server) payload: String,
 }
 
-/// `POST /workflows/runs/:run_id/resume` — resume a run suspended at an
+/// `POST /workflows/runs/:run_id/resume`: resume a run suspended at an
 /// Awakeable gate.
 ///
 /// Acceptance criteria:
@@ -248,7 +248,7 @@ pub(in crate::server) async fn resume_workflow_run(
     }
 }
 
-/// `POST /workflows/runs/:run_id/continue` — continue an interrupted (`running`
+/// `POST /workflows/runs/:run_id/continue`: continue an interrupted (`running`
 /// with no live executor) or limit-parked (`waiting`) run from its last
 /// checkpoint now, in the background. This is the manual form of
 /// [`crate::workflow::auto_resume`]: it works when automatic resumption is off
@@ -310,7 +310,7 @@ pub(in crate::server) async fn continue_workflow_run(
     }
 }
 
-/// `GET /workflows/runs/:run_id/history` — every recorded checkpoint of a run
+/// `GET /workflows/runs/:run_id/history`: every recorded checkpoint of a run
 /// (time travel): node id, iteration, timestamp, and the run's state, node
 /// statuses, and outputs at that point, oldest first.
 ///

@@ -32,10 +32,10 @@ impl McpRegistry {
     /// [`crate::sidecar::adapters::mcp_bridge::build_widget_event`]). It composes
     /// two things that used to run as separate concerns:
     ///
-    /// 1. **Detail** — the binding (template uri, labels, `widget_accessible`) is
+    /// 1. **Detail**: the binding (template uri, labels, `widget_accessible`) is
     ///    resolved from the in-process apps provider or the live `_meta`
     ///    discovery via [`Self::widget_binding`]. No binding ⇒ no widget.
-    /// 2. **Decision** — whether the tool may promote is decided ONLY by the
+    /// 2. **Decision**: whether the tool may promote is decided ONLY by the
     ///    plugin manifest `contributes.widgets[]` allowlist joined to the owning
     ///    plugin's enabled + `widget:render` grant state (see
     ///    [`Self::widget_contribution`]). The `_meta`/apps discovery no longer
@@ -102,7 +102,7 @@ impl McpRegistry {
     /// Resolve the manifest-side widget-contribution state for `tool_id`.
     ///
     /// The join to the owning plugin is by `contributes.widgets[].tool_id` (the
-    /// runtime `server.tool` id), NEVER by server name — a built-in app's server
+    /// runtime `server.tool` id), NEVER by server name, a built-in app's server
     /// namespace differs from its plugin id (server `app.form` ↔ plugin
     /// `smart-intake-form`). The grant source is `manifest.permission_grants`
     /// filtered to plugins whose lifecycle record is enabled, mirroring
@@ -110,7 +110,7 @@ impl McpRegistry {
     ///
     /// Fails OPEN ([`WidgetContributionState::Unrecorded`]) when the governance
     /// context is not wired, or when neither a declaring manifest NOR a synth
-    /// MCP-server record owns the tool — so genuinely record-less legacy external
+    /// MCP-server record owns the tool, so genuinely record-less legacy external
     /// servers keep rendering and no missing-record anomaly can dark a built-in.
     /// Fails CLOSED ([`WidgetContributionState::RecordedUndeclared`]) when an
     /// enabled synth MCP-server record owns the tool's server but never declared
@@ -127,7 +127,7 @@ impl McpRegistry {
             return WidgetContributionState::Unrecorded;
         };
 
-        // The tool's server namespace (`<server>.<tool>`) — used for the
+        // The tool's server namespace (`<server>.<tool>`), used for the
         // fail-CLOSED join against a synth MCP-server record when no manifest
         // declares the tool_id.
         let server = self
@@ -136,9 +136,9 @@ impl McpRegistry {
 
         // Snapshot under the read lock and drop it before touching the store
         // (never hold across .await). Two things resolved in one pass:
-        //   * `declared`   — the installed manifest that declares this tool_id in
+        //   * `declared`: the installed manifest that declares this tool_id in
         //                    contributes.widgets, plus whether it holds the grant.
-        //   * `synth_owner`— an installed SYNTH MCP-server record (category ==
+        //   * `synth_owner`: an installed SYNTH MCP-server record (category ==
         //                    MCP_SERVER_CATEGORY) whose id == the tool's server.
         let (declared, synth_owner) = {
             let guard = manifests.read().await;
@@ -182,7 +182,7 @@ impl McpRegistry {
                 }
                 Ok(Some(_)) => WidgetContributionState::Disabled { plugin_id },
                 // Manifest present but no lifecycle record yet (e.g. a seed
-                // anomaly), or a store read error — fail OPEN rather than dark a
+                // anomaly), or a store read error, fail OPEN rather than dark a
                 // widget on the chat path. The manifest existing is enough signal
                 // that this is ours.
                 Ok(None) | Err(_) => WidgetContributionState::Unrecorded,
@@ -191,7 +191,7 @@ impl McpRegistry {
 
         // Undeclared. If a synth MCP-server record owns this tool's server, fail
         // CLOSED: the server is governed but never declared/consented to THIS
-        // widget, so its sandboxed HTML must NOT auto-promote (goal (c) — the
+        // widget, so its sandboxed HTML must NOT auto-promote (goal (c), the
         // widget:render gate is meaningful for the installed third-party server it
         // targets, not a no-op). Only a genuinely record-less server (no synth
         // owner) keeps the fail-open lane.

@@ -6,7 +6,7 @@
 // (which refuses to build a request URL from one) rely on. It mirrors Core's
 // `validate_cli_command_path` (`crates/ryu-kernel-contracts`). A command path is
 // concatenated onto `/api/ext/<appId>` and fetched, and the URL parser normalizes
-// `..` (incl. `%2e` / backslash forms) BEFORE the request is sent — a traversal
+// `..` (incl. `%2e` / backslash forms) BEFORE the request is sent, a traversal
 // path would escape the plugin's proxy scope and hit an arbitrary internal route
 // with the full node bearer. These vectors keep that closed.
 

@@ -8,7 +8,7 @@ import { useIslandState } from "../store/island-state.ts";
  *
  * The main process forwards Core quest events (the proactive `suggested` one is
  * already consent-gated). When a task looks done, we synthesize an
- * `IslandSuggestion` so the existing chip renders "looks done — mark it?", and
+ * `IslandSuggestion` so the existing chip renders "looks done, mark it?", and
  * morph the island to the `suggestion` state. Accepting confirms the completion
  * in Core (marks the quest done); dismissing rejects the suggestion but keeps the
  * quest open. Either way the island returns to a resting state.

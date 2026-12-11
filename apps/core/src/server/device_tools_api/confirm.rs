@@ -30,7 +30,7 @@ fn same_device(body_device: &str, signed_device: &str) -> bool {
         .is_ok_and(|id| id == signed_device)
 }
 
-/// `POST /api/device-tools/confirm` (signed) — the target phone answers an
+/// `POST /api/device-tools/confirm` (signed): the target phone answers an
 /// approval card with `requiresOnDeviceConfirmation`. An approval also carries
 /// a signature from the phone's user-presence key (usable only after
 /// biometrics or the passcode) over the request id, the frozen input hash, the
@@ -119,7 +119,7 @@ pub(in crate::server) struct HomeAccessoriesBody {
     accessories: Value,
 }
 
-/// `POST /api/device-tools/home-accessories` (signed) — after every
+/// `POST /api/device-tools/home-accessories` (signed): after every
 /// `device.home.list` the phone reports `{accessory_id, name, services}` for
 /// each accessory. The snapshot replaces the previous one and decides, for 24
 /// hours, which `device.home.set` calls are security class.

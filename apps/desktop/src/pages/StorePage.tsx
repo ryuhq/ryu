@@ -50,14 +50,14 @@ import {
 } from "@/src/lib/plugin-backgrounds.ts";
 
 /**
- * Unified Store shell, App Store-shaped: one inline page chrome — the section
- * title, the section tabs, and the store-wide search — over the active section's
+ * Unified Store shell, App Store-shaped: one inline page chrome, the section
+ * title, the section tabs, and the store-wide search, over the active section's
  * content.
  *
  * The chrome used to be a floating, translucent bar pinned to the bottom of the
  * pane with the tabs, the search and the filter panel all folded inside it. It is
  * ordinary page furniture now: the tabs scroll in the flow (the list is
- * open-ended — every app may register one), search is a button beside them, and a
+ * open-ended, every app may register one), search is a button beside them, and a
  * section's own filters live with that section's content
  * ({@link StoreToolbarProvider} → the toolbar row here).
  *
@@ -76,7 +76,7 @@ export default function StorePage({
 	initialSection?: string;
 	/** Open with the "Installed only" switch already on. Set by the legacy
 	 *  `/apps`, `/extensions` and `/fleet` routes, which used to open the retired
-	 *  "Added" section — the switch is where that view lives now. */
+	 *  "Added" section, the switch is where that view lives now. */
 	initialInstalledOnly?: boolean;
 	/** Seed the active section's search (deep-links carry it, e.g. the
 	 *  integrations.sh → MCP-catalog hand-off pre-filters by server name). */
@@ -100,7 +100,7 @@ export default function StorePage({
 	);
 	// App-registered sections. These arrive asynchronously (Core's contributions
 	// endpoint), so `initialSection` is resolved against them in an effect below
-	// rather than once at mount — a deep link to `/store/workflows` must land on the
+	// rather than once at mount, a deep link to `/store/workflows` must land on the
 	// Workflows tab even though the contribution has not loaded on first render.
 	const contributedTabs = useContributedStoreTabs();
 	// Warm every tab's opening view in the background, so switching tabs reads
@@ -210,7 +210,7 @@ export default function StorePage({
 	// renders it as a popover button beside the search.
 	const [toolbar, setToolbar] = useState<StoreToolbarConfig | null>(null);
 
-	// "Installed only" — the retired "Added" tab as a switch over whichever
+	// "Installed only": the retired "Added" tab as a switch over whichever
 	// section is open. Shell state rather than per-section state, so it survives
 	// switching tabs: that is the whole point (browse Models installed, then
 	// Plugins installed, without re-arming it each time).

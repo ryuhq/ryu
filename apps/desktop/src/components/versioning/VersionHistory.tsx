@@ -20,7 +20,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { formatDateTime } from "@/src/lib/timezone.ts";
 import { VersionLabelBadge } from "./VersionLabelBadge.tsx";
 
-/** Metadata for one saved version (no diffable body — fetched lazily). */
+/** Metadata for one saved version (no diffable body, fetched lazily). */
 export interface VersionMeta {
 	/** Unix milliseconds. */
 	createdAt: number;

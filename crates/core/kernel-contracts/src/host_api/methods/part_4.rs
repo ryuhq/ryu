@@ -255,7 +255,7 @@ pub(in crate::host_api) const ROWS: &[HostApiMethod] = &[
         false,
         true,
     ),
-    // Warmup — the `@ryu/warmup` companion schedules a keep-alive ping to each
+    // Warmup: the `@ryu/warmup` companion schedules a keep-alive ping to each
     // subscription agent so its rolling usage window is already open. `detect`
     // reads agents + their usage windows + advertised models; `list`/`apply`
     // read and replace the app's own scheduler jobs; `runNow` fires one ping

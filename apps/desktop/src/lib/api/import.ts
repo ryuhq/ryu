@@ -3,11 +3,15 @@ import { z } from "zod";
 //
 // Client for importing agent *setup* from a scanned local folder (instructions,
 // skills, MCP servers, plugins, agents, slash commands, and Claude project
-// memories) — the setup-side
+// memories), the setup-side
 // companion to `agent-threads.ts`. Scan a folder Core can read, preview what it
 // found, then import the selected items into Ryu's own stores.
 
 import { type ApiTarget, authenticatedFetch } from "./client.ts";
+import {
+	asPlainFolderParts,
+	isFrameworkScanSource,
+} from "./import-framework-scan.ts";
 import { type Operation, parseOperation } from "./operations.ts";
 
 /**
@@ -71,9 +75,10 @@ export interface ScanResult {
 	items: ScanItem[];
 	/** Canonicalized absolute path of the scanned folder. */
 	root: string;
-	/** Detected source framework (`openclaw`, `hermes`, `muse`, `mastra`,
-	    `langchain`, `persona`, `grok-bot`); absent for a plain folder or an
-	    older node. */
+	/** Detected source (`openclaw`, `hermes`, `muse`, `persona`, `grok-bot`,
+	    `chatgpt`, `claude-ai`); absent for a plain folder or an older node. A
+	    Mastra or LangChain project from an older node also reads as a plain
+	    folder (see `import-framework-scan.ts`). */
 	source?: string;
 	/** The warnings with their Core messages; from an older node, the English
 	    `warnings` with no message. */
@@ -198,12 +203,27 @@ export function scanResultFromWire(
 	fallbackRoot: string
 ): ScanResult {
 	const warnings = body.warnings ?? [];
-	return {
+	const scan: ScanResult = {
 		root: body.root ?? fallbackRoot,
 		items: (body.items ?? []).map(toItem),
 		source: typeof body.source === "string" ? body.source : undefined,
 		warningNotices: toNotices(body, warnings),
 		warnings,
+	};
+	if (!isFrameworkScanSource(scan.source)) {
+		return scan;
+	}
+	const plain = asPlainFolderParts({
+		items: scan.items,
+		notices: scan.warningNotices ?? [],
+		warnings: scan.warnings,
+	});
+	return {
+		root: scan.root,
+		items: plain.items,
+		source: undefined,
+		warningNotices: plain.notices,
+		warnings: plain.warnings,
 	};
 }
 

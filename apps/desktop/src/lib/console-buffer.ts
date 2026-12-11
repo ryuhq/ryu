@@ -58,7 +58,7 @@ const shouldCapture = (): boolean =>
 /**
  * Wrap the console methods so their output is recorded into a bounded ring buffer.
  * Idempotent. Active in development builds or when Developer Mode is on. Original
- * console behaviour is preserved — each call still forwards to the native method.
+ * console behaviour is preserved, each call still forwards to the native method.
  *
  * The capture gate is checked for each call so turning Developer Mode off stops
  * adding new entries immediately. A later opt-in takes effect without another

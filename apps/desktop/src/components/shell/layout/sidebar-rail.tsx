@@ -46,7 +46,7 @@ export function useSidebarRailResize(
 	const startWidthRef = useRef(sidebarWidth);
 	const widthRef = useRef(sidebarWidth);
 	const pointerIdRef = useRef<number | null>(null);
-	// Position history for the release velocity — see `endRailDrag`.
+	// Position history for the release velocity, see `endRailDrag`.
 	const railVelocityRef = useRef(createVelocityTracker());
 	// Read through a ref so a language switch mid-session does not re-bind the
 	// document listeners, and a drag in flight keeps one consistent axis.
@@ -55,7 +55,7 @@ export function useSidebarRailResize(
 	directionRef.current = direction;
 
 	// POINTER events, not mouse events. The rail used to listen for
-	// `mousemove`/`mouseup`, which a pen or a touch drag never fires — the
+	// `mousemove`/`mouseup`, which a pen or a touch drag never fires, the
 	// sidebar simply could not be resized by either. `setPointerCapture` then
 	// keeps the drag alive when the pointer leaves the 2px handle, which is what
 	// the document-level listener was standing in for.
@@ -96,7 +96,7 @@ export function useSidebarRailResize(
 			railVelocityRef.current.sample(x, e.timeStamp);
 			const raw = startWidthRef.current + (x - startXRef.current);
 			// Give at the limits instead of stopping dead. The overshoot is
-			// transient — `endRailDrag` snaps back to the hard bounds on release,
+			// transient, `endRailDrag` snaps back to the hard bounds on release,
 			// so nothing out of range is ever the resting value.
 			const next = clampWithRubberband(
 				raw,
@@ -130,7 +130,7 @@ export function useSidebarRailResize(
 				// Restore the pre-drag width so reopening does not come back pinned
 				// to the minimum.
 				onSidebarWidthChange(startWidthRef.current);
-				// Same frame as the collapse, not after it — the feedback has to
+				// Same frame as the collapse, not after it, the feedback has to
 				// coincide with the event that caused it to read as one thing.
 				haptic("snap");
 				setOpen(false);
@@ -199,7 +199,7 @@ export function useSidebarFloatPeek(
 
 	const scheduleHide = () => {
 		// Dragging the floating panel's resize handle pulls the cursor out of the
-		// panel, firing onMouseLeave. Don't hide while a resize is in progress —
+		// panel, firing onMouseLeave. Don't hide while a resize is in progress,
 		// otherwise the panel slides away mid-drag.
 		if (resizingRef.current) {
 			return;
@@ -208,8 +208,8 @@ export function useSidebarFloatPeek(
 			clearTimeout(hideTimer.current);
 		}
 		hideTimer.current = setTimeout(() => {
-			// The footer trays (Downloads, Inbox) are portaled to the body — they
-			// are wider than the sidebar, and this panel clips them — so moving the
+			// The footer trays (Downloads, Inbox) are portaled to the body, they
+			// are wider than the sidebar, and this panel clips them, so moving the
 			// pointer onto an open tray reads as leaving the panel. Hold the panel
 			// up while one is open and re-check, so it slides away on the tick after
 			// the tray closes instead of vanishing out from under it.

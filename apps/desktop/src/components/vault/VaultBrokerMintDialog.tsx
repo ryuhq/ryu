@@ -191,7 +191,7 @@ function MintForm({
 								className="flex min-w-0 items-center gap-2 font-normal"
 								htmlFor={`broker-session-service-${service.name}`}
 							>
-								<code className="font-mono text-sm">{service.name}</code>
+								<code className="font-sans text-sm">{service.name}</code>
 								<span className="truncate text-muted-foreground text-xs">
 									{service.host}
 								</span>

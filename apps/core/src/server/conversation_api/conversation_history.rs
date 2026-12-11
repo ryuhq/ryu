@@ -104,7 +104,7 @@ pub(in crate::server) struct SearchConversationsQuery {
     pub(in crate::server) mode: Option<String>,
 }
 
-/// `GET /api/conversations/search?q=…&limit=…&mode=…` — exact and semantic search
+/// `GET /api/conversations/search?q=…&limit=…&mode=…`: exact and semantic search
 /// over individual chat messages, the human-facing surface of the
 /// `search_conversations` capability. `all` (the default) merges lexical FTS hits
 /// with embedding hits and de-duplicates by message id. Returns `{ hits, indexed }`.
@@ -140,7 +140,7 @@ pub(in crate::server) async fn search_conversations_handler(
     let exact_enabled = mode != "semantic" && chat_memory_enabled;
 
     // Per-resource ACL. This is a SEMANTIC SEARCH ACROSS EVERY MESSAGE ON THE NODE
-    // and it was completely ungated — on a shared node any caller could type a
+    // and it was completely ungated, on a shared node any caller could type a
     // keyword and get decrypted snippets out of every other user's chats. Scope it
     // to the conversations this caller may read, using the `conversation_ids` filter
     // `search_messages` already accepts. On an unbound node the id list is every
@@ -233,7 +233,7 @@ pub(in crate::server) async fn conversation_history_response(
 ) -> axum::response::Response {
     // Per-resource ACL: a conversation carries its own tenancy, so holding the
     // node token is NOT enough to read someone else's chat. (There is no coarse
-    // RBAC permission for conversations — this gate is the whole check.)
+    // RBAC permission for conversations, this gate is the whole check.)
     if let Err(resp) = require_resource_read(
         conversations.get_access_meta(id).await,
         caller,

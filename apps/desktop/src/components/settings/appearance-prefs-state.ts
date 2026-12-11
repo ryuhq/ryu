@@ -60,7 +60,7 @@ import type { AppearanceTreePreviewStyle } from "./appearance-tab-model.ts";
  */
 export function useAppearancePrefs() {
 	// A settings-search hit may name a row on a sub-page that is currently
-	// closed — and therefore not in the DOM the reveal polls. This says which
+	// closed, and therefore not in the DOM the reveal polls. This says which
 	// page to open first.
 	const pendingSubpage = usePendingSubpage("appearance");
 	const { isDesktop } = useAppSurface();

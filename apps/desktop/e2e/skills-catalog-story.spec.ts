@@ -1,12 +1,12 @@
 // Real-browser spec for the skills-catalog story (`e2e/harness/
 // skills-catalog-story.{html,tsx}`), which mounts the REAL shared
 // `SkillsCatalogSection` against a fake host that stores whatever id `select`
-// receives — including the empty string the layout sends on close.
+// receives, including the empty string the layout sends on close.
 //
 // What it certifies, none of which a type-check or a `renderToStaticMarkup` test
 // can see (the preview is a portaled dialog):
 //   • picking a skill opens the preview on THAT skill;
-//   • every dismissal — the X, Escape, the backdrop — actually closes it;
+//   • every dismissal (the X, Escape, the backdrop) actually closes it;
 //   • the closed state is closed, not a dialog stuck on "No skill selected".
 //
 // The bug: `hasSelection={selectedId != null}` with a close that sets `""`. The
@@ -28,7 +28,7 @@ const dialog = (page: import("@playwright/test").Page) =>
 	page.locator('[data-slot="dialog-content"]');
 
 /** The card's click target is a full-bleed overlay button labelled with the skill
- *  name — it covers the text, so clicking the text itself never lands. */
+ *  name, it covers the text, so clicking the text itself never lands. */
 function card(page: import("@playwright/test").Page, name: string) {
 	return page.getByRole("button", { name, exact: true });
 }
@@ -64,7 +64,7 @@ test.describe("skills catalog preview — open and close", () => {
 		// The regression's signature: a dialog that reopened itself with nothing
 		// selected. Assert the empty state is not on screen at all.
 		await expect(page.getByText("No skill selected")).toHaveCount(0);
-		// And the section is still usable — a second pick opens the preview again.
+		// And the section is still usable, a second pick opens the preview again.
 		await card(page, "CSV Tidy").click();
 		await expect(dialog(page)).toBeVisible();
 	});

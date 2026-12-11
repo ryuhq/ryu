@@ -27,7 +27,7 @@ impl ConversationStore {
     }
 
     /// Up to `limit` message ids on the parent chain walked up from `leaf`,
-    /// newest (the leaf) first. Reads ids only — no payloads, no decryption.
+    /// newest (the leaf) first. Reads ids only, no payloads, no decryption.
     pub(super) fn active_ancestor_ids_locked(
         conn: &Connection,
         conversation_id: &str,
@@ -202,7 +202,7 @@ impl ConversationStore {
     /// selected leaf, in chronological (root-first) order, each message annotated
     /// with its `sibling_index`/`sibling_count` for the version pager. Falls back
     /// to flat chronological order for conversations that have never been branched
-    /// (NULL leaf) — byte-identical to `get_messages` there.
+    /// (NULL leaf), byte-identical to `get_messages` there.
     pub async fn get_active_messages(&self, conversation_id: &str) -> Result<Vec<StoredMessage>> {
         let conn = self.conn.lock().await;
         let leaf: Option<String> = conn
@@ -228,12 +228,12 @@ impl ConversationStore {
         Ok(self.open_thread_rows(rows))
     }
 
-    /// How many versions share `parent` in `conversation_id` — the fan-out at a
+    /// How many versions share `parent` in `conversation_id`, the fan-out at a
     /// branch point, read for the `session_tree` hook payload.
     ///
     /// `IS` rather than `=`: the branch point of the very first user turn is the
     /// root bucket, where `parent_message_id` is NULL, and SQL `=` never matches
-    /// NULL — a naive `=` would report a first-turn edit as having no siblings at
+    /// NULL, a naive `=` would report a first-turn edit as having no siblings at
     /// all, which is exactly the case a version pager cares about.
     ///
     /// Fails open to `1` (a lone version): this count only decorates an
@@ -264,13 +264,13 @@ impl ConversationStore {
     /// Observation-only, in both directions: no directive can move a leaf, so the
     /// branch is already committed before the sandbox is even spawned, and every
     /// returned directive is dropped. Detached rather than awaited because an
-    /// edit/regenerate is a user-facing click on the UI's critical path — waiting
+    /// edit/regenerate is a user-facing click on the UI's critical path, waiting
     /// on a sandbox run there would cost latency for a signal nobody can act on in
     /// time. The global dispatcher's own DB-free `any_manifest_declares` gate makes
     /// the no-plugin case free, so a node without a `session_tree` plugin pays only
     /// this spawn.
     ///
-    /// Takes owned scalars — never `&self` and never the connection — because the
+    /// Takes owned scalars (never `&self` and never the connection) because the
     /// caller MUST have dropped the store mutex first. A hook is free to reach back
     /// into Core over HTTP; if the spawn happened under the lock, that call would
     /// block on a mutex the still-running caller holds.

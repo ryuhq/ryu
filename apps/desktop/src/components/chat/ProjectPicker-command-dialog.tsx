@@ -72,8 +72,8 @@ function isRemoveHitArea(target: EventTarget): boolean {
 }
 
 /** The project picker as a command dialog (search + recents + create actions +
- *  clear). Every project surface — the composer, the workspace bar, the sidebar's
- *  `+`, and the empty-state title — opens this same dialog. Reads/writes the
+ *  clear). Every project surface, the composer, the workspace bar, the sidebar's
+ *  `+`, and the empty-state title, opens this same dialog. Reads/writes the
  *  shared workspace store directly. */
 export function ProjectCommandDialog({
 	open,
@@ -173,7 +173,7 @@ function ProjectPickerContent({
 
 	// Removing here uses removeProject (not just removeRecentFolder) so the folder
 	// also disappears from the sidebar's Projects section and stays gone even if it
-	// still has conversations — both surfaces read the same store.
+	// still has conversations, both surfaces read the same store.
 	// The remove glyph is a non-focusable, aria-hidden hit area inside the option
 	// (never a nested control), so its click is intercepted on the option itself
 	// before cmdk turns it into a selection.
@@ -192,7 +192,7 @@ function ProjectPickerContent({
 	// cmdk keeps focus in the search box, so the hover-only remove glyph is not
 	// reachable from the keyboard. The highlighted row is removed by Delete (with
 	// the caret at the end of the search, where it would otherwise do nothing) or
-	// by Command/Meta+Backspace — the Finder "Move to Trash" chord — because Mac
+	// by Command/Meta+Backspace (the Finder "Move to Trash" chord) because Mac
 	// laptop keyboards have no forward Delete key without Fn.
 	const highlightedValue = useCommandState((state) => state.value);
 	const handleSearchKeyDown = useCallback(

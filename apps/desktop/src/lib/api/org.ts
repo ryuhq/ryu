@@ -3,7 +3,7 @@ import { z } from "zod";
 //
 // Typed reads for the org (workspace) roster surface. Like teams-billing.ts,
 // this targets the identity/control-plane server (:3000, BACKEND_URL) with the
-// Better-Auth session bearer token — org membership is a "what is allowed /
+// Better-Auth session bearer token, org membership is a "what is allowed /
 // shared" concern owned by the control plane (packages/api control-plane
 // router), not the Core node.
 //

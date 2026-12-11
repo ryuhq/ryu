@@ -13,7 +13,7 @@ import type { StepState } from "../types/timeline.ts";
  *
  * The part's own state says "still thinking" until its closing frame arrives,
  * and that frame is exactly what a crashed, cancelled or Core-restarted turn
- * never sends — so a payload-only reading shimmers and counts up forever,
+ * never sends, so a payload-only reading shimmers and counts up forever,
  * including days later when the thread is reopened. The chat's status is the
  * second opinion, and `getToolStatus` (utils/format-tool.ts) already fixes its
  * meaning for every other tool row: pending ONLY while the chat is streaming,

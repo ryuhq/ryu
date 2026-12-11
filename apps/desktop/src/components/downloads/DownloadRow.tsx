@@ -1,7 +1,7 @@
 // apps/desktop/src/components/downloads/DownloadRow.tsx
 //
-// One download row — kind glyph, progress, size/speed/ETA, and
-// pause/resume/cancel/retry controls — shared by the compact download tray
+// One download row: kind glyph, progress, size/speed/ETA, and
+// pause/resume/cancel/retry controls, shared by the compact download tray
 // (DownloadCenter) and the full DownloadsPage so both render an identical row.
 //
 // Built on the shared TrayRow grid, so a download sits in the same rhythm as an

@@ -59,7 +59,7 @@ pub struct SftMessage {
 }
 
 /// Build a reward-filtered SFT dataset (one JSON object per line) from the
-/// trainable rows. Pure: takes rows, returns JSONL — unit-testable.
+/// trainable rows. Pure: takes rows, returns JSONL, unit-testable.
 pub fn build_jsonl(rows: &[Experience]) -> String {
     let mut out = String::new();
     for r in rows {
@@ -131,7 +131,7 @@ pub async fn run_cycle_with_improvement(
         .await
         .context("collecting training set")?;
     // Defense-in-depth: drop any row whose conversation is excluded by PREF, not
-    // just the row flag — so an excluded chat can never enter the training set
+    // just the row flag, so an excluded chat can never enter the training set
     // even if a prior row-flip failed.
     let mut exclude_cache: HashMap<String, bool> = HashMap::new();
     let mut rows = Vec::with_capacity(candidate_rows.len());

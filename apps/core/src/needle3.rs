@@ -41,25 +41,25 @@ pub fn selector() -> Arc<NeedleSelector> {
 fn expected_wheel_sha256(platform: &str) -> Option<&'static str> {
     match platform {
         "macosx_11_0_arm64" => {
-            Some("17c2b9ff3c3f1238e0a26385cfda0780d120cda390594d7fc7e5b7f2a970ce95")
+            Some("161c3aacfb6e54443925b389a69eb58a1861e60af19bbdf8f39d89992c5d7436")
         }
         "macosx_11_0_x86_64" => {
-            Some("dc55a60b6803fbfd73fa50c09803df54bb47155dcdec74e5988c21838d5cc070")
+            Some("941883e51fb2530706f1a115a0ea0062bb37501edaad8a6f08b85e12c4f5ca76")
         }
         "manylinux2014_aarch64" => {
-            Some("0e6f0d04e42ac16f34661c7eaab027c87e1fdac294b3dbdb6ca5c9d0597398ab")
+            Some("fc0c550b64627ed20101d1ac6de736bf0d15fb592d649f24bacba4e7340fc3df")
         }
         "manylinux2014_x86_64" => {
-            Some("d23df1d0babeb7323dcaf860dfaf833bbd7d2229b205f691c05c9cbc6d3d3653")
+            Some("05770ef9a85686583968ea15f62f9ad44217e078efdaa99559d3208bb8a369b0")
         }
         "musllinux_1_2_aarch64" => {
-            Some("89ae29fb3f3dabd46e374581bd87f71b7d044a95b9bd65ede2b42688ade632f0")
+            Some("ec307274ed14d8a11be448e1546d3a330704a8d76a96a2f99de12ca14ed8ee64")
         }
         "musllinux_1_2_x86_64" => {
-            Some("1a3558242d7f252255efff3258fc81b2d47ea74eace862fda60f16fe684caa53")
+            Some("1b2f5f560fcf8d2033c0ade7ea48d8f2f228cb17f53331bf844fcceb955440e0")
         }
-        "win_amd64" => Some("3c012603a6bc5d7f36aa26da3d0819a8fa226dd40c7f242013b5e214a51168c7"),
-        "win_arm64" => Some("cadcd8ff7f18b47046c547cbc450dabe607c197db2855eb6497d615ff551db0f"),
+        "win_amd64" => Some("7d4467726814ab18d9ce32a8a5cc23d1198a2c0557c613a00bef738121903e2f"),
+        "win_arm64" => Some("dfa6f8c15ca979bbe7c3e0579efdd8bf7b7afc75355e063cd00e6ac7732c9896"),
         _ => None,
     }
 }

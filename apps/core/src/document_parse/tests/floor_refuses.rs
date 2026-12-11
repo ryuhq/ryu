@@ -4,7 +4,7 @@ use super::*;
 ///
 /// Both halves matter and neither implies the other: the path string alone
 /// could be a doc comment, and the handler alone could be a re-export. This
-/// pair is what failed before — the handler existed, carried its `utoipa`
+/// pair is what failed before, the handler existed, carried its `utoipa`
 /// annotation and was `pub`, and simply appeared in no route table, so the
 /// desktop's only reader of it 404'd and rendered an empty panel.
 #[test]
@@ -119,15 +119,15 @@ fn amp_entity_is_decoded_last_so_double_encoding_survives() {
 
 #[test]
 fn typed_floor_reports_a_lossy_decode_instead_of_hiding_it() {
-    // A line of prose with one byte from some other encoding in it — a latin-1
+    // A line of prose with one byte from some other encoding in it, a latin-1
     // accent, a truncated write. That is still a text file, so it decodes with the
     // compromise recorded rather than being refused.
     //
     // The fixture used to be `b"hi\xff"`, which no longer qualifies: one bad byte
     // in three is 33% of the decoded characters, over `MAX_REPLACEMENT_RATIO`, and
     // a file that is a third replacement characters is not a file whose text we
-    // recovered. The invariant this test is named for — a compromise is REPORTED,
-    // never silent — is unchanged and is what the assertions below still check.
+    // recovered. The invariant this test is named for, a compromise is REPORTED,
+    // never silent, is unchanged and is what the assertions below still check.
     let mut bytes = b"the colony subsists on native grasses".to_vec();
     bytes.push(0xff);
     bytes.extend_from_slice(b" and succulents.");
@@ -167,7 +167,7 @@ fn the_floor_refuses_bytes_that_are_not_text_rather_than_decoding_them_lossily()
 
 #[test]
 fn a_bomless_utf16_file_is_refused_rather_than_read_as_nul_separated_ascii() {
-    // UTF-16LE ASCII is `A\0B\0…`, which IS valid UTF-8 — so the strict arm used to
+    // UTF-16LE ASCII is `A\0B\0…`, which IS valid UTF-8, so the strict arm used to
     // accept it, with no warning at all, and store a string full of NULs. The NUL
     // probe runs before the UTF-8 arm precisely for this.
     let mut bytes = Vec::new();
@@ -221,7 +221,7 @@ fn typed_floor_reports_source_sha_of_the_input_bytes() {
 fn a_title_with_no_extension_reaches_the_floor_through_its_mime() {
     // The defect: `POST /api/spaces/:id/files` and `artifact.create` pass a
     // TITLE, so a plain-text note called `notes` answered `false` to the
-    // extension-keyed floor and was sent to a provider that would refuse it —
+    // extension-keyed floor and was sent to a provider that would refuse it,
     // `skipped/no_provider`, "install a document parser", for a file Core reads
     // itself in microseconds.
     assert!(!is_builtin_readable("notes"));
@@ -261,7 +261,7 @@ fn the_mime_fallback_never_redirects_a_binary_into_the_text_reader() {
     assert_eq!(mime_floor_name("archive", "application/zip"), None);
     // `application/octet-stream` is what `POST /api/spaces/:id/files` DEFAULTS to
     // when a client sends no mime, so a hit on it would widen the floor to every
-    // untyped upload — the single worst case.
+    // untyped upload, the single worst case.
     assert_eq!(mime_floor_name("notes", ""), None);
     // An extension that is already on the floor needs no fallback and gets none:
     // arm one has already claimed it.
@@ -271,14 +271,14 @@ fn the_mime_fallback_never_redirects_a_binary_into_the_text_reader() {
     //
     // This half is why the test was rewritten. Its name claims the fallback never
     // redirects a binary into the text reader, and every assertion above is about
-    // a binary-*declaring* input — the case the name check catches. It never fed
+    // a binary-*declaring* input, the case the name check catches. It never fed
     // binary bytes down the path the fallback ACCEPTS, which is the only path that
     // could break the invariant, and that path was broken the whole time: title and
     // mime are independent client input, so `notes` + `text/plain` holding a zip got
     // the floor name `notes.txt`, decoded lossily, and stored a page of replacement
     // characters as the document's contents.
     //
-    // The floor name is still handed out here — a title with no extension
+    // The floor name is still handed out here, a title with no extension
     // contradicts nothing, so there is nothing for `mime_floor_name` to refuse on.
     // The refusal is the decoder's, one layer down, and that is what this asserts.
     for (mime, bytes) in [

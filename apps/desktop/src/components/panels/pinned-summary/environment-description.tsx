@@ -158,7 +158,7 @@ export function EnvironmentDescription({
 
 	return (
 		<div className="flex flex-col gap-2">
-			{/* Project ▸ branch ▸ run mode — the SAME picker the composer's workspace
+			{/* Project ▸ branch ▸ run mode, the SAME picker the composer's workspace
 			    bar renders, in its `stacked` variant: three full-width rows rather
 			    than one inline chip, because this column is 288px wide. The panel
 			    used to mount three separate picker components here, which is how the

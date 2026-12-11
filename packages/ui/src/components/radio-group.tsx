@@ -2,6 +2,8 @@
 
 import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
+import { Tick02Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 
 import { cn } from "@ryu/ui/lib/utils.ts";
 
@@ -43,4 +45,35 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
 	);
 }
 
-export { RadioGroup, RadioGroupItem };
+/**
+ * A choice shown as one whole box: the box itself is the radio, so there is no
+ * separate dot to aim for. The picked box takes a stronger fill and a tick in
+ * its corner; nothing is outlined. Put the icon, title and description inside.
+ */
+function RadioGroupCard({
+	children,
+	className,
+	...props
+}: RadioPrimitive.Root.Props) {
+	return (
+		<RadioPrimitive.Root
+			className={cn(
+				"group/radio-card relative flex w-full cursor-pointer select-none items-start gap-3 rounded-xl bg-foreground/5 p-4 pe-10 text-start outline-none transition-colors duration-150 hover:bg-foreground/10 hover:duration-0 focus-visible:ring-3 focus-visible:ring-ring data-disabled:cursor-not-allowed data-disabled:opacity-50 data-checked:bg-primary/12 data-checked:hover:bg-primary/12",
+				className
+			)}
+			data-slot="radio-group-card"
+			render={<div />}
+			{...props}
+		>
+			{children}
+			<RadioPrimitive.Indicator
+				className="absolute end-3 top-3 grid size-5 place-content-center rounded-full bg-primary text-primary-foreground [&>svg]:size-3.5"
+				data-slot="radio-group-card-indicator"
+			>
+				<HugeiconsIcon icon={Tick02Icon} />
+			</RadioPrimitive.Indicator>
+		</RadioPrimitive.Root>
+	);
+}
+
+export { RadioGroup, RadioGroupCard, RadioGroupItem };

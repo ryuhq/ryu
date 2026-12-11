@@ -12,7 +12,7 @@ import { cn } from "@ryu/ui/lib/utils";
 import type { AgentIdentityMode } from "@ryuhq/core-client/agents";
 import { useId } from "react";
 
-// "How should this agent work?" — the three-way identity choice.
+// "How should this agent work?", the three-way identity choice.
 //
 // One presentational component for both places the choice is made: the first
 // step of the New agent dialog (`size="hero"`, the whole step is this

@@ -127,10 +127,6 @@ pub(crate) fn package_name(spec: &str) -> Option<&str> {
     valid.then_some(name)
 }
 
-pub(super) fn spec_follows_latest(spec: &str) -> bool {
-    package_name(spec).is_some_and(|name| spec == name || spec == format!("{name}@latest"))
-}
-
 pub(super) fn spec_key(spec: &str) -> String {
     spec.chars()
         .map(|char| {

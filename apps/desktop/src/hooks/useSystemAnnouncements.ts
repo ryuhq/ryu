@@ -3,7 +3,7 @@
 // Derives locally-generated "system" announcements from live connectivity signals
 // (Core / gateway reachability, the node protocol range) so they surface inside the
 // sidebar Announcements section using the same card design as admin-authored
-// announcements — instead of as floating page banners / persistent toasts. These
+// announcements, instead of as floating page banners / persistent toasts. These
 // are read-only status items: they appear while the condition holds and clear
 // themselves when it recovers, so they carry no read/dismiss state.
 
@@ -42,7 +42,7 @@ export function useSystemAnnouncements(): SystemAnnouncement[] {
 
 	const items: SystemAnnouncement[] = [];
 
-	// Still probing on first load — stay silent until there is a real answer.
+	// Still probing on first load, stay silent until there is a real answer.
 	if (loading) {
 		return items;
 	}
@@ -56,7 +56,7 @@ export function useSystemAnnouncements(): SystemAnnouncement[] {
 			accent: "var(--destructive)",
 			action: { label: "Open services", path: "/fleet" },
 		});
-		// Gateway/node checks are meaningless while Core is down — the item above
+		// Gateway/node checks are meaningless while Core is down, the item above
 		// already tells the whole story.
 		return items;
 	}

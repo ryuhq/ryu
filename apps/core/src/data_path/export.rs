@@ -4,7 +4,7 @@ use super::*;
 
 /// Zip the whole data folder `from` and write it, encrypted under `passphrase`,
 /// to `out`. Read-only on the data folder, so it's safe to call while Core is
-/// running (DB rows mid-write may land in an inconsistent snapshot — acceptable
+/// running (DB rows mid-write may land in an inconsistent snapshot, acceptable
 /// for a manual backup). Refuses (fails closed) without a usable passphrase.
 ///
 /// An export of the active data folder always carries its master key, retired

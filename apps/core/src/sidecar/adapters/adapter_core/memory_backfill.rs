@@ -6,7 +6,7 @@ use super::*;
 /// + indexed, so the steady-state cost is one cheap `recall` SELECT plus zero
 /// embeds.
 ///
-/// The chunk id is the `MemoryStore` fact id — this stable id is what makes the
+/// The chunk id is the `MemoryStore` fact id, this stable id is what makes the
 /// id-based dedup against the recency path work. Facts are indexed as
 /// `ChunkSource::Memory` (Space-less), the same source the recall memory half
 /// searches.

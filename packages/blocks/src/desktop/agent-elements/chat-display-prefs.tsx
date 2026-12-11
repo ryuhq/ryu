@@ -22,14 +22,14 @@ export interface ChatDisplayPrefs {
 	composerSendShortcut: ComposerSendShortcut;
 	/**
 	 * How much room the transcript gives each turn.
-	 * - "comfortable" (default): the full desktop chat — centred 880px column,
+	 * - "comfortable" (default): the full desktop chat, centred 880px column,
 	 *   generous padding, floating table of contents, pinned user message.
 	 * - "compact": the same components in a narrow surface (the island's mini
 	 *   chat, a companion popover). Tighter padding, no centring column, and the
 	 *   reading aids that need width (TOC, pinned bar) are dropped.
 	 *
 	 * This is the ONE knob that makes the desktop message list reusable in a small
-	 * surface — the alternative is a second transcript implementation that drifts
+	 * surface, the alternative is a second transcript implementation that drifts
 	 * every time the desktop one gains a part type.
 	 */
 	density: "comfortable" | "compact";
@@ -41,7 +41,7 @@ export interface ChatDisplayPrefs {
 	 * This is the "Tool detail" knob reaching past tool calls: a reply's code is
 	 * the same kind of bulk the Bash/Edit caps already govern, and capping it is
 	 * what makes the Compact level actually compact. Capped means SCROLLABLE, not
-	 * clipped — code the model wrote must always stay readable and selectable.
+	 * clipped, code the model wrote must always stay readable and selectable.
 	 * Default: false (capped).
 	 */
 	expandCodeBlocks: boolean;
@@ -71,7 +71,7 @@ export interface ChatDisplayPrefs {
 	 *
 	 * This is a VISIBILITY knob and the other four transcript-detail prefs
 	 * (`groupToolUses` / `expandFileEdits` / `expandCommands` /
-	 * `expandCodeBlocks`) are all EXPANSION knobs — no combination of them can
+	 * `expandCodeBlocks`) are all EXPANSION knobs, no combination of them can
 	 * express "not shown", which is why this is its own pref rather than another
 	 * derived preset. It overrides them: at None the expansion toggles have
 	 * nothing left to expand.
@@ -81,21 +81,21 @@ export interface ChatDisplayPrefs {
 	 *   as tool parts routed to `ThinkingTool`, so they go for free) and the app
 	 *   widget parts that attach to a tool call.
 	 * - KEPT: assistant text and every non-tool part (images, generated images,
-	 *   file/audio attachments), `type: "error"` parts, and — the one deliberate
-	 *   exception — tool rows that FAILED. A tool-only turn that died is the case
+	 *   file/audio attachments), `type: "error"` parts, and, the one deliberate
+	 *   exception, tool rows that FAILED. A tool-only turn that died is the case
 	 *   where hiding everything leaves the user staring at a silent gap, and a
 	 *   turn-level error part is not always produced. The cost, accepted: a
 	 *   transient failure the agent retried and recovered from still shows one
 	 *   row at None.
 	 * - KEPT: the "interrupted" marker. Interruption is turn STATUS, not tool
 	 *   detail, and it now rides on the message as `_interrupted` metadata
-	 *   rather than as a text part — so the message list counts an interrupted
+	 *   rather than as a text part, so the message list counts an interrupted
 	 *   message as visible content in its own right. Without that, a turn that
 	 *   died with nothing but hidden tool work would vanish at None and take its
 	 *   crash notice with it.
 	 * - UNAFFECTED: the pinned summary (Cowork context) panel and the subagent
 	 *   panels. Those derive their own rollups straight from the message parts
-	 *   and never read this context — showing what the agent did IS their whole
+	 *   and never read this context, showing what the agent did IS their whole
 	 *   job, and blanking a panel the user deliberately opened would leave it
 	 *   empty rather than clean. None is a TRANSCRIPT setting.
 	 *
@@ -109,7 +109,7 @@ export interface ChatDisplayPrefs {
 	 * token counts, tokens/sec, first-response time and the turn's duration
 	 * (`data-ryu-stats` for local engines, `data-acp-usage` for ACP agents).
 	 *
-	 * Default: FALSE. This is a developer readout — most turns run against agents
+	 * Default: FALSE. This is a developer readout, most turns run against agents
 	 * that report no token usage at all, and the numbers mean different things per
 	 * transport. Note the cost of the default: with it off, a live ACP turn shows
 	 * no token counter, which is the transcript's only in-line liveness cue. That
@@ -125,7 +125,7 @@ export interface ChatDisplayPrefs {
 	 * When true, opening a conversation jumps the transcript to the newest message
 	 * instead of leaving it wherever the scroller happened to settle while the
 	 * history was still loading. The jump fires once per conversation (on mount,
-	 * on hydration, and when the surface first gains layout — a tab restored
+	 * on hydration, and when the surface first gains layout, a tab restored
 	 * behind `display:none` has none), never mid-read. Default: true.
 	 */
 	openAtBottom: boolean;
@@ -157,7 +157,7 @@ const DEFAULT_PREFS: ChatDisplayPrefs = {
 	// Must equal APPEARANCE_DEFAULTS.hideToolDetail in
 	// apps/desktop/src/lib/appearance-settings.ts AND the usePersistedToggle
 	// default in apps/desktop/src/components/chat/ChatDisplayPrefsProvider.tsx.
-	// Three defaults, one value — two that disagree means the slider and the
+	// Three defaults, one value, two that disagree means the slider and the
 	// transcript disagree until the user touches the setting.
 	hideToolDetail: false,
 	openAtBottom: true,

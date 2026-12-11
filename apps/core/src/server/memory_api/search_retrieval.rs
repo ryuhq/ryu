@@ -17,7 +17,7 @@ pub(in crate::server) async fn search_retrieval(
     Json(body): Json<RetrievalSearchBody>,
 ) -> axum::response::Response {
     // This returns RAG chunks of SPACE/DOCUMENT content. It took no caller at all, so
-    // on an org-bound node any holder of the node token — signed in or not — could
+    // on an org-bound node any holder of the node token (signed in or not) could
     // pull document text out of every user's spaces.
     //
     // What this closes: the TOKENLESS bypass. An anonymous or non-member caller on a
@@ -27,7 +27,7 @@ pub(in crate::server) async fn search_retrieval(
     // Two gates run: coarse RBAC (tokenless caller on a bound node → 403), then the
     // per-caller tenancy filter threaded into `RetrievalOptions` below. The filter
     // (`memory_tenancy_allows` / `space_tenancy_allows`) is what stops a signed-in
-    // member retrieving a colleague's user-scope memory or private document chunks —
+    // member retrieving a colleague's user-scope memory or private document chunks,
     // the content-escape path the earlier build could not close because nothing
     // stamped an owner. Now every memory/Space chunk carries a denormalized owner.
     if let Err(status) = enforce_permission(

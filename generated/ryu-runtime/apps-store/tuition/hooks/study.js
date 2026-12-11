@@ -5,11 +5,11 @@
 // This file is a FRAGMENT, not an ES module: Core splices it into an async IIFE
 // (apps/core/src/plugin_host/mod.rs `build_hook_program`) and it `return`s a hook
 // directive. That is why a top-level `return` is correct here, and why
-// apps-store/*/hooks is excluded from Biome — a module parser rejects it.
+// apps-store/*/hooks is excluded from Biome, a module parser rejects it.
 //
 // What this is: "Study mode". When an assistant turn actually teaches you
 // something, the facts it taught become CANDIDATE review items for the active
-// subject. Candidates are never accepted here — a person accepts or rejects them
+// subject. Candidates are never accepted here, a person accepts or rejects them
 // in the companion, and only then do they become items the mastery model grades
 // you on. That restraint is the whole design: a deck you did not choose is a deck
 // you stop trusting, and the posterior it produces is then worthless.
@@ -31,7 +31,7 @@
 // per-subject key, because the only verbs available are get/set/delete/keys:
 // with a shared key, two turns in flight would read-modify-write over each other,
 // and a write landing between the sidecar's `get` and its `delete` would be
-// deleted unread. One key per turn makes both races impossible — a write during a
+// deleted unread. One key per turn makes both races impossible, a write during a
 // drain is simply picked up on the next tick.
 //
 // Cost discipline: the checks below run cheapest-first, so a turn that cannot
@@ -58,7 +58,7 @@ if (!(ctx.flags && ctx.flags["io.ryu.tuition"])) {
 }
 
 // A short turn is not a lesson. Checked before anything that costs a round-trip:
-// "sure, done — the file is updated" is the common case, and a hook that
+// "sure, done: the file is updated" is the common case, and a hook that
 // manufactures cards from it poisons the deck faster than a bad model would.
 const turnText = textSinceLastUserMessage(ctx.transcript || []);
 if (turnText.length < MIN_TURN_CHARS) {
@@ -158,7 +158,7 @@ async function preference(key) {
 
 /**
  * Reduce an id to the alphabet the KV key template can carry unambiguously.
- * Empty (or all-punctuation) input yields "", which the caller treats as unset —
+ * Empty (or all-punctuation) input yields "", which the caller treats as unset,
  * a key with a blank segment would be undrainable at the other end.
  */
 function sanitizeId(value) {
@@ -174,8 +174,8 @@ function uniqueSuffix() {
 }
 
 /**
- * The model's reply as a bounded candidate list. Any doubt — a fence it did not
- * strip, prose around the array, a non-array, a member missing a side — yields
+ * The model's reply as a bounded candidate list. Any doubt, a fence it did not
+ * strip, prose around the array, a non-array, a member missing a side, yields
  * [], because a malformed extraction is indistinguishable from an invented one
  * and both belong nowhere near the deck.
  */
@@ -226,7 +226,7 @@ function clamp(value, limit) {
 }
 
 /**
- * Everything the assistant said since the last user message — the whole turn,
+ * Everything the assistant said since the last user message, the whole turn,
  * including the extra turns a `continue` directive looped through. Bounded from
  * the END: when a turn is enormous, its closing passages are the ones that state
  * the conclusions worth remembering.

@@ -143,7 +143,7 @@ interface AuroraProps {
 	time?: number;
 }
 
-/** Brand landing gradient — all 8 stops with CSS gradient positions. */
+/** Brand landing gradient: all 8 stops with CSS gradient positions. */
 export const FOOTER_AURORA_COLOR_STOPS: AuroraColorStop[] = [
 	{ color: "#00FCB9", position: 0 }, // rgb(0, 252, 185)
 	{ color: "#00BAF4", position: 0.14 }, // rgb(0, 186, 244)
@@ -279,7 +279,7 @@ export default function Aurora({
 
 		const geometry = new Triangle(gl);
 		// The shader takes position only; drop the unused uv attribute so OGL
-		// does not upload it. `delete` rather than assigning `undefined` — the
+		// does not upload it. `delete` rather than assigning `undefined`, the
 		// attribute map's values are `Partial<Attribute>`, not optional.
 		if (geometry.attributes.uv) {
 			// biome-ignore lint/performance/noDelete: OGL must not upload the unused attribute.

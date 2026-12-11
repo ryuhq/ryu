@@ -1,6 +1,6 @@
 import { runSummarySchema } from "../../src/lib/api/run-wire-contracts.ts";
 import proofStyles from "./contributed-section-story.module.css";
-// Standalone browser story for the REAL `DynamicSidebarSection` — the generic
+// Standalone browser story for the REAL `DynamicSidebarSection`, the generic
 // renderer behind every app-contributed `sidebar_sections` entry. Mounts it with
 // the Agent Status app's actual "Working" spec and a stubbed `fetch` standing in
 // for Core's `/api/runs`, so the whole declarative path runs for real: source
@@ -12,7 +12,7 @@ import proofStyles from "./contributed-section-story.module.css";
 // A type-check cannot see it, and the mapping helpers are already unit-tested in
 // `packages/app-host/src/views.test.ts`.
 //
-// The only stubs are the two seams a section cannot supply itself — `fetch` (no
+// The only stubs are the two seams a section cannot supply itself, `fetch` (no
 // Core here) and the tabs context (its provider needs the app's whole provider
 // tree). Everything between them is the shipping component.
 

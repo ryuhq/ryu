@@ -6,7 +6,7 @@
 //
 // Why a badge and not more label text: the download center mixes engines,
 // weights, adapters, tool binaries and unpack steps, and the only thing that used
-// to distinguish them was a parenthetical some call sites bothered to append —
+// to distinguish them was a parenthetical some call sites bothered to append,
 // "nomic-embed-text-v1.5 (embedding model)" got one, "whisper.cpp" and
 // "OuteTTS" got nothing, and Kokoro sent the same string for two different files.
 // Core now tags every task with a structured `role`; this maps that to one short
@@ -20,7 +20,7 @@
 import type { DownloadKind, DownloadRole } from "@/src/lib/api/downloads.ts";
 import { ggufFileRole } from "./friendly.ts";
 
-/** Visual tone for a badge — the same vocabulary the catalog tokens use. */
+/** Visual tone for a badge, the same vocabulary the catalog tokens use. */
 export type BadgeTone =
 	| "neutral"
 	| "blue"
@@ -33,7 +33,7 @@ export type BadgeTone =
 export interface DownloadBadge {
 	label: string;
 	tone: BadgeTone;
-	/** Hover explanation — what this artifact actually does. */
+	/** Hover explanation: what this artifact actually does. */
 	tooltip: string;
 }
 
@@ -195,7 +195,7 @@ function refineFromLabel(
 // The role parentheticals Core appends to a label. Now that the badge carries the
 // type, repeating it in the name reads as a stutter ("Nomic Embed Text V1.5 ·
 // embedding model" next to an "Embedding" badge), so it is stripped for display
-// only — the raw label is still what the row's hover shows.
+// only, the raw label is still what the row's hover shows.
 const ROLE_SUFFIX_RE =
 	/\s*\((chat|embedding|reranker|classifier|vision adapter|speech|voice)\s*(model|adapter)?\)\s*$/i;
 

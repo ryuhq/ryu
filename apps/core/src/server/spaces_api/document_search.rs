@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `GET /api/spaces/search` — literal global search over visible Space metadata
+/// `GET /api/spaces/search`: literal global search over visible Space metadata
 /// and document text. This is intentionally separate from per-Space RAG search:
 /// the palette needs fast, predictable lexical recall and must still work when no
 /// embedding model is available.
@@ -52,7 +52,7 @@ pub(in crate::server) async fn search_space_documents(
 }
 
 /// The seeded system-space NAME an app's documents live in. There is no server-side
-/// app→space link yet — the association is the space NAME, seeded at boot in
+/// app→space link yet, the association is the space NAME, seeded at boot in
 /// `main.rs` (`ensure_system_space("Canvas"/"Whiteboard"/…)`), so the mapping lives
 /// here. An app not in this map has no document space (its section shows nothing).
 pub(in crate::server) fn app_space_name(plugin_id: &str) -> Option<&'static str> {
@@ -63,7 +63,7 @@ pub(in crate::server) fn app_space_name(plugin_id: &str) -> Option<&'static str>
     }
 }
 
-/// `GET /api/apps/:id/docs` — an app's documents (kind `app:<id>`, isolated by
+/// `GET /api/apps/:id/docs`: an app's documents (kind `app:<id>`, isolated by
 /// `app_list_docs`) in its seeded Space, shaped for a sidebar section's declarative
 /// `source`: `{ documents: [{ id, title, space_id, updated_at }] }`.
 pub(in crate::server) async fn list_app_docs(
@@ -116,7 +116,7 @@ pub(in crate::server) struct CreateAppDocBody {
     pub(in crate::server) title: Option<String>,
 }
 
-/// `POST /api/apps/:id/docs` (`{ title? }`) — create a doc of kind `app:<id>` in the
+/// `POST /api/apps/:id/docs` (`{ title? }`), create a doc of kind `app:<id>` in the
 /// app's Space and return `{ id, space_id }`, so a section's "+" can create-and-open.
 pub(in crate::server) async fn create_app_doc(
     State(state): State<ServerState>,

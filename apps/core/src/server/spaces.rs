@@ -1,17 +1,17 @@
 //! Core's kernel side of the extracted [`ryu_spaces`] seam.
 //!
-//! The `ryu-spaces` crate owns the Spaces primitive — the `SpaceStore` (sqlite-vec
+//! The `ryu-spaces` crate owns the Spaces primitive, the `SpaceStore` (sqlite-vec
 //! `vec0` vector store + content-addressed blob store), documents/chunks schema,
-//! the per-space embedder, and the GraphRAG (entity/relation) retrieval strategy —
+//! the per-space embedder, and the GraphRAG (entity/relation) retrieval strategy,
 //! all built from plain config, with ZERO dependency on `apps/core`. What it
-//! deliberately cannot own — because they are kernel couplings — are the four reads
+//! deliberately cannot own (because they are kernel couplings) are the four reads
 //! that decide *which* embedder/reranker/graph-model is active, *where* the db and
 //! blobs live, *who* owns a row, and how a row's access metadata maps back to the
 //! shared ACL type:
 //!
 //!   - the model registry ([`crate::registry::ModelRegistry`]) + the single RAG
 //!     resolver ([`crate::rag_host`]) that mint the embedder/reranker (so a
-//!     per-space embedder still follows an embed-provider swap — the per-space
+//!     per-space embedder still follows an embed-provider swap, the per-space
 //!     gotcha stays a `RagProvider`/`Embedder` INSTANCE the store holds);
 //!   - the default `~/.ryu` db + blob paths ([`crate::paths::ryu_dir`]);
 //!   - the org/account lookup for the pre-tenancy backfill + background writers
@@ -22,7 +22,7 @@
 //!
 //! This is a re-export shim (the crate types stay reachable at the historical
 //! `crate::server::spaces::*` path used across ~60 sites) plus the Core-side wiring
-//! above. It holds NO Spaces business logic — that all moved to the crate.
+//! above. It holds NO Spaces business logic, that all moved to the crate.
 //!
 //! Mirrors the `search_host`/`rag_host` precedent (kernel wiring the extracted
 //! crate can't own), by *constructor injection* like `ryu-storage`.
@@ -200,7 +200,7 @@ fn backfill_owner() -> Option<(String, String)> {
     }
 }
 
-/// The owner a BACKGROUND writer stamps — a path that creates a space/document with
+/// The owner a BACKGROUND writer stamps, a path that creates a space/document with
 /// no HTTP caller (clips/meetings auto-file, the plugin bridge, canvas migration).
 /// Resolves EXACTLY as the open-time backfill does: on an org-bound node the local
 /// vault owner, on an unbound personal node [`DocOwner::unattributed`]
@@ -220,7 +220,7 @@ pub fn background_owner() -> DocOwner {
 }
 
 /// Open (or create) the Spaces store at the default `~/.ryu/spaces.db` path using
-/// the node's model registry — the ServerState field origin. Resolves the embedder +
+/// the node's model registry, the ServerState field origin. Resolves the embedder +
 /// dims + graph-extraction implementation + reranker through the single RAG resolver,
 /// uses the default blob root, and runs the tenancy backfill with the Core-resolved
 /// owner.
@@ -285,7 +285,7 @@ pub async fn doc_access_meta(store: &SpaceStore, doc_id: &str) -> Result<Option<
 }
 
 /// Read a Space's access metadata and map it into the shared [`ResourceTenancy`]
-/// the `resource_access` row-gate expects — the twin of [`doc_access_meta`] for the
+/// the `resource_access` row-gate expects, the twin of [`doc_access_meta`] for the
 /// `delete_space` write gate. A system space (`system = 1`, NULL owner) maps to an
 /// owner-less tenancy which `resource_access` denies on a bound node, so a
 /// node-singleton system space is not user-deletable over HTTP (the danger-zone

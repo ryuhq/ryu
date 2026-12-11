@@ -2,7 +2,7 @@
 //!
 //! Expo push tokens are kernel notification-delivery state (used by the app-inbox
 //! deliver, monitor alerts, and approval pings), so registration is served here on
-//! the notify surface — NOT on the monitors router (which is moving out-of-process).
+//! the notify surface, NOT on the monitors router (which is moving out-of-process).
 //! Relocated from `/api/monitors/push-tokens`.
 
 use axum::{
@@ -40,7 +40,7 @@ pub struct PushTokenBody {
     pub locale: Option<String>,
 }
 
-/// `POST /api/notifications/push-tokens` — register a mobile Expo push token.
+/// `POST /api/notifications/push-tokens`: register a mobile Expo push token.
 #[utoipa::path(
     post,
     path = "/api/notifications/push-tokens",
@@ -96,7 +96,7 @@ pub async fn register_push_token(
     }
 }
 
-/// `DELETE /api/notifications/push-tokens/:token` — unregister a push token.
+/// `DELETE /api/notifications/push-tokens/:token`: unregister a push token.
 #[utoipa::path(
     delete,
     path = "/api/notifications/push-tokens/{token}",

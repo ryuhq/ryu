@@ -30,10 +30,11 @@ pub(super) async fn open_agent_runtime(offline_test_bootstrap: bool) -> AgentRun
     let catalog = Arc::new(crate::catalog::CatalogManager::new());
     let auth_state = Arc::new(Mutex::new(auth::AuthState::new()));
     // The registry snapshot below is frozen for the process lifetime, so the ACP
-    // registry cache has to exist BEFORE it is built — otherwise a cold first
+    // registry cache has to exist BEFORE it is built, otherwise a cold first
     // launch serves only the hardcoded curated agents until the next restart.
-    // Bounded and best-effort; see `ensure_registry_cached`.
-    if !offline_test_bootstrap {
+    // Bounded and best-effort; see `ensure_registry_cached`. Sealed mode skips
+    // this fetch and serves the disk cache or the bundled agents.
+    if !offline_test_bootstrap && !crate::network_mode::is_sealed() {
         crate::sidecar::agents::acp_registry::ensure_registry_cached().await;
     }
     let agent_registry = Arc::new(AcpAgentRegistry::new());
@@ -117,7 +118,7 @@ pub(super) async fn open_core_stores(agent_store: &crate::agents::AgentStore) ->
     };
     // Full-text (FTS5) message index backing the FTS session-search recall layer.
     // Opened best-effort (fail-open, same as the semantic index): if the FTS table
-    // can't be created, conversations still work — the FTS recall source just
+    // can't be created, conversations still work, the FTS recall source just
     // returns no index. Population is lazy-on-search and disabled by default, so wiring the
     // index here materializes nothing until a user opts into FTS recall.
     let conversations = match search_host::open_default_message_fts() {
@@ -138,7 +139,7 @@ pub(super) async fn open_core_stores(agent_store: &crate::agents::AgentStore) ->
         Ok(store) => store,
         Err(e) => boot_fail!("failed to open spaces store: {e:#}"),
     };
-    // Ensure the default, undeletable "Artifacts" system space exists — where chat
+    // Ensure the default, undeletable "Artifacts" system space exists, where chat
     // artifacts and agent-generated files (pptx/xlsx/csv/pdf/html/png) are filed.
     if let Err(e) = spaces
         .ensure_system_space("Artifacts", Some("Files created by Ryu and agents"))
@@ -146,7 +147,7 @@ pub(super) async fn open_core_stores(agent_store: &crate::agents::AgentStore) ->
     {
         tracing::warn!("failed to ensure Artifacts system space: {e:#}");
     }
-    // Ensure the default, undeletable "Uploads" system space — where **user**-
+    // Ensure the default, undeletable "Uploads" system space, where **user**-
     // initiated files land (chat attachments, page/editor media, `ui.uploadFile`).
     // Twin of Artifacts (agent-created). Seeded here so it exists even if Spaces
     // UI is disabled; the ungated `/api/uploads` surface writes into it.
@@ -170,14 +171,14 @@ pub(super) async fn open_core_stores(agent_store: &crate::agents::AgentStore) ->
         Ok(None) => {}
         Err(e) => tracing::warn!("failed to seed Jay Jr. knowledge space: {e:#}"),
     }
-    // NOTE — "Clips" / "Canvas" / "Whiteboard" are DELIBERATELY not seeded here.
+    // NOTE: "Clips" / "Canvas" / "Whiteboard" are DELIBERATELY not seeded here.
     //
     // All three used to be `ensure_system_space`d unconditionally on every boot,
     // right next to Artifacts/Uploads. That was wrong in a way the Artifacts and
     // Uploads seeds are not: those two back **kernel** surfaces that run whatever
     // the user has installed (agent file output; the ungated `/api/uploads`
-    // mount). Clips/Canvas/Whiteboard back three OPT-IN APPS — `@ryu/clips`,
-    // `@ryu/canvas`, `@ryu/whiteboard`, none of them pre-installed — so seeding their
+    // mount). Clips/Canvas/Whiteboard back three OPT-IN APPS, `@ryu/clips`,
+    // `@ryu/canvas`, `@ryu/whiteboard`, none of them pre-installed, so seeding their
     // Spaces created three
     // undeletable, permanently empty Spaces on machines whose owner had never
     // installed the apps and could not delete them (`ensure_system_space` marks
@@ -186,17 +187,17 @@ pub(super) async fn open_core_stores(agent_store: &crate::agents::AgentStore) ->
     // read as "Ryu keeps re-creating Spaces I deleted".
     //
     // Nothing needs the eager create; every writer already get-or-creates by name:
-    //   - Canvas/Whiteboard — `server::mod::{list_app_docs, create_app_doc}` call
+    //   - Canvas/Whiteboard: `server::mod::{list_app_docs, create_app_doc}` call
     //     `ensure_system_space(app_space_name(id))` on every `/api/apps/:id/docs`
     //     request, so the Space appears the first time the app lists or creates a
     //     board and not before.
-    //   - Clips — filing is `ClipsHost::store_clip`, documented as an idempotent
+    //   - Clips: filing is `ClipsHost::store_clip`, documented as an idempotent
     //     get-or-create at file-time. Core has no in-process `CoreClipsHost` at
     //     all any more (see the note above `clips` routes in `server::mod`), so on
     //     the current build this Space had no writer whatsoever.
     //
     // The one thing that genuinely had to run at boot is the legacy-canvas import,
-    // and only for a user who actually has a legacy store — so it is gated on that
+    // and only for a user who actually has a legacy store, so it is gated on that
     // instead of on nothing. `has_pending_legacy_canvases` is a cheap directory
     // read that is false on every install that never used the pre-App canvas.
     // Older builds kept each imported board as plaintext `*.json.migrated`

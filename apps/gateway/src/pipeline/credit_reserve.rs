@@ -6,7 +6,7 @@ use super::*;
 /// Factored out of the gate so the RESERVATION is taken against exactly the
 /// number the gate approved. Deriving them separately is how a request gets
 /// admitted against pooled grant money and then reserved against the
-/// unrestricted balance — two different figures, and the mismatch would surface
+/// unrestricted balance, two different figures, and the mismatch would surface
 /// as spurious 402s for tenants whose money is mostly in grants.
 /// What [`enforce_budget`] hands back.
 ///
@@ -14,7 +14,7 @@ use super::*;
 /// tuple because of the third member: `reservation` is an RAII permit whose
 /// DROP releases the org's claimed headroom, so where it lives is load-bearing
 /// rather than incidental. A tuple invites `let (budget, alert) = …?;`, which
-/// silently drops a third element — releasing the claim the instant it was taken
+/// silently drops a third element, releasing the claim the instant it was taken
 /// and turning the whole mechanism into a no-op that still compiles and still
 /// passes every test that does not run two requests at once. Naming the field
 /// makes ignoring it something you have to write down.
@@ -160,7 +160,7 @@ pub(super) fn spent_since_resolve(
 
 /// What THIS request is expected to cost, in micro-USD, for reservation only.
 ///
-/// Never bills anything — the authoritative charge is the post-call debit
+/// Never bills anything: the authoritative charge is the post-call debit
 /// against the real ledger. This exists solely to decide who may start.
 ///
 /// The basis is `max_tokens` at the flat `control_plane.cost_per_1k_micro_usd`
@@ -169,7 +169,7 @@ pub(super) fn spent_since_resolve(
 /// their input separately ([`inference_governance::reserve_input_credit`]).
 /// Text completions use [`chat_reservation_estimate_micro_usd`], which adds the
 /// prompt and prices both at the routed model's rates. For OpenRouter the true
-/// cost only arrives with the response. The floor is what bounds a burst — see
+/// cost only arrives with the response. The floor is what bounds a burst, see
 /// [`crate::config::CreditsConfig::min_reserve_micro_usd`].
 ///
 /// A request that names no `max_tokens` gets the floor rather than zero. Zero
@@ -248,10 +248,10 @@ pub(super) fn chat_reservation_estimate_micro_usd(
 /// as an unknown field.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum OutputCeiling {
-    /// A chat/text-completion body — clamp its token ceiling to what the wallet
+    /// A chat/text-completion body: clamp its token ceiling to what the wallet
     /// can actually pay for.
     Clamp,
-    /// An image/video/other body — leave it alone.
+    /// An image/video/other body: leave it alone.
     Untouched,
 }
 
@@ -263,7 +263,7 @@ pub(super) enum OutputCeiling {
 ///
 /// Saturates to `u64::MAX` when the node charges nothing per token (a rate of
 /// zero divides into any balance infinitely), which the caller reads as "no
-/// affordability limit" — correct, because a node that meters nothing cannot
+/// affordability limit", correct, because a node that meters nothing cannot
 /// overdraw anyone.
 pub(super) fn affordable_output_tokens(
     state: &AppState,
@@ -273,7 +273,7 @@ pub(super) fn affordable_output_tokens(
     // PER-MODEL, not the flat blended rate. Output prices span roughly 500x
     // across the catalog, so a single rate made this ceiling far too generous on
     // exactly the frontier models where an overdraft is worth having, and
-    // needlessly tight on cheap ones — truncating completions the org could
+    // needlessly tight on cheap ones, truncating completions the org could
     // always afford. Falls back to the flat rate when the model is not in the
     // price table.
     let per_1k = state
@@ -294,7 +294,7 @@ pub(super) fn affordable_output_tokens(
 /// CLAMP THIS REQUEST'S OUTPUT CEILING TO WHAT THE WALLET CAN PAY FOR.
 ///
 /// The hole this closes: metering is post-paid, and a request that names no
-/// `max_tokens` reserved only `min_reserve_micro_usd` — a flat $0.01 that bounds
+/// `max_tokens` reserved only `min_reserve_micro_usd`, a flat $0.01 that bounds
 /// CONCURRENCY, not cost. So an org holding one cent could front a single
 /// arbitrarily expensive completion, and the overdraft was limited only by how
 /// much the model felt like generating. Prepaid credit is supposed to be a hard
@@ -307,7 +307,7 @@ pub(super) fn affordable_output_tokens(
 /// the org can pay, so the reservation that follows is an honest claim rather
 /// than a floor standing in for one.
 ///
-/// INJECTION, NOT REJECTION — deliberately, and a departure from the original
+/// INJECTION, NOT REJECTION: deliberately, and a departure from the original
 /// spec in `docs/pricing-remaining-work.md`, which called for a MANDATORY
 /// `max_output_tokens`. Refusing every request that omits one would 402 every
 /// existing managed client the moment this shipped, to fix a problem the client
@@ -319,12 +319,12 @@ pub(super) fn affordable_output_tokens(
 /// NET OF IN-FLIGHT CLAIMS. The headroom is the org's whole remaining balance,
 /// and `try_reserve` is what subtracts the requests already running. Clamping
 /// against the gross figure would let three concurrent unbounded requests each
-/// size themselves at the full balance — the first would claim all of it and its
+/// size themselves at the full balance, the first would claim all of it and its
 /// siblings would 402, which is not a bound, it is a race. Subtracting
 /// `in_flight_micro_usd` first means concurrent requests each get a smaller
 /// honest ceiling instead. A claim landing between this read and `try_reserve`
 /// only makes the ceiling generous, and `try_reserve` still refuses
-/// authoritatively — so the residual race degrades to today's behaviour rather
+/// authoritatively, so the residual race degrades to today's behaviour rather
 /// than past it.
 ///
 /// NET OF THE PROMPT TOO. Prompt tokens are billed before any output is, so
@@ -392,7 +392,7 @@ pub(super) fn clamp_output_ceiling(
         "max_tokens"
     };
     let requested = body.get(key).and_then(Value::as_u64).unwrap_or(0);
-    // `0`/absent means "no ceiling stated", which is the unbounded case — give it
+    // `0`/absent means "no ceiling stated", which is the unbounded case, give it
     // the affordable one. Otherwise only ever lower, never raise: a client asking
     // for less than it can afford is stating a preference, not a budget.
     let effective = if requested == 0 {

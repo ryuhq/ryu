@@ -9,7 +9,7 @@
 // unreachable node, or a malformed payload all resolve to an empty list, which
 // means every surface simply keeps rendering its built-in screen.
 //
-// The list is refetched on a node switch and on demand via `reload()` — an action
+// The list is refetched on a node switch and on demand via `reload()`, an action
 // that enables/disables a plugin changes the feed, and Core broadcasts that on the
 // `system:plugins` realtime room the desktop subscribes to; the terminal does not
 // hold a realtime subscription today, so `reload()` is the manual seam.
@@ -38,7 +38,7 @@ type SlashCommandLoadState = "error" | "loading" | "ready";
 interface ContributionsContextValue {
 	/** True until the first fetch settles. The generic `/plugin-view` surface shows a
 	 *  spinner on it rather than claiming the view is missing; the built-in surfaces
-	 *  deliberately do NOT gate on it — they render their own screen immediately and
+	 *  deliberately do NOT gate on it, they render their own screen immediately and
 	 *  swap once a claim arrives, which beats a shell-wide loading flash. */
 	loading: boolean;
 	/** Refetch the feed (after a plugin enable/disable, or on user request). */
@@ -52,7 +52,7 @@ interface ContributionsContextValue {
 }
 
 /** Stable empty payload so an unreachable Core yields an identical reference every
- *  render — keeps consumer effects from re-running on nothing. */
+ *  render, keeps consumer effects from re-running on nothing. */
 const EMPTY: ContributedView[] = [];
 const EMPTY_COMMANDS: ContributedSlashCommand[] = [];
 
@@ -185,7 +185,7 @@ export function useContributions(): ContributionsContextValue {
 /** The contributed view that CLAIMS a built-in surface (`viewClaimingSurface`, which
  *  matches the reserved `surface:<id>` view id), or undefined when no enabled app
  *  declares one. This is the ONE call a built-in surface makes to hand itself over:
- *  `const contributed = useSurfaceView("calendar")` — render the contributed view
+ *  `const contributed = useSurfaceView("calendar")`, render the contributed view
  *  when it is there, keep the hand-written screen when it is not. Nothing about the
  *  app is named on this side of the seam. */
 export function useSurfaceView(surfaceId: string): ContributedView | undefined {

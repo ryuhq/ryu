@@ -106,7 +106,7 @@ fn agent_provider_access_header_parses_and_narrows() {
     );
 }
 
-/// A locked node ignores the preference wholesale — the `[node_routing]`
+/// A locked node ignores the preference wholesale, the `[node_routing]`
 /// lever, mirroring `[prompt_cache].allow_request_override`.
 #[tokio::test]
 async fn a_locked_node_ignores_the_preference_end_to_end() {
@@ -139,7 +139,7 @@ async fn a_locked_node_ignores_the_preference_end_to_end() {
 }
 
 /// The polarity of the credit gate `clamped_fallback_chain` hands the clamp
-/// (`preflight_credit_gate(..).is_none()` — `Some(err)` means REJECTED) is
+/// (`preflight_credit_gate(..).is_none()`, `Some(err)` means REJECTED) is
 /// expressed in exactly ONE place in production. A unit test that writes its
 /// own closure cannot pin it: inverting the adapter leaves such a test green
 /// while every reorder starts promoting providers the org cannot pay for.
@@ -147,7 +147,7 @@ async fn a_locked_node_ignores_the_preference_end_to_end() {
 /// So this drives the real thing through `run()`. The setup is the segregated
 /// credit-pool case, which is also the only shape where the bug is reachable:
 /// the org has grant money in the PRIMARY's pool (so `enforce_budget` admits
-/// the request — it gates the primary's pool only) and nothing unrestricted,
+/// the request, it gates the primary's pool only) and nothing unrestricted,
 /// so the preferred fallback in a DIFFERENT pool is unfunded and must not be
 /// promoted ahead of the fleet's own next choice.
 #[tokio::test]
@@ -333,7 +333,7 @@ async fn an_allowed_slot_model_and_an_empty_allowlist_both_still_pin() {
 
 /// A rate-limited primary demotes to the next provider in the chain: the
 /// secondary serves the turn, the response is flagged as a degraded fallback,
-/// and — crucially — the primary's circuit is NOT tripped (a 429 is a capacity
+/// and (crucially) the primary's circuit is NOT tripped (a 429 is a capacity
 /// signal, not a fault).
 #[tokio::test]
 async fn rate_limited_primary_demotes_to_secondary_without_tripping_circuit() {

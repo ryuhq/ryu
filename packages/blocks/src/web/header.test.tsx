@@ -65,6 +65,7 @@ test("marketing header renders Products, Resources, Enterprise, and Docs, with P
 	expect(resourcesByCategory("Community")).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({ href: "/challenges", label: "Challenges" }),
+			expect.objectContaining({ href: "/videos", label: "Videos" }),
 		])
 	);
 	expect(resourcesByCategory("Updates")).toEqual(

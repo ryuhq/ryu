@@ -1,4 +1,4 @@
-// Standalone browser story for the REAL `ItemLikeButton` — the heart on every
+// Standalone browser story for the REAL `ItemLikeButton`, the heart on every
 // store card and listing detail.
 //
 // It needs a real browser because everything load-bearing about this control is
@@ -14,7 +14,7 @@
 //   - the reduced-motion block must actually suppress both animations.
 //
 // The transport is faked (no control plane here), but it is faked at the SEAM
-// the real surfaces use — `MarketplaceHostProvider`'s `likes` service — so the
+// the real surfaces use (`MarketplaceHostProvider`'s `likes` service) so the
 // store, the provider, the batching and the component are all the real ones.
 
 import StoreCatalogCard from "@ryu/marketplace/catalog/chrome/store-catalog-card";
@@ -46,7 +46,7 @@ const authPrompts: string[] = [];
 const mine = new Set<string>();
 
 /** Resolve after a beat, so the OPTIMISTIC state is observable before the
- *  server answers — the whole point of the first assertion. */
+ *  server answers, the whole point of the first assertion. */
 const slow = <T,>(value: T): Promise<T> =>
 	new Promise((resolve) => setTimeout(() => resolve(value), 250));
 
@@ -62,7 +62,7 @@ const host: MarketplaceHost = {
 				}))
 			),
 		like: (namespace: string): Promise<LikeSnapshot> => {
-			// `@ryu/fails` always rejects — the rollback column.
+			// `@ryu/fails` always rejects: the rollback column.
 			if (namespace === "@ryu/fails") {
 				return new Promise((_resolve, reject) =>
 					setTimeout(() => reject(new Error("nope")), 250)
@@ -110,7 +110,7 @@ const host: MarketplaceHost = {
 	}),
 };
 
-/** The SIGNED-OUT surface. Same everything, except no session — so the control
+/** The SIGNED-OUT surface. Same everything, except no session, so the control
  *  still renders with its real count and a click must prompt rather than like.
  *  A separate provider because `canLike` is a property of the host, and the two
  *  states must be observable side by side in one page. */

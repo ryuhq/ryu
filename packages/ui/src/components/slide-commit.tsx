@@ -479,11 +479,7 @@ export function SlideCommit({
 							initial={false}
 							transition={{ duration: 0.2, ease: EASE_OUT }}
 						>
-							<HugeiconsIcon
-								icon={Tick02Icon}
-								size={Math.round(GRIP * 0.38)}
-								strokeWidth={2.5}
-							/>
+							<HugeiconsIcon icon={Tick02Icon} size={Math.round(GRIP * 0.38)} />
 							{doneLabel ?? tl("Done")}
 						</motion.span>
 					</motion.div>

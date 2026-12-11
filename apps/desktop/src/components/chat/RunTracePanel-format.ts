@@ -1,7 +1,7 @@
 // apps/desktop/src/components/chat/RunTracePanel-format.ts
 //
-// Locale-aware span durations and token counts for the run trace panel.
-// English keeps the panel's compact "250ms" / "1.50s" / "1.5k" forms; other
+// Locale-aware span durations and token counts for the run trace under a
+// reply. English keeps the compact "250ms" / "1.50s" / "1.5k" forms; other
 // locales use their own decimal separators, units and compact notation.
 
 import {
@@ -10,9 +10,10 @@ import {
 	numberFormatter,
 	translate as tl,
 } from "@ryu/i18n/core";
-import { formatDurationUnit } from "@ryu/i18n/format-intl";
+import { formatDurationParts, formatDurationUnit } from "@ryu/i18n/format-intl";
 
 const THOUSAND = 1000;
+const SIXTY = 60;
 const TEN_SECONDS_MS = 10_000;
 
 /** A span's duration, or "in flight" while it is still open. */
@@ -55,4 +56,42 @@ export function formatTokens(
 			? { maximumFractionDigits: 1, notation: "compact" }
 			: { maximumFractionDigits: 0 }
 	).format(count);
+}
+
+/**
+ * How long a reply's run worked, in whole units: "8s", "1m 23s", "2h 5m".
+ * Never below one second: "Worked for 0s" reads as a fault.
+ */
+export function formatWorkedDuration(
+	ms: number,
+	locale: string = activeLocale()
+): string {
+	const totalSeconds = Math.max(1, Math.round(ms / THOUSAND));
+	if (totalSeconds < SIXTY) {
+		return formatDurationParts([[totalSeconds, "second"]], locale);
+	}
+	const totalMinutes = Math.floor(totalSeconds / SIXTY);
+	const seconds = totalSeconds % SIXTY;
+	if (totalMinutes < SIXTY) {
+		return formatDurationParts(
+			seconds > 0
+				? [
+						[totalMinutes, "minute"],
+						[seconds, "second"],
+					]
+				: [[totalMinutes, "minute"]],
+			locale
+		);
+	}
+	const hours = Math.floor(totalMinutes / SIXTY);
+	const minutes = totalMinutes % SIXTY;
+	return formatDurationParts(
+		minutes > 0
+			? [
+					[hours, "hour"],
+					[minutes, "minute"],
+				]
+			: [[hours, "hour"]],
+		locale
+	);
 }

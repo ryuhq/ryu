@@ -1,17 +1,17 @@
-//! `chat.startTurn` — the kernel capability that lets an app post a turn on the
+//! `chat.startTurn`: the kernel capability that lets an app post a turn on the
 //! user's behalf, into a real conversation they can see.
 //!
 //! ## Why this exists
 //!
 //! Before this, nothing out-of-process could send. A manifest sidecar is spawned
-//! WITHOUT Core's `RYU_TOKEN` (`sidecar/process.rs` — inheriting it would let a
+//! WITHOUT Core's `RYU_TOKEN` (`sidecar/process.rs`, inheriting it would let a
 //! third-party backend forge every other plugin's ext-token), so it has no way to
 //! reach the chat API. The two adjacent primitives both stop short on purpose:
 //!
 //! - [`AgentRunner::run`](crate::sidecar::agent_runner::AgentRunner::run) and the
 //!   scheduler's `JobTarget::Agent` run with `persist = false`, so they answer the
 //!   caller and write no conversation. Right for a keep-alive ping, useless for
-//!   "send this message" — there is nothing for the user to open.
+//!   "send this message", there is nothing for the user to open.
 //! - The widget follow-up (`/api/widgets/follow-up`, gated by `ui:send_message`)
 //!   only RETURNS an `injected` envelope for the desktop host to act on. It needs a
 //!   live desktop; a queued message that should go out at 04:00 does not have one.
@@ -23,16 +23,16 @@
 //!
 //! Four gates, in order, and the request dies at the first one that refuses:
 //!
-//! 1. **Authentication** — the caller's minted `ext_token` (`authenticate_sidecar`),
+//! 1. **Authentication**: the caller's minted `ext_token` (`authenticate_sidecar`),
 //!    so a process that did not come from Core's spawn cannot call at all.
-//! 2. **Grant** — `chat.sendFollowUp`, declared in the app's `sidecars[].host_api.grants`
+//! 2. **Grant**: `chat.sendFollowUp`, declared in the app's `sidecars[].host_api.grants`
 //!    AND Gateway-approved. `chat` is a RESERVED namespace, so no app can
 //!    owner-scope its way in by naming itself `com.evil.chat`.
-//! 3. **Firewall** — the prompt passes the command-risk exec scan (as the widget
+//! 3. **Firewall**: the prompt passes the command-risk exec scan (as the widget
 //!    follow-up does) and the Gateway firewall's secret and prompt-injection
 //!    guardrails (`host_chat::ingress`, fail-closed) before it can enter
 //!    model context.
-//! 4. **Approval** — [`ASK_BEFORE_APP_SEND_PREF`], default ON. The send is queued as
+//! 4. **Approval**: [`ASK_BEFORE_APP_SEND_PREF`], default ON. The send is queued as
 //!    a [`PendingAction::AppSendTurn`] in the Approvals inbox and runs only when the
 //!    user approves it.
 //!
@@ -61,7 +61,7 @@ pub(crate) mod submit;
 ///
 /// A KERNEL preference, not a setting an App registers. An app-registered settings
 /// tab inherits that app's enablement, so disabling the app would leave the gate
-/// unreachable while apps could still send — the same trap
+/// unreachable while apps could still send, the same trap
 /// `routing-retry-policy` calls out. This governs every app, so it belongs to the
 /// node.
 pub const ASK_BEFORE_APP_SEND_PREF: &str = "apps-ask-before-send";
@@ -115,8 +115,8 @@ pub struct StartTurnBody {
 /// Handle `chat.startTurn`.
 ///
 /// Returns one of three shapes, and the caller is expected to distinguish them:
-/// - `202 { status: "pending_approval", approval_id }` — queued, awaiting the user.
-/// - `200 { status: "sent", conversation_id }` — the turn ran.
+/// - `202 { status: "pending_approval", approval_id }`, queued, awaiting the user.
+/// - `200 { status: "sent", conversation_id }`, the turn ran.
 /// - a 4xx/5xx error.
 pub async fn host_chat_start_turn(
     State(state): State<ServerState>,
@@ -160,7 +160,7 @@ pub async fn host_chat_start_turn(
     }
 
     // A new conversation gets a fresh id here rather than inside the runner, so the
-    // id is known BEFORE the send — an approval-gated send answers the caller long
+    // id is known BEFORE the send, an approval-gated send answers the caller long
     // before the turn runs, and the caller still needs to know where it will land.
     let conversation_id = body
         .conversation_id
@@ -206,12 +206,12 @@ pub struct ReadingsBody {
     pub agent_ids: Vec<String>,
 }
 
-/// Handle `node.readings` — the live facts an app needs to decide whether now is a
+/// Handle `node.readings`: the live facts an app needs to decide whether now is a
 /// good time to send: how many agent runs are active, and how full each named
 /// agent's usage windows are.
 ///
 /// This exists because a sidecar cannot call `/api/runs` or `/api/agents/:id/usage`
-/// itself — it holds no node token — so without it an app can only send blindly.
+/// itself (it holds no node token) so without it an app can only send blindly.
 ///
 /// **Counts, never contents.** The run figure is a COUNT; no title, folder path or
 /// id crosses. `/api/runs` is per-resource ACL-filtered because run titles and
@@ -254,7 +254,7 @@ pub async fn host_node_readings(
     for agent_id in body.agent_ids.iter().take(MAX_USAGE_AGENTS) {
         let snapshot = ryu_usage::fetch_usage(agent_id).await;
         if !snapshot.available {
-            // Omitted, not zeroed — the caller must be able to tell "this plan has
+            // Omitted, not zeroed: the caller must be able to tell "this plan has
             // room" from "we could not find out".
             continue;
         }

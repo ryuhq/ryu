@@ -1,5 +1,5 @@
 // The draggable / resizable widget grid (react-grid-layout v2). Layout (x/y/w/h)
-// is persisted to Core per widget — never localStorage — because the AI builder
+// is persisted to Core per widget (never localStorage) because the AI builder
 // arranges widgets and positions must round-trip. Drag is gated to the widget
 // header via its `data-widget-drag-handle` attribute, and a control inside the
 // header opts out with the `nodrag` class (the same opt-out the canvas view's

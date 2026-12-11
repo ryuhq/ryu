@@ -47,7 +47,7 @@ fn admin_key_preserves_authenticated_default() {
     );
 }
 
-/// An operator's explicit master key outranks the one Core mints for itself —
+/// An operator's explicit master key outranks the one Core mints for itself,
 /// and keeps its `require_auth` semantics.
 #[test]
 fn explicit_master_key_outranks_admin_key() {

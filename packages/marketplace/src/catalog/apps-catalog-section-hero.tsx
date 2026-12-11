@@ -23,7 +23,7 @@ import type { CatalogEntry, PluginCatalogDetail } from "./types.ts";
 
 /** One value cell in the Information table. Renders as a safe external link only
  *  when `href` is a valid http(s) URL; otherwise plain text. The label half is the
- *  shell's ({@link ListingInfoGrid}) — this is only the value, so every realm's
+ *  shell's ({@link ListingInfoGrid}), this is only the value, so every realm's
  *  rail lays its rows out identically. */
 function InfoValue({ href, value }: { href?: string | null; value: string }) {
 	const safeHref = safeHttpUrl(href);
@@ -47,8 +47,8 @@ function InfoValue({ href, value }: { href?: string | null; value: string }) {
 }
 
 /** The Information rows for a listing, as data. Rows come from `detail` (desktop)
- *  falling back to `entry` (present on every surface), so on the web host — where
- *  `detail` is null — it still shows Developer/Category/Version from the entry and
+ *  falling back to `entry` (present on every surface), so on the web host, where
+ *  `detail` is null, it still shows Developer/Category/Version from the entry and
  *  simply omits the detail-only rows (homepage/license/privacy/terms). */
 export function appInfoRows({
 	detail,
@@ -108,7 +108,7 @@ export function appInfoRows({
 }
 
 /** "Information": the key/value table. Lives in the detail shell's RIGHT RAIL
- *  now rather than at the bottom of the Overview tab — "who made this, what
+ *  now rather than at the bottom of the Overview tab, "who made this, what
  *  licence, where is the privacy policy" is what a store visitor scans for before
  *  installing, and below permissions on a tall single column it was below the fold
  *  on every listing. */
@@ -136,13 +136,13 @@ export function AppInformationSection({
 }
 
 /** The app detail hero. Thin wrapper over the shared {@link ListingHero}: this
- *  resolves the listing's ART (which is realm-specific — `icon`/`icon_url`/svgl
+ *  resolves the listing's ART (which is realm-specific, `icon`/`icon_url`/svgl
  *  brand marks) and the shell owns the LAYOUT (band height, scrim, icon tile,
  *  title stack, badge chips), so an app hero and an MCP hero cannot drift.
  *
  *  Always rendered, even for a listing with no presentation metadata: the band
  *  falls back to the muted surface, which is a header. It used to be omitted, and
- *  a listing without art opened with no header at all — the dialog started at a
+ *  a listing without art opened with no header at all, the dialog started at a
  *  bare `<h2>` mid-air. */
 export function AppHero({
 	actions,
@@ -153,11 +153,11 @@ export function AppHero({
 	statusIcons,
 	tagline,
 }: {
-	/** The primary CTA cluster, right-aligned on the title row — see
+	/** The primary CTA cluster, right-aligned on the title row, see
 	 *  {@link ListingHero.actions}. */
 	actions?: ReactNode;
 	badges: string[];
-	/** Status glyphs for the chip row — see {@link ListingHero.statusIcons}. */
+	/** Status glyphs for the chip row, see {@link ListingHero.statusIcons}. */
 	statusIcons?: ReactNode;
 	/** The loaded detail payload, when there is one. Only its verification fields
 	 *  are read here: the detail is the fuller, fresher record, so it wins over the
@@ -168,7 +168,7 @@ export function AppHero({
 	 *  card carries none. */
 	tagline?: string | null;
 	/** False for descriptor-only listings, whose `icon_*` fields describe the
-	 *  UPSTREAM service rather than a Ryu package — painting them as a hero would
+	 *  UPSTREAM service rather than a Ryu package, painting them as a hero would
 	 *  present a third-party brand as the listing's own art. */
 	showArt: boolean;
 }) {
@@ -186,13 +186,13 @@ export function AppHero({
 		iconUrl: entry.icon_url,
 		svglIndex,
 	});
-	// ORG verification (who published this — NOT the manifest-signature axis the web
+	// ORG verification (who published this, NOT the manifest-signature axis the web
 	// marketplace calls `verified`) is read off ONE source, never mixed. The detail
-	// payload is the fresher record so it wins whole once it carries the flag —
+	// payload is the fresher record so it wins whole once it carries the flag,
 	// including a `false`, which is how a revoked check reaches an already-rendered
 	// card. Pairing the detail's flag with the card's tier would let a stale
 	// qualifier survive a re-tiering the newer record already reflects. An absent
-	// flag (older control plane, or an enrichment failure — see `enrichmentError`)
+	// flag (older control plane, or an enrichment failure, see `enrichmentError`)
 	// falls back to the card wholesale, the same precedence the health scorecard
 	// uses for `reviewed`.
 	const detailKnowsOrgVerification = detail?.orgVerified !== undefined;
@@ -234,7 +234,7 @@ export function AppHero({
 			name={entry.name}
 			nameBadge={
 				// `tone="hero"` because every foreground in this band is fixed white over
-				// an author-supplied wash under a black scrim — the card's themed
+				// an author-supplied wash under a black scrim, the card's themed
 				// blue-on-tint chip would be unreadable here.
 				<>
 					<VerifiedBadge

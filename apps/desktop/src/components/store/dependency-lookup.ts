@@ -3,8 +3,8 @@
 // Desktop binding for the Dependencies tab's graph resolver: answers "what does
 // this node already have?" for one plugin id.
 //
-// `/api/plugins` carries every manifest Core has loaded — installed or not, with
-// `installed`/`enabled` attached per row — and each one's own `requires`, so a
+// `/api/plugins` carries every manifest Core has loaded, installed or not, with
+// `installed`/`enabled` attached per row, and each one's own `requires`, so a
 // single already-cached list answers the whole tree: display names, live state,
 // and the next level down. The query key is the SAME one `useAppsCatalog` uses, so
 // mounting this above the store adds no round-trip and the tab can never disagree
@@ -12,7 +12,7 @@
 //
 // One known blind spot: Core applies the `x-ryu-surface` filter to this list, so a
 // dependency that targets only `core`/`gateway` is absent from a desktop read and
-// resolves to `null` — the panel then reports it as arriving with the install even
+// resolves to `null`, the panel then reports it as arriving with the install even
 // if the node already has it. Understating what is present is the safe direction,
 // and closing it properly needs a surface-agnostic read, not a guess here.
 

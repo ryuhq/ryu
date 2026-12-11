@@ -2,7 +2,7 @@ import { z } from "zod";
 // Shared auto-update preference: the cross-surface contract persisted in Core
 // under the `auto-updates` key. The desktop reads/writes the SAME key from its
 // own settings, so the island companion (a separate Electron process) reads and
-// writes this key too — the toggle is shared across every Ryu surface.
+// writes this key too, the toggle is shared across every Ryu surface.
 //
 // The value is the JSON blob `{ "enabled": boolean }`. When the key is unset
 // (Core returns 404), auto-updates default to ENABLED, matching the desktop.

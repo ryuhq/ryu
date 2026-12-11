@@ -25,8 +25,8 @@ pub(crate) struct CoreState {
 ///
 /// Exists because the tray's Quit is now the ONLY path that reliably ends the
 /// app: with "stay in tray on close" on by default, closing the window no longer
-/// destroys it, so the `WindowEvent::Destroyed` arm below — which used to be
-/// where Core was stopped — does not run. A quit that left `ryu-core` alive would
+/// destroys it, so the `WindowEvent::Destroyed` arm below, which used to be
+/// where Core was stopped, does not run. A quit that left `ryu-core` alive would
 /// leave it holding its port, which this repo has already paid for once (a stale
 /// Core squatting 8980 with a pile of hung probes).
 ///
@@ -70,14 +70,14 @@ pub(crate) fn resolve_core_binary() -> Option<std::path::PathBuf> {
         .ok()
         .map(std::path::PathBuf::from)
         .filter(|p| p.exists())
-        // 2. ~/.ryu{profile}/bin (installed) — profile-aware so a dev app resolves its
+        // 2. ~/.ryu{profile}/bin (installed): profile-aware so a dev app resolves its
         //    OWN binary under ~/.ryu-dev/bin, never the release app's ~/.ryu/bin exe.
         .or_else(crate::core::install::managed_core_path)
-        // 3. PATH — but never another profile's installed binary. Installers put
+        // 3. PATH: but never another profile's installed binary. Installers put
         //    `~/.ryu/bin` AND `~/.ryu-dev/bin` on PATH, so a dev profile whose own
         //    `~/.ryu-dev/bin/ryu-core` is missing would otherwise fall through to the
         //    RELEASE exe here and silently run a Core of a different (usually older)
-        //    build against the dev data dir — the exact leak step 2's comment forbids.
+        //    build against the dev data dir, the exact leak step 2's comment forbids.
         //    Rejecting it here is only safe because `install::is_installed` rejects the
         //    same hit, so the missing binary is downloaded rather than left unresolved.
         .or_else(|| {
@@ -144,7 +144,7 @@ pub(crate) async fn start_ryu_core(
 
     // In dev builds, ryu-core is normally owned by the `core#dev` turbo task
     // (`cargo run`). Spawning a second copy would lock the binary and block
-    // recompilation — so when Core is healthy we just report "connecting" and
+    // recompilation, so when Core is healthy we just report "connecting" and
     // let the frontend health-poll. But after a node reset Core exits itself
     // (and turbo's cargo run dies with it), so when health is down we MUST
     // spawn for recovery or reset would leave the node permanently stopped.
@@ -216,7 +216,7 @@ pub(crate) async fn ensure_core_installed(app: tauri::AppHandle) -> Result<Strin
 /// Ensure the Island Electron companion is installed under `<data dir>/bin/island/`, then
 /// launch it, returning the launched bundle path. Dev is a no-op (`"dev"`): turbo
 /// owns Island in development (`bun run dev` starts electron-vite), so downloading a
-/// release build would fight it — same `debug_assertions` gate as
+/// release build would fight it, same `debug_assertions` gate as
 /// [`ensure_core_installed`]. Invoked from the node selector's Island row ("Install /
 /// Launch" when the local island isn't reachable) and from onboarding.
 #[tauri::command]
@@ -263,7 +263,7 @@ pub(crate) async fn stop_ryu_core(state: tauri::State<'_, CoreState>) -> Result<
         guard.take()
     };
 
-    // Always run stop — even without an owned child handle it kills via PID file
+    // Always run stop: even without an owned child handle it kills via PID file
     // and by profile port, which is what makes reset work against turbo-owned Core.
     let mut process =
         process.unwrap_or_else(|| RyuCoreProcess::new(std::path::PathBuf::from("ryu-core")));

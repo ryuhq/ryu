@@ -13,8 +13,8 @@
 //!
 //! **Placement (CLAUDE.md §1, Core vs Gateway):** consent and the phone-home are
 //! a Core concern (Core owns user preferences and *what runs* on this machine),
-//! so they live here. The *measurement* itself — the aggregate compression /
-//! cache counters — is owned by the Gateway and merely *read* from its public
+//! so they live here. The *measurement* itself, the aggregate compression /
+//! cache counters, is owned by the Gateway and merely *read* from its public
 //! `/v1/savings` endpoint. Core never computes policy or measurement inline; it
 //! snapshots what the Gateway already measured and forwards it to the control
 //! plane, which aggregates across the community.
@@ -38,7 +38,7 @@ const INSTALL_ID_PREF_KEY: &str = "community-stats-install-id";
 /// Env var with the control-plane base URL (the `apps/server` Hono API). Mirrors
 /// `sidecar::control_plane`'s resolution so the beacon points at the same host.
 const ENV_CONTROL_PLANE_URL: &str = "RYU_CONTROL_PLANE_URL";
-/// Default control-plane base (local dev), with NO `/api` suffix — the ingest
+/// Default control-plane base (local dev), with NO `/api` suffix, the ingest
 /// path is built as `{base}/api/community/ingest`.
 const DEFAULT_CONTROL_PLANE_URL: &str = "http://127.0.0.1:3000";
 
@@ -324,7 +324,7 @@ struct IngestPayload {
 
 /// Get-or-mint the anonymous install id, persisting it in the preferences store.
 ///
-/// A random uuid v4 — deliberately NOT derived from hostname, gateway key, or any
+/// A random uuid v4, deliberately NOT derived from hostname, gateway key, or any
 /// identity value, so the community aggregate can count distinct installs without
 /// ever learning who they are.
 async fn get_or_mint_install_id(
@@ -386,7 +386,7 @@ async fn fetch_savings(client: &reqwest::Client) -> Option<serde_json::Value> {
 /// Each enabled tick, best-effort: skip if the gateway is unhealthy, get-or-mint
 /// the anonymous install id, GET the gateway's `/v1/savings` snapshot, and POST it
 /// to the control plane's `/api/community/ingest`. Any error is logged and the
-/// tick is skipped — the beacon never panics or blocks.
+/// tick is skipped, the beacon never panics or blocks.
 pub fn spawn_stats_beacon(prefs: crate::server::preferences::PreferencesStore) {
     tokio::spawn(async move {
         // Fresh per-process session id, minted once in-memory. Combined with the
@@ -394,6 +394,8 @@ pub fn spawn_stats_beacon(prefs: crate::server::preferences::PreferencesStore) {
         let session_id = uuid::Uuid::new_v4().to_string();
         let client = reqwest::Client::new();
         let mut interval = tokio::time::interval(BEACON_INTERVAL);
+        // Failed ingest POSTs in a row; see `warn_on_failed_post`.
+        let mut failed_posts: u32 = 0;
 
         loop {
             interval.tick().await;
@@ -402,7 +404,7 @@ pub fn spawn_stats_beacon(prefs: crate::server::preferences::PreferencesStore) {
                 continue;
             }
 
-            // Skip while the gateway is down — there is nothing to measure and
+            // Skip while the gateway is down, there is nothing to measure and
             // fetching would just fail.
             if !crate::sidecar::gateway::is_healthy().await {
                 tracing::debug!("community-stats: gateway not healthy, skipping tick");
@@ -451,20 +453,37 @@ pub fn spawn_stats_beacon(prefs: crate::server::preferences::PreferencesStore) {
                 .await
             {
                 Ok(resp) if resp.status().is_success() => {
+                    failed_posts = 0;
                     tracing::debug!("community-stats: reported snapshot to control plane");
                 }
                 Ok(resp) => {
+                    failed_posts = 0;
                     tracing::debug!(
                         "community-stats: ingest returned {} (ignored)",
                         resp.status()
                     );
                 }
                 Err(e) => {
-                    tracing::warn!("community-stats: ingest POST failed (ignored): {e}");
+                    failed_posts = failed_posts.saturating_add(1);
+                    if warn_on_failed_post(failed_posts) {
+                        tracing::warn!(
+                            "community-stats: ingest POST failed (ignored; repeats are logged at debug until one gets through): {e}"
+                        );
+                    } else {
+                        tracing::debug!("community-stats: ingest POST failed again (ignored): {e}");
+                    }
                 }
             }
         }
     });
+}
+
+/// Whether the `failed_posts`-th failed ingest POST in a row is worth a warning.
+/// Only the first is: a control plane that is not there (a Core with no
+/// `RYU_CONTROL_PLANE_URL`, such as the hosted one) would otherwise add a
+/// warning every [`BEACON_INTERVAL`] for the life of the process.
+fn warn_on_failed_post(failed_posts: u32) -> bool {
+    failed_posts == 1
 }
 
 #[cfg(test)]

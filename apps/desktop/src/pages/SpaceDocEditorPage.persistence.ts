@@ -109,7 +109,7 @@ export function useSpaceDocEditorPersistence({
 			);
 			setSaveState("saved");
 		} catch {
-			// The text is saved on this device, but the server-side update failed —
+			// The text is saved on this device, but the server-side update failed,
 			// surface it softly so edits aren't perceived as lost.
 			setSaveState("error");
 			toast.error("Saved on this device, but couldn't sync your changes", {

@@ -6,13 +6,13 @@
 // scroll, it is a short list of rows that PUSH a sub-page with a back button.
 // This file is that half.
 //
-// - `SettingsIconTile` — the glyph left of a settings row. Plain by default: a
+// - `SettingsIconTile`: the glyph left of a settings row. Plain by default: a
 //   muted 16px icon that follows the row's foreground. `tone="tint"` opts back
 //   into Apple's coloured rounded square. Purely decorative either way: a row is
 //   still fully described by its label alone.
-// - `SettingsNavRow` — a `SettingsItem`-shaped row that navigates: tile, title,
+// - `SettingsNavRow`: a `SettingsItem`-shaped row that navigates: tile, title,
 //   optional right-hand value, chevron.
-// - `SettingsSubpages` — the index/detail switch. Give it pages; it renders the
+// - `SettingsSubpages`: the index/detail switch. Give it pages; it renders the
 //   index list, and pushes one page at a time with a back button above it.
 //
 // WHY THE PAGES ARE NODES AND NOT ROUTES: a settings pane is inside a modal that
@@ -23,7 +23,7 @@
 // SEARCH INTERACTION (load-bearing): a row inside a closed sub-page is NOT in the
 // DOM, and the desktop settings search reveals a row by polling the content pane
 // for its anchor, then silently giving up. So a sub-paged row would land the user
-// on the right section with nothing highlighted. `revealPageId` is the fix — the
+// on the right section with nothing highlighted. `revealPageId` is the fix, the
 // host passes the sub-page a pending search result names, and this component
 // opens it before the reveal poll expires. Keep `SettingsEntry.subpage` in
 // `settings-index.ts` in step with the page ids used here.
@@ -144,7 +144,7 @@ interface SettingsNavRowProps {
 	onClick: () => void;
 	tint?: SettingsTint;
 	title: ReactNode;
-	/** Optional muted right-hand text — the current value, iOS-style. */
+	/** Optional muted right-hand text, the current value, iOS-style. */
 	value?: ReactNode;
 }
 
@@ -190,15 +190,15 @@ export const SettingsNavRow = ({
 				type="button"
 			>
 				{/* Tagged so the group's inset hairline starts past the tile, at the
-				    title — where Apple starts it. */}
+				    title, where Apple starts it. */}
 				{icon ? (
 					<span className="contents" data-slot="settings-icon-tile">
 						<SettingsIconTile icon={icon} tint={tint} />
 					</span>
 				) : null}
 				<span className="min-w-0 truncate">{title}</span>
-				{/* Stretches the button across the row so the whole row — chevron and
-				    value included — is one click target, without nesting those nodes
+				{/* Stretches the button across the row so the whole row, chevron and
+				    value included, is one click target, without nesting those nodes
 				    inside the button (a button may not contain a button). */}
 				<span aria-hidden="true" className="absolute inset-0" />
 			</button>
@@ -213,7 +213,7 @@ export interface SettingsSubpage {
 	/** One plain sentence under the sub-page's title, once opened. */
 	hint?: string;
 	icon?: IconSvgElement;
-	/** Stable id — also the value `SettingsEntry.subpage` stores. Never rename. */
+	/** Stable id: also the value `SettingsEntry.subpage` stores. Never rename. */
 	id: string;
 	tint?: SettingsTint;
 	title: string;
@@ -225,7 +225,7 @@ interface SettingsSubpagesProps {
 	/** Label of the back button. Defaults to the pane's own name if given. */
 	backLabel?: string;
 	className?: string;
-	/** Rendered above the index list — the one or two settings worth surfacing. */
+	/** Rendered above the index list, the one or two settings worth surfacing. */
 	intro?: ReactNode;
 	/** Section header above the index list. */
 	label?: string;
@@ -234,7 +234,7 @@ interface SettingsSubpagesProps {
 	openId?: string | null;
 	/**
 	 * Rendered BELOW the index list. For the trailing content of a pane that is
-	 * not a setting and does not deserve a row of its own — a plain-English
+	 * not a setting and does not deserve a row of its own, a plain-English
 	 * summary, a "learn more" block, a legal note.
 	 */
 	outro?: ReactNode;

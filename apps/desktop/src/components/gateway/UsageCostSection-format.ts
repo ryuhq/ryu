@@ -71,7 +71,7 @@ export function formatNumber(value: number): string {
 	return formatSharedNumber(value);
 }
 
-/** "2m 5s" / "42s" / "now" / "—" for a whole-seconds countdown, in the UI
+/** "2m 5s" / "42s" / "now" / ", " for a whole-seconds countdown, in the UI
  *  locale's own units ("2分 5秒"). */
 export function formatCountdown(secs: number | null): string {
 	if (secs === null) {

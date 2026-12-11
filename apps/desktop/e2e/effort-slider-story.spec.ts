@@ -3,10 +3,10 @@
 // a REAL `DropdownMenuContent`.
 //
 // The contract under test (from effort-slider-row.tsx):
-//   • one detent per level the source advertises — five for Pi's `off … max`,
+//   • one detent per level the source advertises, five for Pi's `off … max`,
 //     three for a shorter scale, never a hardcoded ladder;
 //   • the track drags, and a drag to the far end commits the LAST level;
-//   • Arrow keys move the VALUE, not the menu's row highlight — the menu owns
+//   • Arrow keys move the VALUE, not the menu's row highlight, the menu owns
 //     arrows for navigation, so the row has to stop them;
 //   • changing the level leaves the menu open, matching every other setting in
 //     this picker (`closeOnClick={false}` on the list rows).
@@ -59,7 +59,7 @@ test("arrow keys move the value and the menu stays open", async ({ page }) => {
 	await page.keyboard.press("ArrowLeft");
 	await page.keyboard.press("ArrowLeft");
 	await expect(page.getByTestId("five-value")).toHaveText("low");
-	// Still open — a nudge must not dismiss the picker.
+	// Still open: a nudge must not dismiss the picker.
 	await expect(
 		page.getByRole("slider", { name: "Reasoning effort" })
 	).toBeVisible();
@@ -101,7 +101,7 @@ test("dragging the track to the far end commits the last level", async ({
 /**
  * The fill's own computed colour, read back after the cross-fade settles. It is
  * built from `color-mix` over theme vars, and an invalid mix does not fall back
- * to something duller — the declaration is dropped and the fill goes colourless,
+ * to something duller, the declaration is dropped and the fill goes colourless,
  * which is exactly the failure a class-name assertion would sail past.
  */
 async function fillColor(page: Page, testId: string): Promise<string> {
@@ -134,7 +134,7 @@ test("the fill ramps green → orange → red → purple with the level", async 
 	const low = oklab(await fillColor(page, "five"));
 	expect(low?.a).toBeLessThan(0);
 
-	// Warm through the middle — a turns positive while b stays yellow-side.
+	// Warm through the middle, a turns positive while b stays yellow-side.
 	await page.keyboard.press("ArrowRight");
 	const medium = oklab(await fillColor(page, "five"));
 	expect(medium?.a).toBeGreaterThan(0);
@@ -152,7 +152,7 @@ test("a level count the ramp does not divide still paints its middle", async ({
 	await openMenu(page);
 	// The four-level row's middle detent falls BETWEEN two ramp stops, so its
 	// colour is a nested `color-mix`. If that nesting were invalid the fill would
-	// have no background at all — assert it is painted, and warm rather than
+	// have no background at all, assert it is painted, and warm rather than
 	// either end.
 	const mid = oklab(await fillColor(page, "four"));
 	expect(mid).not.toBeNull();

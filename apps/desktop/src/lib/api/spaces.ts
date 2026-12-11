@@ -39,8 +39,8 @@ import type {
 // Typed client for Core's Spaces / RAG endpoints (`/api/spaces`). A Space is a
 // named document collection backed by a sqlite-vec vector store; documents are
 // ingested (chunked + embedded) and searched by whichever retrieval algorithm the
-// Space is set to — vector KNN or entity-graph traversal — after which hits are
-// link-expanded and neurally reranked — see {@link searchSpace}, which carries
+// Space is set to (vector KNN or entity-graph traversal) after which hits are
+// link-expanded and neurally reranked, see {@link searchSpace}, which carries
 // the detail and the caveats. This header named only the vector branch for one
 // round after that function's own doc was corrected, which is why the test file
 // pins both. Consumed by the spaces page through the `useSpaces` hook. Wire
@@ -192,7 +192,7 @@ export async function fetchSpaces(
 export interface CreatedSpace {
 	id: string;
 	/**
-	 * The mode the new Space was stamped with — echoed by Core, NOT assumed here.
+	 * The mode the new Space was stamped with, echoed by Core, NOT assumed here.
 	 * When `retrievalMode` was omitted at the call site this is the node-wide
 	 * `rag_strategy` default, which an operator can set to `"graph"`. Reading it
 	 * back is the only way a caller learns that without a follow-up GET.
@@ -205,8 +205,8 @@ export interface CreatedSpace {
  *
  * `retrievalMode` is **optional on purpose**. Core resolves an omitted field
  * through the node-wide `rag_strategy` (`RYU_RAG_STRATEGY` / `registry.json`),
- * which then falls through to `"vector"`. Always sending a value — even the value
- * the UI happens to be showing — would make that operator setting unreachable from
+ * which then falls through to `"vector"`. Always sending a value, even the value
+ * the UI happens to be showing, would make that operator setting unreachable from
  * the desktop, i.e. a setting that cannot take effect. So callers pass a mode only
  * when the user actually picked one, and read {@link CreatedSpace.retrievalMode}
  * to learn what they got.
@@ -274,7 +274,7 @@ export async function renameSpace(
 }
 
 /**
- * What a {@link setSpaceRetrievalMode} call actually did — the client mirror of
+ * What a {@link setSpaceRetrievalMode} call actually did, the client mirror of
  * Core's `RetrievalModeChange`.
  *
  * Every field exists so the UI can *state the consequence*. A mode switch is not a
@@ -292,7 +292,7 @@ export async function renameSpace(
  */
 export interface RetrievalModeChange {
 	/** False when the Space was already in `mode`. Re-asserting **`"graph"`** on a
-	 *  graph Space still rebuilds the graph — see `graphRebuilt` — because a full
+	 *  graph Space still rebuilds the graph (see `graphRebuilt`) because a full
 	 *  rebuild is the *only* repair path for a Space whose graph was dropped or
 	 *  never built; there is no incremental top-up. (Re-asserting `"vector"` on a
 	 *  vector Space rebuilds nothing: `graphRebuilt` is false and there is no graph
@@ -302,7 +302,7 @@ export interface RetrievalModeChange {
 	 *  first build costs. This previously read "the cheap repair path", mirroring a
 	 *  Rust doc that has since been corrected against real measurements.
 	 *
-	 *  **That repair is API-only — this desktop cannot produce `changed: false`.**
+	 *  **That repair is API-only, this desktop cannot produce `changed: false`.**
 	 *  `handleRetrievalModeChange` in `src/pages/SpacesPage.tsx` returns early when
 	 *  `selected.retrievalMode === mode`, so every call the UI makes is a real
 	 *  switch. The guard is deliberate and stays: a rebuild is an expensive
@@ -312,7 +312,7 @@ export interface RetrievalModeChange {
 	 *  the fields below as documenting the endpoint, not a state this UI reaches. */
 	changed: boolean;
 	/** Chunks the rebuild walked. `0` when switching to vector, and also `0` for an
-	 *  empty Space — which is a correct outcome, not a failure. */
+	 *  empty Space, which is a correct outcome, not a failure. */
 	chunksScanned: number;
 	graphEdges: number;
 	graphNodes: number;

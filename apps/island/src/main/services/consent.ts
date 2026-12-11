@@ -24,8 +24,8 @@
 // `applyConsentState` below is the inbound path it uses for a desktop-originated
 // change. CONSEQUENCE: if Core already holds an explicit grant (e.g. the desktop
 // set `contextRead: true`), the island ADOPTS it on launch and opens the Shadow
-// gate WITHOUT showing its first-run consent card. This is intentional — it is the
-// same user on a device-bound sensor — but it means the local store is no longer
+// gate WITHOUT showing its first-run consent card. This is intentional, it is the
+// same user on a device-bound sensor, but it means the local store is no longer
 // the sole authority across restarts; Core's mirrored value can pre-answer the gate.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";

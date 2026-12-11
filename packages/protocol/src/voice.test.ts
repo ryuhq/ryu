@@ -1,7 +1,7 @@
 // packages/protocol/src/voice.test.ts
 //
 // Tests for the RVP inbound-frame guard. NOTE: parseVoiceServerMsg does NOT
-// validate the `type` VALUE against the known server-message set — it returns
+// validate the `type` VALUE against the known server-message set, it returns
 // the parsed object for ANY string `type` (contrast parseRhpMessage in
 // hardware.ts, which rejects unknown types). It returns null only for invalid
 // JSON, a non-object value, or a missing / non-string `type`.

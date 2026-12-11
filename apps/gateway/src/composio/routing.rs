@@ -68,7 +68,7 @@ impl ComposioClient {
     /// definition. Full JSON-Schema parameter schemas require a live fetch
     /// from `/actions/{name}` which is done lazily; the injected stub is
     /// sufficient for the model to choose the action and pass its own
-    /// arguments — the gateway validates against the allowlist on execution.
+    /// arguments, the gateway validates against the allowlist on execution.
     ///
     /// Only injects when `body["tools"]` is absent or empty so callers can
     /// provide their own tool definitions without being overwritten.

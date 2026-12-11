@@ -39,7 +39,7 @@ pub struct MlxVlmProcess {
     model: String,
     port: u16,
     /// Advanced launch config (engine settings merged with the model's): native
-    /// `mlx-vlm` catalog options plus the raw `extra_args` escape hatch — see
+    /// `mlx-vlm` catalog options plus the raw `extra_args` escape hatch, see
     /// `crate::inference::LaunchConfig::to_args` for `Engine::MlxVlm`.
     launch: crate::inference::LaunchConfig,
     held: HeldChild,

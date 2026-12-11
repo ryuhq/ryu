@@ -240,7 +240,7 @@ test("a backend other than inline_js is reported", () => {
 
 test("a missing tool:execute grant is reported", () => {
 	// The silent one. Without the grant Core registers the tool, serves it in
-	// discovery, and refuses every call — nothing else in the pipeline notices.
+	// discovery, and refuses every call, nothing else in the pipeline notices.
 	const manifest = structuredClone(INLINE_MANIFEST);
 	manifest.permission_grants = [];
 	const problems = contractFor(manifest);

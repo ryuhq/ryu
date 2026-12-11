@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `GET /api/events/all` — unified SSE that multiplexes EVERY feature event bus
+/// `GET /api/events/all`: unified SSE that multiplexes EVERY feature event bus
 /// (notifications, quests, monitors, approvals, meetings, dashboards, downloads)
 /// into ONE connection, each event tagged with its channel via the SSE `event:`
 /// field. The desktop subscribes here ONCE instead of opening 6+ always-on
@@ -46,7 +46,7 @@ pub(in crate::server) async fn all_events_stream(
     // no longer ride Core's in-process broadcast. The desktop reads them off the
     // sidecar's own `/api/dashboards/events` SSE via `public_mount` (which registers
     // the live UI viewer the refresh cost-guard keys off), so this unified fan-out no
-    // longer carries a `dashboards` channel — mirroring monitors/quests.
+    // longer carries a `dashboards` channel, mirroring monitors/quests.
 
     // Notifications need a FILTERED tap (not the generic `tagged`): this unified
     // stream is unauthenticated, so it may only carry BROADCAST notifications.
@@ -151,7 +151,7 @@ pub(in crate::server) async fn all_events_stream(
     // Monitors, quests, dashboards, and meetings are now out-of-process
     // (`ryu-monitors` / `ryu-quests` / `ryu-dashboards` / `ryu-meetings` sidecars);
     // their events no longer ride Core's in-process broadcast. The activity STORE still
-    // records them — the monitors alert callback + the quests/meetings SSE folds — they
+    // records them (the monitors alert callback + the quests/meetings SSE folds) they
     // just do not join this live per-engine fan-out (the desktop reads monitor alerts
     // off the sidecar's own `/api/monitors/alerts/stream`, dashboard events off
     // `/api/dashboards/events`, and meeting events off `/api/meetings/stream`, via

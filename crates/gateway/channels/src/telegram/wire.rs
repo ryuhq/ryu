@@ -17,7 +17,7 @@ pub(super) struct BotIdentity {
     pub(super) supports_guest_queries: bool,
 }
 
-/// Decide whether — and in what form — to route an inbound Telegram message to
+/// Decide whether (and in what form) to route an inbound Telegram message to
 /// Core. Direct/private chats always reply with the raw text. Group chats are
 /// gated by `mode`: in `Mentions` the bot only answers when @mentioned, replied
 /// to, or addressed by a `/command`; in `All` it answers every message. For
@@ -55,7 +55,7 @@ pub(super) fn decide_reply_with_options(
 ) -> Option<String> {
     if !is_group_chat(&message.chat.chat_type) {
         // Private chat (or channel post): always answer with the raw text. Empty
-        // text is legitimate here — a voice note's transcript arrives later, in
+        // text is legitimate here: a voice note's transcript arrives later, in
         // `ingest_media`, before the shared path checks for usable text.
         return Some(raw_text.to_string());
     }
@@ -70,7 +70,7 @@ pub(super) fn decide_reply_with_options(
         .and_then(|reply| reply.from.as_ref())
         .is_some_and(|from| from.id == me.id && me.id != 0);
     // `commands::parse_command` rather than a bare `starts_with('/')` so
-    // `/help@ryubot` — what a Telegram client actually sends in a group — and a
+    // `/help@ryubot` (what a Telegram client actually sends in a group) and a
     // lone `/` are classified the same way everywhere in the codebase.
     let is_command = commands::parse_command(raw_text).is_some();
 
@@ -223,7 +223,7 @@ pub(super) struct Message {
     pub(super) message_id: i64,
     #[serde(default)]
     pub(super) text: Option<String>,
-    /// Caption on a media message — the user's words when they attach a photo.
+    /// Caption on a media message: the user's words when they attach a photo.
     #[serde(default)]
     pub(super) caption: Option<String>,
     /// Sender of the message. Used for the speaker prefix in group chats.

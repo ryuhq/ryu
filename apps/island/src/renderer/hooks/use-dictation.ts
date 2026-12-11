@@ -8,7 +8,7 @@
 // It therefore never opens chat and never steals focus.
 //
 // Capture mirrors the voice hook: raw Float32 PCM via the Web Audio graph (not
-// MediaRecorder), downsampled to 16 kHz mono and encoded as WAV — the format
+// MediaRecorder), downsampled to 16 kHz mono and encoded as WAV, the format
 // Core's local STT runtimes expect. The shared encode helpers live in
 // `renderer/lib/wav.ts`.
 
@@ -33,7 +33,7 @@ const ENGINE_SIDECARS = new Map(
 /**
  * Wire the dictation / agent-ask shortcuts to mic capture + insertion. The
  * renderer only captures; the main process runs transcription / agent-ask and
- * inserts the text into the focused app. Returns nothing — dictation has no
+ * inserts the text into the focused app. Returns nothing, dictation has no
  * in-island UI beyond a brief recording indicator on the pill.
  */
 export function useDictation(): void {

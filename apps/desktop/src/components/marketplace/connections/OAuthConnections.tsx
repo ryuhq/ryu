@@ -196,7 +196,7 @@ export function OAuthServerCard({
 	};
 
 	return (
-		<article className="rounded-lg bg-card p-4">
+		<article className="rounded-xl bg-muted/50 p-4">
 			<div className="flex items-start justify-between gap-3">
 				<div className="min-w-0">
 					<p className="truncate font-medium text-sm" title={app.name}>

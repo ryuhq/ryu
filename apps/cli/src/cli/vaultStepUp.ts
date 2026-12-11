@@ -1,4 +1,4 @@
-// `ryu secrets confirm` — the CLI's half of the `org.credentials` step-up.
+// `ryu secrets confirm`: the CLI's half of the `org.credentials` step-up.
 //
 // The control plane hands out shared (team and organization) plaintext through
 // `reveal` and `export` only when one of two proofs comes with the request:

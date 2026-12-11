@@ -5,7 +5,7 @@
 // populated even when the gateway PROCESS is down, so every policy indicator is
 // read from it with fall-to-false defaults. We deliberately do NOT use the typed fetchGatewayStatus
 // (it normalizes effective_config away) or fetchGatewayConfig (it 502s when the
-// gateway is down — the very state this overlay exists to report), instead doing
+// gateway is down, the very state this overlay exists to report), instead doing
 // the single raw fetch the Rust client does.
 
 import { appResponseValueSchema } from "@ryuhq/core-client/app-request-json";
@@ -156,7 +156,7 @@ export function modelMapEntries(ec: GatewayStatusValue): ModelMapEntry[] {
 	return entries;
 }
 
-// auth.api_keys[].name — the gateway redacts every key value, so only the names
+// auth.api_keys[].name: the gateway redacts every key value, so only the names
 // are surfaced (matching the desktop GatewayKeysCard).
 export function apiKeyNames(ec: GatewayStatusValue): string[] {
 	const keys = getPath(ec, "auth", "api_keys");

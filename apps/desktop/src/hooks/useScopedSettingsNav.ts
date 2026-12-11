@@ -2,7 +2,7 @@
 //
 // Shared nav model for the two scoped settings dialogs. Both the App Settings
 // dialog (user scope) and the Gateway dialog (node scope) render the same two
-// dynamic headers — **Apps** and **Plugins** — with one tab per enabled entity
+// dynamic headers (**Apps** and **Plugins**) with one tab per enabled entity
 // that declares settings at that scope. This hook is the single place that joins
 // the plugin-contributed `settings_tabs` (from `usePluginSettingsTabs`) with the
 // installed-app list (from `useApps`, which tells apps apart from plugins via the
@@ -31,7 +31,7 @@ export {
 
 /** One entity's nav entry: a stable id, a display label, and its settings tabs. */
 export interface ScopedNavEntity {
-	/** False when the owning app is installed but not enabled — its settings are
+	/** False when the owning app is installed but not enabled, its settings are
 	 *  still editable (they are preferences), they just aren't in effect yet. */
 	enabled: boolean;
 	id: string;
@@ -56,7 +56,7 @@ export interface EntityNavGroup {
 }
 
 /**
- * Build the two dynamic nav groups — **Apps** and **Plugins** — from scoped
+ * Build the two dynamic nav groups (**Apps** and **Plugins**) from scoped
  * entities, using the `app:<id>` / `plugin:<id>` section-value convention both
  * dialogs share. A group with no entities is omitted.
  */

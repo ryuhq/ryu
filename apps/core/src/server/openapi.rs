@@ -100,7 +100,7 @@ pub struct ApiDoc;
 //
 // `research`/`clips`/`recipes` are compile-out-able leaves. Their handler
 // paths can't live in `ApiDoc`'s `paths(...)` because utoipa's macro drops `#[cfg]`
-// on individual entries — so a per-entry gate would still emit `super::*` for an
+// on individual entries, so a per-entry gate would still emit `super::*` for an
 // absent module (E0433). Each extracted crate instead owns its own `#[utoipa::path]`
 // annotations and exposes an `api::openapi()` sub-doc, merged into the base spec at
 // build time by [`api_doc()`]. When the feature is on (the default), the merged
@@ -132,30 +132,30 @@ pub fn api_doc() -> utoipa::openapi::OpenApi {
     doc.merge(ryu_hardware::api::openapi());
     // Predict: the extracted `ryu_predict` crate owns its `/api/predict/*` handler
     // `#[utoipa::path]` annotations and exposes them as a merged sub-doc (non-optional
-    // dep, so no cfg gate — the routes are always mounted).
+    // dep, so no cfg gate, the routes are always mounted).
     doc.merge(ryu_predict::api::openapi());
     // Research `/api/research/*` is served out-of-process by the `ryu-research`
     // sidecar (manifest `public_mount`), so its OpenAPI sub-doc is no longer merged
-    // into Core's spec — the sidecar owns that surface.
+    // into Core's spec, the sidecar owns that surface.
     // Clips `/api/clips/*` is served out-of-process by the `ryu-clips` sidecar
     // (manifest `public_mount`), so its OpenAPI sub-doc is no longer merged into
-    // Core's spec — the sidecar owns that surface.
+    // Core's spec, the sidecar owns that surface.
     // Recipes `/api/recipes/*` is served out-of-process by the `ryu-recipes` sidecar
     // (manifest `public_mount`), so its OpenAPI sub-doc is no longer merged into
-    // Core's spec — the sidecar owns that surface.
+    // Core's spec, the sidecar owns that surface.
     // Healing `/api/healing/*` is served out-of-process by the `ryu-healing` sidecar
     // (manifest `public_mount`), so its OpenAPI sub-doc is no longer merged into
-    // Core's spec — the sidecar owns that surface.
+    // Core's spec, the sidecar owns that surface.
     // Quests `/api/quests/*` is served out-of-process by the `ryu-quests` sidecar
     // (manifest `public_mount`), so its OpenAPI sub-doc is no longer merged into
-    // Core's spec — the sidecar owns that surface.
+    // Core's spec, the sidecar owns that surface.
     // Teams `/api/teams/*` is served out-of-process by the `ryu-teams` sidecar
     // (manifest `public_mount`), so its OpenAPI sub-doc is no longer merged into
-    // Core's spec — the sidecar owns that surface.
+    // Core's spec, the sidecar owns that surface.
     // Meetings runs out-of-process (`ryu-meetings` sidecar); its `/api/meetings/*` spec
     // is owned by the sidecar and served through the ext-proxy `public_mount`, so Core
     // no longer merges it into this doc.
-    // Monitors: OUT-OF-PROCESS (`ryu-monitors` sidecar) — the sidecar owns the
+    // Monitors: OUT-OF-PROCESS (`ryu-monitors` sidecar), the sidecar owns the
     // `/api/monitors/*` surface + its OpenAPI, so it is NOT merged into Core's spec.
     // Skills: the CRUD/version/source/activate handlers live in the extracted
     // `ryu-skills` crate (which owns their `#[utoipa::path]` annotations); the
@@ -163,7 +163,7 @@ pub fn api_doc() -> utoipa::openapi::OpenApi {
     // doc above. Non-optional dep (the registry is kernel-required), so no cfg gate.
     doc.merge(ryu_skills::api::openapi());
     // Output styles: the whole `/api/output-styles/*` surface lives in the extracted
-    // `ryu-output-styles` crate, which owns every `#[utoipa::path]` on it — unlike
+    // `ryu-output-styles` crate, which owns every `#[utoipa::path]` on it, unlike
     // skills there is no Core-side leaf left in the main doc above, because Core
     // `nest`s the crate's router under the entire prefix. Non-optional dep (Core
     // resolves the style for every turn), so no cfg gate.
@@ -171,7 +171,7 @@ pub fn api_doc() -> utoipa::openapi::OpenApi {
     doc
 }
 
-/// `GET /api/openapi.json` — serve the generated spec from a running Core.
+/// `GET /api/openapi.json`: serve the generated spec from a running Core.
 #[utoipa::path(
     get,
     path = "/api/openapi.json",

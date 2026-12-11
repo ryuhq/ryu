@@ -2,8 +2,8 @@
 
 // The island's transcript IS the desktop transcript.
 //
-// Everything the desktop chat renders — tool rows, MCP widgets, image
-// generation, reasoning, citations, file parts, error cards — comes from
+// Everything the desktop chat renders, tool rows, MCP widgets, image
+// generation, reasoning, citations, file parts, error cards, comes from
 // `@ryu/blocks/desktop/agent-elements/message-list`. The island used to ship a
 // hand-rolled plain-text list, so every part type the desktop gained (a new tool
 // renderer, a widget) silently rendered as nothing here. This file is the seam
@@ -26,7 +26,7 @@ import { MessageList } from "../../desktop/agent-elements/message-list.tsx";
 type MessageListProps = ComponentProps<typeof MessageList>;
 
 export interface IslandTranscriptProps {
-	/** Assistant avatar. Off by default — the island bar is ~380px wide. */
+	/** Assistant avatar. Off by default, the island bar is ~380px wide. */
 	assistantAvatar?: MessageListProps["assistantAvatar"];
 	assistantName?: MessageListProps["assistantName"];
 	className?: string;
@@ -45,7 +45,7 @@ export interface IslandTranscriptProps {
 }
 
 /**
- * Module-level so the context value has a stable identity — an inline literal
+ * Module-level so the context value has a stable identity, an inline literal
  * re-renders every transcript consumer on every island render, since a context
  * read is not gated by `memo()`.
  */
@@ -58,7 +58,7 @@ const ISLAND_DISPLAY_PREFS: Partial<ChatDisplayPrefs> = {
 	expandFileEdits: false,
 	pinUserMessage: false,
 	// NOT inherited: Detail level "None" (`hideToolDetail`). Deliberate, and it
-	// has to be — the island is a separate Electron process that cannot read the
+	// has to be, the island is a separate Electron process that cannot read the
 	// desktop's localStorage, where `ryu:hide-tool-detail` lives. The only pref
 	// that does cross is `island-appearance`, and that is a window-material
 	// contract (changing it recreates the window), not a transcript channel.

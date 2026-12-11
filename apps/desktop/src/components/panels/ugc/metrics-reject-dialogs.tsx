@@ -49,7 +49,7 @@ function draftFromSnapshot(latest: MetricSnapshot | null | undefined) {
 }
 
 /** All five counters, or null if any box is not a whole number. Parsed as a set
- *  rather than field by field because the POST writes a whole snapshot — a body
+ *  rather than field by field because the POST writes a whole snapshot, a body
  *  assembled from the boxes that happened to parse would store zeros for the
  *  ones that did not. */
 function parseDraft(draft: MetricDraft): MetricCounts | null {
@@ -74,7 +74,7 @@ function parseDraft(draft: MetricDraft): MetricCounts | null {
  *
  *  This is the app's floor: it is the ONLY way to get metrics onto a platform
  *  the sidecar curates no Composio source for, and the correction path when an
- *  automated read is wrong — so it is offered whether or not Composio is
+ *  automated read is wrong, so it is offered whether or not Composio is
  *  connected on this node.
  *
  *  `POST /submissions/{id}/metrics` APPENDS a snapshot; it does not patch the
@@ -118,7 +118,7 @@ export function RecordMetricsDialog({
 			onRecorded();
 		} catch (err) {
 			// A negative counter is a 400 and an unknown row a 404, both in the
-			// sidecar's own wording. The dialog stays open showing it — a failed
+			// sidecar's own wording. The dialog stays open showing it, a failed
 			// write must never look like a recorded one.
 			setError(describeError(err));
 		} finally {

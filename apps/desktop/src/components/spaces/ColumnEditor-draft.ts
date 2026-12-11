@@ -5,7 +5,7 @@ import {
 } from "@ryu/ui/lib/data-grid-format.ts";
 import type { CellFormatRule, CellOpts } from "@ryu/ui/types/data-grid.ts";
 
-/** The column types offered in the editor (file is deferred — needs uploads). */
+/** The column types offered in the editor (file is deferred, needs uploads). */
 export const COLUMN_TYPE_OPTIONS: Array<{
 	variant: CellOpts["variant"];
 	label: string;

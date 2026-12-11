@@ -2,7 +2,7 @@
 // (Telegram/Slack/WhatsApp/Discord) are control-plane (`:3000`) configs that
 // each carry a `agentId`; this lists the ones bound to THIS agent and links to
 // the Channels page to connect more. Channels are not part of the Core agent
-// record, so the builder chat can't create them — this is a manual/linked panel.
+// record, so the builder chat can't create them, this is a manual/linked panel.
 
 import { Add01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";

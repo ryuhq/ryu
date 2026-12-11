@@ -4,8 +4,7 @@ import { ModelContextAttachments } from "@ryu/blocks/desktop/agent-elements/mode
 import { WidgetHostContext } from "@ryu/blocks/desktop/agent-elements/widget-host-context.tsx";
 import { useMemo } from "react";
 import { AgentChat } from "@/components/agent-elements/agent-chat.tsx";
-import { EmptyStateHeader } from "@/components/agent-elements/empty-state-header.tsx";
-import { AppLaunchpad } from "@/src/components/chat/AppLaunchpad.tsx";
+import { ChatStartIntro } from "@/components/agent-elements/empty-state-header.tsx";
 import { BotChatHeader } from "@/src/components/chat/BotChatHeader.tsx";
 import { ChatFeedbackHost } from "@/src/components/chat/feedback/chat-feedback-host.tsx";
 import { ThreadHierarchyBar } from "@/src/components/chat/ThreadHierarchyBar.tsx";
@@ -253,30 +252,29 @@ export function renderChatTranscript(
 						currentUser={currentUser}
 						draftControls={draftControls}
 						draftInsertion={clipsDraftInsertion ?? undefined}
-						// Launchpad: every openable app as a grid of icon tiles under
-						// the composer, on the start page only. Renders nothing when no
-						// enabled app contributes a UI surface.
-						emptyStateFooter={botProduct ? null : <AppLaunchpad />}
-						emptyStateHeader={
-							<EmptyStateHeader
+						// A new chat reads like the start of a message thread with a bot:
+						// the message box sits at the bottom and the bot's mark and name
+						// sit just above it, where the first messages will appear. No
+						// centred greeting and composer: the home is for picking a bot.
+						emptyStateFooter={
+							<ChatStartIntro
 								interactiveLogo={!botProduct}
 								logo={emptyStateLogo}
-								// The full Agent · Model · Thinking dropdown from the shared
-								// composer factory — the logo opens the identical menu the
-								// composer's settings trigger does, not just an agent list.
-								renderBody={composerRenderBody}
-								// The narrowed list: this logo IS a settings trigger, so it
-								// summarises exactly what the composer's own trigger does.
-								sections={composerTriggerSections}
-								showProjectPicker={!botProduct}
-								// Temporary chat: the empty-state greeting whispers
-								// "secretly" so it's obvious this thread won't be saved.
-								title={
-									ghostChatActive ? "What are we secretly doing?" : undefined
+								name={assistantIdentity.name}
+								// Temporary chat: say plainly that this thread won't be saved.
+								note={
+									ghostChatActive
+										? "This is a temporary chat. It won't be saved."
+										: undefined
 								}
+								// The full Agent · Model · Thinking dropdown from the shared
+								// composer factory: the mark opens the identical menu the
+								// composer's settings trigger does.
+								renderBody={composerRenderBody}
+								sections={composerTriggerSections}
 							/>
 						}
-						emptyStatePosition="center"
+						emptyStatePosition="default"
 						error={error ?? undefined}
 						followUps={{
 							items: followUps.map((text, i) => ({
@@ -296,7 +294,7 @@ export function renderChatTranscript(
 						goalCompletion={goalCompletion}
 						hasOlderMessages={hasOlderMessages}
 						// A restored tab must say "loading this conversation", never
-						// paint the new-chat greeting — that is what reads as "all my
+						// paint the new-chat greeting, that is what reads as "all my
 						// chats are gone" at boot. Both flags are false for a genuinely
 						// new chat (no conversation id), so the greeting is untouched
 						// there.

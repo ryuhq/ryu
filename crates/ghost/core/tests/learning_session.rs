@@ -45,7 +45,7 @@ fn starting_twice_while_recording_is_rejected() {
     s.start(None).expect("first start");
     let err = s.start(None).unwrap_err();
     assert!(err.contains("Already recording"), "{err}");
-    // Still recording — the failed re-start did not reset anything.
+    // Still recording: the failed re-start did not reset anything.
     assert_eq!(s.status(), SessionStatus::Recording);
 }
 

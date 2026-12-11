@@ -1,6 +1,6 @@
 // Unit tests for the editor AI config registry. Holds module-level state, so
 // every test restores the default via a full reset. `setEditorAiConfig`
-// partial-merges into the current config — these tests pin that merge behavior.
+// partial-merges into the current config, these tests pin that merge behavior.
 
 import { afterEach, describe, expect, test } from "bun:test";
 import { getEditorAiConfig, setEditorAiConfig } from "./editor-ai.ts";

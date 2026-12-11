@@ -1,4 +1,4 @@
-//! Ryu Hardware Protocol (RHP v1.1) node backend — an extracted Core capability crate.
+//! Ryu Hardware Protocol (RHP v1.1) node backend, an extracted Core capability crate.
 //!
 //! This crate is the node half of the Ryu Hardware Protocol defined in
 //! `apps/hardware/PROTOCOL.md`. Ryu hardware (watch / necklace / desk, all
@@ -10,34 +10,34 @@
 //!
 //! ## Layout
 //!
-//! - [`protocol`] — serde structs/enums mirroring PROTOCOL.md §3 and the pairing
+//! - [`protocol`]: serde structs/enums mirroring PROTOCOL.md §3 and the pairing
 //!   REST bodies (the wire contract shared by the firmware and mobile mirrors),
 //!   plus two-step [`protocol::parse_client_msg`].
-//! - [`noise`] — the hand-written Noise rev 34 XX handshake and cipher states.
-//! - [`secure`] — RHN: outer frames, the node and device handshake roles, and the
+//! - [`noise`]: the hand-written Noise rev 34 XX handshake and cipher states.
+//! - [`secure`]: RHN: outer frames, the node and device handshake roles, and the
 //!   owned send/receive halves (fragmentation, rekey, limits).
-//! - [`identity`] — the node's static X25519 identity and the host-supplied
+//! - [`identity`]: the node's static X25519 identity and the host-supplied
 //!   [`identity::NodeKeySealer`] that seals it at rest.
-//! - [`pair_crypto`] — pairing v2 commitment, transcript, SAS, confirm tag and
+//! - [`pair_crypto`]: pairing v2 commitment, transcript, SAS, confirm tag and
 //!   credential sealing.
-//! - [`pairing`] — legacy v1 nonce pairing and the v2 begin/reveal/confirm/cancel
+//! - [`pairing`]: legacy v1 nonce pairing and the v2 begin/reveal/confirm/cancel
 //!   flows.
-//! - [`capability`] — device capability validation, JSON-schema translation,
+//! - [`capability`]: device capability validation, JSON-schema translation,
 //!   argument checks and tool naming (rules shared with the C firmware).
-//! - [`store`] — the device registry (SQLite): paired devices, per-device and
+//! - [`store`]: the device registry (SQLite): paired devices, per-device and
 //!   relay tokens, pinned keys, pending pairings, the consumed-nonce ledger and
 //!   the sealed node identity.
-//! - [`codec`] — the Opus/WAV codec edge, so the rest of Core sees PCM/WAV.
-//! - [`session`] — the per-connection realtime session state machine (audio
+//! - [`codec`]: the Opus/WAV codec edge, so the rest of Core sees PCM/WAV.
+//! - [`session`]: the per-connection realtime session state machine (audio
 //!   buffering + the ambient meetings bridge, via the [`ingest::MeetingIngest`]
 //!   seam), the live connection registry with capability invoke
 //!   ([`session::live`]), and [`session::SessionOutput`]/[`session::TurnInput`].
-//! - [`ingest`] — the [`ingest::MeetingIngest`] seam inverting the ambient-audio
+//! - [`ingest`]: the [`ingest::MeetingIngest`] seam inverting the ambient-audio
 //!   coupling so this crate never links `ryu_meetings`.
-//! - [`feed`] — the [`feed::DashboardFeed`] seam inverting the device-dashboard
+//! - [`feed`]: the [`feed::DashboardFeed`] seam inverting the device-dashboard
 //!   render coupling so this crate never links `ryu_dashboards`.
-//! - [`nudge`] — the live display-nudge loop (dashboard change → device re-poll).
-//! - [`api`] — the device-registry CRUD + TRMNL display HTTP surface.
+//! - [`nudge`]: the live display-nudge loop (dashboard change → device re-poll).
+//! - [`api`]: the device-registry CRUD + TRMNL display HTTP surface.
 //!
 //! ## What stays Core-side (consumers of this crate's types)
 //!

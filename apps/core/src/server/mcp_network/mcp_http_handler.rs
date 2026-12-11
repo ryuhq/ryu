@@ -11,21 +11,21 @@ pub(in crate::server) async fn mcp_http_inner(
     headers: HeaderMap,
     body: String,
 ) -> axum::response::Response {
-    // An empty token is not a configured token — it would compare equal to a
+    // An empty token is not a configured token, it would compare equal to a
     // client sending `Bearer `, which is to say to no credential at all.
     let token_configured = auth_token.is_some_and(|t| !t.is_empty());
-    // The principal must be EXACT — an id equal to a registry entry or to a stored
+    // The principal must be EXACT, an id equal to a registry entry or to a stored
     // agent record. NOT `find_by_prefix`, whose rule (`agent_id == e.id ||
     // agent_id.starts_with(&e.id)`) lets the caller pick which agent's posture it
     // is judged against by choosing a string: `ryu-whatever` is admitted by `ryu`.
     // See [`mcp_admission`] §2. The supplied id also stays the principal verbatim
-    // (nothing is canonicalized to a matched entry), so every downstream lookup —
-    // `allowlist_for`, `agent_capabilities`, the vault bindings below — resolves
+    // (nothing is canonicalized to a matched entry), so every downstream lookup,
+    // `allowlist_for`, `agent_capabilities`, the vault bindings below, resolves
     // the record the caller actually named.
     //
     // The store read is gated on the two cheap checks so an unauthenticated or
     // empty-principal request never costs a DB round-trip, and it is the SAME read
-    // that supplies `identity_profile_ids` below — one lookup, not two.
+    // that supplies `identity_profile_ids` below, one lookup, not two.
     let may_resolve = token_configured && !agent_id.is_empty();
     let record = if may_resolve {
         state.agent_store.get(&agent_id).await.ok().flatten()
@@ -75,7 +75,7 @@ pub(in crate::server) async fn mcp_http_inner(
     }
 
     let Ok(parsed) = serde_json::from_str::<serde_json::Value>(&body) else {
-        // JSON-RPC parse error, in the envelope — not an axum 400 body, which a
+        // JSON-RPC parse error, in the envelope, not an axum 400 body, which a
         // JSON-RPC client cannot read.
         return Json(json!({
             "jsonrpc": "2.0",
@@ -86,7 +86,7 @@ pub(in crate::server) async fn mcp_http_inner(
     };
 
     // A top-level array is a batch, and this endpoint does not serve one. Refused
-    // BEFORE any registry work, so the array never becomes N dispatches — see
+    // BEFORE any registry work, so the array never becomes N dispatches, see
     // [`mcp_batch_refusal`] for why refusing is the spec-conformant answer at the
     // revision this server advertises.
     if let Some(refusal) = mcp_batch_refusal(&parsed) {
@@ -149,7 +149,7 @@ pub(in crate::server) async fn mcp_http_inner(
 
     let allowlist = resolved_agent_tool_allowlist(&state, &agent_id).await;
     // Per-agent Identity Vault binding (epic #517), read off the SAME record the
-    // admission check resolved — otherwise a tool call over this transport silently
+    // admission check resolved, otherwise a tool call over this transport silently
     // loses the agent's credential bindings and fails in a way that looks like a
     // broken tool rather than a missing principal.
     let identity_profile_ids = record
@@ -189,7 +189,7 @@ pub(in crate::server) async fn mcp_http_inner(
 
     // One message in, at most one response out: a notification (no `id`) is
     // answered with nothing at all, which on HTTP is `202 Accepted` and an empty
-    // body. A request is answered with a single JSON object — never a 1-element
+    // body. A request is answered with a single JSON object, never a 1-element
     // array, which is what a host that sent an object expects back.
     // Bind the verified member around the dispatch so the org tool policy
     // applies their member layer and guardrails, as `/api/mcp/tools/call` does.

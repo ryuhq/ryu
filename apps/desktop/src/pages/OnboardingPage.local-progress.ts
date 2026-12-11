@@ -60,7 +60,7 @@ export function useOnboardingLocalProgress({
 		},
 		[setDefault]
 	);
-	// The stages the installer events cannot see — preparing, Core booting, the
+	// The stages the installer events cannot see, preparing, Core booting, the
 	// local engine install, agent detection. A fixed bar position rather than a
 	// fraction; null hands the bar back to the phase's own placeholder.
 	const reportLocalStatus = useCallback(

@@ -32,7 +32,7 @@ export function useLibraryVisibleItems({
 	typeFilter: LibraryItemType | null;
 }) {
 	const isMixed = section === "recents" || section === "favorites";
-	// Everything in the library, flattened — the corpus the global search runs
+	// Everything in the library, flattened, the corpus the global search runs
 	// over. Built from the same per-type lists the tabs render, so a search result
 	// and the row you would have found by hand are the same object.
 	const allItems = useMemo(
@@ -47,7 +47,7 @@ export function useLibraryVisibleItems({
 	} else if (isItemType(section)) {
 		baseItems = itemsByType[section];
 	} else {
-		// A custom-surface section (Tools) has no LibraryItem representation — it
+		// A custom-surface section (Tools) has no LibraryItem representation, it
 		// renders its own surface and never reaches the card grid, so the collection
 		// pipeline below runs over an empty list rather than being skipped (keeping
 		// every hook below unconditional).
@@ -70,7 +70,7 @@ export function useLibraryVisibleItems({
 	const visibleItems = useMemo(() => {
 		// A non-empty query searches the WHOLE library, not the open collection.
 		// The field lives above the tab strip now, and a search box that sits above
-		// the thing that scopes it has to mean "everything" — scoping it to the tab
+		// the thing that scopes it has to mean "everything", scoping it to the tab
 		// underneath is the one reading the position rules out. It is also the
 		// answer to the actual question: you look for a thing in the library, not
 		// for a thing in the tab you happen to be standing on.

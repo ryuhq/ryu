@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/composio/triggers/subscribe` — register a Composio trigger instance
+/// `POST /api/composio/triggers/subscribe`: register a Composio trigger instance
 /// and bind it to an agent, on one of the user's connected accounts or (with
 /// `own_account`) one connected to the agent's own identity.
 #[utoipa::path(
@@ -154,7 +154,7 @@ pub(in crate::server) async fn composio_own_account_trigger_subscribe(
     }
 }
 
-/// `GET /api/composio/trigger-subscriptions` — list agent↔trigger subscriptions.
+/// `GET /api/composio/trigger-subscriptions`: list agent↔trigger subscriptions.
 #[utoipa::path(
     get,
     path = "/api/composio/trigger-subscriptions",
@@ -190,7 +190,7 @@ pub(in crate::server) async fn composio_trigger_list(
     }
 }
 
-/// `DELETE /api/composio/trigger-subscriptions/:id` — remove a subscription.
+/// `DELETE /api/composio/trigger-subscriptions/:id`: remove a subscription.
 #[utoipa::path(
     delete,
     path = "/api/composio/trigger-subscriptions/{id}",
@@ -235,7 +235,7 @@ pub(in crate::server) async fn composio_trigger_delete(
     }
 }
 
-/// `POST /api/composio/webhook` — inbound Composio trigger event. Maps the event
+/// `POST /api/composio/webhook`: inbound Composio trigger event. Maps the event
 /// to subscribed agents/workflows and fires each. Requires Core to be reachable
 /// at a public URL (or via a relay) for the webhook to arrive (#456).
 ///
@@ -270,7 +270,7 @@ pub(in crate::server) async fn composio_webhook(
             ),
         );
     }
-    // Authenticate the raw bytes BEFORE parsing — verify over exactly what was
+    // Authenticate the raw bytes BEFORE parsing, verify over exactly what was
     // received, never a re-serialized value. Composio's current signature covers
     // the id, timestamp, and raw body and enforces the replay window itself.
     let webhook_id = headers

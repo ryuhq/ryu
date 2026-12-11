@@ -6,7 +6,7 @@
 // This file is a FRAGMENT, not an ES module: Core splices it into an async IIFE
 // (crates/core/tool-exec `build_capability_adapter_program`) and it `return`s the
 // canonical result. That is why a top-level `return` is correct here, and why
-// plugins-store/*/*/adapters is excluded from Biome — a module parser rejects it.
+// plugins-store/*/*/adapters is excluded from Biome, a module parser rejects it.
 
 // bytebotd's ScrollActionDto nests the optional point as `coordinates: {x, y}`,
 // and validates BOTH members as numbers once the object is present. The

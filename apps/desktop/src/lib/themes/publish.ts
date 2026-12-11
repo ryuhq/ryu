@@ -2,7 +2,7 @@
 //
 // The marketplace has no `theme` catalog kind on purpose: a theme is an ordinary
 // plugin that carries `contributes.themes`, exactly as in VS Code and Zed. So
-// "share my theme" is not a bespoke upload path — it is `ryu publish` on a normal
+// "share my theme" is not a bespoke upload path, it is `ryu publish` on a normal
 // manifest, and everything a listing gets (versioning, signing, the detail page,
 // reviews, the trust scorecard, install/uninstall/enable) comes along unchanged.
 //
@@ -19,7 +19,7 @@ const NON_SLUG_CHARS = /[^a-z0-9]+/g;
 const EDGE_HYPHENS = /^-+|-+$/g;
 
 /**
- * Lowercase, hyphenated, ASCII — safe as both an npm-style scope tail and a URL
+ * Lowercase, hyphenated, ASCII: safe as both an npm-style scope tail and a URL
  * segment.
  *
  * Accented letters are folded to their base (NFD, then drop the combining marks)
@@ -44,7 +44,7 @@ function slugify(label: string): string {
  * local `custom-light-…-<timestamp>` id. The local id embeds the moment it was
  * saved, so two people exporting the "same" theme would collide with nothing and
  * agree on nothing; a plugin-scoped id is stable across re-exports and unique
- * across authors by construction — the same reason `hook_events` are namespaced.
+ * across authors by construction, the same reason `hook_events` are namespaced.
  *
  * `runnables` is present and empty deliberately: a theme ships no code at all,
  * which is what makes it the one contribution family that is safe with zero

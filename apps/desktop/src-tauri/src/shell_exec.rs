@@ -13,7 +13,7 @@ pub(crate) struct ShellOutput {
 /// Execute a shell command and return its stdout/stderr/exit code.
 /// Used by the embedded terminal panel in the desktop UI.
 ///
-/// SECURITY: This is an intentional full-shell exec primitive — a terminal emulator
+/// SECURITY: This is an intentional full-shell exec primitive, a terminal emulator
 /// requires shell semantics (pipes, redirects, compound commands). Mitigations in place:
 /// 1. cwd is canonicalized to a real existing directory before use.
 /// 2. The iframe panels that load external URLs run with `sandbox="allow-scripts
@@ -23,7 +23,7 @@ pub(crate) struct ShellOutput {
 ///    local content only.
 /// Resolve a caller-requested shell name to a concrete (binary, command-flag)
 /// pair through a FIXED ALLOWLIST. The caller's string is NEVER passed through
-/// as the binary directly — that would be arbitrary-binary execution. Any
+/// as the binary directly, that would be arbitrary-binary execution. Any
 /// unrecognized, empty, or absent value falls back to the OS default, so a
 /// garbage value can never spawn something outside this list.
 pub(crate) fn default_shell() -> (&'static str, &'static str) {

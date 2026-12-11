@@ -1,9 +1,9 @@
 //! Core's kernel side of the extracted [`ryu_sandbox`] seam.
 //!
-//! The `ryu-sandbox` crate owns the sandbox execution primitive — the `Sandbox`
+//! The `ryu-sandbox` crate owns the sandbox execution primitive, the `Sandbox`
 //! trait + backends (wasmtime/docker/microsandbox/opensandbox/daytona), backend
 //! selection, the long-lived-workspace session path, and the per-run metering
-//! heartbeat. What it cannot own — because they read Core config/state — are four
+//! heartbeat. What it cannot own (because they read Core config/state) are four
 //! couplings: the Gateway url + bearer (the `sandbox/tick` metering debit), the
 //! ryu-dir (the persisted default-backend selection file), the registered org id
 //! (attributed on a metered run), and the preferences-backed default run budget.
@@ -64,7 +64,7 @@ fn managed_box_credential_source(
 
 /// Read the default per-run budget (micro-USD) from Core's preferences store.
 /// Returns `0` (no cap) when the pref is unset, unparseable, or the store cannot
-/// be opened — a budget cap is opt-in, never fail-closed. The pref key stays
+/// be opened, a budget cap is opt-in, never fail-closed. The pref key stays
 /// single-source in the crate (`heartbeat::PREF_DEFAULT_RUN_BUDGET`).
 async fn default_run_budget_micro_usd() -> u64 {
     let Ok(store) = crate::server::preferences::PreferencesStore::open_default() else {

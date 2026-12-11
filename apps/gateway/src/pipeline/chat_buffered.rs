@@ -80,13 +80,13 @@ pub(super) async fn run_attached(
     )
     .semantic_scope();
 
-    // 5a. Exact-match cache lookup — return early on hit
+    // 5a. Exact-match cache lookup, return early on hit
     if cache_allowed {
         if let Some(cached) = state.cache.get_async(&cache_key).await {
             debug!(request_id = %ctx.request_id, "exact cache hit");
             state.metrics.inc_cache_hit();
             // Output-target inline evaluators must run on cache hits too: the exact
-            // cache key is (org, model, messages) — NOT scoped by agent — so an agent
+            // cache key is (org, model, messages) (NOT scoped by agent) so an agent
             // with `toxicity: Block` / `pii_leakage: Sanitize` could otherwise be
             // served a sibling agent's cached toxic/PII response with the guardrail
             // silently bypassed. No-op (allocation-free) when the agent has no
@@ -184,7 +184,7 @@ pub(super) async fn run_attached(
         edit_rescan::inject_skills(&state, &ctx, &mut body, &requested_model, start)?;
     pre_alert = merge_alert(pre_alert, skills_alert);
 
-    // 6a. Shared (cross-machine) budget — enforce the control-plane coordinator's
+    // 6a. Shared (cross-machine) budget, enforce the control-plane coordinator's
     // most recent verdict. The master key always bypasses budget gates.
     if !ctx.is_master_key && state.shared_budget.is_shared_exceeded() {
         warn!(key_id = %crate::audit::credential_log_id(&ctx.api_key), "shared budget exceeded (coordinator verdict)");
@@ -193,7 +193,7 @@ pub(super) async fn run_attached(
         return Err(GatewayError::BudgetExceeded(None));
     }
 
-    // 6b. Lifetime token budget — check before calling provider and optionally downgrade
+    // 6b. Lifetime token budget, check before calling provider and optionally downgrade
     if let Some(key_cfg) = &ctx.key_config {
         if let Some(budget) = key_cfg.token_budget_total {
             if budget > 0 {
@@ -288,7 +288,7 @@ pub(super) async fn run_attached(
         // MOVED INTO THE DEBIT TASK BELOW, not dropped at the end of this
         // function. The debit is `tokio::spawn`ed, so returning from here would
         // free the claim while the charge is still in flight in a detached task
-        // (up to `credits.timeout_ms`) — and `ctx.remaining_budget_micro_usd` is
+        // (up to `credits.timeout_ms`), and `ctx.remaining_budget_micro_usd` is
         // the cached figure, which nothing has decremented yet. The freed
         // headroom would be immediately re-claimable against a balance that has
         // not moved: the exact window the reservation exists to close. `.take()`

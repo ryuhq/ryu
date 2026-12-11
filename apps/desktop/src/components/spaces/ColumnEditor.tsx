@@ -45,7 +45,7 @@ import { FormulaStatus } from "./ColumnEditor-formula-status.tsx";
 
 /**
  * A Notion-style column (property) editor used for both creating and editing a
- * database column: name, type, and — for select / multi-select — a list of
+ * database column: name, type, and (for select / multi-select) a list of
  * options with colored tags. The parent renders this inside a `Dialog` and
  * persists the result via `addColumn` (create) or `updateColumn` (edit).
  */

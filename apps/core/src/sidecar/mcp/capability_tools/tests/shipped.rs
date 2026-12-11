@@ -9,7 +9,7 @@ use super::*;
 // can see a typo in a shipped fixture. These can. They matter more than
 // usual here because Core's manifest loader never calls `validate_capabilities`,
 // so nothing else validates a `provides` block at all: a single-underscore verb
-// key (`web_search` for `web.search`) is not an error anywhere — it simply
+// key (`web_search` for `web.search`) is not an error anywhere, it simply
 // makes the layer silently serve nothing.
 
 #[test]
@@ -39,7 +39,7 @@ fn every_shipped_verb_key_is_a_real_verb() {
 fn every_machine_controlling_provider_declares_what_it_acts_on() {
     // Swapping web.search from exa to tavily changes who answers the same
     // question. Swapping computer.control from ghost to bytebot changes which
-    // COMPUTER gets typed on — ghost drives this machine, bytebot drives the
+    // COMPUTER gets typed on, ghost drives this machine, bytebot drives the
     // desktop bytebotd runs on. A picker that renders those two swaps the same
     // way is telling the user something false, and it can only tell them apart
     // if the manifest says so structurally.
@@ -212,7 +212,7 @@ fn a_shipped_verb_never_targets_another_verb() {
 fn shipped_capabilities_with_two_providers_are_unanimously_selectable() {
     // The failure this prevents is silent: `pick_selectable` requires unanimity,
     // so one provider missing `"selectable": true` makes the capability ambiguous
-    // and the whole layer resolves to nothing — no error, no refused enable
+    // and the whole layer resolves to nothing, no error, no refused enable
     // (nothing `requires` these capabilities), just verbs that stop being served.
     let all = builtins();
     let mut by_capability: BTreeMap<&str, Vec<&PluginManifest>> = BTreeMap::new();

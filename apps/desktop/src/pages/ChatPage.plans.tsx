@@ -98,7 +98,7 @@ export function useChatPlans({
 					availableCommands={botProduct ? [] : commandsRef.current}
 					chatWidgetTemplates={botProduct ? [] : chatWidgetTemplatesRef.current}
 					// Single-row compact composer once the chat has history (read from a
-					// ref so the memoized slot flips without rebuilding — same pattern as
+					// ref so the memoized slot flips without rebuilding, same pattern as
 					// workspaceBar). Pairs with the right-aligned controls above.
 					compact={composerCompactRef.current}
 					composerSections={composerSectionsRef.current}
@@ -167,7 +167,7 @@ export function useChatPlans({
 		voiceMode.start,
 		// Rebuild the composer slot when ghost mode flips so the violet ring
 		// reflects it immediately (a toggle already starts a fresh thread, so the
-		// brief remount costs nothing — the textarea is cleared and unfocused).
+		// brief remount costs nothing, the textarea is cleared and unfocused).
 		ghostChatActive,
 		handleTypingActivity,
 	]);
@@ -178,7 +178,7 @@ export function useChatPlans({
 	// "History page" = the conversation has actual messages on screen. The
 	// new-chat surface (centered empty state) can still carry a focused-tab
 	// `activeConversationId`, so gate the workspace-bar relocation and the pinned
-	// summary strictly on rendered messages — never on the new-chat page.
+	// summary strictly on rendered messages, never on the new-chat page.
 	const hasMessages = processedMessages.length > 0;
 	const subagentSummaries = useMemo(
 		() => extractSubagents(messages),

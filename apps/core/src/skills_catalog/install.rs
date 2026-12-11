@@ -203,11 +203,11 @@ pub async fn install_skill(client: &reqwest::Client, id: &str) -> Result<Install
     // Record provenance (slug → full id) so the installed view can deep-link
     // back to the catalog detail for this Skill.
     record_provenance(&slug, id);
-    // A skill the user installed *through Ryu* is active by default — it injects
+    // A skill the user installed *through Ryu* is active by default, it injects
     // on the default chat route (bulk-discovered shared-dir skills do not until
     // the user activates them).
     ryu_skills::set_active(&slug, true);
-    // A catalog install is a user choice, so the skill is user-owned — the
+    // A catalog install is a user choice, so the skill is user-owned, the
     // bundled-system sync must never auto-remove it.
     crate::skills_catalog::system_skills::record_origin(
         &slug,
@@ -228,14 +228,14 @@ pub async fn install_skill(client: &reqwest::Client, id: &str) -> Result<Install
 }
 
 /// One installed skill whose local SKILL.md differs from the current upstream
-/// package — i.e. an update is available. Content-diff is the only viable signal
+/// package, i.e. an update is available. Content-diff is the only viable signal
 /// because skills.sh exposes no per-skill version; it is also fully retroactive
 /// (works for skills installed before this check existed).
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct SkillUpdate {
     /// On-disk skill slug (`~/.claude/skills/<slug>/`).
     pub slug: String,
-    /// Full catalog id (`owner/repo/slug`) — the apply/re-install key.
+    /// Full catalog id (`owner/repo/slug`), the apply/re-install key.
     pub id: String,
     /// Display name (the slug; skills.sh has no separate title on the package).
     pub name: String,

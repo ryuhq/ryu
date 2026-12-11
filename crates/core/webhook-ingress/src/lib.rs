@@ -1,4 +1,4 @@
-//! Webhook ingress — the swappable public-reachability seam (P6a of the
+//! Webhook ingress: the swappable public-reachability seam (P6a of the
 //! unified-tool-gateway epic, #479). Extracted from `apps/core` into its own
 //! crate (program §3/§4 W3); the kernel couplings are inverted through
 //! [`WebhookIngressHost`], so this crate has ZERO dependency on `apps/core`.
@@ -19,7 +19,7 @@
 //! is the managed [`IngressKind::RyuRelay`].
 //!
 //! Backend dispatch uses native `async fn` trait methods (not object-safe) + a
-//! closed [`Ingress`] enum match-dispatched — no `async-trait`, no `dyn`. See
+//! closed [`Ingress`] enum match-dispatched, no `async-trait`, no `dyn`. See
 //! [`tunnels`]. (The host seam is the one `dyn`/`async-trait` boundary.)
 
 mod dispatch;
@@ -163,12 +163,12 @@ fn replace_url_in(slot: &RwLock<Option<String>>, previous: &str, current: &str) 
     true
 }
 
-/// The resolved public **origin** base URL (no webhook path) — but ONLY when the
+/// The resolved public **origin** base URL (no webhook path), but ONLY when the
 /// active ingress is a true reverse-proxy origin that forwards *every* path to
 /// Core. `None` otherwise.
 ///
 /// The webhook registry (`GET /api/webhooks`) uses this to build a per-endpoint
-/// URL (`base + /api/workflows/<id>/webhook`, …) — the fix for the desktop
+/// URL (`base + /api/workflows/<id>/webhook`, …), the fix for the desktop
 /// showing a `localhost` URL for a workflow webhook.
 ///
 /// The discriminator is whether [`public_url`] is [`WEBHOOK_PATH`]-suffixed:
@@ -176,11 +176,11 @@ fn replace_url_in(slot: &RwLock<Option<String>>, previous: &str, current: &str) 
 ///   `<origin>/api/composio/webhook`. Stripping the suffix yields a real origin
 ///   that forwards every path, so `base + <any-path>` is directly reachable.
 /// - **Managed RyuRelay** publishes a relay-ingress endpoint
-///   (`…/api/composio-relay/ingress/<token>`) that is NOT path-composable —
+///   (`…/api/composio-relay/ingress/<token>`) that is NOT path-composable,
 ///   appending `/api/workflows/<id>/webhook` would produce a dead URL. So this
 ///   returns `None` for the relay, and the registry advertises `null` for the
 ///   per-path (workflow) URLs (they are genuinely not path-addressable until the
-///   server emits the generic inbound frame — see [`dispatch`] + the server
+///   server emits the generic inbound frame, see [`dispatch`] + the server
 ///   handoff). The relay's own composio ingress URL is still surfaced verbatim
 ///   via [`public_url`].
 pub fn public_base_url() -> Option<String> {
@@ -196,7 +196,7 @@ pub fn public_base_url() -> Option<String> {
 /// handler so they never disagree.
 ///
 /// `backend_pref` is the raw `webhook.ingress.backend` pref value (Core reads it;
-/// this crate is `PreferencesStore`-free — the primitive must not know the store).
+/// this crate is `PreferencesStore`-free, the primitive must not know the store).
 pub fn configured_kind(backend_pref: Option<&str>) -> IngressKind {
     let env_url = std::env::var(OWN_RELAY_URL_ENV)
         .ok()

@@ -51,12 +51,12 @@ impl MemoryStore {
     }
 
     /// Attribute pre-ACL `user_id = 'local'` memory rows to the local owner once the
-    /// node binds — the memory twin of `ConversationStore::backfill_tenancy`. Note
+    /// node binds, the memory twin of `ConversationStore::backfill_tenancy`. Note
     /// the transition is `'local' → owner` (memory's single-user sentinel), NOT
     /// `NULL → owner` (memory's `user_id` is NOT NULL).
     ///
     ///   - **Node UNBOUND**: return immediately (no marker). One principal; the node
-    ///     token is the boundary — the `'local'` rows stay as they are, and
+    ///     token is the boundary, the `'local'` rows stay as they are, and
     ///     `MEMORY_VISIBLE_PREDICATE` (`:bound = 0`) shows them all. Reruns if the
     ///     node later joins an org.
     ///   - **Node ORG-BOUND**: `UPDATE memory_entries SET user_id = <owner> WHERE
@@ -66,7 +66,7 @@ impl MemoryStore {
     ///   - **Node ORG-BOUND with no local account**: leave them + warn. Fail closed.
     ///
     /// `node_bound` (org-registration presence) and `owner` (the signed-in local
-    /// account id) are resolved Core-side and injected — the control-plane and
+    /// account id) are resolved Core-side and injected, the control-plane and
     /// account-vault reads live in `apps/core/src/memory_host.rs`, keeping this
     /// crate free of any `apps/core` dependency.
     fn backfill_owner(conn: &Connection, node_bound: bool, owner: Option<&str>) -> Result<()> {

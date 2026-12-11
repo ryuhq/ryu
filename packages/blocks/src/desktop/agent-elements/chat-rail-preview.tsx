@@ -10,8 +10,8 @@ const MAX_PREVIEW_FILES = 4;
 
 /**
  * The rich card the beUI rail shows while hovering a tick. Reuses the exact
- * content of the old left-gutter ChatToc popover — user prompt, agent mark +
- * reply excerpt, files changed — so switching navigation from the bespoke TOC
+ * content of the old left-gutter ChatToc popover, user prompt, agent mark +
+ * reply excerpt, files changed, so switching navigation from the bespoke TOC
  * to the beUI PreviewRail keeps every fact, just in a beUI surface.
  */
 export function ChatRailPreview({ item }: { item: PreviewRailItem }) {
@@ -109,7 +109,7 @@ export function ChatRailPreview({ item }: { item: PreviewRailItem }) {
  * The scroller positions itself at the end when content first arrives, which
  * covers a chat hydrating in front of you (ChatPage loads history *after* mount).
  * What it does not cover is a transcript whose history lands while the surface
- * has NO layout — a tab restored behind `display:none`, or a background pane —
+ * has NO layout, a tab restored behind `display:none`, or a background pane,
  * because there is nothing to scroll at that moment and the placement is never
  * revisited when the tab is shown. Measured in the chat-scroll story: that case
  * opens ~7200px up, at the very start of the conversation. A wheel/touch/key
@@ -157,8 +157,8 @@ export function OpenAtBottom({
 		let observer: ResizeObserver | null = null;
 		const jump = () => {
 			// Consult the latch on EVERY pass, not just before installing the
-			// observer. Without this the observer — installed only when the first
-			// attempt found a zero-height container — keeps firing for the life of
+			// observer. Without this the observer, installed only when the first
+			// attempt found a zero-height container, keeps firing for the life of
 			// the effect and yanks a scrolled-up reader back to the bottom on any
 			// resize of the chat container.
 			if (settledKeyRef.current === conversationKey) {

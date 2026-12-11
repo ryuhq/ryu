@@ -110,7 +110,7 @@ export function subscribeMeetingEvents(
 			try {
 				await pumpEventStream(onEvent, signal);
 			} catch {
-				// Transient failure — fall through to the reconnect delay.
+				// Transient failure: fall through to the reconnect delay.
 			}
 			if (signal.aborted) {
 				return;

@@ -4,7 +4,7 @@
 //! …) into a Space as a first-class `kind='file'` document. When no `space_id`
 //! is given the file lands in the default, undeletable **Artifacts** system
 //! space. This is what lets the flagship `ryu` agent and any ACP agent "create
-//! artifacts" — the bytes go to the content-addressed blob store and the doc
+//! artifacts", the bytes go to the content-addressed blob store and the doc
 //! becomes retrievable via RAG and downloadable at
 //! `/api/spaces/{space}/documents/{doc}/blob`.
 //!
@@ -12,7 +12,7 @@
 //! `ui.render`): the agent sends a small artifact payload (code file, page,
 //! database, space doc, …) and the desktop renders it as a live card inline in
 //! the chat, with "Open" (right dock) / "Open in tab" (workspace tab)
-//! affordances. Core does not execute anything — dispatch only sanity-checks the
+//! affordances. Core does not execute anything, dispatch only sanity-checks the
 //! shape and acknowledges.
 //!
 //! Set `placement` to `turn-end` to keep the completed artifact card after the
@@ -243,8 +243,8 @@ pub async fn dispatch(
             // Shared ingest path, so an agent-generated .docx/.pdf artifact is
             // retrievable by what is IN it and not merely by its filename. The MCP
             // registry holds a `SpaceStore` but no `ServerState`, so the detached
-            // variant borrows the published handle and — when there is none (test /
-            // CLI) — still stores the file and says extraction was never attempted.
+            // variant borrows the published handle and, when there is none (test /
+            // CLI), still stores the file and says extraction was never attempted.
             let created = crate::space_file_index::create_file_indexed_detached(
                 store,
                 &space_id,
@@ -283,7 +283,7 @@ pub async fn dispatch(
     }
 }
 
-/// Dispatch an `artifact.render` call. Client-rendered by design — the desktop
+/// Dispatch an `artifact.render` call. Client-rendered by design, the desktop
 /// draws the card from the tool input, so Core only sanity-checks the payload and
 /// acknowledges, giving the model useful feedback for an obviously malformed call.
 async fn render_dispatch(arguments: Value) -> Result<Value> {

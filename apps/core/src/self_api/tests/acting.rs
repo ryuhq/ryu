@@ -145,6 +145,28 @@ fn shadows_capture_consent_is_never_a_core_api_tool() {
     assert!(!is_denied("/api/shadow/capture/control", "post"));
 }
 
+/// Enable and rotate answer with the signing secret of a routine webhook, so
+/// no verb of those routes is a tool. The routine itself stays reachable.
+#[test]
+fn routine_webhook_routes_are_denied_for_every_verb() {
+    for path in [
+        "/heartbeat/jobs/{id}/webhook",
+        "/heartbeat/jobs/{id}/webhook/rotate",
+        "/heartbeat/jobs/{id}/webhook/test",
+        "/heartbeat/jobs/job_1/webhook",
+        "/heartbeat/jobs/job_1/webhook/rotate",
+    ] {
+        for method in ["get", "post", "delete", "put", "PATCH"] {
+            assert!(is_denied(path, method), "{method} {path}");
+        }
+    }
+    assert!(!is_denied("/heartbeat/jobs", "get"));
+    assert!(!is_denied("/heartbeat/jobs/{id}", "get"));
+    assert!(!is_denied("/heartbeat/jobs/{id}/run", "post"));
+    // A routine whose id is the word itself is still the routine.
+    assert!(!is_denied("/heartbeat/jobs/webhook", "get"));
+}
+
 #[tokio::test]
 async fn an_acting_loopback_carries_the_proof_and_the_person() {
     use axum::{http::HeaderMap, routing::get, Json, Router};

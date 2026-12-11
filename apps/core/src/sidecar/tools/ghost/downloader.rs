@@ -17,7 +17,7 @@ fn bin_path() -> PathBuf {
     super::ghost_bin_path()
 }
 
-/// The release asset this host needs — `ghost-<os>-<arch>.<ext>`.
+/// The release asset this host needs, `ghost-<os>-<arch>.<ext>`.
 fn artifact_name() -> String {
     let ext = if cfg!(target_os = "windows") {
         "zip"

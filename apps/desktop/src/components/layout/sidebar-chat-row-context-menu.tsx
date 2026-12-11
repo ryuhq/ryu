@@ -243,7 +243,7 @@ export function ChatRowContextMenuContent({
 			{schedulingEnabled ? (
 				<ContextMenuItem onClick={() => onAddScheduledTask(conv.id)}>
 					<HugeiconsIcon className="size-4" icon={Calendar04Icon} />
-					Add scheduled task…
+					Add routine…
 				</ContextMenuItem>
 			) : null}
 			<ContextMenuSeparator />

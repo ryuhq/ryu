@@ -3,11 +3,11 @@ import { z } from "zod";
 //
 // Voice-input transcription settings for the island companion: the engine and
 // its bundled model (plus its run status). The push-to-talk *shortcut* and the
-// enable toggle live in the Island settings tab — they are island controls, not
+// enable toggle live in the Island settings tab, they are island controls, not
 // audio-bar controls. This section owns only the transcription engine choice.
 // Values persist in Core under the shared `voice-input` preference key; the
 // island reads + subscribes to them to pick the engine and route captured audio
-// to Core's transcribe endpoint. Nothing is hardcoded — engine/model are
+// to Core's transcribe endpoint. Nothing is hardcoded, engine/model are
 // swappable defaults routed through the one preferences key.
 
 import { Mic01Icon } from "@hugeicons/core-free-icons";
@@ -132,7 +132,7 @@ function VoiceInputSettingsForTarget({
 		: true;
 
 	// Derived from the engine list, not hand-written: a hardcoded pair silently
-	// rejected any engine added to `VOICE_ENGINES` — which is how the cloud slot
+	// rejected any engine added to `VOICE_ENGINES`, which is how the cloud slot
 	// stayed unreachable while Core had supported it all along.
 	// Base UI's Select hands back `string | null`; preserve that owner contract.
 	const isEngine = (value: string | null): value is VoiceEngine =>

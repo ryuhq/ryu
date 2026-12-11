@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/okf/export { target_dir, scope?, bundle_id? }` — emit Ryu's own
+/// `POST /api/okf/export { target_dir, scope?, bundle_id? }`, emit Ryu's own
 /// indexed knowledge as an OKF bundle on disk.
 ///
 /// The concrete path is scope `"bundle"`: reconstruct the concepts previously

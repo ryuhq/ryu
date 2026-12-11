@@ -2,14 +2,14 @@
 //
 // The Store's Agent Mystery Box: for anyone who doesn't know which agent to get.
 // A 3D gift box drops in; tapping it rattles it, the lid blows off, and a random
-// agent's badge flips out of the light — rarity color and all. Keep it (Add) or
+// agent's badge flips out of the light, rarity color and all. Keep it (Add) or
 // Skip, and a fresh box drops in. Pulls don't repeat until every agent in the
 // pool has come out once.
 //
 // The draw and the rarity live in `lib/agent-mystery-box.ts`; this file is only
 // the show. The 3D scene is `@ryu/ui/components/mystery-box/mystery-box-scene`,
 // lazy-loaded so three.js costs nothing until a box is opened. If WebGL is
-// unavailable the stage falls back to a flat box and the flow is unchanged — the
+// unavailable the stage falls back to a flat box and the flow is unchanged, the
 // box is a garnish, the "Open box" button is the real control.
 
 import {
@@ -146,7 +146,7 @@ export function AgentMysteryBox({
 		setPhase("opening");
 	}, [phase, pool]);
 
-	// No scene to call `onBurst` (WebGL missing, or the chunk failed — even
+	// No scene to call `onBurst` (WebGL missing, or the chunk failed, even
 	// mid-open): the flat box's rattle stands in for it.
 	useEffect(() => {
 		if (!(sceneFailed && phase === "opening")) {
@@ -342,7 +342,7 @@ export function AgentMysteryBox({
 										})}
 							</Badge>
 						</div>
-						<p className="font-semibold text-lg tracking-tight">
+						<p className="font-medium text-lg tracking-tight">
 							{mysteryAgentName(prize)}
 						</p>
 						{reason ? (
@@ -370,7 +370,7 @@ export function AgentMysteryBox({
 									variant="secondary"
 								>
 									<HugeiconsIcon className="size-4" icon={ShoppingCart01Icon} />
-									<span className="font-mono tabular-nums">
+									<span className="tabular-nums">
 										{formatPricingLabel(pricing)}
 									</span>
 								</Button>

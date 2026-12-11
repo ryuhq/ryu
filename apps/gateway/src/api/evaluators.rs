@@ -19,7 +19,7 @@ use serde_json::{json, Value};
 
 use crate::state::SharedState;
 
-/// GET /v1/evaluators — the full evaluator catalog: the built-in seed table merged
+/// GET /v1/evaluators: the full evaluator catalog: the built-in seed table merged
 /// with any user-authored `config.custom_evaluators` (custom entries override a
 /// built-in by `id` and always report `builtin: false`). The desktop reads this to
 /// render the catalog and to read-modify-write the custom set (filter `builtin ==

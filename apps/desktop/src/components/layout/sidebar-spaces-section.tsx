@@ -135,7 +135,7 @@ export function SpacesSection({
 	const [createOpen, setCreateOpen] = useState(false);
 	// The row "+" target. Held at section level, and the dialog below stays mounted
 	// across `null`, so an upload started from one row keeps running (and keeps
-	// reporting) if the user closes it — its queue lives in that component.
+	// reporting) if the user closes it, its queue lives in that component.
 	const [addTargetId, setAddTargetId] = useState<string | null>(null);
 	const [addOpen, setAddOpen] = useState(false);
 	// Deleting a space is permanent, so the right-click Delete action opens a
@@ -146,13 +146,13 @@ export function SpacesSection({
 		name: string;
 	} | null>(null);
 	const [deleting, setDeleting] = useState(false);
-	// The "Meetings" system space is shown here as its own space (per request) — no
+	// The "Meetings" system space is shown here as its own space (per request), no
 	// longer name-filtered out of the list.
 	const visibleSpaces = spaces;
 	const [groupedNav] = useSidebarGroupedNav();
 	// The picker model has no space ROW to hang app-contributed actions off, so the
 	// section resolves them itself and the scope menu renders them for the selection
-	// — same rows a space row's context menu shows, same anchor.
+	// same rows a space row's context menu shows, same anchor.
 	const spaceContributedRows = useContributedRowsFor("space", "space_id");
 	const spacesByVisibility = useMemo(
 		() =>
@@ -204,7 +204,7 @@ export function SpacesSection({
 			: (spacesByVisibility.team.find((s) => s.id === teamSelection) ?? null);
 	// Map an app companion's label → the icon id it registered, so a system space
 	// (Canvas/Whiteboard/Meetings/…) shows its owning app's icon, resolved through
-	// the shared <Icon> primitive. Data-driven off /api/plugins/contributions — no
+	// the shared <Icon> primitive. Data-driven off /api/plugins/contributions, no
 	// hardcoded name→icon map in the shell. A space with no matching app keeps the
 	// default glyph.
 	const { companions } = usePluginContributions();
@@ -335,7 +335,7 @@ export function SpacesSection({
 		);
 	};
 
-	// Open a specific space's page (`/spaces/:id`), pre-selecting it — the Spaces
+	// Open a specific space's page (`/spaces/:id`), pre-selecting it, the Spaces
 	// page no longer renders its own space list, so selection is driven from here.
 	const openSpace = (space: (typeof visibleSpaces)[number], forceNew = false) =>
 		openTab(`/spaces/${space.id}`, {
@@ -352,7 +352,7 @@ export function SpacesSection({
 	};
 
 	// Open a document inside a space directly in its editor (databases use the
-	// data-grid route, pages the markdown route) — mirrors SpacesPage.openDoc.
+	// data-grid route, pages the markdown route), mirrors SpacesPage.openDoc.
 	const openDoc = (spaceId: string, doc: SpaceDocument, forceNew = false) => {
 		openTab(spaceDocPath(spaceId, doc), {
 			title: spaceDisplayTitle(doc.title, tl),

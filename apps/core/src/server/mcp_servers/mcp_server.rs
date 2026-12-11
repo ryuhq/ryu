@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/mcp/servers` — append a new user-defined MCP server to
+/// `POST /api/mcp/servers`: append a new user-defined MCP server to
 /// `~/.ryu/mcp.json` and reload the registry so tools are immediately
 /// discoverable without restarting Core.
 ///
@@ -51,7 +51,7 @@ pub(in crate::server) async fn create_mcp_server(
 
     // command XOR url: a stdio server needs something to spawn, a remote server
     // needs somewhere to POST, and an entry naming both is ambiguous rather than
-    // clever — refuse it here rather than silently picking one at connect time.
+    // clever, refuse it here rather than silently picking one at connect time.
     let command = body
         .command
         .as_deref()
@@ -92,7 +92,7 @@ pub(in crate::server) async fn create_mcp_server(
         }
     }
 
-    // Reject duplicates — check both the in-memory registry (built-ins) and the
+    // Reject duplicates: check both the in-memory registry (built-ins) and the
     // user file that will be written.
     if state.mcp.contains_server(&name) {
         return json_error(
@@ -213,7 +213,7 @@ pub(in crate::server) fn merge_mcp_secret_map(
         .collect()
 }
 
-/// `PUT /api/mcp/servers/:name` — update a user-owned server in `mcp.json`.
+/// `PUT /api/mcp/servers/:name`: update a user-owned server in `mcp.json`.
 /// Plugin-declared, Fleet-managed, and built-in rows are not user-owned and are
 /// refused by the file-map ownership check.
 pub(in crate::server) async fn update_mcp_server(

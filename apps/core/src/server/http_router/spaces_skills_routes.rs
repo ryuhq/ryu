@@ -5,7 +5,7 @@ use crate::server::*;
 
 /// The `/api/spaces/*` surface, gated on the **Spaces App** being enabled.
 ///
-/// The routes are unchanged and still mounted exactly once — they just live in
+/// The routes are unchanged and still mounted exactly once, they just live in
 /// their own `Router` so a single `route_layer` can wrap all of them, exactly as
 /// [`meetings_routes`] does. Same gate, same middleware, no second path.
 ///
@@ -19,13 +19,13 @@ use crate::server::*;
 ///
 /// # What is (deliberately) NOT gated
 ///
-/// Only the HTTP surface is refused. Core's *in-process* uses of `state.spaces` —
+/// Only the HTTP surface is refused. Core's *in-process* uses of `state.spaces`,
 /// chat/RAG retrieval, `meetings_api::save_notes_to_space`, the artifact tool's
-/// `store.create_file` — are untouched, and that is correct: gating a route governs
+/// `store.create_file`, are untouched, and that is correct: gating a route governs
 /// what *callers* may reach, not what the crate may do internally. Every HTTP caller
 /// of `/api/spaces/*` is a Spaces UI surface (desktop/web/cli/tui/extension/native)
 /// or a plugin already protected by a `requires` edge, so a disabled Spaces degrades
-/// exactly the surfaces the user just turned off — and never a background path.
+/// exactly the surfaces the user just turned off, and never a background path.
 ///
 /// `/api/graph` (the cross-space link graph) and `/api/embedding/*` keep their own
 /// prefixes and are not under this per-Space AppGate; they are global, not
@@ -52,7 +52,7 @@ pub(in crate::server) fn spaces_routes(app_store: &PluginStore) -> Router<Server
         // takes effect) is a POST to a scoped sub-path, mirroring `:id/icon` above
         // rather than introducing a PATCH: the process CORS layer's `allow_methods`
         // (GET/POST/PUT/DELETE/OPTIONS) does not include PATCH, so a PATCH route
-        // would fail preflight from every browser-hosted surface — a route that
+        // would fail preflight from every browser-hosted surface, a route that
         // exists and cannot be called. Registered above the `route_layer` below so
         // it stays inside the Spaces AppGate.
         .route("/api/spaces/:id/retrieval-mode", post(set_retrieval_mode))
@@ -106,7 +106,7 @@ pub(in crate::server) fn spaces_routes(app_store: &PluginStore) -> Router<Server
             post(set_document_icon),
         )
         // Was this file's TEXT indexed, or only its filename? See
-        // [`crate::space_file_index`] — a silent descriptor-only fallback is the
+        // [`crate::space_file_index`], a silent descriptor-only fallback is the
         // failure this route exists to make visible.
         .route(
             "/api/spaces/:id/documents/:doc_id/index",
@@ -173,7 +173,7 @@ pub(in crate::server) fn spaces_routes(app_store: &PluginStore) -> Router<Server
 /// Learning (`requires.apps = [@ryu/skills]`). Pre-installed, so the gate is
 /// transparent on a fresh install.
 ///
-/// Only the HTTP surface is gated — the in-process `state.skills` [`SkillRegistry`]
+/// Only the HTTP surface is gated, the in-process `state.skills` [`SkillRegistry`]
 /// is injected into every outgoing chat turn by `route_chat_stream`, which is
 /// untouched: gating a route governs what *callers* may reach, not what the crate
 /// does internally. Static literals are registered before the `:id` param routes so
@@ -182,7 +182,7 @@ pub(in crate::server) fn spaces_routes(app_store: &PluginStore) -> Router<Server
 /// The `/api/skills` CRUD/version/**activate** leaves live in the extracted
 /// [`ryu_skills`] crate (`ryu_skills::routes`, a state-agnostic `Router<ServerState>`
 /// that reads the process-global registry Core published). The `catalog`/`updates`/
-/// `install-from-source` leaves stay here — they are wired to Core-only machinery
+/// `install-from-source` leaves stay here, they are wired to Core-only machinery
 /// (the download center, `catalog_source`, marketplace buyer tokens). Both halves
 /// are `.merge`d and gated by one `route_layer`, so the mounted route set + gate is
 /// byte-identical to the pre-extraction inline router.
@@ -217,7 +217,7 @@ pub(in crate::server) fn skills_routes(state: &ServerState) -> Router<ServerStat
         .route("/api/skills/system", get(skills_system_status))
         .route("/api/skills/system/sync", post(skills_system_sync))
         // Skills CRUD + authoring/version history + activate (desktop SKILL.md
-        // editor) — the extracted crate's router, merged under the same gate.
+        // editor), the extracted crate's router, merged under the same gate.
         .merge(crate_routes)
         .route_layer(middleware::from_fn_with_state(
             AppGate::new(

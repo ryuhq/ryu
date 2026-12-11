@@ -71,7 +71,7 @@ fn validate_request(body: &FetchBody) -> Result<(String, Vec<(String, String)>),
     Ok((method, headers))
 }
 
-/// `POST /api/host/capability/egress.fetch` — execute one DNS-pinned outbound
+/// `POST /api/host/capability/egress.fetch`: execute one DNS-pinned outbound
 /// request for a sidecar. The sidecar remains responsible for protocol-specific
 /// allowlists and redirect rules; it never receives a node token for Core's
 /// network client and never implements the private-address guard itself.

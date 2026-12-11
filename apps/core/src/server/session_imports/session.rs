@@ -244,7 +244,7 @@ pub(in crate::server) async fn list_agent_threads_handler(
         .get("cwd")
         .map(String::as_str)
         .filter(|s| !s.is_empty());
-    // Blocking filesystem scan — hop off the async runtime.
+    // Blocking filesystem scan: hop off the async runtime.
     let result = tokio::task::spawn_blocking({
         let engine = engine.clone();
         let cwd = cwd.map(str::to_string);

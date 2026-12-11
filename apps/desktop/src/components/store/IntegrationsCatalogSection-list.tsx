@@ -23,7 +23,7 @@ import { SkeletonRows } from "@ryu/ui/components/skeleton.tsx";
 import type { IntegrationBrand } from "@/src/lib/api/integrations.ts";
 
 /** The one row a brand card's right-click menu can hold: the brand's own site,
- *  the same link its detail header offers. `undefined` — and so no menu at all —
+ *  the same link its detail header offers. `undefined`, and so no menu at all,
  *  when the directory entry carries no domain. Rendered as a real anchor so it
  *  opens the way every other external link in this file does. */
 function brandSiteMenu(domain: string | null | undefined) {
@@ -113,7 +113,7 @@ export function IntegrationList({
 				{integrations.map((it) => (
 					<StoreCatalogCard
 						action={null}
-						// A brand has no install lifecycle — it is a directory entry — so
+						// A brand has no install lifecycle (it is a directory entry) so
 						// the one verb worth a menu is the one the detail panel already
 						// offers: its own site. A brand with no domain gets no menu.
 						contextMenu={brandSiteMenu(it.domain)}

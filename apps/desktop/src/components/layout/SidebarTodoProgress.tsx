@@ -74,7 +74,7 @@ export function SidebarTodoProgress({
 				aria-valuemax={100}
 				aria-valuemin={0}
 				aria-valuenow={progress.percentage}
-				className="pointer-events-none absolute start-2 end-2 bottom-0 z-10 h-0.5 overflow-hidden rounded-full bg-border/60"
+				className="pointer-events-none absolute start-2 end-2 bottom-0 z-10 h-0.5 overflow-hidden rounded-full bg-track/60"
 				data-testid="sidebar-todo-progress"
 				role="progressbar"
 			>

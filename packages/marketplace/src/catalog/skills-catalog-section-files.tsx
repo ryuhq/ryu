@@ -60,7 +60,7 @@ export function SkillFilesPanel({
 				</h3>
 			</div>
 			{/* File navigator (tree + flat list) vs. content are a resizable vertical
-			    split — drag the handle to give either side more room. */}
+			    split, drag the handle to give either side more room. */}
 			<ResizablePanelGroup className="min-h-0 flex-1" orientation="vertical">
 				<ResizablePanel defaultSize={45} id="nav" minSize={20}>
 					<div className="flex h-full min-h-0 flex-col">

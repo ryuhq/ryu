@@ -2,12 +2,12 @@
 //!
 //! Collections live under `/api/v2/tenants/{tenant}/databases/{database}`:
 //!
-//! - `POST .../collections` with `get_or_create: true` — idempotent create, returns
+//! - `POST .../collections` with `get_or_create: true`, idempotent create, returns
 //!   the collection `id` that every record operation is addressed by;
-//! - `GET  .../collections/{name}` — resolve an existing collection's id;
-//! - `POST .../collections/{id}/upsert` — `ids`/`embeddings`/`documents`/`metadatas`;
-//! - `POST .../collections/{id}/query` — `query_embeddings`, `n_results`, `where`;
-//! - `POST .../collections/{id}/delete` — by `ids`.
+//! - `GET  .../collections/{name}`, resolve an existing collection's id;
+//! - `POST .../collections/{id}/upsert`, `ids`/`embeddings`/`documents`/`metadatas`;
+//! - `POST .../collections/{id}/query`, `query_embeddings`, `n_results`, `where`;
+//! - `POST .../collections/{id}/delete`, by `ids`.
 //!
 //! Chroma stores documents natively and its `where` language is Mongo-style
 //! (`$eq`, `$in`, `$and`, `$or`). Metadata values must be scalars, so nested
@@ -169,7 +169,7 @@ fn flat_metadata(metadata: &Map<String, Value>) -> Value {
     )
 }
 
-/// `body[key][0]` — Chroma answers one row per query embedding.
+/// `body[key][0]`: Chroma answers one row per query embedding.
 fn first_row<'a>(body: &'a Value, key: &str) -> &'a [Value] {
     body[key]
         .get(0)

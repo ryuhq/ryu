@@ -3,7 +3,7 @@ use serde_json::json;
 
 /// A remote/externally-managed gateway: the policy flag flipped but the running
 /// gateway was NOT reconfigured, so the response must carry `externally_managed:
-/// true` AND the manual-restart notice — the whole point of the item-2 fix
+/// true` AND the manual-restart notice, the whole point of the item-2 fix
 /// (Core must stop reporting a security control as ON when it is a no-op).
 #[test]
 fn externally_managed_response_carries_the_flag_and_notice() {
@@ -45,7 +45,7 @@ fn managed_and_reconfigured_response_says_false_with_no_notice() {
 }
 
 /// An enable/disable that touched NO gateway policy must not add the fields at
-/// all — they would be meaningless noise on an ordinary plugin toggle.
+/// all, they would be meaningless noise on an ordinary plugin toggle.
 #[test]
 fn untouched_gateway_adds_no_fields() {
     let mut body = json!({ "success": true });

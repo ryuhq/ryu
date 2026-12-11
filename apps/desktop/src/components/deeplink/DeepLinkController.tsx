@@ -58,7 +58,7 @@ interface PendingHandoff {
 // `@/src/lib/page-routes.ts`: it is the allowlist BOTH this controller and the
 // workspace dock's page seam (`useSidePanelRouteStore`) check against, and one
 // copy is what keeps "reachable by deep link" and "openable in the side panel"
-// the same set. An unknown key is ignored here exactly as before — a malicious or
+// the same set. An unknown key is ignored here exactly as before, a malicious or
 // stale link can't navigate somewhere unexpected.
 
 /** A new-chat link whose folder waits for the user's confirm. */
@@ -71,7 +71,7 @@ interface PendingProjectChat {
  * Act on a navigation intent (page or chat) by opening the right tab. Returns
  * true when the intent was navigation (no confirm needed); false for an action
  * intent (model/skill/node) that must go through the confirm dialog. Navigation
- * has no side effect — a chat prompt only PRE-SEEDS the composer, never sends.
+ * has no side effect, a chat prompt only PRE-SEEDS the composer, never sends.
  * A chat link's folder is the exception: one the user does not already have is
  * handed to `askProject` instead of opening (finding DT-1).
  */
@@ -142,7 +142,7 @@ function DeepLinkProjectDialog({
 						the folder and run git in it. Continue only if you trust the link.
 					</DialogDescription>
 				</DialogHeader>
-				<p className="break-all rounded-md bg-muted px-3 py-2 font-mono text-sm">
+				<p className="break-all rounded-lg bg-muted px-3 py-2 text-sm">
 					{path}
 				</p>
 				<DialogFooter>
@@ -236,7 +236,7 @@ export function DeepLinkController() {
 				}
 				// Navigation intents act immediately (no side effect). Action intents
 				// open the relevant catalog tab for context, then route to the confirm
-				// dialog — the security boundary before any install/connect.
+				// dialog, the security boundary before any install/connect.
 				// A folder question that is already open stays: see `keepFirstPending`.
 				const askProject = (pending: PendingProjectChat) =>
 					setPendingProjectChat((current) =>
@@ -273,10 +273,10 @@ export function DeepLinkController() {
 				}
 			})
 			.catch(() => {
-				/* not in Tauri / plugin unavailable — ignore */
+				/* not in Tauri / plugin unavailable, ignore */
 			});
 
-		// Cold start: the app was launched by the link — replay the launch URL.
+		// Cold start: the app was launched by the link, replay the launch URL.
 		getCurrent()
 			.then(async (urls) => {
 				if (urls) {
@@ -284,7 +284,7 @@ export function DeepLinkController() {
 				}
 			})
 			.catch(() => {
-				/* no launch URL / not in Tauri — ignore */
+				/* no launch URL / not in Tauri, ignore */
 			});
 
 		return () => {

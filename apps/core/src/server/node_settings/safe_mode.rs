@@ -10,7 +10,7 @@ use crate::server::*;
 ///
 /// The counts are the point. A bare on/off switch tells a user nothing about
 /// whether it did anything; "34 plugins, 12 skills and 5 MCP servers suppressed"
-/// is a measurement they can act on. They are computed against the RAW records —
+/// is a measurement they can act on. They are computed against the RAW records,
 /// the masked read would report zero enabled plugins and the payload would say
 /// safe mode is suppressing nothing, which is precisely backwards.
 #[utoipa::path(
@@ -65,7 +65,7 @@ pub(in crate::server) struct SetSafeModeBody {
 
 /// Turn Safe Mode on or off for the NEXT boot.
 ///
-/// Writes both persistence tiers — the preference (so every surface sees the flip
+/// Writes both persistence tiers, the preference (so every surface sees the flip
 /// over the existing preferences stream) and the `<data dir>/state/safe-mode` sentinel (so
 /// the next boot is safe even if this process dies before it restarts, and so a
 /// Core that cannot serve HTTP can still be brought up safe). Never touches the
@@ -74,7 +74,7 @@ pub(in crate::server) struct SetSafeModeBody {
 ///
 /// Returns `restart_required: true` always, and that is not a cop-out. Applying
 /// live would leave every sidecar, MCP child and scheduler loop that already
-/// spawned still running — the switch would report success while the CPU cost it
+/// spawned still running, the switch would report success while the CPU cost it
 /// exists to remove kept being paid.
 #[utoipa::path(
     put,
@@ -145,9 +145,9 @@ pub(in crate::server) async fn set_safe_mode(
         .into_response()
 }
 
-// -- Capability bindings (the override-mutation API — Track A/B) ------------------
+// -- Capability bindings (the override-mutation API, Track A/B) ------------------
 
-/// `GET /api/capabilities` — the read model behind the layer picker: every
+/// `GET /api/capabilities`: the read model behind the layer picker: every
 /// capability any ENABLED plugin provides, its candidate providers, whether the
 /// capability is *selectable* (many providers may be enabled and one is picked, the
 /// engine-style UX) and which provider is bound right now.
@@ -225,7 +225,7 @@ pub(in crate::server) async fn list_capabilities(
         .into_response()
 }
 
-/// `GET /api/capabilities/bindings` — the user's capability→provider overrides
+/// `GET /api/capabilities/bindings`: the user's capability→provider overrides
 /// (the tie-breaker when 2+ enabled apps provide the same capability). Empty = the
 /// zero-config auto-pick (single provider, or an explicit Ambiguous refusal).
 #[utoipa::path(
@@ -256,7 +256,7 @@ pub(in crate::server) struct SetBindingsBody {
     pub(in crate::server) overrides: std::collections::BTreeMap<String, String>,
 }
 
-/// `PUT /api/capabilities/bindings` — replace the override map. Validated against
+/// `PUT /api/capabilities/bindings`: replace the override map. Validated against
 /// the CURRENTLY ENABLED set before it is persisted or applied: an override that
 /// would leave an enabled consumer unbound/ambiguous (e.g. naming a non-provider,
 /// or a provider that is not enabled) is refused (409). On success it persists and

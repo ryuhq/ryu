@@ -4,7 +4,7 @@
 //! these helpers read/write `traceparent`/`tracestate`. They work on the active
 //! `tracing` span through `tracing-opentelemetry`: with no OTLP layer installed,
 //! or with export consent off (the consent filter keeps spans from the OTel
-//! layer), the span has no valid OTel context and NOTHING is injected — a trace
+//! layer), the span has no valid OTel context and NOTHING is injected, a trace
 //! id never leaves the machine without consent.
 //!
 //! Mirror of `apps/core/src/telemetry/propagation.rs` (the crates share no code).
@@ -90,7 +90,7 @@ pub fn set_parent_from_headers(span: &tracing::Span, headers: &HeaderMap) {
     }
 }
 
-/// The current span's W3C trace-context fields as `(key, value)` pairs — for
+/// The current span's W3C trace-context fields as `(key, value)` pairs, for
 /// MCP requests, put each into `params._meta` (`traceparent`, and `tracestate`
 /// when present). Empty when there is no exportable span context.
 pub fn current_trace_context_fields() -> Vec<(String, String)> {

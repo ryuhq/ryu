@@ -35,7 +35,7 @@ impl Default for ModelFormat {
 }
 
 impl ModelFormat {
-    /// All formats Ryu knows how to catalog. Used to fan out catalog queries —
+    /// All formats Ryu knows how to catalog. Used to fan out catalog queries:
     /// the FULL set, regardless of node support, so incompatible models still
     /// surface and get annotated rather than hidden.
     pub const ALL: &'static [ModelFormat] = &[
@@ -105,7 +105,7 @@ impl ModelFormat {
 }
 
 /// One engine's format support, declared as DATA (never an inline `match` in
-/// the picker — that would recreate the lock the whole design avoids).
+/// the picker, because that would recreate the lock the whole design avoids).
 #[derive(Debug, Clone)]
 pub struct EngineCapability {
     /// Sidecar name; matches `crate::sidecar::active_engine::LOCAL_ENGINES`.
@@ -118,7 +118,7 @@ pub struct EngineCapability {
 /// module + main registration, which already exist for current engines).
 /// Order matters: it is the recommendation tiebreaker (earlier = preferred).
 ///
-/// NOTE: `omlx` and `mlx-serve` are intentionally absent — this Ryu integration
+/// `omlx` and `mlx-serve` are intentionally absent: this Ryu integration
 /// uses each runtime's own model directory and discovery lifecycle, rather than
 /// treating a format-derived single-model install as a directly resolvable
 /// engine activation.
@@ -195,7 +195,7 @@ pub fn needs_engine_label(fmt: ModelFormat) -> Option<String> {
 /// name, if any. Prefers a resident engine that serves this format and is
 /// node-supported, else the first node-SUPPORTED engine for the format
 /// (registry order = recommendation), else `None` (no installed/supported
-/// engine on this node — annotate-only).
+/// engine on this node, annotate-only).
 ///
 /// `supported` is injected so this module stays I/O-free and unit-testable; in
 /// production pass `crate::catalog::registry::supported_on_node`.

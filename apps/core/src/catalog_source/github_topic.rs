@@ -3,7 +3,7 @@
 //! Anyone can publish a Ryu app or plugin by pushing a public GitHub repo and
 //! tagging it with the `ryu-app` / `ryu-plugin` topic. This source turns those
 //! two topics into a browsable catalog. A THIRD topic, `ryu-marketplace`,
-//! discovers community MARKETPLACES — repos containing folders with a
+//! discovers community MARKETPLACES, repos containing folders with a
 //! `ryu.package.json`; each is rendered grouped under the marketplace's own
 //! heading. A legacy `marketplace.json` reader remains only as a compatibility
 //! fallback. It is deliberately the *least trusted* Plugin
@@ -11,7 +11,7 @@
 //!
 //! - **No `raw.manifest` in the install descriptor.** `resolve_plugin_from_catalog`
 //!   parses `descriptor.raw["manifest"]` into a `PluginManifest` and skips a source
-//!   that can't produce one — so omitting it keeps install-by-id *fail-closed*. If a
+//!   that can't produce one, so omitting it keeps install-by-id *fail-closed*. If a
 //!   future refactor "helpfully" carried the repo's `plugin.json` here, every
 //!   topic-squatting repo would become an unsigned install path. The unit test
 //!   `install_descriptor_never_carries_a_manifest` is the regression guard.
@@ -19,7 +19,7 @@
 //!   one discriminator the store's trust notice keys on; see
 //!   `packages/marketplace/src/catalog/apps-catalog-section.tsx` (`isCommunityEntry`).
 //! - **Never lift runnable code.** Manifest enrichment in `detail` copies an
-//!   allowlist of display fields only — `ui_code` / `backend_code` / `*_sha256`
+//!   allowlist of display fields only, `ui_code` / `backend_code` / `*_sha256`
 //!   are dropped, mirroring the trust ladder in `gate_plugin_ui_code`.
 //! - **Ids are namespaced `gh:<owner>/<repo>`.** Core's install path probes *every*
 //!   registered Plugin source for *every* install-by-id, so a foreign id must be
@@ -27,7 +27,7 @@
 //!   GitHub Search rate-limit budget.
 //!
 //! "Nothing hardcoded": the API base, both topic strings, and the cache TTL are all
-//! env-overridable. The BYOK personal access token is host-scoped — it is only ever
+//! env-overridable. The BYOK personal access token is host-scoped, it is only ever
 //! attached to the *default* `api.github.com` base, never to a custom one.
 
 use anyhow::Result;
@@ -36,7 +36,7 @@ use std::sync::OnceLock;
 
 use super::{CatalogKind, CatalogQuery, CatalogSource, InstallDescriptor};
 
-/// Default GitHub REST base. Overridable for a mirror/enterprise host — which
+/// Default GitHub REST base. Overridable for a mirror/enterprise host, which
 /// **suppresses the token** (see [`GithubTopicSource::resolve_token`]).
 const GITHUB_API_BASE: &str = "https://api.github.com";
 const GITHUB_API_BASE_ENV: &str = "RYU_GITHUB_API_URL";
@@ -49,7 +49,7 @@ const GITHUB_TOPIC_APP_ENV: &str = "RYU_GITHUB_TOPIC_APP";
 const GITHUB_TOPIC_PLUGIN_ENV: &str = "RYU_GITHUB_TOPIC_PLUGIN";
 
 /// The third discovery topic: a community MARKETPLACE. A repo tagged
-/// `ryu-marketplace` is a collection, not a single plugin — it hosts package
+/// `ryu-marketplace` is a collection, not a single plugin, it hosts package
 /// folders whose `ryu.package.json` files are the individual listings. The store
 /// renders its entries grouped under the marketplace's own heading (see
 /// [`GithubMarketplace`]).
@@ -82,7 +82,7 @@ pub const GITHUB_TOKEN_PREF: &str = "github-api-token";
 const GITHUB_TOKEN_ENVS: [&str; 2] = ["RYU_GITHUB_TOKEN", "GITHUB_TOKEN"];
 
 /// The `origin` discriminator stamped on every card. The store's trust notice and
-/// its "Community" section filter both key on this exact string — it must stay in
+/// its "Community" section filter both key on this exact string, it must stay in
 /// sync with `isCommunityEntry` in `@ryu/marketplace`.
 pub const COMMUNITY_ORIGIN: &str = "community";
 
@@ -119,7 +119,7 @@ const REPO_MARKETPLACE_PATHS: [&str; 4] = [
 const PACKAGE_MANIFEST_FILE: &str = "ryu.package.json";
 
 /// Display fields lifted from a third-party manifest. Everything outside this
-/// allowlist is dropped — in particular `ui_code`, `backend_code`, and any
+/// allowlist is dropped, in particular `ui_code`, `backend_code`, and any
 /// `*_sha256`, which must never travel from an unsigned source.
 /// How long a repo's manifest probe result stays authoritative before it is
 /// re-checked. This is the **negative** cache that makes list-time hydration
@@ -136,11 +136,11 @@ const MANIFEST_HYDRATE_CONCURRENCY: usize = 8;
 /// unbounded pass would turn "the store is slow" into a regression of this
 /// source's whole degradation story (an unreachable GitHub must cost a note, not
 /// the page). Records the deadline cuts short keep `manifest_probed_at: 0` and are
-/// retried on the next refresh — never silently marked as "no manifest".
+/// retried on the next refresh, never silently marked as "no manifest".
 const MANIFEST_HYDRATE_DEADLINE: std::time::Duration = std::time::Duration::from_secs(15);
 
 // Bounds on every manifest-declared string that reaches a card. A community
-// manifest is attacker-controlled free text — the same posture
+// manifest is attacker-controlled free text, the same posture
 // `truncate_description` already applies to the repo description.
 const MAX_NAME_CHARS: usize = 80;
 const MAX_TAGLINE_CHARS: usize = 140;

@@ -43,7 +43,6 @@ function ForkDestinationRow({
 			<HugeiconsIcon
 				className="size-5 shrink-0 text-muted-foreground"
 				icon={icon}
-				strokeWidth={1.7}
 			/>
 			<span className="min-w-0 flex-1">
 				<span className="text-(length:--text-comfortable) block font-medium leading-5">

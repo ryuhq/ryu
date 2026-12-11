@@ -92,7 +92,7 @@ export function CommandPalette({
 	} = workspace;
 	const { openOverlay } = useOverlay();
 	// Declarative views contributed by the enabled plugins. Each becomes a jump-to
-	// destination the moment Core reports it — the palette never names an app.
+	// destination the moment Core reports it, the palette never names an app.
 	const { views } = useContributions();
 
 	const [query, setQuery] = useState("");

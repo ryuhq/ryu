@@ -42,43 +42,43 @@ export interface CliIO {
 
 /** Global flags recognized before/around any subcommand. */
 export interface GlobalFlags {
-	/** `--agent <id>` — calling agent for a governed Action invocation. */
+	/** `--agent <id>`: calling agent for a governed Action invocation. */
 	agent: string | null;
-	/** `--ca-cert <file>` — trust this PEM CA bundle for an https node
+	/** `--ca-cert <file>`: trust this PEM CA bundle for an https node
 	 *  (core/tlsTarget.ts; also `RYU_CA_CERT`). */
 	caCert: string | null;
-	/** `--cascade` — opt into disabling/uninstalling the dependent chain too. */
+	/** `--cascade`: opt into disabling/uninstalling the dependent chain too. */
 	cascade: boolean;
-	/** `--dry-run` — preview a mutating command without applying changes. */
+	/** `--dry-run`: preview a mutating command without applying changes. */
 	dryRun: boolean;
-	/** `-f`/`--file <path>` — input file for a file-backed command. */
+	/** `-f`/`--file <path>`: input file for a file-backed command. */
 	file: string | null;
-	/** `--fix` — apply the safe fixes owned by the command, when supported. */
+	/** `--fix`: apply the safe fixes owned by the command, when supported. */
 	fix: boolean;
-	/** `--force` — override a refused update (downgrade). */
+	/** `--force`: override a refused update (downgrade). */
 	force: boolean;
 	/** `-h`/`--help`. */
 	help: boolean;
-	/** `--include-secrets` — include an encrypted local secret envelope. */
+	/** `--include-secrets`: include an encrypted local secret envelope. */
 	includeSecrets: boolean;
-	/** `--json` — machine-readable output for agents/CI instead of a human table. */
+	/** `--json`: machine-readable output for agents/CI instead of a human table. */
 	json: boolean;
-	/** `--kind app|plugin|all` — narrow `list`/`catalog` to one classification.
+	/** `--kind app|plugin|all`: narrow `list`/`catalog` to one classification.
 	 *  Null = unset, which resolves to `"all"` (see `parseKindFilter`). */
 	kind: string | null;
-	/** `--node <name|url>` — target a saved node (by name, then URL) or an http(s)
+	/** `--node <name|url>`: target a saved node (by name, then URL) or an http(s)
 	 *  URL for this one invocation; see core/nodeTarget.ts. */
 	node: string | null;
-	/** `--print` — print a config snippet instead of writing it (`ryu connect`). */
+	/** `--print`: print a config snippet instead of writing it (`ryu connect`). */
 	print: boolean;
-	/** `--template <t>` — the `ryu init` scaffold template. Null = unset, in which
+	/** `--template <t>`: the `ryu init` scaffold template. Null = unset, in which
 	 *  case create-ryu-app picks its own default; the tui deliberately does not
 	 *  mirror that default so the two can never disagree. */
 	template: string | null;
-	/** `--tls-skip-verify` — do not verify an https node's certificate (local
+	/** `--tls-skip-verify`: do not verify an https node's certificate (local
 	 *  testing only; also `RYU_TLS_SKIP_VERIFY`). */
 	tlsSkipVerify: boolean;
-	/** `--token-env` — reference `$RYU_CORE_TOKEN` in a coding agent's config
+	/** `--token-env`: reference `$RYU_CORE_TOKEN` in a coding agent's config
 	 *  instead of writing the node token inline (`ryu connect`). */
 	tokenEnv: boolean;
 	/** `--version`. */
@@ -122,7 +122,7 @@ export interface CoreApi {
 	enableApp: (t: ApiTarget, id: string) => Promise<AppRecord>;
 	/** Route one app-contributed `ryu <app> <cmd>` call to the app's sidecar via
 	 *  Core's `ext_proxy` (`<method> /api/ext/<pluginId><path>`). Returns the raw
-	 *  status + body without throwing on non-2xx — the dispatcher maps the status
+	 *  status + body without throwing on non-2xx, the dispatcher maps the status
 	 *  to an exit code so it controls the CLI contract, not the transport. */
 	execAppCommand: (
 		t: ApiTarget,
@@ -227,7 +227,7 @@ export interface CliContext {
 	/** Read all of stdin as text, or null when stdin is an interactive TTY. */
 	readStdin: () => Promise<string | null>;
 	/** Out-of-process project scaffolding (`ryu init`). Not part of {@link CoreApi}
-	 *  because it never touches the node — it is a local developer action. */
+	 *  because it never touches the node, it is a local developer action. */
 	scaffold: ScaffoldRunner;
 	/** Child-process runner for `ryu secrets run`. */
 	spawn: ProcessRunner;

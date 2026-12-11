@@ -8,7 +8,6 @@
 import { type ComponentType, type LazyExoticComponent, lazy } from "react";
 
 // `any` mirrors `React.lazy`'s own constraint; any page's props must fit.
-// matches React.lazy's signature.
 type AnyComponent = ComponentType<any>;
 
 export type PreloadableLazy<T extends AnyComponent> = LazyExoticComponent<T> & {

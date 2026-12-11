@@ -81,10 +81,18 @@
 	--tracking-section-label: 0.1em;
 	--tracking-display: 0.2em;
 	--leading-pitch-hero: 1.04;
-	--text-diagram: 6px;
-	--text-miniature: 7px;
-	--text-tiny: 8px;
-	--text-micro: 9px;
+	/* Type scale. App UI never goes below 11px (caption): 11 caption, 12 xs
+	   (metadata), 13 detail (dense controls), 14 sm (rows, menus, buttons),
+	   15/24 comfortable (chat prose). The retired 8px and 9px UI tokens
+	   (tiny, micro) now resolve to the 11px floor so old call sites stay legible. */
+	--text-tiny: 11px;
+	--text-micro: 11px;
+	/* Illustration only: lettering inside scaled-down product mockups on the
+	   website and storyboards (type-mock-6..9). Never use these in app UI. */
+	--text-mock-6: 6px;
+	--text-mock-7: 7px;
+	--text-mock-8: 8px;
+	--text-mock-9: 9px;
 	--text-compact: 10px;
 	--text-caption: 11px;
 	--text-detail: 13px;

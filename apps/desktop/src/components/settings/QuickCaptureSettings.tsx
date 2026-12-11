@@ -2,15 +2,15 @@
 //
 // The double-tap-Shift keep gesture. This row is unusual among settings toggles
 // because turning it ON is what triggers a macOS permission prompt, and because
-// it can be "on" while still not working — so the row reports the three things
+// it can be "on" while still not working, so the row reports the three things
 // that can independently be wrong instead of a single switch that lies:
 //
-//   1. Input Monitoring — gates the keyboard event tap. Without it the gesture
+//   1. Input Monitoring gates the keyboard event tap. Without it the gesture
 //      never fires at all.
-//   2. Accessibility — gates reading the selected text and the source window.
+//   2. Accessibility gates reading the selected text and the source window.
 //      Without it capture still works (via the clipboard fallback) and still names
 //      the app (NSWorkspace is ungated); it loses the window title and page URL.
-//   3. The Quests app being enabled — it ships OFF, and captures have nowhere to
+//   3. The Quests app must be enabled: it ships OFF, and captures have nowhere to
 //      go until the user turns it on from the Store.
 //
 // All three are surfaced as their own line with its own fix, because "it doesn't

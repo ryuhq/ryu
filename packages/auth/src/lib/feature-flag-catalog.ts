@@ -7,10 +7,14 @@ import {
 	CATALOG_RED_TEAM_FLAG,
 	CATALOG_WORKFLOWS_FLAG,
 	CHALLENGES_FLAG,
+	CLOUD_INBOXES_FLAG,
+	CLOUD_NODES_FLAG,
+	CLOUD_SANDBOXES_FLAG,
 	CLOUD_TASKS_BOX_BACKEND_FLAG,
 	CLOUD_TASKS_SUBSCRIPTION_BACKENDS_FLAG,
 	CLOUD_TASKS_SUBSCRIPTION_BACKENDS_HOSTED_ANTHROPIC_FLAG,
 	CLOUD_TASKS_SUBSCRIPTION_BACKENDS_HOSTED_OPENAI_FLAG,
+	CLOUD_TRIAL_FLAG,
 	COMPUTE_SHARE_FLAG,
 	FAMILY_HUB_FLAG,
 	FAMILY_SHARING_FLAG,
@@ -76,13 +80,13 @@ export const FEATURE_FLAGS: FeatureFlagDef[] = [
 			"Show the Managed inference (fleet URL + org token) card in the desktop's Gateway → Network settings.",
 		defaultValue: false,
 		exposure: "client",
-		// Money-adjacent, so default OFF — but note precisely what that does and
+		// Money-adjacent, so default OFF, but note precisely what that does and
 		// does not do. Hiding the card does NOT stop spend: the prefs persist and
 		// Core keeps resolving the fleet from them. Showing it does NOT enable
 		// spend: minting an `rgw_` key is 402-gated by `managedInferenceAvailableForOrg`,
 		// and `/gateway/resolve` recomputes `managedInference` on every 60s window.
 		// This flag is a ROLLOUT / DISCOVERY gate. Both real gates are server-side
-		// and must stay there — do not treat this as a money control.
+		// and must stay there, do not treat this as a money control.
 		failMode: "closed",
 	},
 	{
@@ -177,6 +181,43 @@ export const FEATURE_FLAGS: FeatureFlagDef[] = [
 		exposure: "public",
 		failMode: "closed",
 	},
+	// Ryu Cloud marketing, one flag per paid service. Off, nothing of the
+	// service shows anywhere public. Turn each on only once it takes payments.
+	// The descriptions name the surfaces, never their copy or prices: this
+	// catalog ships in browser bundles, and the copy lives in one place
+	// (apps/web/src/components/cloud/cloud-content.ts).
+	{
+		key: CLOUD_NODES_FLAG,
+		description:
+			"Ryu Cloud always-on nodes take payments: opens the Cloud section of the home page, the Cloud page with its first card and plan, and the Cloud links in the site menus and sitemap.",
+		defaultValue: false,
+		exposure: "public",
+		failMode: "closed",
+	},
+	{
+		key: CLOUD_INBOXES_FLAG,
+		description:
+			"Ryu Cloud agent inboxes take payments: adds its line, card, code lines, plan lines and usage rows to the Cloud section and page. Needs cloud.nodes on.",
+		defaultValue: false,
+		exposure: "public",
+		failMode: "closed",
+	},
+	{
+		key: CLOUD_SANDBOXES_FLAG,
+		description:
+			"Ryu Cloud sandboxes take payments: adds its line, card, code line, plan lines and usage rows to the Cloud section and page. Needs cloud.nodes on.",
+		defaultValue: false,
+		exposure: "public",
+		failMode: "closed",
+	},
+	{
+		key: CLOUD_TRIAL_FLAG,
+		description:
+			"The free node trial works end to end: shows the trial offer and its button in the Cloud section, and the trial line on the Cloud page's first card and plan. Also the server's switch for the trial itself: off refuses every new trial start (the in-app button and POST /api/cloud-trial/start); running trials go on. Needs cloud.nodes on.",
+		defaultValue: false,
+		exposure: "public",
+		failMode: "closed",
+	},
 	{
 		key: CHALLENGES_FLAG,
 		description:
@@ -236,10 +277,11 @@ export const FEATURE_FLAGS: FeatureFlagDef[] = [
 		defaultValue: false,
 		exposure: "client",
 		// Discovery gate for a surface still in rollout. Closed so a client that
-		// never read the map does not show it; platform admins see it by catalog
-		// audience, and the kill switch hides it for them too.
+		// never read the map does not show it. No catalog audience: the exchange
+		// has no live listings or payouts yet, so nobody (platform admins
+		// included) sees a preview with buttons that do nothing. Turn it on per
+		// account with an override while the exchange is being built.
 		failMode: "closed",
-		audiences: ["platform_admin"],
 	},
 	{
 		key: SERVICE_BOX_FLAG,

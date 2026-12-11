@@ -117,7 +117,7 @@ export function renderSidebarSection(
 	}
 	// A plugin-owned section shows ONLY when its App is installed AND enabled.
 	// Once the plugin list has loaded (`pluginApps` non-empty), an owner that is
-	// absent (not installed — the not pre-installed apps) or disabled hides the section,
+	// absent (not installed, the not pre-installed apps) or disabled hides the section,
 	// so Canvas/Whiteboard/Meetings don't render until their app is turned on.
 	// While the list is still loading (empty) we show it, to never flicker a
 	// working section away on a slow/failed /api/plugins fetch.
@@ -134,7 +134,7 @@ export function renderSidebarSection(
 		chatView: CHAT_VIEW_SECTIONS.has(key)
 			? (chatSectionViews[key] ?? DEFAULT_CHAT_SECTION_VIEW)
 			: undefined,
-		// In tabbed mode the selected section is always shown expanded — the bar,
+		// In tabbed mode the selected section is always shown expanded, the bar,
 		// not a collapse toggle, decides what's visible.
 		collapsed: botProduct
 			? false
@@ -162,7 +162,7 @@ export function renderSidebarSection(
 		case "spaces":
 			return <SpacesSection key={key} {...sectionProps} />;
 		// "meetings" is app-registered (@ryu/meetings `sidebar_sections`),
-		// rendered via DynamicSidebarSection — no hardcoded case.
+		// rendered via DynamicSidebarSection, no hardcoded case.
 		case "channels":
 			return <ChannelsSection key={key} {...sectionProps} />;
 		case "integrations":
@@ -221,7 +221,7 @@ export function renderSidebarSection(
 			);
 		// canvas + whiteboard are app-registered (com.ryu.{canvas,whiteboard}
 		// `sidebar_sections`, backed by /api/apps/<id>/docs), rendered via
-		// DynamicSidebarSection — no hardcoded cases.
+		// DynamicSidebarSection, no hardcoded cases.
 		case "archived":
 			return (
 				<ArchivedSection

@@ -1,6 +1,6 @@
 // Searchable index of the agent editor's own settings.
 //
-// The editor holds ten tabs and roughly sixty settings. Before this, finding
+// The editor holds a dozen tabs and roughly sixty settings. Before this, finding
 // one meant knowing which tab it was filed under — the same problem the two
 // settings dialogs had before `settings-index.ts`, and solved the same way: a
 // declared list of ROWS, not tabs, so "where do I turn off memory writing" has an
@@ -8,7 +8,7 @@
 //
 // WHY NOT REUSE `apps/desktop/src/lib/settings-index.ts`: it lives in the desktop
 // app, this editor lives in `@ryu/blocks`, and its `SettingsDialogId` union is
-// `"app" | "gateway"` — the editor is neither. Importing across that boundary
+// `"app" | "gateway"`, the editor is neither. Importing across that boundary
 // would also break the storyboard, which renders this form without the desktop
 // app around it. Same mechanism, own index.
 //
@@ -26,6 +26,7 @@ export type AgentSettingsTab =
 	| "health"
 	| "integrations"
 	| "model"
+	| "permissions"
 	| "prompt-studio"
 	| "tools"
 	| "triggers"
@@ -34,7 +35,7 @@ export type AgentSettingsTab =
 export interface AgentSettingsEntry {
 	/** The `SettingsSection` header above the row. Empty for ungrouped rows. */
 	group: string;
-	/** Stable id — React key and the `data-setting-id` anchor when one exists. */
+	/** Stable id: React key and the `data-setting-id` anchor when one exists. */
 	id: string;
 	/** Extra search terms absent from the label. Space-separated. */
 	keywords?: string;
@@ -49,6 +50,7 @@ export const AGENT_TAB_LABELS = {
 	behavior: "Behavior",
 	model: "Model",
 	tools: "Tools & knowledge",
+	permissions: "Permissions",
 	connections: "Connections",
 	integrations: "Integrations",
 	health: "Health",
@@ -62,6 +64,17 @@ export const AGENT_TAB_LABELS = {
 /** The Account access row's id. Hosts open the editor on it (for example after
  *  adding a Store Agent Template) through `initialSettingId`. */
 export const AGENT_ACCOUNT_ACCESS_SETTING_ID = "agent.account-access";
+
+/** The Access section's id (Permissions tab). The chat bar's "Full access"
+ *  label opens the editor on it through `initialSettingId`. */
+export const AGENT_ACCESS_SETTING_ID = "agent.access";
+
+/** The model and engine picker's rows. A host that merges the picker into the
+ *  instructions composer does not render them, so their hits are dropped. */
+export const AGENT_MODEL_PICKER_SETTING_IDS: ReadonlySet<string> = new Set([
+	"agent.model-provider",
+	"agent.chat-model",
+]);
 
 export const AGENT_SETTINGS_ENTRIES: AgentSettingsEntry[] = [
 	// ── Behavior ──────────────────────────────────────────────────────────────
@@ -191,6 +204,31 @@ export const AGENT_SETTINGS_ENTRIES: AgentSettingsEntry[] = [
 		// of the haystack, not stemmed, so "memory write" would otherwise miss the
 		// one row it obviously means.
 		keywords: "write remember save learn store facts",
+	},
+
+	// ── Permissions ───────────────────────────────────────────────────────────
+	{
+		id: AGENT_ACCESS_SETTING_ID,
+		label: "Access",
+		group: "",
+		tab: "permissions",
+		keywords:
+			"approval permission mode full access ask first bypass sandbox prompts",
+	},
+	{
+		id: "agent.safety-profile",
+		label: "Safety profile",
+		group: "",
+		tab: "permissions",
+		keywords:
+			"lifecycle & safety draft trial active read-only approval required verified plans autonomous",
+	},
+	{
+		id: "agent.folders",
+		label: "Folders",
+		group: "",
+		tab: "permissions",
+		keywords: "trusted folders workspace trust project directory",
 	},
 
 	// ── Connections ───────────────────────────────────────────────────────────
@@ -332,7 +370,7 @@ export interface AgentSettingsHit extends AgentSettingsEntry {
  * Rank an entry against a query, or null if it does not match.
  *
  * Every whitespace-separated term must appear somewhere in the entry, so extra
- * words narrow rather than widen — "memory write" finds one row, not every row
+ * words narrow rather than widen, "memory write" finds one row, not every row
  * about memory. Label matches beat group matches beat keyword matches, and a
  * label that STARTS with the query beats one that merely contains it, which is
  * what makes typing "to" surface "Tone" above "Route through Ryu Gateway".
@@ -382,107 +420,9 @@ export function searchAgentSettings(
 	return hits.slice(0, limit);
 }
 
-/** Normalized text of a node, for comparing against an indexed label. */
-function textOf(el: Element): string {
-	return (el.textContent ?? "").replace(/\s+/g, " ").trim();
-}
-
-/**
- * Find the DOM node for an entry inside `root`, or null.
- *
- * Same order as the desktop dialogs' reveal: an explicit `data-setting-id` wins,
- * a row title is the normal case, and the section header is the last resort so a
- * hit still lands in the right group when its row is behind a disclosure.
- */
-export function findAgentSettingElement(
-	entry: AgentSettingsEntry,
-	root: ParentNode
-): HTMLElement | null {
-	const byId = root.querySelector<HTMLElement>(
-		`[data-setting-id="${CSS.escape(entry.id)}"]`
-	);
-	if (byId) {
-		return byId;
-	}
-	const label = entry.label.replace(/\s+/g, " ").trim();
-	for (const title of root.querySelectorAll<HTMLElement>(
-		'[data-slot="item-title"]'
-	)) {
-		if (textOf(title) === label) {
-			return title.closest<HTMLElement>('[data-slot="item"]') ?? title;
-		}
-	}
-	for (const heading of root.querySelectorAll<HTMLElement>("h3")) {
-		if (
-			textOf(heading) === label ||
-			(entry.group && textOf(heading) === entry.group)
-		) {
-			return heading;
-		}
-	}
-	return null;
-}
-
-/** How long to keep looking for a row that has not mounted yet. */
-const REVEAL_TIMEOUT_MS = 2000;
-
-/**
- * Poll for the entry's element until it exists or the deadline passes, then
- * scroll to and pulse it. Returns a cancel function.
- *
- * The poll exists because selecting a hit switches TABS first: the row is a
- * commit (or, for a panel that fetches, several hundred ms) away from being in
- * the DOM when the click handler runs.
- */
-export function revealAgentSetting(
-	entry: AgentSettingsEntry,
-	root: ParentNode,
-	now: () => number = () => performance.now()
-): () => void {
-	const deadline = now() + REVEAL_TIMEOUT_MS;
-	let frame = 0;
-	let cancelled = false;
-	const tick = () => {
-		if (cancelled) {
-			return;
-		}
-		const el = findAgentSettingElement(entry, root);
-		if (el) {
-			el.scrollIntoView({ behavior: "smooth", block: "center" });
-			// `currentColor`-derived ring so it reads in both themes, via the Web
-			// Animations API so a CSS purge cannot drop it and an unmount mid-pulse
-			// needs no cleanup.
-			el.animate?.(
-				[
-					{
-						boxShadow:
-							"0 0 0 0 color-mix(in oklab, currentColor 45%, transparent)",
-					},
-					{
-						boxShadow:
-							"0 0 0 3px color-mix(in oklab, currentColor 45%, transparent)",
-					},
-					{
-						boxShadow:
-							"0 0 0 3px color-mix(in oklab, currentColor 45%, transparent)",
-					},
-					{
-						boxShadow:
-							"0 0 0 0 color-mix(in oklab, currentColor 0%, transparent)",
-					},
-				],
-				{ duration: 1600, easing: "ease-out" }
-			);
-			return;
-		}
-		if (now() >= deadline) {
-			return;
-		}
-		frame = requestAnimationFrame(tick);
-	};
-	frame = requestAnimationFrame(tick);
-	return () => {
-		cancelled = true;
-		cancelAnimationFrame(frame);
-	};
-}
+// The DOM half (find the row, scroll to it, pulse it) lives in
+// `agent-settings-reveal.ts`; re-exported so callers keep this import path.
+export {
+	findAgentSettingElement,
+	revealAgentSetting,
+} from "./agent-settings-reveal.ts";

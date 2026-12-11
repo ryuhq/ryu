@@ -51,7 +51,7 @@ export function VaultAuditDevices({ target }: { target: ApiTarget }) {
 					records it.
 				</p>
 			) : null}
-			<SettingsCard className="divide-y p-0">
+			<SettingsCard className="p-0">
 				{devicesQuery.isLoading ? (
 					<SkeletonRows inset="panel" rows={2} />
 				) : devicesQuery.error ? (
@@ -63,7 +63,7 @@ export function VaultAuditDevices({ target }: { target: ApiTarget }) {
 						)}
 					</p>
 				) : listing?.devices.length ? (
-					<ul className="divide-y">
+					<ul className="flex flex-col py-1.5">
 						{listing.devices.map((device) => (
 							<li
 								className="flex items-start justify-between gap-4 px-4 py-3"
@@ -71,8 +71,8 @@ export function VaultAuditDevices({ target }: { target: ApiTarget }) {
 							>
 								<div className="min-w-0">
 									<p className="flex flex-wrap items-center gap-2 text-sm">
-										<code className="font-mono">{device.id}</code>
-										<Badge variant="outline">{device.kind}</Badge>
+										<code className="font-sans">{device.id}</code>
+										<Badge variant="secondary">{device.kind}</Badge>
 										{device.enabled ? null : (
 											<Badge variant="secondary">Disabled</Badge>
 										)}
@@ -89,7 +89,7 @@ export function VaultAuditDevices({ target }: { target: ApiTarget }) {
 								{device.health.failing ? (
 									<Badge variant="destructive">Failing</Badge>
 								) : (
-									<Badge variant="outline">Healthy</Badge>
+									<Badge variant="secondary">Healthy</Badge>
 								)}
 							</li>
 						))}

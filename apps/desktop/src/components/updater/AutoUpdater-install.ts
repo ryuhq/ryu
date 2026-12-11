@@ -83,7 +83,7 @@ export function showDownloadUpdatePrompt(
  * Prepare an update from a toast button and show what comes next.
  *
  * `prepareUpdate` answers `null` when the update is outside the updates window
- * (it already said so), or when no signed feed could serve it — a missing source,
+ * (it already said so), or when no signed feed could serve it, a missing source,
  * or a release whose feed is not up yet. The second case must still leave the
  * user a way forward; otherwise "Download update" is a button that does nothing.
  */
@@ -138,7 +138,7 @@ function openDownloads(url: string) {
 /**
  * The universal fallback: point the user at the release page and let them run
  * the installer by hand. Used whenever we know an update exists but cannot drive
- * it ourselves — no signed feed, a failed native install, or a pin we refused.
+ * it ourselves, no signed feed, a failed native install, or a pin we refused.
  */
 export function offerManualDownload(
 	verdict: UpdateCheck,

@@ -66,7 +66,7 @@ pub fn validate_nonce(nonce: &str) -> Result<()> {
 /// - `managed_bot_secret` / `managed_bot_nonce` ride along so rotation survives a
 ///   node restart. The control plane only enforces the *required* keys per channel
 ///   type, so extra keys persist (sealed) rather than 400.
-/// - every other field comes from [`ChannelIntent`] — the form the user filled in
+/// - every other field comes from [`ChannelIntent`], the form the user filled in
 ///   minutes earlier. The control plane defaults each one when it is absent
 ///   (`enabled: body.enabled === true`, `agentId: null`, the default reply mode), so
 ///   an intent field this body drops is a user choice silently discarded.
@@ -115,7 +115,7 @@ pub fn create_channel_body(
 /// form, carried across the pairing.
 ///
 /// It has to be carried because the config is written by a POLL, minutes after the
-/// form is gone — the bot does not exist when the user presses the button, so there
+/// form is gone, the bot does not exist when the user presses the button, so there
 /// is nothing to write it against yet. A field missing here is a user choice that
 /// silently reverts to a default: that is exactly how a managed bot ended up bound
 /// to no agent, with the default reply mode, ignoring the Enabled switch.

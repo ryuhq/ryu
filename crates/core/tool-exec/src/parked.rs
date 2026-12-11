@@ -3,13 +3,13 @@
 //! A parked entry pins a real blocked subprocess waiting for the user to
 //! complete a Composio connect/consent step. Left unbounded these would
 //! accumulate, so the store enforces two hard limits (security HIGH):
-//!   - **cap** [`super::MAX_PARKED`] — when full, the oldest entry is evicted to
+//!   - **cap** [`super::MAX_PARKED`]: when full, the oldest entry is evicted to
 //!     make room (its subprocess handle is dropped → killed);
-//!   - **TTL** [`super::PARKED_TTL`] — entries older than the TTL are swept on
+//!   - **TTL** [`super::PARKED_TTL`], entries older than the TTL are swept on
 //!     every access.
 //!
 //! Generic over the handle type `H` so the cap/TTL/eviction logic is unit-
-//! testable with a trivial dummy handle — no live subprocess required.
+//! testable with a trivial dummy handle, no live subprocess required.
 
 use std::collections::HashMap;
 use std::time::{Duration, Instant};

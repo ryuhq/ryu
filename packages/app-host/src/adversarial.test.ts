@@ -93,7 +93,7 @@ function attachHost(
 	port.start?.();
 }
 
-/** A "plugin" caller over the other port that resolves replies by id — the shape
+/** A "plugin" caller over the other port that resolves replies by id, the shape
  *  the sandboxed bootstrap's `call()` helper drives. */
 function pluginCaller(port: MessagePort) {
 	const pending = new Map<
@@ -192,10 +192,10 @@ describe("malicious third-party plugin is blocked at the host gate", () => {
 		close();
 
 		// The `services` object handed to the host exposes ONLY listAgents +
-		// registerRoute — no token/secret/key accessor.
+		// registerRoute, no token/secret/key accessor.
 		const svc = hostServices();
 		expect(Object.keys(svc).sort()).toEqual(["listAgents", "registerRoute"]);
-		// listAgents returns only {id,name} — never a raw agent record.
+		// listAgents returns only {id,name}, never a raw agent record.
 		const agents = adversarialAgentListSchema.parse(await svc.listAgents());
 		for (const a of agents) {
 			expect(Object.keys(a).sort()).toEqual(["id", "name"]);

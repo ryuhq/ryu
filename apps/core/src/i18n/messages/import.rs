@@ -204,28 +204,6 @@ pub const IMPORT_ENV_CREDENTIALS_WARNING_MESSAGE: Template = |arg| {
     )
 };
 
-// ---- scan warnings: code-defined agents (Mastra, LangChain) -----------------------
-
-pub const IMPORT_RUNTIME_AGENT_ONE_WARNING_MESSAGE: Template = |arg| {
-    format!(
-        "One agent whose instructions are built at runtime was not imported ({names}); copy its prompt into a Ryu agent manually.",
-        names = arg("names")
-    )
-};
-pub const IMPORT_RUNTIME_AGENTS_WARNING_MESSAGE: Template = |arg| {
-    format!(
-        "{count} agents whose instructions are built at runtime were not imported ({names}); copy their prompts into a Ryu agent manually.",
-        count = arg("count"),
-        names = arg("names")
-    )
-};
-pub const IMPORT_CODE_NOT_CONVERTED_WARNING_MESSAGE: Template = |arg| {
-    format!(
-        "Tools, workflows, and graphs in {source} code are not converted. Expose existing tools to Ryu through an MCP server, or point the project's model client at Ryu Gateway's OpenAI-compatible endpoint to keep running it unchanged.",
-        source = arg("source")
-    )
-};
-
 // ---- scan warnings: Agent Sync -----------------------------------------------------
 
 /// Agent Sync's scan of a Cursor home (`crate::server::agent_sync`): Cursor's
@@ -279,9 +257,6 @@ pub(super) const ALL: &[Template] = &[
     IMPORT_BOOTSTRAP_WARNING_MESSAGE,
     IMPORT_ENV_ONE_CREDENTIAL_WARNING_MESSAGE,
     IMPORT_ENV_CREDENTIALS_WARNING_MESSAGE,
-    IMPORT_RUNTIME_AGENT_ONE_WARNING_MESSAGE,
-    IMPORT_RUNTIME_AGENTS_WARNING_MESSAGE,
-    IMPORT_CODE_NOT_CONVERTED_WARNING_MESSAGE,
     IMPORT_AGENT_SYNC_CURSOR_HISTORY_WARNING_MESSAGE,
 ];
 

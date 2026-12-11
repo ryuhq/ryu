@@ -1,10 +1,10 @@
 // The Home dashboard's route used to be a frozen `exact("/home", …)` in
-// `builtins.ts` while its sidebar button was already app-registered — so the button
+// `builtins.ts` while its sidebar button was already app-registered, so the button
 // hid itself when the (not pre-installed) Dashboards app was disabled and the route did
 // not. These assertions are what stops that path creeping back into shell code: the
 // route must come from the app's own declaration, and must vanish with the app.
 //
-// Pure input/output — no DOM, no registry, no React — mirroring `builtins.test.ts`.
+// Pure input/output (no DOM, no registry, no React) mirroring `builtins.test.ts`.
 
 import { describe, expect, it } from "bun:test";
 import type { PluginSidebarButton } from "@/src/lib/api/plugins.ts";
@@ -50,7 +50,7 @@ describe("resolveAppShellPath", () => {
 
 	it("resolves to nothing when the owning app is disabled", () => {
 		// A disabled app contributes no sidebar button at all, so route and affordance
-		// disappear together — the disagreement this replaced.
+		// disappear together, the disagreement this replaced.
 		expect(
 			resolveAppShellPath([], DASHBOARDS_PLUGIN_ID, DASHBOARDS_HOME_BUTTON_ID)
 		).toBeNull();

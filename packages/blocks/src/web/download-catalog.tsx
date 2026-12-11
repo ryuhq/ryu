@@ -73,7 +73,7 @@ export type DownloadMobilePlatform = "ios" | "android";
 
 /**
  * Public store listing for the mobile app, or `null` while that listing is not
- * configured (or is not an `https:` URL) — callers must not advertise a store
+ * configured (or is not an `https:` URL), callers must not advertise a store
  * the app is not in.
  */
 export function mobileStoreUrl(
@@ -146,7 +146,7 @@ export interface DownloadPlatform {
 	name: string;
 }
 
-// Presentation only — the filename patterns live in PLATFORM_ASSET_PATTERNS.
+// Presentation only: the filename patterns live in PLATFORM_ASSET_PATTERNS.
 export const PLATFORMS: DownloadPlatform[] = [
 	{
 		id: "macos",

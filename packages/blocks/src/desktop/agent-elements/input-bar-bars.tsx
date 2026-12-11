@@ -169,17 +169,16 @@ export function useInputBarBars({
 								: "composer-info-dismiss"
 						}
 						aria-label="Close"
-						className="size-6 shrink-0"
+						className="shrink-0"
 						onClick={handleInfoBarClose}
-						size="icon"
+						size="icon-sm"
 						type="button"
 						variant="ghost"
 					>
 						<HugeiconsIcon
 							aria-hidden="true"
-							className="h-3.5 w-3.5"
+							className="size-4"
 							icon={Cancel01Icon}
-							strokeWidth={2}
 						/>
 					</Button>
 				)}
@@ -309,22 +308,20 @@ export function useInputBarBars({
 			>
 				<div className="flex h-7 items-center justify-between border-border border-b px-3 text-muted-foreground text-xs">
 					<div className="inline-flex items-center gap-1.5">
-						<HugeiconsIcon className="h-3.5 w-3.5" icon={MessageQuestionIcon} />
+						<HugeiconsIcon className="size-3.5" icon={MessageQuestionIcon} />
 						Question
 					</div>
 					{showQuestionNavigation && (
 						<div className="inline-flex items-center gap-1">
 							<Button
 								aria-label="Previous question"
-								className="size-5"
 								disabled={!canGoPrev}
 								onClick={handleQuestionPrevious}
-								radius="small"
-								size="icon"
+								size="icon-xs"
 								type="button"
 								variant="ghost"
 							>
-								<HugeiconsIcon className="h-3.5 w-3.5" icon={ArrowUp01Icon} />
+								<HugeiconsIcon className="size-3.5" icon={ArrowUp01Icon} />
 							</Button>
 							<span>
 								{tl("{current} of {total}", {
@@ -334,15 +331,13 @@ export function useInputBarBars({
 							</span>
 							<Button
 								aria-label="Next question"
-								className="size-5"
 								disabled={!canGoNext}
 								onClick={handleQuestionNext}
-								radius="small"
-								size="icon"
+								size="icon-xs"
 								type="button"
 								variant="ghost"
 							>
-								<HugeiconsIcon className="h-3.5 w-3.5" icon={ArrowDown01Icon} />
+								<HugeiconsIcon className="size-3.5" icon={ArrowDown01Icon} />
 							</Button>
 						</div>
 					)}

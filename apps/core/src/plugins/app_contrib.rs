@@ -28,7 +28,7 @@
 //!
 //! In-memory only, exactly like `app_tools`. It survives a restart because
 //! `main.rs` fires the `onStartup` activation event, which re-runs every enabled
-//! plugin through `register_active` — re-populating these bags from the manifests
+//! plugin through `register_active`, re-populating these bags from the manifests
 //! on disk.
 
 use std::sync::{Arc, RwLock};
@@ -40,7 +40,7 @@ use serde::Serialize;
 /// like a built-in engine runtime.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct AppEngine {
-    /// `app__<runnable id>` — the app-namespaced id.
+    /// `app__<runnable id>`: the app-namespaced id.
     pub id: String,
     /// Human-readable display name (the runnable's `name`).
     pub name: String,
@@ -57,7 +57,7 @@ pub struct AppEngine {
 /// client can see which platforms an enabled plugin makes available.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct AppChannel {
-    /// `app__<runnable id>` — the app-namespaced id.
+    /// `app__<runnable id>`: the app-namespaced id.
     pub id: String,
     /// Human-readable display name (the runnable's `name`).
     pub name: String,
@@ -71,7 +71,7 @@ pub struct AppChannel {
 /// the desktop can render the overlay/sidebar panel it describes.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct AppCompanion {
-    /// `app__<runnable id>` — the app-namespaced id.
+    /// `app__<runnable id>`: the app-namespaced id.
     pub id: String,
     /// Human-readable display name (the runnable's `name`).
     pub name: String,

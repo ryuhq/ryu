@@ -4,7 +4,7 @@
 // (desktop + web) submit through their own API clients; this package only owns
 // the dialog chrome and reason catalogue.
 
-/** Preset report reasons — keep in sync with packages/db marketplaceReport. */
+/** Preset report reasons: keep in sync with packages/db marketplaceReport. */
 export const REPORT_REASONS = [
 	"malicious",
 	"spam",
@@ -48,7 +48,7 @@ export interface SubmitReportResult {
 export interface ReportReasonOption {
 	description: string;
 	label: string;
-	/** Trust & safety — routed to platform admins only. */
+	/** Trust & safety: routed to platform admins only. */
 	platformOnly: boolean;
 	value: ReportReason;
 }

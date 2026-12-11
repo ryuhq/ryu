@@ -153,7 +153,7 @@ pub(in crate::server) struct CreateAgentPromptVersionBody {
     pub(in crate::server) label: Option<String>,
 }
 
-/// `GET /api/agents/:id/prompt-versions` — list Prompt Studio snapshots.
+/// `GET /api/agents/:id/prompt-versions`: list Prompt Studio snapshots.
 #[utoipa::path(
     get,
     path = "/api/agents/{id}/prompt-versions",
@@ -188,7 +188,7 @@ pub(in crate::server) async fn list_agent_prompt_versions(
     }
 }
 
-/// `POST /api/agents/:id/prompt-versions` — save a Prompt Studio snapshot.
+/// `POST /api/agents/:id/prompt-versions`: save a Prompt Studio snapshot.
 #[utoipa::path(
     post,
     path = "/api/agents/{id}/prompt-versions",
@@ -235,7 +235,7 @@ pub(in crate::server) async fn create_agent_prompt_version(
     }
 }
 
-/// `GET /api/agents/:id/prompt-versions/:version_id` — fetch one snapshot.
+/// `GET /api/agents/:id/prompt-versions/:version_id`: fetch one snapshot.
 #[utoipa::path(
     get,
     path = "/api/agents/{id}/prompt-versions/{version_id}",
@@ -284,7 +284,7 @@ pub(in crate::server) async fn get_agent_prompt_version(
     }
 }
 
-/// `POST /api/agents/:id/prompt-versions/:version_id/restore` — restore a snapshot.
+/// `POST /api/agents/:id/prompt-versions/:version_id/restore`: restore a snapshot.
 #[utoipa::path(
     post,
     path = "/api/agents/{id}/prompt-versions/{version_id}/restore",

@@ -19,7 +19,7 @@ export type NavBeamVariant = "pulse" | "rotate";
 interface NavBeamCtaProps {
 	children: ReactNode;
 	className?: string;
-	/** App theme — prefer `resolvedTheme` from next-themes over system `auto`. */
+	/** App theme: prefer `resolvedTheme` from next-themes over system `auto`. */
 	theme?: ComponentProps<typeof BorderBeamPrimitive>["theme"];
 	variant: NavBeamVariant;
 }

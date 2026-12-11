@@ -12,7 +12,7 @@ import {
 // For each enabled plugin's declared live activity, polls its `source` (a Core
 // `/api/` path) through the host's authenticated seam and maps the response rows
 // to live-activity cards via the shared `@ryu/app-host/live-activity` mappers.
-// This is how an app exposes a live activity with ZERO sidecar code — the same
+// This is how an app exposes a live activity with ZERO sidecar code, the same
 // relationship `DynamicSidebarSection` has to `sidebar_sections`.
 
 import {
@@ -53,7 +53,7 @@ function mapContribution(
 /**
  * Poll every contributed live activity's `source` and reconcile its cards into
  * the live-activity store. One fetch per (node, path, method) via a shared query
- * key so sibling contributions reading the same endpoint share the payload —
+ * key so sibling contributions reading the same endpoint share the payload,
  * the same caching `DynamicSidebarSection` uses. A dead node or a route gated
  * behind a disabled app answers non-2xx: that is an empty dock, not an error to
  * retry into.

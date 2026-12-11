@@ -41,7 +41,7 @@ import type { ScopeCtx } from "./inspector-card.tsx";
 // The shared evaluator catalog, filtered to inline-capable entries. Enabling an
 // evaluator writes an `EvaluatorBinding` into the current scope's firewall
 // config (`ctx.node.evaluators` / the overlay's `evaluators`), so it persists
-// through the same "Save guardrails" PUT as the firewall dials — no separate
+// through the same "Save guardrails" PUT as the firewall dials, no separate
 // save. A binding a broader scope locked renders read-only (cannot loosen).
 // Create-from-scratch launches the shared editor dialog; that path DOES restart
 // the gateway (custom evaluators are a startup snapshot), so the catalog reloads

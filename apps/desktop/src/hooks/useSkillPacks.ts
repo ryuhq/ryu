@@ -116,7 +116,7 @@ export function useSkillPacks() {
 		setOpening(id || null);
 	}, []);
 
-	// An empty id means "back to the shelf" — the opened pack's query is disabled
+	// An empty id means "back to the shelf", the opened pack's query is disabled
 	// on null, so this both closes the view and drops the detail fetch.
 	useEffect(() => {
 		if (openedId === null) {

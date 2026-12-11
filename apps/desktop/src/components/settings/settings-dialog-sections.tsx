@@ -35,7 +35,7 @@ import { VoiceReadbackSettings } from "./VoiceReadbackSettings.tsx";
  * whose name goes on the invite pass, and which metal ring to paint on it.
  *
  * Its own component rather than inline in `SectionContent`, because both facts
- * come from hooks (`useSession`, `useTheme`) and `SectionContent` is a switch —
+ * come from hooks (`useSession`, `useTheme`) and `SectionContent` is a switch,
  * calling hooks in one arm of it would be a conditional hook.
  */
 function ReferralsSection() {

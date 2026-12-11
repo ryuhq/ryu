@@ -31,7 +31,7 @@ function Menubar({
 	return (
 		<MenubarPrimitive
 			className={cn(
-				"flex h-9 items-center rounded-3xl p-1",
+				"flex h-9 items-center rounded-lg p-1",
 				appearance === "os-desktop" &&
 					"rounded-none bg-transparent p-0 text-white/75",
 				className
@@ -144,7 +144,7 @@ function MenubarCheckboxItem({
 		>
 			<span className="pointer-events-none absolute start-3 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4">
 				<MenuPrimitive.CheckboxItemIndicator>
-					<HugeiconsIcon icon={Tick02Icon} strokeWidth={2} />
+					<HugeiconsIcon icon={Tick02Icon} />
 				</MenuPrimitive.CheckboxItemIndicator>
 			</span>
 			{localizedChildren}
@@ -179,7 +179,7 @@ function MenubarRadioItem({
 		>
 			<span className="pointer-events-none absolute start-3 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4">
 				<MenuPrimitive.RadioItemIndicator>
-					<HugeiconsIcon icon={Tick02Icon} strokeWidth={2} />
+					<HugeiconsIcon icon={Tick02Icon} />
 				</MenuPrimitive.RadioItemIndicator>
 			</span>
 			{localizedChildren}

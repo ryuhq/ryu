@@ -154,7 +154,7 @@ pub(crate) fn validate_language_pack_manifest(
     Ok(())
 }
 
-/// `GET /api/language-packs/installed` — validated installed pack data only.
+/// `GET /api/language-packs/installed`: validated installed pack data only.
 #[utoipa::path(
     get,
     path = "/api/language-packs/installed",
@@ -225,7 +225,7 @@ pub(crate) struct LanguagePackImportBody {
     archive_base64: String,
 }
 
-/// `POST /api/language-packs/import` — install and activate a user-selected
+/// `POST /api/language-packs/import`: install and activate a user-selected
 /// data-only `.ryupack`. Local imports intentionally do not claim Marketplace
 /// provenance; they still pass the same ZIP/path/size/identity validation and
 /// can only contain the language artifact, with no capabilities or secrets.

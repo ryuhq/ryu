@@ -9,11 +9,11 @@ use super::*;
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Touch {
     /// Leave `updated_at` alone (`ensure_conversation`, `add_participant`,
-    /// `create_session`, `claim_tenancy` — none of them is a new turn).
+    /// `create_session`, `claim_tenancy`, none of them is a new turn).
     Keep,
-    /// Bump to the supplied timestamp (`append_message` — a real new turn).
+    /// Bump to the supplied timestamp (`append_message`, a real new turn).
     Set,
-    /// `max(stored, incoming)` — the sync replay's last-writer-wins clock.
+    /// `max(stored, incoming)`: the sync replay's last-writer-wins clock.
     Max,
 }
 
@@ -29,7 +29,7 @@ pub(super) enum ConversationConflict {
 /// path already wrote.
 #[derive(Default)]
 pub(super) struct ConvRow<'a> {
-    /// Already SEALED by the caller (`seal_opt`) — the choke point does no crypto.
+    /// Already SEALED by the caller (`seal_opt`), the choke point does no crypto.
     pub(super) title: Option<&'a str>,
     pub(super) agent_id: Option<&'a str>,
     pub(super) created_at: Option<i64>,
@@ -70,7 +70,7 @@ pub(crate) fn conversation_source_version(
     hex::encode(&digest[..6])
 }
 
-/// **THE CHOKE POINT** — the one and only `INSERT INTO conversations` in Core.
+/// **THE CHOKE POINT**: the one and only `INSERT INTO conversations` in Core.
 ///
 /// Every path that can bring a conversation row into existence
 /// ([`ConversationStore::ensure_conversation`], [`ConversationStore::append_message_as`],

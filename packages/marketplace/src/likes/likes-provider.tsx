@@ -2,7 +2,7 @@
 //
 // The React binding over `LikesStore`. Mounted automatically by
 // `MarketplaceHostProvider`, so a surface that already provides the money layer
-// gets likes with no extra wiring — and a surface that does not (storyboard,
+// gets likes with no extra wiring, and a surface that does not (storyboard,
 // test harnesses) renders no heart at all rather than a dead one.
 //
 // The batching lives in the store, not here: every card calls `useItemLike`, and
@@ -70,7 +70,7 @@ export function LikesProvider({
 export interface ItemLikeState extends LikeView {
 	available: boolean;
 	/** True when a write would be refused for want of a session. The control is
-	 *  still rendered and still clickable — it prompts sign-in. */
+	 *  still rendered and still clickable, it prompts sign-in. */
 	needsAuth: boolean;
 	toggle: () => void;
 }
@@ -82,7 +82,7 @@ const UNAVAILABLE: ItemLikeState = {
 	loading: false,
 	needsAuth: false,
 	toggle: () => {
-		// no provider mounted — nothing to toggle
+		// no provider mounted: nothing to toggle
 	},
 };
 
@@ -90,11 +90,11 @@ const UNAVAILABLE: ItemLikeState = {
  * Read (and toggle) one listing's like state.
  *
  * `seed` is the count (+ optionally the caller's own liked flag) a LIST response
- * already carried — `likeCount` / `likedByMe` on a catalog card. Pass it whenever
+ * already carried, `likeCount` / `likedByMe` on a catalog card. Pass it whenever
  * the surface has it: a fully-seeded card needs no request at all and paints its
  * true liked state on the FIRST render instead of flashing from unliked to liked
  * when a second request lands. Omit `liked` (or pass null) when the count came
- * from a read that had no session attached — the count still seeds, and only the
+ * from a read that had no session attached, the count still seeds, and only the
  * flag is resolved.
  */
 export function useItemLike(

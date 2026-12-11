@@ -1,3 +1,4 @@
+import { cloudRouteHref } from "./cloud-route.ts";
 import {
 	COMPANY_PROFILES,
 	COMPANY_ROUTES,
@@ -47,7 +48,8 @@ export const FOOTER_TAGLINE = "Run agents with the tools and rules they need.";
  * closed products through footerColumnsFor. Platform ends with the standalone
  * services, then the self-hosted and overview pages. /startups and /students
  * answer 404 while their program is closed: a host that reads the rollout
- * passes the closed ones to footerColumnsFor too.
+ * passes the closed ones to footerColumnsFor too. Ryu Cloud links its product
+ * page until /cloud is live, then /cloud (`cloudPageLive`, cloud-route.ts).
  */
 export const FOOTER_COLUMNS: readonly FooterColumn[] = [
 	{
@@ -211,7 +213,8 @@ export function footerProductSlug(link: FooterLink): string | undefined {
  */
 export function footerColumnsFor(
 	hiddenProductIds: readonly string[] = [],
-	hiddenHrefs: readonly string[] = []
+	hiddenHrefs: readonly string[] = [],
+	cloudPageLive = false
 ): FooterColumn[] {
 	const hiddenProducts = new Set(hiddenProductIds);
 	const hiddenPages = new Set(hiddenHrefs);
@@ -219,7 +222,12 @@ export function footerColumnsFor(
 		hiddenProducts.has(footerProductSlug(link) ?? "") ||
 		((link.kind ?? "site") === "site" && hiddenPages.has(link.href));
 	return FOOTER_COLUMNS.flatMap((column) => {
-		const links = column.links.filter((link) => !isHidden(link));
+		const links = column.links
+			.filter((link) => !isHidden(link))
+			.map((link) => ({
+				...link,
+				href: cloudRouteHref(link.href, cloudPageLive),
+			}));
 		return links.length > 0 ? [{ ...column, links }] : [];
 	});
 }

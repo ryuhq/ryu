@@ -7,7 +7,7 @@ impl McpRegistry {
     /// scanning the LIVE enabled-plugin manifests (the same source
     /// `plugin_host::collect_enabled_hooks` reads). Returns `None` when the
     /// registry has no self-build wiring (bare/test registries) or no enabled
-    /// plugin owns this id — the dispatcher then falls back to the legacy alias
+    /// plugin owns this id, the dispatcher then falls back to the legacy alias
     /// behavior, so this is purely additive.
     ///
     /// Never holds the `app_tools` mutex (or any std lock) across the `.await`s.
@@ -234,10 +234,10 @@ impl McpRegistry {
     ///
     /// `None` is the fail-closed answer for three different situations that all mean
     /// "no owner right now": the plugin was disabled (its rows should already have
-    /// been cleared — this is the belt to that braces), the manifest is gone, or the
+    /// been cleared, this is the belt to that braces), the manifest is gone, or the
     /// stores are unwired (CLI/test). The caller refuses on `None`; it must never
     /// substitute an empty set, because an empty set is not "no grants" to
-    /// [`crate::ext_api::call_plan`] — the loopback egress union would still make the
+    /// [`crate::ext_api::call_plan`], the loopback egress union would still make the
     /// call go through.
     /// Whether `plugin_id`'s loaded manifest reaches the user's desktop (see
     /// [`manifest_reaches_user_desktop`]). With no manifest store wired there is

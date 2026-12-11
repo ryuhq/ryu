@@ -18,7 +18,7 @@ export interface IslandAction {
 // Each circle is a sibling shape of the detail island (so it sits outside the
 // composer's clip), the same size as the logo circle, with the Island's token
 // fill and hairline ring. The group's one shadow belongs to the Island shapes,
-// so the circles carry none. They overlap like an avatar group — the ring on
+// so the circles carry none. They overlap like an avatar group, the ring on
 // each shows the stacking seam so part of every circle stays visible.
 const DOCK_CIRCLE =
 	"island-surface-height island-row-offset island-stack-layer relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-popover/85 text-foreground ring-1 ring-border transition-colors duration-(--duration-fast) hover:bg-muted";
@@ -38,7 +38,7 @@ interface IslandActionGeometry extends CSSProperties {
  * stacks on top.
  *
  * Kept as its own component so the actions map stays out of the Island render's
- * complexity budget — the same split the SuggestionActionPills made.
+ * complexity budget, the same split the SuggestionActionPills made.
  */
 export function IslandActionDock({ actions }: { actions: IslandAction[] }) {
 	return (

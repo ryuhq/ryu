@@ -93,7 +93,7 @@ fn seed_order_is_topological_even_when_declaration_order_is_not() {
 }
 
 /// FAIL-CLOSED: a pre-installed plugin whose dependency is NOT pre-installed is not
-/// seeded at all — never enabled with a dependency that was never enabled.
+/// seeded at all, never enabled with a dependency that was never enabled.
 #[test]
 fn a_dependency_outside_the_preinstalled_set_skips_the_plugin() {
     let specs = [spec("meetings")];
@@ -170,7 +170,7 @@ fn a_spec_without_a_manifest_is_dropped() {
 /// so an id that never gets an enabled record materializes nothing and the
 /// flagship agent silently loses background bash, sub-agents and the monitor.
 /// Before `pi-shell`/`pi-subagent` were plugins, Core shipped both
-/// unconditionally — a fresh install losing them would be a pure regression,
+/// unconditionally, a fresh install losing them would be a pure regression,
 /// with a missing tool as its only symptom. `pi-monitor` is net-new but
 /// pre-installed by design (a first-class capability the flagship should have),
 /// so the same guard pins it too, as it does `pi-copy` (the default
@@ -206,7 +206,7 @@ fn the_pi_extension_plugins_are_seeded_enabled_on_a_fresh_install() {
 }
 
 /// The carriage list is DERIVED from `seed_overrides`, never a second hardcoded
-/// array — that duplication is what left eleven companions with an unreachable
+/// array, that duplication is what left eleven companions with an unreachable
 /// bundle. A 17th companion row therefore needs no second edit: it is picked up
 /// by the pre-installed loop (if pre-installed) or by explicit install (if not), and
 /// this asserts both halves are non-empty so neither branch can rot unnoticed.
@@ -239,7 +239,7 @@ fn the_companion_bundle_carriage_is_derived_from_the_one_table() {
 /// The UPGRADE half of the repair. Several of these apps began life as wave-2
 /// route-gate governance shells and only gained a companion runnable in the W7
 /// extraction, so a pre-existing install carries a record written before any
-/// bundle existed — and the seed loop leaves every existing record alone
+/// bundle existed, and the seed loop leaves every existing record alone
 /// (`Ok(Some(_)) => continue`), which is right for enable/disable and wrong for
 /// build content. Filling it must not disturb one bit of user state.
 #[tokio::test]
@@ -267,8 +267,8 @@ async fn a_pre_existing_record_without_a_bundle_is_filled_without_touching_user_
     let record = store.get(id).await.unwrap().unwrap();
     assert!(record.enabled, "the fill must not disturb enabled state");
     // The bundle fill itself rewrites NO grants. The pass as a whole is allowed
-    // to ADD one the build declares (`backfill_declared_grants`) — that is not
-    // user state — but the grant the record already had must survive verbatim,
+    // to ADD one the build declares (`backfill_declared_grants`), that is not
+    // user state, but the grant the record already had must survive verbatim,
     // and nothing may be dropped.
     assert!(
         record.approved_grants.iter().any(|g| g == "quests:crud"),
@@ -286,7 +286,7 @@ async fn a_pre_existing_record_without_a_bundle_is_filled_without_touching_user_
     );
 }
 
-/// Only ever FILLS a gap. A record that already carries a bundle keeps it —
+/// Only ever FILLS a gap. A record that already carries a bundle keeps it,
 /// otherwise every boot would clobber whatever the update lifecycle installed
 /// (`update_app` is the one other `set_ui_code` writer) with the compiled-in
 /// build, which is a downgrade dressed up as a repair.
@@ -310,7 +310,7 @@ async fn an_existing_companion_bundle_is_never_overwritten() {
 }
 
 /// Every [`seed_overrides`] row must approve EXACTLY what its manifest declares
-/// in `permission_grants` — no more, no less.
+/// in `permission_grants`, no more, no less.
 ///
 /// # Why this is a test and not derived code
 ///
@@ -318,7 +318,7 @@ async fn an_existing_companion_bundle_is_never_overwritten() {
 /// `manifest.permission_grants` at seed time. That would be a privilege
 /// escalation, not a refactor. A plugin with NO row seeds with `grants: &[]`
 /// (see [`preinstalled_specs`]), and ten pre-installed plugins are in exactly that
-/// state while declaring grants in their manifests — `agentbrowser` and `exa`
+/// state while declaring grants in their manifests, `agentbrowser` and `exa`
 /// declare `tool:execute`, `ghost` declares `mcp:ghost`, `shadow` and `exa`
 /// declare `tool:http-egress:*`. Deriving would pre-approve all of it at seed
 /// time, when the Gateway is not reachable to refuse anything, and would leave
@@ -333,7 +333,7 @@ async fn an_existing_companion_bundle_is_never_overwritten() {
 /// What is genuinely worth enforcing is that a row and its manifest do not
 /// DRIFT: an over-grant hands a frame a capability its manifest never asked
 /// for and the Gateway never reviewed, and an under-grant ships a companion
-/// whose frame is refused a capability it actually uses — the failure mode the
+/// whose frame is refused a capability it actually uses, the failure mode the
 /// `recipes` row's comment describes. Both are caught here, at compile-and-test
 /// time, without surrendering the allowlist.
 #[test]

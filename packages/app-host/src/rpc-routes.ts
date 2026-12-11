@@ -29,9 +29,9 @@ const shellRouteSchema = z.string();
 
 /**
  * The anti-phishing gate (invariant #6). A plugin may claim ONLY its own,
- * namespaced surface: the exact path `/plugin/<pluginId>`. Every other path —
+ * namespaced surface: the exact path `/plugin/<pluginId>`. Every other path,
  * a system route (`/agents`, `/settings`), another plugin's route
- * (`/plugin/other`), or a nested/relative variant — is rejected. The `title` may
+ * (`/plugin/other`), or a nested/relative variant, is rejected. The `title` may
  * not impersonate system chrome (contain "ryu" or "system"), so a plugin cannot
  * pose as first-party UI in the tab label.
  *
@@ -60,7 +60,7 @@ export function validatePluginRoute(
 
 /** The safe first-party route PREFIXES a `shell.openTab` call (grant
  *  `shell:integrate`) may target. Even a GRANTED companion can only open a known
- *  shell destination — the anti-phishing gate layered ON TOP of the grant, the
+ *  shell destination, the anti-phishing gate layered ON TOP of the grant, the
  *  sibling of {@link validatePluginRoute} (a raw `openTab(anyPath)` would break the
  *  `/plugin/<id>`-only frame containment). See `docs/renderer-host-slice-1.md`. */
 export const SHELL_SAFE_ROUTE_PREFIXES = [
@@ -78,7 +78,7 @@ export const SHELL_SAFE_ROUTE_PREFIXES = [
  * ({@link SHELL_SAFE_ROUTE_PREFIXES}), or the companion's own `/plugin/<id>` surface
  * (`ownPluginPath`, which the host service supplies from `companion.pluginId`).
  *
- * Pure — extracted here (the `validatePluginRoute` precedent) so the anti-phishing
+ * Pure: extracted here (the `validatePluginRoute` precedent) so the anti-phishing
  * allowlist is unit-testable DOM-free. The `${prefix}/` child guard rejects a
  * prefix-collision like `/chatfoo`; another plugin's `/plugin/<other>` is rejected
  * because only THIS plugin's `ownPluginPath` is passed.

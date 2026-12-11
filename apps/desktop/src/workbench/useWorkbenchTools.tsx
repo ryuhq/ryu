@@ -7,6 +7,7 @@ import {
 import { useAppSurface } from "@/src/contexts/app-surface-context.tsx";
 import { usePluginContributions } from "@/src/hooks/usePluginContributions.ts";
 import { useWorkspaceStore } from "@/src/store/useWorkspaceStore.ts";
+import { useOpenConversationPanelsVersion } from "./conversation-panel-registry.ts";
 import { useOptionalDesktopWorkbench } from "./DesktopWorkbenchContext.tsx";
 import { queuePanelCommand } from "./panel-commands.ts";
 import {
@@ -25,7 +26,7 @@ import {
 } from "./workbench-chrome.tsx";
 import {
 	isDockRegionShown,
-	regionHasTabs,
+	regionHasLiveTabs,
 	toggleDockRegion,
 	type WorkbenchDockBridge,
 } from "./workbench-dock-bridge.tsx";
@@ -216,6 +217,9 @@ export function useWorkbenchDockBridgeValue(): WorkbenchDockBridge | null {
 	const workbench = useOptionalDesktopWorkbench();
 	const tools = useWorkbenchToolsContext();
 	const folder = useWorkspaceStore((store) => store.folder);
+	// Whether a region counts as shown depends on which chats are open, so the
+	// bridge is rebuilt when one opens or closes.
+	const openChats = useOpenConversationPanelsVersion();
 	return useMemo(() => {
 		if (!(workbench && tools)) {
 			return null;
@@ -229,7 +233,7 @@ export function useWorkbenchDockBridgeValue(): WorkbenchDockBridge | null {
 				// opens or closes the sheet without changing the saved layout.
 				const viewport = currentWorkbenchViewport();
 				const current = getState();
-				if (viewport.narrow && regionHasTabs(current, region)) {
+				if (viewport.narrow && regionHasLiveTabs(current, region)) {
 					if (viewport.overlayRegion === region) {
 						viewport.dismissOverlay();
 						return;
@@ -253,5 +257,5 @@ export function useWorkbenchDockBridgeValue(): WorkbenchDockBridge | null {
 				);
 			},
 		};
-	}, [folder, tools, workbench]);
+	}, [folder, openChats, tools, workbench]);
 }

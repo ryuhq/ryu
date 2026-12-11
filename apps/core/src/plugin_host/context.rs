@@ -70,7 +70,7 @@ pub struct HookContext {
     /// observe thinking boundaries and may run before a tool result exists.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub action: Option<HookAction>,
-    /// The tool being called — set for `pre_tool_use` / `post_tool_use` hooks.
+    /// The tool being called, set for `pre_tool_use` / `post_tool_use` hooks.
     /// `tool_name` is the fully-qualified tool id, `tool_input` its arguments, and
     /// `tool_output` the result (only on `post_tool_use`). A tool hook reads these
     /// to decide whether to allow ([`HookDirective::None`]) or block
@@ -81,21 +81,21 @@ pub struct HookContext {
     pub tool_input: Option<serde_json::Value>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tool_output: Option<serde_json::Value>,
-    /// The final text output of a finished sub-agent — set for `subagent_stop`.
+    /// The final text output of a finished sub-agent, set for `subagent_stop`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub output: Option<String>,
     /// A free-form event payload for observation phases (`notification`,
-    /// `session_end`, `subagent_stop`, `model_select`, `session_tree`) — e.g. the
+    /// `session_end`, `subagent_stop`, `model_select`, `session_tree`), e.g. the
     /// alert being fanned out, or `{model, thinking_level, source}`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub event: Option<serde_json::Value>,
-    /// The full outbound message array — set only for [`ON_CONTEXT`] on the
+    /// The full outbound message array, set only for [`ON_CONTEXT`] on the
     /// message-array plane (OpenAI-compat / local engine / SDK app), where a hook
     /// may return [`HookDirective::Rewrite`] to replace it wholesale.
     ///
     /// Raw provider-shaped JSON, not [`HookMessage`]: it carries multimodal parts
     /// and tool rows that a `{role, content}` struct cannot represent. `None` on
-    /// the ACP plane, which has no array — there the flattened prompt is in
+    /// the ACP plane, which has no array, there the flattened prompt is in
     /// [`Self::input`] instead. A `context` hook branches on which one is set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub messages: Option<Vec<serde_json::Value>>,
@@ -110,7 +110,7 @@ pub struct HookContext {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub project_rules: Option<Vec<serde_json::Value>>,
     /// The turns about to be dropped by compaction, and the summary that replaced
-    /// them — set for [`ON_SESSION_BEFORE_COMPACT`] and [`ON_SESSION_COMPACT`]
+    /// them, set for [`ON_SESSION_BEFORE_COMPACT`] and [`ON_SESSION_COMPACT`]
     /// respectively. A `session_compact` hook may rewrite the summary with
     /// [`HookDirective::Replace`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -157,7 +157,7 @@ pub enum HookDirective {
     },
     /// Replace the pending outgoing user message with `text` **before** it reaches
     /// the model (a `pre_user_turn` directive; ignored on the post-turn path). The
-    /// rewritten text is what gets sent and persisted — the auto-expand plugin uses
+    /// rewritten text is what gets sent and persisted, the auto-expand plugin uses
     /// this to swap a raw prompt for its improved form.
     Replace {
         text: String,
@@ -169,13 +169,13 @@ pub enum HookDirective {
         fresh_session: bool,
     },
     /// Inject `text` as **additional context** into the current turn (additive, not
-    /// a replacement) — appended to the outgoing user message so the model sees it.
+    /// a replacement), appended to the outgoing user message so the model sees it.
     /// Emitted by `session_start` (setup context) and `pre_user_turn` (per-message
     /// context), mirroring Claude Code's `UserPromptSubmit`/`SessionStart` context.
     Inject { text: String },
     /// Block the pending tool call (a `pre_tool_use` directive). `reason` is
     /// returned to the model as the tool's error result, so it can adapt instead of
-    /// treating the call as done — this is the plugin-authored tool firewall.
+    /// treating the call as done, this is the plugin-authored tool firewall.
     Deny { reason: String },
     /// Replace the tool's result with `output` **before the model sees it** (a
     /// [`ON_TOOL_RESULT`] directive; ignored on every other phase).
@@ -196,8 +196,8 @@ pub enum HookDirective {
     Transform { output: serde_json::Value },
     /// Replace the outbound message array before it reaches the model (an
     /// [`ON_CONTEXT`] directive on the message-array plane; ignored elsewhere).
-    /// Every row before the newest user message must be returned unchanged —
-    /// that prefix is what provider prompt caches reuse — or the rewrite is
+    /// Every row before the newest user message must be returned unchanged,
+    /// that prefix is what provider prompt caches reuse, or the rewrite is
     /// ignored; see [`ON_CONTEXT`].
     ///
     /// Carried as raw JSON rather than [`HookMessage`] on purpose: the outbound
@@ -205,8 +205,8 @@ pub enum HookDirective {
     /// `{role, content}` struct would silently drop, so a hook that rewrote one
     /// message would destroy every image in the window.
     ///
-    /// On the ACP plane there is no array to replace — Ryu sends one flattened
-    /// prompt string — so a hook targets that plane with [`Replace`] instead.
+    /// On the ACP plane there is no array to replace, Ryu sends one flattened
+    /// prompt string, so a hook targets that plane with [`Replace`] instead.
     /// Returning `Rewrite` on the ACP plane is ignored rather than guessed at.
     ///
     /// [`Replace`]: HookDirective::Replace
@@ -214,7 +214,7 @@ pub enum HookDirective {
     /// Fully handle the user's turn: `text` becomes the assistant reply and **no
     /// model call is made** (an [`ON_PRE_USER_TURN`] directive; ignored elsewhere).
     ///
-    /// This is the piece [`Replace`] and [`Inject`] could not express — both still
+    /// This is the piece [`Replace`] and [`Inject`] could not express, both still
     /// run the turn, they only reshape the prompt. `Handled` ends it. That is what
     /// makes a plugin able to own a slash command, answer from cache, or refuse a
     /// prompt outright without burning a model call.

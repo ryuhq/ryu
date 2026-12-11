@@ -120,7 +120,7 @@ export function useChatConversationSync({
 				setContextSize(cfg.ctx_size);
 				return;
 			}
-			// ACP / cloud models: local launch config has no ctx_size — resolve
+			// ACP / cloud models: local launch config has no ctx_size, resolve
 			// from models.dev so the composer's context ring has a denominator.
 			const fromCatalog = await getModelContextWindow(target, cacheModelHint);
 			if (!cancelled) {

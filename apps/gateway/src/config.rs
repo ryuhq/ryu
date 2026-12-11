@@ -11,8 +11,8 @@ pub use crate::security_contact::PublicContactConfig;
 // The budget config value-types moved to the extracted `ryu-gw-budget` stage
 // crate; `AlertTier` (a cross-stage type used by firewall too) moved to
 // `ryu-gw-contracts`. Re-exported here so every `crate::config::{AlertTier,
-// Budget*, ExecBudget*}` path — and `GatewayConfig`'s `budgets` / `exec_budget`
-// fields below — stay byte-unchanged.
+// Budget*, ExecBudget*}` path, and `GatewayConfig`'s `budgets` / `exec_budget`
+// fields below, stay byte-unchanged.
 pub use ryu_gw_budget::{BudgetAction, BudgetConfig, ExecBudgetAction, ExecBudgetConfig};
 // `BudgetRule` / `SessionBudgetConfig` have no production caller today (config
 // deserializes the whole `BudgetConfig`); they are re-exported to keep the
@@ -23,19 +23,19 @@ pub use ryu_gw_budget::{BudgetChargeInclusion, BudgetRule, SessionBudgetConfig};
 pub use ryu_gw_contracts::AlertTier;
 
 // The evals config value-type moved to the extracted `ryu-gw-evals` stage crate.
-// Re-exported here so every `crate::config::EvalsConfig` path — and
-// `GatewayConfig`'s `evals` field below — stays byte-unchanged.
+// Re-exported here so every `crate::config::EvalsConfig` path, and
+// `GatewayConfig`'s `evals` field below, stays byte-unchanged.
 pub use ryu_gw_evals::EvalsConfig;
 
 // The audit config value-type moved to the extracted `ryu-gw-audit` stage crate.
-// Re-exported here so every `crate::config::AuditConfig` path — and
-// `GatewayConfig`'s `audit` field below — stays byte-unchanged.
+// Re-exported here so every `crate::config::AuditConfig` path, and
+// `GatewayConfig`'s `audit` field below, stays byte-unchanged.
 pub use ryu_gw_audit::AuditConfig;
 
 // The cache config value-types moved to the extracted `ryu-gw-cache` stage crate
 // (co-located with the `Cache` / `SemanticCache` backends they configure).
 // Re-exported here so every `crate::config::{CacheConfig, SemanticCacheConfig}`
-// path — and `GatewayConfig`'s `cache` / `semantic_cache` fields below — stays
+// path (and `GatewayConfig`'s `cache` / `semantic_cache` fields below) stays
 // byte-unchanged.
 pub use ryu_gw_cache::{CacheConfig, EmbeddingCacheConfig, RedisCacheConfig, SemanticCacheConfig};
 
@@ -111,8 +111,8 @@ pub use tools::*;
 ///
 /// [`GatewayConfig::config_path`] falls back to the machine's REAL
 /// `<config>/ryu/gateway.toml` when the var is unset, so any test that reaches
-/// `load()` / `save()` / `config_path()` — directly or through a handler like
-/// `api::config::get_config` — otherwise reads (or writes!) developer state and
+/// `load()` / `save()` / `config_path()`, directly or through a handler like
+/// `api::config::get_config`, otherwise reads (or writes!) developer state and
 /// becomes host-dependent. Every such test takes this guard.
 ///
 /// `pub(crate)` and mutex-backed on purpose: the whole crate's unit tests share one
@@ -137,7 +137,7 @@ pub(crate) mod test_config_path {
     /// RAII window in which `GATEWAY_CONFIG` points at a private temp file.
     ///
     /// Restores the prior value and deletes the temp directory on drop, so a panicking
-    /// test cannot leak the variable pointing at a directory that no longer exists —
+    /// test cannot leak the variable pointing at a directory that no longer exists,
     /// which would silently redirect every later test in the binary.
     pub(crate) struct ConfigPathGuard {
         dir: std::path::PathBuf,

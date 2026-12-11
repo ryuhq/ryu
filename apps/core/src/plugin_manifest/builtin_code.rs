@@ -11,7 +11,7 @@
 //!
 //! A built-in plugin ships ONLY its manifest: Core `include_str!`s
 //! `plugins-store/{plugins,lsp,external_plugins}/<dir>/manifest.json` (see [`super::BUILTIN_MANIFESTS`]) and the
-//! package directory is not on the user's machine — the same reason
+//! package directory is not on the user's machine, the same reason
 //! `skills_catalog::plugin_skills` returns `None` for a built-in. So a manifest that
 //! moved its hook/adapter bodies into real `.js` files needs those files compiled in
 //! too, or the hook would resolve to nothing at runtime.
@@ -22,12 +22,12 @@
 //! mirrored `apps/core/src/**.rs` and refuses to publish a tree in which one does not
 //! resolve. A hand-written table is therefore self-verifying in the mirror. A
 //! generated one would live in `OUT_DIR`, bypass that gate silently, and the missing
-//! file would first surface in public release CI — i.e. after publication.
+//! file would first surface in public release CI, i.e. after publication.
 //!
 //! # Keeping it honest
 //!
 //! Every `code_file` in every `{plugins,apps}-store/*/manifest.json` has a row here
-//! and every row is referenced by some manifest — a bijection asserted by
+//! and every row is referenced by some manifest, a bijection asserted by
 //! `builtin_code_table_matches_package_manifests` in [`super`]. Unregistered-by-design
 //! plugins are included too: they are loaded from disk today, but the total invariant
 //! is what makes promoting one to a built-in a one-line change instead of a silent

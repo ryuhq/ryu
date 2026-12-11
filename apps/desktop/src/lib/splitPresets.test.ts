@@ -19,7 +19,7 @@ import {
 	type SplitBranch,
 } from "./splitTree.ts";
 
-/** "One tall pane beside two stacked" — the shape a flat `splitTabs` cannot
+/** "One tall pane beside two stacked", the shape a flat `splitTabs` cannot
     express, and therefore the one every round-trip has to survive. */
 const nested = (): SplitBranch =>
 	makeBranch(
@@ -77,7 +77,7 @@ describe("presetFromSplit", () => {
 		expect(presetSlots(preset).map((s) => s.path)).toEqual([
 			"/library",
 			"/chat",
-			// The pane chooser is never pinned — a "remembered" empty pane is a
+			// The pane chooser is never pinned, a "remembered" empty pane is a
 			// confusing no-op.
 			undefined,
 		]);

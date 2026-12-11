@@ -5,7 +5,7 @@ use crate::server::*;
 
 // ── Version + update handlers (unified update service) ─────────────────────────
 
-/// `GET /api/version` — the installed Ryu version + per-component builds.
+/// `GET /api/version`: the installed Ryu version + per-component builds.
 #[utoipa::path(
     get,
     path = "/api/version",
@@ -14,7 +14,7 @@ use crate::server::*;
     responses((status = 200, description = "OK", body = serde_json::Value))
 )]
 pub(in crate::server) async fn get_version() -> Json<crate::update::VersionInfo> {
-    // The Gateway is the one component Core can actually observe — its version is
+    // The Gateway is the one component Core can actually observe, its version is
     // cached by the readiness probe, so this stays a pure read. Before this, every
     // component was stamped with Core's own version and a stale Gateway reported
     // itself as current.
@@ -29,12 +29,12 @@ pub(in crate::server) struct UpdateCheckQuery {
     /// Release channel to check (`stable` / `beta` / `nightly` / `canary`).
     ///
     /// Omitted means "the channel this build is already on", derived from the
-    /// running version itself — so a nightly Core checks nightly with no stored
+    /// running version itself, so a nightly Core checks nightly with no stored
     /// preference. The desktop passes its user-chosen channel explicitly so the
     /// channel picker can move a user between channels.
     pub(in crate::server) channel: Option<String>,
     /// RFC-3339 instant limiting the verdict to releases published at or before
-    /// it — the caller's lifetime updates window. Omitted (the normal case, and
+    /// it, the caller's lifetime updates window. Omitted (the normal case, and
     /// every non-lifetime caller) means unclamped, byte-identical to the
     /// historical behaviour.
     ///
@@ -51,8 +51,8 @@ pub(in crate::server) struct UpdateCheckQuery {
 
 /// The 200 body [`update_check`] answers with when the check itself failed.
 ///
-/// A SECOND, hand-built copy of the [`crate::update::UpdateCheck`] wire shape —
-/// the `error` key exists only here, so the struct cannot be reused — which makes
+/// A SECOND, hand-built copy of the [`crate::update::UpdateCheck`] wire shape,
+/// the `error` key exists only here, so the struct cannot be reused, which makes
 /// it the one place the two definitions can silently drift. It is a named
 /// function purely so `update_check_fail_open_matches_the_verdict_shape` can hold
 /// the two key sets against each other.
@@ -81,6 +81,20 @@ pub(in crate::server) fn update_check_fail_open_body(
         "cutoff_unresolved": false,
         "error": error,
     })
+}
+
+/// The 200 body [`update_check`] answers with in sealed mode: the installed
+/// version as the latest one on the asked channel, and the reason in `error`.
+pub(in crate::server) fn sealed_update_check_body(requested: Option<&str>) -> serde_json::Value {
+    let current = crate::update::current_version();
+    let channel = requested
+        .map(str::to_string)
+        .unwrap_or_else(|| crate::update::channel_of(&current));
+    update_check_fail_open_body(
+        &current,
+        &channel,
+        crate::network_mode::SEALED_UPDATE_CHECK_REASON,
+    )
 }
 
 /// `GET /api/update/check` — compares the installed version against the latest
@@ -115,6 +129,11 @@ pub(in crate::server) async fn update_check(
         .as_deref()
         .map(str::trim)
         .filter(|c| !c.is_empty());
+    // Sealed mode (`crate::network_mode`) never asks GitHub. The answer has the
+    // fail-open shape, so every client reads it as "up to date".
+    if crate::network_mode::is_sealed() {
+        return (StatusCode::OK, Json(sealed_update_check_body(requested))).into_response();
+    }
     match crate::update::check_for_update_with(
         &state.client,
         crate::update::UpdateCheckOptions {
@@ -144,7 +163,7 @@ pub(in crate::server) async fn update_check(
     }
 }
 
-/// `POST /api/update/schedule` — install this update at the node's next quiet
+/// `POST /api/update/schedule`: install this update at the node's next quiet
 /// hour instead of now.
 ///
 /// The asset is PINNED from the request body, not re-resolved when the window
@@ -204,7 +223,7 @@ pub(in crate::server) async fn schedule_update(
     }
 }
 
-/// `GET /api/update/schedule` — the deferred update, if any.
+/// `GET /api/update/schedule`: the deferred update, if any.
 ///
 /// Also reports the node's zone so a client can say WHEN without guessing: the
 /// viewer's zone is usually not the node's, and "03:00" with no zone is exactly
@@ -231,7 +250,7 @@ pub(in crate::server) async fn get_update_schedule() -> axum::response::Response
         .into_response()
 }
 
-/// `DELETE /api/update/schedule` — forget the deferred update.
+/// `DELETE /api/update/schedule`: forget the deferred update.
 #[utoipa::path(
     delete,
     path = "/api/update/schedule",
@@ -267,7 +286,7 @@ pub(in crate::server) async fn cancel_update_schedule(
     }
 }
 
-/// `POST /api/update/apply` — download + install an update for the headless
+/// `POST /api/update/apply`: download + install an update for the headless
 /// binaries. Body is the [`crate::update::ReleaseAsset`] returned by the check.
 #[utoipa::path(
     post,
@@ -306,7 +325,7 @@ pub(in crate::server) async fn update_apply(
     }
 }
 
-/// `POST /api/update/restart-now` — restart onto an installed update without
+/// `POST /api/update/restart-now`: restart onto an installed update without
 /// waiting for running agent work.
 ///
 /// The restart that follows a deferred update waits until no agent run is

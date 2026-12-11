@@ -12,7 +12,7 @@ import { z } from "zod";
 //   1. each folder project gets a node project (reusing one the node already
 //      has for the same primary folder, so two desktops never duplicate it);
 //   2. memory keyed by any of its folders is re-keyed to the project id;
-//   3. its threads (matched by working folder) are placed in the project —
+//   3. its threads (matched by working folder) are placed in the project,
 //      and keep being placed as new chats start in those folders.
 //
 // The folder → project mapping is device-local (folders are machine facts) and

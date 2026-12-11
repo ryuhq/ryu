@@ -182,7 +182,7 @@ export type WorkflowTrigger =
 			trigger_slug: string;
 			connected_account_id?: string | null;
 	  }
-	/** Run when an app event fires — an event an installed app declared in its
+	/** Run when an app event fires, an event an installed app declared in its
 	 *  manifest `contributes.hook_events`, named fully-qualified as
 	 *  `<owning plugin id>#<event name>`. */
 	| { type: "event"; event: string };
@@ -350,7 +350,7 @@ export async function errorFromResponse(
 			return new Error(body.data.error);
 		}
 	} catch {
-		// Non-JSON body — fall through to the status-based message.
+		// Non-JSON body: fall through to the status-based message.
 	}
 	return new Error(`${path} failed: ${resp.status}`);
 }

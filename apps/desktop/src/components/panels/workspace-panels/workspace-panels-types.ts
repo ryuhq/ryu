@@ -50,15 +50,12 @@ export interface WorkspacePanelsProps {
 	onBottomOpenChange: (v: boolean) => void;
 	onRightOpenChange: (v: boolean) => void;
 	/**
-	 * Chat's Pinned summary sidebar. When provided it docks as its own column
-	 * stacked against (left of) the right panel — both push the chat narrower,
-	 * shadcn-sidebar style, and both can be open at once. When the chat column
-	 * would drop below a usable width the panel auto-demotes to a floating
-	 * overlay that no longer affects content width; `floating` tells the
-	 * renderer which mode it is in (only the floating overlay should dismiss
-	 * on press-away). Null/undefined = hidden.
+	 * Chat's Pinned summary. When provided it renders as a compact card over
+	 * the top of the chat column, aligned with the transcript, and the chat's
+	 * top inset grows by its height (pinned-summary-slot.tsx). It never takes
+	 * width from the chat. Null/undefined = not pinned.
 	 */
-	renderPinnedSummary?: ((opts: { floating: boolean }) => ReactNode) | null;
+	renderPinnedSummary?: (() => ReactNode) | null;
 	rightOpen: boolean;
 	/**
 	 * A request to open a spawned subagent's transcript in the right panel. Its

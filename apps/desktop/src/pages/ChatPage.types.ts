@@ -34,7 +34,7 @@ import type { useChatTransport } from "./ChatPage.transport.ts";
 
 export interface ChatPageProps {
 	initialAgent?: string;
-	/** Open this thread already temporary — the launchpad's "+" offers the toggle
+	/** Open this thread already temporary, the launchpad's "+" offers the toggle
 	 * before a conversation exists, so the pick arrives as a seed rather than as a
 	 * click on this page's own row. Consumed once on mount. */
 	initialGhost?: boolean;
@@ -49,12 +49,12 @@ export interface ChatPageProps {
 	initialProactiveOpening?: boolean;
 	initialProject?: string;
 	/** One-shot composer seeds from a `ryu://chat/new` deep link. The prompt
-	 * pre-fills the composer (NEVER auto-sent — it is attacker-controllable);
+	 * pre-fills the composer (NEVER auto-sent, it is attacker-controllable);
 	 * agent/project pre-select. Consumed once on mount. */
 	initialPrompt?: string;
 	/** One-shot quote restored into a newly-created focused reply thread. */
 	initialQuote?: string;
-	/** When set (launchpad composer only — a user-initiated send), the seeded
+	/** When set (launchpad composer only, a user-initiated send), the seeded
 	 * `initialPrompt`/`initialImages` is SENT automatically once chat is ready,
 	 * instead of just pre-filling. Never set for the deep-link/Inbox paths, whose
 	 * text must stay pre-fill-only. */
@@ -66,7 +66,7 @@ export interface ChatPageProps {
 	/**
 	 * Messaging-style "one thread per agent" view (`/chat/agent/:agentId`): every
 	 * earlier thread with this agent is rendered read-only above the live one, so
-	 * the page reads as a single WhatsApp-shaped scroll. Purely a view — the
+	 * the page reads as a single WhatsApp-shaped scroll. Purely a view, the
 	 * threads stay separate rows in Core, and the composer's thread picker chooses
 	 * which one a send lands in.
 	 */

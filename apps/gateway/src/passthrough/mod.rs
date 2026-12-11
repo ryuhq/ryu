@@ -1,11 +1,11 @@
 //! Transparent passthrough proxy for native-format agent CLIs (M2 / subscription
 //! governance).
 //!
-//! Some agents — notably **Claude Code** — speak a provider-native wire format
+//! Some agents (notably **Claude Code**) speak a provider-native wire format
 //! (Anthropic Messages) and authenticate with the user's **own** subscription
 //! credential (a Pro/Max OAuth bearer), not an API key. The regular gateway chat
 //! path can't govern them: it speaks OpenAI-compat and substitutes its *own*
-//! provider key. Reverse-engineering each ACP transport is also a dead end — the
+//! provider key. Reverse-engineering each ACP transport is also a dead end, the
 //! LLM HTTP call happens *inside* the agent subprocess, invisible to ACP.
 //!
 //! The mechanism that *does* work is a **same-format transparent reverse proxy**.
@@ -14,12 +14,12 @@
 //! Anthropic, we don't translate formats at all: we accept the native request,
 //! apply request-side DLP/firewall + audit, then forward it upstream to
 //! `api.anthropic.com` with the caller's **own** `Authorization` header
-//! **unchanged** — preserving their subscription billing. We never inject a BYOK
+//! **unchanged**, preserving their subscription billing. We never inject a BYOK
 //! key (that would flip auth off the subscription).
 //!
 //! ## Security boundary
 //! This endpoint forwards the user's subscription bearer in transit, so it is
-//! bound **loopback-only** — a request from a non-loopback peer is refused. A
+//! bound **loopback-only**, a request from a non-loopback peer is refused. A
 //! remote gateway must never carry a user's subscription credential, so the
 //! route is also refused outright in fleet mode, where external callers reach
 //! the process through a co-located proxy and appear as loopback.
@@ -40,7 +40,7 @@
 //!
 //! ## Redaction scope
 //! - **Request-side** redaction (what goes upstream) buffers cleanly and is the
-//!   primary DLP win — applied here with the resolved (node → org → trusted
+//!   primary DLP win, applied here with the resolved (node → org → trusted
 //!   agent) scanner when the firewall is enabled. It covers every
 //!   prompt-bearing string, including tool results, tool inputs, replayed
 //!   function-call output and tool definitions

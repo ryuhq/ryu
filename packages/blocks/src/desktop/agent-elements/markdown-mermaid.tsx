@@ -156,7 +156,7 @@ export function MermaidBlock({
 		return (
 			<div className={surfaceClassName} data-streamdown="mermaid-block">
 				<div className="flex items-center justify-between px-1 text-xs">
-					<span className="font-mono text-muted-foreground">Mermaid</span>
+					<span className="text-muted-foreground">Mermaid</span>
 					<CopyFormatMenu
 						ariaLabel={tl("Copy diagram")}
 						dataTestId="mermaid-copy"
@@ -187,7 +187,7 @@ export function MermaidBlock({
 		return (
 			<div className={surfaceClassName} data-streamdown="mermaid-block">
 				<div className="flex items-center justify-between px-1 text-xs">
-					<span className="font-mono text-muted-foreground">Mermaid</span>
+					<span className="text-muted-foreground">Mermaid</span>
 					<span className="text-muted-foreground">{tl("Rendering…")}</span>
 				</div>
 				<pre className="max-h-56 overflow-auto rounded-lg bg-background/70 p-3 text-xs">
@@ -200,7 +200,7 @@ export function MermaidBlock({
 	return (
 		<div className={surfaceClassName} data-streamdown="mermaid-block">
 			<div className="flex items-center justify-between px-1 text-xs">
-				<span className="font-mono text-muted-foreground">Mermaid</span>
+				<span className="text-muted-foreground">Mermaid</span>
 				<div className="flex items-center gap-1 opacity-70 transition-opacity group-focus-within/mermaid-block:opacity-100 group-hover/mermaid-block:opacity-100">
 					<CopyFormatMenu
 						ariaLabel={tl("Copy diagram")}
@@ -219,7 +219,11 @@ export function MermaidBlock({
 						type="button"
 						variant="ghost-muted"
 					>
-						<HugeiconsIcon aria-hidden="true" icon={ExpandIcon} size={14} />
+						<HugeiconsIcon
+							className="size-4"
+							aria-hidden="true"
+							icon={ExpandIcon}
+						/>
 					</Button>
 				</div>
 			</div>

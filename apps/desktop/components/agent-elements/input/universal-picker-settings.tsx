@@ -140,18 +140,14 @@ export function SettingSub({ section }: { section: ComposerSettingsSection }) {
 				>
 					{loadingEmpty ? (
 						<HugeiconsIcon
-							className="shrink-0 animate-spin"
+							className="shrink-0 animate-spin size-4"
 							icon={Loading03Icon}
-							size={14}
-							strokeWidth={2}
 						/>
 					) : (
 						activeDeco && (
 							<HugeiconsIcon
-								className="shrink-0"
+								className="shrink-0 size-4"
 								icon={activeDeco.icon}
-								size={14}
-								strokeWidth={2}
 							/>
 						)
 					)}
@@ -161,7 +157,7 @@ export function SettingSub({ section }: { section: ComposerSettingsSection }) {
 				</span>
 			</DropdownMenuSubTrigger>
 			{/* `renderContent` bodies (the grouped model menu) own their own scroller,
-			    so the popover must NOT add a second one — nested scrollers are what
+			    so the popover must NOT add a second one: nested scrollers are what
 			    made the model list feel stuck. A plain item list has no scroller of
 			    its own, so it scrolls HERE or not at all: with `overflow-hidden` on
 				    both paths, any plain section with many two-line rows was simply clipped
@@ -229,7 +225,7 @@ export function ExternalAgentAccounts({
 }
 
 /**
- * The lazily-mounted settings body for one external ACP agent — its advertised
+ * The lazily-mounted settings body for one external ACP agent: its advertised
  * model, thinking, and approval pickers. Because it only mounts when its parent
  * submenu opens (Base UI unmounts closed `SubContent`), the `useComposerAcpSections`
  * probe (which spawns the agent subprocess on first fetch) fires for exactly the
@@ -256,7 +252,7 @@ export function ExternalAgentSettings({
 	const tl = useLiteralMessages();
 	const noModelOptions = useMemo<ModelOption[]>(() => [], []);
 	// Interface level decides whether this agent's row offers anything BUT "Use
-	// it" — the same gate the host applies to the active agent's sections, applied
+	// it", the same gate the host applies to the active agent's sections, applied
 	// again here because this body builds its own (see the hook's header). Without
 	// it, Ryu Work would strip the model from the trigger summary and still list one
 	// under every agent in the popover.

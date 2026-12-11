@@ -24,7 +24,9 @@ function boundedInteger(value, fallback, minimum, maximum) {
 }
 const key = `effort-escalator:${id}`;
 let state = {};
-try { state = JSON.parse((await host.storage.get(key)) ?? "{}"); } catch  {}
+try { state = JSON.parse((await host.storage.get(key)) ?? "{}"); } catch {
+  // A garbled record keeps the empty state above, so the check starts fresh.
+}
 if (!state || Object(state) !== state || Array.isArray(state)) state = {};
 const now = Date.now();
 const afterMinutes = boundedNumber(rule.after_minutes, 30, 1, 24 * 60);

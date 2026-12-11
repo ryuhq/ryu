@@ -22,7 +22,7 @@ import {
 	type SplitLayout,
 } from "./split-view-layout.ts";
 
-// The draggable handles between panes — one per branch boundary, at any depth.
+// The draggable handles between panes: one per branch boundary, at any depth.
 // Dragging redistributes the fractions of the two adjacent children of that
 // branch (the rest stay put), clamped so neither collapses.
 export function SplitGutters({
@@ -97,7 +97,7 @@ export function SplitGutters({
 		previousPaneTransitionDurationRef.current = null;
 	}, [onPointerMove]);
 
-	// NOTE: no momentum here, on purpose. A divider is placed, not thrown —
+	// No momentum here, on purpose. A divider is placed, not thrown:
 	// macOS split dividers and window edges carry no inertia, and projecting a
 	// flick past the release point would read as the gutter slipping out from
 	// under the pointer. `lib/gesture.ts` exists for surfaces that DO fly free.
@@ -158,8 +158,8 @@ export function SplitGutters({
 							aria-hidden
 							className={
 								spec.orientation === "columns"
-									? "h-8 w-0.5 rounded-full bg-border transition-colors group-hover/gutter:bg-primary"
-									: "h-0.5 w-8 rounded-full bg-border transition-colors group-hover/gutter:bg-primary"
+									? "h-8 w-0.5 rounded-full bg-track transition-colors group-hover/gutter:bg-primary"
+									: "h-0.5 w-8 rounded-full bg-track transition-colors group-hover/gutter:bg-primary"
 							}
 						/>
 					</button>

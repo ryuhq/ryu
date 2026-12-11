@@ -2,7 +2,7 @@
 
 /// The built-in prefix→provider rules so zero-config "just works". Returns
 /// `(prefix, provider_id)` pairs where `provider_id` is the open registry string
-/// (e.g. `"anthropic"`, `"openai"`, `"local"`) — the string form of the former
+/// (e.g. `"anthropic"`, `"openai"`, `"local"`), the string form of the former
 /// `ProviderKind`. This table *is* the zero-config routing brain; the gateway's
 /// `ModelRouter::new` snapshots it once.
 pub fn builtin_prefixes() -> Vec<(String, String)> {
@@ -57,7 +57,7 @@ pub fn builtin_prefixes() -> Vec<(String, String)> {
         // whole pool split (`apps/gateway/src/credit_pools.rs`) is inert on a
         // zero-config deploy: no id routes to the pool, so no request is ever
         // pool-tagged and no grant is ever drawn. (`vertex`, `openai-credits` and
-        // `anthropic-credits` cannot have a row here — see the end of this block —
+        // `anthropic-credits` cannot have a row here (see the end of this block)
         // and are reached through [`POOL_NAMESPACES`] instead.)
         //
         // PLACEMENT IS LOAD-BEARING, for one row: `mistral.` MUST stay above the
@@ -79,7 +79,7 @@ pub fn builtin_prefixes() -> Vec<(String, String)> {
         // `cohere.`, `ai21.`, `writer.` and `deepseek.` ids stay unrouted here.
         // The sharpest of those to know about is `deepseek.r1-v1:0`, which the
         // `("deepseek", "local")` row below still claims for the resident local
-        // engine — pre-existing behavior, not something these rows changed, and
+        // engine. That is pre-existing behavior, not something these rows changed, and
         // fixable the same way `mistral.` was if that pool is ever stocked.
         //
         // Also deliberately absent: the `us.` / `eu.` / `apac.` cross-region
@@ -94,7 +94,7 @@ pub fn builtin_prefixes() -> Vec<(String, String)> {
         ("mistral.", "bedrock"),
         // Google Cloud Vertex AI. ONE row, and `google/…` is chosen because it is
         // a real id on the surface the provider actually speaks: step 3 hands the
-        // provider the requested model VERBATIM (there is no rewrite slot — that
+        // provider the requested model VERBATIM (there is no rewrite slot; that
         // exists only in the user `model_map`), so a prefix that is not part of a
         // genuine upstream id routes perfectly and then 404s.
         //
@@ -104,12 +104,12 @@ pub fn builtin_prefixes() -> Vec<(String, String)> {
         //
         // NOT `("publishers/", "vertex")`, tempting as it looks:
         // `publishers/google/models/<id>` is the NATIVE `generateContent` REST
-        // path, not a `model` value the OpenAI-compatible endpoint accepts — so it
+        // path, not a `model` value the OpenAI-compatible endpoint accepts, so it
         // would route and 404, the exact failure this row's phrasing avoids. Same
         // reason there is no `anthropic/` row: Claude-on-Vertex is
         // Anthropic-Messages-shaped, which an `OpenAiProvider` alias cannot serve
         // (see the Bedrock registration comment for the identical argument). Other
-        // Vertex publishers — `meta/`, `mistralai/` — are left to `routing.model_map`
+        // Vertex publishers (`meta/`, `mistralai/`) are left to `routing.model_map`
         // for the same reason `cohere.`/`ai21.` are on the Bedrock side: they are
         // not what this pool was stocked for, and a compile-time default should not
         // claim ids nobody has confirmed the allowance serves.
@@ -122,7 +122,7 @@ pub fn builtin_prefixes() -> Vec<(String, String)> {
         // the longest. Neither is what anyone wants, so bare `gemini-*` stays with
         // `genai`.
         //
-        // AND NO `("google/", "vertex")` ROW EITHER — the reason is the one axis the
+        // AND NO `("google/", "vertex")` ROW EITHER. The reason is the one axis the
         // obvious check misses. Comparing a candidate prefix against the other
         // BUILTIN rows finds no collision for `google/`, but step 3 runs BEFORE step
         // 4, so the ids a new row really takes are the ones that used to fall
@@ -132,16 +132,16 @@ pub fn builtin_prefixes() -> Vec<(String, String)> {
         // breaks a working id two different ways: with `vertex` unconfigured it
         // turns an OpenRouter-served request into `AllProvidersUnavailable`, and
         // with `vertex` configured it silently debits the DONATED allowance for
-        // traffic the operator pointed at retail — while hard-402ing a wallet
+        // traffic the operator pointed at retail, while hard-402ing a wallet
         // holding only `openrouter` grant money.
         //
         // So Vertex is reached exactly as the donated OpenAI slot below is: through
         // its explicit `ryu-vision/` namespace ([`POOL_NAMESPACES`], which strips
         // the namespace and so CAN carry a non-upstream prefix), an operator
         // `routing.model_map` entry, or `default_provider`. No bare id is claimed:
-        // a donated allowance must be aimed deliberately — by the user picking the
-        // tier, or the operator — never by a compile-time prefix on a vendor id.
-        // NO ROW FOR THE DONATED OPENAI POOL, deliberately — see
+        // a donated allowance must be aimed deliberately (by the user picking the
+        // tier, or the operator), never by a compile-time prefix on a vendor id.
+        // NO ROW FOR THE DONATED OPENAI POOL, deliberately; see
         // `config::OPENAI_CREDITS_PROVIDER_ID`. Real OpenAI ids carry no
         // namespace, and `gpt-`/`o1`/`o3`/`o4`/`text-davinci` above are already
         // claimed by the BYOK `openai` slot. Re-pointing any of them here would
@@ -150,14 +150,14 @@ pub fn builtin_prefixes() -> Vec<(String, String)> {
         // invented `openai/…` prefix would only 404 (see the verbatim-model note
         // above). So the donated route is reachable through its explicit
         // `ryu-reasoning/` namespace ([`POOL_NAMESPACES`]), an operator
-        // `routing.model_map` entry, or `default_provider` — never by a bare id.
+        // `routing.model_map` entry, or `default_provider`, never by a bare id.
         // `anthropic-credits` is the same case against `claude-` (`ryu-code/`).
         //
         // Consequence of routing these at all, stated so it is not a surprise:
         // every pool provider registers only when configured (`if let Some(c) =
         // config.cloudflare/bedrock/vertex`), so on an untagged deploy these ids
         // resolve to an ABSENT registry id instead of falling through to
-        // `default_provider`. That is a clean miss, not a crash — the pipeline's
+        // `default_provider`. That is a clean miss, not a crash: the pipeline's
         // `state.providers.get(...)` sites either skip the candidate or return
         // `AllProvidersUnavailable`. Reaching the wrong provider's 404 was never
         // the better outcome.
@@ -170,7 +170,7 @@ pub fn builtin_prefixes() -> Vec<(String, String)> {
         ("llama", "local"),
         ("mistral", "local"),
         ("mixtral", "local"),
-        // ORDER IS LOAD-BEARING — `gemma-3-270m` MUST stay above `gemma`.
+        // ORDER IS LOAD-BEARING: `gemma-3-270m` MUST stay above `gemma`.
         // `RoutingTables::route` walks this table top-down and takes the FIRST
         // `starts_with` hit; it is not a longest-match. Sorting this table
         // alphabetically, or "tidying" the two gemma rows together, would send
@@ -184,7 +184,7 @@ pub fn builtin_prefixes() -> Vec<(String, String)> {
         // decides between builtin rows; steps 1-2 of [`RoutingTables::route`] (the
         // user `model_map`, exact then longest-prefix) run BEFORE any of it. So a
         // pre-existing operator mapping of `gemma` → `openrouter` captures the
-        // guardrail classifier and bills it to a paid hosted provider — this row
+        // guardrail classifier and bills it to a paid hosted provider, and this row
         // never gets a look-in. That is intentional precedence (an operator's
         // explicit config must win over a compile-time default), and it is why
         // `apps/gateway`'s `Config::load` seeds an EXACT `model_map` entry for the

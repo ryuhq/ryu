@@ -18,7 +18,7 @@ use crate::server::*;
 /// Body for `PUT /api/plugins/:id/secrets/:key`.
 #[derive(serde::Deserialize)]
 pub(in crate::server) struct PutPluginSecretBody {
-    /// The credential. Empty/whitespace-only CLEARS the stored secret — the same
+    /// The credential. Empty/whitespace-only CLEARS the stored secret, the same
     /// gesture as blanking the field in the UI, so "delete" needs no separate call
     /// from the renderer's point of view.
     pub(in crate::server) value: String,
@@ -38,7 +38,7 @@ pub(in crate::server) fn plugin_secret_store(
     })
 }
 
-/// `GET /api/plugins/:id/secrets` — which BYOK secrets this plugin has stored.
+/// `GET /api/plugins/:id/secrets`: which BYOK secrets this plugin has stored.
 ///
 /// **Metadata only, by construction.** The response carries the key name, a `set`
 /// flag and the last-write timestamp; the ciphertext columns are not even selected
@@ -84,12 +84,12 @@ pub(in crate::server) async fn list_plugin_secrets_handler(
                     // Two ways a stored secret can be real yet never actually used,
                     // both of which would otherwise render as a confident "Set":
                     //
-                    // `shadowed_by_env` — the resolver prefers an exported process
+                    // `shadowed_by_env`: the resolver prefers an exported process
                     // env var, so on a machine where the operator already exported
                     // this name the stored value is inert. Showing "Set" there sends
                     // the user hunting for the wrong problem when a key looks wrong.
                     //
-                    // `readable` — `may_read_env_secret` restricts which names a
+                    // `readable`: `may_read_env_secret` restricts which names a
                     // plugin may read at all (its own namespace, or the operator
                     // allowlist). A plugin that stored a name outside that gate has a
                     // credential the resolver will always skip.
@@ -114,7 +114,7 @@ pub(in crate::server) async fn list_plugin_secrets_handler(
     }
 }
 
-/// `PUT /api/plugins/{id}/secrets/{key}` — store (or clear) one BYOK credential,
+/// `PUT /api/plugins/{id}/secrets/{key}`: store (or clear) one BYOK credential,
 /// encrypted at rest.
 ///
 /// `key` is the ENV VAR NAME the plugin's manifest already names in its
@@ -127,7 +127,7 @@ pub(in crate::server) async fn list_plugin_secrets_handler(
 /// control and stays the single authority: it consults an operator allowlist that
 /// can legitimately change after the fact, so refusing the write would let a
 /// today-ungated name become permanently unsettable even once an operator opens it.
-/// A stored row the gate refuses is inert — no path reads it.
+/// A stored row the gate refuses is inert, no path reads it.
 #[utoipa::path(
     put,
     path = "/api/plugins/{id}/secrets/{key}",
@@ -185,14 +185,14 @@ pub(in crate::server) async fn put_plugin_secret_handler(
         Err(resp) => return resp,
     };
     match store.set(&id, &key, &body.value).await {
-        // The response deliberately echoes nothing back — not the value, not a
+        // The response deliberately echoes nothing back, not the value, not a
         // masked preview, not a length.
         Ok(()) => Json(json!({ "ok": true })).into_response(),
         Err(e) => json_error(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
     }
 }
 
-/// `DELETE /api/plugins/{id}/secrets/{key}` — clear one stored credential.
+/// `DELETE /api/plugins/{id}/secrets/{key}`: clear one stored credential.
 /// Idempotent: deleting an absent secret is a 200, not a 404.
 #[utoipa::path(
     delete,

@@ -36,14 +36,14 @@ pub(super) fn local_base_url() -> String {
 /// rerank 8082, classify 8083).
 pub const DEFAULT_CLASSIFY_PORT: u16 = 8083;
 
-/// Loopback port the embed tier listens on — the second slot in the same port map
+/// Loopback port the embed tier listens on, the second slot in the same port map
 /// as [`DEFAULT_CLASSIFY_PORT`].
 pub const DEFAULT_EMBED_PORT: u16 = 8081;
 
 /// Where to embed text when no `[providers.openai]` is configured.
 ///
-/// The embedding-backed paths — smart routing's `Embedding` strategy and the
-/// semantic cache — were written to take a bare `(base_url, api_key)` OpenAI
+/// The embedding-backed paths: smart routing's `Embedding` strategy and the
+/// semantic cache, were written to take a bare `(base_url, api_key)` OpenAI
 /// endpoint, so with no OpenAI provider they logged "no embedder configured" and
 /// gave up. On a Core-spawned gateway that is wrong twice over: an embed sidecar
 /// IS running on loopback, speaking the same OpenAI-compatible `/embeddings`
@@ -67,7 +67,7 @@ pub fn local_embed_base_url() -> String {
         })
 }
 
-/// The classify tier's connection config — the same single-field shape as
+/// The classify tier's connection config, the same single-field shape as
 /// [`LocalProviderConfig`], kept as a distinct type purely so it carries its own
 /// `base_url` default: reusing `LocalProviderConfig` would make a bare
 /// `[providers.classify]` table in `gateway.toml` silently default to Ollama's
@@ -76,7 +76,7 @@ pub fn local_embed_base_url() -> String {
 pub struct ClassifyProviderConfig {
     /// The **standalone-gateway** setting for the classify tier. Core's injected
     /// `RYU_CLASSIFY_LLM_URL` wins it (same rule as `local`/`LOCAL_LLM_URL`), and Core
-    /// publishes that variable on EVERY gateway spawn — so on a Core-spawned gateway
+    /// publishes that variable on EVERY gateway spawn, so on a Core-spawned gateway
     /// this field is overwritten at load and has no effect. Repointing the tier on
     /// such a node is done from Core's environment instead. The env overlay in
     /// [`GatewayConfig::load`] carries the full reasoning, including why the
@@ -90,7 +90,7 @@ pub struct ClassifyProviderConfig {
 }
 
 /// Profile-aware so a standalone dev gateway (`RYU_PROFILE=dev`) reaches the dev
-/// classifier on `:9083` rather than the release one on `:8083` — the same
+/// classifier on `:9083` rather than the release one on `:8083`, the same
 /// reasoning as [`default_bind`]. This default is what a bare
 /// `[providers.classify]` table resolves to, and the standalone gateway is the one
 /// that reaches it: a Core-spawned gateway is handed an already-offset
@@ -110,7 +110,7 @@ pub(super) fn classify_base_url() -> String {
 /// override (`RYU_LOCAL_CLASSIFIER_MODEL_ID` → [`ENV_CLASSIFY_MODEL_ID`]). Without
 /// this seed, an operator who coherently swapped BOTH the registry id and
 /// `inspector.model` got: no exact hit, no prefix hit, fall through to
-/// `default_provider` — i.e. the classifier id shipped to OpenAI/Anthropic, a 400,
+/// `default_provider`, i.e. the classifier id shipped to OpenAI/Anthropic, a 400,
 /// and an inspector failing open in silence, while Core still started the sidecar
 /// nobody then called.
 ///
@@ -136,12 +136,12 @@ pub(super) fn classify_base_url() -> String {
 /// the process config with [`GatewayConfig::load`] and hands it to
 /// `AppState::new` (`main.rs:143`), whose `state.rs:275`
 /// `RouterRegistry::new(config.routing.clone())` is the only production
-/// `ModelRouter` construction — the other `RouterRegistry::new` call sites in
+/// `ModelRouter` construction, the other `RouterRegistry::new` call sites in
 /// `state.rs` are `#[cfg(test)]` constructors. A `PUT /v1/config` cannot break this
 /// either: `model_map` is a restart-only startup snapshot, so the running router
 /// keeps the seeded tables until the next boot re-seeds them. (One pre-existing gap
 /// is unchanged: if `load()` *errors*, `main` falls back to
-/// `GatewayConfig::default()`, which has no seed — and no operator config either.)
+/// `GatewayConfig::default()`, which has no seed, and no operator config either.)
 pub(super) fn seed_classify_route(routing: &mut RoutingConfig, model_id: &str) -> Option<String> {
     let model_id = model_id.trim();
     if model_id.is_empty() {
@@ -158,8 +158,8 @@ pub(super) fn seed_classify_route(routing: &mut RoutingConfig, model_id: &str) -
                 provider_model: None,
             }
         });
-    // Only OUR insert is reported. A row that was already there — an operator's entry,
-    // or an alias a pre-fix gateway persisted — stays unmarked and is therefore never
+    // Only OUR insert is reported. A row that was already there, an operator's entry,
+    // or an alias a pre-fix gateway persisted, stays unmarked and is therefore never
     // stripped from the file or the view.
     inserted.then(|| model_id.to_owned())
 }
@@ -170,7 +170,7 @@ pub(super) fn seed_classify_route(routing: &mut RoutingConfig, model_id: &str) -
 ///
 /// `pub(crate)` for `firewall::inspector`, which compares a routed decision's
 /// provider against it to tell "the local classify tier is not running" apart from
-/// "the upstream returned an error" — one id, so those two cannot drift.
+/// "the upstream returned an error", one id, so those two cannot drift.
 pub(crate) const CLASSIFY_PROVIDER_ID: &str = "classify";
 
 /// Registry ids of the segregated credit-pool supplies. Named constants rather
@@ -187,7 +187,7 @@ pub(crate) const CLOUDFLARE_PROVIDER_ID: &str = "cloudflare";
 pub(crate) const BEDROCK_PROVIDER_ID: &str = "bedrock";
 pub(crate) const VERTEX_PROVIDER_ID: &str = "vertex";
 
-/// Registry id of the DONATED OpenAI supply — note the suffix, and do not "tidy"
+/// Registry id of the DONATED OpenAI supply, note the suffix, and do not "tidy"
 /// it to `"openai"`.
 ///
 /// Every other pool got to name itself after its vendor because no BYOK slot

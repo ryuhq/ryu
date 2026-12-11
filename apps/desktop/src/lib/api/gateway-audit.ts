@@ -44,7 +44,7 @@ export interface AuditEntry {
 	error: string | null;
 	/** Eval score for this request, if an eval was attached. */
 	eval_score: number | null;
-	/** Event type — "model_call" for LLM calls, "exec" for sandbox executions. */
+	/** Event type: "model_call" for LLM calls, "exec" for sandbox executions. */
 	event_type: string | null;
 	/** Product surface tag when the node could attribute the request. */
 	feature: string | null;
@@ -180,7 +180,7 @@ export function parseGatewayUsageRollupResponse(
  * Fetch audit log entries via Core's proxy (`GET /api/gateway/audit`).
  *
  * Resolves to `{ reachable: false, entries: [] }` when the gateway is down or
- * audit logging is disabled on the gateway — the desktop shows the empty state
+ * audit logging is disabled on the gateway, the desktop shows the empty state
  * rather than throwing. Rejects only when Core itself is unreachable.
  */
 export async function fetchGatewayAudit(
@@ -265,7 +265,7 @@ export async function fetchGatewayUsageRollup(
 // the desktop budget panel can render spend-vs-limit. Counters only track ids
 // that have a CONFIGURED budget (the enforcer skips unbudgeted scopes and a
 // session cap of 0 records nothing), so the maps are empty until a budget is
-// set — the panel shows a hint in that case rather than a broken pane.
+// set, the panel shows a hint in that case rather than a broken pane.
 
 /** Configured limits echoed alongside spend so a caller can compute spend/limit. */
 export interface BudgetSpendLimits {
@@ -316,7 +316,7 @@ export interface BudgetSpendFilters {
 /**
  * Fetch live budget spend via Core's proxy (`GET /api/gateway/budget/spend`).
  *
- * Resolves to `{ reachable: false, ...empty }` when the gateway is down —
+ * Resolves to `{ reachable: false, ...empty }` when the gateway is down,
  * the desktop shows the empty state rather than throwing. Rejects only when
  * Core itself is unreachable.
  */

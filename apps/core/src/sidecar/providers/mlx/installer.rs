@@ -1,9 +1,9 @@
-//! MLX installer — checks for Python ≥ 3.9 and installs `mlx-lm` via pip.
+//! MLX installer: checks for Python ≥ 3.9 and installs `mlx-lm` via pip.
 //!
 //! MLX is Apple's array framework and runs **only on Apple Silicon** (arm64
 //! macOS). `pip install mlx-lm` fails on any other host, so every entry point
 //! (install route, startup, `start()`) gates on [`registry::supported_on_node`]
-//! first — the check is on the CORE NODE's own OS/arch, which is authoritative
+//! first, the check is on the CORE NODE's own OS/arch, which is authoritative
 //! because the desktop driving it may be a remote machine.
 
 use anyhow::{bail, Context, Result};

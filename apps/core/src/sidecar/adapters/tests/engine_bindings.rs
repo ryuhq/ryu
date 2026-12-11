@@ -23,7 +23,7 @@ fn registry_file_overrides_default_chat_model_in_route() {
             via_gateway,
             ..
         } => {
-            // The route must carry exactly what the file specified — no inline literal.
+            // The route must carry exactly what the file specified, no inline literal.
             assert_eq!(
                 base_url, "https://api.custom-provider.example",
                 "base_url must come from registry.json, not the inline literal"
@@ -161,7 +161,7 @@ fn acp_exec_agent_routes_through_gateway_when_toggled() {
     // `acp-exec:` agent with its generic gateway-routing toggle ON must have
     // OPENAI_BASE_URL injected into its spawn command (so its egress traverses
     // the gateway); with the toggle OFF the command stays verbatim.
-    // Serialize against the agent_routing module tests — they share the same
+    // Serialize against the agent_routing module tests, they share the same
     // process-global routing map.
     let _guard = crate::agent_routing::TEST_LOCK
         .lock()
@@ -387,7 +387,7 @@ async fn unset_local_engine_model_resolves_to_what_the_engine_serves() {
 
 #[test]
 fn cloud_binding_resolves_without_touching_local_engines() {
-    // A cloud/registry OpenAI-compat agent must NOT be a LocalEngine route —
+    // A cloud/registry OpenAI-compat agent must NOT be a LocalEngine route,
     // routing it must never trigger a local-engine swap. It must also carry
     // via_gateway:true so the call goes through the firewall/budget pipeline
     // before reaching the local engine endpoint (U28 egress closure).

@@ -5,7 +5,7 @@
 // what the run actually read or fetched. Now each connector carries the items it
 // touched, and the load-bearing behaviours are:
 //   - the item field names match what really arrives in `parts[].input`
-//     (`file_path`, `pattern`, `command`, `url`) — a wrong guess renders a group
+//     (`file_path`, `pattern`, `command`, `url`), a wrong guess renders a group
 //     with a count and an empty list, which is worse than the old behaviour;
 //   - a `dynamic-tool` part (how MCP tools arrive over the ACP bridge) is
 //     attributed to its server instead of being dropped;

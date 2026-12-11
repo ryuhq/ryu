@@ -1,6 +1,13 @@
 import { Settings01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Button } from "@ryu/ui/components/button.tsx";
+import {
+	Empty,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyMedia,
+	EmptyTitle,
+} from "@ryu/ui/components/empty.tsx";
 import { toast } from "@ryu/ui/components/sileo.tsx";
 import { SkeletonRows } from "@ryu/ui/components/skeleton.tsx";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -113,13 +120,18 @@ export default function MarketplacesCatalogSection() {
 
 	if (sourcesQuery.error) {
 		return (
-			<div className="mx-auto flex max-w-2xl flex-col gap-3 px-4 py-8">
-				<h2 className="font-medium text-lg">Could not load marketplaces</h2>
-				<p className="text-muted-foreground text-sm">
-					{sourcesQuery.error instanceof Error
-						? sourcesQuery.error.message
-						: "The active Core node did not return marketplace sources."}
-				</p>
+			<Empty>
+				<EmptyHeader>
+					<EmptyMedia variant="icon">
+						<HugeiconsIcon icon={Settings01Icon} />
+					</EmptyMedia>
+					<EmptyTitle>Could not load marketplaces</EmptyTitle>
+					<EmptyDescription>
+						{sourcesQuery.error instanceof Error
+							? sourcesQuery.error.message
+							: "The active Core node did not return marketplace sources."}
+					</EmptyDescription>
+				</EmptyHeader>
 				<Button
 					onClick={() => sourcesQuery.refetch()}
 					size="sm"
@@ -127,7 +139,7 @@ export default function MarketplacesCatalogSection() {
 				>
 					Try again
 				</Button>
-			</div>
+			</Empty>
 		);
 	}
 
@@ -171,7 +183,7 @@ export default function MarketplacesCatalogSection() {
 				/>
 			</div>
 
-			<div className="rounded-lg border border-border bg-muted/20 p-4 text-sm">
+			<div className="rounded-xl bg-muted/50 p-4 text-sm">
 				<p className="font-medium">
 					Installed and available items stay in their own tabs.
 				</p>
@@ -182,7 +194,7 @@ export default function MarketplacesCatalogSection() {
 				</p>
 			</div>
 
-			<div className="flex flex-col gap-4">
+			<div className="flex flex-col gap-6">
 				{SOURCE_GROUPS.map((group) => {
 					const result = sourcesByKind.get(group.kind);
 					return (

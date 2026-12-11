@@ -5,7 +5,7 @@
 // helpers so bearer auth and base-URL handling live in exactly one place. The
 // base URL + credentials always come from the caller's active node
 // ({ url, token, userJwt }),
-// never hardcoded — Core listens on :7980 but the active node may be remote.
+// never hardcoded, Core listens on :7980 but the active node may be remote.
 //
 // This module intentionally has NO platform dependencies (no localStorage, no
 // Tauri, no React) so it is shared verbatim by the desktop (Tauri webview) and
@@ -61,7 +61,7 @@ export const SURFACE_HEADER = "X-Ryu-Surface";
 /**
  * Surface-injected source of the calling surface's kebab-case token (see
  * {@link SURFACE_HEADER}). This one shared client serves BOTH native and tui, so
- * it must NOT hardcode a surface — each app wires it at entry (native →
+ * it must NOT hardcode a surface, each app wires it at entry (native →
  * `"mobile"`, tui → `"cli"`). Defaults to "no surface" so an unwired consumer
  * behaves exactly as before (unfiltered), never asserting a wrong surface.
  */
@@ -100,7 +100,7 @@ export function makeHeaders(
 	}
 	// Every core-client call flows through here, so setting the provider once at
 	// app entry makes ALL requests (incl. the direct-fetch fetchApps) carry the
-	// surface filter — no per-call plumbing.
+	// surface filter, no per-call plumbing.
 	const surface = surfaceProvider();
 	if (surface) {
 		headers[SURFACE_HEADER] = surface;

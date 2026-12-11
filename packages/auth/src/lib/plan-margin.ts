@@ -33,7 +33,7 @@ import type { NodeReserveFn } from "./provider-node-costs.ts";
 import { SELF_SERVE_MAX_SEATS } from "./seat-tiers.ts";
 
 /**
- * THE PLAN MARGIN ENGINE — one formula for the CI guard and the live check.
+ * THE PLAN MARGIN ENGINE, one formula for the CI guard and the live check.
  *
  * `plan-economics.test.ts` used to own this formula privately, so the only time
  * anyone learned a plan had stopped making money was when someone changed the

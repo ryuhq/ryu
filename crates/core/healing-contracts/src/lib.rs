@@ -1,11 +1,11 @@
-//! Wire contract for the Ryu **self-healing** loop — the shapes that cross the
+//! Wire contract for the Ryu **self-healing** loop, the shapes that cross the
 //! boundary between Core and the out-of-process `ryu-healing` sidecar.
 //!
 //! When a run fails, Core raises the `core#run.failed` kernel event (payload: the
 //! run's instruction + failure output, truncated with [`truncate_context`]), which
 //! the sidecar receives on `POST /api/healing/report-failure`. The sidecar owns the
-//! whole decision side — the per-source attempt cap, the cooldown, the Gateway
-//! diagnosis call, the `healing.*` prefs — and turns it into a [`HealVerdict`],
+//! whole decision side, the per-source attempt cap, the cooldown, the Gateway
+//! diagnosis call, the `healing.*` prefs, and turns it into a [`HealVerdict`],
 //! which it applies by calling Core's grant-gated kernel capabilities. Core owns
 //! the *actions* themselves (the approvals-inbox write and the agent / workflow
 //! re-run) and mints the re-run id. (An older Core posted the flat payload and
@@ -18,7 +18,7 @@
 //! teams sidecar.
 //!
 //! Two constants live here for a sharper reason than the enum does. [`HEAL_PREFIX`]
-//! and [`MAX_CONTEXT_CHARS`] are agreements the two binaries keep **out of band** —
+//! and [`MAX_CONTEXT_CHARS`] are agreements the two binaries keep **out of band**,
 //! nothing on the wire carries them, so a mismatch is not a deserialization error,
 //! it is silently wrong behaviour:
 //!
@@ -29,14 +29,14 @@
 //! - Core truncates the failed run's context with [`truncate_context`] before
 //!   posting it, applying a policy the sidecar's prompt budget assumes.
 //! - The `kind` field of the report body is a bare string on both sides, and the
-//!   sidecar's parse is `"workflow"`-or-else-agent — so a misspelling does not 400,
+//!   sidecar's parse is `"workflow"`-or-else-agent, so a misspelling does not 400,
 //!   it silently heals a failed workflow as if it were an agent.
 //!   [`SOURCE_KIND_AGENT`] / [`SOURCE_KIND_WORKFLOW`] are that agreement.
 //!
 //! What is deliberately NOT here: `HealSource`, `HealDecision`, `HealConfig`,
 //! `HealAttempt` and the `HealingHost` trait. `HealSource` does not cross the wire as
-//! a *type* — each side keeps its own enum, flattened to / parsed from the `kind`
-//! string above — and the rest are the sidecar engine's own internals. The rule this
+//! a *type*, each side keeps its own enum, flattened to / parsed from the `kind`
+//! string above, and the rest are the sidecar engine's own internals. The rule this
 //! crate follows: share what nothing else can check. A mismatched enum shape is a
 //! compile error at the flatten; a mismatched string literal is a silent behaviour
 //! change, so the literal is shared and the enum is not.
@@ -45,7 +45,7 @@ use serde::{Deserialize, Serialize};
 
 // ── Out-of-band agreements ──────────────────────────────────────────────────────
 
-/// Conversation/run-id prefix marking a heal re-run — the **never-heal-a-heal**
+/// Conversation/run-id prefix marking a heal re-run, the **never-heal-a-heal**
 /// marker. Core stamps it on every re-run id it mints; the sidecar's `decide_heal`
 /// refuses to heal a source id carrying it. Shared because nothing on the wire
 /// carries this string: a drift between the two binaries is an infinite heal loop,
@@ -65,7 +65,7 @@ pub const SOURCE_KIND_WORKFLOW: &str = "workflow";
 /// [`MAX_CONTEXT_CHARS`], never splitting a multi-byte codepoint. Applied Core-side,
 /// because Core is the half that reads the failed run's messages out of its
 /// conversation store (a kernel coupling), but the *policy* belongs to the diagnosis
-/// prompt the sidecar builds — hence the shared home.
+/// prompt the sidecar builds, hence the shared home.
 ///
 /// A truncated string is one char longer than the bound: the trailing `…` marks the
 /// cut so the diagnosis model can tell a clipped context from a complete one.
@@ -82,7 +82,7 @@ pub fn truncate_context(text: &str) -> String {
 
 // ── The verdict ─────────────────────────────────────────────────────────────────
 
-/// The concrete action a failed-run evaluation resolves to — the serialized verdict
+/// The concrete action a failed-run evaluation resolves to, the serialized verdict
 /// the `ryu-healing` sidecar returns to Core so **Core** performs the welded action
 /// (approvals write / agent-or-workflow re-run) on the sidecar's behalf. The sidecar
 /// also dispatches the same verdict against its own `HealingHost`, so both paths
@@ -123,13 +123,13 @@ pub enum HealVerdict {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         attempts: Option<u32>,
     },
-    /// An `action` this binary does not know — a logged no-op on the receiving side.
+    /// An `action` this binary does not know, a logged no-op on the receiving side.
     ///
     /// A shared crate stops *source* drift, not *binary* skew: the sidecar ships as
     /// its own executable with a `RYU_HEALING_BIN` override, so a newer sidecar
     /// answering an older Core is reachable in the field. Without this arm an
     /// unrecognized `action` fails the whole `resp.json()`, which the caller logs and
-    /// drops — so one new variant would silently kill **every** heal, not just its
+    /// drops, so one new variant would silently kill **every** heal, not just its
     /// own. With it, the unknown verdict alone degrades to a warning.
     #[serde(other)]
     Unknown,
@@ -234,7 +234,7 @@ mod tests {
 
     #[test]
     fn a_verdict_with_no_action_tag_is_still_a_hard_error() {
-        // `#[serde(other)]` catches unknown tags, not a missing/!string tag — a
+        // `#[serde(other)]` catches unknown tags, not a missing/!string tag, a
         // malformed body must stay loud.
         assert!(serde_json::from_str::<HealVerdict>(r#"{"reason":"x"}"#).is_err());
     }

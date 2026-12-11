@@ -3,6 +3,7 @@ import { useLiteralMessages } from "@ryu/i18n/react";
 import type { GlyphValue } from "@ryu/ui/components/glyph.ts";
 import { useMemo, useRef, useState } from "react";
 import type { PromptCacheConfirmation } from "@/src/components/chat/PromptCacheConfirmDialog.tsx";
+import { useAgentProviderSetup } from "@/src/hooks/useAgentProviderSetup.tsx";
 import { useResponseModeConfirm } from "@/src/hooks/useResponseModeConfirm.tsx";
 import type {
 	Agent,
@@ -17,6 +18,7 @@ import type { InstalledSkill } from "@/src/lib/api/skills.ts";
 import type { SchedulePhrase } from "@/src/lib/automations.ts";
 import type { AgentEditBase } from "./AgentEditPage-base.ts";
 import {
+	ACP_CUSTOM_ENGINE,
 	AGENT_OWN_VOICE_PROFILE,
 	isInstalledChatModel,
 	type ToneOption,
@@ -27,6 +29,7 @@ export type AgentEditFormState = ReturnType<typeof useAgentEditFormState>;
 export function useAgentEditFormState(ctx: AgentEditBase) {
 	const {
 		installedAgentEngineIds,
+		installedAgentEngineOptions,
 		isNew,
 		agentId,
 		target,
@@ -62,6 +65,25 @@ export function useAgentEditFormState(ctx: AgentEditBase) {
 	// Free-text ACP command shown when the "Custom ACP command…" engine is picked.
 	const [acpCommand, setAcpCommand] = useState("");
 	const [existing, setExisting] = useState<Agent | null>(null);
+	// The engine list and its one way to add a provider. `setChatModel` alone
+	// (hydration, a default, the setup composer, a template or an import) only
+	// stores an id; a provider is set up from a pick in the list or its buttons.
+	const providerSetup = useAgentProviderSetup({
+		chosenId: chatModel === ACP_CUSTOM_ENGINE ? "" : chatModel,
+		disabled: existing?.locked ?? false,
+		// Like a pick in the setup composer: another engine drops the model of
+		// the one before, and the composer then takes the new engine's first.
+		onChoose: (engineId) => {
+			if (engineId === chatModel) {
+				return;
+			}
+			setChatModel(engineId);
+			setAgentModel("");
+			setAgentModelEngine(null);
+		},
+		roster: installedAgentEngineOptions,
+		target,
+	});
 	const [dismissingPendingMode, setDismissingPendingMode] = useState(false);
 	const [lifecycleStatus, setLifecycleStatus] =
 		useState<AgentLifecycleStatus>("trial");
@@ -89,7 +111,7 @@ export function useAgentEditFormState(ctx: AgentEditBase) {
 	const [formError, setFormError] = useState<string | null>(null);
 	const [hydrated, setHydrated] = useState(false);
 	// Marketplace publish dialog (Phase 5a). Only offered for a saved, custom
-	// (non-built-in) agent — a built-in is Ryu's to publish, and a brand-new
+	// (non-built-in) agent, a built-in is Ryu's to publish, and a brand-new
 	// unsaved agent has no record to package yet.
 	const [publishOpen, setPublishOpen] = useState(false);
 
@@ -125,7 +147,7 @@ export function useAgentEditFormState(ctx: AgentEditBase) {
 		}
 		return options;
 	}, [personalityProfileId, personalityProfilesQuery.data?.styles, tl]);
-	// Custom agent avatar — single GlyphValue covering avatar/icon/emoji/
+	// Custom agent avatar: single GlyphValue covering avatar/icon/emoji/
 	// dicebear/expressive/dither. Null = use the engine logo.
 	const [avatarGlyph, setAvatarGlyph] = useState<GlyphValue>(null);
 
@@ -213,6 +235,7 @@ export function useAgentEditFormState(ctx: AgentEditBase) {
 		agentModelEngine,
 		setAgentModelEngine,
 		selectedUninstalledAgent,
+		...providerSetup,
 		draftId,
 		setDraftId,
 		newAgentChatOpenedRef,

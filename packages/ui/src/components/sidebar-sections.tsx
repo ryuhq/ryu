@@ -29,7 +29,7 @@ function SidebarHeader({
 	return (
 		<div
 			className={cn(
-				"flex flex-col gap-2 p-2 [--radius:var(--radius-xl)]",
+				"flex flex-col gap-2 p-2",
 				spacing === "flush" && "pt-0 pb-0",
 				spacing === "relaxed" && "gap-3",
 				spacing === "showcase" && "pt-3 pb-0",
@@ -77,7 +77,7 @@ function SidebarContent({
 	return (
 		<div
 			className={cn(
-				"scroll-fade no-scrollbar flex min-h-0 flex-1 flex-col gap-2 overflow-auto [--radius:var(--radius-xl)] group-data-[collapsible=icon]:overflow-hidden",
+				"scroll-fade no-scrollbar flex min-h-0 flex-1 flex-col gap-2 overflow-auto group-data-[collapsible=icon]:overflow-hidden",
 				spacing === "compact" && "pt-2",
 				spacing === "settings-mobile" && "pt-10 pb-2",
 				spacing === "flush" && "gap-0",

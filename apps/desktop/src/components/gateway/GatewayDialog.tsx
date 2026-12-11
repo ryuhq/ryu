@@ -127,7 +127,7 @@ function GatewayDialogContent({
 	);
 	const setSection = (next: string) => setSectionState(canonicalSection(next));
 	// Twenty built-in sections plus one nav row per node-scoped app means the
-	// list outgrew "just read it" — a filter is the shortest path from "I know
+	// list outgrew "just read it", a filter is the shortest path from "I know
 	// what I want" to the pane that holds it.
 	const [search, setSearch] = useState("");
 	const openSettings = useSettingsDialog((s) => s.openSettings);
@@ -210,7 +210,7 @@ function GatewayDialogContent({
 		target,
 	});
 	// Managed (Ryu Cloud) node: keys are held server-side in the fleet vault, so
-	// the key cards render read-only and their writers no-op (WS4). Synchronous —
+	// the key cards render read-only and their writers no-op (WS4). Synchronous,
 	// travels on the node record from hydrateCloudNodes, no async probe needed.
 	const managed = node.managed === true;
 

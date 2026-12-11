@@ -57,7 +57,7 @@ export interface ComposerInputContentProps {
  * same node moves into the full padded block above the controls row.
  *
  * While recording, the textarea is REPLACED (not overlaid) by a full-width
- * live waveform that fills the input slot — like ChatGPT. Swapping it out (vs
+ * live waveform that fills the input slot, like ChatGPT. Swapping it out (vs
  * covering it) means text input is inherently disallowed (there is no textarea
  * to type into), the focus ring stays untouched, and the stop control in the
  * toolbar below/beside stays reachable. Any text already typed lives in `input`

@@ -112,7 +112,7 @@ fn diff_captures_untracked_files_in_worktree() {
 }
 
 /// AC1 for issue #128: two concurrent worktrees from the same repo must be
-/// independent — creating/dropping one must not disturb the other.
+/// independent, creating/dropping one must not disturb the other.
 #[test]
 fn two_concurrent_worktrees_are_independent() {
     let tmp = TempDir::new().expect("tempdir");
@@ -149,7 +149,7 @@ fn two_concurrent_worktrees_are_independent() {
         "worktree B should appear in list; got:\n{list_str}"
     );
 
-    // Drop A — B must survive.
+    // Drop A: B must survive.
     drop(guard_a);
     assert!(!path_a.exists(), "worktree A should be gone after drop");
     assert!(

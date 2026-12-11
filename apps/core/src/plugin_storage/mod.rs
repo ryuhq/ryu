@@ -1,8 +1,8 @@
 //! Core-side wiring for the extracted [`ryu_storage`] KV primitive.
 //!
-//! The `ryu-storage` crate owns the plugin-owned key/value store — the
+//! The `ryu-storage` crate owns the plugin-owned key/value store, the
 //! `(plugin_id, namespace, key)`-namespaced SQLite table and its get/set/delete/
-//! keys API. What it cannot own — because they are kernel concerns — are the two
+//! keys API. What it cannot own (because they are kernel concerns) are the two
 //! couplings kept here: the default db-path choice (the active `~/.ryu` data dir
 //! via [`crate::paths::ryu_dir`]) and the process-global handle published at boot
 //! (`main.rs`), so the sandbox bridge reaches the store without threading it

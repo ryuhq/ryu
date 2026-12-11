@@ -22,7 +22,7 @@ pub(super) async fn rank_skills(
     let candidates: Vec<ToolDescriptor> = skills.iter().map(descriptor_for).collect();
     // `kind = Some(Skill)`: this call is literally the kind-filtered view of the one
     // catalog. The candidate set is already skills-only, so the filter is a no-op on
-    // *this* input — it is passed anyway so the door cannot silently start returning
+    // *this* input, it is passed anyway so the door cannot silently start returning
     // non-skills if the candidate set ever widens, and so the two doors run the same
     // `run_search` shape. No Composio descriptors participate.
     let ranked = ryu_tool_registry::run_search_with_selector(
@@ -50,8 +50,8 @@ pub(super) async fn rank_skills(
     //   dropped `score <= 0`), which is what stops a query like "quantum physics"
     //   from returning `limit` arbitrary skills for the model to load.
     // - **Semantic with a live embedder: keep every row.** Cosine similarity has no
-    //   zero floor for irrelevance — a real sentence embedder returns ~0.3-0.9 for
-    //   almost any pair — so the filter would drop *nothing* on the off-topic query
+    //   zero floor for irrelevance, a real sentence embedder returns ~0.3-0.9 for
+    //   almost any pair, so the filter would drop *nothing* on the off-topic query
     //   it exists for, while `0.0` there means something else entirely:
     //   `semantic_score` assigns `0.0` to an item whose own `embed` call failed
     //   (documented at `tool-registry/src/lib.rs`). Filtering would make that skill
@@ -107,7 +107,7 @@ pub(super) async fn do_search(
 
     // Same scope as the injected index: search must not reveal a skill this agent
     // is not allowed to load. Body-less records are dropped for the reason in
-    // [`is_loadable`] — offering a skill whose `load` returns nothing is the
+    // [`is_loadable`], offering a skill whose `load` returns nothing is the
     // healthy-status-for-a-dead-thing defect, not a discovery win.
     let skills: Vec<SkillRecord> = registry
         .enabled_for(skills_allowlist)
@@ -161,7 +161,7 @@ pub(super) fn do_load(
     // `skills.search` show; `skills.<slug>` is what the merged tool catalog shows,
     // and a model that discovered the skill through `tool_search` will hand back the
     // id it was given. Exact match is tried FIRST so a skill genuinely named
-    // `skills.foo` (nothing forbids the slug — `sanitize_slug` keeps `_`) still
+    // `skills.foo` (nothing forbids the slug, `sanitize_slug` keeps `_`) still
     // wins over the un-qualified reading of its own id.
     let found = permitted.iter().find(|s| s.id == id).or_else(|| {
         slug_from_catalog_id(id).and_then(|slug| permitted.iter().find(|s| s.id == slug))
@@ -171,8 +171,8 @@ pub(super) fn do_load(
         // A record with no instruction body is a registered-but-not-materialised
         // plugin skill (see [`is_loadable`]). Returning `ok:true` with an empty
         // string told the model it had loaded instructions it did not get. This
-        // branch is reached only for a skill already inside `enabled_for`'s scope —
-        // i.e. one the caller can already see in its L1 index — so naming it
+        // branch is reached only for a skill already inside `enabled_for`'s scope,
+        // i.e. one the caller can already see in its L1 index, so naming it
         // distinctly reveals nothing the caller did not have.
         Some(s) if !is_loadable(s) => Ok(json!({
             "ok": false,

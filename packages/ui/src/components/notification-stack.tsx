@@ -143,7 +143,7 @@ function NotificationCardContent({
 					{item.trailing && (
 						<span
 							className={cn(
-								"type-compact shrink-0 text-muted-foreground/70 tabular-nums",
+								"type-caption shrink-0 text-muted-foreground/70 tabular-nums",
 								classNames?.trailing
 							)}
 						>

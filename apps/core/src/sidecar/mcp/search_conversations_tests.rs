@@ -137,7 +137,7 @@ async fn a_caller_supplied_conversation_id_is_intersected_never_widened() {
         .unwrap();
 
     // Bob's agent explicitly NAMES Alice's conversation. The intersection empties
-    // the id set, so the search short-circuits to zero results — it must never
+    // the id set, so the search short-circuits to zero results, it must never
     // fall through to an UNFILTERED (`None`) search, in any mode.
     for mode in ["all", "exact", "semantic"] {
         let out = dispatch(

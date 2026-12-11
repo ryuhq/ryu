@@ -1,6 +1,6 @@
 //! Blessed-file guard for the checked-in host-API contract JSON.
 //!
-//! Mirrors `schema_snapshot.rs`: the crate stays pure data (no I/O — the runtime
+//! Mirrors `schema_snapshot.rs`: the crate stays pure data (no I/O, the runtime
 //! charter); this integration test is where `schemas/host-api.json` lives its
 //! lifecycle. That file is the artifact the TS app host imports
 //! (`packages/app-host/src/rpc.ts` derives `METHOD_CAPABILITY` / `GRANT_CAPABILITY`

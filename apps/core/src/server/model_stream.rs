@@ -23,7 +23,7 @@ use super::ServerState;
 
 const MAX_SSE_FRAME_BYTES: usize = 256 * 1024;
 
-/// `POST /api/host/model/stream` — the generic streaming model callback for
+/// `POST /api/host/model/stream`: the generic streaming model callback for
 /// Core-hosted sidecars.
 pub async fn host_model_stream(
     State(state): State<ServerState>,

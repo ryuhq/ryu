@@ -42,7 +42,7 @@ async fn round_trip_two_stores() {
     assert_eq!(payload.conversation_id, "conv-sync-1");
     assert_eq!(payload.messages.len(), 2);
 
-    // Apply to B — this is "device B receiving the sync payload".
+    // Apply to B: this is "device B receiving the sync payload".
     apply_sync_payload(&store_b, &payload, Tenancy::Unattributed)
         .await
         .unwrap();
@@ -143,7 +143,7 @@ async fn lww_metadata_newer_wins() {
         }],
     };
 
-    // Apply fresh first, then stale — stale must not overwrite.
+    // Apply fresh first, then stale, stale must not overwrite.
     apply_sync_payload(&store_b, &fresh, Tenancy::Unattributed)
         .await
         .unwrap();
@@ -214,7 +214,7 @@ async fn build_sync_payload_carries_the_source_owner() {
         "the source row's author must ride the sync payload"
     );
 
-    // An unbound (NULL-tenanted) row carries no author — byte-identical wire.
+    // An unbound (NULL-tenanted) row carries no author, byte-identical wire.
     let store2 = ConversationStore::open_in_memory().unwrap();
     store2
         .append_message("anon-conv", "user", "hi", None, None, None)
@@ -231,8 +231,8 @@ async fn build_sync_payload_carries_the_source_owner() {
 }
 
 /// THE correctness seam (mirrors the ACL round's `resource_acl_tests`): a replay
-/// on a bound node lands owned by the PAYLOAD's author — visible to that author,
-/// DENIED to a different org member — never the pulling device's own account. An
+/// on a bound node lands owned by the PAYLOAD's author, visible to that author,
+/// DENIED to a different org member, never the pulling device's own account. An
 /// author-less payload on a bound node is REFUSED (fail closed).
 #[tokio::test]
 async fn replay_attributes_to_payload_author_not_the_pulling_device() {
@@ -272,7 +272,7 @@ async fn replay_attributes_to_payload_author_not_the_pulling_device() {
         .await
         .unwrap();
 
-    // The row is owned by BOB (the payload author), scoped to the node's org —
+    // The row is owned by BOB (the payload author), scoped to the node's org,
     // NOT "device-owner".
     let meta = store
         .get_access_meta("bob-synced")
@@ -301,7 +301,7 @@ async fn replay_attributes_to_payload_author_not_the_pulling_device() {
         "the pulling device account must NOT be able to read bob's replayed chat"
     );
 
-    // An author-less payload on a bound node is REFUSED (fail closed) — no row.
+    // An author-less payload on a bound node is REFUSED (fail closed), no row.
     let orphan = SyncPayload {
         conversation_id: "orphan".to_owned(),
         title: None,
@@ -342,7 +342,7 @@ async fn replay_attributes_to_payload_author_not_the_pulling_device() {
 
 /// Requirement (3) at the replay seam: a replay can NEVER re-tenant/steal an
 /// existing row. A row already owned by "alice" must survive a hostile replay
-/// whose payload claims a different author ("attacker") — first-writer-wins via
+/// whose payload claims a different author ("attacker"), first-writer-wins via
 /// the store's COALESCE. Proven here at the sync layer (the store has its own
 /// `claim_tenancy_never_steals_*` test; this guards the apply path specifically).
 #[tokio::test]
@@ -387,7 +387,7 @@ async fn replay_cannot_retenant_an_already_owned_row() {
         .await
         .unwrap();
 
-    // Owner is STILL alice — never the payload's "attacker", never the device.
+    // Owner is STILL alice, never the payload's "attacker", never the device.
     let meta = store.get_access_meta("shared").await.unwrap().expect("row");
     assert_eq!(
         meta.owner_user_id.as_deref(),

@@ -59,7 +59,7 @@ export function NodeItem({
 		return () => clearInterval(id);
 	}, [node.name]);
 
-	// Live hardware snapshot for this node — only fetched once the node is
+	// Live hardware snapshot for this node, only fetched once the node is
 	// reachable, so an offline node never blocks on an unreachable fetch.
 	const { data: info } = useNodeSystemInfo(
 		{ url: node.url, token: node.token, userJwt: node.userJwt ?? null },
@@ -110,7 +110,7 @@ export function NodeItem({
 					{/* Mark org nodes that carry a GPU, so a user picking where to run
 				    GPU work can scan for it at the name level (NodeStats also prints
 				    the GPU model lower in the row). GPU-ness is read from the node's
-				    own `/api/system/info` gpuName — the Node model has no GPU field —
+				    own `/api/system/info` gpuName, the Node model has no GPU field,
 				    so an offline node (no snapshot) shows no badge. */}
 					{info?.gpuName && (
 						<Tooltip>

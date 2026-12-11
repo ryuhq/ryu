@@ -220,7 +220,7 @@ fn negative_entry_has_shorter_ttl() {
     };
     // Fresh within 10s.
     assert!(entry.is_fresh(base + Duration::from_secs(5)));
-    // Stale past 10s — much sooner than a positive entry, which is still
+    // Stale past 10s: much sooner than a positive entry, which is still
     // fresh at the same instant.
     assert!(!entry.is_fresh(base + Duration::from_secs(15)));
     let positive = CachedResolve {

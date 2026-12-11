@@ -1,6 +1,6 @@
 /**
- * Which transcript messages are genuinely NEW — sent or received while the
- * list is on screen — and so get the bubble entrance animation.
+ * Which transcript messages are genuinely NEW, sent or received while the
+ * list is on screen, and so get the bubble entrance animation.
  *
  * Everything that is merely LOADED must stay still: the history a thread opens
  * with, older pages prepended above it, a thread switch, or an optimistic id

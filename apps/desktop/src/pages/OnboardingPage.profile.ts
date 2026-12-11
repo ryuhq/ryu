@@ -152,7 +152,7 @@ export function useOnboardingProfileFlow({
 		selectedOrganizationId,
 	]);
 	// Advance to the optional microphone step. Voice input is opt-in, so this
-	// never blocks finishing — it just gives the OS mic prompt a controlled moment
+	// never blocks finishing; it just gives the OS mic prompt a controlled moment
 	// with our own copy instead of firing mid-chat.
 	const goToMic = useCallback(() => {
 		setPhase("mic");

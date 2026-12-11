@@ -3,7 +3,7 @@ import { z } from "zod";
 //
 // Typed client for Core's output-styles API (`/api/output-styles/*`, served by the
 // `ryu-output-styles` crate). An output style is a reusable personality profile that
-// changes *how* an agent answers — role, tone, default response shape — by editing
+// changes *how* an agent answers (role, tone, default response shape) by editing
 // the system prompt for the turn; it never changes what the agent knows, which tools
 // it has, or which model runs. The full contract is `docs/output-styles.md`.
 //
@@ -13,7 +13,7 @@ import { z } from "zod";
 //   - `source` on a style is its PROVENANCE (`"user"` / `"plugin"` / …), never the
 //     file text. Core could not reuse `source` for raw markdown the way
 //     `/api/skills/{id}/source` does, so the raw file is `raw` on every response
-//     here — including the one served at `GET /api/output-styles/{id}/source`.
+//     here, including the one served at `GET /api/output-styles/{id}/source`.
 //   - `keep_coding_instructions` does NOT gate a Claude-Code-style engineering block
 //     (Ryu has none). Per design §2 it binds to the agent's OWN base instructions:
 //     `true` appends the style body after them, `false` (the default) replaces them.
@@ -23,7 +23,7 @@ import { type ApiTarget, request } from "./client.ts";
 /**
  * Where a style came from, which also fixes its precedence in the merge and whether
  * it can be edited in place. Mirrors the Rust `OutputStyleSource`
- * (`#[serde(rename_all = "lowercase")]`). Only `"user"` is writable — saving an edit
+ * (`#[serde(rename_all = "lowercase")]`). Only `"user"` is writable, saving an edit
  * to anything else FORKS it into the user root rather than mutating a signed package
  * or an administrator's managed file.
  */
@@ -34,14 +34,14 @@ export type OutputStyleSource =
 	| "project"
 	| "managed";
 
-/** One row of `GET /api/output-styles` — enough to render a picker row or a store card. */
+/** One row of `GET /api/output-styles`, enough to render a picker row or a store card. */
 export interface OutputStyleSummary {
 	/** Legacy node-level selection metadata (or a plugin force), not agent assignment. */
 	active: boolean;
 	description: string | null;
 	/** False when saving an edit would fork this style into the user root. */
 	editable: boolean;
-	/** Whether a plugin's `force-for-plugin` is what makes it active — the picker uses
+	/** Whether a plugin's `force-for-plugin` is what makes it active, the picker uses
 	 *  this to explain why the selection is not the user's own, and to refuse a change
 	 *  that Core would immediately override. */
 	forced: boolean;
@@ -75,7 +75,7 @@ export interface OutputStyleRecord {
 	source: OutputStyleSource;
 }
 
-/** `GET /api/output-styles/{id}/source` — the whole editable file plus its decomposed
+/** `GET /api/output-styles/{id}/source`: the whole editable file plus its decomposed
  *  fields, so an authoring surface opens in one round trip. */
 export interface OutputStyleFile {
 	body: string;
@@ -85,7 +85,7 @@ export interface OutputStyleFile {
 	id: string;
 	keep_coding_instructions: boolean;
 	name: string;
-	/** The raw markdown — frontmatter included. */
+	/** The raw markdown: frontmatter included. */
 	raw: string;
 	source: OutputStyleSource;
 }
@@ -102,7 +102,7 @@ export interface OutputStyleDraft {
 
 /** Result of a create/update write. `forked` is true when the edit targeted a
  *  plugin/project/managed style and therefore created the user's own copy instead of
- *  changing the shipped one — worth telling the user, since the original is untouched. */
+ *  changing the shipped one, worth telling the user, since the original is untouched. */
 export interface OutputStyleWriteResult {
 	forked: boolean;
 	id: string;
@@ -117,7 +117,7 @@ export interface OutputStyleSelection {
 	selected: string | null;
 }
 
-/** `GET /api/output-styles` — every available style (plugin + user + project +
+/** `GET /api/output-styles`: every available style (plugin + user + project +
  *  managed, merged), with the active one flagged. */
 export async function listOutputStyles(
 	target: ApiTarget
@@ -135,7 +135,7 @@ export async function listOutputStyles(
 	};
 }
 
-/** `GET /api/output-styles/{id}` — one parsed style record. */
+/** `GET /api/output-styles/{id}`: one parsed style record. */
 export async function getOutputStyle(
 	target: ApiTarget,
 	id: string
@@ -149,7 +149,7 @@ export async function getOutputStyle(
 	return json.style;
 }
 
-/** `GET /api/output-styles/{id}/source` — the raw markdown plus its parsed fields. */
+/** `GET /api/output-styles/{id}/source`: the raw markdown plus its parsed fields. */
 export function getOutputStyleSource(
 	target: ApiTarget,
 	id: string
@@ -162,7 +162,7 @@ export function getOutputStyleSource(
 	);
 }
 
-/** `POST /api/output-styles` — create a new style in the user root. 409 when a style
+/** `POST /api/output-styles`: create a new style in the user root. 409 when a style
  *  of that name already exists there. */
 export async function createOutputStyle(
 	target: ApiTarget,
@@ -179,7 +179,7 @@ export async function createOutputStyle(
 	return { ...json, forked: false };
 }
 
-/** `PUT /api/output-styles/{id}` — save an edited style. Writes to the user root
+/** `PUT /api/output-styles/{id}`: save an edited style. Writes to the user root
  *  either way: editing a plugin/project/managed style forks it, and the returned
  *  `forked` says so. */
 export async function updateOutputStyle(
@@ -201,7 +201,7 @@ export async function updateOutputStyle(
 	};
 }
 
-/** `DELETE /api/output-styles/{id}` — remove a user-authored style. Only the user root
+/** `DELETE /api/output-styles/{id}`: remove a user-authored style. Only the user root
  *  is touched, so `false` genuinely means "there was no file of mine to remove" (and
  *  deleting a fork simply un-shadows the plugin original), never "failed". */
 export async function deleteOutputStyle(
@@ -218,7 +218,7 @@ export async function deleteOutputStyle(
 }
 
 /**
- * `POST /api/output-styles/select` — set the legacy node-default style, or clear it
+ * `POST /api/output-styles/select`: set the legacy node-default style, or clear it
  * back to "no style" with `null`. New callers should assign a profile through the
  * agent API.
  *

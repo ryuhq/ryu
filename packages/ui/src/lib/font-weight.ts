@@ -9,7 +9,7 @@
 // string (glyph mixes scale differently), so a sub-pixel residual remains.
 //
 // Setting `opsz` explicitly here overrides `font-optical-sizing: auto`, which
-// is intended — we want weight, not font-size, to drive optical size.
+// is intended, we want weight, not font-size, to drive optical size.
 export const fontWeights = {
 	normal: "'wght' 400, 'opsz' 14",
 	medium: "'wght' 450, 'opsz' 15",

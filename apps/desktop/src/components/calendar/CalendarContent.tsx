@@ -12,7 +12,6 @@ import { useTimezoneRevision } from "@ryu/ui/lib/timezone.ts";
 import { useMemo, useState } from "react";
 import { QuietEmpty } from "@/src/components/agents/shared/quiet-empty.tsx";
 import { AgendaView } from "@/src/components/calendar/AgendaView.tsx";
-import { NewAutomationDialog } from "@/src/components/calendar/NewAutomationDialog.tsx";
 import { TimeGridView } from "@/src/components/calendar/TimeGridView.tsx";
 import { useCalendarLocale } from "@/src/components/calendar/use-calendar-locale.ts";
 import type { ScheduledJob } from "@/src/lib/api/schedules.ts";
@@ -39,13 +38,20 @@ import { DayPanel } from "./day-panel.tsx";
 import { MonthView } from "./month-view.tsx";
 
 export interface CalendarContentProps {
-	defaultAgentId?: string;
+	/** The view the calendar opens on (Month when absent). */
+	defaultView?: CalendarView;
 	emptyDescription?: string;
 	emptyTitle?: string;
 	error: string | null;
 	jobs: ScheduledJob[];
 	loading: boolean;
+	/** Open the one routine editor for a new routine. */
+	onNewRoutine?: () => void;
+	/** Open a routine from its calendar entry; without it an entry opens its day. */
+	onOpenJob?: (jobId: string) => void;
 	onReload: () => Promise<void>;
+	/** Set by a host that owns the "Show system jobs" choice; hides the toolbar toggle. */
+	showSystemJobs?: boolean;
 	workflowNames: Map<string, string>;
 }
 
@@ -55,13 +61,16 @@ export function CalendarContent({
 	loading,
 	error,
 	onReload,
-	defaultAgentId,
-	emptyTitle = "No scheduled runs",
-	emptyDescription = "Create an automation to see its runs on the calendar.",
+	onNewRoutine,
+	onOpenJob,
+	defaultView = "month",
+	showSystemJobs: hostShowSystemJobs,
+	emptyTitle = "No routines yet.",
+	emptyDescription = "Create a routine to see its runs on the calendar.",
 }: CalendarContentProps) {
 	const tl = useLiteralMessages();
 	const locale = useCalendarLocale();
-	const [view, setView] = useState<CalendarView>("month");
+	const [view, setView] = useState<CalendarView>(defaultView);
 	// The calendar's days are civil dates in the display time zone, so "today"
 	// is that zone's today, which the revisions below keep current when the zone
 	// is changed or its midnight passes while the page is open.
@@ -69,11 +78,11 @@ export function CalendarContent({
 	useDisplayDayRevision();
 	const [cursor, setCursor] = useState(() => displayToday());
 	const [selectedDay, setSelectedDay] = useState<Date | null>(null);
-	const [newAutomationOpen, setNewAutomationOpen] = useState(false);
 	// Core's internal maintenance jobs (identity-vault health, continual-learning
 	// cycle) fire hourly and would wall-to-wall the grid, so they are hidden
 	// unless the user opts in via the toolbar toggle.
-	const [showSystemJobs, setShowSystemJobs] = useState(false);
+	const [ownShowSystemJobs, setShowSystemJobs] = useState(false);
+	const showSystemJobs = hostShowSystemJobs ?? ownShowSystemJobs;
 
 	// The grid's first weekday follows the UI locale, so a language change
 	// re-lays the grid at once (the weekday header already follows `locale`).
@@ -88,7 +97,10 @@ export function CalendarContent({
 		[view, cursor, weekStartsOn, zoneRevision]
 	);
 
-	const hasSystemJobs = useMemo(() => jobs.some((j) => j.system), [jobs]);
+	const hasSystemJobs = useMemo(
+		() => hostShowSystemJobs === undefined && jobs.some((j) => j.system),
+		[hostShowSystemJobs, jobs]
+	);
 	const visibleJobs = useMemo(
 		() => (showSystemJobs ? jobs : jobs.filter((j) => !j.system)),
 		[jobs, showSystemJobs]
@@ -113,6 +125,10 @@ export function CalendarContent({
 	}, [selectedDay, eventsByDay]);
 
 	const handleSelectEvent = (event: CalendarEvent) => {
+		if (onOpenJob) {
+			onOpenJob(event.jobId);
+			return;
+		}
 		setSelectedDay(displayCivilDay(event.start));
 	};
 
@@ -160,7 +176,7 @@ export function CalendarContent({
 				hasSystemJobs={hasSystemJobs}
 				label={viewLabel(view, cursor, locale)}
 				loading={loading}
-				onNewAutomation={() => setNewAutomationOpen(true)}
+				onNewRoutine={onNewRoutine}
 				onNext={() => setCursor((c) => navigate(view, c, 1))}
 				onPrevious={() => setCursor((c) => navigate(view, c, -1))}
 				onRefresh={handleRefresh}
@@ -173,14 +189,12 @@ export function CalendarContent({
 			{visibleJobs.length === 0 ? (
 				<QuietEmpty
 					action={
-						<Button
-							onClick={() => setNewAutomationOpen(true)}
-							size="sm"
-							variant="outline"
-						>
-							<HugeiconsIcon className="size-4" icon={PlusSignIcon} />
-							New automation
-						</Button>
+						onNewRoutine ? (
+							<Button onClick={onNewRoutine} size="sm" variant="outline">
+								<HugeiconsIcon className="size-4" icon={PlusSignIcon} />
+								New routine
+							</Button>
+						) : undefined
 					}
 					className="h-full"
 					description={emptyDescription}
@@ -224,12 +238,6 @@ export function CalendarContent({
 				</div>
 			)}
 
-			<NewAutomationDialog
-				defaultAgentId={defaultAgentId}
-				onCreated={onReload}
-				onOpenChange={setNewAutomationOpen}
-				open={newAutomationOpen}
-			/>
 		</div>
 	);
 }

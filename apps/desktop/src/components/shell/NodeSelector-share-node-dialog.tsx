@@ -35,7 +35,7 @@ function shareableUrl(nodeUrl: string, magicDnsName: string | null): string {
 }
 
 /**
- * Shows a `ryu://nodes/connect` deep link for one node — copy it (desktop/mobile
+ * Shows a `ryu://nodes/connect` deep link for one node, copy it (desktop/mobile
  * open it directly; the Chrome extension takes a paste) or scan the QR on a
  * phone. The address is editable because the saved URL is often loopback, which
  * no other device can reach; we pre-fill the mesh name when there is one and

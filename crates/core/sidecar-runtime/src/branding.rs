@@ -1,4 +1,4 @@
-//! "Powered by Ryu" — the badge Ryu stamps on public pages an app sidecar serves.
+//! "Powered by Ryu": the badge Ryu stamps on public pages an app sidecar serves.
 //!
 //! The Rust twin of `packages/sidecar-runtime/src/branding.ts`: same env var, same
 //! markup, same fail-safe. Core injects [`ENV_BRANDING_REMOVABLE`] into every

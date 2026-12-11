@@ -16,7 +16,7 @@ export const DATE_SEPARATOR_SLOT = "chat-date-separator";
 /**
  * One day boundary in the transcript.
  *
- * MOUNTED AS A PLAIN, SCROLLER-INVISIBLE ELEMENT, NOT AN ITEM ROW — do not
+ * MOUNTED AS A PLAIN, SCROLLER-INVISIBLE ELEMENT, NOT AN ITEM ROW, do not
  * "consistency-fix" this. Two separate reasons, both load-bearing:
  *
  *  1. A scroller item carries `[content-visibility:auto]` with

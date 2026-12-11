@@ -88,6 +88,71 @@ function segmentLabelFor(key: string, tl: ContextLiteral): string | undefined {
 	}
 }
 
+/**
+ * The handful of groups the composer's context card names. The Context panel
+ * lists every row Core sends; the card is a glance, so Core's kinds are folded
+ * into the few a reader thinks in.
+ */
+export type ContextCardGroup =
+	| "chat"
+	| "files"
+	| "memory"
+	| "skills"
+	| "system"
+	| "tools";
+
+/**
+ * Core's `kind` → the card group it counts under, or `undefined` for a kind
+ * this build does not know (it then counts under "Other"). Kinds are Core's
+ * stable category ids (`context_breakdown/segment.rs`).
+ */
+export function contextCardGroupOf(kind: string): ContextCardGroup | undefined {
+	switch (kind) {
+		// A compacted summary is the conversation, shortened.
+		case "compact":
+		case "messages":
+			return "chat";
+		case "documents":
+		case "images":
+			return "files";
+		case "memory":
+		case "recall":
+			return "memory";
+		case "skills":
+			return "skills";
+		// Everything that makes up the system prompt.
+		case "instructions":
+		case "persona":
+		case "system":
+			return "system";
+		case "tools":
+			return "tools";
+		default:
+			return;
+	}
+}
+
+/** A card group's one-word chip name. Each is a literal so extraction sees it. */
+export function contextCardGroupLabel(
+	group: ContextCardGroup,
+	tl: ContextLiteral = englishContextLiteral
+): string {
+	switch (group) {
+		case "chat":
+			return tl("Chat");
+		case "files":
+			return tl("Files");
+		case "memory":
+			return tl("Memory");
+		case "skills":
+			return tl("Skills");
+		case "system":
+			return tl("System");
+		default:
+			return tl("Tools");
+	}
+}
+
 function isCount(value: number | undefined): value is number {
 	return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }

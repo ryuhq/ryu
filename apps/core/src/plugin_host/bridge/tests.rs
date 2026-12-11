@@ -249,7 +249,7 @@ fn grant_constants_match_kernel_contracts_table() {
 /// it) and (b) resolve to a `host.*` path the bridge's `handle_inner` actually
 /// matches. The bridge deliberately dispatches a SUBSET of the grant families
 /// (e.g. `agent.cancel` / `*.stream` are not unary-bridged), so we assert the
-/// forward direction — a mapped method is always grantable + handled — rather than
+/// forward direction (a mapped method is always grantable + handled) rather than
 /// requiring every grant-family method to have a path.
 #[test]
 fn dispatch_paths_are_grantable_and_handled() {

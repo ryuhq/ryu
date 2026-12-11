@@ -27,7 +27,7 @@ import { ReferralCreditsSection } from "./shared/referral-credits-section.tsx";
 export interface ReferralsTabProps {
 	/**
 	 * Name printed on the invite pass. Optional because neither surface's tab
-	 * owns a session — the desktop dialog and the web profile page each already
+	 * owns a session, the desktop dialog and the web profile page each already
 	 * have the signed-in user on hand and pass it down. Absent, the card renders
 	 * unpersonalised rather than guessing.
 	 */
@@ -36,7 +36,7 @@ export interface ReferralsTabProps {
 	 * The pass's metal ring follows the app's RESOLVED theme, not the OS. Both
 	 * shells have a manual toggle that can disagree with `prefers-color-scheme`,
 	 * and the ring is the one part of the card that cannot read the difference on
-	 * its own — see `PassCardShell.metalTheme`.
+	 * its own, see `PassCardShell.metalTheme`.
 	 */
 	metalTheme?: "auto" | "dark" | "light";
 	onOpenExternal?: (url: string) => Promise<void> | void;

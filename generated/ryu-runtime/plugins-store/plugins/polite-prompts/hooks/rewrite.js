@@ -5,12 +5,12 @@
 // This file is a FRAGMENT, not an ES module: Core splices it into an async IIFE
 // (apps/core/src/plugin_host/hook_program.rs `build_hook_program`) and it `return`s a hook
 // directive. That is why a top-level `return` is correct here, and why
-// plugins-store/*/*/hooks is excluded from Biome — a module parser rejects it.
+// plugins-store/*/*/hooks is excluded from Biome, a module parser rejects it.
 //
 // What this is: a tone filter on the way out. A message typed in anger ("you
-// useless bot, fix the FUCKING build") still carries a real request — the build is
+// useless bot, fix the FUCKING build") still carries a real request, the build is
 // broken and it is urgent. This hook keeps the request and drops the abuse, so the
-// agent receives "The build is still failing and this is urgent — please fix it."
+// agent receives "The build is still failing and this is urgent, please fix it."
 //
 // Why `pre_user_turn` + `replace`: the rewrite has to land before the model sees
 // the message, and Core persists the replaced text, so a reload shows the prompt
@@ -19,7 +19,7 @@
 //
 // Cost: there is no manifest `match` that can express "this message is hostile"
 // (the pre-gate grammar is flag / commands / stateful / tools), so the cheap gate
-// lives here — a regex sweep before any host call. An ordinary message costs one
+// lives here, a regex sweep before any host call. An ordinary message costs one
 // sandbox spawn and nothing else; only a flagged message pays for a side model.
 //
 // Failure posture: fail open. A model outage, an empty reply, or a rewrite that

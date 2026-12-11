@@ -30,9 +30,9 @@ import { appLifecycleCapabilitiesResponseCodec } from "./plugins-response-codecs
 
 // ── Public API ────────────────────────────────────────────────────────────────
 
-/** `GET /api/plugins` — list all app manifests merged with their lifecycle state.
+/** `GET /api/plugins`: list all app manifests merged with their lifecycle state.
  *  Sends `identityHeaders()` (which carries `X-Ryu-Surface: desktop`) so Core
- *  filters the list to plugins that target this surface — the direct-fetch path
+ *  filters the list to plugins that target this surface, the direct-fetch path
  *  otherwise omits it, leaving `targets` inert. */
 export async function fetchApps(
 	target: ApiTarget,
@@ -54,7 +54,7 @@ export async function fetchApps(
 	return (json.apps ?? []).map(toAppInfo);
 }
 
-/** `GET /api/plugins/lifecycle-capabilities` — advisory node-scoped lifecycle
+/** `GET /api/plugins/lifecycle-capabilities`: advisory node-scoped lifecycle
  *  projection for desktop controls. Mutating calls still re-check the server
  *  permission immediately before touching the installed package. */
 export async function fetchAppLifecycleCapabilities(

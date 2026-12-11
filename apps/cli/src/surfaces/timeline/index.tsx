@@ -32,7 +32,7 @@ type ShadowState = "unknown" | "recording" | "stopped" | "unreachable";
 
 const SHADOW_KEYS = ["shadow", "ghost"];
 
-// The surface id — and therefore the `views` id an app declares to claim this
+// The surface id: and therefore the `views` id an app declares to claim this
 // screen, as the reserved `surface:<id>` token (see viewClaimingSurface in
 // src/core/contributions.ts).
 const SURFACE_ID = "timeline";
@@ -69,7 +69,7 @@ function TimelineSurface({ active, paneId }: SurfaceProps) {
 	}, [target]);
 
 	// Lazy load on activation, and reload on node switch (url/token). Skipped while
-	// a contributed view owns the screen — the recorder probe is only there to feed
+	// a contributed view owns the screen, the recorder probe is only there to feed
 	// the built-in status card.
 	useEffect(() => {
 		if (active && !contributed) {

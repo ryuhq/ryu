@@ -9,7 +9,7 @@ use super::*;
 /// `~/.ryu/bin/ghost`) can be checked with a filesystem probe, surfacing a
 /// clear "not yet available" state in `GET /api/mcp/servers` before the user
 /// installs the sidecar. A bare command resolved via `PATH` (e.g. `npx`,
-/// `uvx`) returns `None` — we don't walk `PATH` here; the lazy `tools/list`
+/// `uvx`) returns `None`, we don't walk `PATH` here; the lazy `tools/list`
 /// already degrades gracefully if such a server can't be spawned.
 pub(super) fn command_availability(command: &str) -> Option<bool> {
     let path = std::path::Path::new(command);
@@ -30,7 +30,7 @@ pub(super) fn command_availability(command: &str) -> Option<bool> {
 ///
 /// Without this split a remote server would go down `command_availability`'s
 /// path with an empty string: not absolute, no separator ⇒ `None`, i.e. "can't
-/// tell" — which the UI renders as an indefinite state for a server that is
+/// tell", which the UI renders as an indefinite state for a server that is
 /// perfectly well defined. `Some(false)` would be worse still ("not yet
 /// available", prompting the user to install something that does not exist).
 pub(super) fn config_availability(cfg: &McpServerConfig) -> Option<bool> {
@@ -42,7 +42,7 @@ pub(super) fn config_availability(cfg: &McpServerConfig) -> Option<bool> {
     }
 }
 
-/// The fully-qualified id of the privileged agent-creation tool — gated by
+/// The fully-qualified id of the privileged agent-creation tool, gated by
 /// [`AgentCapabilities::can_create_agents`]. Other `agent_builder.*` tools
 /// (read/configure existing agents) are not creation and stay available.
 pub const CREATE_AGENT_TOOL_ID: &str = "agent_builder.create_agent";

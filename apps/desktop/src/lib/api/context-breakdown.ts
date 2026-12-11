@@ -1,14 +1,14 @@
 import { z } from "zod";
 // apps/desktop/src/lib/api/context-breakdown.ts
 //
-// Typed client for `GET /api/conversations/:id/context` — the per-category token
+// Typed client for `GET /api/conversations/:id/context`, the per-category token
 // attribution Core recorded for the last turn it assembled on a conversation
 // (skills, tool definitions, memory, conversation history, …). Rendered by the
 // Context workspace panel; see
 // `apps/core/src/sidecar/adapters/context_breakdown.rs`.
 //
 // Core keeps this in a small in-memory cache, so `null` is the NORMAL answer for
-// a conversation that has not run a turn in the current Core process — not an
+// a conversation that has not run a turn in the current Core process, not an
 // error. Transport failures resolve `null` too: the panel's empty state says the
 // same thing either way, and a missing breakdown must never surface as a broken
 // panel.

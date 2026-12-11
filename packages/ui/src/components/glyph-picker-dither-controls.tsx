@@ -42,7 +42,7 @@ export function DitherLayerControls({
 					<span className="font-medium text-xs">Dither background</span>
 					<span
 						className={cn(
-							"type-compact rounded-full px-2 py-0.5 uppercase tracking-wide",
+							"type-caption rounded-full px-2 py-0.5 uppercase tracking-wide",
 							enabled
 								? "bg-foreground text-background"
 								: "bg-muted text-muted-foreground"

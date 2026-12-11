@@ -5,7 +5,7 @@
 // This file is a FRAGMENT, not an ES module: Core splices it into an async IIFE
 // (apps/core/src/plugin_host/hook_program.rs `build_hook_program`) and it `return`s a hook
 // directive. That is why a top-level `return` is correct here, and why
-// plugins-store/*/*/hooks is excluded from Biome — a module parser rejects it.
+// plugins-store/*/*/hooks is excluded from Biome, a module parser rejects it.
 
 // `host.t` renders a sentence in the user's language through Core's catalog; a
 // host without it (an older Core, a test stub) gets the English source back.
@@ -21,7 +21,7 @@ if (!convId) {
 // dispatches `hooks.run` with `event: { force: true }`. The user asked for this
 // rename by name, so it skips every gate that exists to keep the AUTOMATIC pass
 // quiet: the on/off preference, the first-turn rule, and the every-N interval.
-// It also writes the title as `mode: "custom"` further down — a rename the user
+// It also writes the title as `mode: "custom"` further down, a rename the user
 // asked for must not be silently replaced by the next automatic pass.
 const forced = Boolean(ctx.event && ctx.event.force);
 const enabled = await host.getPreference({ key: "auto-title-enabled" });
@@ -101,7 +101,7 @@ try {
 }
 // A forced run reports what it did. `host.runHook` turns a `none` directive into
 // an error, so the menu row's toast says "renamed" only when a rename actually
-// happened — every early return above lands on the error copy instead. The
+// happened, every early return above lands on the error copy instead. The
 // automatic pass stays silent: a `note` is surfaced to the user out-of-band, and
 // nobody wants a notification every fifth turn saying their chat was renamed.
 return forced ? { kind: "note", text: await host.t('Renamed to "{title}"', { title }) } : { kind: "none" };

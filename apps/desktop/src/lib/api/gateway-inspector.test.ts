@@ -24,7 +24,7 @@ describe("DEFAULT_INSPECTOR mirrors the Rust default", () => {
 		// default without editing this module turns red here. Widened to a plain
 		// record because the Rust side is parsed text: it has no idea `mode` is a
 		// three-value union, and pinning it to `InspectorConfig` would only assert
-		// that the parser's OUTPUT type matches — not that the values do.
+		// that the parser's OUTPUT type matches, not that the values do.
 		const mirrored = {
 			...DEFAULT_INSPECTOR,
 		} satisfies Record<string, boolean | null | number | string>;
@@ -79,7 +79,7 @@ describe("DEFAULT_INSPECTOR mirrors the Rust default", () => {
 describe("withResolvedInspectorModels", () => {
 	// The bug: a save shipped `inspector.model: ""`, Core read the proxied body
 	// BEFORE the gateway resolved anything and took the blank as "no classify
-	// selection", so `llamacpp-classify` never started — then the gateway resolved
+	// selection", so `llamacpp-classify` never started, then the gateway resolved
 	// the same blank to the classify id and called a dead port, and the inspector
 	// fails open. The dialog's badge could not reveal it (it mirrored the
 	// resolution for DISPLAY, so with weights on disk the tier read `idle`).
@@ -144,7 +144,7 @@ describe("withResolvedInspectorModels", () => {
 
 	it("survives an inspector object with no model key at all", () => {
 		// `model` is typed `string`, but this runs on a transport path fed by whatever
-		// the gateway serialized — a throw here would break the save handler.
+		// the gateway serialized, a throw here would break the save handler.
 		const patch = firewall({ enabled: true });
 		expect(
 			z
@@ -194,7 +194,7 @@ describe("withResolvedInspectorModels", () => {
 	it("resolves overlay inspectors in both stores", () => {
 		// Consistency only: Core's predicate reads `/firewall/inspector/model` at the
 		// TOP level, so an overlay-only inspector does not start the sidecar either
-		// way — this keeps what is persisted equal to what the card renders.
+		// way, this keeps what is persisted equal to what the card renders.
 		const patch: GatewayConfigPatch = {
 			firewall_org_overlays: {
 				"org-1": { inspector: { ...DEFAULT_INSPECTOR, model: "" } },
@@ -223,7 +223,7 @@ describe("withResolvedInspectorModels", () => {
 	it("is wired into the save transport, not merely exported", async () => {
 		// The failure family this round exists to close: a correct helper nothing
 		// calls. Asserted against the actual PUT body, because that body IS what Core
-		// reads to decide whether to start the sidecar — a passing pure-function test
+		// reads to decide whether to start the sidecar, a passing pure-function test
 		// would say nothing about it.
 		const originalFetch = globalThis.fetch;
 		// Recorded EAGERLY, not inside `text()`: `request` only reads the body on its
@@ -253,7 +253,7 @@ describe("withResolvedInspectorModels", () => {
 
 	it("writes the same id the UI already offers, so the wire matches the badge", () => {
 		// The one-click "Use it" button and `DEFAULT_INSPECTOR` both write
-		// CLASSIFY_MODEL_ID, so normalizing introduces no new value class — and the id
+		// CLASSIFY_MODEL_ID, so normalizing introduces no new value class, and the id
 		// carries the router prefix that reaches the `classify` provider (asserted
 		// above), which is what makes the write routable.
 		expect(DEFAULT_INSPECTOR.model).toBe(CLASSIFY_MODEL_ID);

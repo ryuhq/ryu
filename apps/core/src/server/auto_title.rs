@@ -10,7 +10,7 @@
 //!
 //! Core used to ALSO run a background chat titler from this module, fed by a
 //! channel the conversation store wrote on the first user turn. It was removed
-//! because its model resolution ended at "an active *local* engine" — on a
+//! because its model resolution ended at "an active *local* engine", on a
 //! cloud-only node it silently produced nothing, so chats sat on their derived
 //! placeholder until the plugin's every-N pass finally ran. The plugin resolves
 //! through `host.sideModel` (`auto-title-model` → node default → local engine),
@@ -38,12 +38,12 @@ const AUTO_TITLE_EFFORT_PREF: &str = "auto-title-effort";
 /// System prompt for titling a meeting from its notes/transcript summary.
 const MEETING_SYSTEM_PROMPT: &str = "You write a short, specific title for a meeting based on its summary. Reply with ONLY the title: 3 to 6 words, in the same language as the summary, no surrounding quotes, no trailing punctuation, no markdown.";
 
-/// Largest first-message slice (chars) we feed the titler — a giant paste must
+/// Largest first-message slice (chars) we feed the titler, a giant paste must
 /// not blow the local engine's context just to produce a 5-word title.
 const MAX_INPUT_CHARS: usize = 2000;
 
 /// Generate a concise meeting title from its summary (generate + sanitize only;
-/// no store write — the extracted `ryu_meetings` crate owns the write, leaving a
+/// no store write, the extracted `ryu_meetings` crate owns the write, leaving a
 /// user-chosen title alone). Best-effort; returns the candidate title or `None`.
 /// This is the Core-side implementation the meetings host shim calls: the
 /// shared title-model call reaches only preferences + the HTTP client, so it
@@ -245,13 +245,13 @@ fn extract_content(body: &serde_json::Value) -> Option<String> {
 
 /// Clean a raw model reply into a usable one-line title. Local models in
 /// particular like to wrap titles in quotes, prefix "Title:", emit a
-/// `<think>` preamble, or add markdown — strip all of it, collapse whitespace,
+/// `<think>` preamble, or add markdown, strip all of it, collapse whitespace,
 /// drop trailing punctuation, and cap the length.
 pub fn sanitize_title(raw: &str) -> String {
     let mut s = raw.trim().to_string();
     // Strip a <think>…</think> reasoning block (reasoning local models emit one
-    // before the title). If a block is opened but never closed — which happens
-    // when the token cap truncates the reply mid-reasoning — there is no title
+    // before the title). If a block is opened but never closed, which happens
+    // when the token cap truncates the reply mid-reasoning, there is no title
     // to salvage, so bail to empty rather than letting "<think>" become the
     // title.
     if let Some(start) = s.find("<think>") {

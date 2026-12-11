@@ -109,11 +109,20 @@ test("Gateway Import uses the selected profile, maps all detected roots, and per
 	await expect(
 		page.getByText(/Channels configured in OpenClaw \(telegram\)/)
 	).toBeVisible();
-	await page.getByLabel("Agent provider").selectOption("mastra");
-	await expect(rootInput).toHaveAttribute(
-		"placeholder",
-		"/Users/you/code/mastra-app"
-	);
+	await page.getByLabel("Agent provider").selectOption("persona");
+	await expect(rootInput).toHaveAttribute("placeholder", "/Users/you/my-dot");
+	// Mastra and LangChain are frameworks, not import sources.
+	await expect(provider.locator("option")).toHaveText([
+		"Claude",
+		"Codex",
+		"Cursor",
+		"OpenClaw",
+		"Hermes",
+		"ChatGPT",
+		"Claude.ai",
+		"Muse",
+		"Dots",
+	]);
 
 	await page.getByRole("button", { name: "Use", exact: true }).nth(1).click();
 	await expect(rootInput).toHaveValue("/Users/fixture/.codex");

@@ -3,7 +3,7 @@
 // Catalog token vocabulary for the shared catalog badges. Split out of friendly.ts, which re-exports
 // everything here so `@ryu/marketplace/catalog/friendly` stays the import path.
 
-/** Visual tone for a badge — maps to a Tailwind class set in the badge UI. */
+/** Visual tone for a badge, maps to a Tailwind class set in the badge UI. */
 export type BadgeTone =
 	| "neutral"
 	| "blue"

@@ -1,11 +1,11 @@
-// Unit tests for `resolveSubtitlesPath` — the desktop half of the
+// Unit tests for `resolveSubtitlesPath`, the desktop half of the
 // `subtitles.request` security boundary.
 //
 // The Subtitles companion is a sandboxed frame holding one capability
 // (`subtitles:crud`) and one generic verb. It supplies a sub-path; this function
 // decides whether that sub-path is a path under `/api/subtitles`, and
 // `client.ts:apiUrl` concatenates the result onto the node base before `fetch` sees
-// it WITH the node bearer attached. So a hole here is not a bug in Subtitles — it is
+// it WITH the node bearer attached. So a hole here is not a bug in Subtitles, it is
 // every API on the node.
 //
 // The encoded-traversal cases are not hypothetical: the old Outpost check shipped
@@ -23,7 +23,7 @@ describe("resolveSubtitlesPath", () => {
 		expect(resolveSubtitlesPath("/jobs/sub_1/download?format=vtt")).toBe(
 			"/api/subtitles/jobs/sub_1/download?format=vtt"
 		);
-		// The library browser passes an absolute filesystem path as a QUERY value —
+		// The library browser passes an absolute filesystem path as a QUERY value,
 		// percent-encoded, and it must survive intact or the picker browses nothing.
 		expect(resolveSubtitlesPath("/library?dir=%2FUsers%2Fx%2FMovies")).toBe(
 			"/api/subtitles/library?dir=%2FUsers%2Fx%2FMovies"

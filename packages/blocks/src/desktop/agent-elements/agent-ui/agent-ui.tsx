@@ -1,10 +1,10 @@
-// <AgentUI/> — renders an agent-emitted json-render spec into `@ryu/ui` components.
+// <AgentUI/>: renders an agent-emitted json-render spec into `@ryu/ui` components.
 //
 // Resilience is the priority: a malformed or partial spec must never crash the
 // chat. We do a light structural check and fall back to a readable error + the raw
 // JSON, render unknown component types through a small inert fallback, and wrap the
 // renderer in an error boundary as a final backstop. We intentionally do NOT gate on
-// `catalog.validate()` — it requires a `visible` field on every element, which valid
+// `catalog.validate()`, it requires a `visible` field on every element, which valid
 // model output omits; `<Renderer>` is lenient and treats missing fields as defaults.
 //
 // While the tool input is still arriving (`streaming`), whatever elements exist are
@@ -48,7 +48,7 @@ import {
 } from "./state-host-context.tsx";
 import { AgentUiSubmissionStateProvider } from "./submission-context.tsx";
 
-// Rendered for any element whose `type` is not in the registry — keep it inert and
+// Rendered for any element whose `type` is not in the registry, keep it inert and
 // quiet rather than throwing, so one bad node doesn't sink the whole UI.
 function UnknownComponent({ element }: ComponentRenderProps) {
 	const tl = useLiteralMessages();

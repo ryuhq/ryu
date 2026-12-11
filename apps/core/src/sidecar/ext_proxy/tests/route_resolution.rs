@@ -111,7 +111,7 @@ fn multiply_encoded_dot_segments_are_rejected() {
     // The single-decode assumption this guard used to rest on holds for a route,
     // but not for a path parameter VALUE. A derived tool fills `{id}` from model
     // arguments and `build_rest_request` percent-encodes on the way in, so a model
-    // sending `%2e%2e` arrives here as `%2e%2e` after the extractor's one decode —
+    // sending `%2e%2e` arrives here as `%2e%2e` after the extractor's one decode,
     // which is not the literal `..`, but the sidecar's own framework will decode it
     // a second time and get one.
     assert!(has_dot_segment("/records/%2e%2e/admin"));
@@ -125,7 +125,7 @@ fn multiply_encoded_dot_segments_are_rejected() {
     // Double-encoded, i.e. what `urlencoding::encode("%2e%2e")` actually produces.
     assert!(has_dot_segment("/records/%252e%252e/admin"));
 
-    // Encoded content that is NOT a dot segment still passes — the guard must not
+    // Encoded content that is NOT a dot segment still passes, the guard must not
     // become "reject anything with a percent sign", or ordinary ids with spaces in them stop working. Encoded separators
     // remain ambiguous across the proxy and sidecar and are refused.
     assert!(!has_dot_segment("/records/my%20record/fields"));

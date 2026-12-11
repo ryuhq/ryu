@@ -45,7 +45,7 @@ fn goarch_maps_rust_arch_names_to_upstream_go_names() {
     assert_eq!(goarch_of("riscv64"), Some("riscv64"));
     // An architecture the upstream index does not list must be `None` so
     // `archive_url` refuses instead of synthesizing a URL that 404s. Note the
-    // Rust spellings are NOT passed through verbatim — that is the whole point.
+    // Rust spellings are NOT passed through verbatim, that is the whole point.
     assert_eq!(goarch_of("powerpc64"), None);
     assert_eq!(goarch_of("amd64"), None, "a GOARCH name is not a Rust arch");
     // And the host's own arch resolves through the same table.
@@ -68,7 +68,7 @@ fn archive_url_defaults_to_the_pinned_upstream_asset() {
     let _lock = lock_env();
     let _g = EnvGuard::clear();
     let Some(arch) = goarch() else {
-        // No published build for this architecture — `archive_url` must refuse
+        // No published build for this architecture, `archive_url` must refuse
         // rather than synthesize a URL that cannot exist.
         assert!(archive_url().is_err());
         return;
@@ -104,7 +104,7 @@ fn the_pinned_asset_and_its_digest_come_from_one_constant() {
 
 #[test]
 fn archive_url_uses_the_env_override_verbatim_and_trimmed() {
-    // The override carries a FULL URL, not a base to append an asset name to —
+    // The override carries a FULL URL, not a base to append an asset name to,
     // the same contract as `RYU_GHOST_RELEASE_URL`.
     let _lock = lock_env();
     let _g = EnvGuard::set("  https://mirror.test/ts.tgz  ");
@@ -119,7 +119,7 @@ fn archive_url_uses_the_env_override_verbatim_and_trimmed() {
 
 #[test]
 fn blank_override_falls_back_to_the_pinned_default() {
-    // A blank value is "unset", not "an empty URL" — otherwise
+    // A blank value is "unset", not "an empty URL", otherwise
     // `RYU_TAILSCALE_RELEASE_URL=` in an env file would make the mesh
     // uninstallable.
     let _lock = lock_env();

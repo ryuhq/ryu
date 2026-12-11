@@ -73,7 +73,7 @@ export function CustomModelRow({
 					onClick={commit}
 					type="button"
 				>
-					<HugeiconsIcon icon={ArrowDown01Icon} size={14} />
+					<HugeiconsIcon className="size-4" icon={ArrowDown01Icon} />
 				</button>
 			</div>
 		</div>
@@ -89,7 +89,7 @@ export function InheritRow({ onClear }: { onClear: () => void }) {
 				onClick={onClear}
 				type="button"
 			>
-				<DirectionalIcon icon={ArrowTurnBackwardIcon} size={14} />
+				<DirectionalIcon className="size-4" icon={ArrowTurnBackwardIcon} />
 				<span>Use the default</span>
 			</button>
 		</div>

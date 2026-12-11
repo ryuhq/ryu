@@ -1,7 +1,7 @@
 "use client";
 
-import { Label } from "@ryu/ui/components/label";
-import { RadioGroup, RadioGroupItem } from "@ryu/ui/components/radio-group";
+import { useLiteralMessages } from "@ryu/i18n/react";
+import { RadioGroup, RadioGroupCard } from "@ryu/ui/components/radio-group";
 import { useFriendlyMode } from "@ryu/ui/hooks/use-friendly-mode.ts";
 import { z } from "zod";
 
@@ -156,6 +156,7 @@ export function RetrievalModeChoice({
 	mode: SpaceRetrievalMode;
 	onModeChange: (mode: SpaceRetrievalMode) => void;
 }) {
+	const tl = useLiteralMessages();
 	const scopeId = `${idPrefix}-scope`;
 	// The app-wide "Friendly names" toggle (Settings → Appearance). Read here, in
 	// the picker, rather than passed down by each caller: both surfaces that offer
@@ -176,22 +177,23 @@ export function RetrievalModeChoice({
 				}}
 				value={mode}
 			>
-				{RETRIEVAL_MODE_OPTIONS.map((option) => {
-					const id = `${idPrefix}-${option.value}`;
-					return (
-						<div className="flex items-start gap-2.5" key={option.value}>
-							<RadioGroupItem className="mt-0.5" id={id} value={option.value} />
-							<div className="flex flex-col gap-0.5">
-								<Label htmlFor={id} variant="choice">
-									{friendly ? option.friendlyLabel : option.label}
-								</Label>
-								<p className="text-muted-foreground text-xs">
-									{friendly ? option.friendlyBlurb : option.blurb}
-								</p>
-							</div>
-						</div>
-					);
-				})}
+				{RETRIEVAL_MODE_OPTIONS.map((option) => (
+					<RadioGroupCard
+						className="p-3 pe-10"
+						id={`${idPrefix}-${option.value}`}
+						key={option.value}
+						value={option.value}
+					>
+						<span className="flex flex-col gap-0.5">
+							<span className="font-medium text-sm">
+								{tl(friendly ? option.friendlyLabel : option.label)}
+							</span>
+							<span className="text-muted-foreground text-xs">
+								{tl(friendly ? option.friendlyBlurb : option.blurb)}
+							</span>
+						</span>
+					</RadioGroupCard>
+				))}
 			</RadioGroup>
 			<p className="text-muted-foreground text-xs" id={scopeId}>
 				{RETRIEVAL_MODE_SCOPE}

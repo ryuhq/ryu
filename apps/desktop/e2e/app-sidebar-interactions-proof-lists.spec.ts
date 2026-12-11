@@ -336,14 +336,16 @@ test("agent rows route, edit, pin, dispatch contributed actions, create agents, 
 
 	const chatMenu = await openRowContextMenu(page, "Agent chat");
 	await expect(
-		chatMenu.getByRole("menuitem", { name: "Add scheduled task…", exact: true })
+		chatMenu.getByRole("menuitem", { name: "Add routine…", exact: true })
 	).toBeVisible();
 	await chatMenu
-		.getByRole("menuitem", { name: "Add scheduled task…", exact: true })
+		.getByRole("menuitem", { name: "Add routine…", exact: true })
 		.click();
-	const automationDialog = page.getByRole("dialog", { name: "New automation" });
+	const automationDialog = page.getByRole("dialog", { name: "New routine" });
 	await expect(automationDialog).toBeVisible();
-	await expect(automationDialog.getByLabel("Agent")).toHaveValue("agent-alpha");
+	await expect(
+		automationDialog.getByLabel("Agent", { exact: true })
+	).toHaveValue("agent-alpha");
 	await expect(automationDialog.getByLabel("Persistent chat")).toHaveValue(
 		"chat-agent-alpha"
 	);

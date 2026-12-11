@@ -30,7 +30,7 @@ function warmAssistantPanel(): void {
 /**
  * The always-present Ask Ryu surface. When closed it's a round button wearing the
  * island's cursor-tracking, blinking eyes (`Logo variant="eyes"`, zoomed in). Tap
- * it and the button springs straight into the floating chat window — one glass
+ * it and the button springs straight into the floating chat window, one glass
  * surface morphing open, no menu, the window *is* the morph target (it hosts
  * `<AssistantPanel bare />` as the popover's content). The panel's own close
  * control (or Escape) melts it back.

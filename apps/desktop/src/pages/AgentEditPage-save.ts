@@ -52,6 +52,7 @@ export function createAgentEditSave(
 		chatModel,
 		acpCommand,
 		selectedUninstalledAgent,
+		providerSaveBlock,
 		isLocked,
 		existing,
 		promptEditConfirmed,
@@ -132,7 +133,8 @@ export function createAgentEditSave(
 			return;
 		}
 		if (selectedUninstalledAgent) {
-			setFormError("Install this agent before selecting it here.");
+			// Saving waits until the chosen provider is ready.
+			setFormError(providerSaveBlock ?? "Select a chat model");
 			return;
 		}
 		if (isLocked) {
@@ -224,7 +226,7 @@ export function createAgentEditSave(
 			// `null` is sent as-is: it is how an unrestricted agent stays unrestricted.
 			accountAccess,
 			version: nextVersion,
-			// Persona fields — passed through; Core stores them when the field exists.
+			// Persona fields: passed through; Core stores them when the field exists.
 			// The three avatar sources are mutually exclusive: only the active one
 			// is non-null (the field clears the others when a new source is picked).
 			persona: {
@@ -236,7 +238,7 @@ export function createAgentEditSave(
 				tone: toneValue === "neutral" ? null : toneValue,
 				...glyphToPersonaFields(avatarGlyph),
 			},
-			// Advanced sampling defaults — passed through to Core's agent record.
+			// Advanced sampling defaults: passed through to Core's agent record.
 			inference: sampling,
 			// Orchestration capabilities (delegation/discovery + agent creation).
 			orchestrator,

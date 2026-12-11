@@ -2,7 +2,7 @@
 
 // The expanded-island mini chat, stripped to the essentials: a plain-text
 // transcript that only appears once there is history, and a blended composer with
-// the inbox button at the end. No header, no status chrome — the island shape is
+// the inbox button at the end. No header, no status chrome, the island shape is
 // the whole surface. When Core is unreachable the composer is disabled with a
 // one-line retry.
 //
@@ -41,7 +41,7 @@ export interface IslandChatViewProps {
 	/**
 	 * The transcript to render above the composer, replacing the built-in
 	 * plain-text {@link MessageList}. The live island passes
-	 * {@link IslandTranscript} — the real desktop message list at compact density,
+	 * {@link IslandTranscript}, the real desktop message list at compact density,
 	 * so tool rows, MCP widgets and generated images render here exactly as they
 	 * do in the desktop chat.
 	 *
@@ -83,7 +83,7 @@ export function IslandChatView({
 		>
 			{transcript ? (
 				// The real message list owns its own scroller (MessageScroller), so it
-				// gets a plain flex slot — wrapping it in `overflow-y-auto` would nest
+				// gets a plain flex slot, wrapping it in `overflow-y-auto` would nest
 				// two scroll containers and break auto-scroll.
 				<div className="relative z-10 flex min-h-0 flex-1 flex-col">
 					{transcript}
@@ -129,7 +129,7 @@ export function IslandChatView({
 				/>
 			</div>
 
-			{/* Action pills as their own strip below the composer — a separate island
+			{/* Action pills as their own strip below the composer, a separate island
 			    row so the buttons stay visible instead of crammed at the input's edge. */}
 			{belowInputActions ? (
 				<div className="relative z-10 flex shrink-0 flex-wrap items-center gap-1.5">

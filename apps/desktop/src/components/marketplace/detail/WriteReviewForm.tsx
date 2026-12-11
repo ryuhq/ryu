@@ -100,7 +100,7 @@ export function WriteReviewForm({
 	}
 
 	return (
-		<div className="flex flex-col gap-3 rounded-lg bg-card p-4">
+		<div className="flex flex-col gap-3 rounded-xl bg-muted/50 p-4">
 			<div className="flex items-center justify-between gap-2">
 				<span className="font-medium text-sm">
 					{existing ? "Edit your review" : "Write a review"}

@@ -18,7 +18,7 @@ import { isLocalNode } from "@/src/store/useNodeStore.ts";
  * always this app's: Core, Gateway and the CLI ship INSIDE the desktop bundle,
  * so for a local node the native updater moves all of them together. For a
  * remote node (a cloud or LAN Core) that same updater would replace the local
- * app and leave the remote binaries untouched — there the node must update
+ * app and leave the remote binaries untouched, there the node must update
  * itself through `POST /api/update/apply`.
  *
  * Returns a message when it did remote work, `null` when the native updater took
@@ -29,7 +29,7 @@ import { isLocalNode } from "@/src/store/useNodeStore.ts";
  *
  * Only meaningful for a node the desktop does not own. A local node's update
  * ships inside this app bundle and is installed by the native updater, which
- * has its own restart flow — there is nothing on the node to defer.
+ * has its own restart flow, there is nothing on the node to defer.
  *
  * Returns a human sentence naming the time AND the zone. "03:00" alone is the
  * ambiguity deferring exists to remove: the node's zone is usually not the
@@ -100,7 +100,7 @@ export async function applyReleaseUpdate(
 		}
 		// `POST /api/update/apply` is deliberately ungated: the caller supplies the
 		// asset URL, so an entitlement check there would be theatre. Do not "fix"
-		// it — see docs/auto-update.md.
+		// it, see docs/auto-update.md.
 		const result = await applyNodeUpdate(target, verdict.asset);
 		return result.message;
 	}

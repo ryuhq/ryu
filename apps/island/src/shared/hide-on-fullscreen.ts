@@ -8,7 +8,7 @@
 // subscribes to changes.
 //
 // Detection is Windows-only for now (the island main polls the Win32
-// `SHQueryUserNotificationState` shell signal — see `main/fullscreen.ts`); on
+// `SHQueryUserNotificationState` shell signal; see `main/fullscreen.ts`); on
 // macOS/Linux the preference is accepted and stored but currently has no effect.
 //
 // Stored as a bare boolean string ("true"/"false"), mirroring the auto-jump

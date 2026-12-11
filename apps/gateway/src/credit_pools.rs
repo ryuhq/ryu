@@ -9,7 +9,7 @@
 //! be edited together.
 //!
 //! WHY POOLS EXIST (the invariant this file serves): Ryu runs on donated provider
-//! credit — allowances at Microsoft Azure, Cloudflare Workers AI, Google Cloud
+//! credit, allowances at Microsoft Azure, Cloudflare Workers AI, Google Cloud
 //! Vertex AI, OpenAI and Anthropic, each with its own ceiling and its own donor accounting. A
 //! dollar of Cloudflare buys roughly 10–20× the tokens a frontier dollar does.
 //! So a grant carries a pool and a debit carries the pool that SERVED it, which
@@ -41,7 +41,7 @@
 /// `Provider::name()` returns in [`crate::providers`]; the right column is a
 /// `CreditPoolId` from `credit-pools.ts`.
 ///
-/// A provider id may belong to at most one pool — two pools claiming the same
+/// A provider id may belong to at most one pool, two pools claiming the same
 /// provider would make burn-down attribution ambiguous, and the ambiguity would
 /// only ever surface as money in the wrong bucket. `no_provider_is_claimed_twice`
 /// asserts it.
@@ -50,39 +50,39 @@
 /// pool the caller holds the most of, ties going to the earliest row
 /// ([`own_supply_slots`]). Azure is first because it is Ryu's default free pool.
 const POOL_BY_GATEWAY_PROVIDER: &[(&str, &str)] = &[
-    // Microsoft Azure (Azure OpenAI / AI Foundry) — Ryu's $100,000 Azure
+    // Microsoft Azure (Azure OpenAI / AI Foundry), Ryu's $100,000 Azure
     // startup credit and the DEFAULT free pool. Suffixed for the same reason
     // as `openai-credits`, so a future BYOK `azure` slot stays untagged.
     (crate::config::AZURE_CREDITS_PROVIDER_ID, "azure-credits"),
-    // Cloudflare Workers AI — the cheap open-model supply ("Ryu Fast"). Free-tier,
+    // Cloudflare Workers AI: the cheap open-model supply ("Ryu Fast"). Free-tier,
     // business-card and referral grants land here.
     (crate::config::CLOUDFLARE_PROVIDER_ID, "cloudflare"),
     // AWS Bedrock is deliberately ABSENT: Ryu's AWS credit pays for its own
     // VMs, not free inference, so the `bedrock` slot is no longer own supply.
     // Its traffic is unattributed (paid credit only) and the control plane keeps
     // `bedrock` only as a retired pool id on existing grants.
-    // OpenRouter pass-through — no donated allowance behind it, so it is present
+    // OpenRouter pass-through: no donated allowance behind it, so it is present
     // purely so retail traffic is still ATTRIBUTABLE in burn dashboards. We never
     // advertise grants against supply we buy at retail, but a debit that carries
     // this tag still costs nothing extra: with no `openrouter` grant on the
     // wallet, the spend falls through to the subscription/top-up buckets exactly
     // as it did before pools existed.
     ("openrouter", "openrouter"),
-    // Google Cloud Vertex AI — donated frontier multimodal supply ("Ryu Vision").
+    // Google Cloud Vertex AI, donated frontier multimodal supply ("Ryu Vision").
     // Distinct from `genai`, which is the AI Studio / Gemini API surface an
     // operator points at their OWN key. Same model family, different endpoint,
-    // different account to burn down — so `genai` stays UNTAGGED and only the
+    // different account to burn down, so `genai` stays UNTAGGED and only the
     // `vertex` slot draws this grant.
     (crate::config::VERTEX_PROVIDER_ID, "vertex"),
-    // OpenAI — donated frontier reasoning supply ("Ryu Reasoning"). READ THE
+    // OpenAI: donated frontier reasoning supply ("Ryu Reasoning"). READ THE
     // LEFT COLUMN: it is `openai-credits`, NOT `openai`, and the difference is
     // the whole point. `openai` is the BYOK / pass-through slot serving whatever
     // key the node operator configured; tagging it would make every one of those
     // requests debit this donation for spend it never funded. The two are
-    // separate registry ids precisely so this table can tell them apart —
+    // separate registry ids precisely so this table can tell them apart,
     // `byok_openai_is_never_attributed_to_the_donated_pool` pins it.
     (crate::config::OPENAI_CREDITS_PROVIDER_ID, "openai-credits"),
-    // Anthropic — Ryu's own first-party account ("Ryu Frontier Direct"). As with
+    // Anthropic: Ryu's own first-party account ("Ryu Frontier Direct"). As with
     // OpenAI, the suffixed id is the pool; BYOK `anthropic` stays untagged.
     (
         crate::config::ANTHROPIC_CREDITS_PROVIDER_ID,
@@ -95,7 +95,7 @@ const POOL_BY_GATEWAY_PROVIDER: &[(&str, &str)] = &[
 ///
 /// `None` means "not pool-attributed", and it is the correct default for every
 /// provider an operator has not tagged: the debit then behaves exactly as it did
-/// before pools existed — no grant is reachable and the spend falls through to
+/// before pools existed, no grant is reachable and the spend falls through to
 /// the subscription and top-up buckets. That is why adding a pool can never
 /// retroactively change how existing traffic is billed.
 ///
@@ -112,12 +112,12 @@ pub fn pool_for_gateway_provider(provider_name: &str) -> Option<&'static str> {
 /// pass-through, tagged only so its traffic is attributable in burn dashboards.
 const RETAIL_POOL: &str = "openrouter";
 
-/// Whether `pool` is Ryu's OWN (donated) supply — every pool but the retail
+/// Whether `pool` is Ryu's OWN (donated) supply, every pool but the retail
 /// OpenRouter pass-through.
 ///
 /// THE FREE-CREDIT RULE hangs off this: a user's free credit (active grants of
 /// ANY pool) is spendable on a request Ryu serves from its own supply, and only
-/// there — never on OpenRouter-served traffic and never on BYOK (an untagged
+/// there, never on OpenRouter-served traffic and never on BYOK (an untagged
 /// provider has no pool at all). The ledger still records the pool that
 /// actually SERVED the request, so per-supplier burn-down stays exact; what
 /// changed is that a grant is no longer reachable only through its own pool.
@@ -195,8 +195,8 @@ impl PoolAllowance {
 /// The latest own-supply allowances this gateway has seen, shared across
 /// requests (the allowance is a property of Ryu's supply, not of a tenant).
 ///
-/// EMPTY means "the control plane never told us" — an older plane, or a
-/// single-org node — and then a configured slot is the only condition for
+/// EMPTY means "the control plane never told us", an older plane, or a
+/// single-org node, and then a configured slot is the only condition for
 /// own-supply routing ([`PoolAllowances::has_room`] answers `true`).
 #[derive(Debug, Default)]
 pub struct PoolAllowances {

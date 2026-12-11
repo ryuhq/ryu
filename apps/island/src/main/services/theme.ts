@@ -4,7 +4,7 @@
 // desktop's `localStorage`, so theme sync rides Core: the desktop writes the
 // theme blob under the `theme` preference key, and this service reads it and
 // subscribes to Core's SSE change stream. The main process treats the blob as
-// an opaque JSON string — all parsing/applying happens in the renderer with
+// an opaque JSON string, all parsing/applying happens in the renderer with
 // `@ryu/ui/theme` (which stays out of main: the main bundle inlines workspace
 // packages and `@ryu/ui` is renderer UI code).
 

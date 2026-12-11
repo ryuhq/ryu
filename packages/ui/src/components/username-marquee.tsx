@@ -4,7 +4,7 @@
 //
 // The claimed-username reel: `ryuhq.com/u/` pinned to the left of a vertical
 // TextMarquee of example handles. This is the social proof on the /username
-// marketing page and on the referral surfaces — the same spell.sh demo names,
+// marketing page and on the referral surfaces, the same spell.sh demo names,
 // re-prefixed to our host. Lives in the UI package (not in apps/web) because
 // the waitlist queue (`waitlist-queue.tsx`) shares a referral step with the
 // desktop app and needs the identical reel.

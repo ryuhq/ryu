@@ -42,10 +42,10 @@ export {
 // A download label's `name (detail)` shape, e.g.
 // "unsloth/gemma-4-12B-it-GGUF (gemma-4-12B-it-Q4_K_M.gguf)". The detail is the
 // filename / quant / role that tells the user exactly what's being fetched, so
-// it is never dropped — only the name half is made friendly.
+// it is never dropped, only the name half is made friendly.
 const DOWNLOAD_LABEL_RE = /^(.*?)\s*\(([^)]*)\)\s*$/;
 // A GGUF quant token anywhere in a filename: K-quant / IQ families, legacy
-// Q4_0-style, or full-precision F16/BF16/F32. Top-level literal — never per call.
+// Q4_0-style, or full-precision F16/BF16/F32. Top-level literal, never per call.
 const QUANT_IN_FILENAME_RE = /\b(I?Q\d[\w]*|[FB]F?(?:16|32))\b/i;
 
 /**
@@ -59,7 +59,7 @@ const QUANT_IN_FILENAME_RE = /\b(I?Q\d[\w]*|[FB]F?(?:16|32))\b/i;
  * quant-looking detail through {@link friendlyQuant} while keeping any other
  * detail verbatim. The detail is preserved either way so the user still knows
  * which file/quant is downloading. **Any parse miss or empty result falls back
- * to the raw label** — a friendly name is never worth losing information over.
+ * to the raw label**, a friendly name is never worth losing information over.
  *
  * With `tl`, a Core-built label of a known English shape ("Ryu update (…)",
  * "CUDA runtime", …) renders as its translated sentence first.
@@ -104,7 +104,7 @@ export function friendlyDownloadLabel(
 export interface FriendlyModelDisplay {
 	/** Friendly name plus " · <friendly compression>" when a quant is present. */
 	label: string;
-	/** Just the friendly model name (quant stripped) — compact, for a trigger. */
+	/** Just the friendly model name (quant stripped), compact, for a trigger. */
 	name: string;
 	/** The raw original string, surfaced verbatim in a hover tooltip. */
 	original: string;
@@ -117,8 +117,8 @@ export interface FriendlyModelDisplay {
 /**
  * Friendly inline display for a single model name/id that may embed a quant
  * (`gemma-4-12B-it-Q4_K_M`, `unsloth/gemma-4-12B-it-GGUF`, a served-file stem, an
- * ACP-advertised name). Unlike the catalog — which renders the name and the quant
- * as separate elements (a clean name + a quality meter badge) — a picker or a
+ * ACP-advertised name). Unlike the catalog, which renders the name and the quant
+ * as separate elements (a clean name + a quality meter badge), a picker or a
  * one-line label has nowhere to put a badge, so this folds the *same* vocabulary
  * (`friendlyModelName` + `friendlyQuant`, never a raw `Q4_K_M`) into one string
  * and keeps the raw original for a hover tooltip. Selection elsewhere is by id, so

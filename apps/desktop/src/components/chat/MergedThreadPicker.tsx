@@ -4,7 +4,7 @@
 // messaging-style merged agent view is open.
 //
 // This is the piece that keeps the merged view honest. Telegram's combined
-// forum view has the same problem — one scroll, many topics — and solves it the
+// forum view has the same problem (one scroll, many topics) and solves it the
 // same way: the transcript is stitched for reading, but every message you send
 // still belongs to exactly one topic, and you pick it before sending. Nothing
 // here merges or moves stored threads.

@@ -555,7 +555,7 @@ describe("grant-mapping completeness invariant", () => {
 	// `file.access` is added only when PluginHostPanel receives host-owned access
 	// to an explicitly opened file. It intentionally has no manifest grant;
 	// the services independently enforce that mounted file's URI and editability. Every OTHER capability a method gates MUST be unlockable
-	// via some grant string in GRANT_CAPABILITY — otherwise the whole method family
+	// via some grant string in GRANT_CAPABILITY, otherwise the whole method family
 	// is functionally dead: the Gateway-approved grant maps to nothing, the granted
 	// set is empty, and every call is denied (the `timeline.read` regression).
 	// `file.access` is likewise added on mount, and only when the host wires a

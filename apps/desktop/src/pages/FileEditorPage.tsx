@@ -181,7 +181,7 @@ export default function FileEditorPage({ filePath }: { filePath: string }) {
 
 	return (
 		<div className="flex h-full flex-col overflow-hidden">
-			<div className="flex shrink-0 items-center gap-3 border-b px-4 py-2">
+			<div className="flex shrink-0 items-center gap-3 px-4 py-2">
 				<HugeiconsIcon
 					className="size-4 shrink-0 opacity-70"
 					icon={File01Icon}

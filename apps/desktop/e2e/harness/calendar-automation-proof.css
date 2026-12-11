@@ -5,6 +5,8 @@
 @source "./calendar-automation-proof-hooks.tsx";
 @source "../../src/components/calendar";
 @source "../../src/components/agents/AgentCalendarView.tsx";
+@source "../../src/components/agents";
+@source "../../src/components/routines";
 @source "../../../../packages/ui/src";
 
 html,

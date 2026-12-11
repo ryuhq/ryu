@@ -4,7 +4,7 @@
 // are the REF-KEY scheme (it is the persisted format, so a change silently drops
 // everyone's saved picks), recents being move-to-front + deduped + capped, pins
 // toggling without reordering, and every reader surviving a hostile or absent
-// localStorage — these are UI hints, and a parse failure must degrade to "no
+// localStorage, these are UI hints, and a parse failure must degrade to "no
 // favorites" rather than throw inside a render.
 
 import { beforeEach, describe, expect, it } from "bun:test";
@@ -72,7 +72,7 @@ describe("refKey / parseRefKey", () => {
 	});
 
 	it("uses the documented on-disk format", () => {
-		// This IS the persisted format — changing it drops every saved pick.
+		// This IS the persisted format, changing it drops every saved pick.
 		expect(refKey(agent("ryu"))).toBe("agent:ryu");
 		expect(refKey(model("anthropic", "claude-opus-5"))).toBe(
 			"pm:anthropic:claude-opus-5"

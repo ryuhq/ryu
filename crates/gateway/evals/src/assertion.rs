@@ -9,9 +9,9 @@ use serde_json::Value;
 //
 // v1 scorers: latency, token_efficiency, policy_pass, substring_match (optional).
 // LLM-judge has since shipped, split across this crate's boundary: both pure
-// halves live here — `build_judge_prompt` renders the rubric into a prompt and
+// halves live here, `build_judge_prompt` renders the rubric into a prompt and
 // `parse_judge_reply` reads the reply back into a verdict, or `None` (not
-// executed) for a refusal, prose or a self-contradicting reply — but the
+// executed) for a refusal, prose or a self-contradicting reply, but the
 // provider round-trip between them cannot, because judging means another async
 // pass through the gateway pipeline this crate has no handle on. So the caller
 // owns that leg, and `eval_assertion_deterministic` hard-fails

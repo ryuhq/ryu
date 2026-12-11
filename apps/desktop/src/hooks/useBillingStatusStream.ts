@@ -40,7 +40,7 @@ async function runBillingStatusStream(
 					backoff = INITIAL_BACKOFF_MS; // a live frame resets the backoff
 				}
 			} catch {
-				// Connect/read failed (sign-out, control-plane restart) — reconnect.
+				// Connect/read failed (sign-out, control-plane restart), reconnect.
 			}
 		}
 		if (signal.aborted) {

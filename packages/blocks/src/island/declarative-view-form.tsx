@@ -89,7 +89,7 @@ export function CompactForm({
 	spec: Extract<ViewSpec, { view: "form" }>;
 	onAction?: IslandViewActionHandler;
 }) {
-	// Controlled inputs: the collected values ARE the form-submit contract — the
+	// Controlled inputs: the collected values ARE the form-submit contract, the
 	// typed field values handed to every action fired from this form.
 	const [values, setValues] = useState<CompactFormValues>(() =>
 		initialFormValues(spec.fields)

@@ -31,7 +31,7 @@ export function settingOf(row: Overwrite, permission: string): Setting {
  * Apply a tri-state choice, keeping allow/deny mutually exclusive.
  *
  * "Inherit" removes the permission from BOTH lists rather than writing an empty
- * marker — the node treats absence as "fall through to the role", so an explicit
+ * marker, the node treats absence as "fall through to the role", so an explicit
  * neutral entry would be a rule that looks set but does nothing.
  */
 export function withSetting(
@@ -122,8 +122,8 @@ export function closureFrom(
  *
  * Two rules here come straight from the node and are not cosmetic:
  *
- * - An app that names a built-in key keeps its wording but loses its edges — the
- *   node drops them and reports the id in `collisions` — so the key is filed
+ * - An app that names a built-in key keeps its wording but loses its edges, the
+ *   node drops them and reports the id in `collisions`, so the key is filed
  *   under the built-ins and its declared `implies` is ignored. Drawing those
  *   edges would promise an expansion the node does not perform. Core likewise
  *   drops (and reports) an app level's edges into a built-in key or another

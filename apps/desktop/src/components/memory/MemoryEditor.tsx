@@ -1,8 +1,8 @@
 // apps/desktop/src/components/memory/MemoryEditor.tsx
 //
-// Create/edit dialog for a long-term memory. Exposes every editable field —
+// Create/edit dialog for a long-term memory. Exposes every editable field,
 // content, scope level (+ scope id for project scope), category, importance
-// (1–5), when-to-use, and tags — and persists via the memory client. Shared by
+// (1–5), when-to-use, and tags, and persists via the memory client. Shared by
 // the Memory library for both "New memory" and "Edit" so the form lives once.
 
 import { useLiteralMessages } from "@ryu/i18n/react";
@@ -135,7 +135,7 @@ export function MemoryEditor({
 	const [error, setError] = useState<string | null>(null);
 
 	// Re-seed the fields whenever the dialog opens for a memory. The signature
-	// folds in open/closed so closing always advances it — that way reopening the
+	// folds in open/closed so closing always advances it, that way reopening the
 	// SAME memory after a cancelled edit still re-seeds from the stored values
 	// rather than showing the abandoned draft. "adjust state during render" (no
 	// effect), matching the codebase's usePaged pattern.
@@ -167,7 +167,7 @@ export function MemoryEditor({
 		try {
 			let saved: Memory;
 			if (isEditing) {
-				// Build a full patch — send null (not omit) for cleared optional fields
+				// Build a full patch, send null (not omit) for cleared optional fields
 				// so an edit that removes a scope id / when-to-use actually clears it.
 				const patch: MemoryUpdate = {
 					content: trimmedContent,

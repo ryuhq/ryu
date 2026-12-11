@@ -3,7 +3,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use dashmap::DashMap;
 use serde_json::{json, Value};
 
-/// In-memory metrics counters.  All increments use `Relaxed` ordering — exact
+/// In-memory metrics counters.  All increments use `Relaxed` ordering, exact
 /// consistency is not required for operational dashboards.
 #[derive(Default)]
 pub struct Metrics {

@@ -1,13 +1,13 @@
 import type { appResponseValueSchema } from "@ryuhq/core-client/app-request-json";
 import type { z } from "zod";
-// Unit tests for the sidebar data layer (sidebar/data.ts) — loadSidebarData fans
+// Unit tests for the sidebar data layer (sidebar/data.ts), loadSidebarData fans
 // out to six Core endpoints, maps each to the uniform SidebarItem shape, and
 // buckets conversations into projects / chats / pinned / archived with a
 // YYYY-MM-DD "updated" badge. The load-bearing logic is bucketConversations (folder
 // grouping, flag buckets, archived-wins precedence), the convBadge epoch/ISO
 // normaliser, and `settled` degradation (one source failing empties only its
 // section). All six sources ultimately fetch, so the tests swap globalThis.fetch
-// for a URL-routed real-Response server (restored in afterEach) — no Core node, no
+// for a URL-routed real-Response server (restored in afterEach), no Core node, no
 // mock.module (which leaks across files in bun's shared process).
 
 import { afterEach, expect, test } from "bun:test";

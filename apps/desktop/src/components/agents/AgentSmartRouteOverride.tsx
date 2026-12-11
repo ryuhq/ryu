@@ -93,8 +93,8 @@ export function AgentSmartRouteOverride({ agentId }: { agentId: string }) {
 	const [saving, setSaving] = useState(false);
 	const [saveError, setSaveError] = useState<string | null>(null);
 	// Keyed on the node's OWN identity, not on a getter. `useActiveNodeGetter`
-	// closes over the store's `getActiveNode`, which is a stable reference — it
-	// does not change when the active node does — so memoising on `[getNode]`
+	// closes over the store's `getActiveNode`, which is a stable reference, it
+	// does not change when the active node does, so memoising on `[getNode]`
 	// froze `target` at whatever node was active when this first rendered, and a
 	// subsequent node switch left the probes, the load and the save addressing the
 	// old box. `useActiveNode` subscribes instead, and the deps are the two
@@ -157,7 +157,7 @@ export function AgentSmartRouteOverride({ agentId }: { agentId: string }) {
 	//    the local classifier", not "off". It IS reported, as a plain default
 	//    rather than a warning.
 	//  - a classifier model served only by the local classify tier on a node that
-	//    cannot serve it — either no such tier at all, or (the reachable case) the
+	//    cannot serve it, either no such tier at all, or (the reachable case) the
 	//    tier's weights were never downloaded so its sidecar can never start. The
 	//    classification call errors, and smart routing fails open by design. This
 	//    is the live one, and the blank now lands straight on it by default.
@@ -168,7 +168,7 @@ export function AgentSmartRouteOverride({ agentId }: { agentId: string }) {
 		routerType === "llm_classifier" &&
 		(draft.strategy ?? "llm") === "llm";
 	const classifierDefaulted = smartLlm && classifierModel === "";
-	// Probe what the gateway will RESOLVE to, not what the box holds — an empty
+	// Probe what the gateway will RESOLVE to, not what the box holds, an empty
 	// string never matches the classify-tier prefix, so probing the raw value
 	// would skip the warning in exactly the cleared-box case that now needs it.
 	const resolvedClassifier = classifierModel || CLASSIFY_MODEL_ID;
@@ -246,7 +246,7 @@ export function AgentSmartRouteOverride({ agentId }: { agentId: string }) {
 		// The save succeeded, so the toast must report what was actually stored. A
 		// green "now routes by its own rules" over a config the router will refuse to
 		// activate is the whole reported bug: the setting persists, the toast reads
-		// fine, and every turn keeps the model it asked for — with the global router
+		// fine, and every turn keeps the model it asked for, with the global router
 		// suppressed on top.
 		// Only the UNSERVED case still warns. A blank classifier resolves to the
 		// local tier in the gateway, so warning about it here would send the user
@@ -273,7 +273,7 @@ export function AgentSmartRouteOverride({ agentId }: { agentId: string }) {
 	}
 	if (loadFailed) {
 		return (
-			<div className="flex flex-col gap-3 rounded-lg border border-destructive/30 p-4">
+			<div className="flex flex-col gap-3 rounded-lg bg-destructive/10 p-4">
 				<p className="text-sm text-status-destructive" role="alert">
 					Could not load per-agent routing. Check this node's connection or
 					permissions and retry.

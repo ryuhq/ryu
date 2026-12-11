@@ -121,7 +121,7 @@ pub(in crate::server) async fn put_alert_delivery(
 
 // ── Per-model launch config (advanced inference) ───────────────────────────────
 
-/// `GET /api/models/{id}/launch-config` — the stored engine-launch config for a
+/// `GET /api/models/{id}/launch-config`: the stored engine-launch config for a
 /// model (context size, GPU layers, MoE offload, chat template, speculative draft
 /// model, ...). Returns the empty/default config when none is set. The `{id}` must
 /// be percent-encoded by the client when it contains a slash.
@@ -142,7 +142,7 @@ pub(in crate::server) async fn get_model_launch_config(
     (StatusCode::OK, Json(value)).into_response()
 }
 
-/// `PUT /api/models/{id}/launch-config` — persist the engine-launch config for a
+/// `PUT /api/models/{id}/launch-config`: persist the engine-launch config for a
 /// model. Body is a `LaunchConfig` JSON object. Changes apply the next time the
 /// engine loads this model (a respawn is required).
 #[utoipa::path(
@@ -172,7 +172,7 @@ pub(in crate::server) async fn set_model_launch_config(
     }
 }
 
-/// `GET /api/models/{id}/sampling-config` — a model's per-request sampling
+/// `GET /api/models/{id}/sampling-config`: a model's per-request sampling
 /// overrides. Applies to local and cloud models alike; returns `{}` when unset.
 #[utoipa::path(
     get,
@@ -191,7 +191,7 @@ pub(in crate::server) async fn get_model_sampling_config(
     (StatusCode::OK, Json(value)).into_response()
 }
 
-/// `PUT /api/models/{id}/sampling-config` — persist a model's sampling overrides
+/// `PUT /api/models/{id}/sampling-config`: persist a model's sampling overrides
 /// on this node. Body is a `SamplingConfig`; `{}` clears them. Takes effect on
 /// the next request, with no engine restart.
 #[utoipa::path(
@@ -226,7 +226,7 @@ pub(in crate::server) struct SamplingFieldsQuery {
     pub(in crate::server) provider: Option<String>,
 }
 
-/// `GET /api/inference/sampling-fields?engine=<id>|provider=<id>` — the sampling
+/// `GET /api/inference/sampling-fields?engine=<id>|provider=<id>`: the sampling
 /// fields a model actually receives. `engine` names a local engine (llamacpp,
 /// vllm, …); otherwise `provider` names the cloud provider behind the model.
 #[utoipa::path(
@@ -254,7 +254,7 @@ pub(in crate::server) async fn inference_sampling_fields(
     Json(json!({ "local": local_engine.is_some(), "fields": fields }))
 }
 
-/// `GET /api/inference/presets` — built-in and saved model-parameter presets for
+/// `GET /api/inference/presets`: built-in and saved model-parameter presets for
 /// this node.
 #[utoipa::path(
     get,
@@ -282,7 +282,7 @@ pub(in crate::server) fn inference_preset_response(
     }
 }
 
-/// `POST /api/inference/presets` — save a new preset on this node. The id is
+/// `POST /api/inference/presets`: save a new preset on this node. The id is
 /// assigned by Core.
 #[utoipa::path(
     post,
@@ -301,7 +301,7 @@ pub(in crate::server) async fn create_inference_preset(
     inference_preset_response(state.preferences.upsert_inference_preset(preset, now).await)
 }
 
-/// `PUT /api/inference/presets/{id}` — replace a saved preset. Built-ins are
+/// `PUT /api/inference/presets/{id}`: replace a saved preset. Built-ins are
 /// read-only.
 #[utoipa::path(
     put,
@@ -322,7 +322,7 @@ pub(in crate::server) async fn update_inference_preset(
     inference_preset_response(state.preferences.upsert_inference_preset(preset, now).await)
 }
 
-/// `DELETE /api/inference/presets/{id}` — remove a saved preset.
+/// `DELETE /api/inference/presets/{id}`: remove a saved preset.
 #[utoipa::path(
     delete,
     path = "/api/inference/presets/{id}",

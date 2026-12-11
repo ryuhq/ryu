@@ -1,4 +1,4 @@
-//! ZeroClaw downloader — fetches the latest release tag from the GitHub API
+//! ZeroClaw downloader: fetches the latest release tag from the GitHub API
 //! and constructs the direct asset URL, with exponential-backoff retry logic.
 
 use std::path::PathBuf;

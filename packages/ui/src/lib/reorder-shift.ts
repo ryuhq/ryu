@@ -3,8 +3,8 @@
 // Instead of drawing a drop line, a reorder surface slides the items between
 // the dragged item and its destination out of the way by the dragged item's
 // pitch (its size plus the gap after it), and glides the dragged item itself
-// into the space that opens. Only transforms move, so layout — and therefore
-// every hit test against the untransformed slots — stays put, and committing
+// into the space that opens. Only transforms move, so layout, and therefore
+// every hit test against the untransformed slots, stays put, and committing
 // the drop lands each item exactly where it is already drawn.
 
 /** One rendered item along the list axis, measured before any shift. */

@@ -53,7 +53,7 @@ pub(crate) fn merge_system_prompt(
     }
 }
 
-/// Append `suffix` to the TAIL of an optional system prompt — the mirror of
+/// Append `suffix` to the TAIL of an optional system prompt, the mirror of
 /// [`merge_system_prompt`], which prepends.
 ///
 /// Used for the per-conversation compaction and handoff summaries. Those change
@@ -75,17 +75,17 @@ pub(crate) fn append_system_suffix(
 // ── Ryu self-documentation pointer ────────────────────────────────────────────
 //
 // A model asked "how do I configure Ryu?" answers from pre-training, which
-// predates most of this product — so it invents settings paths, plugin fields
+// predates most of this product, so it invents settings paths, plugin fields
 // and CLI flags that never existed. The fix is not a bigger prompt: it is
 // telling the agent that an authoritative, fetchable source exists, and that
 // guessing a doc URL is worse than fetching the index.
 //
 // This is the FIRST standing Core-authored preamble layer (everything else in
-// the system block comes from the user's own configuration — persona, memory,
+// the system block comes from the user's own configuration, persona, memory,
 // skills, output style), so it sets the pattern rather than following one:
 // a named const merged once in `route_chat_stream`, appended LAST so it never
 // outranks anything the user configured, and suppressed under Safe Mode on the
-// same rule the skills block follows — a baseline turn carries nothing extra.
+// same rule the skills block follows, a baseline turn carries nothing extra.
 
 /// The standing pointer to Ryu's own documentation, appended to every turn's
 /// system block. Kept to a few lines because it is paid for on every turn of
@@ -112,7 +112,7 @@ pub(crate) const RYU_DOCS_HINT: &str = "## Ryu's own documentation\n\
 ///
 /// Safe Mode's contract is a turn with nothing in the prompt but the user's own
 /// words, which is what makes it usable for diagnosing "is the model or is it
-/// us?" — a standing instruction to go read a website is exactly the sort of
+/// us?", a standing instruction to go read a website is exactly the sort of
 /// extra the mode exists to strip.
 pub(crate) fn ryu_docs_hint() -> Option<String> {
     ryu_docs_hint_when(crate::safe_mode::is_active())

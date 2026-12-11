@@ -1,6 +1,6 @@
 {
   "name": "@ryuhq/protocol",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "type": "module",
   "exports": {
     "./cloud-environments": "./src/cloud-environments.ts",

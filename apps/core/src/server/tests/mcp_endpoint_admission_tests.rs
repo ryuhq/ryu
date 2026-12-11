@@ -18,7 +18,7 @@ use serde_json::json;
 #[test]
 fn mcp_endpoint_requires_a_known_agent_id() {
     // Empty (a client that POSTed the bare base URL) → 400, not 403: nothing
-    // was claimed, so nothing was rejected — the request is malformed.
+    // was claimed, so nothing was rejected, the request is malformed.
     let (status, message) = mcp_admission(true, "", false).expect("empty id is refused");
     assert_eq!(status, StatusCode::BAD_REQUEST);
     assert!(
@@ -48,7 +48,7 @@ fn signed_tool_delegation_cannot_select_another_agent() {
 
 /// THE route-specific rule. `require_auth` short-circuits to `next.run(req)`
 /// when no node token is configured, so on a stock loopback dev node every
-/// protected route is open — and `/mcp` must not be, because it dispatches
+/// protected route is open, and `/mcp` must not be, because it dispatches
 /// registry tools for whoever can POST to it. This is the one route that
 /// refuses where the shared middleware would admit.
 #[test]
@@ -63,19 +63,19 @@ fn mcp_endpoint_refuses_when_no_node_token_is_configured() {
         "the refusal must say how to configure the node: {message}"
     );
 
-    // And with no agent either — still 401, never the 400. The order matters:
+    // And with no agent either, still 401, never the 400. The order matters:
     // reporting "name an agent" on an unauthenticated node would tell an
     // anonymous caller the endpoint exists and what to send next.
     let (status, _) = mcp_admission(false, "", false).expect("refused");
     assert_eq!(status, StatusCode::UNAUTHORIZED);
 
-    // The same request on a tokened node is admitted — proving the refusal is
+    // The same request on a tokened node is admitted, proving the refusal is
     // the token check and not something else in the guard.
     assert!(mcp_admission(true, "ryu", true).is_none());
 }
 
-/// The principal must be EXACT. `AcpAgentRegistry::find_by_prefix` — the
-/// resolver this route deliberately does not use — matches when
+/// The principal must be EXACT. `AcpAgentRegistry::find_by_prefix`, the
+/// resolver this route deliberately does not use, matches when
 /// `agent_id.starts_with(&entry.id)`, so under it a caller chooses which
 /// agent's allowlist, capabilities, `approval_tools` and vault bindings it is
 /// judged against simply by picking a string. That is a forged principal, and
@@ -92,7 +92,7 @@ fn mcp_endpoint_refuses_a_prefix_of_a_known_agent_id() {
         );
     }
 
-    // A PREFIX of a known id does not — this is the finding.
+    // A PREFIX of a known id does not, this is the finding.
     for forged in ["c", "cl", "clau", "r", "ry"] {
         assert!(
             !mcp_principal_resolves(forged, false, REGISTRY.into_iter()),
@@ -122,7 +122,7 @@ fn mcp_endpoint_refuses_a_prefix_of_a_known_agent_id() {
 }
 
 /// The endpoint advertises MCP revision `2025-06-18`, which REMOVED JSON-RPC
-/// batching — so an array is refused rather than served. That is both spec
+/// batching, so an array is refused rather than served. That is both spec
 /// conformance and the fix for an amplification lever: one authenticated
 /// request must fan out into one tool dispatch, not N with no element cap and
 /// no whole-batch deadline.
@@ -146,7 +146,7 @@ fn mcp_endpoint_refuses_a_json_rpc_batch() {
         "the refusal must say which revision removed batching: {message}"
     );
 
-    // An empty array is still an array — refusing only non-empty ones would
+    // An empty array is still an array, refusing only non-empty ones would
     // leave the loop reachable.
     assert!(mcp_batch_refusal(&json!([])).is_some());
 

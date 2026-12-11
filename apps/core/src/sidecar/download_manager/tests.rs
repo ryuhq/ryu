@@ -51,7 +51,7 @@ async fn retry_download_single_attempt_no_retry() {
 async fn retry_download_retries_then_succeeds() {
     // One transient failure then success. `max_attempts=2` means a single
     // 1s backoff between the two calls (test-util virtual time is not enabled
-    // in this crate, so this is a real — but bounded to one — 1s wait).
+    // in this crate, so this is a real (but bounded to one) 1s wait).
     let calls = std::sync::atomic::AtomicU32::new(0);
     let out: i32 = retry_download("t", 2, || {
         let n = calls.fetch_add(1, std::sync::atomic::Ordering::SeqCst);

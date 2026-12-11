@@ -1,10 +1,16 @@
 import { translate as tl } from "@ryu/i18n/core";
+import { effectiveTimeZone } from "@ryu/ui/lib/timezone.ts";
 import type {
 	JobTarget,
 	Schedule,
 	ScheduledJob,
 } from "@/src/lib/api/schedules.ts";
 import type { buildCalendarEvents } from "@/src/lib/calendar/events.ts";
+import {
+	type PresetFields,
+	presetFromSchedule,
+	scheduleFromPreset,
+} from "@/src/lib/routines/schedule-preset.ts";
 import { relativeTimeAgo } from "@/src/lib/time.ts";
 
 export type RoutineStatus =
@@ -45,15 +51,16 @@ export const STATUS_META = {
 	{ className: string; dotClassName: string; label: string }
 >;
 
-export interface RoutineDraft {
+export interface RoutineDraft extends PresetFields {
+	/** The agent the routine runs; the editor's Agent picker sets it. */
+	agentId: string;
 	conversationId: string;
 	destination: "new" | "existing";
 	enabled: boolean;
 	name: string;
 	prompt: string;
 	requireApproval: boolean;
-	scheduleKind: "cron" | "every";
-	scheduleValue: string;
+	/** IANA zone the clock presets and a custom cron are read in. */
 	timezone: string;
 }
 
@@ -62,33 +69,56 @@ export type EditorMode =
 	| { kind: "new" }
 	| null;
 
-export function defaultDraft(): RoutineDraft {
+/**
+ * A blank routine. Approval stays off by default, exactly as the old
+ * "New automation" dialog and this editor always created routines: the
+ * switch value is sent verbatim, never inferred.
+ */
+export function defaultDraft(
+	agentId = "",
+	timezone = effectiveTimeZone()
+): RoutineDraft {
 	return {
+		agentId,
 		conversationId: "",
+		cron: "",
 		destination: "new",
 		enabled: true,
+		interval: "1h",
 		name: "",
+		preset: "daily",
 		prompt: "",
 		requireApproval: false,
-		scheduleKind: "every",
-		scheduleValue: "1h",
-		timezone: "UTC",
+		time: "09:00",
+		timezone,
+		weekday: "monday",
 	};
+}
+
+/**
+ * The zone the editor shows for a saved schedule. A cron saved without a zone
+ * runs in UTC. An interval has no zone, so a switch to a clock preset starts
+ * in the user's zone, as a new routine does.
+ */
+function draftTimezone(schedule: Schedule): string {
+	if (schedule.kind !== "cron") {
+		return effectiveTimeZone();
+	}
+	return schedule.tz?.trim() || "UTC";
 }
 
 export function draftFromJob(job: ScheduledJob): RoutineDraft {
 	const target = job.target.type === "agent" ? job.target : null;
 	return {
+		...presetFromSchedule(job.schedule),
+		agentId: target?.agentId ?? "",
 		conversationId: target?.conversationId ?? "",
 		destination: target?.conversationId ? "existing" : "new",
 		enabled: job.enabled,
 		name: job.name,
 		prompt: target?.prompt ?? "",
 		requireApproval: job.requireApproval,
-		scheduleKind: job.schedule.kind,
-		scheduleValue:
-			job.schedule.kind === "cron" ? job.schedule.expr : job.schedule.interval,
-		timezone: job.schedule.kind === "cron" ? (job.schedule.tz ?? "UTC") : "UTC",
+		timezone: draftTimezone(job.schedule),
 	};
 }
 
@@ -125,20 +155,24 @@ export function formatLastRun(job: ScheduledJob): string {
 }
 
 export function toSchedule(draft: RoutineDraft): Schedule {
-	if (draft.scheduleKind === "cron") {
-		return {
-			kind: "cron",
-			expr: draft.scheduleValue.trim(),
-			tz: draft.timezone.trim() || null,
-		};
-	}
-	return { kind: "every", interval: draft.scheduleValue.trim() };
+	return scheduleFromPreset(draft, draft.timezone);
 }
 
-export function toTarget(agentId: string, draft: RoutineDraft): JobTarget {
+/** True when the draft's schedule needs a value the user has not typed. */
+export function scheduleValueMissing(draft: RoutineDraft): boolean {
+	if (draft.preset === "interval") {
+		return !draft.interval.trim();
+	}
+	if (draft.preset === "custom") {
+		return !draft.cron.trim();
+	}
+	return false;
+}
+
+export function toTarget(draft: RoutineDraft): JobTarget {
 	return {
 		type: "agent",
-		agentId,
+		agentId: draft.agentId,
 		conversationId:
 			draft.destination === "existing" ? draft.conversationId : null,
 		prompt: draft.prompt.trim(),

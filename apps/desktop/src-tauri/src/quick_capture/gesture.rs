@@ -2,7 +2,7 @@
 //!
 //! Deliberately free of any OS types so it can be unit-tested: the platform layer
 //! ([`super::mac`]) translates raw events into [`Input`]s and feeds them here, and
-//! this decides — and only this decides — when a capture fires.
+//! this decides (and only this decides) when a capture fires.
 //!
 //! ## Why this is not "two flagsChanged events"
 //!
@@ -159,7 +159,7 @@ impl Detector {
     /// Feed one input. Returns `Some` exactly once per completed double tap.
     pub fn feed(&mut self, now_ms: u64, input: Input) -> Option<Trigger> {
         match input {
-            // A key press means that Shift was a capital letter, not a tap — and it
+            // A key press means that Shift was a capital letter, not a tap, and it
             // also breaks any half-finished double, so `Hi` followed by one
             // deliberate tap cannot add up to a gesture.
             Input::KeyDown | Input::OtherModifier => {

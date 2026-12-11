@@ -1,7 +1,7 @@
 // Managing saved pane layouts.
 //
 // Presets are CREATED from the split view's own context menus (that is where a
-// live layout exists to capture) — this section is the other half: seeing what
+// live layout exists to capture), this section is the other half: seeing what
 // you have saved, renaming one, and throwing one away. It lives next to the
 // Tabs settings because a split is a tab arrangement, and it is the only place
 // a preset can be deleted, since `savePreset` replaces by name rather than
@@ -49,7 +49,7 @@ export function SplitPresetSettings() {
 	};
 
 	// Settings sync writes the collection straight into localStorage without
-	// announcing it, so re-read on mount — otherwise presets that arrived from
+	// announcing it, so re-read on mount, otherwise presets that arrived from
 	// another machine would not show up until the window is restarted.
 	useEffect(() => {
 		reload();

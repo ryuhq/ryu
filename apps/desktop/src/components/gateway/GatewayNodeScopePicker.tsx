@@ -22,6 +22,7 @@ import { useLiteralMessages } from "@ryu/i18n/react";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
+	DropdownMenuGroup,
 	DropdownMenuItem,
 	DropdownMenuLabel,
 	DropdownMenuSeparator,
@@ -97,25 +98,28 @@ export function GatewayNodeScopePicker({
 					/>
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="start">
-					<DropdownMenuLabel>Configure computer</DropdownMenuLabel>
-					{nodes.map((node) => (
-						<DropdownMenuItem
-							key={node.name}
-							onClick={() => selectNode(node.name)}
-						>
-							<HugeiconsIcon
-								className="size-4 text-muted-foreground"
-								icon={isLocalNode(node) ? LaptopIcon : Link01Icon}
-							/>
-							<span className="min-w-0 flex-1 truncate">
-								{nodeSettingsLabel(node)}
-								{node.managed ? " · cloud" : ""}
-							</span>
-							{node.name === activeNode.name ? (
-								<HugeiconsIcon className="size-4" icon={Tick02Icon} />
-							) : null}
-						</DropdownMenuItem>
-					))}
+					{/* Base UI throws when a group label renders outside a group. */}
+					<DropdownMenuGroup>
+						<DropdownMenuLabel>Configure computer</DropdownMenuLabel>
+						{nodes.map((node) => (
+							<DropdownMenuItem
+								key={node.name}
+								onClick={() => selectNode(node.name)}
+							>
+								<HugeiconsIcon
+									className="size-4 text-muted-foreground"
+									icon={isLocalNode(node) ? LaptopIcon : Link01Icon}
+								/>
+								<span className="min-w-0 flex-1 truncate">
+									{nodeSettingsLabel(node)}
+									{node.managed ? " · cloud" : ""}
+								</span>
+								{node.name === activeNode.name ? (
+									<HugeiconsIcon className="size-4" icon={Tick02Icon} />
+								) : null}
+							</DropdownMenuItem>
+						))}
+					</DropdownMenuGroup>
 					{activeNode.name === chatNode.name ? null : (
 						<>
 							<DropdownMenuSeparator />

@@ -4,13 +4,13 @@ import { gatewayJsonValueSchema } from "./gateway-json-contracts.ts";
 //
 // Typed client for the Core Identity Vault API (`/api/identities/*`). Field names
 // are snake_case to match Core's serde shapes exactly (see
-// `apps/core/src/server/identity_api.rs` + `apps/core/src/identity/`). All logic —
-// encryption, the CredentialSource seam, the health loop, agent binding — lives in
+// `apps/core/src/server/identity_api.rs` + `apps/core/src/identity/`). All logic,
+// encryption, the CredentialSource seam, the health loop, agent binding, lives in
 // Core; this is a thin transport layer over the shared {@link request} plumbing.
 //
 // Hard invariant (mirrored from Core, spec §6): no response body ever carries the
 // sealed `encrypted_state` or any decrypted credential, so nothing here ever reads
-// or surfaces credential material — only status.
+// or surfaces credential material, only status.
 
 import { type ApiTarget, request } from "./client.ts";
 
@@ -57,7 +57,7 @@ export interface ConnectionPoll {
 }
 
 /** Fields needed to create a connection. `profile_id` is the user-named grouping
- *  key — a profile exists only once a connection carries it. */
+ *  key, a profile exists only once a connection carries it. */
 export interface CreateConnectionInput {
 	domain: string;
 	profile_id: string;

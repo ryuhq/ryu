@@ -80,7 +80,7 @@ export function CommunityAgentAction({
 					variant="ghost"
 				>
 					<HugeiconsIcon className="size-4" icon={ShoppingCart01Icon} />
-					<span className="font-mono tabular-nums">{priceLabel(card)}</span>
+					<span className="tabular-nums">{priceLabel(card)}</span>
 				</Button>
 			) : null}
 			<Button

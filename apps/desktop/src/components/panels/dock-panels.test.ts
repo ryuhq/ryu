@@ -9,7 +9,7 @@
 //     saved workspace full of terminal/files/codereview tabs is untouched by the
 //     contributions feed, empty or not);
 //   - a tab whose panel left the feed (app disabled, node briefly unreachable)
-//     resolves to "no panel" so the renderer shows a placeholder — it must never
+//     resolves to "no panel" so the renderer shows a placeholder, it must never
 //     throw, and it must never be mistaken for a built-in;
 //   - an unknown `panel` discriminant is reported as unknown rather than assumed
 //     renderable, which is what keeps a newer manifest from breaking an older shell.
@@ -48,7 +48,7 @@ function panel(over: Partial<PluginDockPanel> = {}): PluginDockPanel {
 	};
 }
 
-/** The shell's own tab kinds — these must survive any contributions state. */
+/** The shell's own tab kinds, these must survive any contributions state. */
 const BUILTIN_KINDS: BuiltinTabKind[] = [
 	"terminal",
 	"codereview",
@@ -198,7 +198,7 @@ describe("findDockPanel", () => {
 	test("a disabled app's tab degrades to undefined instead of throwing", () => {
 		// The user's workspace still holds the tab; the feed no longer offers it
 		// (Core serves only ENABLED plugins' contributions). The renderer shows a
-		// placeholder — it does not crash, and the tab is not silently repurposed.
+		// placeholder, it does not crash, and the tab is not silently repurposed.
 		const kind: DockTabKind = "plugin:@ryu/browser:browser";
 		expect(findDockPanel([], kind)).toBeUndefined();
 		expect(() => findDockPanel([], kind)).not.toThrow();
@@ -240,7 +240,7 @@ describe("page tabs (route: kinds)", () => {
 	test("the path rides inside the kind and round-trips", () => {
 		expect(routeTabKind("/library/space")).toBe("route:/library/space");
 		expect(routeTabPath(routeTabKind("/library/space"))).toBe("/library/space");
-		// Paths with their own colons/segments survive — only the FIRST prefix is
+		// Paths with their own colons/segments survive, only the FIRST prefix is
 		// stripped, so a route is never truncated at an inner separator.
 		expect(routeTabPath(routeTabKind("/store/mcp/q/a:b"))).toBe(
 			"/store/mcp/q/a:b"
@@ -265,7 +265,7 @@ describe("page tabs (route: kinds)", () => {
 
 	test("only real tab routes are dockable", () => {
 		expect(isDockableRoutePath("/store")).toBe(true);
-		// `/chat` IS allowed — WorkspacePanels renders bare inside a dock-hosted
+		// `/chat` IS allowed: WorkspacePanels renders bare inside a dock-hosted
 		// page, so a chat in the panel cannot mount a dock inside the dock.
 		expect(isDockableRoutePath("/chat")).toBe(true);
 		// The empty-pane chooser exists to replace itself with a window tab.
@@ -279,7 +279,7 @@ describe("page tabs (route: kinds)", () => {
 
 	test("a prototype key is not a page", () => {
 		// `PAGE_ROUTES` is an object literal, so a bare index lookup resolves these
-		// up the prototype chain to a truthy FUNCTION — which TypeScript types as
+		// up the prototype chain to a truthy FUNCTION, which TypeScript types as
 		// `string`, so nothing catches it at build time. This is the allowlist an
 		// agent-chosen key is checked against, so the own-property check is the job.
 		expect(pageRoute("toString")).toBeUndefined();

@@ -2,7 +2,7 @@
 //!
 //! The generic seam that lets ANY enabled app (not just `@ryu/monitors`, which
 //! owns the `notify.fanout` external fan-out) deliver a user-targeted
-//! notification into the app-inbox feed — the same feed a workflow `notify_user`
+//! notification into the app-inbox feed, the same feed a workflow `notify_user`
 //! step writes to. The desktop renders it in the Inbox; the icon/name shown for
 //! each row is resolved from the row's `source_app_id`, which is derived HERE from
 //! the authenticated sidecar token, never accepted from the body.
@@ -68,7 +68,7 @@ pub struct DeliverBody {
     pub link: Option<String>,
 }
 
-/// `POST /api/host/capability/notify.deliver` — raise a user-targeted
+/// `POST /api/host/capability/notify.deliver`: raise a user-targeted
 /// notification on behalf of the authenticated app. The row is persisted to the
 /// app-inbox feed (with `source_app_id` = the caller), mirrored to the desktop
 /// toast stream, and pushed to the target member's registered devices.
@@ -308,7 +308,7 @@ pub(crate) struct AlertFanoutBody {
     targets: Vec<ryu_notify::NotifyTarget>,
 }
 
-/// `POST /api/host/capability/notify.fanout` — fan a fired alert out through the
+/// `POST /api/host/capability/notify.fanout`: fan a fired alert out through the
 /// kernel notify store (the alert's channels + global mobile push +
 /// `notification` plugin hooks), copy it into the app inbox, and record it on the
 /// unified activity feed.

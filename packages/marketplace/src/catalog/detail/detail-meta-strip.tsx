@@ -42,7 +42,7 @@ export function MetaItem({
  */
 /** NOT MOUNTED ANY MORE. The listing detail's meta facts are now the divided
  *  cells of `listing-detail-shell.tsx`'s {@link ListingStatStrip}, which is what
- *  a wide dialog needs — this inline flex-wrap row read as a single ribbon of
+ *  a wide dialog needs, this inline flex-wrap row read as a single ribbon of
  *  grey text where the store's headline facts belong. Kept because it is still
  *  the right shape for a NARROW, non-dialog surface (a card back, a hover
  *  preview); if you are adding facts to the listing dialog, add a stat cell

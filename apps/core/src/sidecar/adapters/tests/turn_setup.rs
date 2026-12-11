@@ -309,7 +309,7 @@ fn project_environment_rejects_reserved_core_keys() {
 /// A hook-handled turn is framed exactly like a streamed one. Getting this
 /// wrong is not cosmetic: a missing `start`/`finish` leaves the client
 /// rendering a turn that never opens or never closes, and a stray `[DONE]`
-/// here would truncate a multi-turn response — so the sequence, the shared
+/// here would truncate a multi-turn response, so the sequence, the shared
 /// text id, and the ABSENCE of a terminal frame are all pinned.
 #[test]
 fn synthetic_assistant_frames_are_a_complete_well_formed_turn() {

@@ -25,9 +25,9 @@ pub(super) struct JudgeCtx {
 /// The requested set is the union of `case.evaluators` and the run-level
 /// `judge_ctx.request_evaluators` (order-preserving, de-duplicated). Each id is
 /// resolved against the shared registry and dispatched on its `impl`. Evaluators
-/// that cannot run offline yet (Code — P4), lack the data a text dataset provides
+/// that cannot run offline yet (Code, P4), lack the data a text dataset provides
 /// (Image/Audio), or resolve to an unknown/inline-only id are reported with
-/// `executed: false` and an honest `detail` rather than an error — this never
+/// `executed: false` and an honest `detail` rather than an error, this never
 /// panics and never fails the run.
 pub(super) async fn score_evaluators(
     case: &EvalCase,

@@ -1,5 +1,5 @@
 import { appResponseValueSchema } from "./app-request-json.ts";
-// apps/desktop/src/lib/api/notifications.ts (minus the per-user SSE stream —
+// apps/desktop/src/lib/api/notifications.ts (minus the per-user SSE stream,
 // the shared client mirrors the desktop surface without the socket, the same
 // split as the quests client)
 //
@@ -163,7 +163,7 @@ export async function markNotificationRead(
 
 /**
  * Acknowledge a HITL notification gate. Returns whether the ack resumed the
- * suspended workflow run (true once the gate's policy — first/all/quorum/percentage — is met).
+ * suspended workflow run (true once the gate's policy (first/all/quorum/percentage) is met).
  */
 export async function ackNotification(
 	target: ApiTarget,

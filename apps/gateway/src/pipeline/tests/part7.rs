@@ -38,7 +38,7 @@ async fn multimodal_image_dispatched_to_configured_provider_and_audited() {
         ..crate::config::GatewayConfig::default()
     };
 
-    // The test uses route_modality to check the routing decision directly —
+    // The test uses route_modality to check the routing decision directly,
     // a full pipeline run would need a real or mock HTTP provider. We verify
     // the dispatch decision and audit field name here without a live endpoint.
     let router = crate::router::ModelRouter::new(config.routing.clone());
@@ -199,7 +199,7 @@ fn unset_slot_falls_back_to_modality_map_then_model_routing() {
 }
 
 /// Same carded agent: chat call routes to its chat slot provider, image call
-/// routes to its image slot provider — two different providers from the same
+/// routes to its image slot provider, two different providers from the same
 /// request context. This is the primary AC of #164: per-attribute routing.
 ///
 /// The test also verifies `pre_process`-level behavior: when `ctx.slot_provider`
@@ -213,7 +213,7 @@ fn same_carded_agent_chat_and_image_route_to_different_providers() {
     // Default config: model routing for chat (gpt-4o → OpenAi), no modality map.
     let router = ModelRouter::new(RoutingConfig::default());
 
-    // Chat call with a slot override — the agent card pins Anthropic for chat.
+    // Chat call with a slot override, the agent card pins Anthropic for chat.
     // This exercises the `pre_process` branch added in #164: when
     // ctx.slot_provider is Some, route_modality_with_slot(Chat,...) is used.
     let chat_slot_provider: ProviderId = ProviderKind::Anthropic.into();
@@ -231,7 +231,7 @@ fn same_carded_agent_chat_and_image_route_to_different_providers() {
     );
     assert_eq!(chat_decision.model, "claude-3-5-sonnet");
 
-    // Image call — agent card pins Local provider for image generation.
+    // Image call: agent card pins Local provider for image generation.
     let image_slot_provider: ProviderId = ProviderKind::Local.into();
     let image_slot_model = "stable-diffusion-local";
     let image_decision = router.route_modality_with_slot(
@@ -247,7 +247,7 @@ fn same_carded_agent_chat_and_image_route_to_different_providers() {
     );
     assert_eq!(image_decision.model, "stable-diffusion-local");
 
-    // Assert the two providers differ — this is the distinguishing assertion
+    // Assert the two providers differ, this is the distinguishing assertion
     // for "same agent, two different providers per modality" (AC2 #164).
     assert_ne!(
         chat_decision.provider, image_decision.provider,
@@ -256,7 +256,7 @@ fn same_carded_agent_chat_and_image_route_to_different_providers() {
 }
 
 /// When `ctx.slot_provider` and `ctx.slot_model` are both None (default agent,
-/// no slot configured), pre_process falls through to eval/model routing — the
+/// no slot configured), pre_process falls through to eval/model routing, the
 /// slot path must not break routing for non-carded agents.
 #[test]
 fn no_slot_falls_through_to_model_routing() {
@@ -265,7 +265,7 @@ fn no_slot_falls_through_to_model_routing() {
 
     let router = ModelRouter::new(RoutingConfig::default());
 
-    // No slot — should resolve via model-name prefix rules.
+    // No slot: should resolve via model-name prefix rules.
     let decision = router.route_modality_with_slot(&Modality::Chat, "gpt-4o", None, None);
     // gpt-4o has no modality_map entry for Chat and no modality_map at all,
     // so it falls through to model routing; the "gpt-" prefix → OpenAi.
@@ -281,7 +281,7 @@ fn no_slot_falls_through_to_model_routing() {
 /// `ProviderKind` enum never covered is routable purely via
 /// `default_provider = "acme"` in config, and a real request driven through
 /// the full `run()` pipeline reaches that provider's `complete()`. This is the
-/// acceptance test for W6b — the enum is no longer on the road, only the map.
+/// acceptance test for W6b, the enum is no longer on the road, only the map.
 #[tokio::test]
 async fn novel_provider_id_routable_end_to_end_through_pipeline() {
     use crate::audit::AuditLogger;
@@ -349,7 +349,7 @@ async fn novel_provider_id_routable_end_to_end_through_pipeline() {
         }
     }
 
-    // Route everything to "acme" by config alone — no code names the enum.
+    // Route everything to "acme" by config alone, no code names the enum.
     let config = GatewayConfig {
         routing: RoutingConfig {
             default_provider: ProviderId::from("acme"),

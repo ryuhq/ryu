@@ -2,7 +2,7 @@
 
 use super::*;
 
-/// `GET /api/voice/tts-engines` — list available Audio engines for the desktop
+/// `GET /api/voice/tts-engines`: list available Audio engines for the desktop
 /// picker. Always includes the built-in `outetts`, the native `audiocpp` runtime,
 /// and the cloud slot, then mirrors the Ryu TTS sidecar's `/engines` catalog when
 /// it is reachable.
@@ -64,7 +64,7 @@ pub(crate) fn valid_tts_engine_id(value: &str) -> bool {
         })
 }
 
-/// `POST /api/voice/tts-engines/install` — install the selected engine's Python
+/// `POST /api/voice/tts-engines/install`: install the selected engine's Python
 /// dependencies into the managed Ryu TTS runtime. The engine id is resolved by
 /// the sidecar's fixed registry; callers cannot supply package names or commands.
 #[utoipa::path(
@@ -176,7 +176,7 @@ pub(super) fn tts_engine_install_body(engine: &str) -> Value {
     json!({ "engine": engine })
 }
 
-/// `GET /api/voice/tts-models` — the curated, installable Audio model catalog (the
+/// `GET /api/voice/tts-models`: the curated, installable Audio model catalog (the
 /// voicebox-style known-good set, each model bound to its engine + cache state).
 /// Distinct from the raw HF `pipeline_tag=text-to-speech` browse in the Models
 /// tab: these are the models Core can actually install + run. The native
@@ -211,11 +211,11 @@ pub struct InstallTtsModelRequest {
     pub model_name: String,
 }
 
-/// `POST /api/voice/tts-models/install` — download a curated model into the
+/// `POST /api/voice/tts-models/install`: download a curated model into the
 /// Core-managed HF cache (`HF_HOME` under `~/.ryu`) via the sidecar's
 /// `snapshot_download`. The download is registered with the DownloadCenter (a
 /// spinner entry, since HF reports no byte total here) so it shows in the global
-/// download overlay. Idempotent — a cache hit returns immediately.
+/// download overlay. Idempotent, a cache hit returns immediately.
 #[utoipa::path(
     post,
     path = "/api/voice/tts-models/install",

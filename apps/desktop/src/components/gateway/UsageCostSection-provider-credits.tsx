@@ -59,7 +59,7 @@ const CREDIT_PROVIDER_LABELS = new Map<string, string>([
 /**
  * One provider's balance row. Unlike the picker badge (which hides entirely when
  * there is nothing to show), this surface is a deliberate list, so a row always
- * renders and states WHY it has no number — on a settings page "no key stored" is
+ * renders and states WHY it has no number, on a settings page "no key stored" is
  * the actionable answer, not noise.
  */
 function ProviderCreditsRow({ providerId }: { providerId: string }) {

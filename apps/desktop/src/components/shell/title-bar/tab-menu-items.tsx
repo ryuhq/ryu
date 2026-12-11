@@ -36,7 +36,7 @@ export function useColdChatTabPrefetch(tab: Tab): () => void {
 }
 
 /**
- * "Open in side panel" — show what this tab is showing in the workspace's right
+ * "Open in side panel", show what this tab is showing in the workspace's right
  * dock instead of (or as well as) a window tab.
  *
  * Under the workbench frame the shell serves the request at once as a tab in the
@@ -47,7 +47,7 @@ export function useColdChatTabPrefetch(tab: Tab): () => void {
  *
  * This is the USER-initiated half of the seam and so passes a raw path
  * (`openPath`); the system-/agent-facing half selects a page KEY from the shared
- * allowlist instead — see `useSidePanelRouteStore`.
+ * allowlist instead, see `useSidePanelRouteStore`.
  */
 export function OpenInSidePanelItem({ tab }: { tab: Tab }) {
 	const { t } = useI18n();
@@ -93,7 +93,7 @@ export function OpenInSidePanelItem({ tab }: { tab: Tab }) {
 	);
 }
 
-// Bulk-close helpers exclude pinned tabs — pinned tabs survive "close
+// Bulk-close helpers exclude pinned tabs, pinned tabs survive "close
 // others/before/after" the way they do in Chrome. "Before" and "after" follow
 // the tab order, so they read correctly in either direction.
 export function bulkCloseItems(
@@ -162,7 +162,7 @@ export async function openTabInNewWindow(tab: Tab) {
 			title: tab.title,
 		});
 	} catch {
-		// Window creation failed — the source tab remains the owner.
+		// Window creation failed: the source tab remains the owner.
 	}
 }
 

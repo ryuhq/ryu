@@ -196,9 +196,9 @@ pub(super) async fn resolve_turn_binding(
     // the system prompt before dispatching.
     // `identity_profile_ids` are the agent's bound Identity Vault profiles (epic
     // #517), resolved per request alongside the other bindings. They are carried
-    // (IDs only — not secrets) and threaded into the ACP MCP bridge so the
+    // (IDs only, not secrets) and threaded into the ACP MCP bridge so the
     // tool-call-time consult (`crate::identity::consult_for_tool_call`) fetches
-    // decrypted state ONLY for the domains of these bound profiles, at call time —
+    // decrypted state ONLY for the domains of these bound profiles, at call time,
     // state is never broadcast to the LLM. An empty list means the agent sees no
     // identities. The consumer is wired in `route_acp_stream` → the MCP bridge.
     let (
@@ -271,7 +271,7 @@ pub(super) async fn resolve_turn_binding(
         .or(model);
 
     // Threshold-driven fallback (`crate::routing_policy`). THE enforcement point
-    // for it: every chat turn — gateway-routed and ACP alike — passes through
+    // for it: every chat turn (gateway-routed and ACP alike) passes through
     // here with its agent and model resolved but nothing dispatched yet, and the
     // ACP plane is reachable *only* from Core (those agents bypass the Gateway
     // entirely with their own vendor credential), so a rule like "Claude weekly

@@ -6,7 +6,7 @@ use super::*;
 
 /// Map a permission-preset string to the closed [`PermissionPreset`] set. An
 /// unknown/absent value falls back to the safest non-trivial preset (read but
-/// never mutate) — the right default for an independent verifier.
+/// never mutate), the right default for an independent verifier.
 /// Plain `hook:run-agent` admits only read-only presets; a mutating preset also
 /// needs [`GRANT_RUN_AGENT_WRITE`]. Returns the denial message (classified as a
 /// 403 `denied` by the bridge API because it contains "not granted").
@@ -217,7 +217,7 @@ pub(super) fn cached_account_snapshot(
 }
 
 /// Project one provider for the label-free hook form. Account rows carry ids,
-/// eligibility and the cached raw snapshot only — never the saved label.
+/// eligibility and the cached raw snapshot only, never the saved label.
 pub(super) fn provider_usage_projection(
     provider: Option<&crate::subscriptions::SubscriptionProvider>,
     provider_id: &str,

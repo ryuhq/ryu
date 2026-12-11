@@ -7,8 +7,8 @@ import type { ValueBag } from "@/src/lib/api/crm.ts";
 // in time. Reading "what happened with this account" should not mean correlating
 // three chronologies by hand.
 //
-// The audit entries (`field_change`, `stage_change`) are read-only by construction —
-// the store authors them, no route accepts them — so they render differently from
+// The audit entries (`field_change`, `stage_change`) are read-only by construction,
+// the store authors them, no route accepts them, so they render differently from
 // the entries a person wrote, and carry no edit affordance.
 
 import { ArrowLeft02Icon } from "@hugeicons/core-free-icons";
@@ -196,7 +196,7 @@ export function RecordDetail({
 	};
 
 	// Relations are EDGES, so adding or removing one is `link`/`unlink` with target
-	// ids — not a value written into the record's bag. That is why the grid renders
+	// ids, not a value written into the record's bag. That is why the grid renders
 	// a relation cell read-only and points here: this is the only place that holds
 	// the target object's record list to pick from.
 	const changeLink = async (

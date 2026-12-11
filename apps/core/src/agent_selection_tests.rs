@@ -94,7 +94,7 @@ fn empty_selection_yields_nothing() {
 
 #[test]
 fn thinking_level_drives_effort_when_no_explicit_effort() {
-    // A thinking level picked from a provider submenu must reach the call —
+    // A thinking level picked from a provider submenu must reach the call,
     // it is the same vocabulary the effort picker offers.
     let s = AgentSelection {
         model: "gpt-5".into(),
@@ -170,7 +170,7 @@ fn default_agent_snapshot_tracks_the_written_value() {
     let _guard = snapshot_lock();
     set_default_selection_from_json(r#"{"agent_id":"claude"}"#);
     assert_eq!(default_agent_id().as_deref(), Some("claude"));
-    // A model-only selection names no agent — callers keep their own default.
+    // A model-only selection names no agent, callers keep their own default.
     set_default_selection_from_json(r#"{"model":"gpt-5"}"#);
     assert_eq!(default_agent_id(), None);
     set_default_selection_from_json("");

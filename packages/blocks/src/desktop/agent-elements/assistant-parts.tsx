@@ -7,6 +7,7 @@ import { Marker, MarkerContent, MarkerIcon } from "@ryu/ui/components/marker";
 import type React from "react";
 import { useMemo } from "react";
 import { AgentSourceList } from "./agent-source-list.tsx";
+import { pushApprovalRecordPart } from "./approval-record-part.tsx";
 import { AssistantFileCard } from "./assistant-file-card.tsx";
 import { assistantFileCardMeta } from "./assistant-file-meta.ts";
 import {
@@ -176,10 +177,7 @@ export function AssistantParts({
 				pushPart(
 					<Marker key={`${msg.id}-failover-${i}`} spacing="turn">
 						<MarkerIcon>
-							<HugeiconsIcon
-								icon={ArrowDataTransferHorizontalIcon}
-								strokeWidth={2}
-							/>
+							<HugeiconsIcon icon={ArrowDataTransferHorizontalIcon} />
 						</MarkerIcon>
 						<MarkerContent>{failoverNote}</MarkerContent>
 					</Marker>
@@ -415,6 +413,7 @@ export function AssistantParts({
 				continue;
 			}
 
+			pushApprovalRecordPart(toolContext, i);
 			i++;
 		}
 

@@ -5,8 +5,8 @@
 // routine now: it owns its prompt, history, and persistent-chat destination.
 //
 // This module is the single source of truth for that conversion so the two
-// surfaces that create scheduled agents — the agent editor (AgentEditPage) and
-// the calendar's "New automation" dialog — stay in lockstep.
+// surfaces that create scheduled agents, the agent editor (AgentEditPage) and
+// the calendar's "New automation" dialog, stay in lockstep.
 
 import type { ApiTarget } from "./client.ts";
 import { createJob, type JobTarget, type Schedule } from "./schedules.ts";

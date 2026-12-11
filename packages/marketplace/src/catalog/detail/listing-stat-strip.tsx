@@ -11,9 +11,9 @@ import { safeHttpUrl } from "../safe-url.ts";
 
 export interface ListingStat {
 	icon?: IconSvgElement;
-	/** Sentence-case caption — "Version", "Developer", "Rating". */
+	/** Sentence-case caption: "Version", "Developer", "Rating". */
 	label: string;
-	/** Makes the whole cell a button — the rating cell jumps to the Reviews tab,
+	/** Makes the whole cell a button, the rating cell jumps to the Reviews tab,
 	 *  the health cell to Health. */
 	onClick?: () => void;
 	/** Optional second line under the value ("Ratings", "Updated 3d ago"). */
@@ -96,8 +96,8 @@ export function ListingStatStrip({ items }: { items: ListingStat[] }) {
 // Gallery
 // ---------------------------------------------------------------------------
 
-/** The screenshot rail. Renders NOTHING when the listing ships no screenshots —
- *  which today is all but one packaged manifest — so a wide dialog never opens on
+/** The screenshot rail. Renders NOTHING when the listing ships no screenshots,
+ *  which today is all but one packaged manifest, so a wide dialog never opens on
  *  an empty band where a gallery is implied. */
 export function ListingGalleryRail({
 	screenshots,

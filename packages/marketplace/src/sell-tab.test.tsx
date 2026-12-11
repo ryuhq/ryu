@@ -1,7 +1,7 @@
 // Tests for the seller onboarding tab: the pure `payoutButtonLabel` CTA selector
 // plus render-through-the-host coverage of the payout-status states (signed out,
 // no org, Stripe-unavailable, active-with-payouts, restricted, and a surfaced
-// onboarding error). Static markup, no DOM — mirrors host.test.tsx.
+// onboarding error). Static markup, no DOM, mirrors host.test.tsx.
 
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";

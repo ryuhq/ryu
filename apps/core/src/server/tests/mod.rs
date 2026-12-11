@@ -61,6 +61,9 @@ mod agent_control_audit_route_tests;
 mod update_check_wire_shape_tests;
 
 #[cfg(test)]
+mod network_status_tests;
+
+#[cfg(test)]
 mod navigation_visibility_tests;
 
 #[cfg(test)]
@@ -174,7 +177,7 @@ mod workflow_run_body_tests;
 #[cfg(test)]
 mod scheduled_job_visibility_tests;
 
-// NOTE: the former `double_check_tests` module was removed — it tested
+// NOTE: the former `double_check_tests` module was removed, it tested
 // `parse_double_check_verdict`, which was deleted when the goal/double-check path
 // moved to the plugin runtime (commit 10ca382c). The stale test broke the core
 // test binary; it is gone with the function it covered.
@@ -218,14 +221,14 @@ mod ssrf_host_guard_tests;
 #[cfg(test)]
 mod agent_egress_screen_tests;
 
-/// The App route gate ([`require_app_enabled`]) — the extension point that makes a
+/// The App route gate ([`require_app_enabled`]), the extension point that makes a
 /// feature pluginizable without moving its code out of the crate.
 ///
 /// Tested against a stand-in router rather than the real `/api/meetings/*` mount,
 /// because the gate is deliberately independent of [`ServerState`]: it takes only a
 /// [`PluginStore`], so it can be exercised end-to-end (real store, real middleware,
 /// real refusal body) without standing up a Core. The real mount wires the exact
-/// same layer — see `meetings_routes`.
+/// same layer, see `meetings_routes`.
 #[cfg(test)]
 mod app_gate_tests;
 
@@ -264,7 +267,7 @@ mod per_resource_gate_tests;
 mod enrolled_unregistered_node_tests;
 
 /// The `/api/output-styles` surface, driven end-to-end through Core's own
-/// [`output_styles_routes`] rather than a hand-rebuilt stand-in of it — the mount
+/// [`output_styles_routes`] rather than a hand-rebuilt stand-in of it, the mount
 /// (prefix, nesting, and the fact that no handler needs `State`) is exactly what a
 /// mistake here would break.
 ///
@@ -276,14 +279,14 @@ mod enrolled_unregistered_node_tests;
 /// One process-global side effect is deliberate and cannot be undone: the first call
 /// to [`output_style_registry`] publishes the registry into the crate's `OnceLock`
 /// for the rest of the test binary, pointed at this module's tempdir. Nothing else in
-/// `ryu-core` touches output styles, so that is contained — but a future test that
+/// `ryu-core` touches output styles, so that is contained, but a future test that
 /// does must reuse this registry rather than expect a fresh one.
 ///
 /// `await_holding_lock` is allowed on purpose and is the entire point of the guard:
 /// the env redirect has to stay in force across the HTTP calls, which are the part
 /// that reads it. These are `#[tokio::test]`s on a multi-test runtime, so the
 /// deadlock the lint warns about (a blocking guard starving the executor) needs a
-/// second task contending for the same mutex — and the mutex is only ever taken by
+/// second task contending for the same mutex, and the mutex is only ever taken by
 /// tests that are serialized by it anyway.
 #[cfg(test)]
 #[allow(clippy::await_holding_lock)]

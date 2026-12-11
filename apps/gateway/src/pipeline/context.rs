@@ -39,7 +39,7 @@ pub struct RequestContext {
     /// Per-agent egress tool allowlist (#475 C7), from `x-ryu-tools` (CSV of FQ
     /// tool ids) with a legacy fallback to `x-ryu-composio-actions`. `Some("A,B")`
     /// overrides the gateway's global allowlist for this request's tool loop;
-    /// `None` falls back. Renamed from `composio_actions` — it now scopes the
+    /// `None` falls back. Renamed from `composio_actions`, it now scopes the
     /// unified tool loop, not just Composio.
     pub tool_actions: Option<String>,
     /// True only when the request literally carried the new `x-ryu-tools`
@@ -60,8 +60,8 @@ pub struct RequestContext {
     /// instead of the config-pinned or caller-requested model.
     pub slot_model: Option<String>,
     /// Gateway-internal: the own-supply `(slot, upstream)` this attempt is
-    /// dispatched to (see [`own_supply`]). Never set from a header or the body —
-    /// only by the free-credit own-supply plan — so a client cannot name a slot
+    /// dispatched to (see [`own_supply`]). Never set from a header or the body,
+    /// only by the free-credit own-supply plan, so a client cannot name a slot
     /// through it. The body keeps the id the user picked, which is what the
     /// Policy stage authorized.
     pub own_supply_route: Option<(ProviderId, String)>,
@@ -92,7 +92,7 @@ pub struct RequestContext {
     /// `x-ryu-tool-search: on`. Together with a non-empty `tool_actions`, this is
     /// the signal that flips the chat path from the fast direct stream to the
     /// buffered tool loop. Absent ⇒ no signal ⇒ fast path (no added latency, and
-    /// no double surface on ACP egress — Core's ACP forwarder never sets it).
+    /// no double surface on ACP egress, Core's ACP forwarder never sets it).
     pub tool_search_requested: bool,
     /// Core marked this turn as spoken by an unverified caller, from
     /// `x-ryu-untrusted-caller`. Restrict-only: the unified loop then offers
@@ -134,7 +134,7 @@ pub struct RequestContext {
     ///
     /// TOTAL spendable: subscription + top-up + pool-restricted grants. The two
     /// fields below decompose it so the gate can answer "has $10 cloudflare, $0
-    /// bedrock" — a question one scalar cannot express.
+    /// bedrock", a question one scalar cannot express.
     pub remaining_budget_micro_usd: Option<i64>,
     /// The part of [`Self::remaining_budget_micro_usd`] spendable against ANY
     /// pool. `None` ⇒ pre-pool control plane; the gate then treats the whole
@@ -168,13 +168,13 @@ pub struct RequestContext {
     pub prompt_cache_mode: Option<ryu_gw_providers::PromptCacheMode>,
     /// Per-request `cache_control.ttl`, from `x-ryu-prompt-cache-ttl` (e.g. `1h`).
     pub prompt_cache_ttl: Option<String>,
-    /// The node's stated routing preferences, from `x-ryu-node-routing` — RAW
+    /// The node's stated routing preferences, from `x-ryu-node-routing`, RAW
     /// and UNCLAMPED.
     ///
     /// Read it only through [`node_routing::clamp_fallback`] /
     /// [`node_routing::clamp_firewall`], never directly. On the dynamic `rgw_`
     /// path `key_config` is `None`, so `trusted_forwarder` cannot vouch for this
-    /// document — it is exactly as trustworthy as the bearer that carried it, and
+    /// document, it is exactly as trustworthy as the bearer that carried it, and
     /// the clamps (not authentication) are what make it safe. That is also why it
     /// is carried on ALL auth paths rather than only the "trusted" ones: there is
     /// no trusted tier to condition on.

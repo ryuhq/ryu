@@ -1,17 +1,17 @@
 // Standalone browser story for the REAL edge-fade label family exported from
-// `src/components/layout/overflow-tooltip.tsx` — `FadeLabel` (sidebar chat rows,
+// `src/components/layout/overflow-tooltip.tsx`, `FadeLabel` (sidebar chat rows,
 // which carry their own hover preview) and `OverflowTooltip fade` (tab titles),
 // plus the legacy `AutoScrollText` label that must remain static.
 //
 // What only a real browser can settle: whether the clipped-edge mask engages at
-// all. The decision is a LAYOUT measurement, so happy-dom cannot judge it — every
+// all. The decision is a LAYOUT measurement, so happy-dom cannot judge it, every
 // width there is 0. The rows below reproduce the two shapes the app puts these
 // labels in, with the case that used to fail: one unbroken 200-character token,
 // with no space anywhere for the line to break at.
 //
 // `legacy` is the pre-fix shape kept as a control: a bare inline <span> carrying
 // the caller's `overflow-hidden whitespace-nowrap`. `overflow` does not apply to
-// an inline box, so it reports clientWidth 0 and scrollWidth 0 — which is exactly
+// an inline box, so it reports clientWidth 0 and scrollWidth 0, which is exactly
 // why the old single-element `scrollWidth > clientWidth` check decided "not
 // clipped" and never faded, no matter how long the text was.
 

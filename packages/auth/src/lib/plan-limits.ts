@@ -1,6 +1,6 @@
 import { PLANS } from "./plan-catalog.ts";
 import type { PlanId } from "./plan-core.ts";
-import { planLimit } from "./plan-quotas.ts";
+import { planLimit, publishedSitesLimit } from "./plan-quotas.ts";
 import type { Entitlement } from "./plan-subscription.ts";
 
 /** Plan catalog part: Gateway rate ceilings, Box concurrency and the Core limits claim. Re-exported by `plans.ts`. */
@@ -199,8 +199,8 @@ export function boxConcurrencyForEntitlement(
 
 /**
  * JWT claim Better Auth's `definePayload` (`../index.ts`) adds beside
- * `ryu_flags`: `{ boxConcurrency, accountsPerProvider }`. Each number is left
- * out when it could not be read.
+ * `ryu_flags`. It holds `{ boxConcurrency, accountsPerProvider, sites }`, and
+ * each number is left out when it could not be read.
  *
  *  - `boxConcurrency` is the running-Box cap of the org the flags were
  *    evaluated for. Core parses it into `VerifiedLimits` and refuses a new
@@ -212,6 +212,10 @@ export function boxConcurrencyForEntitlement(
  *    `planLimit(plan, "maxAccountsPerProvider")`. Core reads it in
  *    `apps/core/src/server/access_gate/plan_limits.rs`. Missing means Core keeps the number of
  *    the user's last token for a short while, then applies the free number.
+ *  - `sites` is how many sites the Sites app may serve on a node this user is
+ *    signed in to: `publishedSitesLimit(plan, seats)`. Core reads it in
+ *    `apps/core/src/server/access_gate/site_limit.rs` and reports it to the
+ *    Sites app. Missing is handled like `accountsPerProvider`.
  */
 export const CORE_LIMITS_CLAIM = "ryu_limits" as const;
 
@@ -219,6 +223,7 @@ export const CORE_LIMITS_CLAIM = "ryu_limits" as const;
 export interface CoreLimitsClaim {
 	accountsPerProvider?: number;
 	boxConcurrency?: number;
+	sites?: number;
 }
 
 /**
@@ -308,15 +313,32 @@ function accountsPerProviderFor(
 }
 
 /**
+ * The published sites limit of the plans that were read: the highest one. An
+ * org's plan counts its paid seats; a person's own plan or license is one
+ * seat. `undefined` when no plan was read.
+ */
+function sitesFor(
+	plans: readonly { plan: PlanId | null; seats: number }[]
+): number | undefined {
+	if (plans.length === 0) {
+		return;
+	}
+	const limit = Math.max(
+		...plans.map(({ plan, seats }) => publishedSitesLimit(plan, seats))
+	);
+	return Number.isSafeInteger(limit) && limit > 0 ? limit : undefined;
+}
+
+/**
  * The `ryu_limits` claim for a token of `userId` whose flags were evaluated
  * for `organizationId`, or null when nothing could be read. NEVER THROWS AND
  * NEVER REJECTS: its caller mints every token, so a failure omits a number
  * rather than delaying or failing sign-in.
  *
- * `boxConcurrency` needs the org and its resolver. `accountsPerProvider` reads
- * the org's plan and the person's own plan, and is left out when a lookup that
- * applies failed, so a billing outage never signs the free number for a paying
- * user.
+ * `boxConcurrency` needs the org and its resolver. `accountsPerProvider` and
+ * `sites` read the org's plan and the person's own plan, and are left out when
+ * a lookup that applies failed, so a billing outage never signs the free
+ * number for a paying user.
  */
 export async function resolveCoreLimitsClaim(
 	organizationId: string | null,
@@ -334,12 +356,15 @@ export async function resolveCoreLimitsClaim(
 	]);
 	const claim: CoreLimitsClaim = {};
 	const plans: (PlanId | null)[] = [];
+	const seatPlans: { plan: PlanId | null; seats: number }[] = [];
 	if (entitlement !== CORE_LIMITS_UNKNOWN) {
 		claim.boxConcurrency = boxConcurrencyForEntitlement(entitlement).maxRunning;
 		plans.push(entitlement.plan);
+		seatPlans.push({ plan: entitlement.plan, seats: entitlement.seats });
 	}
 	if (userPlan !== CORE_LIMITS_UNKNOWN) {
 		plans.push(userPlan);
+		seatPlans.push({ plan: userPlan, seats: 1 });
 	}
 	const everyLookupAnswered =
 		(orgLookup === null || entitlement !== CORE_LIMITS_UNKNOWN) &&
@@ -349,6 +374,10 @@ export async function resolveCoreLimitsClaim(
 		: undefined;
 	if (accountsPerProvider !== undefined) {
 		claim.accountsPerProvider = accountsPerProvider;
+	}
+	const sites = everyLookupAnswered ? sitesFor(seatPlans) : undefined;
+	if (sites !== undefined) {
+		claim.sites = sites;
 	}
 	return Object.keys(claim).length > 0 ? claim : null;
 }
@@ -361,12 +390,13 @@ export function withCoreLimitsClaim<T extends object>(
 	if (!claim) {
 		return payload;
 	}
-	const { accountsPerProvider, boxConcurrency } = claim;
+	const { accountsPerProvider, boxConcurrency, sites } = claim;
 	return {
 		...payload,
 		[CORE_LIMITS_CLAIM]: {
 			...(accountsPerProvider === undefined ? {} : { accountsPerProvider }),
 			...(boxConcurrency === undefined ? {} : { boxConcurrency }),
+			...(sites === undefined ? {} : { sites }),
 		},
 	};
 }

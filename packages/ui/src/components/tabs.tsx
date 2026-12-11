@@ -37,6 +37,7 @@ import {
 	resolveVisibleTabKeys,
 	sameKeys,
 	type TabItem,
+	tabSetStorageId,
 	tabValueKey,
 	writePersistedLayout,
 } from "./tabs-layout.ts";
@@ -142,7 +143,7 @@ const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsList(
 	const storageKey =
 		persistLayout === false
 			? null
-			: `${storageKeyProp ?? getDefaultStorageKey(id ?? generatedStorageId, String(variant ?? "default"))}`;
+			: `${storageKeyProp ?? getDefaultStorageKey(id ?? tabSetStorageId(itemKeys), String(variant ?? "default"))}`;
 	const [order, setOrder] = useState(itemKeys);
 	const [hiddenKeyList, setHiddenKeyList] = useState<string[]>([]);
 	const [hydrated, setHydrated] = useState(false);

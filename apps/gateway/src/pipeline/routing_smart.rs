@@ -14,7 +14,7 @@ pub(super) async fn apply_smart_routing(
     ctx: &RequestContext,
     body: &mut Value,
 ) -> Result<bool, GatewayError> {
-    // A pinned per-agent chat slot is an explicit user choice — never override
+    // A pinned per-agent chat slot is an explicit user choice, never override
     // it; an own-supply attempt already resolved its route.
     if ctx.slot_provider.is_some() || ctx.slot_model.is_some() || ctx.own_supply_route.is_some() {
         if let Some(object) = body.as_object_mut() {

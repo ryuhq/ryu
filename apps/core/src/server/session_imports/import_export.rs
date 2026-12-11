@@ -273,16 +273,43 @@ pub(in crate::server) async fn import_markdown_memory_item(
             crate::i18n::messages::IMPORT_OUTCOME_UNREADABLE_MEMORY_MESSAGE,
         );
     };
-    if doc.entries.is_empty() {
-        return ImportOutcome::skipped(kind::MEMORY, &selection.id, &title, "no memory entries");
+    record_imported_memory_entries(
+        state,
+        caller,
+        framework.id(),
+        doc.category,
+        &title,
+        selection,
+        doc.entries,
+    )
+    .await
+}
+
+/// Record `entries` as Ryu memories of the caller, one memory per entry: the
+/// writer every importer of another product's memory uses. Each entry is
+/// tagged `import:memory:<source id>:<sha16 of its text>` and `import:<source
+/// id>`; an entry whose tag exists already is not written again, and an entry
+/// on a sensitive topic is skipped unless that setting is on.
+pub(in crate::server) async fn record_imported_memory_entries(
+    state: &ServerState,
+    caller: &Option<crate::identity_verify::VerifiedCaller>,
+    source_id: &str,
+    category: memory::MemoryCategory,
+    title: &str,
+    selection: &crate::import::ImportSelection,
+    entries: Vec<String>,
+) -> crate::import::ImportOutcome {
+    use crate::import::{kind, ImportOutcome};
+
+    if entries.is_empty() {
+        return ImportOutcome::skipped(kind::MEMORY, &selection.id, title, "no memory entries");
     }
     let owner = memory_owner_user_id(caller);
     let allow_sensitive = sensitive_memory_enabled(state, caller).await;
     let (mut imported, mut present, mut sensitive) = (0usize, 0usize, 0usize);
-    for content in doc.entries {
+    for content in entries {
         let tag = format!(
-            "import:memory:{}:{}",
-            framework.id(),
+            "import:memory:{source_id}:{}",
             &crate::import::content_sha256(&content)[..16]
         );
         match state.memory.ids_with_tag(&tag).await {
@@ -292,7 +319,7 @@ pub(in crate::server) async fn import_markdown_memory_item(
             }
             Ok(_) => {}
             Err(e) => {
-                return ImportOutcome::failed(kind::MEMORY, &selection.id, &title, &e.to_string());
+                return ImportOutcome::failed(kind::MEMORY, &selection.id, title, &e.to_string());
             }
         }
         if !allow_sensitive && !memory::detect_sensitive_topics(&content).is_empty() {
@@ -303,10 +330,10 @@ pub(in crate::server) async fn import_markdown_memory_item(
             content,
             scope: memory::MemoryScope::User,
             scope_id: None,
-            category: doc.category,
+            category,
             importance: 3,
             when_to_use: None,
-            tags: vec![tag, format!("import:{}", framework.id())],
+            tags: vec![tag, format!("import:{source_id}")],
             author_agent_id: None,
         };
         match state
@@ -322,7 +349,7 @@ pub(in crate::server) async fn import_markdown_memory_item(
             }
             Ok(None) => {}
             Err(e) => {
-                return ImportOutcome::failed(kind::MEMORY, &selection.id, &title, &e.to_string());
+                return ImportOutcome::failed(kind::MEMORY, &selection.id, title, &e.to_string());
             }
         }
     }
@@ -333,11 +360,11 @@ pub(in crate::server) async fn import_markdown_memory_item(
         ));
     }
     if imported == 0 && present > 0 && sensitive == 0 {
-        let mut outcome = ImportOutcome::already(kind::MEMORY, &selection.id, &title);
+        let mut outcome = ImportOutcome::already(kind::MEMORY, &selection.id, title);
         outcome.detail = Some(detail);
         return outcome;
     }
-    let mut outcome = ImportOutcome::ok(kind::MEMORY, &selection.id, &title);
+    let mut outcome = ImportOutcome::ok(kind::MEMORY, &selection.id, title);
     if imported == 0 {
         outcome.status = "skipped";
     }

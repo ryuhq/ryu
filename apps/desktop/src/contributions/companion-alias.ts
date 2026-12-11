@@ -1,9 +1,9 @@
 // Resolving a legacy short path (`/calendar`, `/timeline`, `/inbox`, …) to the app
-// that should answer it — the data-driven replacement for the twelve hardcoded
+// that should answer it, the data-driven replacement for the twelve hardcoded
 // `companionId: "app__<x>-companion"` aliases `builtins.ts` used to carry.
 //
 // Those aliases duplicated the `/plugin/<id>` seam `usePluginContributionRoutes`
-// already mints per enabled companion, and — being frozen strings in shell code —
+// already mints per enabled companion, and, being frozen strings in shell code,
 // kept resolving after their app was disabled, mounting a companion frame for
 // something Core no longer serves. Everything here reads the LIVE contributions
 // feed instead, so "the app is gone" and "the path resolves to nothing" are the
@@ -58,10 +58,10 @@ export type CompanionAliasFeed = Pick<
  * contributions feed.
  *
  * Lookup order, strongest declaration first:
- *   1. **Manifest-declared** — an enabled app's `sidebar_buttons[].target` equal to
+ *   1. **Manifest-declared**: an enabled app's `sidebar_buttons[].target` equal to
  *      the path. The app itself asked to live there, so it wins; this is the tier a
  *      third-party app uses and the only one that may claim a multi-segment path.
- *   2. **Companion id** — `app__<slug>-companion` answers to `/<slug>`. Covers every
+ *   2. **Companion id**: `app__<slug>-companion` answers to `/<slug>`. Covers every
  *      built-in short path whose name matches its app (`/calendar`, `/timeline`, …).
  *
  * There is deliberately no third "match the display name" tier: a path that resolves
@@ -70,7 +70,7 @@ export type CompanionAliasFeed = Pick<
  * `/skills/new` → the skill editor) are spelled out where they are registered, and
  * still name a PATH rather than a companion id so they blank out when disabled.
  *
- * Returns `null` when nothing matches — including when the owning app is disabled,
+ * Returns `null` when nothing matches, including when the owning app is disabled,
  * because a disabled app contributes no companion at all. That null is the point:
  * the route then renders blank instead of a stale companion frame.
  */
@@ -107,8 +107,8 @@ export function resolveCompanionAlias(
 // the same path from the same module and cannot drift.
 
 /** The short path the SKILL.md editor app answers to (its companion id slug).
- *  `/skills/new` and `/skills/:id/edit` are shell VERB routes — "author a skill",
- *  not "open an app" — and `/skills` belongs to the skills store, so neither can be
+ *  `/skills/new` and `/skills/:id/edit` are shell VERB routes, "author a skill",
+ *  not "open an app", and `/skills` belongs to the skills store, so neither can be
  *  derived from its own path. */
 export const SKILL_EDITOR_ALIAS = "/skill-editor";
 

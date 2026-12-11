@@ -78,7 +78,7 @@ pub(in crate::server) async fn models_catalog_install(
             );
         };
         // The descriptor URL is source-supplied and becomes an outbound fetch
-        // target — validate it against the SSRF guard before downloading.
+        // target, validate it against the SSRF guard before downloading.
         if let Err(e) = validate_remote_base_url(&file.url).await {
             return (
                 StatusCode::BAD_REQUEST,
@@ -286,7 +286,7 @@ pub(in crate::server) async fn models_catalog_uninstall(
     }
 }
 
-/// `GET /api/models/device` — detected hardware for the fit estimate.
+/// `GET /api/models/device`: detected hardware for the fit estimate.
 #[utoipa::path(
     get,
     path = "/api/models/device",
@@ -299,7 +299,7 @@ pub(in crate::server) async fn models_device() -> Json<serde_json::Value> {
     Json(serde_json::to_value(device).unwrap_or_default())
 }
 
-/// `GET /api/models/llmfit-estimate?repo=&context=&quant=` — on-demand hardware
+/// `GET /api/models/llmfit-estimate?repo=&context=&quant=`: on-demand hardware
 /// fit + tok/s estimate for one model via the optional `llmfit` sidecar. It is
 /// slow (~15s, networked) and only matches llmfit's curated catalog, so the
 /// desktop calls it ONLY on an explicit "Estimate speed" click, never while
@@ -334,11 +334,11 @@ pub(in crate::server) async fn models_llmfit_estimate(
     )
 }
 
-/// `GET /api/models/installed` — the flat list of models present on disk, each
+/// `GET /api/models/installed`: the flat list of models present on disk, each
 /// with its local `stem` (the servable ref), origin `repo_id`, format, size, and
 /// `finetune_base` when it is a merged fine-tune. Unlike `/api/models/catalog`
 /// (HF browse, keyed by repo id), this exposes every installed model by its own
-/// stem — including fine-tuned GGUFs, which collapse under their base repo in the
+/// stem, including fine-tuned GGUFs, which collapse under their base repo in the
 /// catalog view. Backs the "your fine-tuned models" list and the agent model
 /// picker.
 #[utoipa::path(

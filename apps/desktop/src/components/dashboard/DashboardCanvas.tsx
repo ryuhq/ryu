@@ -1,7 +1,7 @@
 // The v2 infinite-canvas dashboard view (@xyflow/react). A free-form alternative
 // to the v1 grid (DashboardGrid.tsx): widgets are draggable/resizable nodes on a
 // pannable, zoomable plane with a minimap. v1 stays the default; the two views
-// share the SAME widget renderer (WidgetCard) and the SAME live-state/SSE feed —
+// share the SAME widget renderer (WidgetCard) and the SAME live-state/SSE feed,
 // HomePage owns `widgets`/`live` and hands both views identical props, so this file
 // never re-implements the data layer. Canvas position/size persists per widget via
 // the additive `canvas` layout field, leaving the grid arrangement untouched.

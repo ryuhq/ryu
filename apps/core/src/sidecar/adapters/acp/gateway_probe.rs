@@ -83,20 +83,20 @@ pub(super) async fn probe_acp_config_uncached_with_environment(
     // managed Pi advertises `http:false` yet has full tool access through the
     // `ryu-mcp` extension, so a UI reading the raw capability would tell the
     // flagship's user their tools are unavailable when they are not. Core owns
-    // this derivation for exactly that reason — see [`RyuToolAccess`].
+    // this derivation for exactly that reason, see [`RyuToolAccess`].
     let tool_access = ryu_tool_access(&spawn_cmd);
     // Carried into the connect closure so the synthesized plan-mode option is
-    // appended INSIDE it — i.e. before the result is written to `config_cache`.
+    // appended INSIDE it, i.e. before the result is written to `config_cache`.
     // Appending after the cache read instead would work on the first call and
     // silently stop on every later one, which is the worst shape this bug has.
     let plan_cmd = spawn_cmd.clone();
     let probe_is_claude_code = is_claude_code_spawn(&spawn_cmd);
     // Bound the whole probe. Some agents advertise their session config statically
     // (Claude Code, Pi, the Ryu flagship) and answer `session/new` instantly; others
-    // do real backend work inside `session/new` — Codex, notably, reaches its model
+    // do real backend work inside `session/new`, Codex, notably, reaches its model
     // provider there, so an unreachable/cold/unauthenticated backend makes it hang
     // indefinitely (`initialize` returns, `session/new` never does). Without a
-    // ceiling the request — and the desktop's per-agent pickers that depend on it —
+    // ceiling the request, and the desktop's per-agent pickers that depend on it,
     // would hang forever; with it the caller gets a clear, retryable error and falls
     // back to no pickers instead of a wedged spinner. Nothing here is agent-specific.
     let value = tokio::time::timeout(
@@ -147,7 +147,7 @@ pub(super) async fn probe_acp_config_uncached_with_environment(
                     // Apply the caller's picks and let the agent re-answer. ACP's
                     // `session/set_config_option` returns the FULL refreshed option
                     // list, which is the only channel by which an option that
-                    // exists only for some other option's value can ever appear —
+                    // exists only for some other option's value can ever appear,
                     // `session/new` cannot have mentioned it. Best-effort per
                     // option: an agent that rejects an id (or implements no config
                     // options at all) leaves the `session/new` answer standing.

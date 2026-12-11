@@ -23,6 +23,23 @@ async function snapshot(page: Page): Promise<MigrationFixtureSnapshot> {
 	});
 }
 
+/**
+ * The bodies of the import runs the step sent. Each run starts as an operation
+ * (`async: true`) with a fresh idempotency key; the key is checked and left
+ * out so the rest of the body can be compared exactly.
+ */
+async function importRuns(page: Page): Promise<unknown[]> {
+	return (await snapshot(page)).requests
+		.filter((r) => r.path.endsWith("/api/import/run"))
+		.map((r) => {
+			const { idempotencyKey, ...rest } = r.body as {
+				idempotencyKey?: unknown;
+			};
+			expect(idempotencyKey).toMatch(/^import-/);
+			return rest;
+		});
+}
+
 async function screenshot(page: Page, name: string) {
 	await page.screenshot({
 		animations: "disabled",
@@ -47,6 +64,9 @@ test("detects OpenClaw, imports only new items, then continues", async ({
 	await expect(
 		page.getByText(/Channels configured in OpenClaw \(telegram, discord\)/)
 	).toBeVisible();
+	// Mastra and LangChain are frameworks, not import sources: the step
+	// neither offers nor names them.
+	await expect(page.getByText(/Mastra|LangChain/)).toHaveCount(0);
 	await screenshot(page, "onboarding-migration-detected");
 
 	const scans = (await snapshot(page)).requests.filter((r) =>
@@ -62,25 +82,25 @@ test("detects OpenClaw, imports only new items, then continues", async ({
 
 	await page.getByRole("button", { name: "Import 5 items" }).click();
 	await expect.poll(async () => (await snapshot(page)).continued).toBe(1);
-	const run = (await snapshot(page)).requests.find((r) =>
-		r.path.endsWith("/api/import/run")
-	);
-	expect(run?.body).toEqual({
-		path: "/home/fixture/.openclaw",
-		items: [
-			{ kind: "agent", id: "agent/workspace/SOUL.md" },
-			{ kind: "memory", id: "memory/workspace/MEMORY.md" },
-			{ kind: "memory", id: "memory/workspace/USER.md" },
-			{ kind: "skill", id: "skill/workspace/skills/deploy" },
-			{ kind: "mcp_server", id: "mcp_server/mcp/openclaw/docs" },
-		],
-	});
+	expect(await importRuns(page)).toEqual([
+		{
+			async: true,
+			path: "/home/fixture/.openclaw",
+			items: [
+				{ kind: "agent", id: "agent/workspace/SOUL.md" },
+				{ kind: "memory", id: "memory/workspace/MEMORY.md" },
+				{ kind: "memory", id: "memory/workspace/USER.md" },
+				{ kind: "skill", id: "skill/workspace/skills/deploy" },
+				{ kind: "mcp_server", id: "mcp_server/mcp/openclaw/docs" },
+			],
+		},
+	]);
 	await expect(
 		page.getByText("5 imported, 0 skipped, 0 failed.")
 	).toBeVisible();
 });
 
-test("adds a picked Mastra project and lets the user deselect a source", async ({
+test("adds a picked Dots folder and lets the user deselect a source", async ({
 	page,
 }) => {
 	await page.goto(PAGE_URL);
@@ -91,21 +111,27 @@ test("adds a picked Mastra project and lets the user deselect a source", async (
 	});
 	await expect(browser).toBeVisible();
 	await browser.getByRole("option", { name: /Projects/ }).click();
-	await browser.getByRole("option", { name: /mastra-app/ }).click();
+	await browser.getByRole("option", { name: /my-dot/ }).click();
 	await browser.getByRole("button", { name: "Add folder to Ryu" }).click();
 
-	await expect(page.getByText("Mastra", { exact: true })).toBeVisible();
-	await expect(page.getByText("2 agents", { exact: true })).toBeVisible();
+	await expect(page.getByText("Dots", { exact: true })).toBeVisible();
+	await expect(
+		page.getByText("1 agent · 1 memory file", { exact: true })
+	).toBeVisible();
 	await page.getByRole("checkbox", { name: /^OpenClaw/ }).click();
-	await screenshot(page, "onboarding-migration-mastra");
+	await screenshot(page, "onboarding-migration-dots");
 
 	await page.getByRole("button", { name: "Import 2 items" }).click();
 	await expect.poll(async () => (await snapshot(page)).continued).toBe(1);
-	const runs = (await snapshot(page)).requests.filter((r) =>
-		r.path.endsWith("/api/import/run")
-	);
-	expect(runs.map((r) => (r.body as { path: string }).path)).toEqual([
-		"/home/fixture/Projects/mastra-app",
+	expect(await importRuns(page)).toEqual([
+		{
+			async: true,
+			path: "/home/fixture/Projects/my-dot",
+			items: [
+				{ kind: "agent", id: "agent/SOUL.md" },
+				{ kind: "memory", id: "memory/MEMORY.md" },
+			],
+		},
 	]);
 });
 
@@ -131,11 +157,9 @@ test("imports a picked ChatGPT export's chats, projects, and custom instructions
 
 	await page.getByRole("button", { name: "Import 3 items" }).click();
 	await expect.poll(async () => (await snapshot(page)).continued).toBe(1);
-	const runs = (await snapshot(page)).requests.filter((r) =>
-		r.path.endsWith("/api/import/run")
-	);
-	expect(runs.map((r) => r.body)).toEqual([
+	expect(await importRuns(page)).toEqual([
 		{
+			async: true,
 			path: "/home/fixture/Downloads/chatgpt-export",
 			items: [
 				{ kind: "conversations", id: "conversations/conversations.json#chats" },

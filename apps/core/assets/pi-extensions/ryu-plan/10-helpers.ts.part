@@ -1,0 +1,154 @@
+// Fragment of ryu-plan.ts, built by tools/build-ryu-plan.mjs; not a module on its own.
+// ── Logging and small helpers ───────────────────────────────────────────────
+
+/** Prefix on every stderr line so Core's `acp_subprocess` log is greppable. */
+const LOG_PREFIX = "[ryu-plan]";
+
+/**
+ * True when this Pi process is a subagent child spawned by `ryu-subagent.ts`.
+ * The confirm branch no-ops here: a `--mode json -p` child has no UI, and
+ * failing closed would block every tool in every subagent.
+ *
+ * `ryu-subagent.ts` now ships as a PLUGIN (`plugins-store/plugins/pi-subagent`) while this
+ * file stays compiled into Core, so the two halves of the `RYU_PI_SUBAGENT`
+ * contract can be enabled independently. That is safe in one direction only, and
+ * it is the direction that can happen: with the subagent plugin disabled no child
+ * is ever spawned, so nothing sets the variable and this branch is simply dead.
+ * The reverse (a subagent child with no plan extension) cannot occur — this file
+ * is unconditional.
+ */
+const IS_SUBAGENT = process.env.RYU_PI_SUBAGENT === "1";
+
+/**
+ * Whitespace-run matcher, hoisted to module scope because it runs on every
+ * candidate command and a literal in the function body would recompile it.
+ */
+const WHITESPACE_RUN_RE = /\s+/g;
+
+function log(message: string): void {
+	try {
+		process.stderr.write(`${LOG_PREFIX} ${message}\n`);
+	} catch {
+		// A closed stderr must never break a turn.
+	}
+}
+
+/** Native thrown errors are normalized at each catch boundary. */
+function errorText(err: Error): string {
+	return err.message;
+}
+
+interface GuardInput {
+	command?: string;
+	/** `copy_paste` cuts from `path` instead of only reading it. */
+	move?: boolean;
+	path?: string;
+	/** `copy_paste`'s destination; defaults to `path`. */
+	to_path?: string;
+}
+const commandInputSchema = Type.Object({ command: Type.String() });
+const pathInputSchema = Type.Object({ path: Type.String() });
+const toPathInputSchema = Type.Object({ to_path: Type.String() });
+const moveInputSchema = Type.Object({ move: Type.Boolean() });
+const persistedPlanSchema = Type.Object({ enabled: Type.Boolean() });
+const scanVerdictSchema = Type.Object({
+	decision: Type.Union([
+		Type.Literal("allow"),
+		Type.Literal("approval_required"),
+		Type.Literal("deny"),
+	]),
+});
+const scanReasonSchema = Type.Object({ reason: Type.String() });
+
+/**
+ * Whether Pi has a dialog-capable UI bound right now.
+ *
+ * The `ctx.hasUI` read is INSIDE the try on purpose: `hasUI` is a getter that
+ * calls `assertActive()` and THROWS once this extension instance is invalidated
+ * by a reload or a session replacement. Answering `false` there is correct — a
+ * stale instance has no user to ask — and keeps that case distinct from a real
+ * guard error, which fails closed instead.
+ */
+function uiAvailable(ctx: ExtensionContext | undefined): boolean {
+	try {
+		return Boolean(ctx?.hasUI);
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * Run `fn` against Pi's UI context, or do nothing at all. Same contract as
+ * `ryu-mcp.ts`: UI is decoration, and a mode without a bound uiContext must
+ * degrade to silence rather than to a broken turn.
+ */
+function withUi(
+	ctx: ExtensionContext | undefined,
+	fn: (ui: ExtensionContext["ui"]) => void
+): void {
+	try {
+		if (!ctx?.hasUI) {
+			return;
+		}
+		fn(ctx.ui);
+	} catch {
+		// Stale extension instance, or a mode that does not implement this method.
+	}
+}
+
+// ── Agent tool scope ────────────────────────────────────────────────────────
+
+/**
+ * The spawn variable naming the only Pi tools this agent may run. Mirrors
+ * `acp::PI_ACTIVE_TOOLS_ENV` in Core; a Rust test pins the two spellings.
+ */
+const TOOL_SCOPE_ENV = "RYU_PI_ACTIVE_TOOLS";
+
+/** Reason surfaced to the model when a tool is outside the agent's scope. */
+const TOOL_SCOPE_REASON =
+	"This agent's tool allowlist does not include this tool. Ryu tools it may use are listed by ryu_list_tools and run through ryu_call_tool.";
+
+/**
+ * Parse the scope. `undefined` means unscoped (the variable is absent). A
+ * present value is always a scope, even an empty or malformed one, so a bad
+ * value fails closed instead of reading as "every tool".
+ */
+function readToolScope(
+	raw: string | undefined
+): ReadonlySet<string> | undefined {
+	if (raw === undefined) {
+		return undefined;
+	}
+	return new Set(
+		raw
+			.split(",")
+			.map((name) => name.trim())
+			.filter((name) => name.length > 0)
+	);
+}
+
+/**
+ * Keep only in-scope tools in the set declared to the model. Never widens it.
+ * Best-effort: the `tool_call` refusal is what enforces the scope, so a stale
+ * runtime here costs the model a refused call, not a hole.
+ */
+function applyToolScope(
+	pi: ExtensionAPI,
+	scope: ReadonlySet<string> | undefined
+): void {
+	if (!scope) {
+		return;
+	}
+	try {
+		const active = pi.getActiveTools();
+		const scoped = active.filter((name) => scope.has(name));
+		if (scoped.length !== active.length) {
+			pi.setActiveTools(scoped);
+		}
+	} catch (err) {
+		log(
+			`could not narrow the active tools to the agent's scope (${errorText(err instanceof Error ? err : new Error(String(err)))}); out-of-scope calls are still refused.`
+		);
+	}
+}
+

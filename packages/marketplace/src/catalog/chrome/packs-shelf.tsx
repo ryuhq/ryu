@@ -5,10 +5,10 @@ import visualStyles from "../../marketplace-visual.module.css";
 //
 // The Packs shelf inside the Skills catalog section. Two states:
 //
-//   - **Browse** — a horizontal row of TCG-style pack cards ([`PackCatalogCard`]).
+//   - **Browse**: a horizontal row of TCG-style pack cards ([`PackCatalogCard`]).
 //     Each pack is a repo of skills (or a custom user manifest) installable as a
 //     unit. "Open" fans the pack into its member skills.
-//   - **Open** — the pack's member skills rendered as the redesigned
+//   - **Open**: the pack's member skills rendered as the redesigned
 //     [`SkillBadgeCard`] tiles, with a back control returning to the shelf.
 //
 // The shelf is fed entirely by the host's `useSkillPacks` hook (Core-backed on

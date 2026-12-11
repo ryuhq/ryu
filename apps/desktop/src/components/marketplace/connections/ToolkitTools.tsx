@@ -9,7 +9,7 @@ export function ToolkitTools({ toolkit }: { toolkit: string }) {
 	const triggers = useComposioTriggers(toolkit);
 
 	return (
-		<div className="mt-3 space-y-3 border-t pt-3">
+		<div className="mt-4 space-y-3">
 			<ToolSection
 				emptyLabel="No tools listed for this integration."
 				error={actions.error}

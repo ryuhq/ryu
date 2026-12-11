@@ -19,7 +19,7 @@ export interface ToolRowBaseProps {
 	isAnimating: boolean;
 	/**
 	 * Replaces the 12px `icon` slot wholesale, for a leading element that has to
-	 * size itself — the live status row's stack of agent avatars, say, which is
+	 * size itself, the live status row's stack of agent avatars, say, which is
 	 * both taller than a glyph and as wide as the number of agents running.
 	 * Mutually exclusive with `icon`; when set, `icon` is ignored.
 	 */
@@ -28,7 +28,7 @@ export interface ToolRowBaseProps {
 	shimmerLabel?: string;
 	/**
 	 * Set false to suppress the elapsed/took badge for a row where it would be
-	 * noise rather than information — a row that represents state rather than
+	 * noise rather than information, a row that represents state rather than
 	 * work, for instance. Defaults on: every tool call is worth timing, and the
 	 * badge hides itself anyway when there is nothing honest to show.
 	 */

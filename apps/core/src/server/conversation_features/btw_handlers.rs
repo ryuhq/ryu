@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `GET /api/conversations/:id/btw` — list persisted `/btw` side chats for a
+/// `GET /api/conversations/:id/btw`: list persisted `/btw` side chats for a
 /// conversation, newest first.
 #[utoipa::path(
     get,
@@ -35,7 +35,7 @@ pub(in crate::server) async fn list_btw_handler(
     }
 }
 
-/// `DELETE /api/btw/:id` — delete a single persisted side chat.
+/// `DELETE /api/btw/:id`: delete a single persisted side chat.
 #[utoipa::path(
     delete,
     path = "/api/btw/{id}",
@@ -79,7 +79,7 @@ pub(in crate::server) struct AddParticipantBody {
     pub(in crate::server) agent_id: String,
 }
 
-/// `POST /api/conversations/:id/participants` — add an agent to a conversation.
+/// `POST /api/conversations/:id/participants`: add an agent to a conversation.
 #[utoipa::path(
     get,
     path = "/api/conversations/{id}/participants",
@@ -154,7 +154,7 @@ pub(in crate::server) async fn add_participant_handler(
     }
 }
 
-/// `DELETE /api/conversations/:id/participants/:agent_id` — remove an agent from a conversation.
+/// `DELETE /api/conversations/:id/participants/:agent_id`: remove an agent from a conversation.
 #[utoipa::path(
     delete,
     path = "/api/conversations/{id}/participants/{agent_id}",
@@ -181,7 +181,7 @@ pub(in crate::server) async fn remove_participant_handler(
     }
 }
 
-/// `GET /api/runs` — list conversations that have a `run_status` set, ordered
+/// `GET /api/runs`: list conversations that have a `run_status` set, ordered
 /// most-recently-updated first.  Used by the desktop's background-runs view
 /// (issue #128): the sidebar polls this to show active/recent run status, and
 /// the notification logic watches for `running → completed/failed` transitions.
@@ -228,7 +228,7 @@ pub(in crate::server) enum RunStreamFrame {
     },
 }
 
-/// `GET /api/runs/stream` — SSE: a full run snapshot on connect, then a frame per
+/// `GET /api/runs/stream`: SSE: a full run snapshot on connect, then a frame per
 /// run whose `run_status` transitions. Replaces the desktop's 3s poll of
 /// `/api/runs` (issue #128); the snapshot-first contract lets a late/lagged client
 /// self-heal, so a `running → completed/failed` transition is never silently

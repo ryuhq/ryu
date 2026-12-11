@@ -45,7 +45,7 @@ pub struct MockHost {
     pub dispatched: std::sync::Arc<Mutex<Option<Value>>>,
     /// `Some` -> `merge_finetune` returns Ok with this; `None` -> Err.
     pub merged: Option<Value>,
-    /// Count of `reload_skills` calls — the tell that a skill was activated.
+    /// Count of `reload_skills` calls, the tell that a skill was activated.
     pub reloaded: AtomicUsize,
     /// Every `(system, user)` prompt pair `run_side_model` received, in order
     /// (shared, so a test can inspect what the judge or synthesizer was sent).

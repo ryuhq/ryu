@@ -4,7 +4,7 @@
 // Marketplace, report "used <listing> today" to the control plane at most once
 // per listing per day. The control plane stamps the day, drops non-template and
 // non-enrolled listings, and excludes the publisher's own members, staff, and
-// free-trial usage — this side only has to name the listing.
+// free-trial usage, this side only has to name the listing.
 //
 // Core assigns an installed agent a fresh local id, so the listing id is
 // remembered here at install time. Nothing is reported while the flag is off,

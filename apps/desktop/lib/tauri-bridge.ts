@@ -1,6 +1,6 @@
 // Every command here is called during boot (App.tsx starts Core and polls its
 // status in its first effect), which is exactly when Tauri may not have injected
-// its bridge yet — so they all go through the shared ready-gate.
+// its bridge yet, so they all go through the shared ready-gate.
 
 import type { StandaloneAppBundle } from "@ryu/app-host/standalone";
 import { invokeWhenReady, isTauriReady } from "@/src/lib/tauri-ready.ts";
@@ -24,7 +24,7 @@ export const getLocalNodeToken = () =>
  * Download the `ryu-core` binary into `~/.ryu{profile}/bin` if it is missing,
  * resolving to its path. A no-op (`"dev"`) in dev builds, where turbo owns the
  * binary. Called by the onboarding "run locally" pick, which is the first moment
- * we know the user actually wants a local Core — the app itself no longer
+ * we know the user actually wants a local Core, the app itself no longer
  * requires one to open.
  */
 export const ensureCoreInstalled = () =>
@@ -35,7 +35,7 @@ const sleep = (ms: number) =>
 
 /**
  * Stop then start the Core process. Waits for health to drop before starting so
- * a node-reset wipe (which runs at the next boot) sees unlocked SQLite files —
+ * a node-reset wipe (which runs at the next boot) sees unlocked SQLite files,
  * especially important on Windows where handles linger briefly after exit.
  *
  * Retries start a few times: if wipe is still blocked Core exits immediately

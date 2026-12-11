@@ -1,7 +1,7 @@
 // Unit tests for the Dependencies tab's graph resolution. The properties that
 // matter are the ones a naive walk gets wrong and the UI would then present as
-// fact: a diamond counted twice, a cycle recursing forever, and — the honesty
-// property — a host with no node to ask never being made to claim install state.
+// fact: a diamond counted twice, a cycle recursing forever, and, the honesty
+// property, a host with no node to ask never being made to claim install state.
 
 import { describe, expect, test } from "bun:test";
 import {

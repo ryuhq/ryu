@@ -93,7 +93,7 @@ export function ModelPicker({
 
 /**
  * A provider's brand mark: a bundled brand logo when known, else its initial.
- * Just the logo — no border or background chrome. `SvglIcon` renders the
+ * Just the logo: no border or background chrome. `SvglIcon` renders the
  * light/dark variant per theme for logos that ship both.
  */
 export function ProviderBrandMark({

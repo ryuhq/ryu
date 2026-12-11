@@ -156,7 +156,7 @@ fn non_empty_env(name: &str) -> Option<String> {
 }
 
 impl UserJwtVerifier {
-    /// Build from environment. `None` without a control plane — the dynamic
+    /// Build from environment. `None` without a control plane, the dynamic
     /// `rgw_` path is inert then anyway.
     pub fn from_env() -> Option<Self> {
         let control_plane = non_empty_env("CONTROL_PLANE_URL")?;

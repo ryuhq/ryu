@@ -38,11 +38,11 @@ import { OTPSlot } from "./otp-slot.tsx";
  * This is the one code-entry primitive: 2FA/TOTP, emailed sign-in codes and the
  * device-activation flow all render it. The older `InputOTP` (components/input-otp.tsx,
  * shadcn over the `input-otp` package) is the static predecessor and has no call
- * sites left — do not reach for it in new code.
+ * sites left, do not reach for it in new code.
  *
  * `charset="alphanumeric"` covers device codes. Even lengths of six or more
  * split at their midpoint by default; `groupSize` overrides that separator.
- * Separators are presentational — `value` is always ungrouped. `OTPCodeDisplay`
+ * Separators are presentational: `value` is always ungrouped. `OTPCodeDisplay`
  * normalizes a returned code and uses its actual length with these same slots.
  */
 
@@ -260,7 +260,7 @@ export function OTPInput({
 
 	// Autofill path: an SMS/email one-time code arrives as a whole value in one
 	// shot. Keystrokes go through onKeyDown and paste through onPaste, so only
-	// autofill reaches here — spread it across the slots from the start.
+	// autofill reaches here, spread it across the slots from the start.
 	const onChangeNative = (e: ChangeEvent<HTMLInputElement>) => {
 		if (readOnly) {
 			return;
@@ -273,7 +273,7 @@ export function OTPInput({
 		setActive(Math.min(chars.length, length - 1));
 	};
 
-	// Error shake — imperative so it replays on every transition into "error".
+	// Error shake: imperative so it replays on every transition into "error".
 	useEffect(() => {
 		if (status !== "error" || reduce || !slotsRef.current) {
 			return;

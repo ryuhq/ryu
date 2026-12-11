@@ -47,7 +47,7 @@ interface SimCapabilities {
 // Feature-detected simulator tab: when the `@ryu/simulator` app is enabled, drive its
 // device-control sidecar (simctl/adb) through Core's ext-proxy. When disabled, prompt to
 // enable it. Availability of each platform is a RUNTIME probe from the sidecar, never an
-// OS sniff on the desktop — iOS shows only on a Mac node with Xcode; Android wherever the
+// OS sniff on the desktop, iOS shows only on a Mac node with Xcode; Android wherever the
 // SDK is installed on the connected node.
 export function SimulatorTabPanel() {
 	const { apps } = useApps();
@@ -144,7 +144,7 @@ function SimulatorSidecarPanel() {
 					};
 				setShot(`data:image/png;base64,${data.image}`);
 			} catch {
-				// A shutdown device has no screen — keep the last frame, don't error-spam.
+				// A shutdown device has no screen, keep the last frame, don't error-spam.
 			}
 		},
 		[call]
@@ -197,7 +197,7 @@ function SimulatorSidecarPanel() {
 	);
 
 	// Map a click on the screenshot to device pixel coordinates and tap there (Android
-	// only — iOS has no simctl coordinate tap).
+	// only, iOS has no simctl coordinate tap).
 	const tapAt = useCallback(
 		(e: ReactMouseEvent<HTMLImageElement>) => {
 			if (selected?.platform !== "android") {

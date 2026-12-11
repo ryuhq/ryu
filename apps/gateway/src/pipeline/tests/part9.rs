@@ -1,7 +1,7 @@
 use super::*;
 
 /// When no degradation occurred (primary provider served the request),
-/// `degraded` is `None` in PipelineOutput — no x-degraded header is emitted.
+/// `degraded` is `None` in PipelineOutput, no x-degraded header is emitted.
 #[test]
 fn degraded_none_when_primary_serves_request() {
     // Simulate: primary was NOT skipped, so degraded is None.
@@ -95,7 +95,7 @@ fn output_inline_wants_transform_false_cases() {
 
 /// An enabled toxicity binding routes to the LLM-judge (inspector) path, and a
 /// flagged verdict + its Block action drives the SAME block outcome the regex
-/// firewall uses (mock verdict tested at the pure-decision seam — the inspector
+/// firewall uses (mock verdict tested at the pure-decision seam, the inspector
 /// itself is fail-open-tested in `firewall::inspector`).
 #[test]
 fn toxicity_binding_routes_to_judge_and_blocks() {
@@ -270,7 +270,7 @@ async fn e2e_wasm_allow_passes_request() {
 
 /// The critical fail-direction control: a trapping guest with `fail_open = false`
 /// BLOCKS even when the binding's action is only `WarnAndContinue`. This is the
-/// exact bypass the threat model (item F) calls out — a misconfigured Warn action
+/// exact bypass the threat model (item F) calls out, a misconfigured Warn action
 /// must NOT let a failed security policy through.
 #[tokio::test]
 async fn e2e_wasm_trap_fails_closed_even_when_action_is_warn() {
@@ -283,7 +283,7 @@ async fn e2e_wasm_trap_fails_closed_even_when_action_is_warn() {
 }
 
 /// An enrichment-style plugin may DECLARE `fail_open = true`; a trap then skips
-/// (allows) instead of blocking — the declared, non-default direction.
+/// (allows) instead of blocking, the declared, non-default direction.
 #[tokio::test]
 async fn e2e_wasm_trap_fail_open_allows() {
     let state = wasm_state(wasm_evaluator("wasm_loop_open", E2E_LOOP_WAT, true));

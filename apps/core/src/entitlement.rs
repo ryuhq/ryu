@@ -6,7 +6,7 @@
 //! agent prompts) independently of any UI. Those autonomous runs consume the
 //! same managed inference the paywall gates, so Core must also know the
 //! entitlement state and **pause autonomous firing** when the node is not
-//! entitled — otherwise a paywalled user's automations would keep spending in
+//! entitled, otherwise a paywalled user's automations would keep spending in
 //! the background.
 //!
 //! Mechanism mirrors [`crate::sidecar::untrusted`] and the auth resolvers
@@ -76,9 +76,9 @@ pub fn managed_inference_entitled() -> bool {
 }
 
 /// Whether the member's plan drops the "Powered by Ryu" badge. The plans that may
-/// are exactly the paid subscription plans that carry managed inference — the
+/// are exactly the paid subscription plans that carry managed inference, the
 /// plan catalog test `branding removal tracks managed inference` in
-/// `packages/auth/src/lib/plans.test.ts` holds the two together — so this reads
+/// `packages/auth/src/lib/plans.test.ts` holds the two together, so this reads
 /// the flag the desktop already pushes rather than a second one. Defaults OFF
 /// with it: a free, trial or headless node stays branded.
 pub fn branding_removable() -> bool {

@@ -22,7 +22,7 @@ pub const POLICY_ALERT_HEADER: &str = "x-ryu-policy-alert";
 
 /// The gateway's policy-match stamp. Serialized to `base64(json)` on the wire.
 ///
-/// Field names are the wire contract (Core reads them verbatim) — do NOT rename
+/// Field names are the wire contract (Core reads them verbatim). Do NOT rename
 /// without updating the Core reader at `apps/core/src/policy_alerts`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PolicyAlert {

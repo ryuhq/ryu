@@ -1,8 +1,8 @@
 // apps/desktop/src/components/settings/AgentModelsSettings.tsx
 //
 // Per-model visibility for AGENTS, the third column of the model-toggle surface
-// (Ryu providers · BYO-key providers · agents). An external agent — Claude Code,
-// Codex, Gemini CLI — is not a Pi provider: it has no credential, no base URL and
+// (Ryu providers · BYO-key providers · agents). An external agent, Claude Code,
+// Codex, Gemini CLI, is not a Pi provider: it has no credential, no base URL and
 // no routing, and it advertises its OWN model list over ACP. So it gets none of
 // `ProviderCard`'s controls; the one thing it shares is the on/off switch per
 // model, which is exactly what a user wants when an agent lists a dozen models
@@ -259,7 +259,7 @@ export function AgentModelsSettings({
 
 	// The flagship is deliberately absent. Ryu's models ARE the provider models the
 	// cards above own, so a Ryu row here would be a SECOND switch for the same
-	// model writing to a different scope (`agent:ryu` instead of the provider) —
+	// model writing to a different scope (`agent:ryu` instead of the provider),
 	// two controls that disagree, where turning a model off in one leaves it
 	// showing as on in the other.
 	const agents = (agentsQuery.data ?? []).filter((a) => a.id !== RYU_AGENT_ID);

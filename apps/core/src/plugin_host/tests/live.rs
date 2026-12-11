@@ -90,14 +90,14 @@ fn fixture_hook(plugin_id: &str) -> String {
 /// a builtin (so e.g. the tool-firewall never makes the hot tool-dispatch path
 /// pay a lookup on installs that didn't opt in). Picks the hook by `hook_id`.
 ///
-/// Reads `plugins-store/{plugins,lsp,external_plugins}/<plugin>/manifest.json` — the single source of truth.
+/// Reads `plugins-store/{plugins,lsp,external_plugins}/<plugin>/manifest.json`: the single source of truth.
 /// There is no longer a `plugin_manifest/fixtures/<plugin>.manifest.json` copy to
 /// read: Core `include_str!`s the package manifests directly. Anchored at
 /// `CARGO_MANIFEST_DIR` rather than the CWD so the path does not depend on where
 /// the test runner was invoked from.
 ///
 /// The hook body lives in `hooks/<name>.js` next to the manifest, so this
-/// hydrates from the package directory — the same resolution the loader performs
+/// hydrates from the package directory, the same resolution the loader performs
 /// for any on-disk plugin. A bare `serde_json::from_str` here would yield an
 /// empty `code` and the test would silently assert against nothing.
 pub(super) fn fixture_hook_from_file(plugin: &str, hook_id: &str) -> String {
@@ -278,7 +278,7 @@ async fn live_proof_fixture_set_command_continues() {
         return;
     }
     // A `/proof <cond>` user message must set the goal and kick off work,
-    // exactly like `/goal` — the difference is what the *later* rounds do
+    // exactly like `/goal`, the difference is what the *later* rounds do
     // (spawn a verifier agent), which the bridge covers.
     let ctx = HookContext {
         conversation_id: Some("c1".into()),

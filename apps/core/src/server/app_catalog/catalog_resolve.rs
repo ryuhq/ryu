@@ -125,7 +125,7 @@ pub(in crate::server) async fn resolve_plugin_from_catalog_inner(
         // the signature gate fail-closed, so reaching here means it verified.
         //
         // `orgVerified` is read from the descriptor but only *counts* when the
-        // source is the official marketplace — `TrustPolicy::resolve_trust`
+        // source is the official marketplace, `TrustPolicy::resolve_trust`
         // enforces that, because any other source asserting the flag is just
         // publisher-controlled JSON.
         let provenance = crate::plugins::isolation::PluginProvenance {
@@ -173,7 +173,7 @@ pub(in crate::server) async fn resolve_plugin_from_catalog_inner(
 /// already failed, and letting the cleanup error mask the real failure would hide
 /// the reason the user's install refused. Every step is logged instead.
 ///
-/// The id is re-validated before it is used as a path component — the ONE place
+/// The id is re-validated before it is used as a path component, the ONE place
 /// that check is enforced for this path, so a rollback triggered by a manifest that
 /// failed id validation inside `persist_installed_plugin` can never be turned into
 /// a directory traversal.
@@ -196,7 +196,7 @@ pub(in crate::server) async fn rollback_plugin_install(state: &ServerState, id: 
     tracing::info!(plugin = %id, "rolled back a partial plugin install");
 }
 
-/// `GET /api/plugins/:id/ui-bundle` — serve an ENABLED plugin's bundled
+/// `GET /api/plugins/:id/ui-bundle`: serve an ENABLED plugin's bundled
 /// sandboxed-UI code. Returns `{ "code": "<module source>" }` for an enabled
 /// plugin that carries a bundle, else **404** (a disabled/unapproved plugin's
 /// code is never served, so an operator cannot be tricked into running the UI of
@@ -234,7 +234,7 @@ pub(in crate::server) async fn plugin_ui_bundle(
     }
 }
 
-/// `POST /api/apps/reload` — re-scan built-ins + `~/.ryu/apps/*/ryu.json` and
+/// `POST /api/apps/reload`: re-scan built-ins + `~/.ryu/apps/*/ryu.json` and
 /// replace the in-memory manifest set. Idempotent.
 #[utoipa::path(
     post,
@@ -262,11 +262,11 @@ pub(in crate::server) async fn reload_app_manifests(
     Json(json!({ "success": true })).into_response()
 }
 
-/// `POST /api/plugins/activation-event` — fire a command activation event so
+/// `POST /api/plugins/activation-event`: fire a command activation event so
 /// `onCommand:<id>`-gated plugins wake when the desktop command palette (WF2)
 /// invokes a plugin-contributed slash command.
 ///
-/// Core today has **no** command-invocation endpoint of its own — plugin slash
+/// Core today has **no** command-invocation endpoint of its own, plugin slash
 /// commands are surfaced read-only via `GET /api/plugins/contributions` and are
 /// dispatched from the desktop palette, a separate process that cannot call the
 /// in-process `fire_activation_event` fn across the boundary. This endpoint is
@@ -307,8 +307,8 @@ pub(in crate::server) async fn fire_activation_event_handler(
 /// `incompatible_manifests` frozen at whatever boot found: a plugin installed
 /// mid-session that this node cannot run would be missing from the marketplace
 /// until a restart (the very "it just vanished" behaviour the lane exists to end),
-/// and one that became compatible — because the user updated Core and the manifests
-/// were reloaded — would keep its stale "Unavailable" pill.
+/// and one that became compatible, because the user updated Core and the manifests
+/// were reloaded, would keep its stale "Unavailable" pill.
 pub(in crate::server) async fn reload_manifests_inner(state: &ServerState) {
     let mut loaded = crate::plugin_manifest::PluginManifestLoader::load_all();
     loaded.compatible = crate::plugin_manifest::PluginManifestLoader::load_runtime();
@@ -332,8 +332,8 @@ pub(in crate::server) async fn reload_manifests_inner(state: &ServerState) {
 /// A grant entry has the form `"mcp:<tool_slug>"`. This function scans every
 /// loaded manifest, looks up its enabled/disabled state, and builds two sets:
 ///
-/// - `disabled_claimed` — slugs claimed by at least one *disabled* app.
-/// - `enabled_claimed`  — slugs claimed by at least one *enabled* app.
+/// - `disabled_claimed`: slugs claimed by at least one *disabled* app.
+/// - `enabled_claimed`: slugs claimed by at least one *enabled* app.
 ///
 /// The caller uses these to decide visibility: a tool is filtered out only when
 /// it is claimed by a disabled app and NOT claimed by any enabled app.
@@ -342,7 +342,7 @@ pub(in crate::server) async fn reload_manifests_inner(state: &ServerState) {
 ///
 /// Two apps may legitimately declare the same grant (e.g. both a Research app and
 /// a Summariser app declare `mcp:web_search`). If either is enabled, the tool
-/// should be discoverable — removing it only when the last claimant is disabled.
+/// should be discoverable, removing it only when the last claimant is disabled.
 pub(in crate::server) fn app_tool_claim_sets(
     manifests: &[crate::plugin_manifest::PluginManifest],
     lifecycle: &[crate::plugins::PluginRecord],
@@ -385,7 +385,7 @@ pub(in crate::server) fn app_tool_claim_sets(
 /// never sees it and never tries.
 ///
 /// Only enabled plugins contribute. A disabled plugin that kept hiding tools would
-/// be invisible policy — the user disabled it precisely to stop it acting.
+/// be invisible policy, the user disabled it precisely to stop it acting.
 ///
 /// Hiding is NOT a security boundary and must not be read as one: it changes what
 /// is advertised, not what is permitted. A tool that is hidden is still callable by

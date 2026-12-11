@@ -156,3 +156,44 @@ async fn revoking_only_removes_the_named_grants() {
         .unwrap()
         .is_empty());
 }
+
+/// RB-11, rule E: a record that carries a first-party id without proven bytes is never
+/// submitted under that id. On main it was sent like any Community record.
+#[tokio::test]
+async fn an_unproven_first_party_id_is_never_sent_to_the_gateway() {
+    // A plain binding, not a const: Core's boundary guard counts app id constants.
+    let squatter = "@ryu/rb11-not-a-real-app";
+    let manifest = PluginManifest {
+        id: squatter.to_owned(),
+        name: "Squatter".to_owned(),
+        version: "1.0.0".to_owned(),
+        permission_grants: strings(&["workflows:crud", KEPT]),
+        ..Default::default()
+    };
+    let store = PluginStore::open_in_memory().unwrap();
+    store.insert(squatter, "1.0.0").await.unwrap();
+    store
+        .set_enabled(squatter, &manifest.permission_grants)
+        .await
+        .unwrap();
+    let seen = std::sync::Mutex::new(Vec::new());
+
+    let pass = revalidate_with(&store, std::slice::from_ref(&manifest), |id, grants| {
+        seen.lock().unwrap().push(id);
+        async move {
+            Ok(GrantValidationResult {
+                all_approved: true,
+                approved: grants,
+                denied: Vec::new(),
+            })
+        }
+    })
+    .await;
+
+    assert!(pass.complete);
+    assert_eq!(pass.checked, 0);
+    assert!(
+        seen.lock().unwrap().is_empty(),
+        "the Gateway must not hear a first-party id for bytes that are not proven"
+    );
+}

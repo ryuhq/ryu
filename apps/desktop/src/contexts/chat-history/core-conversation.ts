@@ -58,7 +58,7 @@ export interface CoreMessage {
 	created_at: number;
 	id: string;
 	/** Set by Core's boot reconciliation on an assistant turn the node died in
-	 * the middle of — its text/parts are whatever had been flushed. */
+	 * the middle of, its text/parts are whatever had been flushed. */
 	interrupted?: boolean;
 	metadata?: Record<string, RyuJsonValue>;
 	origin_server?: string | null;
@@ -164,7 +164,7 @@ export function coreFetch(
 	);
 }
 
-/** The title a conversation carries until it has been named — the only string
+/** The title a conversation carries until it has been named, the only string
  * `seedTitleFromFirstMessage` is allowed to overwrite. */
 export const UNTITLED = "New Chat";
 /** Longest derived title, in characters. Matches Core's `derive_title` cap. */
@@ -179,7 +179,7 @@ const DERIVED_TITLE_MAX = 60;
  * user when the list refreshes.
  *
  * Returns null for a text-less message (an image- or file-only opener), matching
- * Core's `None` — better an honest placeholder than a title of "".
+ * Core's `None`, better an honest placeholder than a title of "".
  */
 export function deriveDraftTitle(content: string): string | null {
 	const firstLine = content.trim().split("\n")[0]?.trim() ?? "";

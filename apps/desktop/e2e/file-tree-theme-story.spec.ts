@@ -3,12 +3,12 @@
 // `useFileTreeThemeStyles` hook + a REAL `@pierre/trees` `<FileTree>`.
 //
 // What's actually at risk (and therefore what's asserted):
-//   • `@pierre/trees` has no light/dark modes — the hook resolves the chosen
+//   • `@pierre/trees` has no light/dark modes, the hook resolves the chosen
 //     theme through `@pierre/diffs`' Shiki cache (an async `import()` that only
 //     runs in a browser) and turns it into `--trees-theme-*` custom properties
 //     on the host element;
 //   • the `TREE_THEME_INHERIT` default must push NOTHING, so the tree keeps the
-//     app's own surface colors — that's what makes the new pref backwards
+//     app's own surface colors, that's what makes the new pref backwards
 //     compatible with how the Files tab renders today.
 
 import { expect, test } from "@playwright/test";

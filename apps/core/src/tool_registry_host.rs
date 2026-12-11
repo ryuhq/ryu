@@ -1,10 +1,10 @@
 //! Core's implementation of the extracted [`ryu_tool_registry::ToolEmbedder`]
 //! seam.
 //!
-//! The `ryu-tool-registry` crate owns the unified tool-catalog primitive — the
+//! The `ryu-tool-registry` crate owns the unified tool-catalog primitive, the
 //! Contract-1 descriptor types, the swappable [`ryu_tool_registry::ToolRanker`],
 //! argument-schema parsing, and the pure search/describe bodies. What it cannot
-//! own — because it is a kernel-configured coupling — is the semantic ranker's
+//! own (because it is a kernel-configured coupling) is the semantic ranker's
 //! embedder: the registry-driven `retrieval::Embedder`. This shim wraps that
 //! behind [`ryu_tool_registry::ToolEmbedder`] so the crate stays free of any
 //! `apps/core` dependency (the `SearchEmbedder`/`search_host.rs` precedent).
@@ -23,7 +23,7 @@ pub struct CoreToolEmbedder {
 }
 
 impl CoreToolEmbedder {
-    /// Build from the active model registry — the same embedder choice the
+    /// Build from the active model registry, the same embedder choice the
     /// pre-extraction inline `semantic_score` made.
     pub fn from_registry() -> Self {
         Self {

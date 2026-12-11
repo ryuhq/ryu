@@ -35,6 +35,24 @@ fn feedback_draft_normalized_by_qualified_title_only() {
 }
 
 #[test]
+fn shopping_shortlist_normalized_by_qualified_title_only() {
+    let list = serde_json::json!({
+        "title": "Headphones",
+        "items": [{ "name": "A", "store": "B", "url": "https://shop.example.com/a" }]
+    });
+    assert_eq!(
+        acp_tool_ui_name("other", "mcp__ryu__shopping.shortlist", &list),
+        ("shopping.shortlist".to_owned(), true)
+    );
+    // The same payload under another name keeps its own row: only Core's
+    // validated call may become a card with store links.
+    assert_eq!(
+        acp_tool_ui_name("other", "Compare prices", &list).0,
+        "Compare prices"
+    );
+}
+
+#[test]
 fn ordinary_tools_with_consent_like_fields_keep_their_rows() {
     // No payload shape turns a tool into a consent card, however close.
     let connect_like = serde_json::json!({ "app": "billing", "reason": "Deploy it" });
@@ -98,7 +116,7 @@ fn nested_step_tool_name_canonicalizes_case() {
     // Pi's built-in tools are lowercase (`read`/`bash`/`edit`/`write`) while the
     // desktop's nested-row registry keys on the capitalized spellings. A
     // verbatim pass-through would mint `tool-read` and the nested row would
-    // render with no title — the one failure this whole helper exists to stop.
+    // render with no title, the one failure this whole helper exists to stop.
     for raw in ["read", "Read", "READ"] {
         assert_eq!(
             nested_step_tool_name(raw),
@@ -163,7 +181,7 @@ fn nested_step_input_grows_across_updates() {
     // arguments stream in after it is announced (the ACP wire does the same:
     // the first `tool_call` carries `rawInput: {}`). The fan-out keys its
     // re-emit decision on the `(name, input)` pair, so that pair MUST differ
-    // between the announcement and the filled step — otherwise the nested row
+    // between the announcement and the filled step, otherwise the nested row
     // stays pinned to empty arguments for the rest of the turn.
     let announced = nested_step(&serde_json::json!({ "name": "read", "input": {} }));
     let filled =

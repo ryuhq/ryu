@@ -38,7 +38,7 @@ pub(crate) fn test_client() -> reqwest::Client {
 }
 
 /// Spawn a throwaway HTTP/1.1 server on an ephemeral loopback port. `handler`
-/// maps a request path to `(status, extra_headers, body)`. Zero dependencies —
+/// maps a request path to `(status, extra_headers, body)`. Zero dependencies,
 /// good enough to exercise the catalog's fetch/parse logic hermetically.
 pub(crate) fn spawn_http<F>(handler: F) -> String
 where

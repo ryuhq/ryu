@@ -19,8 +19,8 @@ export interface WindowChromeLayout {
  *
  * The native controls stay PHYSICAL under a right-to-left UI language: the
  * macOS traffic lights are drawn at the top-left by `window_chrome.rs`, and the
- * Windows caption buttons are pinned top-right by `decorumTitlebar.ts` (with
- * `direction: ltr` on their bar in `index.css`). The app language can differ
+ * Windows/Linux caption buttons are pinned top-right by
+ * `window-caption-buttons.tsx` (with `dir="ltr"` on their group). The app language can differ
  * from the OS language, so nothing mirrors them. The reading direction is a
  * CSS concern (`rtl:` variants), so a live language switch re-lays the chrome
  * without a re-render.
@@ -64,10 +64,13 @@ export function windowChromeLayout({
 		};
 	}
 
+	// The caption buttons (window-caption-buttons.tsx) are three 46px buttons,
+	// 138px, pinned 8px in from the right: the same 8px gutter the title bar's
+	// own px-2 keeps, so 144px (138px plus a 6px gap) clears them in the bar.
 	return {
 		navClusterPosition: "top-4 left-6",
-		navClusterReserve: `${NAV_CLUSTER_RESERVE} w-40 rtl:w-48`,
-		pageActionsMargin: "me-48 rtl:me-40",
+		navClusterReserve: `${NAV_CLUSTER_RESERVE} w-40 rtl:w-36`,
+		pageActionsMargin: "me-36 rtl:me-40",
 	};
 }
 
@@ -86,7 +89,9 @@ export function topBarInsets({
 	if (!nativeWindowChrome) {
 		return "";
 	}
-	return isMac ? "pl-24 sm:pl-24" : "pr-48 sm:pr-48";
+	// Full-width bars have no 8px gutter of their own: 160px clears the 146px
+	// the caption buttons reach in from the right edge.
+	return isMac ? "pl-24 sm:pl-24" : "pr-40 sm:pr-40";
 }
 
 /**

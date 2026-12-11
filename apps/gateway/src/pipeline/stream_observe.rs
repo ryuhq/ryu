@@ -50,7 +50,7 @@ pub(super) fn observe_stream(body: Body, mut observer: StreamObserverState) -> B
                     // pre-admission check consumed only the prompt estimate, so
                     // charge the remainder here (same key derivation as the
                     // non-streaming check). The bytes are already delivered, so
-                    // this cannot reject — it carries the overage as bucket debt
+                    // this cannot reject, it carries the overage as bucket debt
                     // that gates subsequent admissions instead.
                     s.settle_token_limits(total_tokens);
                     // Provider-side prompt-cache reads and writes (OpenRouter
@@ -118,7 +118,7 @@ pub(super) fn observe_stream(body: Body, mut observer: StreamObserverState) -> B
                     );
 
                     // Write the audit row once at stream end with real counts
-                    // (defer-to-end pattern — no zero row at stream start).
+                    // (defer-to-end pattern, no zero row at stream start).
                     s.state.log_audit(AuditRecord {
                         request_id: s.ctx.request_id.clone(),
                         api_key: s.ctx.api_key.clone(),
@@ -183,14 +183,14 @@ pub(super) fn observe_stream(body: Body, mut observer: StreamObserverState) -> B
 }
 
 /// Wrap an SSE body so a held [`crate::concurrency::AdmissionPermit`] is released
-/// only when the stream finishes (or is dropped — e.g. the client disconnects).
+/// only when the stream finishes (or is dropped, e.g. the client disconnects).
 /// This keeps a streaming generation counted against the local engine's slot
 /// budget for its entire duration, not just until the response headers arrive.
 ///
 /// Uses the same `stream::unfold` technique as [`attach_stream_observer`] to
 /// avoid the `async-stream` macro: the permit lives in the unfold state, so when
-/// the stream yields `None` (or the `Body` is dropped) the state — and the permit
-/// — drops, freeing the slot for the next waiter.
+/// the stream yields `None` (or the `Body` is dropped) the state, and the permit
+/// drops, freeing the slot for the next waiter.
 pub(super) fn hold_admission_until_stream_end(
     body: Body,
     permit: crate::concurrency::AdmissionPermit,

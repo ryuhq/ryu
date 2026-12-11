@@ -157,7 +157,7 @@ export function TimeGridView({
 	);
 
 	// Scroll to business hours on mount and whenever the day range changes.
-	// `rangeKey` is load-bearing — it is the whole "whenever the day range
+	// `rangeKey` is load-bearing: it is the whole "whenever the day range
 	// changes" half. It is a joined string rather than `days` because `days` is a
 	// fresh array each render, which would re-scroll on every render.
 	const rangeKey = days.map((d) => civilDayKey(d)).join("|");
@@ -173,15 +173,12 @@ export function TimeGridView({
 	return (
 		<div className="flex min-h-0 flex-1 flex-col" style={calendarGridVariables}>
 			{/* Column headers (one per day) */}
-			<div className="flex shrink-0 border-b" data-calendar-heading="">
-				<div className="w-14 shrink-0 border-e" />
+			<div className="flex shrink-0" data-calendar-heading="">
+				<div className="w-14 shrink-0" />
 				{days.map((day) => {
 					const today = isDisplayToday(day);
 					return (
-						<div
-							className="flex-1 border-e py-1.5 text-center last:border-e-0"
-							key={civilDayKey(day)}
-						>
+						<div className="flex-1 py-1.5 text-center" key={civilDayKey(day)}>
 							<div className="font-medium text-muted-foreground text-xs">
 								{formatCalendarDate(day, "weekdayShort", locale)}
 							</div>
@@ -206,11 +203,7 @@ export function TimeGridView({
 					{/* Hour gutter */}
 					<div className="w-14 shrink-0">
 						{HOURS.map((hour) => (
-							<div
-								className="relative border-e"
-								data-calendar-hour=""
-								key={hour}
-							>
+							<div className="relative" data-calendar-hour="" key={hour}>
 								<span className="absolute end-1.5 -top-2 whitespace-nowrap text-muted-foreground/70 text-xs tabular-nums">
 									{hour === 0 ? "" : formatGridHourLabel(hour, locale)}
 								</span>
@@ -221,11 +214,15 @@ export function TimeGridView({
 					{/* Day columns */}
 					{days.map((day, dayIndex) => (
 						<div
-							className="relative flex-1 border-e last:border-e-0"
+							className="relative flex-1 border-border border-e last:border-e-0"
 							key={civilDayKey(day)}
 						>
 							{HOURS.map((hour) => (
-								<div className="border-b" data-calendar-hour="" key={hour} />
+								<div
+									className="border-border border-b"
+									data-calendar-hour=""
+									key={hour}
+								/>
 							))}
 							{isDisplayToday(day) && <NowIndicator />}
 							{placedByDay[dayIndex].map((placed) => (

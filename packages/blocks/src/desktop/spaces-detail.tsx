@@ -162,8 +162,8 @@ export function SpaceDetail(props: SpacesDetailProps) {
 						    space") became an underclaim once chat recall started
 						    delegating to the same search. Naming the algorithm and letting
 						    the scope line own the reach is what stops a third round. */}
-						{/* The friendly wording keeps this line's job — naming the CHOICE,
-						    never its reach — and only drops the word "algorithm", which
+						{/* The friendly wording keeps this line's job, naming the CHOICE,
+						    never its reach, and only drops the word "algorithm", which
 						    is the one term here a non-developer cannot act on. */}
 						<CardDescription>
 							{friendly
@@ -256,7 +256,10 @@ export function SpaceDetail(props: SpacesDetailProps) {
 					) : (
 						<ol className="flex flex-col gap-2">
 							{searchResults.map((match, index) => (
-								<li className="rounded-md border px-3 py-2" key={match.chunkId}>
+								<li
+									className="rounded-lg bg-muted/50 px-3 py-2"
+									key={match.chunkId}
+								>
 									<div className="mb-1 flex items-center gap-2">
 										<Badge variant="secondary">#{index + 1}</Badge>
 									</div>

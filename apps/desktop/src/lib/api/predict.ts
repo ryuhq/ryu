@@ -6,7 +6,7 @@ import { gatewayJsonValueSchema } from "./gateway-json-contracts.ts";
 // is the SYSTEM-WIDE inline autocomplete (the `apps-store/predict` overlay): the model
 // / agent behind it, the per-app allowlist, and the debounce. Core applies the
 // secure-field denylist + the app allowlist server-side and routes the
-// prediction through the Gateway — nothing is hardcoded.
+// prediction through the Gateway, nothing is hardcoded.
 //
 // The in-editor copilot ghost text (PlateJS, inside Spaces docs) is a SEPARATE
 // surface configured by Settings → Editor & Embeddings ("Inline AI editing").

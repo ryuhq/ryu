@@ -71,7 +71,7 @@ const ROLE_RANK = {
  * permission matrix, and a link out to the web org page for inviting / changing
  * built-in roles (owned by Better Auth's organization plugin).
  *
- * "Workspace" here is the org in the Notion/Discord sense — NOT the local
+ * "Workspace" here is the org in the Notion/Discord sense, NOT the local
  * project-folder `useWorkspaceStore`. A company running one shared "company
  * brain" node is one workspace; its members' roles (owner/admin/member/viewer)
  * plus any custom roles govern who can manage the org and change policy on this

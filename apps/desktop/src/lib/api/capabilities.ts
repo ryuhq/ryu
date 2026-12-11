@@ -47,7 +47,7 @@ export interface CapabilityReport {
  * present. Mirrors the defensive `toAgent`/`toTool` convention the rest of this
  * domain uses: Core may omit `overrides` (or nested flags) when empty, and the
  * capabilities panel reads `report.detected[key]` / `report.overrides[key]`
- * directly — an absent nested object would throw "Cannot read properties of
+ * directly, an absent nested object would throw "Cannot read properties of
  * undefined" and crash the whole agent-edit page. Defaulting here (rather than
  * guarding at every deref) keeps the boundary the single source of truth.
  */
@@ -97,7 +97,7 @@ const toReport = z.preprocess(
 ).parse;
 
 /**
- * Fetch an agent's effective capabilities. Cheap to call on agent selection —
+ * Fetch an agent's effective capabilities. Cheap to call on agent selection,
  * Core caches ACP probes per agent and a GGUF read only touches the file header.
  */
 export async function fetchAgentCapabilities(
@@ -111,7 +111,7 @@ export async function fetchAgentCapabilities(
 	 * probe reported a thought-level option, and an agent whose reasoning option
 	 * only exists for some models advertises none on its default one. The
 	 * composer HIDES a reasoning option whenever this says false, so probing the
-	 * two endpoints with different selections makes them contradict each other —
+	 * two endpoints with different selections makes them contradict each other,
 	 * the option is advertised and then suppressed.
 	 */
 	selections?: Record<string, string> | null

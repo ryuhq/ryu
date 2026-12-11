@@ -129,7 +129,7 @@ export function useChatAcpStream({
 		authPromptedRef.current = latestAuthRequired.key;
 		const { agentId: staleAgent } = latestAuthRequired;
 		let cancelled = false;
-		// Ask the agent which login methods it advertises before offering one —
+		// Ask the agent which login methods it advertises before offering one,
 		// the method id is agent-specific and there is no useful default.
 		fetchAcpConfig(chatTarget, staleAgent)
 			.then((cfg) => {
@@ -197,7 +197,7 @@ export function useChatAcpStream({
 	// The agent's config option DEFINITIONS, re-published on the live stream as
 	// `data-ryu-acp-config-options` (`{ configOptions }`). Most recent part wins
 	// and REPLACES the set wholesale, the same contract as the slash-command list
-	// above — an option missing from a refreshed list is one the agent has
+	// above, an option missing from a refreshed list is one the agent has
 	// withdrawn, so merging would keep a stale picker alive forever.
 	const latestStreamedAcpConfigOptions = useMemo<
 		AcpConfigOption[] | null

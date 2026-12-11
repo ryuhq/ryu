@@ -1,5 +1,5 @@
 // The island binding of the shared composer ACP-sections derivation
-// (`@ryu/blocks/composer/composer-acp-sections`) — the same primitive the desktop
+// (`@ryu/blocks/composer/composer-acp-sections`), the same primitive the desktop
 // composer binds, so the two can no longer drift apart. It builds the Model +
 // Approval + agent-advertised config sections from the active agent's advertised
 // session config and owns the per-agent selections.
@@ -95,7 +95,7 @@ export function useIslandAcpSections({
 		modelOptions,
 		onEngineModelChange,
 		// Not a mystery constant: the island has never rendered a thinking /
-		// reasoning-effort picker — it filtered those options out
+		// reasoning-effort picker, it filtered those options out
 		// unconditionally. The desktop hides them only when the agent's
 		// capabilities report reasoning overridden off, but that probe is a
 		// Core-backed desktop hook the island has no path to. Hardcoding `true`

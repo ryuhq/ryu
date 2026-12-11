@@ -28,7 +28,7 @@ pub(in crate::server) struct PairStartBody {
     pub(in crate::server) requested_expires_at: Option<u64>,
 }
 
-/// `POST /api/pair/code` — begin pairing. PUBLIC.
+/// `POST /api/pair/code`: begin pairing. PUBLIC.
 pub(in crate::server) async fn pair_start(
     Json(body): Json<PairStartBody>,
 ) -> (StatusCode, Json<serde_json::Value>) {
@@ -75,7 +75,7 @@ pub(in crate::server) struct PairPollBody {
     pub(in crate::server) device_code: String,
 }
 
-/// `POST /api/pair/token` — poll for the outcome. PUBLIC.
+/// `POST /api/pair/token`: poll for the outcome. PUBLIC.
 ///
 /// Mirrors the OAuth device-grant error vocabulary (`authorization_pending`,
 /// `access_denied`, `expired_token`) so a client written against that spec works
@@ -96,7 +96,7 @@ pub(in crate::server) async fn pair_poll(
     }
 }
 
-/// `GET /api/pair/requests` — what a human could approve right now. PROTECTED.
+/// `GET /api/pair/requests`: what a human could approve right now. PROTECTED.
 pub(in crate::server) async fn pair_requests() -> Json<serde_json::Value> {
     let pending: Vec<serde_json::Value> = crate::pairing::pending_requests()
         .into_iter()
@@ -125,7 +125,7 @@ pub(in crate::server) struct PairDecisionBody {
     pub(in crate::server) expires_at: Option<u64>,
 }
 
-/// `POST /api/pair/approve` — mint a bearer for a pending request. PROTECTED.
+/// `POST /api/pair/approve`: mint a bearer for a pending request. PROTECTED.
 pub(in crate::server) async fn pair_approve(
     Json(body): Json<PairDecisionBody>,
 ) -> (StatusCode, Json<serde_json::Value>) {
@@ -154,7 +154,7 @@ pub(in crate::server) async fn pair_approve(
     }
 }
 
-/// `POST /api/pair/deny` — reject a pending request. PROTECTED.
+/// `POST /api/pair/deny`: reject a pending request. PROTECTED.
 pub(in crate::server) async fn pair_deny(
     Json(body): Json<PairDecisionBody>,
 ) -> (StatusCode, Json<serde_json::Value>) {
@@ -169,10 +169,10 @@ pub(in crate::server) async fn pair_deny(
     }
 }
 
-/// `GET /api/pair/clients` — paired clients, for the revoke UI. PROTECTED.
+/// `GET /api/pair/clients`: paired clients, for the revoke UI. PROTECTED.
 ///
 /// Returns no token material: only the SHA-256 is stored, and even that is not
-/// served — a client is identified by its opaque `id`.
+/// served, a client is identified by its opaque `id`.
 pub(in crate::server) async fn pair_clients() -> Json<serde_json::Value> {
     let clients: Vec<serde_json::Value> = crate::pairing::load_paired_clients()
         .clients
@@ -193,7 +193,7 @@ pub(in crate::server) async fn pair_clients() -> Json<serde_json::Value> {
     Json(json!({ "clients": clients }))
 }
 
-/// `DELETE /api/pair/clients/:id` — revoke one paired client. PROTECTED.
+/// `DELETE /api/pair/clients/:id`: revoke one paired client. PROTECTED.
 pub(in crate::server) async fn pair_revoke(
     Path(id): Path<String>,
 ) -> (StatusCode, Json<serde_json::Value>) {
@@ -215,7 +215,7 @@ pub(in crate::server) async fn pair_revoke(
     }
 }
 
-/// `POST /api/node/token/rotate` — mint a new node auth token. ROOT-ONLY.
+/// `POST /api/node/token/rotate`: mint a new node auth token. ROOT-ONLY.
 ///
 /// The protected route policy is OwnerOnly. `node_token::rotate` persists and
 /// swaps the live verifier before returning, so the old bearer is invalid and the

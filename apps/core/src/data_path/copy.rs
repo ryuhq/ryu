@@ -56,19 +56,19 @@ fn copy_symlink(src: &Path, _dst: &Path) -> std::io::Result<()> {
 /// another, because they identify the NODE or the RUNNING PROCESS rather than the
 /// user's content. Paths are relative to the data dir.
 ///
-/// Copying these is not merely untidy — each has a concrete failure:
+/// Copying these is not merely untidy, each has a concrete failure:
 ///   - `secrets/core.token` minted once with `create_new(true)`; a copy makes the
 ///                     target claim the source's node identity, and
 ///                     `/api/node/init` then answers 409 `already_initialized` forever.
 ///   - `state/nodes.json` entries carry absolute URLs with a HARDCODED port. Copying
 ///                     `http://127.0.0.1:7980` into a profile that listens on 9980
-///                     leaves it pointing at the wrong stack — the source's.
+///                     leaves it pointing at the wrong stack, the source's.
 ///   - `secrets/auth.json` legacy active-account sign-in token, sealed with the Core
 ///                     master key and excluded because it identifies the source
 ///                     node's account session.
 ///   - `secrets/node-auth.token` this node's minted `RYU_TOKEN` (see
 ///                     `crate::node_token`). A copy would hand another machine THIS
-///                     node's admittance secret — a credential leak, not just a
+///                     node's admittance secret, a credential leak, not just a
 ///                     wrong identity.
 ///   - `secrets/master.key`, `secrets/memory.key` raw master-key material.
 ///                     [`copy_profile`] moves the key through the profile-scoped
@@ -83,7 +83,7 @@ fn copy_symlink(src: &Path, _dst: &Path) -> std::io::Result<()> {
 ///   - `.reset-pending` a pending node wipe would fire on the target instead.
 ///   - `bin/`          binaries plus `.version` markers keyed to the APP version, so
 ///                     a same-version copy makes the target adopt the source's
-///                     binaries and skip its own download — defeating the entire
+///                     binaries and skip its own download, defeating the entire
 ///                     point of a canary profile, which exists to run a different
 ///                     build.
 ///   - `tmp/`, `cache/` regenerable, and often large.
@@ -174,8 +174,8 @@ fn copy_tree_filtered_at(
 /// copying a live `.db` captures a torn snapshot.
 ///
 /// Ordering is the safety property: the key is moved FIRST and any failure aborts
-/// before a single file is written. The alternative — copy, then discover the key
-/// cannot travel — leaves a directory full of ciphertext nothing can read, and
+/// before a single file is written. The alternative, copy, then discover the key
+/// cannot travel, leaves a directory full of ciphertext nothing can read, and
 /// there is no rekey path to recover it.
 pub fn copy_profile(
     from: &Path,
@@ -196,8 +196,8 @@ pub fn copy_profile(
         }
     };
 
-    // Same guardrails as a relocation: absolute, non-overlapping, and — critically
-    // — an EMPTY target. Merging into a profile that already has data is
+    // Same guardrails as a relocation: absolute, non-overlapping, and, critically
+    // an EMPTY target. Merging into a profile that already has data is
     // unrecoverable, and this is reachable from a Settings button.
     let validation = validate_target(from, to, true);
     if let Some(err) = validation.error {

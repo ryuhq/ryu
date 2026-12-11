@@ -44,12 +44,12 @@ export function useDockTabTypes({
 	// contributions, so this feed IS the set of app tabs that should be offered:
 	// disabling an app removes its tab from both the "+" menu and the launchpad
 	// with no shell change. An already-open tab is deliberately left alone (it
-	// renders an "app no longer enabled" placeholder instead) — the contributions
+	// renders an "app no longer enabled" placeholder instead), the contributions
 	// read is best-effort, so a momentarily unreachable node must not destroy the
 	// user's open tabs.
 	const { dock_panels: dockPanels } = usePluginContributions();
 	// Installed apps, for resolving the icon of an app opened as a PAGE tab
-	// (`/plugin/<id>`) — see `routeAppIcon`.
+	// (`/plugin/<id>`), see `routeAppIcon`.
 	const { apps } = useApps();
 	const bottomTabTypes = useMemo(
 		() => [
@@ -59,7 +59,7 @@ export function useDockTabTypes({
 		[canUseNativeShell, dockPanels]
 	);
 	// The Mission Control panel is shell infrastructure (it needs the per-chat
-	// `cowork` prop, so it can never be a contributed `dock_panels` entry — see
+	// `cowork` prop, so it can never be a contributed `dock_panels` entry, see
 	// `isPinnableDockTabKind`), but the FEATURE belongs to the not-pre-installed
 	// `@ryu/mission-control` app: the digest it renders comes from that app's
 	// sidecar. Offering the tab when no enabled app claims the app's shell path
@@ -98,15 +98,15 @@ export function useDockTabTypes({
 	// time, so leaving it below would be a TDZ ReferenceError, not a stale value.
 	const [subagentView, setSubagentView] = useState<SubagentView | null>(null);
 	// Icon for an OPEN tab (the strip), which may be a kind absent from either
-	// add-menu — a programmatic panel, or a contributed one whose app just left.
+	// add-menu, a programmatic panel, or a contributed one whose app just left.
 	const iconForKind = useCallback(
 		(kind: TabKind): TabIconSpec => {
 			if (kind === "unavailable") {
 				return {};
 			}
 			// The subagent tab hosts ONE subagent, so it wears that subagent's own
-			// avatar — the same glyph the pinned summary's row and the transcript
-			// header show — instead of a generic robot every subagent shares. The
+			// avatar, the same glyph the pinned summary's row and the transcript
+			// header show, instead of a generic robot every subagent shares. The
 			// dep below is what re-renders the strip when the tab is re-pointed at
 			// another subagent (the tab is reused by kind, never stacked).
 			if (kind === "subagent" && subagentView) {
@@ -121,7 +121,7 @@ export function useDockTabTypes({
 				// companion in Layout) is still that app, so it wears the app's own
 				// icon. Only contributed dock PANELS resolved theirs before, so the
 				// same app showed its mark when docked and a generic page glyph when
-				// opened as a tab — the tab strip and the sidebar's vertical tabs both
+				// opened as a tab, the tab strip and the sidebar's vertical tabs both
 				// read this, so both were affected.
 				const appIcon = routeAppIcon(routeTabPath(kind), apps);
 				return appIcon ? { iconId: appIcon } : { glyph: File01Icon };

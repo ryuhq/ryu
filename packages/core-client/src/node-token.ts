@@ -3,12 +3,12 @@
 // Core mints a node-admittance token on first boot and persists it at
 // `<data dir>/secrets/node-auth.token` (see `apps/core/src/node_token.rs`). Before that,
 // a default install ran with no token at all and Core's `require_auth` let every
-// request through — so any process on the machine could drive the whole local
+// request through, so any process on the machine could drive the whole local
 // API. Now that a token exists, a surface that does not present it gets a 401.
 //
 // Surfaces Core SPAWNS (sidecars, ACP agents, the gateway) inherit `RYU_TOKEN`
 // from Core's environment and need none of this. Surfaces that run as their own
-// process — the TUI, the MCP server, the CLI, the desktop — are not children of
+// process (the TUI, the MCP server, the CLI, the desktop) are not children of
 // Core, so they read the file instead.
 //
 // NODE-ONLY. This imports `node:fs`/`node:os` and must never be pulled into a
@@ -30,7 +30,7 @@ export function nodeAuthTokenPath(
 }
 
 /**
- * True when `url` addresses Core on THIS machine — the only node whose token
+ * True when `url` addresses Core on THIS machine, the only node whose token
  * lives on local disk.
  *
  * Parsed with `URL` rather than by string matching, because hand-rolled parsing
@@ -60,13 +60,13 @@ export function isLocalCoreUrl(url: string): boolean {
  *
  * Precedence mirrors Core's own resolution so a surface can never disagree with
  * the node it is talking to:
- *   1. `RYU_CORE_TOKEN` — the explicit per-surface override (an operator
+ *   1. `RYU_CORE_TOKEN`: the explicit per-surface override (an operator
  *      pointing a TUI at a REMOTE node, with that node's token).
- *   2. `RYU_TOKEN` — an operator-provisioned node token; this is what Core
+ *   2. `RYU_TOKEN`: an operator-provisioned node token; this is what Core
  *      itself prefers, and spawned children inherit it. Under the shared-fleet
  *      convention the same value is installed on every node, so it is valid to
  *      send to a remote node too.
- *   3. `<data dir>/secrets/node-auth.token` — the token Core MINTED for itself. This one
+ *   3. `<data dir>/secrets/node-auth.token`: the token Core MINTED for itself. This one
  *      is machine-local, so it is only used when `coreUrl` is local.
  *
  * That last gate is the security-relevant one. `RYU_CORE_URL` is operator- (or

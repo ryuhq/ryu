@@ -10,11 +10,14 @@ import StartupPrograms from "./startup-programs.tsx";
 // follows the visitor's calendar and theme). The product realm cards below it are
 // static markup and no longer ship or hydrate as client code.
 export default function RealmsHero({
+	cloudPageLive = false,
 	hiddenProductIds,
 	children,
 	releaseTheme = false,
 	renderProductMockup,
 }: {
+	/** Ryu Cloud's /cloud page is live: the Cloud card links there. */
+	cloudPageLive?: boolean;
 	/** Product slugs the host has not rolled out; their cards are left out. */
 	hiddenProductIds?: readonly string[];
 	/** Sections the host places between the partner strip and the product cards. */
@@ -38,6 +41,7 @@ export default function RealmsHero({
 			/>
 			{children}
 			<ProductRealmSelector
+				cloudPageLive={cloudPageLive}
 				hiddenProductIds={hiddenProductIds}
 				renderMockup={renderProductMockup}
 			/>

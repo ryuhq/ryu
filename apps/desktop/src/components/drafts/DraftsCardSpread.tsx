@@ -6,7 +6,7 @@
 // A display style of the Drafts page, not a second send path. "Send" here re-arms
 // each chosen draft with an `at: now` trigger and hands it back to the app's own
 // dispatcher (`apps-store/drafts/backend/src/dispatch.rs`), which sends one draft per
-// tick through the granted `chat.startTurn` capability — Approvals gate included.
+// tick through the granted `chat.startTurn` capability, Approvals gate included.
 // The page passes that in as `onSend`; this component owns only the table.
 //
 // Every card lives in ONE stage coordinate space and stays mounted while it moves

@@ -72,8 +72,8 @@ pub async fn run_http_tool_with_secret_context(
 
     // 0c. Apply the manifest's static `body_defaults` UNDER the model-provided body
     //     (model args win; nested objects merge key-by-key). This is a declarative,
-    //     tool-agnostic default+nesting seam — e.g. exa's num_results/use_autoprompt
-    //     defaults and its `contents:{text:true}` nesting — that the generic verbatim
+    //     tool-agnostic default+nesting seam, e.g. exa's num_results/use_autoprompt
+    //     defaults and its `contents:{text:true}` nesting, that the generic verbatim
     //     forwarding otherwise dropped. `Null` (the default) is a no-op; for bodyless
     //     methods `body` is `Null` and stays `Null` (defaults do not become query).
     if body_defaults.is_object() && !bodyless {
@@ -93,11 +93,11 @@ pub async fn run_http_tool_with_secret_context(
         ));
     }
 
-    // 1b. SSRF guard: the granted domain must not be — or resolve to — an internal
+    // 1b. SSRF guard: the granted domain must not be (or resolve to) an internal
     //     address, unless it was explicitly granted as one. Blocks the metadata /
     //     loopback / LAN sinks a public-domain grant could otherwise reach via DNS.
     //     Returns the exact addresses to PIN the request to so reqwest cannot
-    //     re-resolve DNS to a different (internal) address at send() — closing the
+    //     re-resolve DNS to a different (internal) address at send(), closing the
     //     DNS-rebinding TOCTOU window (see `http_ssrf_guard`).
     let ssrf_pin = http_ssrf_guard(&final_url, &domain).await?;
 
@@ -272,7 +272,7 @@ pub async fn run_http_tool_with_secret_context(
     // firewall/DLP scan, or audit trail.
     //
     // The `env:` arm is scoped to what the OWNING PLUGIN may read (`agent_id` is
-    // the owning plugin id at this seam — see `resolve_app_tool_backend`), so a
+    // the owning plugin id at this seam, see `resolve_app_tool_backend`), so a
     // disk manifest cannot name an unrelated credential var.
     let mut resolved_secret_headers: Vec<(String, String)> = Vec::new();
     for (name, source) in secret_headers {
@@ -317,7 +317,7 @@ pub async fn run_http_tool_with_secret_context(
     let started = std::time::Instant::now();
     // Redirects DISABLED: a 3xx is returned to the caller as-is. Following it would
     // re-issue the request to the `Location` host WITHOUT re-running the egress-grant
-    // + SSRF checks above — the classic allowlist bypass (granted public domain →
+    // + SSRF checks above, the classic allowlist bypass (granted public domain →
     // 302 → 127.0.0.1 / 169.254.169.254). The guarded first hop is the only hop.
     let client = guarded_http_client(ssrf_pin.as_ref())?;
     let mut req = client

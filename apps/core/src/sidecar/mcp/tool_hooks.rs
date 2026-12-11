@@ -75,7 +75,7 @@ const TOOL_RESULT_HOOK_TIMEOUT: std::time::Duration = std::time::Duration::from_
 /// Run `tool_result` hooks for a completed tool call and return a rewritten result
 /// if a hook asked for one (Pi's `tool_result`, Eve's `toolResultFrom`).
 ///
-/// Returns `None` to mean "use the original output" — on no subscriber, on
+/// Returns `None` to mean "use the original output", on no subscriber, on
 /// timeout, on error, and on an absent code-exec backend. The DB-free
 /// `any_manifest_declares` gate inside `dispatch_phase` makes the no-plugin case
 /// free, so tool dispatch is unchanged for anyone without a rewriting plugin.
@@ -107,7 +107,7 @@ pub(super) async fn run_tool_result_hooks(
     }
 }
 
-/// Fire `post_tool_use` hooks (Claude's PostToolUse) DETACHED — observation-only,
+/// Fire `post_tool_use` hooks (Claude's PostToolUse) DETACHED, observation-only,
 /// so it never adds latency or blocks the caller, and cannot fail the tool call.
 /// Directives are ignored: a plugin that needs to change the result declares
 /// `tool_result` ([`run_tool_result_hooks`]) instead.

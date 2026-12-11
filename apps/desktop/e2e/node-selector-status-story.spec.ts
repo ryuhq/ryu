@@ -84,7 +84,7 @@ test("keeps the node icon neutral and anchors status at its bottom right", async
 		await expect(heading).not.toHaveCSS("text-transform", "uppercase");
 	}
 	await expect(
-		page.getByRole("menuitem", { name: /Engines, voice, toolkits/ })
+		page.getByRole("menuitem", { name: /Engines, voice and toolkits/ })
 	).not.toHaveCSS("text-transform", "uppercase");
 	await activeRow.scrollIntoViewIfNeeded();
 
@@ -116,7 +116,7 @@ test("shows Cloudflare Quick Tunnel as a public tunnel with a shareable URL", as
 
 	// The expanded computer dialog: Toolkits is a page, VPN a page inside it.
 	await page
-		.getByRole("menuitem", { name: /Engines, voice, toolkits/ })
+		.getByRole("menuitem", { name: /Engines, voice and toolkits/ })
 		.click();
 	await expect(page.getByRole("dialog", { name: "Computer" })).toBeVisible();
 	// The dialog's title follows the page stack, so hold it by role alone.

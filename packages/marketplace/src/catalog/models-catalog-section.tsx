@@ -44,7 +44,7 @@ export default function ModelsCatalogSection({
 }: {
 	/** Seed the search box (e.g. carried over from the store-wide search). */
 	initialQuery?: string;
-	/** Open this item's preview on arrival — the id of a card clicked on the
+	/** Open this item's preview on arrival, the id of a card clicked on the
 	 *  Store's Home shelves. */
 	initialSelectedId?: string;
 } = {}) {
@@ -107,7 +107,7 @@ export default function ModelsCatalogSection({
 	}, [initialSelectedId, select]);
 
 	const [friendly, setFriendly] = useFriendlyMode();
-	// Raw Hugging Face tags in the list are off by default — there are a lot of
+	// Raw Hugging Face tags in the list are off by default, there are a lot of
 	// them, so they're opt-in.
 	const [showTags, setShowTags] = host.usePersistedToggle(
 		"ryu.catalog.showTags",

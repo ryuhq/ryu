@@ -5,12 +5,12 @@ use crate::server::*;
 
 // ── Unified tool catalog: search + describe (#474) ───────────────────────────
 
-/// The **skill** allowlist to scope a catalog search by — `AgentRecord.skills`
+/// The **skill** allowlist to scope a catalog search by, `AgentRecord.skills`
 /// for `agent`, or the empty list.
 ///
 /// Empty is not "deny": [`ryu_skills::SkillRegistry::enabled_for`] defines an
 /// empty allowlist as *every enabled skill*. So this fails **open** on every
-/// degraded path — no `?agent=`, an id no row matches, a store error — which is
+/// degraded path (no `?agent=`, an id no row matches, a store error) which is
 /// deliberate and matches the convention the `skills` provider already documents
 /// where it resolves the same field for `skills.load`
 /// (`sidecar/mcp/mod.rs`). A skill is instruction text with no secrets; the list
@@ -19,7 +19,7 @@ use crate::server::*;
 /// (workflows, monitors, the approval engine) that legitimately have all of them.
 ///
 /// This is **not** `AcpAgentRegistry::allowlist_for`, which is the env-derived
-/// *tool* allowlist and a different list entirely — see [`tools_search`].
+/// *tool* allowlist and a different list entirely, see [`tools_search`].
 pub(in crate::server) async fn agent_skill_allowlist(
     store: &AgentStore,
     agent: Option<&str>,
@@ -36,10 +36,10 @@ pub(in crate::server) async fn agent_skill_allowlist(
         .unwrap_or_default()
 }
 
-/// `GET /api/tools/search?q=&kind=&limit=&agent=` — search the unified tool
+/// `GET /api/tools/search?q=&kind=&limit=&agent=`: search the unified tool
 /// catalog (MCP + built-ins + Composio + plugin tools + Core self-API). `kind` ∈
 /// `mcp|builtin|composio|app|core-api|command|skill|ext-api|any` (default
-/// `any`) — the accepted set is `ToolKind::parse_filter`'s, never a list
+/// `any`), the accepted set is `ToolKind::parse_filter`'s, never a list
 /// maintained here. `agent` narrows
 /// results to the agent's allowlist. Returns
 /// `{ "object":"list", "data":[ToolDescriptor] }`.
@@ -48,12 +48,12 @@ pub(in crate::server) async fn agent_skill_allowlist(
 ///
 /// They are genuinely different lists and neither substitutes for the other:
 ///
-/// - the **tool** allowlist — `AcpAgentRegistry::allowlist_for`, derived from
+/// - the **tool** allowlist: `AcpAgentRegistry::allowlist_for`, derived from
 ///   `RYU_MCP_ALLOWLIST_<AGENT>` / `RYU_MCP_ALLOWLIST`, applied *after* ranking
 ///   via `ToolDescriptor::matches_allowlist`. It returns `None` when neither
 ///   variable is set, which is the stock case, so on most nodes it narrows
 ///   nothing;
-/// - the **skill** allowlist — `AgentRecord.skills`, threaded *into* the search so
+/// - the **skill** allowlist, `AgentRecord.skills`, threaded *into* the search so
 ///   [`crate::sidecar::mcp::McpRegistry::search_scoped`] merges only the skills
 ///   this agent may load. Same field, same store the `skills` provider reads when
 ///   it serves `skills.load` (`sidecar/mcp/mod.rs`, the `skills_allowlist` block).
@@ -62,18 +62,18 @@ pub(in crate::server) async fn agent_skill_allowlist(
 /// skill on the node back from `tool_search`: the tool allowlist does not gate
 /// individual skills (its `Skill` arm gates reaching the `skills` *server*) and on
 /// a stock node it was `None` anyway. `skills.load` still refused the bodies, so
-/// what leaked was the L1 row — id, name, description — for skills the agent was
+/// what leaked was the L1 row (id, name, description) for skills the agent was
 /// deliberately not given. That reached two planes, because the gateway's
 /// openai-compat tool loop calls this same route with `?agent=`
 /// (`apps/gateway/src/tools/catalog_client.rs`, `ToolSearchClient::search`).
 ///
 /// On that second plane the id is only present when the gateway was called by a
-/// `trusted_forwarder` key — otherwise `pipeline`'s `eff_agent_id` is `None`, no
+/// `trusted_forwarder` key, otherwise `pipeline`'s `eff_agent_id` is `None`, no
 /// `?agent=` is sent, and this route behaves exactly as it does for any agent-less
 /// caller. When it IS present it is `adapters::route_openai_stream`'s
 /// `effective_agent_id`, the same value Core hands `resolve_binding` →
 /// `agent_store.get(id)` to build that turn's skill *injection* allowlist. Same id,
-/// same store, same field as [`agent_skill_allowlist`] — so discovery and injection
+/// same store, same field as [`agent_skill_allowlist`], so discovery and injection
 /// cannot disagree about which skills the agent has.
 ///
 /// Agent-less callers are unchanged: no `?agent=` ⇒ empty allowlist ⇒ every
@@ -152,7 +152,7 @@ pub(in crate::server) async fn tools_search(
     Json(json!({ "object": "list", "data": results })).into_response()
 }
 
-/// `GET /api/tools/describe?id=` — describe one tool by its fully-qualified id.
+/// `GET /api/tools/describe?id=`: describe one tool by its fully-qualified id.
 /// Returns a `DescribedTool` object as the body root, or 404 when unknown.
 #[utoipa::path(
     get,

@@ -73,7 +73,7 @@ fn keep_coding_instructions_false_replaces_base_instructions() {
         "the default replaces the agent's base instructions: {prefix}"
     );
     assert!(prefix.starts_with("No markdown, prose only."));
-    // Replacing is not "drop the reminder too" — the block is still the crate's.
+    // Replacing is not "drop the reminder too", the block is still the crate's.
     assert_eq!(
         prefix,
         ryu_output_styles::style_block(&test_style(REPLACE_STYLE))
@@ -188,7 +188,7 @@ fn no_output_style_leaves_the_openai_messages_byte_identical() {
     // The ACP arm is inert for free (`merge_system_prompt(x, None) == x`); this arm
     // is inert only because of the `.filter(|p| !p.is_empty())` guard at the call
     // site, so the guard itself is what needs pinning. Drop it and every unstyled
-    // turn — the shipped default — grows a bare adherence reminder pointing at
+    // turn (the shipped default) grows a bare adherence reminder pointing at
     // instructions that were never injected.
     let baseline = vec![
         serde_json::json!({ "role": "system", "content": "## Skill: Greeter" }),
@@ -257,7 +257,7 @@ fn the_openai_seam_creates_a_system_message_and_never_clobbers_a_multimodal_one(
     assert_eq!(bare[0]["content"], "Talk to me like I'm 5.");
 
     // A client-supplied system message whose content is a parts array is NOT a
-    // valid injection target — flattening it to a string would drop its parts,
+    // valid injection target, flattening it to a string would drop its parts,
     // so the style gets its own message instead.
     let parts = serde_json::json!([{ "type": "text", "text": "client preamble" }]);
     let mut multimodal = vec![
@@ -296,7 +296,7 @@ fn the_most_specific_profile_selection_wins() {
     assert_eq!(pick(Some("turn"), Some("agent")).as_deref(), Some("turn"));
     assert_eq!(pick(None, Some("agent")).as_deref(), Some("agent"));
     assert_eq!(pick(None, None), None);
-    // Blank is not a selection — an empty string reaching the tier from a
+    // Blank is not a selection, an empty string reaching the tier from a
     // client body must not shadow the persisted agent profile.
     assert_eq!(pick(Some("  "), Some("agent")).as_deref(), Some("agent"));
 }

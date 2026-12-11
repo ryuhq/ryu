@@ -3,7 +3,7 @@ import { cn } from "@ryu/ui/lib/utils.ts";
 import styles from "./delegation.module.css";
 
 // Presentational layer for a sub-agent delegation fan-out (delegate rows, caps,
-// streamed progress). The standalone desktop Delegation page was removed —
+// streamed progress). The standalone desktop Delegation page was removed,
 // delegation is now an agent-native tool (`delegate.fanout`, Core
 // `sidecar/mcp/delegate.rs`) the model calls itself, not a screen a human drives.
 // This view is retained for the storyboard (which catalogs the historical screen

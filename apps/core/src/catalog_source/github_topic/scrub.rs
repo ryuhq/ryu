@@ -30,7 +30,7 @@ fn is_format_char(c: char) -> bool {
 /// An Icon-primitive glyph id from an untrusted manifest.
 ///
 /// The client's `iconToUrl` interpolates this id into an Iconify URL path, and
-/// returns a `data:` / `http(s):` id UNCHANGED — so an unconstrained string from a
+/// returns a `data:` / `http(s):` id UNCHANGED, so an unconstrained string from a
 /// community repo would reach a CSS `mask-image` verbatim. Restricting the
 /// alphabet to what a real id uses (`lucide:heart`, `activity-03`,
 /// `svgl:brave|dark`) rejects every URL and `data:` payload before it leaves Core,
@@ -51,7 +51,7 @@ pub(crate) fn scrub_icon_id(value: &str) -> Option<String> {
 ///
 /// This one is stricter than its siblings because it lands somewhere they do not:
 /// `AppIcon` puts it in an inline `style={{ background }}`, i.e. straight into CSS.
-/// So the alphabet is closed rather than merely bounded — a hex literal, a bare
+/// So the alphabet is closed rather than merely bounded, a hex literal, a bare
 /// CSS colour keyword, or one colour function (`rgb`/`hsl`/`oklch`/…) whose body is
 /// digits, units and separators. Everything else, `url(…)`/`expression(…)`/`;`/
 /// comment syntax included, is dropped rather than sanitized: a card that renders
@@ -71,7 +71,7 @@ pub(crate) fn scrub_css_color(value: &str) -> Option<String> {
     if trimmed.chars().all(|c| c.is_ascii_alphabetic()) {
         return Some(trimmed.to_string());
     }
-    // One colour function, and nothing after its closing paren — so a value can
+    // One colour function, and nothing after its closing paren, so a value can
     // never carry a second declaration.
     let (name, rest) = trimmed.split_once('(')?;
     let known = matches!(
@@ -91,7 +91,7 @@ pub(crate) fn scrub_css_color(value: &str) -> Option<String> {
 /// paints a real gradient, so an unvalidated object from an unsigned repo is a
 /// styling channel. `from`/`to` are a hue number (0–360) or a palette-colour NAME
 /// (the client's `isDitherColor` is the authority on which names exist and falls
-/// back on anything else — the bound here just keeps the alphabet closed);
+/// back on anything else, the bound here just keeps the alphabet closed);
 /// `direction` is one of the four the kit accepts. Returns `None` unless at least
 /// `from` survives, since the component needs it.
 pub(crate) fn scrub_icon_dither(value: &Value) -> Option<Value> {

@@ -5,8 +5,8 @@
 // strategies, embedding jargon) is replaced with plain language a non-developer
 // can read. Turning it off shows the developer-accurate term instead.
 //
-// This lives in `@ryu/ui` — the leaf package `@ryu/blocks`, `@ryu/marketplace`,
-// `@ryu/settings` and `apps/desktop` all already depend on — precisely so there is
+// This lives in `@ryu/ui`, the leaf package `@ryu/blocks`, `@ryu/marketplace`,
+// `@ryu/settings` and `apps/desktop` all already depend on, precisely so there is
 // ONE module-level `listeners` Set. That is not tidiness, it is a correctness
 // requirement, and the bug it fixes was live:
 //
@@ -14,7 +14,7 @@
 //   (`packages/marketplace/src/catalog/use-friendly-mode.ts`) each had their own
 //   copy of this store, each with its own `listeners` Set over the SAME storage
 //   key. The `storage` event does not fire in the document that performed the
-//   write — that is the whole point of it — so flipping the toggle in the
+//   write (that is the whole point of it) so flipping the toggle in the
 //   Appearance tab (a desktop-hook write) notified only the desktop's listeners.
 //   A marketplace-rendered catalog section mounted in the same window kept
 //   rendering the old vocabulary until it happened to remount. Cross-WINDOW sync
@@ -28,10 +28,10 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
-/** Historical key — see the file header before renaming it. */
+/** Historical key: see the file header before renaming it. */
 export const FRIENDLY_MODE_STORAGE_KEY = "ryu.catalog.friendly";
 
-/** Default ON — only an explicit `"false"` in storage turns friendly names off. */
+/** Default ON: only an explicit `"false"` in storage turns friendly names off. */
 export const DEFAULT_FRIENDLY_MODE = true;
 
 const listeners = new Set<() => void>();
@@ -70,7 +70,7 @@ function subscribe(cb: () => void): () => void {
 /**
  * Write the friendly-names preference and notify every consumer in this document.
  *
- * Exported separately from the hook because non-React callers need it too — the
+ * Exported separately from the hook because non-React callers need it too, the
  * Appearance settings registry resets it, and the plugin host pushes the new value
  * across the sandbox bridge (see `subscribeFriendlyMode`).
  */
@@ -104,7 +104,7 @@ export function subscribeFriendlyMode(
 
 /**
  * `[friendly, setFriendly]`. Persisted, default `true`, shared across every
- * surface — and every window — that reads the preference.
+ * surface (and every window) that reads the preference.
  */
 export function useFriendlyMode(): [boolean, (v: boolean) => void] {
 	const friendly = useSyncExternalStore(

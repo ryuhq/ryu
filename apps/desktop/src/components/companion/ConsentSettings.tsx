@@ -1,6 +1,6 @@
 // apps/desktop/src/components/companion/ConsentSettings.tsx
 //
-// Companion consent settings panel — lets the user independently opt-in to
+// Companion consent settings panel, lets the user independently opt-in to
 // each companion capability (context read, proactive, do-it), manage a per-app
 // allowlist, and toggle pause/incognito mode.
 //
@@ -299,10 +299,10 @@ export default function ConsentSettings({
 					</span>
 				</div>
 				<button
-					className={`rounded-md border px-3 py-1.5 font-medium text-sm transition-colors ${
+					className={`rounded-lg px-3 py-1.5 font-medium text-sm transition-colors ${
 						paused
-							? "border-warning/50 bg-warning/10 text-status-warning hover:bg-warning/20 dark:text-status-warning"
-							: "hover:bg-accent hover:text-accent-foreground"
+							? "bg-warning/10 text-status-warning hover:bg-warning/20 dark:text-status-warning"
+							: "bg-background hover:bg-accent hover:text-accent-foreground"
 					}`}
 					onClick={() => handlePauseToggle().catch(() => undefined)}
 					type="button"
@@ -311,7 +311,7 @@ export default function ConsentSettings({
 				</button>
 			</div>
 
-			{/* Shadow control status — show when Shadow is unreachable */}
+			{/* Shadow control status: show when Shadow is unreachable */}
 			{shadowControl === null && (
 				<p className="text-muted-foreground text-xs">
 					Shadow is not running — consent settings will take effect when it

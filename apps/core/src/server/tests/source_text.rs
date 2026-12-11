@@ -48,6 +48,7 @@ pub(crate) const SERVER_SOURCES: &[(&str, &str)] = server_sources![
     "node_settings/preferences.rs",
     "node_settings/preference_writes.rs",
     "node_settings/safe_mode.rs",
+    "node_settings/network_status.rs",
     "node_settings/email_transport.rs",
     "node_settings/alert_delivery_targets.rs",
     "node_settings/model_launch_config.rs",

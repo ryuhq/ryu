@@ -125,7 +125,7 @@ export function useChatPanelRequests({
 		[openCollection]
 	);
 
-	// Open a rendered/canvas artifact in the right panel — the same nonce flow as
+	// Open a rendered/canvas artifact in the right panel, the same nonce flow as
 	// the subagent, but WorkspacePanels opens ONE DEDICATED TAB per artifact (no
 	// one-at-a-time limit), so clicking a second artifact stacks it alongside the
 	// first rather than replacing it.
@@ -243,7 +243,7 @@ export function useChatPanelRequests({
 			if (detail.conversationId === convIdRef.current) {
 				handleOpenSideChatRequest(detail.entry);
 			} else {
-				// Another tab (or one still mounting) — stash it, keyed by the target
+				// Another tab (or one still mounting), stash it, keyed by the target
 				// conversation so only the matching tab flushes it.
 				pendingSideChatRef.current = detail;
 			}
@@ -263,7 +263,7 @@ export function useChatPanelRequests({
 	}, [convId, handleOpenSideChatRequest]);
 
 	// Stop the current stream. Aborting the SSE (`stop()`) only halts the client's
-	// read — an ACP agent keeps running to completion server-side — so we ALSO ask
+	// read (an ACP agent keeps running to completion server-side) so we ALSO ask
 	// Core to cancel the live turn for this conversation. Best-effort: the endpoint
 	// returns `{ cancelled: false }` when there is no live turn, and any error is
 	// ignored so Stop always feels instant. The id is the same session key sent as
@@ -274,7 +274,7 @@ export function useChatPanelRequests({
 		// the chat nor the run feed may play run-complete or run-failed for it.
 		markRunStopped(conversationId);
 		stop();
-		// A resumed turn is read by our own fetch, not by useChat — `stop()` does
+		// A resumed turn is read by our own fetch, not by useChat, `stop()` does
 		// not touch it, so abort that reader explicitly or Stop would look dead.
 		resumeAbort.current?.abort();
 		setResumeStreaming(false);
@@ -285,7 +285,7 @@ export function useChatPanelRequests({
 			})
 		);
 		cancelChat(chatTargetRef.current, conversationId).catch(() => {
-			// No live turn (or Core unreachable) — the SSE abort above still stands.
+			// No live turn (or Core unreachable), the SSE abort above still stands.
 		});
 	}, [stop]);
 

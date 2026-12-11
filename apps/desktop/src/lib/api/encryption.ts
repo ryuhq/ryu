@@ -49,7 +49,7 @@ export type StoreEncryptionStatus = "sealed" | "partial" | "plaintext";
 
 /** Non-secret description of how this node holds its at-rest master key. */
 export interface KeyCustody {
-	/** False when the key could not be loaded at all — sealed stores refuse to open. */
+	/** False when the key could not be loaded at all, sealed stores refuse to open. */
 	available: boolean;
 	/** Env var consulted first. */
 	envVar: string;
@@ -59,7 +59,7 @@ export interface KeyCustody {
 	keychainAccount: string | null;
 	/** Keychain service name. */
 	keychainService: string | null;
-	/** Path of the file-fallback key — set only when the file IS the live source. */
+	/** Path of the file-fallback key, set only when the file IS the live source. */
 	keyFile: string | null;
 	/** A legacy `memory.key` still sitting in the data folder. */
 	legacyMemoryKeyPresent: boolean;

@@ -1,7 +1,7 @@
 // Renderer hook: the enabled plugins' companion contributions.
 //
 // Mirrors the desktop `usePluginContributions`, but island fetches over IPC (the
-// renderer cannot reach Core directly — CORS) and has no react-query, so it uses a
+// renderer cannot reach Core directly, CORS) and has no react-query, so it uses a
 // plain `useState`/`useEffect` read. Best-effort: a missing/old Core or an
 // unreachable node simply leaves `companions` empty, so the companion tab-strip is
 // absent and the chat surface is unchanged.

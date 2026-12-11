@@ -38,7 +38,7 @@ export const DEFAULT_CODE_FONT =
 export type ThemeMode = "light" | "dark" | "system";
 
 // The mode a surface renders in before the user has ever picked one: follow the
-// OS. EVERY reader of the persisted mode must fall back to this — a surface that
+// OS. EVERY reader of the persisted mode must fall back to this, a surface that
 // defaults to "system" while its provider defaults to "light" (or vice versa)
 // renders a fresh install with light-mode component variants over dark-preset
 // tokens, and the mismatch only clears once the user toggles the theme by hand.

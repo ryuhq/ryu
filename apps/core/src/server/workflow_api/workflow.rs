@@ -64,7 +64,7 @@ pub(in crate::server) async fn list_workflows(
     Json(json!({ "workflows": workflows })).into_response()
 }
 
-/// `GET /api/workflows/catalog` — list the curated workflow templates
+/// `GET /api/workflows/catalog`: list the curated workflow templates
 /// (metadata only). The desktop "Workflow Templates" store section renders these.
 #[utoipa::path(
     get,
@@ -77,7 +77,7 @@ pub(in crate::server) async fn list_workflow_templates() -> Json<serde_json::Val
     Json(json!({ "templates": crate::workflow::templates::catalog_meta() }))
 }
 
-/// `GET /api/workflows/catalog/:id` — one template's detail, including a preview
+/// `GET /api/workflows/catalog/:id`: one template's detail, including a preview
 /// graph (the nodes + edges of its primary workflow).
 #[utoipa::path(
     get,
@@ -124,7 +124,7 @@ pub(in crate::server) struct InstallTemplateBody {
     pub(in crate::server) dry_run: bool,
 }
 
-/// `POST /api/workflows/catalog/install` — install a template into the user's
+/// `POST /api/workflows/catalog/install`: install a template into the user's
 /// workflows. Mints fresh ids for the primary + any body workflows, patches the
 /// durable `while` body references, persists them all, and returns the primary
 /// workflow id (navigate to `/workflows/:id`).

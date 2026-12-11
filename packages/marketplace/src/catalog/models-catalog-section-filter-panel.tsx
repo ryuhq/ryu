@@ -41,7 +41,7 @@ import {
 /**
  * Multi-select "Filter by tag" dropdown. Each checked token narrows the list
  * with AND logic (a model must carry every selected tag). Mirrors the clickable
- * token badges — both drive the same `activeTokens` set.
+ * token badges, both drive the same `activeTokens` set.
  */
 function TagFilterDropdown({
 	activeTokens,
@@ -192,7 +192,7 @@ export function ModelsFilterPanel({
 							))}
 						</SelectContent>
 					</Select>
-					{/* Weight-format facet — picks which engine family's models the
+					{/* Weight-format facet: picks which engine family's models the
 					    catalog lists. Incompatible models still appear, annotated. */}
 					<Select<ModelFormat>
 						items={FORMAT_OPTIONS}

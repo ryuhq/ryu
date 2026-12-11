@@ -1,8 +1,8 @@
 // packages/marketplace/src/host.tsx
 //
 // The host-services seam for the shared store/marketplace UI. Every surface-specific
-// dependency the money-layer components need — the license/seller data hooks, the
-// purchase action, and how to open an external Stripe URL — is injected here, so the
+// dependency the money-layer components need, the license/seller data hooks, the
+// purchase action, and how to open an external Stripe URL, is injected here, so the
 // components themselves are surface-agnostic and identical on desktop and web.
 //
 // Desktop provides hooks backed by its Better-Auth bearer + Tauri `openExternal`
@@ -97,12 +97,12 @@ export interface MarketplaceReview {
 	body: string | null;
 	createdAt: string;
 	id: string;
-	/** True when the caller wrote this review — gates the edit/delete affordances. */
+	/** True when the caller wrote this review, gates the edit/delete affordances. */
 	mine?: boolean;
 	rating: number;
 	title: string | null;
 	userName: string | null;
-	/** The control plane confirmed an active license — the "Verified purchase" badge. */
+	/** The control plane confirmed an active license, the "Verified purchase" badge. */
 	verifiedPurchase: boolean;
 }
 
@@ -115,7 +115,7 @@ export interface MarketplaceReviewsPage {
 }
 
 /** The review read/write calls, injected because they live on the CONTROL PLANE
- *  (api.ryuhq.com), not on the Core node the catalog itself is browsed from — the
+ *  (api.ryuhq.com), not on the Core node the catalog itself is browsed from, the
  *  shared components must not know either address. Omitted by a surface that has no
  *  session at all, which collapses the Reviews tab to its read-only state. */
 export interface MarketplaceReviewsService {
@@ -130,7 +130,7 @@ export interface MarketplaceReviewsService {
 	}) => Promise<MarketplaceReviewsPage>;
 	/** Optional surface-owned sign-in action for the empty review state. */
 	onSignIn?: () => Promise<void> | void;
-	/** Create or update the caller's review (upsert — one per user per item). */
+	/** Create or update the caller's review (upsert, one per user per item). */
 	post: (input: {
 		body?: string;
 		id: string;
@@ -150,7 +150,7 @@ export interface MarketplaceHost {
 	/** Optional surface-owned confirmation around card-funded purchases. */
 	guardPurchase?: <T>(action: () => Promise<T>) => Promise<T | null>;
 	/** The heart on a store card: bulk count reads plus like/unlike, keyed by the
-	 *  listing NAMESPACE. Optional for the same reason `reviews` is — a surface
+	 *  listing NAMESPACE. Optional for the same reason `reviews` is, a surface
 	 *  with no control-plane binding renders no heart rather than a dead one. */
 	likes?: MarketplaceLikesService;
 	/** Open an external URL (Tauri shell on desktop, navigation on web). */

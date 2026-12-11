@@ -242,7 +242,7 @@ impl ConversationStore {
     ///
     /// Performs a **lazy backfill** first: any stored message not yet in the index
     /// is decrypted and embedded so the feature returns hits for chats already on
-    /// disk, not just future ones. A failed embed during backfill is non-fatal —
+    /// disk, not just future ones. A failed embed during backfill is non-fatal:
     /// that message is skipped this round (the next search retries it). Then runs a
     /// KNN over the index and re-reads + decrypts each hit's snippet from this db
     /// (the index stores only vectors + metadata, never message text). Hits whose
@@ -303,7 +303,7 @@ impl ConversationStore {
                 // vec0's default metric is L2 (Euclidean) distance. The embedder
                 // L2-normalizes its vectors, so distance lies in [0, 2] (0 =
                 // identical, 2 = opposite). Map it to a monotonic [0, 1] relevance
-                // hint — this preserves ranking and gives a bounded score; it is a
+                // hint. This preserves ranking and gives a bounded score; it is a
                 // relevance indicator, not an exact cosine value.
                 score: (1.0 - hit.distance / 2.0).clamp(0.0, 1.0),
             });
@@ -311,14 +311,14 @@ impl ConversationStore {
         Ok(Some(out))
     }
 
-    /// Full-text (FTS5) search over past conversation messages — the lexical/keyword
+    /// Full-text (FTS5) search over past conversation messages, the lexical/keyword
     /// complement to [`search_messages`] (semantic KNN). Returns `None` when no FTS
     /// index is wired.
     ///
     /// Performs a **lazy backfill** first: any stored message not yet in the FTS
     /// index is decrypted and indexed so the feature returns hits for chats already
     /// on disk, not just future ones. Unlike the semantic backfill this is
-    /// network-free (no embedder), so it runs INLINE (awaited) rather than spawned —
+    /// network-free (no embedder), so it runs INLINE (awaited) rather than spawned;
     /// a down embed sidecar can never affect it. Then runs the FTS MATCH and
     /// re-reads + decrypts each hit's snippet from this db (the FTS index stores only
     /// the tokenized inverted index + metadata, never message text). Hits whose

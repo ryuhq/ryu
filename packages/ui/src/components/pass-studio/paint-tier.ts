@@ -4,7 +4,7 @@
  * A sibling of `waitlistFacePainter`, not a fork of it: the box, the header
  * lockup, the stat pair and every measuring helper come from `paint.ts`, and the
  * type ramp comes from `tier-pass.tsx`. This file owns the ORDER those things
- * are stacked in and nothing else, because it is a mirror — `TierPass` is the
+ * are stacked in and nothing else, because it is a mirror, `TierPass` is the
  * live card and the authority on its layout. A change to what the card says
  * belongs in `tier-pass.tsx` first and here second; a bespoke measurement here
  * would desync the export from the card it is a picture of, which is the exact
@@ -57,7 +57,7 @@ const LABEL_TRACKING_EM = -0.025;
 const HERO_LINE_HEIGHT = 1.02;
 /**
  * `gap-3` between the footer's two `grid-cols-2` columns, resolved at the app's
- * 16px root — the same treatment `CARD_WIDTH_PX` / `CARD_HEIGHT_PX` get, and the
+ * 16px root, the same treatment `CARD_WIDTH_PX` / `CARD_HEIGHT_PX` get, and the
  * only figure in this file with no constant to import.
  */
 const STAT_COLUMN_GAP_PX = 12;
@@ -65,7 +65,7 @@ const STAT_COLUMN_GAP_PX = 12;
 const NO_DATE = "—";
 
 export interface TierFaceContent {
-	/** Falsy prints an unpersonalised specimen — a card with no name on it. */
+	/** Falsy prints an unpersonalised specimen, a card with no name on it. */
 	holder?: string | null;
 	plan: PlanTier;
 	/** Already formatted, e.g. "Aug 2026". Printed verbatim. */
@@ -130,8 +130,8 @@ function paintTierFront(
 	const heroFloor = statTop - BLOCK_GAP_PX * scale;
 
 	// Hero, built upward from that floor: the holder's name, then the tier label
-	// above it. The label is the subject of this card — a tier is what the card
-	// certifies — and the name is who it certifies it for.
+	// above it. The label is the subject of this card, a tier is what the card
+	// certifies, and the name is who it certifies it for.
 	ctx.textAlign = inline.start;
 	let cursor = heroFloor;
 	const name = content.holder?.trim() ?? "";
@@ -181,7 +181,7 @@ function paintTierFront(
 /**
  * `#rrggbb` as an `rgba()` string. Canvas gradient stops take eight-digit hex
  * in current browsers but not in every one that can still record a loop, and a
- * stop the parser rejects is silently dropped rather than thrown — which shows
+ * stop the parser rejects is silently dropped rather than thrown, which shows
  * up as a wash that is simply missing.
  */
 function withAlpha(hex: string, alpha: number): string {
@@ -207,7 +207,7 @@ function withAlpha(hex: string, alpha: number): string {
  *
  * The shader stops are `tierWarpColors` verbatim, so the exported field is the
  * one the live `TierPass` is printed on. The foil takes the palette's middle
- * stop rather than the brand primary — on a tier card the sheen is the tier's,
+ * stop rather than the brand primary, on a tier card the sheen is the tier's,
  * and the same swept gradient in a foreign blue read as a badge from a different
  * product. Opacity is `TIER_WARP_OPACITY`, the same override the live card hands
  * the shell, NOT the shell's own defaults: those are the waitlist pass's
@@ -215,7 +215,7 @@ function withAlpha(hex: string, alpha: number): string {
  * the pale field the live one no longer has.
  *
  * MEMOISE THE RESULT. Every call returns a fresh object around a fresh array,
- * and the spec is half of the scene's identity in `PassStudio` — built in a
+ * and the spec is half of the scene's identity in `PassStudio`, built in a
  * render body it rebuilds the whole type layer on every render. Key the memo on
  * `[isDark, plan]`, which is everything it reads.
  *
@@ -228,7 +228,7 @@ export function tierBackdropSpec(
 	isDark: boolean
 ): PassBackdropSpec {
 	// The wash and the foil read the BADGE palette rather than the shader's stop
-	// list, which has the scheme's base tone interleaved through it — picking by
+	// list, which has the scheme's base tone interleaved through it, picking by
 	// index off that list would sooner or later wash the frame in `#121212`.
 	const badge = planTierColors(plan);
 	const near = badge[0] ?? "#888888";

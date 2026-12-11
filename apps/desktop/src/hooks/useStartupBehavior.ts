@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { announceLocalStorageChange } from "@/src/lib/same-document-storage-event.ts";
 
-/** What the main window opens on when the app launches — a Chrome-style
+/** What the main window opens on when the app launches, a Chrome-style
     "On startup" preference:
       - `empty`   → no tabs; the launchpad / empty-tabs home (the default)
       - `home`    → a single Home tab
@@ -21,7 +21,7 @@ function isStartupBehavior(value: string | null): value is StartupBehavior {
 	return VALUES.some((candidate) => candidate === value);
 }
 
-/** The persisted startup behavior, defaulting to `empty` — a clean, no-tabs
+/** The persisted startup behavior, defaulting to `empty`, a clean, no-tabs
     launchpad when the window opens. */
 export function readStartupBehavior(): StartupBehavior {
 	const stored = localStorage.getItem(KEY);
@@ -44,6 +44,6 @@ export function useStartupBehavior(): StartupBehavior {
 export function setStartupBehavior(behavior: StartupBehavior) {
 	localStorage.setItem(KEY, behavior);
 	// Same-document listeners don't get the native `storage` event, so broadcast
-	// one ourselves — every useStartupBehavior() consumer re-reads on this.
+	// one ourselves, every useStartupBehavior() consumer re-reads on this.
 	announceLocalStorageChange(KEY);
 }

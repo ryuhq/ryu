@@ -82,7 +82,7 @@ use self::{evaluators::score_offline_deterministic, judge::judge_outcome, run::R
 ///
 /// Returns the current eval configuration and per-provider rolling scores.
 /// When evals are disabled the endpoint returns `enabled: false` and an empty
-/// providers map — it never panics and never returns a non-200 for a healthy
+/// providers map, it never panics and never returns a non-200 for a healthy
 /// gateway.
 pub async fn get_evals(State(state): State<SharedState>) -> Json<Value> {
     let cfg = &state.config.evals;

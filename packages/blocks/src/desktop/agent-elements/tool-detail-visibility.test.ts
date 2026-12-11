@@ -67,6 +67,13 @@ describe("isHiddenAtNoDetail", () => {
 		expect(isHiddenAtNoDetail({ type: "tool-consent.connect_app" })).toBe(
 			false
 		);
+		expect(isHiddenAtNoDetail({ type: "tool-shopping.shortlist" })).toBe(false);
+		expect(
+			isHiddenAtNoDetail({
+				type: "dynamic-tool",
+				toolName: "shopping.shortlist",
+			})
+		).toBe(false);
 		// Only the exact tool counts.
 		expect(
 			isHiddenAtNoDetail({ type: "dynamic-tool", toolName: "feedback.send" })

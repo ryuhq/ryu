@@ -1,8 +1,6 @@
-// apps/desktop/src/lib/workflow-triggers.tsx
-//
 // Shared display helpers for a workflow's triggers (its inputs) and terminal
 // nodes (its outputs): an icon + label per trigger kind, a Composio-toolkit icon
-// map, a best-effort next-run estimate, and two small presentational pieces —
+// map, a best-effort next-run estimate, and two small presentational pieces:
 // `WorkflowTriggerIcons` (a sidebar row's trigger glyphs with a hover tooltip
 // that surfaces the next run) and `WorkflowFlowStrip` (a Library card preview:
 // trigger icons → output-node icons).
@@ -96,7 +94,7 @@ export function triggerMeta(trigger: WorkflowTrigger) {
 			};
 		}
 		case "event":
-			// Label with the event NAME, not the fully-qualified id — the namespace
+			// Label with the event NAME, not the fully-qualified id: the namespace
 			// half is the app id and would blow out a badge.
 			return {
 				icon: ZapIcon,
@@ -278,7 +276,7 @@ export function triggerTooltip(
 /**
  * A row of trigger glyphs for a workflow, each wrapped in a tooltip that names
  * the trigger and (for schedules) estimates the next run. Manual-only workflows
- * render nothing — manual is the implicit default and needs no badge.
+ * render nothing: manual is the implicit default and needs no badge.
  */
 export function WorkflowTriggerIcons({
 	triggers,

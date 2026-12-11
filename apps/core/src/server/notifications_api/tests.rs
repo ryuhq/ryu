@@ -15,7 +15,7 @@ fn caller(user_id: &str) -> VerifiedCaller {
 
 /// The deterministic security core (independent of node binding): with a verified
 /// caller, the effective viewer is ALWAYS the caller's own id, and a `requested`
-/// id that names a DIFFERENT member is a 403 — one teammate can never read
+/// id that names a DIFFERENT member is a 403, one teammate can never read
 /// another's inbox by passing their user_id.
 #[test]
 fn verified_caller_is_pinned_to_own_id() {
@@ -57,7 +57,7 @@ fn push_token_owner_uses_verified_caller_not_requested_member() {
     );
 }
 
-/// The anonymous branch depends on the node's org-binding — a process-global read
+/// The anonymous branch depends on the node's org-binding, a process-global read
 /// that a sibling test (`control_plane`) mutates. Assert only against the binding
 /// state observed at call time so this stays deterministic under parallel runs.
 #[test]
@@ -78,7 +78,7 @@ fn anonymous_viewer_matches_node_binding() {
 }
 
 /// The list query defaults an absent `limit`/`user_id` and the handler clamps
-/// `limit` into `[1, MAX_LIMIT]` — a caller cannot request an unbounded page.
+/// `limit` into `[1, MAX_LIMIT]`, a caller cannot request an unbounded page.
 #[test]
 fn list_query_defaults_and_limit_clamps() {
     let q: ListQuery = serde_json::from_value(json!({})).unwrap();

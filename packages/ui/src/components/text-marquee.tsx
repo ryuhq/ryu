@@ -2,7 +2,7 @@
 
 // packages/ui/src/components/text-marquee.tsx
 //
-// The spell.sh Text Marquee — an endless vertical reel of rows, used on the
+// The spell.sh Text Marquee, an endless vertical reel of rows, used on the
 // /username marketing page and the referral surfaces to scroll claimed
 // usernames. Ported in spirit (same keyframes, same CSS-variable stagger) but
 // restyled to this design system and hardened the way the other t-* animations
@@ -13,12 +13,12 @@
 //  2. `prefers-reduced-motion` is honored. That matters more than usual here:
 //     killing the animation alone would leave the rows frozen at their
 //     `--origin` offsets, scattered down the page and mostly invisible. So the
-//     reduced-motion branch renders a plain overflow-hidden stack instead — the
+//     reduced-motion branch renders a plain overflow-hidden stack instead, the
 //     names still read, they just don't move.
 //
 // How the stagger works: each row is offset via `translate` to its own start
 // point (`--origin`), then the animation moves it from there to `--destination`
-// — one row-height per row — with a negative `--delay` that staggers the rows
+// one row-height per row, with a negative `--delay` that staggers the rows
 // so the reel looks continuous. All the math is CSS variables; the component
 // only stamps the count and speed.
 
@@ -62,7 +62,7 @@ export function TextMarquee({
 
 	// Reduced motion: a static, clipped column. The rows are stacked in reading
 	// order instead of offset by `--origin`, so the first `height / 40` names
-	// are the ones visible — no animation to kill, nothing to hide.
+	// are the ones visible, no animation to kill, nothing to hide.
 	if (reduceMotion) {
 		return (
 			<div className={cn("relative flex", className)}>

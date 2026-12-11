@@ -9,7 +9,7 @@
 // 2. The client called `resp.json()` BEFORE checking `resp.ok`, so that body
 //    became a `SyntaxError` whose message is what the panel rendered.
 //
-// Both are asserted here against a stubbed `fetch` — no Core required.
+// Both are asserted here against a stubbed `fetch`, no Core required.
 
 import { afterEach, describe, expect, it } from "bun:test";
 import { z } from "zod";
@@ -204,7 +204,7 @@ describe("turn file review and reversal", () => {
 /** How many times a header name appears once `fetch` has normalized the init. */
 function headerEntries(init: RequestInit | undefined, name: string): string[] {
 	const headers = new Headers(init?.headers);
-	// `Headers` joins duplicate entries with ", " — the doubled value is visible
+	// `Headers` joins duplicate entries with ", ", the doubled value is visible
 	// as a comma in the single combined entry, which is what broke the server.
 	const value = headers.get(name);
 	return value === null ? [] : value.split(",").map((part) => part.trim());
@@ -427,7 +427,7 @@ describe("git client error bodies", () => {
 		);
 		const result = await checkoutBranch(TARGET, "/repo", "main");
 		expect(result.success).toBe(false);
-		// "checkout failed: 502 — " plus at most a 200-char snippet.
+		// "checkout failed: 502: " plus at most a 200-char snippet.
 		expect((result.error ?? "").length).toBeLessThanOrEqual(230);
 	});
 

@@ -42,13 +42,13 @@ export interface RunnableEntry {
 	name: string;
 }
 
-/** The manifest's PRESENTATIONAL fields — what makes an installed app look like
+/** The manifest's PRESENTATIONAL fields, what makes an installed app look like
  *  itself rather than like a grey glyph.
  *
  *  Core's `list_apps` serialises the whole manifest, so every one of these has
  *  always been on the wire; the client simply dropped them, which is why the
  *  sidebar and the Installed tab fell back to a placeholder tile while the Store's
- *  catalog tabs — reading the same fields off `CatalogEntry` — showed real art.
+ *  catalog tabs (reading the same fields off `CatalogEntry`) showed real art.
  *  Same names, same meanings, so `AppIcon`/`StoreCatalogCard` take them unchanged
  *  and one app looks identical on every surface. */
 export interface AppPresentation {
@@ -58,7 +58,7 @@ export interface AppPresentation {
 	category: string | null;
 	/** Deprecation notice; null = current. Renders the "Deprecated" badge. */
 	deprecated: CatalogDeprecation | null;
-	/** Long plaintext/markdown description — the detail body, not the card line. */
+	/** Long plaintext/markdown description: the detail body, not the card line. */
 	description: string | null;
 	external: boolean;
 	/** Icon-primitive id, or an `svgl:<slug>` brand mark. */
@@ -72,15 +72,15 @@ export interface AppPresentation {
 	/** Raster logo URL. */
 	iconUrl: string | null;
 	layers: CatalogLayer[];
-	/** "alpha" / "beta" / … — null or "stable" renders no badge. */
+	/** "alpha" / "beta" / …, null or "stable" renders no badge. */
 	stability: string | null;
-	/** Short one-line pitch — the CARD line. Prefer this over `description`, which
+	/** Short one-line pitch: the CARD line. Prefer this over `description`, which
 	 *  is a paragraph and would be truncated to nothing useful in a one-line slot. */
 	tagline: string | null;
 }
 
 export interface AppInfo extends AppPresentation {
-	/** The grants currently IN FORCE — the subset of {@link permissionGrants} the
+	/** The grants currently IN FORCE, the subset of {@link permissionGrants} the
 	 *  last successful enable approved. Empty for a plugin that was never enabled.
 	 *  The permissions editor checks its switches against this, never against the
 	 *  manifest's declaration, which is only what the app asked for. */
@@ -88,7 +88,7 @@ export interface AppInfo extends AppPresentation {
 	/** Whether the package is embedded/owned by the Ryu distribution. This is
 	 *  provenance, not an installation or enabled-state flag. */
 	builtIn: boolean;
-	/** The release train this install FOLLOWS — `stable`, `beta`, `nightly`, … —
+	/** The release train this install FOLLOWS, `stable`, `beta`, `nightly`, …,
 	 *  which is what the next update resolves on. Not derivable from the version:
 	 *  a plugin pinned to `canary` whose canary train has no build yet still sits
 	 *  on a stable version. `null` when the plugin is not installed. */
@@ -101,7 +101,7 @@ export interface AppInfo extends AppPresentation {
 	enabled: boolean;
 	id: string;
 	installed: boolean;
-	/** The version the lifecycle record actually holds — what is ON THIS MACHINE.
+	/** The version the lifecycle record actually holds, what is ON THIS MACHINE.
 	 *  `null` for an uninstalled app, including an install-on-demand built-in;
 	 *  pre-installed built-ins have a seeded lifecycle record. `version` is the
 	 *  MANIFEST's version, which for an out-of-date install is the newer one.
@@ -125,7 +125,7 @@ export interface AppInfo extends AppPresentation {
 	sidecarName: string | null;
 	/** Enabled by the user, but not loaded this boot because the node is in Safe
 	 *  Mode. Render it as "Disabled by Safe Mode" rather than letting the card
-	 *  claim the app is running — that mismatch (enabled switch, missing panel) is
+	 *  claim the app is running, that mismatch (enabled switch, missing panel) is
 	 *  the confusing state Safe Mode has to explain, not create. */
 	suppressedBySafeMode: boolean;
 	/** Per-surface support levels from Core's catalog projection. */
@@ -309,7 +309,7 @@ export interface PluginEvalRunInput {
 /** An {@link AppRecord} plus the "the change did not reach the gateway" truth Core
  *  attaches when a gateway-policy plugin is toggled against a remote/unmanaged
  *  gateway. `externallyManaged` true means the record flipped but the running
- *  gateway was NOT reconfigured — surface `notice` rather than implying success. */
+ *  gateway was NOT reconfigured, surface `notice` rather than implying success. */
 export interface AppToggleResult extends AppRecord {
 	externallyManaged?: boolean;
 	notice?: string;

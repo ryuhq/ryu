@@ -150,7 +150,7 @@ fn save_json_rejects_invalid_json() {
 fn recipe_name_with_path_separators_is_sanitised_to_one_file() {
     let (_dir, store) = tmp_store();
     // A name containing path separators / reserved chars must not escape the store
-    // dir or create nested directories — it is flattened into a single file.
+    // dir or create nested directories, it is flattened into a single file.
     let evil = "../../etc/pa*ss?wd";
     let mut r = recipe(evil);
     r.description = "sanitise me".to_string();

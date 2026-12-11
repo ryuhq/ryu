@@ -45,7 +45,7 @@ export function SupportAccessBanner() {
 	const tl = useLiteralMessages();
 	// No tab context here (mounted in the shell), so resolve the default node.
 	// Select the node (a stable store ref), then derive `target` in the render
-	// body — building the object inside the selector would return a fresh object
+	// body, building the object inside the selector would return a fresh object
 	// on every store change and re-render the banner needlessly.
 	const node = useNodeStore((s) => s.getActiveNode());
 	const target: ApiTarget = useMemo(

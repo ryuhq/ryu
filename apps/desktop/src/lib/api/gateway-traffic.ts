@@ -27,7 +27,7 @@ export interface TrafficEvent {
 	custody?: string | null;
 	/** Error message, when the request failed. */
 	error: string | null;
-	/** Event type — "model_call" for LLM calls. */
+	/** Event type: "model_call" for LLM calls. */
 	event_type: string;
 	/** Input tokens billed (0 on error). */
 	input_tokens: number;
@@ -143,7 +143,7 @@ export function subscribeGatewayTraffic(
 						message = "traffic feed: gateway unreachable";
 					}
 				} catch {
-					// Not JSON — fall through to the generic message.
+					// Not JSON: fall through to the generic message.
 				}
 				onError?.(message);
 				return;

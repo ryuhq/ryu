@@ -63,7 +63,7 @@ export function AddNodeDialog({
 	// `addErrorSentence`.
 	const [errorIsSentence, setErrorIsSentence] = useState(false);
 	// LAN discovery, folded in from the node dropdown: sweep the local /24 for
-	// reachable Core nodes and add one in a click — right where you'd otherwise
+	// reachable Core nodes and add one in a click, right where you'd otherwise
 	// type its address by hand.
 	const [scanning, setScanning] = useState(false);
 	const [discovered, setDiscovered] = useState<DiscoveredNode[] | null>(null);
@@ -71,7 +71,7 @@ export function AddNodeDialog({
 	// One line instead of three boxes: a `ryu://nodes/connect?…` connection string
 	// carries address, label and (when the sender had one) bearer, so copying a
 	// node between surfaces is a paste rather than a transcription. The grammar is
-	// owned by `@ryuhq/protocol/deep-link` — parsed here, never re-implemented.
+	// owned by `@ryuhq/protocol/deep-link`, parsed here, never re-implemented.
 	// It only PRE-FILLS: the user still presses Add, so a string from a hostile
 	// clipboard can never connect on its own.
 	const handleLinkChange = (value: string) => {
@@ -143,7 +143,7 @@ export function AddNodeDialog({
 	const handleAddDiscovered = async (node: DiscoveredNode) => {
 		// Name from host AND profile. Host alone was enough while discovery swept a
 		// single port; now that every profile's port is swept, one machine can
-		// return several nodes and a host-only name would collide — the canary node
+		// return several nodes and a host-only name would collide, the canary node
 		// would silently fail to add because release already took the name.
 		const hostPort = node.url.replace(URL_SCHEME, "");
 		const host = hostPort.split(":")[0] ?? "node";
@@ -153,7 +153,7 @@ export function AddNodeDialog({
 		try {
 			await addNode(discoveredName, node.url);
 		} catch {
-			// Already added or a name clash — drop it from the picker either way.
+			// Already added or a name clash, drop it from the picker either way.
 		}
 		setDiscovered((prev) => prev?.filter((d) => d.url !== node.url) ?? null);
 	};

@@ -20,7 +20,7 @@ pub(super) async fn load_plugins(
     // `load_all` splits the pass in two: `compatible` is what the runtime gets (and
     // is byte-for-byte what `load()` used to return), while `incompatible` holds the
     // plugins this node's version cannot run. The second list exists ONLY so the
-    // marketplace can show them greyed with what they need — it is never activated.
+    // marketplace can show them greyed with what they need, it is never activated.
     let loaded_manifests = {
         let mut loaded = crate::plugin_manifest::PluginManifestLoader::load_all();
         let runtime = crate::plugin_manifest::PluginManifestLoader::load_runtime();
@@ -72,7 +72,7 @@ pub(super) async fn load_plugins(
         crate::sidecar::headroom::set_enabled(rec.enabled);
         // Also seed the data-driven compression policy (service URL/token/timeout/
         // min) from the plugin manifest, so a restart preserves the configured
-        // service — not just the on/off flag. Find the compression Policy runnable
+        // service, not just the on/off flag. Find the compression Policy runnable
         // in the headroom manifest and parse its `definition`.
         if rec.enabled {
             if let Some(def) = crate::plugin_manifest::PluginManifestLoader::load()
@@ -132,7 +132,7 @@ pub(super) async fn load_plugins(
     if let Ok(Some(rec)) = app_store.get(crate::dictation::DICTATION_PLUGIN_ID).await {
         crate::dictation::set_enabled(rec.enabled);
     }
-    // Pre-installed plugin seeding (#444) — the ONE definition lives in
+    // Pre-installed plugin seeding (#444), the ONE definition lives in
     // `plugins::seed`. It seeds every `CORE_PREINSTALLED` plugin INSTALLED +
     // ENABLED on a fresh install (the three companions with their grants +
     // prebuilt `ui_code` bundle, everything else with empty grants), in
@@ -141,7 +141,7 @@ pub(super) async fn load_plugins(
     //
     // It writes the store directly rather than calling `lifecycle::enable_app`
     // because the Gateway is not spawned until further below and `enable_app`
-    // fails closed on an unreachable Gateway — routing the seed through it would
+    // fails closed on an unreachable Gateway, routing the seed through it would
     // disable every pre-installed plugin on every fresh install. The dependency
     // GRAPH is still honoured (see the module docs); only the Gateway grant call
     // is bypassed, for a fixed first-party grant set.
@@ -151,7 +151,7 @@ pub(super) async fn load_plugins(
     //
     // Skipped entirely under Safe Mode. Both calls WRITE lifecycle records, and
     // safe mode's whole non-destructive property is that it never writes the
-    // `enabled` column — a seed or a migration running in a diagnostic boot would
+    // `enabled` column, a seed or a migration running in a diagnostic boot would
     // persist state the user never asked for. Both are one-time and gated on
     // record presence / schema version, so the next normal boot performs them.
     if crate::safe_mode::is_active() {
@@ -188,11 +188,11 @@ pub(super) async fn load_plugins(
     // Agent Skill registry (M3 / issue #145). Loads from the universal Agent
     // Skills directory `~/.claude/skills/<id>/SKILL.md` (overridable via
     // `RYU_SKILLS_DIR`), the same location Claude Code and the skills CLI read.
-    // A missing directory is not an error — Core runs without skills until the user
+    // A missing directory is not an error, Core runs without skills until the user
     // installs any. Skills are injected into outgoing chat requests by the adapter.
     // Publish the Ryu data folder to the extracted `ryu_skills` crate BEFORE
     // `SkillRegistry::load()`, whose `ensure_active_set_seeded` + `migrate_legacy_skills`
-    // touch `~/.ryu` — so they resolve against the real (possibly relocated) folder,
+    // touch `~/.ryu`, so they resolve against the real (possibly relocated) folder,
     // not the crate's `$RYU_DIR`/`~/.ryu` fallback.
     ryu_skills::set_data_dir(crate::paths::ryu_dir());
     let skill_registry = ryu_skills::SkillRegistry::load();

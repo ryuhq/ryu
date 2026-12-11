@@ -3,7 +3,7 @@
 // Typed client for Core's ACP session-config endpoints. These expose, per
 // active agent, exactly what the ACP agent advertises at `session/new`:
 //   - permission **modes** (default / acceptEdits / plan / bypassPermissions /
-//     read-only, …) — agent-reported strings, NOT hardcoded by Ryu;
+//     read-only, …), agent-reported strings, NOT hardcoded by Ryu;
 //   - **config options** (e.g. a reasoning-effort / `thoughtLevel` selector);
 //   - **models** (unstable ACP capability; null when unsupported).
 //
@@ -191,7 +191,7 @@ export interface AcpConfigSelectOption {
 
 /**
  * A session config option. The common case (and the only `kind` Ryu surfaces a
- * picker for) is `type: "select"` — a dropdown with `currentValue` + `options`.
+ * picker for) is `type: "select"`, a dropdown with `currentValue` + `options`.
  * `category` is a UX hint: `"mode"` | `"model"` | `"thoughtLevel"` (reasoning
  * effort) | any agent-defined string.
  */
@@ -262,14 +262,14 @@ export interface AcpPermissionOption {
  * Config-option picks to apply to the probe session before reading what the
  * agent advertises, as Core's `?selections=` query param (empty string for none).
  *
- * An agent's option SET can depend on the values already selected — ACP's
+ * An agent's option SET can depend on the values already selected, ACP's
  * `session/set_config_option` answers with the whole refreshed list precisely so
  * a client can see that. opencode advertises its reasoning-`effort` option only
  * while the session's model has effort levels, so probing with no model pick
  * reports an option set that is real but incomplete. Passing the picks is what
  * makes the composer show the controls that exist FOR THE CHOSEN MODEL.
  *
- * Keys are sorted so the same picks always produce the same URL — Core's probe
+ * Keys are sorted so the same picks always produce the same URL, Core's probe
  * cache is keyed by this, and an unstable order would fragment it.
  */
 export function acpSelectionsParam(

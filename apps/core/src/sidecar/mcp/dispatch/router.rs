@@ -66,6 +66,9 @@ impl McpRegistry {
         if server == feedback_tool::SERVER_NAME {
             return self.dispatch_feedback_tool(call, server, tool).await;
         }
+        if server == shopping_tool::SERVER_NAME {
+            return self.dispatch_shopping_tool(call, server, tool).await;
+        }
         if server == tasks_tool::SERVER_NAME {
             return self.dispatch_tasks_tool(call, server, tool).await;
         }

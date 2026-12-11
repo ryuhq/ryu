@@ -49,6 +49,7 @@ import { SandboxTool } from "./sandbox-tool.tsx";
 import { SearchTool } from "./search-tool.tsx";
 import { SessionCardTool } from "./session-card-tool.tsx";
 import { isSessionToolPart } from "./session-card-tool-logic.ts";
+import { isShoppingShortlistPart, ShoppingTool } from "./shopping-tool.tsx";
 import { looksLikeStackTrace, StackTrace } from "./stack-trace.tsx";
 import { SubagentTool } from "./subagent-tool.tsx";
 import { isSuggestTaskPart } from "./suggested-task.ts";
@@ -204,6 +205,13 @@ const ToolRendererInner = memo(function ToolRendererInner({
 		return <FeedbackTool onFollowUp={onAgentUiSubmit} part={part} />;
 	}
 
+	// Shopping shortlist (shopping.shortlist): products the agent found, on one
+	// comparison card. The user opens the store and pays there; their choice goes
+	// back to the agent as their next message. Nothing is bought from here.
+	if (isShoppingShortlistPart(partType, part.toolName)) {
+		return <ShoppingTool onFollowUp={onAgentUiSubmit} part={part} />;
+	}
+
 	// Suggested next task (tasks.suggest): the actionable card lives above the
 	// composer (see `latestSuggestedTask`). The transcript keeps a compact row so
 	// the suggestion is still on record after the card is dismissed.
@@ -354,7 +362,7 @@ const ToolRendererInner = memo(function ToolRendererInner({
 			if (!groupToolUses) {
 				// When grouping is disabled, render the parent as a simple generic row
 				// and let the nested tools render individually (they're rendered by
-				// AssistantParts as siblings when grouping is off — see message-list).
+				// AssistantParts as siblings when grouping is off; see message-list).
 				const { isPending } = getToolStatus(part, chatStatus);
 				return (
 					<GenericTool

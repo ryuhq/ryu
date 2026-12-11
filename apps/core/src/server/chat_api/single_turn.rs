@@ -125,8 +125,8 @@ pub(in crate::server) async fn route_single_turn_once(
     }
 }
 
-/// Resolve an agent's memory access — the scope levels it may recall from and the
-/// Space ids it may inject — from its persisted `MemorySlot`. Returns
+/// Resolve an agent's memory access, the scope levels it may recall from and the
+/// Space ids it may inject, from its persisted `MemorySlot`. Returns
 /// `(read_levels, space_ids)`; both empty when the agent, or its memory slot, is
 /// absent (meaning "all levels, no Spaces", the back-compat default enforced in
 /// `run_auto_recall`).
@@ -229,7 +229,7 @@ pub fn install_global_hook_dispatcher(state: ServerState) {
     crate::plugin_host::set_global(std::sync::Arc::new(GlobalHookDispatcher { state }));
 }
 
-/// Build the pre-user-turn hook context from the OUTGOING request — the pending
+/// Build the pre-user-turn hook context from the OUTGOING request, the pending
 /// user message has not been sent to the model or persisted yet, so it comes from
 /// `req.messages`, not the store. `input` is the last user message's text (what a
 /// `pre_user_turn` hook rewrites); the recent request messages become the

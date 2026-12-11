@@ -8,6 +8,7 @@ use crate::server::*;
 /// then wraps them in the auth layer stack, so a route added here inherits
 /// `require_auth` exactly as it did in the single chain.
 pub(in crate::server) fn protected_routes_2(state: &ServerState) -> Router<ServerState> {
+    use crate::server::oauth_pool_policy::agent_account_pools::auto::recheck as limit_recheck;
     use crate::server::oauth_pool_policy::agent_account_pools::{routes as pools, scope};
     Router::new()
         // Streaming agent.run for full-page apps (governance-filtered SSE).
@@ -52,7 +53,7 @@ pub(in crate::server) fn protected_routes_2(state: &ServerState) -> Router<Serve
         // The ONE mount of the `/api/agents/*` catalog/CRUD/session surface, in its
         // own gated sub-router (see `agents_routes`) so the Agents App's enabled bit
         // governs it. The app is LOAD-BEARING (the composer fetches this list on
-        // boot), so it can never actually be disabled — the gate is transparent. The
+        // boot), so it can never actually be disabled, the gate is transparent. The
         // ACP routing/execution substrate that serves a chat turn (`agent_routing/`,
         // `sidecar/adapters/acp.rs`, `/api/chat/stream`) is kernel and is NOT here.
         .merge(agents_routes(&state))
@@ -188,6 +189,10 @@ pub(in crate::server) fn protected_routes_2(state: &ServerState) -> Router<Serve
             get(usage_api::provider_account_usage),
         )
         .route(
+            "/api/pi-config/providers/:id/accounts/:account_id/limit-recheck",
+            post(limit_recheck::recheck_account_limit),
+        )
+        .route(
             "/api/pi-config/providers/:id/account-pool",
             get(oauth_pool_policy::get_policy).put(oauth_pool_policy::put_policy),
         )
@@ -227,7 +232,7 @@ pub(in crate::server) fn protected_routes_2(state: &ServerState) -> Router<Serve
         .route("/api/pi-config/discover-models", post(discover_pi_models))
         // ── Agent teams (collections of agents + a coordination strategy) ──
         // `/api/teams/*` is served OUT-OF-PROCESS by the providing app's sidecar via
-        // its manifest `public_mount` (generic ext-proxy loader) — no in-process
+        // its manifest `public_mount` (generic ext-proxy loader), no in-process
         // route merge. The `@team` chat orchestration resolves a team through the
         // `teams.resolve` capability (`crate::agent_teams`).
         .route(
@@ -245,7 +250,7 @@ pub(in crate::server) fn protected_routes_2(state: &ServerState) -> Router<Serve
         // `<plugin-id>/<action-id>` while a plain action id remains ergonomic.
         .route("/api/actions/*action_id", post(call_action))
         // Command-approval scan for callers Core cannot gate at the ACP
-        // `request_permission` seam — today the flagship Pi agent's built-in
+        // `request_permission` seam, today the flagship Pi agent's built-in
         // `bash`, via `assets/pi-extensions/ryu-plan.ts`. A thin proxy to
         // `gateway::check_exec_scan`; see `exec_scan` for why every verdict,
         // deny included, is an HTTP 200.

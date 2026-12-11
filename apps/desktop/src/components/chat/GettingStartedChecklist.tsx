@@ -14,7 +14,7 @@ import type { ResolvedQuest } from "@/src/hooks/useGettingStarted.ts";
 import { questTitle } from "@/src/lib/getting-started.ts";
 
 // Borderless status circle: each quest shows its topic icon inside a filled
-// (never outlined) disc — muted while pending, tinted while current, and a
+// (never outlined) disc, muted while pending, tinted while current, and a
 // green check once done.
 function StatusIcon({ quest }: { quest: ResolvedQuest }) {
 	if (quest.status === "completed") {

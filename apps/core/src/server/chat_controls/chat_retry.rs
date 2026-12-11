@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/chat/retry/:conversation_id` — start one bounded retry for a
+/// `POST /api/chat/retry/:conversation_id`: start one bounded retry for a
 /// terminal chat run that the reconnect-retry desktop feature observed during a
 /// connectivity outage.
 ///
@@ -214,7 +214,7 @@ pub(crate) fn spawn_detached_chat_turn(
     })
 }
 
-/// `GET /api/chat/stream/resume/:conversation_id` — reconnect to an in-flight
+/// `GET /api/chat/stream/resume/:conversation_id`: reconnect to an in-flight
 /// turn's live UI frame stream. Replays the turn so far (compacted UI message
 /// chunks: text, reasoning, tool and data parts), then forwards live frames until
 /// the turn completes. The `x-ryu-resume-replay` response header is `full` when
@@ -235,7 +235,7 @@ pub(in crate::server) async fn chat_stream_resume(
     axum::extract::Path(conversation_id): axum::extract::Path<String>,
 ) -> axum::response::Response {
     // Per-resource ACL: this replays the accumulated reply text of a live turn and
-    // then forwards every token of it — a read of the conversation by another name.
+    // then forwards every token of it, a read of the conversation by another name.
     if let Err(resp) =
         require_conversation_access_if_known(&state, &caller, &conversation_id, false).await
     {
@@ -262,7 +262,7 @@ pub(in crate::server) async fn chat_stream_resume(
             response
         }
         None => {
-            // No live turn — return 404 so the client knows not to wait.
+            // No live turn: return 404 so the client knows not to wait.
             axum::response::Response::builder()
                 .status(StatusCode::NOT_FOUND)
                 .header("Content-Type", "application/json")

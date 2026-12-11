@@ -89,7 +89,7 @@ async fn sequential_proxy_requests_reuse_connections_and_keep_headers_per_reques
 // ── Kill-isolation (the behavioral seam test) ───────────────────────────────
 
 /// A live sidecar's route works; when the sidecar dies, the SAME route 502s and
-/// nothing else is affected — Core is never blocked. This drives the REAL hop
+/// nothing else is affected, Core is never blocked. This drives the REAL hop
 /// (`forward_to_sidecar`, shared by the inbound proxy AND the capability broker)
 /// against a REAL stub server on a real loopback port, then actually drops it.
 #[tokio::test]
@@ -163,7 +163,7 @@ async fn streaming_response_yields_headers_before_body_completes() {
     use std::time::Duration;
 
     async fn slow_stream() -> Response {
-        // One chunk now, then a 3s gap before the stream ends — long past the 1s
+        // One chunk now, then a 3s gap before the stream ends, long past the 1s
         // assertion bound below, so a buffering proxy could not yet have returned.
         let s = async_stream::stream! {
             yield Ok::<_, std::convert::Infallible>(axum::body::Bytes::from("data: hi\n\n"));

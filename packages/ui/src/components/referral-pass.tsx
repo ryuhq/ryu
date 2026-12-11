@@ -13,7 +13,7 @@ import { PassQrBack } from "./pass-qr-back.tsx";
 import { AutoFitText, FIT_STEP_PX } from "./waitlist-pass.tsx";
 
 /**
- * The INVITE PASS — the card a member hands to someone else.
+ * The INVITE PASS: the card a member hands to someone else.
  *
  * The third face of the pass family (`waitlist-pass` was the first, `tier-pass`
  * the second), built on the same `PassCardShell`: the laminated, two-sided,
@@ -27,7 +27,7 @@ import { AutoFitText, FIT_STEP_PX } from "./waitlist-pass.tsx";
  * THE HERO IS THE CODE, not the link. A URL cannot be set at 48px without
  * shrinking to unreadable or wrapping to three lines, and it is not what the
  * recipient repeats out loud. The full link is still what the Copy button puts
- * on the clipboard — the card is the object, the button is the transport.
+ * on the clipboard, the card is the object, the button is the transport.
  *
  * Presentational and side-effect free, like both other faces: it takes an
  * already-resolved code and already-formatted stats and renders them.
@@ -36,7 +36,7 @@ import { AutoFitText, FIT_STEP_PX } from "./waitlist-pass.tsx";
 /**
  * The code line's type ramp. Ceiling is the 48px every pass hero is set in;
  * floor is where a long code stops out-ranking the holder name beneath it. Codes
- * are short, so most clear the ceiling outright — the ramp is here for the
+ * are short, so most clear the ceiling outright, the ramp is here for the
  * custom ones.
  */
 export const REFERRAL_CODE_MAX_PX = 48;
@@ -54,7 +54,7 @@ export interface ReferralPassProps {
 	className?: string;
 	/**
 	 * The share code, without any `/r/` prefix. Falsy renders the card as an
-	 * unfinished specimen — see the note on the hero below.
+	 * unfinished specimen, see the note on the hero below.
 	 */
 	code?: string | null;
 	/** What the referrer has earned so far, already formatted ("$45"). */
@@ -72,13 +72,13 @@ export interface ReferralPassProps {
 	/**
 	 * Which tuning of the metal ring to paint. `"auto"` follows
 	 * `prefers-color-scheme`, which is wrong wherever the app has a manual theme
-	 * toggle that can disagree with the OS — callers pass their resolved theme.
+	 * toggle that can disagree with the OS, callers pass their resolved theme.
 	 */
 	metalTheme?: "auto" | "dark" | "light";
 	/** Canonical referral link encoded on the back of the pass. */
 	referralUrl?: string | null;
 	/**
-	 * Kill the card's self-motion — the idle turn, the float, and
+	 * Kill the card's self-motion, the idle turn, the float, and
 	 * drag-to-rotate. Needed anywhere another gesture reads the same pointer.
 	 */
 	still?: boolean;

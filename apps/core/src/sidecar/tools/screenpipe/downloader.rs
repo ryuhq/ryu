@@ -1,4 +1,4 @@
-//! Screenpipe installer — installs screenpipe@latest via npm into the data
+//! Screenpipe installer: installs screenpipe@latest via npm into the data
 //! dir's shared npm prefix (`<data dir>/runtimes/npm`).
 
 use std::path::PathBuf;
@@ -11,7 +11,7 @@ use crate::win_process::NoWindow;
 
 // ── Paths ──────────────────────────────────────────────────────────────────────
 
-/// The npm prefix screenpipe installs into — never the data dir root.
+/// The npm prefix screenpipe installs into, never the data dir root.
 fn npm_prefix() -> PathBuf {
     crate::paths::runtime_dir("npm")
 }
@@ -135,7 +135,7 @@ mod tests {
     #[test]
     fn bin_path_uses_the_npm_wrapper_name() {
         // npm's `--prefix runtimes/npm` install drops a `.cmd` wrapper on Windows, a
-        // bare shim elsewhere — both under `node_modules/.bin`.
+        // bare shim elsewhere, both under `node_modules/.bin`.
         let p = bin_path();
         assert!(p.ends_with(if cfg!(target_os = "windows") {
             "screenpipe.cmd"

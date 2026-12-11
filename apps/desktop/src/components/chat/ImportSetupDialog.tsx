@@ -1,6 +1,6 @@
 // apps/desktop/src/components/chat/ImportSetupDialog.tsx
 //
-// Import agent *setup* from a scanned local folder into Ryu — the setup-side
+// Import agent *setup* from a scanned local folder into Ryu, the setup-side
 // companion to `ImportThreadsDialog` (which imports conversations). Point at a
 // folder (a project directory, or an agent config root like ~/.claude,
 // ~/.cursor, ~/.codex, ~/.openclaw, ~/.hermes), scan it, pick what to bring over
@@ -262,10 +262,10 @@ export function ImportSetupDialog({
 				<DialogHeader>
 					<DialogTitle>Import agent setup</DialogTitle>
 					<DialogDescription>
-						Scan a folder and bring its agent setup into Ryu — instructions,
+						Scan a folder and bring its agent setup into Ryu: instructions,
 						skills, MCP servers, plugins, agents, slash commands, and memories
-						from Claude Code, Codex, Cursor, OpenClaw, Hermes, Muse, Mastra, or
-						LangChain. Your files are never modified.
+						from Claude Code, Codex, Cursor, OpenClaw, Hermes, or Muse. Your
+						files are never modified.
 					</DialogDescription>
 				</DialogHeader>
 

@@ -102,13 +102,13 @@ pub(super) fn core_base_url() -> String {
     "http://127.0.0.1:2049".to_string()
 }
 
-/// Modal (https://modal.com) — serverless GPU compute. A Ryu Cloud GPU node
+/// Modal (https://modal.com): serverless GPU compute. A Ryu Cloud GPU node
 /// deploys an OpenAI-compatible inference app (e.g. vLLM) on Modal and points
 /// the gateway at it, so heavy local-model inference bursts onto Modal's GPUs
 /// (pay-per-second, scale-to-zero) while the always-on orchestration node stays
 /// on cheap CPU. Wire-compatible with OpenAI, so the provider is a thin bearer
-/// client. There is NO universal default URL — every Modal deployment has its
-/// own `*.modal.run` endpoint — so `base_url` is required, and the provider is
+/// client. There is NO universal default URL, every Modal deployment has its
+/// own `*.modal.run` endpoint, so `base_url` is required, and the provider is
 /// only constructed when both it and the token are configured (opt-in).
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ModalProviderConfig {
@@ -119,7 +119,7 @@ pub struct ModalProviderConfig {
     #[serde(default)]
     pub api_keys: Vec<String>,
     /// The deployed Modal app's OpenAI-compatible base URL (its `*.modal.run`
-    /// `/v1` endpoint). Required — no sensible default exists.
+    /// `/v1` endpoint). Required, no sensible default exists.
     pub base_url: String,
 }
 
@@ -174,7 +174,7 @@ pub use ryu_gw_credentials::{
     GenAiAccountConfig, GenAiProviderConfig, ResolvedSdkKey, SdkKeySource,
 };
 
-/// Replicate (https://replicate.com) — cloud generative media over an async
+/// Replicate (https://replicate.com): cloud generative media over an async
 /// prediction API. A request creates a prediction (`POST /predictions` with a
 /// versioned model or `POST /models/{owner}/{name}/predictions`), then the
 /// gateway polls the returned prediction until it reaches a terminal state and
@@ -192,7 +192,7 @@ pub struct ReplicateProviderConfig {
     #[serde(default = "default_media_poll_interval_ms")]
     pub poll_interval_ms: u64,
     /// Max seconds to block-and-poll an inline (image) prediction before giving
-    /// up. Video never blocks this long — it returns a job id. Default: 120.
+    /// up. Video never blocks this long, it returns a job id. Default: 120.
     #[serde(default = "default_media_poll_timeout_secs")]
     pub poll_timeout_secs: u64,
 }
@@ -207,7 +207,7 @@ impl ReplicateProviderConfig {
     }
 }
 
-/// Fal (https://fal.ai) — cloud generative media over a queued request API. A
+/// Fal (https://fal.ai): cloud generative media over a queued request API. A
 /// request submits to `https://queue.fal.run/{model}` and receives a
 /// `request_id` + status/response URLs; the gateway polls the status URL until
 /// `COMPLETED`, then fetches the response. Image gen blocks and polls inline;

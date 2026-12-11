@@ -4,7 +4,7 @@ import { createFetchFixture } from "./test-support/http-fixture.ts";
 // Tests for the download-center client: the isTerminal/isInFlight state
 // predicates, the snapshot fetch (listDownloads with its `?? []` fallback), the
 // pause/resume/retry/cancel control POSTs + the DELETE clear, and streamDownloads
-// — a fetch + ReadableStream SSE reader that splits frames on a blank line, keeps
+// a fetch + ReadableStream SSE reader that splits frames on a blank line, keeps
 // only `data:` lines, JSON-parses each, buffers a payload split across chunks,
 // FLUSHES a trailing frame with no terminating blank line (unlike meetings), skips
 // malformed frames, and throws on a non-2xx or bodiless connect.

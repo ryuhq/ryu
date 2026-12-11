@@ -25,7 +25,7 @@ export function useCommandPaletteOpenTriggers(
 	// Tray quick actions (Rust emits these from src-tauri/src/tray.rs).
 	//
 	// `/timeline` is an app-owned path resolved through the companion-alias
-	// catch-all, and the owning app is not pre-installed — so the tray item is gated on
+	// catch-all, and the owning app is not pre-installed, so the tray item is gated on
 	// the same live feed the route mounts from, and does nothing when no enabled
 	// app claims it rather than opening an "App not enabled" tab. Same AFFORDANCE
 	// rule the `nav.timeline` hotkey in `Layout.tsx` already follows.
@@ -33,7 +33,7 @@ export function useCommandPaletteOpenTriggers(
 	useEffect(() => {
 		// Routed through the ready-gate. This effect runs on the first render of the
 		// shell, which on a cold start can beat Tauri's injection of
-		// `window.__TAURI_INTERNALS__` — and a bare `listen()` then rejects reaching
+		// `window.__TAURI_INTERNALS__`, and a bare `listen()` then rejects reaching
 		// for `transformCallback`, which is the most frequent production signature
 		// (RUST-C, 66 events). The gate queues the subscribe until the bridge lands
 		// and degrades to a no-op unlisten when there is no bridge at all.
@@ -45,7 +45,7 @@ export function useCommandPaletteOpenTriggers(
 		let disposed = false;
 		const unlisteners: UnlistenFn[] = [];
 		const track = (unlisten: UnlistenFn) => {
-			// Unmounted while the subscribe was still in flight — drop it immediately
+			// Unmounted while the subscribe was still in flight, drop it immediately
 			// rather than leaking a listener with no owner.
 			if (disposed) {
 				unlisten();

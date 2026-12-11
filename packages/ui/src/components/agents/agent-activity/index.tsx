@@ -1,5 +1,12 @@
 "use client";
 
+import {
+	ArrowDown01Icon,
+	CheckListIcon,
+	Globe02Icon,
+	Wrench01Icon,
+} from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 // beui.dev/components/agents/agent-activity
 
 import type { CSSProperties } from "react";
@@ -14,7 +21,6 @@ import { AgentDisclosure } from "@ryu/ui/components/agents/agent-disclosure.tsx"
 import { ThinkingShimmer } from "@ryu/ui/components/agents/loading-states/thinking-shimmer.tsx";
 import { EASE_OUT, SPRING_LAYOUT, SPRING_SWAP } from "@ryu/ui/lib/ease.ts";
 import { cn } from "@ryu/ui/lib/utils.ts";
-import { ChevronDown, Globe2, ListChecks, Wrench } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
 	type ReactNode,
@@ -107,12 +113,12 @@ function getActiveLabel(type: AgentActivityContentType) {
 
 function ActivityIcon({ type }: { type: AgentActivityContentType }) {
 	if (type === "search") {
-		return <Globe2 className="size-4" />;
+		return <HugeiconsIcon className="size-4" icon={Globe02Icon} />;
 	}
 	if (type === "tool") {
-		return <Wrench className="size-4" />;
+		return <HugeiconsIcon className="size-4" icon={Wrench01Icon} />;
 	}
-	return <ListChecks className="size-4" />;
+	return <HugeiconsIcon className="size-4" icon={CheckListIcon} />;
 }
 
 function getSummary(
@@ -267,7 +273,7 @@ export function AgentActivity({
 						className="inline-flex shrink-0 text-muted-foreground/70 group-hover:text-foreground"
 						transition={reduce ? { duration: 0 } : SPRING_SWAP}
 					>
-						<ChevronDown className="size-3.5" />
+						<HugeiconsIcon className="size-3.5" icon={ArrowDown01Icon} />
 					</motion.span>
 				</button>
 			)}

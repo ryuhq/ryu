@@ -34,7 +34,7 @@ async fn plugin_inline_js_tool_is_discoverable_and_resolves_not_alias() {
         "inline_js tool must be discoverable via the tool listing"
     );
 
-    // It resolves to the inline_js backend — NOT an alias.
+    // It resolves to the inline_js backend, NOT an alias.
     let resolved = reg
         .resolve_app_tool_backend("app.weather")
         .await

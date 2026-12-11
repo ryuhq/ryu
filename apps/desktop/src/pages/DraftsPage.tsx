@@ -3,7 +3,7 @@
 // Drafts: every message you have not sent yet, and what each one is waiting for.
 //
 // The sidebar section answers "what is in the outbox". This page is where a draft
-// is actually worked on — edited, given a condition, sent now, or thrown away —
+// is actually worked on, edited, given a condition, sent now, or thrown away,
 // because a `sidebar_sections[].spec` can only LIST rows, and clicking one is
 // deliberately limited to plain navigation (`parseContributedTarget` allowlists
 // `conversationId` and nothing else, precisely so a manifest can never hand the
@@ -16,7 +16,7 @@
 //
 // The page does not send. The app's own sidecar does, on its own tick
 // (`apps-store/drafts/backend/src/dispatch.rs`), through the granted `chat.startTurn`
-// kernel capability — so a queued draft goes out whether or not this window is open.
+// kernel capability, so a queued draft goes out whether or not this window is open.
 
 import { Cards01Icon, SentIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -40,7 +40,12 @@ import {
 	DraftsCardSpread,
 	type DraftsSendResult,
 } from "@/src/components/drafts/DraftsCardSpread.tsx";
-import { PageBody, PageTop } from "@/src/components/views/page-layout.tsx";
+import {
+	PAGE_LIST_CLASS,
+	PageBody,
+	PageSection,
+	PageTop,
+} from "@/src/components/views/page-layout.tsx";
 import { useTabSelector } from "@/src/contexts/TabsContext.tsx";
 import { useActiveNode } from "@/src/hooks/useActiveNode.ts";
 import { useAgents } from "@/src/hooks/useAgents.ts";
@@ -74,7 +79,7 @@ export default function DraftsPage() {
 	// only the ones with a readable subscription: whether a window is readable is a
 	// runtime fact that changes with login state, and hiding the option would make
 	// the feature look absent rather than merely unavailable right now. An agent
-	// whose usage cannot be read simply never satisfies the trigger — fail-closed,
+	// whose usage cannot be read simply never satisfies the trigger, fail-closed,
 	// same as every other unknown reading.
 	const { agents: agentSummaries } = useAgents();
 	const agentOptions = useMemo(
@@ -148,7 +153,7 @@ export default function DraftsPage() {
 
 	// "Send" from the card table. Not a direct send: each draft is re-armed to go
 	// out now, and the app's dispatcher sends it on its next tick through
-	// `chat.startTurn` — the same path, and the same Approvals gate, as every
+	// `chat.startTurn`, the same path, and the same Approvals gate, as every
 	// other queued draft.
 	const sendFromTable = async (ids: string[]): Promise<DraftsSendResult> => {
 		const results = await Promise.allSettled(
@@ -220,12 +225,10 @@ export default function DraftsPage() {
 				/>
 			)}
 
-			<section>
-				<div className="mb-1 flex items-center gap-2">
-					<h2 className="font-semibold text-sm">Outbox</h2>
-					{rows.length > 0 ? (
+			<PageSection
+				action={
+					rows.length > 0 ? (
 						<Button
-							className="ms-auto"
 							onClick={() => setSpreadOpen(true)}
 							size="sm"
 							variant="ghost-muted"
@@ -233,8 +236,10 @@ export default function DraftsPage() {
 							<HugeiconsIcon icon={Cards01Icon} size={16} />
 							Deal as cards
 						</Button>
-					) : null}
-				</div>
+					) : null
+				}
+				title="Outbox"
+			>
 				{drafts.isLoading ? (
 					<SkeletonRows spacing="library" />
 				) : rows.length === 0 ? (
@@ -257,7 +262,7 @@ export default function DraftsPage() {
 						</EmptyContent>
 					</Empty>
 				) : (
-					<div className="flex flex-col">
+					<div className="flex flex-col gap-2">
 						{rows.map((draft) => (
 							<DraftCard
 								actionError={actionErrorForDraft(draft.id)}
@@ -273,7 +278,7 @@ export default function DraftsPage() {
 						))}
 					</div>
 				)}
-			</section>
+			</PageSection>
 
 			<DraftsCardSpread
 				drafts={rows}
@@ -283,13 +288,12 @@ export default function DraftsPage() {
 			/>
 
 			{(sent.data?.length ?? 0) > 0 && (
-				<section>
-					<h2 className="mb-1 font-semibold text-sm">Sent</h2>
-					<div className="flex flex-col">
+				<PageSection title="Sent">
+					<div className={PAGE_LIST_CLASS}>
 						{(sent.data ?? []).map((draft) => (
 							<div
 								className={cn(
-									"flex h-10 items-center gap-2 border-border border-b last:border-b-0"
+									"flex h-10 items-center gap-2 rounded-lg px-3"
 								)}
 								key={draft.id}
 							>
@@ -306,7 +310,7 @@ export default function DraftsPage() {
 							</div>
 						))}
 					</div>
-				</section>
+				</PageSection>
 			)}
 		</PageBody>
 	);

@@ -3,8 +3,8 @@ import { useConfirmDialog } from "@ryu/ui/hooks/use-confirm-dialog.tsx";
 //
 // The generic renderer for an app-registered Store section
 // (`contributes.store_tabs[]`). One component draws every contributed tab from its
-// declarative spec — a `source` for the catalog rows, a `groupBy`/`groups` split
-// into labelled card rows, a per-tab search, and an `install` action — so shipping a
+// declarative spec, a `source` for the catalog rows, a `groupBy`/`groups` split
+// into labelled card rows, a per-tab search, and an `install` action, so shipping a
 // marketplace tab is a manifest edit in the owning app, not an edit to this closed
 // desktop source. It is the Store-shaped sibling of the sidebar's
 // `SidebarSectionSpec` renderer and reuses the same primitives from
@@ -120,7 +120,7 @@ export default function ContributedStoreSection({
 	}, [groups, selectedId]);
 
 	// When the catalog reports installed-state itself (`map.installed`), that is the
-	// ONLY truth — unioning the session set would be wrong for a single-select
+	// ONLY truth, unioning the session set would be wrong for a single-select
 	// catalog like meeting-note styles, where picking a second card must un-mark the
 	// first. The session set exists solely for catalogs that report nothing back
 	// (the workflow template catalog mints a new workflow and forgets).
@@ -204,7 +204,7 @@ export default function ContributedStoreSection({
 					if (install.targetFrom && values[`result.${install.targetFrom}`]) {
 						values["result.id"] = values[`result.${install.targetFrom}`];
 					}
-					// A CLIENT route, not a Core path — so it goes through the raw
+					// A CLIENT route, not a Core path, so it goes through the raw
 					// template renderer, not `renderActionHttp` (whose `/api/` guard
 					// exists to keep the node's credentials pointed at Core and would
 					// reject every legitimate route here).

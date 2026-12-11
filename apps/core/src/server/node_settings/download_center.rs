@@ -5,7 +5,7 @@ use crate::server::*;
 
 // ── Download center handlers (#456)─────────────────────────────────────────
 
-/// `GET /api/downloads` — current snapshot of all tracked downloads.
+/// `GET /api/downloads`: current snapshot of all tracked downloads.
 #[utoipa::path(
     get,
     path = "/api/downloads",
@@ -20,7 +20,7 @@ pub(in crate::server) async fn list_downloads(
     Json(json!({ "downloads": tasks }))
 }
 
-/// `GET /api/downloads/history` — the durable log of finished downloads (newest
+/// `GET /api/downloads/history`: the durable log of finished downloads (newest
 /// first), which survives restart even though live terminal tasks are dropped
 /// from the active snapshot.
 #[utoipa::path(
@@ -37,7 +37,7 @@ pub(in crate::server) async fn downloads_history(
     Json(json!({ "history": history }))
 }
 
-/// `DELETE /api/downloads/history` — empty the durable finished-downloads log.
+/// `DELETE /api/downloads/history`: empty the durable finished-downloads log.
 ///
 /// The per-task `DELETE /api/downloads/{id}` only drops a row from the ACTIVE
 /// registry; the history copy outlives it. Without this route the downloads
@@ -56,7 +56,7 @@ pub(in crate::server) async fn downloads_history_clear(
     Json(json!({ "ok": true, "cleared": cleared }))
 }
 
-/// `GET /api/downloads/settings` — how many downloads run at once, and why.
+/// `GET /api/downloads/settings`: how many downloads run at once, and why.
 #[utoipa::path(
     get,
     path = "/api/downloads/settings",
@@ -174,7 +174,7 @@ pub(in crate::server) async fn prepare_browser_model(
         .into_response()
 }
 
-/// `PUT /api/downloads/settings` — pin the parallel-download count, or hand it
+/// `PUT /api/downloads/settings`: pin the parallel-download count, or hand it
 /// back to the auto-tuner. Rejected when the value is pinned by
 /// `RYU_MAX_CONCURRENT_DOWNLOADS` (an operator's environment wins over the UI).
 #[utoipa::path(
@@ -205,7 +205,7 @@ pub(in crate::server) async fn set_downloads_settings(
     }
 }
 
-/// `GET /api/downloads/stream` — SSE: a full snapshot on connect, then deltas.
+/// `GET /api/downloads/stream`: SSE: a full snapshot on connect, then deltas.
 /// The snapshot-first contract lets a late/lagged client self-heal (a missed
 /// broadcast delta is corrected by the next event), so terminal states are never
 /// silently lost.
@@ -306,7 +306,7 @@ where
     )
 }
 
-/// Shared body for the control endpoints — `{ ok }` or 404 when the id is unknown.
+/// Shared body for the control endpoints, `{ ok }` or 404 when the id is unknown.
 pub(in crate::server) fn download_control_result(
     ok: bool,
 ) -> (StatusCode, Json<serde_json::Value>) {

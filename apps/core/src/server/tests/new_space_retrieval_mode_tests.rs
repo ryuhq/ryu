@@ -22,7 +22,7 @@ fn body_mode_wins_and_absent_falls_back_to_the_node_default() {
         decide_new_space_mode(reg.resolve_rag_strategy(Some("")), false),
         Ok(RetrievalMode::Vector)
     );
-    // Explicit values reach the store verbatim — this is what makes graph mode
+    // Explicit values reach the store verbatim, this is what makes graph mode
     // reachable at all from HTTP.
     assert_eq!(
         decide_new_space_mode(reg.resolve_rag_strategy(Some("graph")), true),
@@ -34,7 +34,7 @@ fn body_mode_wins_and_absent_falls_back_to_the_node_default() {
     );
 }
 
-/// A caller typo is a 400 that names the value and the accepted spellings —
+/// A caller typo is a 400 that names the value and the accepted spellings,
 /// never a silently-vector Space. Case matters: the column and the wire form are
 /// lowercase, so `"Graph"` is a typo, not a synonym.
 #[test]
@@ -48,7 +48,7 @@ fn a_caller_typo_is_rejected_rather_than_degraded() {
 }
 
 /// An operator typo in `RYU_RAG_STRATEGY` / `registry.json` cannot fail a
-/// request the caller made correctly, so it degrades to vector — but loudly
+/// request the caller made correctly, so it degrades to vector, but loudly
 /// (`tracing::warn!`), never silently. Pinned so nobody "simplifies" the two
 /// branches into one lenient parse.
 #[test]
@@ -60,13 +60,13 @@ fn an_operator_typo_degrades_to_vector_instead_of_failing_the_request() {
 }
 
 /// The end-to-end wiring: a `registry.json` on disk reaches the mode a new Space
-/// is stamped with, through [`resolve_new_space_mode`] — the function
+/// is stamped with, through [`resolve_new_space_mode`], the function
 /// `create_space` actually calls.
 ///
 /// Every other test in this module drives `decide_new_space_mode`, the pure half,
 /// and every test in `registry::tests` drives `ProviderRegistry` directly. Their
-/// *composition* — "the handler builds its registry with a constructor that reads
-/// the file" — was covered by nothing, which is exactly where the bug lived:
+/// *composition*, "the handler builds its registry with a constructor that reads
+/// the file", was covered by nothing, which is exactly where the bug lived:
 /// `from_env()` opens no file, so the file half of the knob was dead while three
 /// docstrings and the desktop client advertised it. This test is the one that
 /// fails if someone swaps the constructor back.

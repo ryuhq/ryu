@@ -51,19 +51,19 @@ pub(in crate::server) fn protected_routes_6(state: &ServerState) -> Router<Serve
         .merge(approvals_routes(&state.app_store))
         // ── Quests `/api/quests/*` is now served OUT-OF-PROCESS by the
         //    `ryu-quests` sidecar via the manifest `public_mount` (generic ext-proxy
-        //    loader) — no in-process route merge. The sidecar owns `quests.db` and
+        //    loader), no in-process route merge. The sidecar owns `quests.db` and
         //    the detection engine; Core reaches its scheduler couplings only through
         //    the `quests.*` capabilities (`scheduler::legacy_quest_jobs`, frozen
         //    until Quests moves onto the generic `jobs.*` contract). See `@ryu/quests`.
         // ── Home dashboards (customizable live widget grid) ─────────────────
         // OUT-OF-PROCESS: `/api/dashboards/*` is served by the `ryu-dashboards`
-        // sidecar via the manifest `public_mount` (generic ext-proxy loader) — no
+        // sidecar via the manifest `public_mount` (generic ext-proxy loader), no
         // in-process route merge. The sidecar owns `dashboards.db` + the refresh
         // loop; Core reaches its hardware-render + builder couplings only through
         // the `dashboards.*` capabilities (`dashboard_capabilities`).
         // ── Meeting notes (record → live transcript → AI notes) ─────────────
         // OUT-OF-PROCESS: `/api/meetings/*` is served by the `ryu-meetings` sidecar
-        // via the manifest `public_mount` (generic ext-proxy loader) — no in-process
+        // via the manifest `public_mount` (generic ext-proxy loader), no in-process
         // route merge. The sidecar owns `meetings.db` + the engine/audio pipeline;
         // Core reaches its hardware-ambient and data-admin couplings only through
         // the `meetings.*` / `data.*` capabilities. See `@ryu/meetings`.
@@ -109,6 +109,9 @@ pub(in crate::server) fn protected_routes_6(state: &ServerState) -> Router<Serve
         // the preference so the next boot is safe even if this process never
         // comes back up.
         .route("/api/safe-mode", get(get_safe_mode).put(set_safe_mode))
+        // Network mode (`crate::network_mode`): open or sealed, read only. The
+        // mode is decided at boot from `RYU_NETWORK_MODE`, so there is no PUT.
+        .route("/api/network/status", get(get_network_status))
         // Capability binding overrides (which provider serves a capability when 2+ apps provide it).
         .route(
             "/api/capabilities/bindings",
@@ -117,7 +120,7 @@ pub(in crate::server) fn protected_routes_6(state: &ServerState) -> Router<Serve
         // The layer picker's read model: every capability, its candidate providers,
         // and which one is currently selected.
         .route("/api/capabilities", get(list_capabilities))
-        // What the BOUND `document.parse` backend can read right now — its formats,
+        // What the BOUND `document.parse` backend can read right now, its formats,
         // its missing native tools, and the byte ceiling it enforces.
         //
         // Registered HERE and not in `spaces_routes` on purpose: the same bound
@@ -166,6 +169,22 @@ pub(in crate::server) fn protected_routes_6(state: &ServerState) -> Router<Serve
             get(get_job).put(update_job).delete(delete_job),
         )
         .route("/heartbeat/jobs/:id/run", post(run_job_now))
+        // The webhook of an agent routine. The address a sender posts to is the
+        // public `/api/workflows/:id/webhook`; these manage it.
+        .route(
+            "/heartbeat/jobs/:id/webhook",
+            get(routine_webhook_api::status)
+                .post(routine_webhook_api::enable)
+                .delete(routine_webhook_api::disable),
+        )
+        .route(
+            "/heartbeat/jobs/:id/webhook/rotate",
+            post(routine_webhook_api::rotate),
+        )
+        .route(
+            "/heartbeat/jobs/:id/webhook/test",
+            post(routine_webhook_api::send_test_event),
+        )
         // Connected-client presence (the "who's on this node" surface). Read by
         // the desktop NodeSelector; populated by `track_connection` below.
         .route("/api/connections", get(list_connections))

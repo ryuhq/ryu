@@ -1,6 +1,6 @@
 import { z } from "zod";
 // Typed client for the settings-sync routes on the control-plane server
-// (:3000, BACKEND_URL), authenticated with the Better Auth session bearer —
+// (:3000, BACKEND_URL), authenticated with the Better Auth session bearer,
 // the same transport `campaigns.ts` and `billing.ts` use.
 //
 // NOT a Core node call. Settings sync is account-scoped by definition: the whole
@@ -64,7 +64,7 @@ function authToken(): string | null {
 	try {
 		return getActiveToken();
 	} catch {
-		// No storage — treated as signed out.
+		// No storage: treated as signed out.
 		return null;
 	}
 }
@@ -92,7 +92,7 @@ function headers(token: string) {
 
 /**
  * Everything changed at or after `since`. Returns null when signed out or the
- * server is unreachable — sync is an enhancement, never a reason for the app to
+ * server is unreachable, sync is an enhancement, never a reason for the app to
  * report an error at the user.
  */
 export async function pullSettings(
@@ -169,7 +169,7 @@ export async function resetRemoteSettings(
  * A best-effort flush that survives the window going away.
  *
  * `keepalive: true` rather than `navigator.sendBeacon`: a beacon cannot carry an
- * Authorization header, and this API authenticates by bearer only — a beacon
+ * Authorization header, and this API authenticates by bearer only, a beacon
  * would be queued, delivered, and 401'd, which is worse than not sending it,
  * because it looks like it worked. Keepalive fetch keeps the header and is
  * allowed to outlive the document.
@@ -193,6 +193,6 @@ export function flushSettings(
 			// The window is closing; nobody is left to tell.
 		}).catch(() => undefined);
 	} catch {
-		// Nothing to do — the window is going away.
+		// Nothing to do: the window is going away.
 	}
 }

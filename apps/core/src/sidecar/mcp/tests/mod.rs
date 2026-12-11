@@ -24,6 +24,8 @@ mod scrapling_capabilities_runtime;
 mod spidercloud_capabilities_runtime;
 #[path = "web_capabilities_runtime_test.rs"]
 mod web_capabilities_runtime;
+mod web_capabilities_runtime_fixture;
+mod web_capabilities_runtime_providers;
 use super::*;
 
 use crate::plugin_manifest::schema::RunnableEntry as PmRunnableEntry;
@@ -63,16 +65,16 @@ pub(super) fn allow_discovery_test_host(
 /// `register_manifest_mcp_servers` now skips a declaration whose command is not
 /// installed, and the `ghost` binary is fetched only by Ghost's own downloader
 /// (whose `archive_url()` has no default), so on a dev box and in CI it is
-/// genuinely absent — the real registration is correctly skipped there. The tests
+/// genuinely absent, the real registration is correctly skipped there. The tests
 /// below are about the REGISTRY (ownership, `contains_server`, `command_env`
-/// lowering), not about whether Ghost shipped, so they point `RYU_GHOST_BIN` — the
-/// same `command_env` the manifest declares, and the same one `main.rs` seeds — at
+/// lowering), not about whether Ghost shipped, so they point `RYU_GHOST_BIN`, the
+/// same `command_env` the manifest declares, and the same one `main.rs` seeds, at
 /// a file that exists.
 ///
 /// Holds the shared Core environment guard and restores the previous value in `Drop`, so a panicking
 /// assertion cannot leak `RYU_GHOST_BIN` into a sibling test. `std::sync::Mutex` is
 /// NOT reentrant, so do **not** construct this while already holding
-/// [`lock_mcp_env`] — that self-deadlocks. Take one or the other, never both. (The
+/// [`lock_mcp_env`], that self-deadlocks. Take one or the other, never both. (The
 /// associated [`GhostBinPresent::manifest`] takes no lock and is safe either way,
 /// which is why the skip test can call it under its own guard.)
 pub(super) struct GhostBinPresent {
@@ -97,7 +99,7 @@ impl GhostBinPresent {
         }
     }
 
-    /// The absolute path `RYU_GHOST_BIN` points at — what the lowered
+    /// The absolute path `RYU_GHOST_BIN` points at, what the lowered
     /// `McpServerConfig.command` must equal.
     pub(super) fn program(&self) -> String {
         self.path.to_string_lossy().into_owned()
@@ -137,7 +139,7 @@ impl Drop for GhostBinPresent {
 /// is a `OnceLock` resolved on first use: setting `RYU_DIR` from a test would take
 /// effect or not depending on which sibling test called it first, in a suite that runs
 /// in parallel. A uuid-suffixed name cannot collide with a real installed binary, and
-/// the file is never spawned — every assertion here is `is_file()`.
+/// the file is never spawned, every assertion here is `is_file()`.
 pub(super) struct ManagedBin {
     pub(super) command: String,
     pub(super) path: std::path::PathBuf,
@@ -201,7 +203,7 @@ pub(super) fn register_as_enabled(
 ///
 /// It has to be *something* real: registration now skips a declaration whose
 /// command cannot be found, so a literal `npx` (or `/bin/sh`) would make these
-/// tests pass or fail on whether the runner happens to be installed — and a
+/// tests pass or fail on whether the runner happens to be installed, and a
 /// refusal test would then pass for the wrong reason. The test binary itself is
 /// the one path that always exists and is never spawned by any of this.
 pub(super) fn present_command() -> String {
@@ -249,7 +251,7 @@ pub(super) fn uuid_simple() -> String {
 // ── App-registered tool dispatch (tool-as-Runnable, M3) ────────────────────
 
 /// Build a registry wired with a single enabled plugin whose manifest carries
-/// the given tool runnables + grants — the same `with_self_build` seam prod
+/// the given tool runnables + grants, the same `with_self_build` seam prod
 /// uses (`main.rs`), so dispatch can resolve each tool's backend live.
 pub(super) async fn registry_with_plugin(
     plugin_id: &str,
@@ -307,12 +309,12 @@ impl McpRegistry {
     /// `sidecar::mcp::apps` provider (`checklist.render` and seven siblings),
     /// which was deleted in 1af518d8 when the inline-chat widget-apps were
     /// retired in favour of `ui.render`. Core now has ZERO in-process widget
-    /// producers — the only live producer is an external MCP server whose
-    /// `tools/list` `_meta` declares `ryu/outputTemplate` — so a fixture is the
+    /// producers, the only live producer is an external MCP server whose
+    /// `tools/list` `_meta` declares `ryu/outputTemplate`, so a fixture is the
     /// only way to keep exercising the grant gate without spawning one.
     ///
-    /// The naive alternative — registering through
-    /// [`Self::register_app_tool_tagged`] — does NOT work: it pins `server` to
+    /// The naive alternative: registering through
+    /// [`Self::register_app_tool_tagged`], does NOT work: it pins `server` to
     /// [`APP_TOOL_SERVER`] and drops the widget fields, so `split_tool_id` would
     /// yield the `app` namespace and never line up with the `resource_cache` key
     /// `build_widget_event` reads. Seeding both maps keeps the server namespace

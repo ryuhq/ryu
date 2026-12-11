@@ -112,7 +112,7 @@ const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 
 /** Relative age of an ISO-8601 timestamp, e.g. "3 months ago". `null` when the
  *  date is missing or unparseable, so callers can omit the chip entirely.
- *  Uses the native Intl formatter — no third-party date dependency. */
+ *  Uses the native Intl formatter, no third-party date dependency. */
 export function formatAgo(
 	iso: string | null,
 	locale: string = activeLocale()

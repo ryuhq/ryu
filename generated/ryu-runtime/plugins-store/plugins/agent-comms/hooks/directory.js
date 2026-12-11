@@ -1,14 +1,14 @@
 // Turn-hook body for `agent-comms.directory`, run in Core's plugin sandbox.
 // Injected globals: `ctx` (here: the finished tool call) and `host`.
 //
-// A FRAGMENT, not an ES module — see hooks/deliver.js for why a top-level
+// A FRAGMENT, not an ES module, see hooks/deliver.js for why a top-level
 // `return` is correct.
 //
 // WHY A REDACTION HOOK EXISTS AT ALL.
 // `agents.directory` is a declarative HTTP tool onto Core's own `GET /api/agents`,
 // and that response carries each custom agent's `system_prompt`. Handing it to the
 // model would push every other agent's instructions into this agent's context on a
-// call whose entire purpose is "who is on this node" — noise at best, and at worst
+// call whose entire purpose is "who is on this node", noise at best, and at worst
 // one agent reading another's private prompt. `tool_result` + `transform` is Core's
 // seam for exactly this: the projection happens BEFORE the model sees the value,
 // so the raw response never enters the transcript.
@@ -37,7 +37,7 @@ if (Array.isArray(output)) {
 	agents = output.agents;
 }
 if (agents === null) {
-	// An error envelope (fail_open returns one) passes through untouched — it
+	// An error envelope (fail_open returns one) passes through untouched, it
 	// carries no roster and the model needs to see why the call failed.
 	return { kind: "none" };
 }

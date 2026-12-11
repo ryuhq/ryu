@@ -5,9 +5,9 @@
 // This file is a FRAGMENT, not an ES module: Core splices it into an async IIFE
 // (apps/core/src/plugin_host/hook_program.rs `build_hook_program`) and it `return`s a hook
 // directive. That is why a top-level `return` is correct here, and why
-// plugins-store/*/*/hooks is excluded from Biome — a module parser rejects it.
+// plugins-store/*/*/hooks is excluded from Biome, a module parser rejects it.
 //
-// `/mistakes` — read and edit the ledger from the chat. Every branch returns
+// `/mistakes`: read and edit the ledger from the chat. Every branch returns
 // `handled`, so the command never reaches the main model: listing rules the plugin
 // already holds, or writing one the user just dictated, is bookkeeping, and paying a
 // frontier-model turn for it would be absurd.

@@ -1,23 +1,23 @@
-//! Z.ai (Zhipu) GLM Coding Plan usage — the `acp:glm` agent's subscription.
+//! Z.ai (Zhipu) GLM Coding Plan usage, the `acp:glm` agent's subscription.
 //!
 //! Z.ai ships no companion CLI whose credential we could reuse, so this is the
 //! one reader in the crate that needs an **API key**. It is read from the
 //! environment (`ZAI_API_KEY`) or from `~/.config/zai/key.json`; with no key the
 //! snapshot is `not_logged_in` and the bar simply hides.
 //!
-//! Two undocumented internal endpoints — the same ones Z.ai's own subscription UI
+//! Two undocumented internal endpoints, the same ones Z.ai's own subscription UI
 //! calls, stable in practice:
 //!
-//! - `GET https://api.z.ai/api/monitor/usage/quota/limit` — the quota meters. The
+//! - `GET https://api.z.ai/api/monitor/usage/quota/limit`: the quota meters. The
 //!   `limits` array encodes each window as a `(unit, number)` pair, so a
 //!   `TOKENS_LIMIT` entry is classified by the window it *reports* (sub-daily →
 //!   Session, multi-day → Weekly) rather than by position, and a `TIME_LIMIT`
 //!   entry is the monthly web-search / web-reader / Zread count.
-//! - `GET https://api.z.ai/api/biz/subscription/list` — the plan name,
+//! - `GET https://api.z.ai/api/biz/subscription/list`: the plan name,
 //!   best-effort (a failure here must not blank the meters).
 //!
 //! A valid key on an account with no GLM Coding Plan answers `success: false`
-//! with a "coding plan" message; that becomes [`UsageUnavailable::NoPlan`] —
+//! with a "coding plan" message; that becomes [`UsageUnavailable::NoPlan`],
 //! distinct from an error, because nothing is broken. (Today's desktop bar hides
 //! on every unavailable reason alike; the distinct reason is on the wire for a
 //! surface that wants to explain it.) A missing required usage value is reported
@@ -57,7 +57,7 @@ fn subscription_url() -> String {
     std::env::var("RYU_USAGE_GLM_SUBSCRIPTION_URL").unwrap_or_else(|_| SUBSCRIPTION_URL.to_string())
 }
 
-/// A day, in milliseconds — the cutoff between a Session window and a Weekly one.
+/// A day, in milliseconds, the cutoff between a Session window and a Weekly one.
 const DAY_MS: f64 = 24.0 * 60.0 * 60.0 * 1000.0;
 /// The monthly web-search cycle, in seconds. Only a fallback: the payload's own
 /// `nextResetTime` is used when present.
@@ -170,7 +170,7 @@ struct Quota {
 /// The Session / Weekly percent windows plus the monthly web-search count.
 ///
 /// `None` when the payload isn't the shape we know (no `limits` array, or a
-/// recognized limit whose required values are missing) — an unreadable quota is
+/// recognized limit whose required values are missing), an unreadable quota is
 /// reported as an error rather than rendered as zero usage. An *explicitly empty*
 /// limits array is a valid "no data yet" state and yields empty meters.
 fn map_quota(body: &serde_json::Value) -> Option<Quota> {
@@ -254,9 +254,9 @@ fn is_kind(entry: &serde_json::Value, kind: &str) -> bool {
 ///
 /// Only the two canonical rolling windows get the shared cross-vendor names; a
 /// window in between is named for its own length. Collapsing everything ≥ a day
-/// into "Weekly" (openusage's rule) would call a *daily* cap "Weekly" — the same
+/// into "Weekly" (openusage's rule) would call a *daily* cap "Weekly", the same
 /// class of lie the Codex slot-vs-duration and Grok monthly-as-weekly paths
-/// deliberately avoid — and would emit two rows sharing one label for a plan that
+/// deliberately avoid, and would emit two rows sharing one label for a plan that
 /// reports both a daily and a weekly cap.
 fn window_label(period_ms: f64) -> String {
     if period_ms < DAY_MS {

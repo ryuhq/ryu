@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/models/active { id }` — switch the GGUF the local chat engine
+/// `POST /api/models/active { id }`, switch the GGUF the local chat engine
 /// serves to an already-installed model.
 ///
 /// `id` is resolved to the local stem of a file present on disk; switching to a
@@ -37,7 +37,7 @@ pub(in crate::server) async fn set_active_model(
         );
     };
 
-    // 1b. Diffusion GGUFs are not chat models — route them to sd-server instead
+    // 1b. Diffusion GGUFs are not chat models, route them to sd-server instead
     //     of the LOCAL_ENGINES chat-engine swap.
     if selection.format == crate::model_format::ModelFormat::Gguf
         && crate::model_catalog::capabilities::detect_local_is_diffusion(&selection.r#ref)
@@ -170,7 +170,7 @@ pub(in crate::server) async fn set_active_model(
     // 3. Persist the structured selection FIRST, so the engine we start in the
     //    next step boots already pointed at the right model (the provider's
     //    `start()` reads this pref and matches on `engine`, so it MUST be written
-    //    before the swap — decision 9). `engine` is the value we hand to
+    //    before the swap, decision 9). `engine` is the value we hand to
     //    `set_active_local_engine` below and which it makes resident, so the two
     //    records agree on success. To avoid drift when the swap FAILS (decision
     //    11), snapshot the prior pref and restore it if activation errors.
@@ -201,7 +201,7 @@ pub(in crate::server) async fn set_active_model(
     let swap = match state.manager.set_active_local_engine(&picked).await {
         Ok(swap) => swap,
         Err(e) => {
-            // Activation failed — restore the prior pref so the persisted
+            // Activation failed: restore the prior pref so the persisted
             // selection never claims an engine that isn't actually resident
             // (no drift from the authoritative active-engine store). An empty
             // string clears it (`parse_active_pref` treats empty as unset).
@@ -219,7 +219,7 @@ pub(in crate::server) async fn set_active_model(
         }
     };
     if swap.unchanged {
-        // 5. No swap happened (engine already resident) — restart it so it picks
+        // 5. No swap happened (engine already resident), restart it so it picks
         //    up the new model. Restart the PICKED engine, not the prior resident.
         match state.manager.restart_sidecar(&picked).await {
             Ok(()) => restarted = true,

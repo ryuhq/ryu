@@ -245,7 +245,7 @@ export interface SubscriptionView {
 	/**
 	 * The plan version stamped into SERVER-SET checkout metadata at purchase
 	 * (`planVersion`). Absent on every subscription created before versioning
-	 * existed, which {@link planVersionFor} resolves to v1 — the correct answer
+	 * existed, which {@link planVersionFor} resolves to v1, the correct answer
 	 * for them, since they are the oldest customers on the oldest prices.
 	 */
 	readonly planVersion?: z.input<typeof planVersionInputSchema>;
@@ -346,7 +346,7 @@ export const resolveEntitlement = (
 			const { plan } = match;
 			const seats = seatsFor(plan, subscription);
 			// The POOL comes from the subscription's version, never from the live
-			// catalog — that is what makes a future pool increase unable to reach a
+			// catalog, that is what makes a future pool increase unable to reach a
 			// customer still paying an older price. A product a version row owns
 			// (a migrated subscription) resolves to that row through the product.
 			const versioned =

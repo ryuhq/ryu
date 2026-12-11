@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/plugins/evals/run` — run package eval cases through the enabled
+/// `POST /api/plugins/evals/run`: run package eval cases through the enabled
 /// artifact's normal Core agent path. The run is intentionally explicit: the
 /// doctor never executes package code, and this endpoint refuses an uninstalled
 /// or disabled artifact before it starts a model call.

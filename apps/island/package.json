@@ -1,7 +1,7 @@
 {
   "name": "island",
   "private": true,
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Ryu Island, the always-on-top companion overlay for Ryu",
   "type": "module",
   "main": "out/main/index.js",
@@ -46,7 +46,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^4",
-    "electron": "45.1.0",
+    "electron": "45.7.0",
     "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
     "tailwindcss": "catalog:",

@@ -34,7 +34,7 @@ pub(crate) fn carry_manifests(
 /// The repos that answered BOTH topic queries, by lowercased `full_name`.
 ///
 /// Publishers routinely tag `ryu-app` AND `ryu-plugin` for discoverability, so this
-/// set is not an edge case — it is the population whose tab used to be decided by
+/// set is not an edge case, it is the population whose tab used to be decided by
 /// which query this source happened to run first.
 pub(crate) fn dual_topic_names(
     apps: &[GithubTopicRecord],
@@ -57,7 +57,7 @@ pub(crate) fn dual_topic_names(
 /// A SINGLE-topic repo is never touched: the publisher answered the question and
 /// this must not overrule them. For a dual-tagged repo there is no answer in the
 /// topics at all, and the old rule ("apps are queried first, so apps win") meant
-/// every such repo landed in the Apps tab — including four-line tool plugins whose
+/// every such repo landed in the Apps tab, including four-line tool plugins whose
 /// own manifest says otherwise.
 ///
 /// The fallback is deliberately today's behaviour: a repo with no manifest, or one
@@ -74,7 +74,7 @@ pub(crate) fn resolve_dual_topic_classification(
     }
     for record in records.iter_mut() {
         // Marketplace records classify per ENTRY (from `hasCompanion`), never from
-        // the marketplace repo's own manifest — a collection can hold both kinds.
+        // the marketplace repo's own manifest, a collection can hold both kinds.
         if record.is_marketplace {
             continue;
         }
@@ -89,7 +89,7 @@ pub(crate) fn resolve_dual_topic_classification(
 
 /// Merge topic result groups, deduping by lowercased `full_name`, first writer
 /// wins. Called with `[apps, plugins]`, so a repo carrying both topics collapses to
-/// the app-topic row — whose classification
+/// the app-topic row, whose classification
 /// [`resolve_dual_topic_classification`] then settles from the manifest.
 pub(crate) fn dedupe_records(groups: Vec<Vec<GithubTopicRecord>>) -> Vec<GithubTopicRecord> {
     let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
@@ -107,8 +107,8 @@ pub(crate) fn dedupe_records(groups: Vec<Vec<GithubTopicRecord>>) -> Vec<GithubT
 /// Fold `ryu-marketplace` records into the app/plugin record set, matched by
 /// lowercased `full_name`.
 ///
-/// A repo tagged `ryu-marketplace` — often ALSO `ryu-app`/`ryu-plugin` for
-/// discoverability — is a COLLECTION, so the marketplace record REPLACES a
+/// A repo tagged `ryu-marketplace`, often ALSO `ryu-app`/`ryu-plugin` for
+/// discoverability, is a COLLECTION, so the marketplace record REPLACES a
 /// single-listing record of the same repo (it expands to its entries under the
 /// marketplace heading instead of rendering once as a bare plugin). Pure, so the
 /// precedence is unit-testable without a live fetch.
@@ -130,7 +130,7 @@ pub(crate) fn merge_marketplace_records(
     records
 }
 
-/// Split a `gh:<owner>/<repo>` id. Returns `None` for any foreign id — checked
+/// Split a `gh:<owner>/<repo>` id. Returns `None` for any foreign id, checked
 /// before any network call, so the install-by-id probe loop never touches GitHub
 /// for an unrelated plugin.
 pub(crate) fn parse_gh_id(id: &str) -> Option<(String, String)> {
@@ -144,7 +144,7 @@ pub(crate) fn parse_gh_id(id: &str) -> Option<(String, String)> {
 }
 
 /// Split a `ghmp:<mkt-owner>/<mkt-repo>:<entry-name>` id into its three parts.
-/// Returns `None` for any foreign id — checked before any network call, so a
+/// Returns `None` for any foreign id, checked before any network call, so a
 /// marketplace-entry id is rejected in O(1) exactly like a foreign `gh:` one.
 /// An entry name must be a single path segment (no `/`), since it becomes part
 /// of the id and must never be confused with a repo path.
@@ -178,7 +178,7 @@ pub(crate) fn parse_ghmp_id(id: &str) -> Option<(String, String, String)> {
 ///   browsed source's meta, so the stamp is only meaningful on this feed).
 /// - `repo_url` / `install_source` point at the plugin's OWN repository (the
 ///   entry's `source`), which is what the browse-only link-out / install-from-URL
-///   handoff uses — the marketplace repo itself is a collection, not the plugin.
+///   handoff uses, the marketplace repo itself is a collection, not the plugin.
 pub(crate) fn marketplace_entry_to_item(
     record: &GithubTopicRecord,
     marketplace: &GithubMarketplace,
@@ -226,11 +226,11 @@ pub(crate) fn marketplace_entry_to_item(
         "license": record.license,
         "pushed_at": record.pushed_at,
         "topics": record.topics,
-        // The grouping stamp — the client files this row under the marketplace's
+        // The grouping stamp: the client files this row under the marketplace's
         // heading. Same keys the `all` view stamps per source.
         "catalog_source_id": record.full_name,
         "catalog_source_name": guarded_display_name(marketplace.name.clone(), &record.full_name),
-        // The trust triple — identical to any community listing.
+        // The trust triple: identical to any community listing.
         "origin": COMMUNITY_ORIGIN,
         "reviewed": false,
         "provenance": GITHUB_TOPIC_SOURCE_ID,

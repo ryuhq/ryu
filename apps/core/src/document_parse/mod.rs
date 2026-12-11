@@ -1,4 +1,4 @@
-//! The **`document.parse` facade** — Core's single document-extraction path.
+//! The **`document.parse` facade**: Core's single document-extraction path.
 //!
 //! Before this module a PDF dropped into the composer was silently discarded: all
 //! three desktop composers filtered attachments to `image/*`, and the two chat
@@ -24,27 +24,27 @@
 //! A `.txt`/`.md`/`.csv` file *is* its own text. Routing it through a 1-2 GB Python
 //! sidecar to learn that would make plain-text attachments depend on an opt-in
 //! install, so Core reads those itself ([`builtin_markdown`]) and never consults a
-//! provider. The floor is intentionally narrow — UTF-8 families where the bytes are
+//! provider. The floor is intentionally narrow, UTF-8 families where the bytes are
 //! the content. Anything else (PDF, the Office family, EPUB, scanned images) needs a
 //! real parser, and when none is bound the caller gets a **415 that names the
-//! extension**, so the UI can say "no parser for .pdf — install one" instead of
+//! extension**, so the UI can say "no parser for .pdf, install one" instead of
 //! dropping the file.
 //!
-//! ## What is wired, and what is not — read this before trusting the module doc above
+//! ## What is wired, and what is not, read this before trusting the module doc above
 //!
 //! This module shipped in `9bf1e2023` with **no `mod document_parse;` line in
 //! `main.rs`**. It was not in the module tree, so it had never been compiled, let
-//! alone called — the module doc below describes a design, not a running system.
+//! alone called, the module doc below describes a design, not a running system.
 //! Declaring it (and widening `ext_proxy::{resolve_provider_route, ProviderRoute}`
 //! to `pub(crate)`) was step zero of wiring Spaces ingest into it.
 //!
-//! As of that change, **the typed in-process API is live** — [`submit_blob`],
+//! As of that change, **the typed in-process API is live**, [`submit_blob`],
 //! [`job_outcome`] and [`builtin_parse`] are called by
 //! [`crate::space_file_index`], which is how an uploaded file's contents reach a
 //! Space index.
 //!
 //! **All three HTTP routes are registered** in the main route table of
-//! `apps/core/src/server/mod.rs`, deliberately *outside* the Spaces `AppGate` — the
+//! `apps/core/src/server/mod.rs`, deliberately *outside* the Spaces `AppGate`, the
 //! bound provider serves chat attachments too, so a node with Spaces turned off must
 //! still answer them.
 //!
@@ -82,7 +82,7 @@
 //! user override > sole provider > declared default > lowest id. A second backend is
 //! pure manifest data. The normalized response shape (`status` / `markdown` /
 //! `error` / `missing_dependencies`) is this facade's contract, not any one
-//! backend's — [`normalize_job`] maps the provider's snapshot onto it.
+//! backend's, [`normalize_job`] maps the provider's snapshot onto it.
 
 use std::collections::HashSet;
 

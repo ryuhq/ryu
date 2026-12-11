@@ -186,8 +186,8 @@ fn unparseable_data_line_passes_through() {
 /// Outbound-rule proof on the per-event engine: a GitHub OAuth PAT (`gho_…`)
 /// inside an Anthropic `text_delta` survives a small network-chunk split and is
 /// redacted by `redact_outbound`. `gho_` is deliberately chosen because the
-/// config-gated `sanitize` secret set does NOT match it — only the outbound
-/// rule does — so a passing assertion proves `redact_outbound` ran, not
+/// config-gated `sanitize` secret set does NOT match it, only the outbound
+/// rule does, so a passing assertion proves `redact_outbound` ran, not
 /// pre-existing behavior.
 #[test]
 fn anthropic_response_redacts_outbound_only_secret_across_chunks() {

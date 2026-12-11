@@ -89,7 +89,7 @@ export function GlyphPickerExpressiveTab({
 														expression: option.value,
 													}}
 												/>
-												<span className="type-compact w-full truncate text-center text-muted-foreground leading-tight">
+												<span className="type-caption w-full truncate text-center text-muted-foreground leading-tight">
 													{option.label}
 												</span>
 											</button>
@@ -130,7 +130,7 @@ export function GlyphPickerExpressiveTab({
 															expression: expressiveSelection,
 														}}
 													/>
-													<span className="type-compact w-full truncate text-center text-muted-foreground leading-tight">
+													<span className="type-caption w-full truncate text-center text-muted-foreground leading-tight">
 														{option.label}
 													</span>
 												</button>

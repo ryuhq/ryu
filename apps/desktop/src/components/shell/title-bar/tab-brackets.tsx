@@ -41,7 +41,7 @@ import { SplitPresetMenuItems } from "../../layout/SplitPresetMenu.tsx";
 import { useTabBracketShift, useTabDnd } from "../../layout/tabDnd.tsx";
 import { COLOR_LABELS, GROUP_COLOR_CLASSES } from "./tab-segments.ts";
 
-// The colored pill that brackets a group — click to collapse/expand, double-click
+// The colored pill that brackets a group, click to collapse/expand, double-click
 // or right-click for rename, and right-click for color/ungroup/close.
 export function GroupHeaderPill({ group }: { group: TabGroup }) {
 	const { t } = useI18n();
@@ -199,7 +199,7 @@ export function GroupHeaderPill({ group }: { group: TabGroup }) {
 }
 
 // The leading chip of a split bracket: a split glyph that opens a context menu
-// to flip orientation or dissolve the split, and a drop target — dragging any
+// to flip orientation or dissolve the split, and a drop target, dragging any
 // other tab onto it joins that tab to the split as a new pane. `anyMemberId`
 // is any tab in the split (unsplit/orientation resolve the split from it).
 export function SplitBracketHeader({

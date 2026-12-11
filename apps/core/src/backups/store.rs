@@ -109,7 +109,7 @@ impl BackupService {
     }
 }
 
-/// `<data dir>/state/backups` — backup destinations, policies and operations.
+/// `<data dir>/state/backups`: backup destinations, policies and operations.
 pub(super) fn state_dir(root: &std::path::Path) -> PathBuf {
     ryu_sidecar_runtime::layout::state_path(root, "backups")
 }

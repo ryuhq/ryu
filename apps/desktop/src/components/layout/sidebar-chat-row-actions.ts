@@ -104,7 +104,7 @@ export function useChatRowActions(
 
 	// App-registered conversation-menu rows from the contributions feed, filtered
 	// to the `conversation` anchor. The "Make a skill from this chat" row is a
-	// Learning contribution, not a hardcoded menu item — disabling the app removes
+	// Learning contribution, not a hardcoded menu item, disabling the app removes
 	// the row. Each row dispatches its declared capability through the owning
 	// plugin's granted host seam (`pluginHostInvoke`), never inline code.
 	const { context_menu_items } = usePluginContributions();
@@ -122,7 +122,7 @@ export function useChatRowActions(
 
 	// One dispatcher, both surfaces. The ⋯ dropdown and the right-click menu are
 	// separate primitives (`DropdownMenuItem` vs `ContextMenuItem`, so the rendered
-	// rows genuinely cannot be shared), but the *action* must be defined once —
+	// rows genuinely cannot be shared), but the *action* must be defined once,
 	// they had already drifted, with the right-click menu shipping no contributed
 	// rows at all.
 	const runContributedRow = useCallback(

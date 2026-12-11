@@ -1,8 +1,8 @@
 import { isNativeText } from "@ryu/ui/lib/native-primitive-observation.ts";
 // Unit tests for the collaborative data-grid Yjs model. These exercise the pure
 // shared-type model on plain `Y.Doc`s (no transport): seeding, the snapshot
-// round-trip, the mutators, and — the convergence guarantee the whole design
-// rests on — that two peers applying concurrent edits in either order reach the
+// round-trip, the mutators, and, the convergence guarantee the whole design
+// rests on, that two peers applying concurrent edits in either order reach the
 // same rows in the same order (fractional `__order` + `__id` tiebreak).
 
 import { describe, expect, test } from "bun:test";
@@ -66,7 +66,7 @@ describe("yjs-database model", () => {
 		const doc = new Doc();
 		seedDatabase(doc, SAMPLE);
 		// A second seed (e.g. if two seeds ever raced past the server claim) must NOT
-		// re-add columns whose stable id already exists — duplicate `col_name` ids
+		// re-add columns whose stable id already exists, duplicate `col_name` ids
 		// would corrupt react keys / tanstack column ids.
 		seedDatabase(doc, SAMPLE);
 		expect(snapshotDatabase(doc).columns.map((c) => c.id)).toEqual([

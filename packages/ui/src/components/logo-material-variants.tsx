@@ -104,7 +104,7 @@ export function FilledVariant({
 // ── Outline variant ──────────────────────────────────────────────────────────
 // Ghost shape as a crisp SVG stroke with currentColor eyes. Fully interactive.
 // Relying on `overflow: visible` to show the stroke's overhang fails inside a
-// compositing layer — entrance transitions can promote this container on the
+// compositing layer, entrance transitions can promote this container on the
 // desktop start page, and macOS WKWebView rasterizes the layer to its bounds,
 // shaving the ghost's right edge. Insetting the geometry inside the viewBox
 // keeps the whole stroke within the box.

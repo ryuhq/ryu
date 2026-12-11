@@ -1,4 +1,4 @@
-//! "Use hardware acceleration" — the desktop's GPU rendering preference.
+//! "Use hardware acceleration": the desktop's GPU rendering preference.
 //!
 //! The webview engines read their GPU switches when the first webview starts, so
 //! the choice is a sentinel FILE (`state/hardware-acceleration-disabled` under the

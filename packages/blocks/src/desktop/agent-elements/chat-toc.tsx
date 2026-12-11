@@ -32,7 +32,7 @@ export interface ChatTocItem {
 	title: string;
 }
 
-/** No tick is hovered — every line rests at its resting width. */
+/** No tick is hovered, every line rests at its resting width. */
 const NO_HOVER = -1;
 
 const RESTING_WIDTH = 16;

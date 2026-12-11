@@ -96,7 +96,7 @@ mod workflow_access;
 pub mod hardware_public;
 pub mod hardware_ws;
 // The `chat.startTurn` kernel capability: the ONE way an out-of-process app posts a
-// turn on the user's behalf. Names no app — it is a host primitive, reached through
+// turn on the user's behalf. Names no app, it is a host primitive, reached through
 // the generic capability broker.
 pub mod host_chat;
 pub mod model_stream;

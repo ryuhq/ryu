@@ -91,10 +91,8 @@ function AccountTargetItem({
 				<span className="flex-1 truncate">{label}</span>
 				{isActive && (
 					<HugeiconsIcon
-						className="shrink-0 text-muted-foreground"
+						className="shrink-0 text-muted-foreground size-4"
 						icon={Tick02Icon}
-						size={14}
-						strokeWidth={2}
 					/>
 				)}
 			</span>
@@ -363,10 +361,8 @@ function AccountRenameButton({
 			variant="ghost"
 		>
 			<HugeiconsIcon
-				className="text-muted-foreground/70 hover:text-foreground"
+				className="text-muted-foreground/70 hover:text-foreground size-3.5"
 				icon={PencilEdit01Icon}
-				size={12}
-				strokeWidth={2}
 			/>
 		</Button>
 	);
@@ -393,10 +389,8 @@ function AccountRemoveButton({
 			variant="ghost"
 		>
 			<HugeiconsIcon
-				className="text-muted-foreground/70 hover:text-foreground"
+				className="text-muted-foreground/70 hover:text-foreground size-3.5"
 				icon={Delete02Icon}
-				size={12}
-				strokeWidth={2}
 			/>
 		</Button>
 	);
@@ -428,9 +422,8 @@ export function ProviderAccountSection({
 				{gatewaySupported && !canSetGateway && (
 					<HugeiconsIcon
 						aria-label="Gateway account changes require admin access"
-						className="text-muted-foreground/70"
+						className="text-muted-foreground/70 size-3.5"
 						icon={SquareLock01Icon}
-						size={12}
 					/>
 				)}
 			</div>

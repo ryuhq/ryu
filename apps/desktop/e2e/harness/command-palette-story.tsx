@@ -1,6 +1,6 @@
 import proofStyles from "./command-palette-story.module.css";
 // Standalone browser story for the REAL shared command palette
-// (`@ryu/command/CommandPalette`) — the exact prop-driven surface the desktop's
+// (`@ryu/command/CommandPalette`), the exact prop-driven surface the desktop's
 // Cmd+K modal renders. Mounts it with a fixed `CommandAction[]` behind an open
 // button so a Playwright spec can drive open → search (cmdk fuzzy filter) →
 // select without Core, Tauri, or the desktop's context/provider tree.

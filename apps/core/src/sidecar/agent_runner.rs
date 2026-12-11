@@ -5,7 +5,7 @@
 //! `ServerState` stores to invoke an agent. Free functions like the workflow
 //! executor's `Prompt` node, the scheduler's `JobTarget::Agent`, and the
 //! Composio webhook handler have no `ServerState` handle, so they previously
-//! could only POST a bare prompt to the gateway — ignoring the `agent_id` the
+//! could only POST a bare prompt to the gateway, ignoring the `agent_id` the
 //! user configured. This module publishes a cloneable [`AgentRunner`] holding
 //! those stores as a process-global (the same `set_global`/`global` pattern used
 //! by [`crate::sidecar::mcp`], `crate::monitors`, and `crate::composio_triggers`)
@@ -94,7 +94,7 @@ impl AgentRunner {
     /// (`ChatStreamRequest::acp_model`), so it overrides the agent's configured
     /// model for this one turn without persisting anything. `None` is exactly
     /// [`run`](Self::run). Callers use this when the errand is cheaper than the
-    /// agent's usual model — a scheduled keep-alive ping, say.
+    /// agent's usual model, a scheduled keep-alive ping, say.
     pub async fn run_with_model(
         &self,
         agent_id: Option<String>,

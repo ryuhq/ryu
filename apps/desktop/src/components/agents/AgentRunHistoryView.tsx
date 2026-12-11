@@ -1,7 +1,7 @@
 // apps/desktop/src/components/agents/AgentRunHistoryView.tsx
 //
 // The agent-scoped run-history surface, rendered as the "History" tab of the
-// agent edit page. It answers "trace back every run this agent did" — both the
+// agent edit page. It answers "trace back every run this agent did", both the
 // interactive chats a user had with the agent and the automated/scheduled runs
 // it performed on its own (workflow `wfrun-*` runs + background worker runs).
 //
@@ -9,8 +9,8 @@
 // surfaced app-wide by ChatHistoryContext), and automated runs additionally
 // carry a live `run_status` streamed over `GET /api/runs/stream` (useRuns).
 // This view merges both agent-filtered sources by conversation id and lets the
-// user click any entry to open its full transcript — the chat history of that
-// run — in a chat tab. Placement rationale: this only *reads* and *displays*
+// user click any entry to open its full transcript, the chat history of that
+// run, in a chat tab. Placement rationale: this only *reads* and *displays*
 // run records (a Core observability concern); it enforces no policy.
 
 import { Refresh01Icon, Time04Icon } from "@hugeicons/core-free-icons";
@@ -156,8 +156,8 @@ export function AgentRunHistoryView({
 						</EmptyMedia>
 						<EmptyTitle>No runs yet</EmptyTitle>
 						<EmptyDescription>
-							Chat with this agent or schedule an automation, and every run will
-							appear here so you can trace back its output.
+							Chat with this agent or give it a routine, and every run will appear
+							here so you can trace back its output.
 						</EmptyDescription>
 					</EmptyHeader>
 					<EmptyContent>
@@ -180,7 +180,7 @@ export function AgentRunHistoryView({
 						<HistorySection
 							entries={automated}
 							onOpen={openRun}
-							title="Automated runs"
+							title="Routine runs"
 						/>
 						<HistorySection entries={chats} onOpen={openRun} title="Chats" />
 					</div>

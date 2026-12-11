@@ -149,7 +149,7 @@ pub fn acting_user_refusal(
 /// The tenancy invariant, as a pure decision so it can be unit-tested.
 ///
 /// `unrestricted` is `true` iff the calling principal is
-/// [`crate::sidecar::mcp::ToolPrincipal::Unrestricted`] — i.e. the node is
+/// [`crate::sidecar::mcp::ToolPrincipal::Unrestricted`], i.e. the node is
 /// **unbound/personal**. On any org-bound node the loopback request would carry
 /// the node's own `RYU_TOKEN` (full power, not the agent's principal scope), so
 /// CoreApi tools must refuse. Returns the refusal message when they must, else

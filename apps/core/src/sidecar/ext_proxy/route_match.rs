@@ -11,7 +11,7 @@ pub(in crate::sidecar::ext_proxy) mod agent_devices;
 /// naive prefix-match would wrongly admit undeclared subpaths).
 ///
 /// `pub(crate)` because [`crate::ext_api::lower`] intersects an app's OpenAPI
-/// operations against the same declared patterns before minting derived tools —
+/// operations against the same declared patterns before minting derived tools,
 /// an operation this matcher would 404 must not become a tool that always fails.
 /// It calls THIS function rather than carrying its own copy: two definitions of
 /// one security gate is exactly how the gate quietly stops matching the thing it
@@ -41,7 +41,7 @@ pub(crate) fn route_matches(pattern: &str, actual: &str) -> bool {
 
 /// Reject any path carrying a `.` or `..` segment. The auth decision is taken from
 /// the pattern matching the RAW sub-path, but reqwest normalizes `..` on the URL it
-/// forwards — so `/webhook/..%2fadmin` could match a Public `/webhook/*rest` route
+/// forwards, so `/webhook/..%2fadmin` could match a Public `/webhook/*rest` route
 /// (no node bearer) yet reach the sidecar's protected `/admin` mount carrying a valid
 /// Core-stamped bearer. Reject dot-segments up front so match and forward can never
 /// disagree.
@@ -54,14 +54,14 @@ pub(crate) fn route_matches(pattern: &str, actual: &str) -> bool {
 /// a caller controls a path parameter's VALUE rather than the route.
 ///
 /// A derived (OpenAPI-generated) tool fills `{id}` from model-supplied arguments, and
-/// `build_rest_request` percent-encodes that value on the way in — so a model that
+/// `build_rest_request` percent-encodes that value on the way in, so a model that
 /// sends `%2e%2e` produces `%252e%252e`, the extractor decodes it once back to
 /// `%2e%2e`, and a literal comparison against `".."` sees an ordinary-looking segment
 /// and waves it through. The sidecar's own framework then decodes a second time and
 /// gets `..`. The gate and the thing it is guarding disagreed about how many times to
 /// decode, which is the whole bug.
 ///
-/// So: decode until it stops changing (bounded — a decode loop on attacker-supplied
+/// So: decode until it stops changing (bounded, a decode loop on attacker-supplied
 /// input must not be unbounded), and reject if ANY round shows a dot segment.
 pub(super) fn has_dot_segment(sub_path: &str) -> bool {
     /// Enough to cover realistic multi-encoding while staying a hard bound. Real
@@ -196,7 +196,7 @@ pub(super) fn captured_param(pattern: &str, actual: &str, name: &str) -> Option<
     for (index, segment) in pattern.trim_start_matches('/').split('/').enumerate() {
         // A wildcard swallows an unknown number of segments, so nothing after it
         // lines up positionally any more. Give up rather than read whatever
-        // happens to sit at this index — a wrong capture would resolve the ACL
+        // happens to sit at this index, a wrong capture would resolve the ACL
         // against a resource id the caller effectively chose.
         if segment.starts_with('*') {
             return None;
@@ -212,7 +212,7 @@ pub(super) fn captured_param(pattern: &str, actual: &str, name: &str) -> Option<
 }
 
 /// The permission a matched route demands, paired with the resource id it applies
-/// to — `None` for a route the app did not annotate, which is every route shipping
+/// to, `None` for a route the app did not annotate, which is every route shipping
 /// today and must keep proxying exactly as before.
 ///
 /// The resource id falls back to the plugin id when the rule names no

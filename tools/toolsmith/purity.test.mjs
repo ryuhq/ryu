@@ -46,8 +46,8 @@ test("purity scan rejects every ambient nondeterminism source", () => {
 
 test("purity scan ignores denied tokens inside comments and strings", () => {
 	// The scan blanks non-code before matching, so prose about the rule does not
-	// trip the rule. Without this, every template header comment in this repo —
-	// which names Date.now() precisely to warn about it — would fail its own gate.
+	// trip the rule. Without this, every template header comment in this repo,
+	// which names Date.now() precisely to warn about it, would fail its own gate.
 	const source = [
 		"// never call Math.random() here",
 		'const note = "Date.now() is banned";',

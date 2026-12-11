@@ -179,7 +179,7 @@ function emptyReport(): EvalGateReport {
 	return { checks: [], failures: [], ok: true };
 }
 
-/** `ryu-cli eval` — replay a dataset through the Gateway and optionally gate on it. */
+/** `ryu-cli eval`: replay a dataset through the Gateway and optionally gate on it. */
 export const evalCommand: Command = {
 	aliases: ["evaluate"],
 	name: "eval",
@@ -261,7 +261,7 @@ const redTeamResultSchema = z.looseObject({
 		.optional(),
 });
 
-/** `ryu-cli redteam` — run the bounded local probes; `--max-attention` gates CI. */
+/** `ryu-cli redteam`: run the bounded local probes; `--max-attention` gates CI. */
 export const redteamCommand: Command = {
 	aliases: ["red-team", "security-sweep"],
 	name: "redteam",

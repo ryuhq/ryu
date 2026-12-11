@@ -15,7 +15,7 @@ use crate::server::*;
 // client can distinguish "gateway down (Core up)" from "Core down", matching
 // the audit proxy's contract; a healthy gateway streams `text/event-stream`
 // indefinitely. Core's own response is not cached and carries no body
-// transformation — it is a byte relay.
+// transformation, it is a byte relay.
 
 #[utoipa::path(
     get,

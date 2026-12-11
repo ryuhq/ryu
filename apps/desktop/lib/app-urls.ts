@@ -1,4 +1,4 @@
-/** API origin — vite.config.ts injects prod vs dev values at build/dev time. */
+/** API origin: vite.config.ts injects prod vs dev values at build/dev time. */
 export const BACKEND_URL =
 	import.meta.env.VITE_APP_BACKEND_URL ?? "http://localhost:3000";
 

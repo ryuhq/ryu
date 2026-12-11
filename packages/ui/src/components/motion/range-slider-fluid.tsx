@@ -49,7 +49,7 @@ export interface FluidSliderProps extends SliderOptions {
  * fill has covered it.
  *
  * Deviation from upstream: `format` defaults to the step's own precision rather
- * than a `%` suffix, so it is a drop-in for `ElasticSlider` — every settings
+ * than a `%` suffix, so it is a drop-in for `ElasticSlider`, every settings
  * call site that passed no formatter keeps rendering the bare number it did.
  */
 export function FluidSlider({
@@ -62,7 +62,7 @@ export function FluidSlider({
 }: FluidSliderProps) {
 	const reduce = useReducedMotion();
 	// The fill is `--primary`, which the Appearance colour picker and plugin
-	// themes can set to anything — so the label that rides on top of it resolves
+	// themes can set to anything, so the label that rides on top of it resolves
 	// its ink from the live token rather than assuming light-on-brand.
 	const fillInk = useContrastInk("--primary");
 	const step = options.step ?? 1;
@@ -116,7 +116,7 @@ export function FluidSlider({
 			data-slot="slider"
 			transition={SPRING_PRESS}
 		>
-			{/* uncovered label — sits on the muted track */}
+			{/* uncovered label: sits on the muted track */}
 			<div className="pointer-events-none absolute inset-0 flex items-center justify-between px-5 font-medium text-foreground text-sm">
 				{row}
 			</div>
@@ -140,7 +140,7 @@ export function FluidSlider({
 				</div>
 			</motion.div>
 
-			{/* focusable, keyboard-controlled handle surface. The ring is inset — an
+			{/* focusable, keyboard-controlled handle surface. The ring is inset, an
 			    outset one is clipped away by the track's overflow-hidden. */}
 			<button
 				type="button"

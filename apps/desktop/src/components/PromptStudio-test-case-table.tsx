@@ -396,7 +396,7 @@ function TestCaseRowEditor({
 				</div>
 			</div>
 
-			<details className="rounded-md border border-dashed p-2">
+			<details className="motion-details rounded-md border border-dashed p-2">
 				<summary className="type-caption cursor-pointer text-muted-foreground">
 					Promptfoo case options (prefix, suffix, transform, timeout, cache)
 				</summary>

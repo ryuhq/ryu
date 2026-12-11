@@ -1,16 +1,16 @@
 // apps/desktop/src/components/chat/ArtifactRenderer.tsx
 //
-// Draws an artifact (see lib/artifacts.ts) in a full-size surface — the right
+// Draws an artifact (see lib/artifacts.ts) in a full-size surface, the right
 // dock's artifact tab and the window-tab artifact page. HTML/SVG/mermaid render
 // inside a STRICT sandboxed iframe; code/file show a read-only view; space
 // renders as markdown; database renders as a table. Also renders approval-style
 // artifact actions with the app's own ToolApproval primitive (the same component
 // the permission prompts use).
 //
-// `ArtifactContentView` is the shared body — the inline chat card
+// `ArtifactContentView` is the shared body, the inline chat card
 // (InlineArtifact.tsx) mounts it at a smaller fixed height.
 //
-// SECURITY POSTURE — modelled on PluginHostPanel / ExtensionHost (do not weaken):
+// SECURITY POSTURE: modelled on PluginHostPanel / ExtensionHost (do not weaken):
 //   - The frame is `sandbox="allow-scripts"` WITHOUT `allow-same-origin`, so it
 //     runs at a NULL origin: no parent DOM, no cookies/storage, no Tauri IPC.
 //   - A per-document CSP (`connect-src 'none'`, `default-src 'none'`) blocks all
@@ -63,7 +63,7 @@ export const FRAMED_ARTIFACT_KINDS: ReadonlySet<ArtifactKind> = new Set([
 ]);
 
 /**
- * The artifact BODY — everything below the header row. Shared by the full-size
+ * The artifact BODY: everything below the header row. Shared by the full-size
  * `ArtifactRenderer`, the inline chat card and the window-tab page. Fills its
  * parent's height (`h-full`). Framed kinds (see `FRAMED_ARTIFACT_KINDS`) report
  * their natural content height through `onContentHeight`, which the inline card

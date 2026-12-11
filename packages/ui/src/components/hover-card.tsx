@@ -91,7 +91,7 @@ function HoverCardTrigger({
 					)
 				: appearance === "citation-pill"
 					? "type-caption inline-flex cursor-default items-center gap-1 rounded-full border border-border bg-muted/60 px-1.5 py-0.5 align-middle font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
-					: "type-micro inline-flex h-3 min-w-3 cursor-pointer items-center justify-center rounded bg-muted px-0.5 align-[5.5px] font-medium text-muted-foreground leading-none no-underline transition-colors hover:bg-muted/80 hover:text-foreground";
+					: "type-caption inline-flex h-4 min-w-4 cursor-pointer items-center justify-center rounded bg-muted px-0.5 align-[5.5px] font-medium text-muted-foreground leading-none no-underline transition-colors hover:bg-muted/80 hover:text-foreground";
 		triggerProps = {
 			...props,
 			className: mergeCitationTriggerClasses(props.className, recipe),

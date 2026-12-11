@@ -94,7 +94,7 @@ struct InventoryItem {
     details: Option<Vec<SpaceDetail>>,
 }
 
-/// `<data dir>/plugin-data/<dir>` — the folder Core gives the app's sidecars as
+/// `<data dir>/plugin-data/<dir>`, the folder Core gives the app's sidecars as
 /// `RYU_PLUGIN_DATA_DIR`.
 fn plugin_data_dir(plugin_id: &str) -> std::path::PathBuf {
     ryu_sidecar_runtime::layout::plugin_data_dir(&crate::paths::ryu_dir(), plugin_id)

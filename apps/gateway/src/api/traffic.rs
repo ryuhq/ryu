@@ -31,7 +31,7 @@
 //! The stream is best-effort by design: if the client lags behind the broadcast
 //! channel the missed events are skipped and the stream continues from the live
 //! position (a reconnect re-seeds history from the ring).
-//! There is no replay cursor beyond the ring — the SQLite audit store remains
+//! There is no replay cursor beyond the ring, the SQLite audit store remains
 //! the system of record for anything older.
 
 use std::net::SocketAddr;

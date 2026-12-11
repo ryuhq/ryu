@@ -340,7 +340,7 @@ pub(super) fn output_sanitize_survivor(
         })
 }
 
-/// Whether any enabled OUTPUT-target inline binding would BLOCK or SANITIZE — the
+/// Whether any enabled OUTPUT-target inline binding would BLOCK or SANITIZE, the
 /// streaming firewall must buffer the whole response in that case, even when the
 /// node firewall policy is warn/off (otherwise a blocking output evaluator would
 /// never fire on the default streaming chat path).

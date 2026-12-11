@@ -44,7 +44,7 @@ pub struct LocalNodeToken {
     pub token: Option<String>,
 }
 
-/// `<data dir>/state/nodes.json` — shared with Core and the CLI.
+/// `<data dir>/state/nodes.json`: shared with Core and the CLI.
 fn nodes_path() -> PathBuf {
     ryu_sidecar_runtime::layout::state_path(&crate::profile::ryu_home_dir(), "nodes.json")
 }
@@ -62,7 +62,7 @@ fn node_auth_token_path() -> PathBuf {
 /// Core mints this on first boot so a default install is authenticated rather
 /// than serving its whole API to any process on the machine. The desktop is
 /// Core's PARENT, not its child, so it cannot inherit `RYU_TOKEN` from the
-/// environment the way spawned sidecars do — it has to read the file.
+/// environment the way spawned sidecars do, it has to read the file.
 ///
 /// `None` when absent (Core has not booted yet, or could not write it). Callers
 /// must treat that as "send no bearer", which is exactly what Core's
@@ -149,7 +149,7 @@ fn open_node_token(node: &mut Node) -> bool {
 }
 
 /// True only when `nodes.json` exists AND its default node is this machine's
-/// Core — i.e. the user has actually committed to running Ryu locally.
+/// Core, i.e. the user has actually committed to running Ryu locally.
 ///
 /// Deliberately NOT built on [`load`], which fabricates a local default when the
 /// file is missing. "No file yet" means the user has not picked a way to run Ryu
@@ -214,7 +214,7 @@ fn save_at(
     }
     // Undo `fill_local_token` before writing. Every mutating command does
     // load -> mutate -> save, so without this the injected secret would be
-    // round-tripped into `nodes.json` — a plaintext file that
+    // round-tripped into `nodes.json`, a plaintext file that
     // `data_path` copies between profiles. Only a token that IS the current
     // on-disk one is stripped, so a token an operator pinned by hand survives.
     let mut to_write = NodesConfig {
@@ -234,7 +234,7 @@ fn save_at(
         }
     }
     // Stage + rename: an interrupted in-place write would leave truncated JSON,
-    // which `load()` silently replaces with the default config — and the next
+    // which `load()` silently replaces with the default config, and the next
     // save would then erase every remote node (and its pinned token).
     let parent = path
         .parent()

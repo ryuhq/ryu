@@ -57,6 +57,8 @@
   "Form unpublished. Its public link no longer accepts responses.": "Formulário despublicado. O link público não aceita mais respostas.",
   "Forms": "Formulários",
   "Forms could not connect": "Não foi possível conectar o Formulários",
+  "Forms could not finish that request. Try again.": "O Formulários não conseguiu concluir essa solicitação. Tente novamente.",
+  "Forms isn't running right now. Try again in a moment.": "O Formulários não está em execução no momento. Tente novamente em instantes.",
   "Helper text": "Texto de ajuda",
   "Insert a question": "Inserir uma pergunta",
   "Insert anything": "Inserir qualquer coisa",

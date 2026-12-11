@@ -135,6 +135,7 @@ test("the desktop client returns the same reduced rows to any caller", async () 
 	const rows = await listChatBroadcastConversations({
 		url: node.url,
 		token: node.token,
+		userJwt: node.userJwt ?? null,
 	});
 	expect(rows).toEqual([PICKER_ROW]);
 	const text = JSON.stringify(rows);

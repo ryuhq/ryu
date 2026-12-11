@@ -5,7 +5,7 @@
 //      known kind, the owning plugin remembered),
 //   2. the route helpers the generic surface + palette mint paths with,
 //   3. the surface-claim rule that lets a contributed view retire a built-in screen,
-//   4. DRIFT GUARD — src/core/views.ts is a local mirror of the vocabulary owned by
+//   4. DRIFT GUARD, src/core/views.ts is a local mirror of the vocabulary owned by
 //      `packages/app-host/src/views.ts`. These tests import the source-of-truth
 //      helpers directly and assert the mirror agrees with them, so a change upstream
 //      breaks here instead of silently rendering the wrong thing in the terminal.
@@ -13,7 +13,7 @@
 import { expect, test } from "bun:test";
 // The source of truth for the vocabulary, imported by path: apps/tui declares only
 // `@ryuhq/core-client` as a workspace dependency (it ships as a bun-run CLI), so the
-// package is referenced here — in tests only — purely to pin the mirror.
+// package is referenced here (in tests only) purely to pin the mirror.
 import {
 	VIEW_KINDS as UPSTREAM_VIEW_KINDS,
 	isCoreApiPath as upstreamIsCoreApiPath,
@@ -128,7 +128,7 @@ test("the reserved surface:<id> token claims a built-in surface; a bare id does 
 				spec: { view: "list-detail", items: [] },
 			},
 			// A third-party app that happens to name a view "tasks" must NOT hijack
-			// the built-in Tasks screen — the claim token is namespaced on purpose.
+			// the built-in Tasks screen, the claim token is namespaced on purpose.
 			{
 				id: "tasks",
 				plugin: "com.example.unrelated",
@@ -156,7 +156,7 @@ test("a title-only contribution never claims a surface (it would blank the scree
 });
 
 test("a claim whose spec cannot draw is refused, leaving the built-in screen up", () => {
-	// The discriminant is a known kind, so the projection keeps the spec — but a
+	// The discriminant is a known kind, so the projection keeps the spec, but a
 	// `list-detail` with no `items` renders the "unsupported view" line. Handing a
 	// screen full of real monitors over to that line is worse than not handing it
 	// over at all, so the claim does not count.
@@ -183,7 +183,7 @@ test("the mirrored vocabulary lists the same kinds as the source of truth", () =
 
 test("structural validation matches the source of truth", () => {
 	// The gate that stands between an opaque manifest `spec` and a renderer that
-	// dereferences its collections — it has to say exactly what upstream says, or a
+	// dereferences its collections, it has to say exactly what upstream says, or a
 	// spec the desktop draws would refuse to draw here (or worse, the reverse).
 	const cases: unknown[] = [
 		null,

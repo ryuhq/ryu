@@ -1,5 +1,5 @@
 // Real-browser spec for the agent approval story (`e2e/harness/
-// agent-approval-story.html`) — the beui surfaces wired into chat.
+// agent-approval-story.html`), the beui surfaces wired into chat.
 //
 // Every assertion here is one that tsc and the bundler cannot make: shiki
 // tokenisation is async, button count comes from runtime data, and the row
@@ -23,7 +23,7 @@ test("the permission card offers every option the agent sent", async ({
 	await expect(card).toBeVisible();
 
 	// The old bug rendered a FIXED Approve/Skip pair. Four ACP options must
-	// produce four buttons — a regression to a hardcoded pair fails here. The
+	// produce four buttons, a regression to a hardcoded pair fails here. The
 	// details toggle is a button too, so exclude it rather than counting it.
 	const decisions = card
 		.getByRole("button")
@@ -63,16 +63,16 @@ test("Simple keeps approval language human-readable", async ({ page }) => {
 	await expect(card.getByText(/execute ·/)).toHaveCount(0);
 });
 
-test("the bash row's approval strip renders one button per option", async ({
+test("the bash row carries no approval buttons of its own", async ({
 	page,
 }) => {
 	await page.goto(STORY_URL, { waitUntil: "domcontentloaded" });
 	const card = page.getByTestId("bash-card");
 	await expect(card).toBeVisible();
-	// The row is a beUI ToolResult disclosure whose header is itself a button,
-	// so the count is 1 (disclosure) + 4 (approval options) — the old fixed
-	// Approve/Skip pair would produce 3, so the option count still gates it.
-	await expect(card.getByRole("button")).toHaveCount(5);
+	// The row is a beUI ToolResult disclosure whose header is itself a button.
+	// The decision lives in the transcript's approval card and in the composer
+	// prompt, so the row has that one button and no option buttons.
+	await expect(card.getByRole("button")).toHaveCount(1);
 
 	// The command is highlighted in the row itself, not just in the card above.
 	const token = card.locator("pre code span[style*='--agent-code-light']");
@@ -87,7 +87,7 @@ test("a long MCP payload scrolls inside its row instead of stretching it", async
 	await expect(row).toBeVisible();
 
 	// `ToolResultOutput` has no height cap of its own. Under the default
-	// (non-expanded) display pref the row must supply one — the markdown path it
+	// (non-expanded) display pref the row must supply one, the markdown path it
 	// replaced capped at 240px, and dropping that without a replacement let the
 	// payload stretch the row to ~2850px.
 	const height = await row.evaluate((el) => el.getBoundingClientRect().height);

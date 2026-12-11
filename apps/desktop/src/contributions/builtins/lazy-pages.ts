@@ -53,6 +53,9 @@ export const SpaceAppDocPage = lazyRoute(
 export const SpaceDatabaseEditorPage = lazyRoute(
 	() => import("@/src/pages/SpaceDatabaseEditorPage.tsx")
 );
+export const RoutinesPage = lazyRoute(
+	() => import("@/src/pages/RoutinesPage.tsx")
+);
 export const SpaceDatabaseRowPage = lazyRoute(
 	() => import("@/src/pages/SpaceDatabaseRowPage.tsx")
 );

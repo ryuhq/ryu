@@ -16,8 +16,8 @@ export interface OrgBillingContextViewProps {
 /**
  * Presentational form used by the live app and the end-to-end proof artifact.
  *
- * One grouped settings row — the label on the left, the organization and its
- * plan as the row's value — with the description as the card's footer caption.
+ * One grouped settings row, the label on the left, the organization and its
+ * plan as the row's value, with the description as the card's footer caption.
  * Not a bordered or tinted banner: inside a settings pane that read as a box
  * above the cards instead of one of them.
  */

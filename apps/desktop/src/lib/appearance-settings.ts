@@ -4,7 +4,7 @@
 // preference is registered before "Reset to defaults" runs. Adding a new
 // Appearance control: give it a module-level setter (or use setPersistedToggle),
 // then `registerSetting` in appearance-settings-theme.ts or
-// appearance-settings-display.ts — do not extend a hardcoded reset checklist.
+// appearance-settings-display.ts, do not extend a hardcoded reset checklist.
 //
 // Theme mode (next-themes) needs a React setter; call
 // `bindAppearanceThemeMode(setTheme)` from AppearanceTab so reset can update it.

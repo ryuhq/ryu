@@ -163,7 +163,7 @@ pub(super) async fn finish_media_answer(
     // rate through the same at-cost + markup path as tokens. NOP
     // unless credits are active and an org is present, so local/BYOK
     // installs are unaffected. (The rates themselves no longer default
-    // to 0 — an unset one resolves to a real fallback, and only an
+    // to 0, an unset one resolves to a real fallback, and only an
     // explicit 0 in the deploy config gives a modality away.)
     // Filter empty org (mirrors the chat debit path) and, for image,
     // skip billing a "success" that produced no media (content-
@@ -177,7 +177,7 @@ pub(super) async fn finish_media_answer(
         // OUTSIDE the `cost > 0` guard, deliberately. A fallback that
         // prices to zero is the exact combination that shipped unbilled
         // media twice, and inside the guard it is the one case that
-        // cannot warn — no debit, no log, no invoice line to reconcile
+        // cannot warn, no debit, no log, no invoice line to reconcile
         // against. This is the smallest change that would have surfaced
         // both on their first production call.
         if estimated_media_cost && has_output {
@@ -205,7 +205,7 @@ pub(super) async fn finish_media_answer(
                 model: Some(decision.model.clone()),
                 // The provider's REPORTED compute time when the
                 // metered path priced this call, absent when it fell
-                // back to the flat rate — so a statement row with no
+                // back to the flat rate, so a statement row with no
                 // duration is exactly a row that was estimated.
                 duration_ms: response["usage"]["compute_seconds"]
                     .as_f64()

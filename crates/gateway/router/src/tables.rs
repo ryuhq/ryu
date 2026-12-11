@@ -22,7 +22,7 @@ pub enum RouteSource {
 /// `router/<model>` always targets whichever upstream router is active, so a
 /// caller can name an aggregator model without naming the aggregator. Swapping
 /// OpenRouter for LiteLLM re-points these ids without changing a prompt, agent,
-/// or allowlist — the same contract a Toolkit verb has.
+/// or allowlist, the same contract a Toolkit verb has.
 pub const UPSTREAM_ROUTER_PREFIX: &str = "router/";
 
 /// Upstream routers the routing layer can bind. Each is an ordinary provider
@@ -84,7 +84,7 @@ impl RoutingTables {
     /// Determine which provider and model name to use for a given request model
     /// string. Returns `(provider_id, model)`.
     ///
-    /// **Precedence, outermost first** — steps 1-2 (the operator's `model_map`)
+    /// **Precedence, outermost first**: steps 1-2 (the operator's `model_map`)
     /// outrank the whole builtin table, so no builtin row is a guarantee:
     /// 1. exact `model_map` hit,
     /// 2. longest `model_map` prefix hit,
@@ -96,7 +96,7 @@ impl RoutingTables {
     /// The consequence worth stating: a broad user prefix (`gemma`, `gpt-`) silently
     /// re-homes every builtin route beneath it, including infrastructure routes like
     /// `gemma-3-270m` → `classify`. Anything that must survive an operator's prefix
-    /// map has to be seeded as an EXACT entry (step 1) — see
+    /// map has to be seeded as an EXACT entry (step 1); see
     /// `apps/gateway/src/config.rs::seed_classify_route`.
     pub fn route(&self, requested_model: &str) -> (String, String) {
         let (provider, model, _) = self.route_with_source(requested_model);
@@ -220,7 +220,7 @@ impl RoutingTables {
             return (provider.clone(), model);
         }
 
-        // 3. No explicit modality mapping — fall back to standard model routing.
+        // 3. No explicit modality mapping, so fall back to standard model routing.
         debug!(
             modality = modality,
             requested = requested_model,

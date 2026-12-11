@@ -84,7 +84,7 @@ fn header_decoded_percent_decodes_and_falls_back_on_bad_escapes() {
     ]);
     assert_eq!(header_decoded(&h, "enc").as_deref(), Some("a@b.com"));
     assert_eq!(header_decoded(&h, "plain").as_deref(), Some("no-encoding"));
-    // An undecodable percent sequence must not panic or drop the value — the
+    // An undecodable percent sequence must not panic or drop the value, the
     // raw string is returned verbatim.
     assert_eq!(header_decoded(&h, "bad").as_deref(), Some("100%zz"));
 }
@@ -300,7 +300,7 @@ fn plugin_management_handlers_enforce_the_lifecycle_permission() {
 
 // ── plugin BYOK secrets ──────────────────────────────────────────────────
 
-/// THE ONE PROPERTY OF THIS ENDPOINT: the listing must never carry a secret —
+/// THE ONE PROPERTY OF THIS ENDPOINT: the listing must never carry a secret,
 /// not the plaintext, not the encrypted form, not a masked preview, not a
 /// length. Asserted four ways so a future field addition has to trip one: the
 /// plaintext is absent, the ciphertext (base64 AND hex) is absent, each entry's

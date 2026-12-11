@@ -117,7 +117,7 @@ fn acp_config_options_part_matches_the_name_the_desktop_reads() {
     // desktop matches that string literally
     // (`part.type !== "data-ryu-acp-config-options"` in ChatPage). Renaming
     // either side alone makes the composer's pickers quietly stop refreshing
-    // — no error, no failing build.
+    // no error, no failing build.
     let options = serde_json::json!([
         { "id": "effort", "name": "Reasoning effort", "value": "high" }
     ]);

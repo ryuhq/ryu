@@ -109,7 +109,7 @@ pub(in crate::server) fn plugin_marketplace_item_to_entry(
     // publisher declared them, so a marketplace card is as honest about its
     // dependency closure as a built-in card is. Passed through verbatim (the card
     // is untrusted upstream JSON): the AUTHORITATIVE copy is the one on the signed
-    // manifest, which `install_plugin_from_catalog` resolves at install time — an
+    // manifest, which `install_plugin_from_catalog` resolves at install time, an
     // absent or lying card field is a display gap, never a safety gap. `targets` is
     // omitted when empty, since empty means EVERY surface.
     if let Some(obj) = entry.as_object_mut() {
@@ -123,7 +123,7 @@ pub(in crate::server) fn plugin_marketplace_item_to_entry(
         {
             obj.insert("targets".to_owned(), json!(targets));
         }
-        // `engines` gets the same treatment, plus a verdict computed HERE — the
+        // `engines` gets the same treatment, plus a verdict computed HERE, the
         // hosted card cannot carry one, because the registry has no idea what
         // versions this node is running.
         //
@@ -150,7 +150,7 @@ pub(in crate::server) fn plugin_marketplace_item_to_entry(
             "tagline",
             // Community/provenance disclosure. `origin` is THE discriminator the
             // store's Community section and its "not reviewed by Ryu" notice key
-            // on — it must stay snake_case end-to-end (a camelCase `origin` reads
+            // on, it must stay snake_case end-to-end (a camelCase `origin` reads
             // as undefined on the client, i.e. an unreviewed listing rendered
             // without its notice). `repo_url` backs the link-out CTA.
             "origin",
@@ -166,9 +166,9 @@ pub(in crate::server) fn plugin_marketplace_item_to_entry(
             "catalog_source_id",
             "catalog_source_name",
             // Publisher identity. `org_verified_tier` only ever QUALIFIES the check
-            // ("Verified organization — Partner"); the flag below is what renders it,
+            // ("Verified organization, Partner"); the flag below is what renders it,
             // so a tier arriving without the flag correctly shows nothing. Snake_case
-            // end to end for the same reason as `origin` above — a camelCase key
+            // end to end for the same reason as `origin` above, a camelCase key
             // reads as undefined on the client and silently keeps the badge dark.
             "org_verified_tier",
             "publisher_trust",
@@ -205,7 +205,7 @@ pub(in crate::server) fn plugin_marketplace_item_to_entry(
                 obj.insert(key.to_owned(), value.clone());
             }
         }
-        // A theme listing's palette, when the source card carries one — the card
+        // A theme listing's palette, when the source card carries one, the card
         // the store renders must show the theme's own swatch, not a dither avatar.
         // Pure colour strings from the marketplace server; the render layer
         // validates + falls back, same as `icon_dither`.
@@ -214,7 +214,7 @@ pub(in crate::server) fn plugin_marketplace_item_to_entry(
         }
         // Is the PUBLISHING ORGANIZATION identity-checked? A separate axis from
         // `reviewed` (did anyone read the code) and from manifest signing, and it
-        // rides the community shelf too — an unreviewed listing from a verified
+        // rides the community shelf too, an unreviewed listing from a verified
         // publisher is still from a verified publisher. Copied verbatim, INCLUDING a
         // `false` (that is how a revoked check propagates); absent stays absent, so a
         // source that never computes it is never flattened to "not verified".

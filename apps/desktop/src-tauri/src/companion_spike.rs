@@ -1,4 +1,4 @@
-/// M7 Companion Spike — issue #194
+/// M7 Companion Spike: issue #194
 ///
 /// Validates three primitives needed for the context companion:
 ///   1. A second always-on-top transparent WebviewWindow can be created inside the
@@ -142,7 +142,7 @@ pub async fn companion_get_proactive() -> Result<serde_json::Value, String> {
 
 /// Returns recent context timeline entries from Shadow.
 ///
-/// `minutes` — look-back window (default 10).
+/// `minutes`: look-back window (default 10).
 ///
 /// Response shape:
 /// ```json

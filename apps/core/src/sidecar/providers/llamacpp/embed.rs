@@ -1,10 +1,10 @@
-//! Local embeddings server — a dedicated llama.cpp `--embeddings` instance.
+//! Local embeddings server: a dedicated llama.cpp `--embeddings` instance.
 //!
 //! Unlike the chat `LlamaCppManager` (port 8080, mutually-exclusive resident
 //! chat engine), this runs a **second** llama-server on port 8081 serving the
 //! nomic embedding GGUF, exposing an OpenAI-compatible `/v1/embeddings` endpoint.
 //! It runs *alongside* the chat engine so RAG (Spaces + retrieval) gets real
-//! semantic embeddings on install with zero setup — `Embedder::from_registry`
+//! semantic embeddings on install with zero setup, `Embedder::from_registry`
 //! defaults its base URL here.
 //!
 //! Placement (Core vs Gateway, CLAUDE.md §1): deciding *which* model serves
@@ -22,7 +22,7 @@ use crate::sidecar::{BoxFuture, HealthStatus, Sidecar};
 
 /// Canonical (release) loopback port the embeddings server binds to. Distinct
 /// from the chat engine's 8080 so both run together. The concrete port is
-/// profile-aware — see [`embed_port`].
+/// profile-aware, see [`embed_port`].
 pub const EMBED_PORT_BASE: u16 = 8081;
 
 /// Profile-aware embeddings port (release 8081, dev 9081, …). The RAG client that
@@ -93,7 +93,7 @@ impl Sidecar for LlamaCppEmbedManager {
             satellite.install_llamacpp(downloads).await?;
 
             // Serve the embedding GGUF downloaded by onboarding. This engine does
-            // NOT download the model itself — onboarding (`install_local_stack`)
+            // NOT download the model itself, onboarding (`install_local_stack`)
             // is the single owner of model downloads (mirrors the chat engine,
             // which also resolves a pre-downloaded weight). That avoids a
             // concurrent double-download race against onboarding on first boot.
@@ -110,7 +110,7 @@ impl Sidecar for LlamaCppEmbedManager {
             let opts = LlamaCppStartOptions {
                 port: embed_port(),
                 model_path: Some(model_path),
-                // The embedding model is text-only — no vision adapter.
+                // The embedding model is text-only, no vision adapter.
                 mmproj_path: None,
                 // Default context for nomic-embed-text. The engine launch config
                 // can override this through its `ctx_size` field.
@@ -142,7 +142,7 @@ impl Sidecar for LlamaCppEmbedManager {
 
     fn uninstall(&self, _delete_data: bool) -> BoxFuture<anyhow::Result<()>> {
         Box::pin(async move {
-            // The binary is shared with the chat engine — do NOT remove it here.
+            // The binary is shared with the chat engine, do NOT remove it here.
             // Only drop the version-store marker for this sidecar. The embedding
             // GGUF lives under `models/embedding/` and is left intact (the
             // registry owns it; per-file deletion is out of scope).

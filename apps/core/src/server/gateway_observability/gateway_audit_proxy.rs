@@ -117,7 +117,7 @@ pub(in crate::server) async fn proxy_gateway_audit(
                     .json::<serde_json::Value>()
                     .await
                     .unwrap_or_else(|_| json!({}));
-                // Gateway audit disabled or returned an error — surface as
+                // Gateway audit disabled or returned an error, surface as
                 // reachable:false with empty entries so the desktop shows the
                 // "audit disabled" empty state rather than a raw error.
                 return (

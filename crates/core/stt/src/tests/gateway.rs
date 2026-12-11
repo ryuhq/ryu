@@ -141,7 +141,7 @@ async fn gateway_bearer_error_short_circuits() {
     let _g = env_guard();
     std::env::remove_var("RYU_STT_GATEWAY_PROVIDER");
     std::env::remove_var("RYU_STT_GATEWAY_MODEL");
-    // No server is contacted — the bearer failure must propagate before the POST.
+    // No server is contacted, the bearer failure must propagate before the POST.
     let host = FakeHost {
         gateway: "http://127.0.0.1:0".to_string(),
         bearer: Err("no gateway token configured".to_string()),

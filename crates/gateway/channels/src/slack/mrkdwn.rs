@@ -52,7 +52,7 @@ pub(super) const MAX_EMPHASIS_NESTING: usize = 8;
 ///
 /// Fenced blocks and inline code spans pass through untouched (their content is
 /// not markup), and `&`, `<`, `>` are escaped everywhere else because Slack
-/// otherwise reads them as its own control syntax — the escaping happens as text
+/// otherwise reads them as its own control syntax, the escaping happens as text
 /// is emitted, so the `<url|label>` links this function *generates* survive it.
 pub fn to_mrkdwn(markdown: &str) -> String {
     let mut out = String::with_capacity(markdown.len());
@@ -77,7 +77,7 @@ pub fn to_mrkdwn(markdown: &str) -> String {
         }
 
         // A heading has no mrkdwn equivalent, so it becomes bold. Emphasis INSIDE
-        // it is dropped rather than nested — Slack does not render `*a *b* c*`.
+        // it is dropped rather than nested, Slack does not render `*a *b* c*`.
         // CommonMark requires whitespace after the `#` run, and so do we: without
         // that rule a message about `#general` would come out emboldened.
         if let Some(heading) = heading_body(trimmed) {
@@ -243,7 +243,7 @@ pub(super) fn convert_inline(text: &str) -> String {
 }
 
 /// Classify an emphasis marker at `start`, returning what to emit for it, how
-/// many characters it spans, and where its closer sits — or `None` when it has
+/// many characters it spans, and where its closer sits, or `None` when it has
 /// no closer (a lone `*` in prose is text, not markup).
 pub(super) fn open_emphasis(
     chars: &[char],
@@ -283,7 +283,7 @@ pub(super) fn find_marker(chars: &[char], from: usize, marker: &str) -> Option<u
 }
 
 /// Parse `[label](url)` starting at `start`, returning `(label, url, index after
-/// the link)`. An image (`![alt](url)`) parses the same way — Slack unfurls the
+/// the link)`. An image (`![alt](url)`) parses the same way, Slack unfurls the
 /// URL, which is the closest thing it has to an inline image.
 pub(super) fn parse_link(chars: &[char], start: usize) -> Option<(String, String, usize)> {
     let label_end = (start + 1..chars.len()).find(|&i| chars[i] == ']')?;

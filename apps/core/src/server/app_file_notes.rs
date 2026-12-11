@@ -46,7 +46,7 @@ pub(crate) struct FileNotesBody {
     markdown: String,
 }
 
-/// `POST /api/host/capability/spaces.fileNotes` — file a notes document into the
+/// `POST /api/host/capability/spaces.fileNotes`: file a notes document into the
 /// "Meetings" Space on the pinned app's behalf and return `{ space_id, doc_id }`
 /// for it to persist.
 ///

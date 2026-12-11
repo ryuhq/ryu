@@ -134,7 +134,7 @@ export function saveAgentBannerPrefs(
 }
 
 /** The prefs for one agent, loaded once per name and written through on change.
- *  Instant-apply — there is no Save button, so the preview and the banner behind
+ *  Instant-apply: there is no Save button, so the preview and the banner behind
  *  the dialog move together. */
 export function useAgentBannerPrefs(
 	agent: string,

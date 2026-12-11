@@ -26,12 +26,12 @@ fn scoped_plugin_ids_are_reunited_from_two_path_segments() {
         split_scoped_plugin_path("@ryu".into(), "meetings/a/b/c".into()),
         ("@ryu/meetings".to_owned(), "a/b/c".to_owned())
     );
-    // `/api/ext/@ryu/meetings` — the plugin root, empty tail.
+    // `/api/ext/@ryu/meetings`: the plugin root, empty tail.
     assert_eq!(
         split_scoped_plugin_path("@ryu".into(), "meetings".into()),
         ("@ryu/meetings".to_owned(), String::new())
     );
-    // A legacy flat id routes exactly as before — no `@`, no rejoin. Uses a
+    // A legacy flat id routes exactly as before, no `@`, no rejoin. Uses a
     // SYNTHETIC third-party id on purpose: every first-party legacy id now
     // canonicalizes to a scoped one, and this branch is about the ids that never
     // will (an un-migrated third-party plugin).
@@ -46,7 +46,7 @@ fn scoped_plugin_ids_are_reunited_from_two_path_segments() {
 }
 
 /// Every kernel capability resolves from the table, and an app-provided name does
-/// NOT — it must fall through to the binding-registry half of the broker.
+/// NOT, it must fall through to the binding-registry half of the broker.
 #[test]
 fn kernel_capability_table_lookup_is_exact() {
     for k in KERNEL_CAPABILITIES {
@@ -82,7 +82,7 @@ fn kernel_capability_table_lookup_is_exact() {
 ///
 /// The first seven are the capabilities that replaced the seven retired
 /// `/api/host/<app>/*` routes. `events.emit` is the first row that is NOT a
-/// retired callback but a new host primitive — the app-event emit seam. That it
+/// retired callback but a new host primitive, the app-event emit seam. That it
 /// arrived as a table row rather than a route is the point of the table.
 ///
 /// `chat.startTurn` + `node.readings` are the app-send pair: post a turn on the
@@ -310,7 +310,7 @@ fn callers_declare_the_grant_their_kernel_capability_requires() {
     }
 }
 
-/// A **pre-installed** caller never goes through `enable_app` on a fresh install —
+/// A **pre-installed** caller never goes through `enable_app` on a fresh install,
 /// `plugins::seed` writes its record directly with a hardcoded grant list. So if a
 /// pre-installed app's sidecar declares a `host_api` grant, the SEED table must carry
 /// that same grant, or the app ships broken out of the box: 403 on every call to
@@ -318,7 +318,7 @@ fn callers_declare_the_grant_their_kernel_capability_requires() {
 /// seed as the reason.
 ///
 /// Derived over `CORE_PREINSTALLED` rather than naming an app. It used to name
-/// `recipes`, which was the only pre-installed caller — and when recipes left the
+/// `recipes`, which was the only pre-installed caller, and when recipes left the
 /// default set this test failed on its `expect`, reporting a premise that had
 /// simply expired rather than a defect. The property is about the pre-installed SET,
 /// so it is now computed from it: today no pre-installed app declares a `host_api`
@@ -356,7 +356,7 @@ fn preinstalled_callers_are_seeded_with_their_kernel_capability_grant() {
 /// naming `recipes`: an OPT-IN app must NOT depend on the seed for its grants. It
 /// is enabled through `enable_app`, which validates against the Gateway and
 /// persists the approved set, so what it needs is the grant in its manifest's
-/// `permission_grants` — a seed row would be inert (`preinstalled_specs` never looks
+/// `permission_grants`, a seed row would be inert (`preinstalled_specs` never looks
 /// up an id outside `CORE_PREINSTALLED`) and is not a substitute.
 #[test]
 fn an_opt_in_caller_carries_its_grant_in_the_manifest_not_the_seed() {

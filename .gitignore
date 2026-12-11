@@ -184,3 +184,41 @@ test-results/
 
 # Stray local Python installs (e.g. the Windows py manager writing into apps/core)
 apps/core/Python/
+
+# Agent residue: proof and evidence dumps, scratch notes, third-party skill packs.
+# Only the Ryu-specific skills and the plugin marketplace manifest are tracked.
+/docs/proof/*
+!/docs/proof/performance-sweep/
+/apps/*/docs/proof/
+/apps-store/*/ui/evidence/
+/apps-store/**/e2e/evidence/
+/apps-store/**/e2e/screenshots/
+/apps/**/e2e/evidence/
+/apps/native/e2e/maestro/evidence/
+*.tmp
+TRAIN*.md
+WAVE*.md
+HANDOFF*.md
+STATUS*.md
+*-report.md
+.agent/
+.codex/
+.cursor/
+.windsurf/
+.claude/commands/
+.claude/agents/
+.agents/*
+!.agents/plugins/
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/create-ryu-plugin/
+!.agents/skills/ryu-app/
+!.agents/skills/ryu-app-icon/
+!.agents/skills/ryu-sites/
+!.agents/skills/tool-maker/
+.claude/skills/*
+!.claude/skills/create-ryu-plugin/
+!.claude/skills/ryu-app/
+!.claude/skills/ryu-app-icon/
+!.claude/skills/ryu-sites/
+!.claude/skills/tool-maker/

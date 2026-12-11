@@ -90,7 +90,9 @@ export function AgentThreadList({
 }) {
 	const paged = usePaged(threads, pageSize);
 	const renderList = (list: Conversation[]) => (
-		<div className="relative ms-5 border-border border-s ps-2">
+		// Indent only, no guide line: the thread icons sit under the Threads
+		// label's icon (ps-7 there = ms-5 + the row's px-2 here).
+		<div className="ms-5">
 			<SidebarMenu>
 				{list.map((thread) => (
 					<AgentThreadRow
@@ -133,7 +135,7 @@ export function AgentThreadList({
 	);
 }
 
-/** Agents list in the sidebar — single-line rows, each with the Ryu logo. */
+/** Agents list in the sidebar, single-line rows, each with the Ryu logo. */
 export function AgentsSection({
 	collapsed,
 	dnd,
@@ -150,7 +152,7 @@ export function AgentsSection({
 	const { agents, loading } = useAgents();
 	// App-contributed rows anchored to `agent`. The sidebar is where agents are
 	// listed, so an app anchoring here previously had its row reachable only from
-	// an agent TAB's menu — the one surface you have to already be on the agent to
+	// an agent TAB's menu, the one surface you have to already be on the agent to
 	// see. Same factory the tab menu uses, so the two cannot drift.
 	const agentContributedRows = useContributedRowsFor("agent", "agent_id");
 	const rowStyle = useAgentRowStyle();
@@ -178,7 +180,7 @@ export function AgentsSection({
 	const listedAgents = messaging
 		? agents.filter((agent) => !pinnedAgentIds.has(agent.id))
 		: agents;
-	// Only the messaging rows read this, and it walks every conversation — skip
+	// Only the messaging rows read this, and it walks every conversation, skip
 	// the work entirely while the compact rows are on.
 	const latestByAgent = useMemo(
 		() =>

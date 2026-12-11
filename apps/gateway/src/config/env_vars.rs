@@ -32,8 +32,8 @@ pub(super) fn apply_credits_activation_env(
         //
         // `enabled` defaults to false, which is right for a self-hoster and
         // catastrophic for us: a managed node that simply forgot
-        // GATEWAY_CREDITS_ENABLED serves every request — tokens, tools,
-        // media, sandbox — and debits NOTHING. That is a bigger hole than any
+        // GATEWAY_CREDITS_ENABLED serves every request, tokens, tools,
+        // media, sandbox, and debits NOTHING. That is a bigger hole than any
         // unset per-call rate, and it fails silently in the same way.
         //
         // The internal secret is the discriminator, and it is the right one

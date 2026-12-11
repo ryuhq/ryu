@@ -214,7 +214,7 @@ fn rubric_verdicts_accept_rubric_owned_categories() {
     );
 }
 
-/// `flagged: false` needs no categories — only a *positive* claim made with
+/// `flagged: false` needs no categories, only a *positive* claim made with
 /// a supplied-but-foreign vocabulary is rejected.
 #[test]
 fn clean_verdict_needs_no_categories() {
@@ -224,13 +224,13 @@ fn clean_verdict_needs_no_categories() {
         v.available,
         "the judge did answer; the seed must not override"
     );
-    // A clean verdict may even carry topic words without being discarded —
+    // A clean verdict may even carry topic words without being discarded,
     // the in-enum rule gates blocking, not allowing.
     let v = parse_verdict(r#"{"flagged": false, "categories": ["weather"]}"#).expect("parses");
     assert!(!v.flagged && v.available);
 }
 
-/// A terse judge that flags without categories is still trusted — the
+/// A terse judge that flags without categories is still trusted, the
 /// narrowing that keeps this fix from weakening well-behaved models.
 #[test]
 fn flagged_without_categories_is_still_a_block() {

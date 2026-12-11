@@ -77,6 +77,6 @@ export function readHostThemeTokens(): Record<string, string> {
 }
 
 export const DEFAULT_INLINE_HEIGHT = 360;
-/** A widget in a narrow surface (the island) gets a shorter default box — 360px
+/** A widget in a narrow surface (the island) gets a shorter default box, 360px
  *  would swallow the whole panel before the widget reports its own height. */
 export const COMPACT_INLINE_HEIGHT = 220;

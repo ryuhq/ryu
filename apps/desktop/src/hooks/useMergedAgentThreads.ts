@@ -28,7 +28,7 @@ export const MERGED_THREAD_LIMIT = 5;
 export const MERGED_MESSAGES_PER_THREAD = 40;
 
 /** Prefix marking a message that came from a thread other than the live one.
- *  Every per-message action checks for it — see `isMergedHistoryId`. */
+ *  Every per-message action checks for it, see `isMergedHistoryId`. */
 const MERGED_ID_PREFIX = "merged:";
 
 /** True when this id belongs to prepended history rather than the live thread.
@@ -44,7 +44,7 @@ export function mergedHistorySource(id: string): string | null {
 	if (!isMergedHistoryId(id)) {
 		return null;
 	}
-	// `merged:<conversationId>:<messageId>` — conversation ids are uuids, so the
+	// `merged:<conversationId>:<messageId>`: conversation ids are uuids, so the
 	// second segment is unambiguous.
 	return id.slice(MERGED_ID_PREFIX.length).split(":")[0] ?? null;
 }
@@ -153,7 +153,7 @@ interface LoadedThread {
 /**
  * Shared empty value so "no older threads" always has the SAME identity. A fresh
  * `[]` from the reset path below commits a state change on every run of the
- * effect (`Object.is([], [])` is false), which schedules another render — the
+ * effect (`Object.is([], [])` is false), which schedules another render, the
  * exact shape that becomes an unbounded synchronous loop ("Maximum update depth
  * exceeded") the moment one of the effect's dependencies stops being stable.
  */
@@ -162,7 +162,7 @@ const NO_THREADS: LoadedThread[] = [];
 /**
  * Load the read-only history that sits above the live thread in the merged view.
  *
- * `liveConversationId` is excluded — that thread is rendered live by `useChat`,
+ * `liveConversationId` is excluded: that thread is rendered live by `useChat`,
  * and duplicating it here would show every message twice.
  */
 export function useMergedAgentThreads({
@@ -240,7 +240,7 @@ export function useMergedAgentThreads({
 		}
 		// Oldest thread first, so the scroll reads forwards in time and the live
 		// thread lands at the bottom where the composer is. (Selecting an OLDER
-		// thread as live therefore puts newer ones above it — deliberate: the
+		// thread as live therefore puts newer ones above it, deliberate: the
 		// thread you are writing into belongs next to the composer.)
 		const ordered = [...loaded].reverse();
 		const out: MergedHistoryMessage[] = [];

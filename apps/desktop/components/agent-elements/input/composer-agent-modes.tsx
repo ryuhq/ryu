@@ -35,7 +35,7 @@ export interface ComposerAgentModesOptions {
 
 /**
  * The composer's agent picker options, derived from the live agent/team registry
- * with each entry's engine (or team-stack) logo — never hardcoded. Agents render
+ * with each entry's engine (or team-stack) logo, never hardcoded. Agents render
  * under an "Agents" group, groups under "Groups", and an optional "New agent…"
  * sentinel closes the list.
  */

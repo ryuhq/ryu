@@ -48,7 +48,7 @@ export function BuilderEmptyState({
 }
 
 /**
- * The page-context chips — shown in generic chat and on app-defined surfaces,
+ * The page-context chips: shown in generic chat and on app-defined surfaces,
  * not in the built-in agent/workflow builders. Extracted so the panel's render
  * stays lean.
  */
@@ -77,7 +77,7 @@ export function GenericAssistantExtras(props: {
 					<span className="truncate" title={c.title}>
 						{c.title}
 					</span>
-					{/* Shell-set attribution — an app feeding the assistant says so. */}
+					{/* Shell-set attribution: an app feeding the assistant says so. */}
 					{c.source ? (
 						<span className="shrink-0 opacity-60">· {c.source}</span>
 					) : null}

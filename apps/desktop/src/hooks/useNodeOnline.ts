@@ -2,8 +2,8 @@
 //
 // Reachability of one configured computer, shared by every surface that shows
 // a status dot for it (the "All computers" sidebar groups, the composer's
-// computer chip). The probe is the same one the computer selector's rows run —
-// native `test_node` every 15 seconds — lifted into react-query so two surfaces
+// computer chip). The probe is the same one the computer selector's rows run,
+// native `test_node` every 15 seconds, lifted into react-query so two surfaces
 // showing the same computer share one probe instead of each running a timer.
 //
 // Outside Tauri (web shell, stories) there is no native probe; the hook falls

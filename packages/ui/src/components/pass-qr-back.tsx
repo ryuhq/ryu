@@ -123,7 +123,7 @@ export function PassQrBack({
 						</div>
 					</div>
 					<span
-						className={cn("type-compact font-medium uppercase", styles.caption)}
+						className={cn("type-caption font-medium uppercase", styles.caption)}
 					>
 						{caption}
 					</span>
@@ -148,7 +148,7 @@ export function PassQrBack({
 					</span>
 					<span
 						className={cn(
-							"type-compact max-w-36 uppercase opacity-70",
+							"type-caption max-w-36 uppercase opacity-70",
 							styles.pendingCaption
 						)}
 					>

@@ -50,7 +50,7 @@ pub(in crate::server) fn node_init_at(
         }
     };
 
-    // Use create_new(true) for an atomic "create-or-fail" open — no TOCTOU race.
+    // Use create_new(true) for an atomic "create-or-fail" open, no TOCTOU race.
     // Set 0o600 so the token file is owner-read/write only.
     let mut open_opts = std::fs::OpenOptions::new();
     open_opts.write(true).create_new(true);

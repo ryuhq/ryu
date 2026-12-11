@@ -6,10 +6,10 @@
 // This file is a FRAGMENT, not an ES module: Core splices it into an async IIFE
 // (crates/core/tool-exec `build_capability_adapter_program`) and it `return`s the
 // canonical result. That is why a top-level `return` is correct here, and why
-// plugins-store/*/*/adapters is excluded from Biome — a module parser rejects it.
+// plugins-store/*/*/adapters is excluded from Biome, a module parser rejects it.
 
 // The canonical verb REQUIRES a tab_id, but agent-browser has no per-call tab
-// argument — its snapshot acts on the session's active tab. Silently ignoring
+// argument, its snapshot acts on the session's active tab. Silently ignoring
 // tab_id would make the verb lie about which tab it read. Switch first, then
 // snapshot. The ids round-trip: browser.tabs returns agent-browser's own tab
 // list, so whatever the model hands back is what tab_switch expects.

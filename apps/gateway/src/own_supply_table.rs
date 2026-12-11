@@ -7,7 +7,7 @@
 //! - Fleet mode (`CONTROL_PLANE_URL` + `RYU_VAULT_INTERNAL_SECRET` both set):
 //!   the control plane's published table (`GET /api/own-supply/fleet/table`),
 //!   polled every 60 s with `If-None-Match`. At boot: the last-known-good file
-//!   next to `gateway.toml`, else an EMPTY table — never the compiled seed, so a
+//!   next to `gateway.toml`, else an EMPTY table, never the compiled seed, so a
 //!   model an admin disabled cannot come back during a control-plane outage.
 //! - Otherwise (self-hosted / BYOK): the compiled seed
 //!   ([`ryu_gw_router::own_supply::OwnSupplyTable::seed`]); nothing is fetched
@@ -18,7 +18,7 @@
 //! `rows: []` needs one too); a malformed row is skipped on its own.
 //!
 //! WHAT ROUTES. A row routes on this gateway only when [`OwnSupplyRuntime::
-//! is_routable`]: not quarantined, and — in fleet mode — its local canary passed
+//! is_routable`]: not quarantined, and (in fleet mode) its local canary passed
 //! (a 1-token call through the slot's own provider, run by
 //! `own_supply_discovery`). Outside fleet mode no canary runs, so only seed rows
 //! that do not require one route.

@@ -16,11 +16,11 @@ import { notificationServiceWorker } from "./service-worker.ts";
  * One entry point for OS-level notifications across every host of the shared
  * shell. Each host has its own delivery path, picked at call time:
  *
- * - `desktop`   — Tauri command `show_os_notification` (native banner/toast with
+ * - `desktop`: Tauri command `show_os_notification` (native banner/toast with
  *                 the sender's avatar image; the webview `Notification` API is
  *                 missing or inert in WKWebView and WebView2).
- * - `extension` — `chrome.notifications` (the avatar is the notification icon).
- * - `web`       — the Notifications API, falling back to the service worker
+ * - `extension`: `chrome.notifications` (the avatar is the notification icon).
+ * - `web`: the Notifications API, falling back to the service worker
  *                 registration on mobile browsers where `new Notification()` throws.
  *
  * Nothing here prompts. Permission is asked once, from a user gesture, by the

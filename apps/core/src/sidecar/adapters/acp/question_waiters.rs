@@ -5,7 +5,7 @@ use super::*;
 /// The conversation is carried so `POST /api/chat/permission` can GATE the decision
 /// on the thread the prompt belongs to. Without it, `perm-<seq>` ids are sequential
 /// and trivially guessable, so any holder of the node token could approve or DENY
-/// another user's pending tool-permission prompt — a human-in-the-loop integrity
+/// another user's pending tool-permission prompt, a human-in-the-loop integrity
 /// bypass. `None` for an ephemeral (no-conversation) instance.
 type PermissionWaiters = Mutex<
     std::collections::HashMap<

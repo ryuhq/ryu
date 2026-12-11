@@ -1,4 +1,4 @@
-// Gesture physics — the seam between a drag and the animation that follows it.
+// Gesture physics: the seam between a drag and the animation that follows it.
 //
 // A drag that ends by snapping from the *release position* throws away everything
 // the user just told us. Two gestures that finish on the same pixel, one flicked
@@ -11,7 +11,7 @@
 //   //                        const landed = projectEndpoint(x, v) // where a flick lands
 //
 // WHAT DOES NOT BELONG HERE: resizers. macOS split dividers and window edges have
-// no inertia — you place a divider, you do not throw it. `projectEndpoint` is for
+// no inertia, you place a divider, you do not throw it. `projectEndpoint` is for
 // things that fly free (drag-to-dismiss, snap carousels, flick-to-collapse), and
 // `rubberband` is a scroll affordance. Applying either to a plain resize gutter
 // reads as broken, not fluid.
@@ -24,7 +24,7 @@ const MAX_SAMPLES = 6;
 
 /**
  * Scroll-style exponential decay. 0.998 is the normal iOS feel; 0.99 is snappier.
- * This is the form Apple ships in the Designing Fluid Interfaces sample code —
+ * This is the form Apple ships in the Designing Fluid Interfaces sample code,
  * NOT the physics-textbook `v^2 / (2 * deceleration)`.
  */
 const DEFAULT_DECELERATION_RATE = 0.998;
@@ -40,7 +40,7 @@ interface Sample {
 }
 
 export interface VelocityTracker {
-	/** Forget every sample — call when a gesture begins, not when it ends. */
+	/** Forget every sample: call when a gesture begins, not when it ends. */
 	reset: () => void;
 	/** Record a position at a timestamp. Pass `event.timeStamp`, not `Date.now()`. */
 	sample: (value: number, time: number) => void;
@@ -92,7 +92,7 @@ export function createVelocityTracker(): VelocityTracker {
  * Where a flick would come to rest, given its release velocity.
  *
  * Snap to the target nearest THIS point rather than the one nearest the release
- * position — that is what makes a flick feel like it throws the element.
+ * position, that is what makes a flick feel like it throws the element.
  *
  * @param current   position at release
  * @param velocity  release velocity in units/second (from {@link VelocityTracker})
@@ -109,7 +109,7 @@ export function projectEndpoint(
 }
 
 /**
- * Progressive resistance past a boundary — the further out, the less it follows.
+ * Progressive resistance past a boundary, the further out, the less it follows.
  *
  * A hard stop reads as frozen; continuous resistance reads as responsive but empty.
  * Returns the *displayed* overshoot for a raw one, always smaller in magnitude and

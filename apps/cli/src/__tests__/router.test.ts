@@ -1,4 +1,4 @@
-// Unit tests for the surface router (workspace/router.ts) — the single path→
+// Unit tests for the surface router (workspace/router.ts), the single path→
 // Surface registry the desktop-mirrored shell resolves every tab through. Importing
 // the module registers all built-in surfaces as a side effect, so these tests
 // assert on that populated registry (path ownership, resolution, prefix matching)

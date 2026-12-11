@@ -12,7 +12,7 @@ import type {
 // placement, order) and the shell renders it, which also means disabling the app
 // removes the tab with no shell change. The shell keeps owning the panels that
 // are genuinely shell infrastructure (terminal, code review, files, cowork,
-// subagent, artifact, inspector, mission) — those are not apps and have nothing
+// subagent, artifact, inspector, mission), those are not apps and have nothing
 // to contribute from.
 //
 // Everything here is PURE (no React, no fetch) so the ordering/placement/
@@ -24,7 +24,7 @@ import type { WorkbenchRegion } from "@ryu/workbench/model";
 import type { PluginDockPanel } from "@/src/lib/api/plugins.ts";
 
 /** One of the two workspace docks a panel can be offered in. `"both"` is a
- *  PLACEMENT, never a dock — it fans out into these two. */
+ *  PLACEMENT, never a dock, it fans out into these two. */
 export type DockSide = "bottom" | "right";
 
 /** Panels the SHELL owns. Not apps: they render shell infrastructure (a terminal,
@@ -63,7 +63,7 @@ export type PluginTabKind = `plugin:${string}`;
  * reasons. It keeps `PanelTab`/`ProjectDockTab` a single-discriminant shape, so
  * the persisted project-dock rows (which only carry `kind`/`label`/`side`)
  * restore a pinned page with no schema change; and it makes
- * `usePanelTabs.openTab`'s reuse-by-kind dedup per-PAGE for free — raising the
+ * `usePanelTabs.openTab`'s reuse-by-kind dedup per-PAGE for free, raising the
  * same page twice re-focuses its tab instead of stacking a second copy.
  */
 export type RouteTabKind = `route:${string}`;
@@ -111,7 +111,7 @@ export function routeTabPath(kind: DockTabKind): string {
 }
 
 /** The empty-split-pane picker. Spelled out rather than imported from
- *  `lib/splitPresets.ts` to keep this module free of the split-tree graph — it is
+ *  `lib/splitPresets.ts` to keep this module free of the split-tree graph, it is
  *  the pure, unit-tested half of the dock. `dock-panels.test.ts` asserts the two
  *  agree. */
 const PANE_CHOOSER_ROUTE = "/pane";
@@ -123,7 +123,7 @@ const PANE_CHOOSER_ROUTE = "/pane";
  * so the only genuinely unsafe input is a path that is not a route at all. Two
  * paths are refused: the empty-pane CHOOSER, whose whole job is to replace itself
  * with a window tab (it has no meaning inside a dock), and anything not rooted at
- * `/` — a relative or scheme-bearing string is never a tab route, and treating one
+ * `/`, a relative or scheme-bearing string is never a tab route, and treating one
  * as a route would hand the registry's pattern matchers attacker-shaped input.
  *
  * `/chat` is deliberately ALLOWED: `WorkspacePanels` renders its docks only when
@@ -141,11 +141,11 @@ export function isDockableRoutePath(path: string): boolean {
  * Kinds that can be pinned and shared across chats in the same project folder.
  *
  * Workspace infrastructure (terminal, files, changes, app panels) belongs to the
- * project, not a single chat — pinning opts them into that shared strip. Chat-run
+ * project, not a single chat, pinning opts them into that shared strip. Chat-run
  * panels (cowork / subagent / artifact / inspector / context / mission) stay
  * conversation-local and are never pinnable: each describes ONE conversation's
  * run, so sharing the live instance across the folder's chats would show the
- * wrong thread's data — a context breakdown would show the wrong chat's numbers,
+ * wrong thread's data, a context breakdown would show the wrong chat's numbers,
  * a turn digest the wrong chat's work.
  *
  * This is also why a conversation-local panel cannot be an app's
@@ -159,8 +159,8 @@ export function isPinnableDockTabKind(kind: DockTabKind): boolean {
 	if (isPluginTabKind(kind)) {
 		return true;
 	}
-	// A PAGE is workspace-level, not conversation-level — the Spaces library or
-	// the Store shows the same thing in every chat of the folder — so it pins like
+	// A PAGE is workspace-level, not conversation-level, the Spaces library or
+	// the Store shows the same thing in every chat of the folder, so it pins like
 	// a terminal. The one page that carries per-chat state is `/chat`, and it
 	// carries its OWN (its conversation id), not the host chat's, so sharing the
 	// live instance across the folder is still correct. Agent activity is also
@@ -181,7 +181,7 @@ export function isPinnableDockTabKind(kind: DockTabKind): boolean {
  *
  * This is the same key `pluginDockPanelKey` in `hooks/usePluginContributions.ts`
  * mints, spelled out here rather than imported so this module stays free of the
- * React/query graph — it is the pure, unit-tested half of the dock, and pulling a
+ * React/query graph, it is the pure, unit-tested half of the dock, and pulling a
  * hooks module (and the pages it registers routes for) in behind it would make
  * every test load the app. The format is asserted in `dock-panels.test.ts`; if it
  * ever changes, both definitions move together.
@@ -193,7 +193,7 @@ export function dockTabKind(panel: {
 	return `plugin:${panel.plugin}:${panel.id}`;
 }
 
-/** The registry key a `panel: "native"` entry resolves its shell component by —
+/** The registry key a `panel: "native"` entry resolves its shell component by,
  *  `<plugin>/<id>`, as documented on the Rust `DockPanelContribution`. */
 export function nativeDockPanelKey(panel: {
 	id: string;
@@ -204,7 +204,7 @@ export function nativeDockPanelKey(panel: {
 
 /** Whether `panel` names a render mode this build knows how to draw. An unknown
  *  member (a newer Core, a hand-written manifest) must degrade to a placeholder,
- *  never crash the dock — the same forward-compatibility rule the contract states. */
+ *  never crash the dock, the same forward-compatibility rule the contract states. */
 export function isKnownDockPanelKind(panel: string): panel is DockPanelKind {
 	return z.enum(DOCK_PANEL_KINDS).safeParse(panel).success;
 }
@@ -241,7 +241,7 @@ export function panelDocksIn(panel: PluginDockPanel, side: DockSide): boolean {
 }
 
 /** Panels carrying no explicit `order` sort after the ordered ones, then
- *  alphabetically — a stable, declaration-order-independent result (Core
+ *  alphabetically, a stable, declaration-order-independent result (Core
  *  concatenates contributions in manifest-load order, which is not meaningful). */
 const UNORDERED = Number.MAX_SAFE_INTEGER;
 

@@ -6,7 +6,7 @@
 // persists the pick as the new `island-agents.voiceAgent` default, and exposes the
 // selected agent's display name for the recording pill. Persistence is the single
 // source of truth: writing the pref echoes back over `agents.onChanged`, which
-// both this hook and `useIslandChat` read — so the pill and the actual chat route
+// both this hook and `useIslandChat` read, so the pill and the actual chat route
 // never drift.
 
 import { useCallback, useEffect, useRef, useState } from "react";

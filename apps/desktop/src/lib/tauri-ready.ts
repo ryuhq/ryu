@@ -4,15 +4,15 @@
 // guard copy-pasted per call site.
 //
 // Why it exists: `@tauri-apps/api` is a thin shim over `window.__TAURI_INTERNALS__`
-// — `invoke()` is literally `window.__TAURI_INTERNALS__.invoke(...)` and `listen()`
+// `invoke()` is literally `window.__TAURI_INTERNALS__.invoke(...)` and `listen()`
 // reaches for `transformCallback` on the same object. Tauri injects that object
 // into the webview, and on a cold start the React tree can mount and fire its boot
 // effects BEFORE the injection lands. Every such call then rejects with a
 // TypeError, and because the boot chains are `listen(...).then(...)` /
 // `init().then(...)` with no `.catch`, it surfaces as an unhandled rejection.
 // Production (release 0.1.11, 14 days) recorded 88 of them across three
-// signatures — "reading 'transformCallback'" (66), "window.__TAURI_INTERNALS__.invoke"
-// (14) and "reading 'invoke'" (8) — all early-boot, all this one bug.
+// signatures, "reading 'transformCallback'" (66), "window.__TAURI_INTERNALS__.invoke"
+// (14) and "reading 'invoke'" (8), all early-boot, all this one bug.
 //
 // The shape of the fix: try the call first (zero added latency on the overwhelming
 // majority of boots, where the bridge IS there), and only when it fails *because
@@ -21,19 +21,19 @@
 //
 // Three rules this file exists to keep:
 //
-//  1. Only the not-yet-ready case is retried. A genuine IPC failure — the Rust
-//     command returned `Err`, the command name is unknown — is detected by the
+//  1. Only the not-yet-ready case is retried. A genuine IPC failure, the Rust
+//     command returned `Err`, the command name is unknown, is detected by the
 //     bridge being present at the moment of failure and propagates untouched, with
 //     no retry and no swallowing.
 //  2. If the bridge never arrives (a plain browser: the Playwright story harness
 //     under `e2e/`, browser-mode QA), the wait is bounded by DEADLINE_MS and the
 //     verdict is MEMOIZED, so N call sites cost one deadline between them rather
 //     than one each. The failure is then a typed {@link TauriUnavailableError},
-//     which callers catch — never an unhandled TypeError.
+//     which callers catch, never an unhandled TypeError.
 //  3. It must not break `apps/webapp`, which runs this same React tree in a browser
 //     with `@tauri-apps/*` aliased to hand-written shims (see
 //     `apps/webapp/vite.config.ts`). There `window.__TAURI_INTERNALS__` never
-//     exists but the shimmed `invoke` works fine — which is exactly why the gate
+//     exists but the shimmed `invoke` works fine, which is exactly why the gate
 //     ATTEMPTS the call before it ever looks at the bridge, and why "bridge
 //     missing" alone is never treated as a reason to skip the call.
 
@@ -67,7 +67,7 @@ const DEADLINE_MS = 2000;
  *  property is the only signal available. */
 const POLL_INTERVAL_MS = 25;
 
-/** Thrown (and expected to be caught) when the Tauri bridge never showed up —
+/** Thrown (and expected to be caught) when the Tauri bridge never showed up,
  *  i.e. this build is running outside a Tauri webview. Typed so callers can tell
  *  "no desktop backend here" apart from "the command failed". */
 export class TauriUnavailableError extends Error {
@@ -84,7 +84,7 @@ export class TauriUnavailableError extends Error {
 }
 
 /** True when Tauri has injected its IPC bridge into this window. Synchronous and
- *  free, so it is safe to re-check on every call — that is what lets a LATE
+ *  free, so it is safe to re-check on every call, that is what lets a LATE
  *  bridge still work after the gate has already returned a negative verdict. */
 export function isTauriReady(): boolean {
 	return bridgeWindowSchema.safeParse(globalThis.window).success;
@@ -133,8 +133,8 @@ export function whenTauriReady(): Promise<boolean> {
  *
  * Both halves are required. The TypeError class is what a missing
  * `window.__TAURI_INTERNALS__` produces in every one of the three production
- * signatures; the bridge-absence check is what stops a real IPC rejection — or
- * the webapp shim's own `Error("… is not supported on web")` — from being
+ * signatures; the bridge-absence check is what stops a real IPC rejection, or
+ * the webapp shim's own `Error("… is not supported on web")`, from being
  * mistaken for one and retried.
  */
 function isBridgeMissingFailure(error: BridgeFailureInput): boolean {
@@ -145,7 +145,7 @@ function isBridgeMissingFailure(error: BridgeFailureInput): boolean {
  * `invoke`, but a call made before the bridge exists queues until it arrives
  * instead of throwing.
  *
- * Genuine command failures reject exactly as `invoke` would — same error, no
+ * Genuine command failures reject exactly as `invoke` would, same error, no
  * retry. Outside Tauri (and outside the webapp shim) it rejects with
  * {@link TauriUnavailableError} after the bounded wait.
  */
@@ -197,7 +197,7 @@ function safeUnlisten(unlisten: UnlistenFn): UnlistenFn {
 
 /**
  * `listen`, but a subscription attempted before the bridge exists waits for it
- * rather than rejecting — and, outside Tauri, resolves to a no-op unlisten so the
+ * rather than rejecting, and, outside Tauri, resolves to a no-op unlisten so the
  * caller's `.then((fn) => unlisteners.push(fn))` stays honest instead of becoming
  * an unhandled rejection.
  *

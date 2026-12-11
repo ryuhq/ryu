@@ -26,7 +26,7 @@ import { defaultPlural, schemaSlug, slugify } from "./schema-slug.ts";
 /** Every type a user may create, with the label the picker shows.
  *
  *  `relation` is offered but needs a target object, so it is the one type whose
- *  config is REQUIRED rather than optional — a relation with no target is a field
+ *  config is REQUIRED rather than optional, a relation with no target is a field
  *  that can never hold anything. */
 export const FIELD_TYPES: { label: string; value: FieldType }[] = [
 	{ label: "Text", value: "text" },

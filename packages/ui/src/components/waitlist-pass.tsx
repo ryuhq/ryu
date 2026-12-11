@@ -19,7 +19,7 @@ import { TearTicket } from "./tear-ticket.tsx";
 /**
  * The membership pass a queued user sees on the waitlist screens (web
  * `waitlist-view.tsx` and desktop `WaitlistPage.tsx`). One definition, two
- * consumers — the card is what makes the queue feel like a club rather than a
+ * consumers, the card is what makes the queue feel like a club rather than a
  * form, so it must look identical everywhere it appears.
  *
  * Presentational and side-effect free: it takes the already-resolved queue facts
@@ -29,7 +29,7 @@ import { TearTicket } from "./tear-ticket.tsx";
  * Motion: a slow unbroken turn that shows the back of the pass once a cycle, a
  * mouse-tracked 3D tilt with a specular glare on hover, and click-and-drag (or
  * touch-and-drag) to turn it by hand. All of it is suppressed under
- * `prefers-reduced-motion` — the pass is decoration, and decoration is the first
+ * `prefers-reduced-motion`, the pass is decoration, and decoration is the first
  * thing that should stop moving when a user asks for less of it. The pass is
  * two-sided: the front carries the member's details, and the back turns the
  * member's invite link into a scan-ready share surface.
@@ -46,7 +46,7 @@ import { TearTicket } from "./tear-ticket.tsx";
  * you had to be told was yours; a portrait-shaped one is read as an avatar
  * without explanation, and the flowing backdrop it left behind carries the same
  * seeded hue, so the two still say the same thing about whose card this is. The
- * employee badge keeps the glyph backdrop — see `PassBackdrop`.
+ * employee badge keeps the glyph backdrop, see `PassBackdrop`.
  */
 
 export const QUEUE_STATS_MIN = 500;
@@ -61,7 +61,7 @@ export const NAME_MIN_PX = 26;
 /**
  * The handle line's ramp. A reserved handle can run to 32 characters, which at
  * the `text-base` it was set in overran the card and was cut off with an
- * ellipsis — the one thing a handle must never be, since a truncated one is not
+ * ellipsis, the one thing a handle must never be, since a truncated one is not
  * the handle. It shrinks on the same rule as the name, just over a shorter
  * range: it is a subtitle, so it starts small and has less room to give.
  */
@@ -74,7 +74,7 @@ const NON_ALPHANUMERIC = /[^a-zA-Z0-9]/g;
 
 export interface WaitlistPassProps {
 	/**
-	 * Canonical dither seed for this member — `ditherAvatarSeed({ id, email,
+	 * Canonical dither seed for this member, `ditherAvatarSeed({ id, email,
 	 * name })`, the precedence every other surface keys on. Pass it and the card
 	 * draws the SAME placeholder glyph as the account menu trigger. Omit it (the
 	 * public `/pass` page has no session) and the card falls back to the handle,
@@ -83,7 +83,7 @@ export interface WaitlistPassProps {
 	avatarSeed?: string | null;
 	/**
 	 * The member's own picture, if they have set one. It wins over the generative
-	 * glyph, exactly as it does in the account menu — the card should show the
+	 * glyph, exactly as it does in the account menu, the card should show the
 	 * same face the rest of the app shows them.
 	 */
 	avatarUrl?: string | null;
@@ -93,7 +93,7 @@ export interface WaitlistPassProps {
 	/**
 	 * Which tuning of the metal ring to paint. `"auto"` follows
 	 * `prefers-color-scheme`, which is wrong wherever the app has a manual theme
-	 * toggle that can disagree with the OS — both waitlist screens pass their
+	 * toggle that can disagree with the OS, both waitlist screens pass their
 	 * resolved theme instead. Kept as a prop rather than read from `next-themes`
 	 * here so the UI package stays consumer-agnostic.
 	 */
@@ -166,7 +166,7 @@ export const formatPassDate = (
 };
 
 /**
- * A LinkedIn share URL. Unlike x.com's intent endpoint it takes no text —
+ * A LinkedIn share URL. Unlike x.com's intent endpoint it takes no text,
  * LinkedIn composes the post from the target page's Open Graph tags, which is
  * exactly what `/pass` serves.
  */
@@ -211,7 +211,7 @@ export const waitlistShareText = (
 /**
  * The name line, scaled to the card. It starts at the `text-5xl` the hero was
  * always set in and steps down only as far as it has to, one line, until either
- * it fits or it hits the floor — at which point it wraps rather than shrinking
+ * it fits or it hits the floor, at which point it wraps rather than shrinking
  * into the body copy. A name is the one thing on this card that is not ours to
  * truncate, and "Bartholomew Featherstonehaugh" set at the same size as "Ana"
  * either overflowed the card or wrapped to three lines and pushed the footer
@@ -222,7 +222,7 @@ export const waitlistShareText = (
  * names, and the card is rendered at more than one width (the queue screen, the
  * public `/pass` page, the desktop panel).
  *
- * Exported for the pass's OTHER faces (`tier-pass.tsx`) — not because a second
+ * Exported for the pass's OTHER faces (`tier-pass.tsx`), not because a second
  * card wants a different ramp, but because `pass-studio`'s painters reproduce
  * this exact loop with `measureText` standing in for `scrollWidth`, so a face
  * that fitted its type any other way would silently disagree with its own
@@ -263,7 +263,7 @@ export function AutoFitText({
 			if (available === 0) {
 				return;
 			}
-			// Measure on one line at every step — a wrapped line always "fits" by
+			// Measure on one line at every step, a wrapped line always "fits" by
 			// width, so there would be nothing left to measure against.
 			node.style.whiteSpace = "nowrap";
 			let size = maxPx;
@@ -276,7 +276,7 @@ export function AutoFitText({
 				node.style.setProperty("--fit-font-size", `${size}px`);
 			}
 			const overflowsAtFloor = node.scrollWidth > available;
-			// Only `whiteSpace` is dropped — the class owns it. `fontSize` is LEFT
+			// Only `whiteSpace` is dropped, the class owns it. `fontSize` is LEFT
 			// on the node at the size just measured, because it is also what the
 			// next render writes: clearing it made the element inherit 16px and
 			// stay there, since React sees its own unchanged `fontSize` prop and
@@ -321,7 +321,7 @@ export function WaitlistPass({
 	username,
 }: WaitlistPassProps) {
 	const displayName = name?.trim() || (username ? `@${username}` : "Member");
-	// When there is no name the hero falls back to the handle — which is right on
+	// When there is no name the hero falls back to the handle, which is right on
 	// the public `/pass` page, where there is no session to read a name from. What
 	// is never right is printing it TWICE: a card reading "@jay" over "@jay" looks
 	// like a rendering fault, and it is reachable on the live queue too, for the
@@ -339,12 +339,12 @@ export function WaitlistPass({
 	// different questions.
 	//
 	// The backdrop follows the HANDLE first: it is the name the member chose, so
-	// claiming one has to repaint the card — that moment is the whole reward of
+	// claiming one has to repaint the card, that moment is the whole reward of
 	// reserving a handle, and a card that did not change would read as the claim
 	// not having worked.
 	const backdropSeed = passBackdropSeed({ name, username });
 	// The glyph in the circle follows the canonical avatar seed (id, then email,
-	// then name) so it is the SAME placeholder the account menu trigger draws —
+	// then name) so it is the SAME placeholder the account menu trigger draws,
 	// an avatar that disagreed with the one in the corner of the app would read
 	// as two different people. Falls back to the handle on the public `/pass`
 	// page, which has no session to key on.
@@ -389,7 +389,7 @@ export function WaitlistPass({
 					{/* Wordmark left, join date right. The serial and the "early
 				    access" line are gone: neither is something the owner or a
 				    reader of a shared card ever needs, and they were crowding
-				    the one thing the header should carry — whose card this is
+				    the one thing the header should carry, whose card this is
 				    and how long they have been here. */}
 					<div className="flex items-center justify-between gap-3">
 						<span className="flex items-center gap-2">
@@ -402,7 +402,7 @@ export function WaitlistPass({
 					</div>
 
 					<div className="flex min-w-0 flex-1 flex-col justify-end gap-1.5">
-						{/* The member's glyph, in a circle, directly above their name — the
+						{/* The member's glyph, in a circle, directly above their name, the
 					    shape a reader already knows means "this person". The ring and
 					    the tinted disc under it are what keep it legible against a
 					    shader backdrop that is itself in the glyph's own hue. */}
@@ -445,7 +445,7 @@ export function WaitlistPass({
 
 					{/* Position alone. Value above its label, sentence case: the
 				    number is the fact worth reading and the word only says which
-				    fact it is. Referrals moved off the card — it is a private
+				    fact it is. Referrals moved off the card, it is a private
 				    number about your own account, not something to hand to
 				    everyone who sees a shared pass. */}
 					{showPosition ? (

@@ -96,7 +96,7 @@ function SetupStatus({
 	return (
 		<div
 			className={cn(
-				"flex items-center gap-3 rounded-xl border border-border/50 bg-muted/30 px-3 py-2.5",
+				"flex items-center gap-3 rounded-xl bg-muted/50 px-3 py-2.5",
 				muted && "text-muted-foreground"
 			)}
 		>
@@ -179,12 +179,18 @@ function LocalCoreSetupDialog({
 						</div>
 
 						<DialogFooter className="sm:justify-between">
-							<Button onClick={onUseCloud} type="button" variant="ghost">
+							<Button
+								onClick={onUseCloud}
+								radius="pill"
+								type="button"
+								variant="ghost"
+							>
 								{t("login.use-cloud", "Use Ryu Cloud instead")}
 							</Button>
 							{state.phase === "waiting" ? (
 								<Button
 									onClick={onDownloadCoreAgain}
+									radius="pill"
 									type="button"
 									variant="outline"
 								>
@@ -192,7 +198,11 @@ function LocalCoreSetupDialog({
 								</Button>
 							) : null}
 							{state.phase === "error" ? (
-								<Button onClick={onOpenCoreDownloads} type="button">
+								<Button
+									onClick={onOpenCoreDownloads}
+									radius="pill"
+									type="button"
+								>
 									{t("login.open-core-downloads", "Open Core downloads")}
 								</Button>
 							) : null}
@@ -255,6 +265,7 @@ function DeviceAuthAction({
 				<Button
 					className="w-full"
 					onClick={onOpenVerification}
+					radius="pill"
 					size="lg"
 					variant="mono"
 				>
@@ -265,6 +276,7 @@ function DeviceAuthAction({
 				<Button
 					className="w-full"
 					onClick={copyVerificationLink}
+					radius="pill"
 					size="lg"
 					variant="outline"
 				>
@@ -293,7 +305,13 @@ function DeviceAuthCancel({ onCancel }: Pick<LoginViewProps, "onCancel">) {
 	}, []);
 
 	return visible ? (
-		<Button onClick={onCancel} size="sm" type="button" variant="ghost">
+		<Button
+			onClick={onCancel}
+			radius="pill"
+			size="sm"
+			type="button"
+			variant="ghost"
+		>
 			{t("common.cancel", "Cancel")}
 		</Button>
 	) : null;
@@ -413,6 +431,7 @@ export function LoginView({
 							<Button
 								className="w-full"
 								onClick={onSignIn}
+								radius="pill"
 								size="lg"
 								variant="mono"
 							>
@@ -423,6 +442,7 @@ export function LoginView({
 									className="w-full"
 									disabled={guestLoading}
 									onClick={onContinueAsGuest}
+									radius="pill"
 									size="lg"
 									variant="outline"
 								>
@@ -451,6 +471,7 @@ export function LoginView({
 									{onRetry ? (
 										<Button
 											onClick={onRetry}
+											radius="pill"
 											size="sm"
 											type="button"
 											variant="outline"

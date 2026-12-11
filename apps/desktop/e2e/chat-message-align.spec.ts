@@ -1,7 +1,7 @@
 // Real-browser spec for how a USER turn sits in the transcript column
 // (`packages/blocks/src/desktop/agent-elements/message-list.tsx`), reusing the
 // chat-scroll story because it mounts the REAL `AgentChat` the way ChatPage does
-// — including `currentUser`. Since 3cf89b6e68 (P3, quiet transcript) a
+// including `currentUser`. Since 3cf89b6e68 (P3, quiet transcript) a
 // one-to-one chat shows no avatars, so the user's bubble is the turn's
 // right-most element.
 //
@@ -30,7 +30,7 @@ test.describe.configure({ timeout: 90_000 });
 
 const STORY_URL = "/chat-scroll-story.html";
 
-/** `TURN_COUNT * 2` in the story — a user + assistant message per turn. */
+/** `TURN_COUNT * 2` in the story, a user + assistant message per turn. */
 const HISTORY_MESSAGE_COUNT = "80";
 
 /** Sub-pixel rounding between two independently-laid-out columns. */
@@ -55,14 +55,14 @@ async function edges(page: Page) {
 		const left = (el: Element | null | undefined) =>
 			el ? el.getBoundingClientRect().left : Number.NaN;
 		const row = [...document.querySelectorAll(".group\\/user-message")].at(-1);
-		// The composer's own centered column — the box whose edges the transcript
+		// The composer's own centered column, the box whose edges the transcript
 		// is supposed to match.
 		const composer = document.querySelector("textarea")?.closest("div.mx-auto");
 		// The bubble itself, not the row: its left edge is the one the toolbar has
 		// to meet. Selected by `data-testid`, not `data-slot`: the bubble is a
 		// `BubbleContent` primitive now, and `data-slot="bubble-content"` is what
 		// the `muted` variant's `*:data-[slot=bubble-content]:bg-muted` selector
-		// paints through — so the slot belongs to the primitive and the test hook
+		// paints through, so the slot belongs to the primitive and the test hook
 		// has to be its own attribute.
 		const bubble = row?.querySelector('[data-testid="user-message-bubble"]');
 		// First control in the user turn's hover toolbar. Selected by data-slot,

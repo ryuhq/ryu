@@ -14,7 +14,7 @@
 
 use super::{
     exit_link::{run_link, LinkShared, CONNECT_TIMEOUT, LATENCY_UNKNOWN},
-    private_link,
+    link_gate, private_link,
     scope::RouteScope,
     ENABLED_PREF_KEY, MODEL_NODES_PREF_KEY, ROUTE_PATH,
 };
@@ -165,17 +165,52 @@ pub(crate) async fn status(preferences: &PreferencesStore) -> ExitStatus {
     }
 }
 
-/// Reject targets whose URL is not an absolute http(s) base.
+/// The refusal for a node list that is too long or holds an unusable entry.
+const INVALID_LIST: &str = "invalid node list";
+/// The refusal for an address that is more than a plain base. Fixed text: the
+/// address itself, which may hold a secret, is never repeated.
+const INVALID_ADDRESS: &str =
+    "a node address must be plain http or https, without a user name, a password, a query or a fragment";
+
+/// Whether a node address is an absolute http(s) base and nothing more: no
+/// user name, no password, no query and no fragment. The address is shown in
+/// link errors and kept as the node's id, so it must not be able to carry a
+/// secret, and it is joined with a path as text, so a fragment would swallow
+/// that path. An `@` anywhere is refused too: the address is used as typed,
+/// and what stands before an `@` is user information whether or not it
+/// parses as empty.
+fn plain_base(address: &str) -> bool {
+    !address.contains('@')
+        && url::Url::parse(address).is_ok_and(|url| {
+            matches!(url.scheme(), "http" | "https")
+                && url.host_str().is_some()
+                && url.query().is_none()
+                && url.fragment().is_none()
+                && url.username().is_empty()
+                && url.password().is_none()
+        })
+}
+
+/// Reject targets whose URL is not a plain http(s) base (see [`plain_base`]).
 fn valid_target(target: &ExitTarget) -> bool {
     !target.node_id.trim().is_empty()
         && target.node_id.len() <= 128
         && !target.token.trim().is_empty()
-        && url::Url::parse(&target.url).is_ok_and(|url| {
-            matches!(url.scheme(), "http" | "https")
-                && url.host_str().is_some()
-                && url.query().is_none()
-                && url.username().is_empty()
-        })
+        && plain_base(&target.url)
+}
+
+/// Why a request's node list is refused, if it is.
+fn refusal(targets: &[ExitTarget]) -> Option<&'static str> {
+    if targets.len() > MAX_NODES {
+        return Some(INVALID_LIST);
+    }
+    if !targets.iter().all(|target| plain_base(&target.url)) {
+        return Some(INVALID_ADDRESS);
+    }
+    if !targets.iter().all(valid_target) {
+        return Some(INVALID_LIST);
+    }
+    None
 }
 
 /// A node to tell to return to its own network.
@@ -238,13 +273,13 @@ pub(crate) async fn configure(
     device_name: Option<String>,
     targets: Vec<ExitTarget>,
 ) -> Result<(), String> {
-    if targets.len() > MAX_NODES || !targets.iter().all(valid_target) {
-        return Err("invalid node list".to_owned());
+    if let Some(reason) = refusal(&targets) {
+        return Err(reason.to_owned());
     }
     let chosen = model_nodes(preferences).await;
     let plan = plan(enable, targets, &chosen);
     if plan.model_nodes.len() > MAX_NODES {
-        return Err("invalid node list".to_owned());
+        return Err(INVALID_LIST.to_owned());
     }
     preferences
         .set(ENABLED_PREF_KEY, if enable { "true" } else { "false" })
@@ -345,31 +380,29 @@ fn apply(enable: bool, plan: Plan) -> Result<HashMap<String, Detach>, String> {
 async fn send_detaches(detach: HashMap<String, Detach>) {
     let direct = reqwest::Client::new();
     for target in detach.into_values() {
-        let client = match target.scope {
-            RouteScope::All => direct.clone(),
-            // A self-hosted computer's credential never leaves the tailnet.
-            RouteScope::Models => {
-                match tokio::time::timeout(CONNECT_TIMEOUT, private_link::client(&target.url)).await
-                {
-                    Ok(Ok(client)) => client,
-                    Ok(Err(error)) => {
-                        tracing::debug!("local egress: detach skipped: {error}");
-                        continue;
-                    }
-                    Err(_) => {
-                        tracing::debug!("local egress: detach skipped: timed out");
-                        continue;
-                    }
+        let url = format!("{}{ROUTE_PATH}", target.url.trim_end_matches('/'));
+        match target.scope {
+            RouteScope::All => {
+                let request = direct
+                    .delete(url)
+                    .bearer_auth(target.token)
+                    .timeout(CONNECT_TIMEOUT)
+                    .send();
+                if let Err(error) = request.await {
+                    tracing::debug!("local egress: detach request failed: {error}");
                 }
             }
-        };
-        let request = client
-            .delete(format!("{}{ROUTE_PATH}", target.url.trim_end_matches('/')))
-            .bearer_auth(target.token)
-            .timeout(CONNECT_TIMEOUT)
-            .send();
-        if let Err(error) = request.await {
-            tracing::debug!("local egress: detach request failed: {error}");
+            // A self-hosted computer's credential goes out under the same
+            // gate as its link: over the tailnet, and without TLS only on a
+            // socket the Tailscale on this computer has proven.
+            RouteScope::Models => {
+                let sending = private_link::delete(&url, &target.token, link_gate::SYSTEM);
+                match tokio::time::timeout(CONNECT_TIMEOUT, sending).await {
+                    Ok(Ok(_)) => {}
+                    Ok(Err(error)) => tracing::debug!("local egress: detach skipped: {error}"),
+                    Err(_) => tracing::debug!("local egress: detach skipped: timed out"),
+                }
+            }
         }
     }
 }

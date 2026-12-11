@@ -1,7 +1,7 @@
 //! Authoring for **user-root** output styles: create, update, delete, and fork.
 //!
-//! There is exactly one write target — `<claude-dir>/output-styles/<id>.md`
-//! ([`crate::user_output_styles_dir`]) — and every function here resolves against it.
+//! There is exactly one write target, `<claude-dir>/output-styles/<id>.md`
+//! ([`crate::user_output_styles_dir`]), and every function here resolves against it.
 //! That is not a simplification, it is the rule design §6 states: a plugin style lives
 //! in a signed package (which, for a built-in, is not even on the user's machine), a
 //! managed style belongs to an administrator, and a project style belongs to the repo.
@@ -45,7 +45,7 @@ pub fn validate_id(id: &str) -> std::io::Result<()> {
 
 /// Sanitize a display name into one safe path segment. Keeps alphanumerics, `-`, `_`,
 /// `.`; collapses everything else to a dash; trims leading/trailing dashes and dots.
-/// Returns `None` when nothing safe remains — mirrors `ryu_skills::store::sanitize_slug`
+/// Returns `None` when nothing safe remains, mirrors `ryu_skills::store::sanitize_slug`
 /// so an id derived from a name means the same thing in both libraries.
 pub fn sanitize_slug(raw: &str) -> Option<String> {
     let cleaned: String = raw
@@ -146,7 +146,7 @@ pub fn build_output_style_md(
         }
     }
 
-    // `false` is the documented default, so the key is dropped rather than written —
+    // `false` is the documented default, so the key is dropped rather than written,
     // a hand-edited style should stay as small as the one in design §1.
     if draft.keep_coding_instructions {
         map.insert("keep-coding-instructions".to_owned(), Value::from(true));
@@ -178,7 +178,7 @@ pub struct WriteResult {
 /// Error from a write.
 pub enum CreateError {
     /// A user-root style with this id already exists. Only [`create_style`] and
-    /// [`fork_style`] can hit it — [`update_style`] overwrites by definition.
+    /// [`fork_style`] can hit it, [`update_style`] overwrites by definition.
     Conflict(String),
     /// The draft is malformed (missing name, unusable slug, or the rendered file does
     /// not round-trip through the parser).
@@ -232,7 +232,7 @@ pub fn create_style(draft: &OutputStyleDraft) -> Result<WriteResult, CreateError
 ///
 /// When `id` names a user style this is an in-place edit that preserves the file's
 /// unmanaged frontmatter keys. When it names a plugin / project / managed style, the
-/// write still lands in the user root — i.e. **this is the fork** (design §6), and the
+/// write still lands in the user root, i.e. **this is the fork** (design §6), and the
 /// caller should tell the user so. Pass the effective source (from
 /// [`crate::OutputStyleRegistry::source_of`]) as `inherit_from` in that case so the
 /// forked copy keeps the original's unmanaged keys instead of silently dropping them.
@@ -257,7 +257,7 @@ pub fn update_style(
 /// Copy a style verbatim into the user root under the **same id** (design §6).
 ///
 /// Keeping the id is what makes the fork take effect: User outranks Plugin, so the
-/// copy shadows the original everywhere — the picker, the selection, the injection —
+/// copy shadows the original everywhere, the picker, the selection, the injection,
 /// without the user having to re-select anything. It follows that a second fork of the
 /// same id is [`CreateError::Conflict`]: the fork already exists and already wins, and
 /// the honest action is to edit it.
@@ -279,7 +279,7 @@ pub fn fork_style(id: &str, source: &str) -> Result<WriteResult, CreateError> {
 /// Delete a user-root style. Returns `false` when there was no such file.
 ///
 /// Only the user root is touched, so deleting a *forked* style un-shadows the plugin
-/// original rather than removing it — which is the desired "revert to the shipped
+/// original rather than removing it, which is the desired "revert to the shipped
 /// version" behaviour and the reason a delete never needs a separate revert action.
 /// A style whose id lives in some other tier is therefore a no-op here, and reported
 /// as one instead of as success.

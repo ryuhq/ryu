@@ -260,7 +260,7 @@ interface UseDataGridProps<TData>
 	/**
 	 * Insert `count` rows at `index` in `data` (Insert row above/below,
 	 * Duplicate rows, and undo of a delete). Without `source` the rows are
-	 * empty; with it they copy `source` — keeping each row's identity when
+	 * empty; with it they copy `source`, keeping each row's identity when
 	 * `restore` is set, otherwise as new rows. Return the inserted rows' ids
 	 * (as `getRowId` reports them) to make the insert undoable.
 	 */

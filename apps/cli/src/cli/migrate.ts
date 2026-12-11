@@ -1,4 +1,4 @@
-// `ryu migrate …` — move an existing agent setup into Ryu in one command.
+// `ryu migrate …`: move an existing agent setup into Ryu in one command.
 //
 // The command is a thin, scriptable front end over Core's setup importer
 // (`POST /api/import/scan` → `POST /api/import/run`). Core owns detection,
@@ -24,6 +24,7 @@ import {
 	statusLabel,
 } from "./migrate-render.ts";
 import {
+	asPlainFolderScan,
 	CORE_SOURCE_IDS,
 	ITEM_KINDS,
 	type ItemKind,
@@ -52,11 +53,13 @@ async function scanFolder(ctx: CliContext, path: string): Promise<Scan> {
 	if (!ctx.api.call) {
 		throw new Error(tr("This command requires the live Core client."));
 	}
-	return scanSchema.parse(
-		await ctx.api.call(ctx.target, "/api/import/scan", {
-			method: "POST",
-			body: { path },
-		})
+	return asPlainFolderScan(
+		scanSchema.parse(
+			await ctx.api.call(ctx.target, "/api/import/scan", {
+				method: "POST",
+				body: { path },
+			})
+		)
 	);
 }
 
@@ -101,7 +104,9 @@ function candidatesFor(source: SourceId, path: string | null): string[] {
 	if (path) {
 		return [path === "." ? process.cwd() : path];
 	}
-	return SOURCES[source].defaults.map((p) => (p === "." ? process.cwd() : p));
+	// No source defaults to the working folder any more (only the framework
+	// sources did); the defaults are home folders.
+	return [...SOURCES[source].defaults];
 }
 
 /** The CLI source id for a source Core reported (`claude-ai` → `claude`). */
@@ -349,7 +354,7 @@ async function detectAll(ctx: CliContext): Promise<number> {
 	}
 	if (found.length === 0) {
 		ctx.io.out(
-			`${tf("No OpenClaw or Hermes home, and no Mastra or LangChain project in {cwd}.", { cwd: process.cwd() })}\n${MIGRATE_USAGE}\n`
+			`${tf("No OpenClaw or Hermes home, and no other setup to migrate in {cwd}.", { cwd: process.cwd() })}\n${MIGRATE_USAGE}\n`
 		);
 		return 0;
 	}
@@ -363,12 +368,12 @@ async function detectAll(ctx: CliContext): Promise<number> {
 }
 
 const MIGRATE_USAGE =
-	"ryu migrate [chatgpt|claude|openclaw|hermes|muse|mastra|langchain|dots] [path] [--dry-run] [--yes] [--only kinds] [--secrets] [--json]";
+	"ryu migrate [chatgpt|claude|openclaw|hermes|openbot|muse|dots] [path] [--dry-run] [--yes] [--only kinds] [--secrets] [--json]";
 
 export const migrateCommand: Command = {
 	name: "migrate",
 	summary:
-		"Migrate chats, projects, agents, memory, skills, and MCP servers from ChatGPT, Claude, OpenClaw, Hermes, Muse, Mastra, LangChain, or Dots",
+		"Migrate chats, projects, agents, memory, skills, and MCP servers from ChatGPT, Claude, OpenClaw, Hermes, Muse, or Dots",
 	usage: MIGRATE_USAGE,
 	run: async (ctx) => {
 		const args = parseMigrateArgs(ctx.rawArgs);

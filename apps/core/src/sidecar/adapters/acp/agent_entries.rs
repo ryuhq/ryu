@@ -37,7 +37,7 @@ pub struct AcpAgentEntry {
     pub gateway_bypass: bool,
     /// GitHub-release archive spec (legacy goose path via `archive_agent`).
     pub archive_spec: Option<crate::sidecar::agents::archive_agent::ArchiveAgentSpec>,
-    /// Registry `binary` distribution — full archive extracted under `~/.ryu/agents/<id>`.
+    /// Registry `binary` distribution: full archive extracted under `~/.ryu/agents/<id>`.
     pub direct_archive: Option<crate::sidecar::agents::acp_registry::DirectArchiveDist>,
     /// Latest bridge version from the official ACP registry CDN.
     pub bridge_version: Option<String>,

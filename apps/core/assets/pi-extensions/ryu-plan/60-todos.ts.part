@@ -1,0 +1,39 @@
+// Fragment of ryu-plan.ts, built by tools/build-ryu-plan.mjs; not a module on its own.
+// ── Tool result rendering ───────────────────────────────────────────────────
+
+/** A to-do row, as the desktop's `TodoTool` reads it off `input.todos`. */
+interface TodoItem {
+	activeForm?: string;
+	content: string;
+	status: "pending" | "in_progress" | "completed";
+}
+
+/** The to-do statuses. A `StringEnum`, never `Type.Union` — see below. */
+const TODO_STATUSES = ["pending", "in_progress", "completed"] as const;
+
+/** Glyphs for the model-facing echo of the list. The desktop renders its own. */
+const TODO_GLYPHS = {
+	completed: "[x]",
+	in_progress: "[~]",
+	pending: "[ ]",
+} satisfies Record<TodoItem["status"], string>;
+
+/**
+ * The last list written this session, echoed back so a follow-up TodoWrite can
+ * be reasoned about against it. Display/context only — the desktop reads
+ * `input.todos`, never this.
+ */
+let lastTodos: TodoItem[] = [];
+
+/** Render the list for the model. The desktop ignores tool output entirely. */
+function renderTodos(todos: TodoItem[]): string {
+	if (todos.length === 0) {
+		return "The to-do list is now empty.";
+	}
+	const done = todos.filter((t) => t.status === "completed").length;
+	const lines = todos.map(
+		(t) => `${TODO_GLYPHS[t.status] ?? "[ ]"} ${t.content}`
+	);
+	return `${done}/${todos.length} done\n${lines.join("\n")}`;
+}
+

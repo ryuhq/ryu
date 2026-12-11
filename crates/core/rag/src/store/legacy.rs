@@ -151,7 +151,7 @@ impl RetrievalStore {
         Ok(())
     }
 
-    /// Attribute pre-tenancy MEMORY chunks to the local owner once the node binds —
+    /// Attribute pre-tenancy MEMORY chunks to the local owner once the node binds,
     /// the retrieval twin of `MemoryStore::backfill` / `ConversationStore::backfill_tenancy`.
     ///
     /// Memory chunks indexed before the `owner_user_id` denorm existed carry NULL
@@ -201,17 +201,17 @@ impl RetrievalStore {
     }
 
     /// Attribute pre-tenancy OKF SPACE chunks to the node's org once the node
-    /// binds — the twin of [`Self::backfill_memory_owner`] for `ChunkSource::Space`.
+    /// binds, the twin of [`Self::backfill_memory_owner`] for `ChunkSource::Space`.
     ///
     /// OKF chunks ingested before the `owner_org_id`/`visibility` denorm existed
     /// carry NULL/NULL (the old "bare unowned = shared" fallback `space_tenancy_allows`
     /// used to honor). Under the fail-closed default a bare-unowned chunk is now
     /// HIDDEN, so this stamps every unowned chunk that [`ingest_okf_bundle`]
-    /// actually produced (identified via its `okf_chunks` sidecar row — the only
+    /// actually produced (identified via its `okf_chunks` sidecar row, the only
     /// reliable signal that a NULL-owner Space chunk is genuinely OKF/node-shared
     /// rather than a legacy manually-indexed chunk of unknown provenance) to the
     /// node's org at `visibility = "org"`. Non-OKF unowned Space chunks are left
-    /// alone — deliberately fail-closed, exactly as the memory backfill fails
+    /// alone, deliberately fail-closed, exactly as the memory backfill fails
     /// closed for a bound node with no resolvable account. `owner` is `None` on an
     /// unbound node (or bound with no signed-in account) → skip, byte-identical.
     /// Idempotent via its own marker row in `retrieval_meta`.

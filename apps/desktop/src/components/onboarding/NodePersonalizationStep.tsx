@@ -6,7 +6,7 @@ import {
 } from "@ryu/blocks/desktop/onboarding-shell.tsx";
 import { useLiteralMessages } from "@ryu/i18n/react";
 import { Label } from "@ryu/ui/components/label.tsx";
-import { RadioGroup, RadioGroupItem } from "@ryu/ui/components/radio-group.tsx";
+import { RadioGroup, RadioGroupCard } from "@ryu/ui/components/radio-group.tsx";
 import { Textarea } from "@ryu/ui/components/textarea.tsx";
 import { useState } from "react";
 import {
@@ -126,30 +126,25 @@ export function NodePersonalizationStep({
 					value={setupKind ?? ""}
 				>
 					{(["personal", "team"] as const).map((kind) => {
-						const id = `onboarding-node-${kind}`;
 						const copy = SETUP_KIND_COPY[kind];
 						return (
-							<div
-								className="flex items-start gap-3 rounded-lg p-3 transition-colors duration-150 hover:bg-muted hover:duration-0 has-[[data-state=checked]]:bg-accent"
+							<RadioGroupCard
+								data-testid={`onboarding-node-${kind}`}
 								key={kind}
+								value={kind}
 							>
-								<RadioGroupItem aria-label={copy.label} id={id} value={kind} />
-								<div className="flex min-w-0 flex-1 items-start gap-3">
-									<HugeiconsIcon
-										className="mt-0.5 shrink-0 text-muted-foreground"
-										icon={kind === "team" ? Building03Icon : UserIcon}
-										size={16}
-									/>
-									<div className="min-w-0 space-y-1">
-										<Label htmlFor={id} variant="choice">
-											{copy.label}
-										</Label>
-										<p className="text-detail text-muted-foreground">
-											{copy.description}
-										</p>
-									</div>
-								</div>
-							</div>
+								<HugeiconsIcon
+									className="mt-0.5 shrink-0 text-muted-foreground group-data-checked/radio-card:text-foreground"
+									icon={kind === "team" ? Building03Icon : UserIcon}
+									size={20}
+								/>
+								<span className="block min-w-0 space-y-1">
+									<span className="block font-medium text-sm">{tl(copy.label)}</span>
+									<span className="block text-detail text-muted-foreground">
+										{tl(copy.description)}
+									</span>
+								</span>
+							</RadioGroupCard>
 						);
 					})}
 				</RadioGroup>

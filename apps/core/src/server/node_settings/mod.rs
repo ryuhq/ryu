@@ -10,6 +10,8 @@ mod preference_writes;
 pub(in crate::server) use preference_writes::*;
 mod safe_mode;
 pub(in crate::server) use safe_mode::*;
+mod network_status;
+pub(in crate::server) use network_status::*;
 mod email_transport;
 pub(in crate::server) use email_transport::*;
 mod alert_delivery_targets;

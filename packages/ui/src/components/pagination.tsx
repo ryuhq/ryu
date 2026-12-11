@@ -91,7 +91,6 @@ function PaginationPrevious({
 				className="rtl:rotate-180"
 				data-icon="inline-start"
 				icon={ArrowLeft01Icon}
-				strokeWidth={2}
 			/>
 			<span className="hidden sm:block">{localizedText}</span>
 		</PaginationLink>
@@ -117,7 +116,6 @@ function PaginationNext({
 				className="rtl:rotate-180"
 				data-icon="inline-end"
 				icon={ArrowRight01Icon}
-				strokeWidth={2}
 			/>
 		</PaginationLink>
 	);
@@ -137,7 +135,7 @@ function PaginationEllipsis({
 			data-slot="pagination-ellipsis"
 			{...props}
 		>
-			<HugeiconsIcon icon={MoreHorizontalCircle01Icon} strokeWidth={2} />
+			<HugeiconsIcon icon={MoreHorizontalCircle01Icon} />
 			<span className="sr-only">More pages</span>
 		</span>
 	);

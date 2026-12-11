@@ -24,7 +24,7 @@ const MAX_NAME_CHARS: usize = 80;
 const MAX_SLUG_CHARS: usize = 60;
 
 /// One learned skill already in the library: its id plus the front-matter name
-/// and description (empty when the file could not be read or parsed — the slug
+/// and description (empty when the file could not be read or parsed, the slug
 /// still counts as taken).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LearnedSkill {

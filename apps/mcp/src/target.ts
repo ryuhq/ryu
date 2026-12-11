@@ -7,8 +7,8 @@
 //
 // The token now falls back to the one Core mints at `<ryu_home>/node-auth.token`
 // (see `resolveLocalNodeToken`). Core authenticates its local API by default, so
-// an MCP server launched by hand — not spawned by Core, and therefore not
-// inheriting `RYU_TOKEN` — would otherwise 401 on every call.
+// an MCP server launched by hand, not spawned by Core, and therefore not
+// inheriting `RYU_TOKEN`, would otherwise 401 on every call.
 
 import type { ApiTarget } from "@ryuhq/core-client/client";
 import { resolveLocalNodeToken } from "@ryuhq/core-client/node-token";

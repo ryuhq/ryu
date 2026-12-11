@@ -145,7 +145,7 @@ pub(super) async fn handle_permission_request(
         }
     } else {
         // Headless: approve once so tool use works
-        // without a UI — only what `route_permission`
+        // without a UI, only what `route_permission`
         // let through (a clean scan; for shell, a
         // readable command in a trusted workspace).
         // Never an "always" option: an unattended run

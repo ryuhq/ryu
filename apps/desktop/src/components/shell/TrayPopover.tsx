@@ -170,7 +170,7 @@ export function TrayProgressLine({ percent }: { percent: number | null }) {
 		"--desktop-inline4-width": `${percent}%`,
 	};
 	return (
-		<div className="relative mt-0.5 mb-1 h-0.5 overflow-hidden bg-border">
+		<div className="relative mt-0.5 mb-1 h-0.5 overflow-hidden bg-track">
 			{percent === null ? (
 				<span className="t-progress-marquee" />
 			) : (

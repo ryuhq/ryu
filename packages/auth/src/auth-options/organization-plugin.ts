@@ -63,12 +63,12 @@ export const organizationPlugin = organization({
 	// back to 100.
 	membershipLimit: 100,
 	invitationLimit: 100,
-	// Organization identity verification — the blue check on the PUBLISHING
+	// Organization identity verification: the blue check on the PUBLISHING
 	// ORG. Declared here purely so the values come back OUT of Better Auth:
 	// its adapter's `transformOutput` iterates the DECLARED schema fields
 	// and copies only those, so an undeclared column exists on disk and is
 	// silently absent from `getFullOrganization` / `listOrganizations` /
-	// `useActiveOrganization` — which is how apps/web reads an org. The
+	// `useActiveOrganization`, which is how apps/web reads an org. The
 	// WRITE half is Mongoose's `organizationSchema` in
 	// `@ryu/db/models/control-plane.model`; neither declaration substitutes
 	// for the other and they must stay in step.
@@ -80,7 +80,7 @@ export const organizationPlugin = organization({
 	// client-side body schema outright and stripped by `parseInputData` even
 	// if it arrives anyway; only the admin decision path (control plane,
 	// Mongoose) can set it. `verificationTier` deliberately stays a plain
-	// string here — `ORG_VERIFICATION_TIERS` is enforced at the Mongoose
+	// string here, `ORG_VERIFICATION_TIERS` is enforced at the Mongoose
 	// write, and a second copy of the enum in the auth config is how the two
 	// vocabularies drift apart.
 	schema: {

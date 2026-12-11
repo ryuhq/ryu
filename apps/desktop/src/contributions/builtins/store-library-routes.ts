@@ -41,7 +41,7 @@ function library(props: ComponentProps<typeof LibraryPage> = {}): ReactNode {
 export function registerStoreLibraryExactRoutes(
 	exact: ExactRouteRegistrar
 ): void {
-	// Agents/Spaces/Workflows no longer have standalone list pages — they're
+	// Agents/Spaces/Workflows no longer have standalone list pages, they're
 	// consolidated into the unified Library; the bare routes redirect there.
 	exact("/agents", () => library({ initialSection: "agent" }));
 	exact("/engines", () => store({ initialSection: "engines" }));
@@ -64,7 +64,7 @@ export function registerStoreLibraryExactRoutes(
 	exact("/models", () => store({ initialSection: "models" }));
 	exact("/skills", () => store({ initialSection: "skills" }));
 	exact("/spaces", () => library({ initialSection: "space" }));
-	// Tools moved from the Store to the Library — same bare route, new home. Kept as
+	// Tools moved from the Store to the Library, same bare route, new home. Kept as
 	// `/tools` (not redirected to `/library/tools`) to match the other bare
 	// collection routes (`/spaces`, `/workflows`) and so every existing sidebar
 	// entry, palette command and deep link keeps working.
@@ -83,7 +83,7 @@ export function registerStoreLibraryExactRoutes(
 		})
 	);
 	// Apps + Extensions + Fleet all used to open the Store's "Added" section. That
-	// section is gone — it was a tab that was not a category — and its view is now
+	// section is gone (it was a tab that was not a category) and its view is now
 	// the shell's "Installed only" switch over a real realm. Each legacy route
 	// therefore opens the realm it actually meant, already narrowed to what is
 	// installed, instead of one undifferentiated list.
@@ -111,7 +111,7 @@ export function registerStoreLibraryExactRoutes(
 export function registerStorePatternRoutes(
 	pattern: PatternRouteRegistrar
 ): void {
-	// /store/mcp and /store/mcp/q/<query> — open the store's MCP catalog,
+	// /store/mcp and /store/mcp/q/<query>: open the store's MCP catalog,
 	// optionally pre-filtered. The integrations.sh MCP hand-off deep-links here so
 	// a directory entry lands on a real, installable registry match instead of an
 	// external docs page (openTab strips `?`, so the query rides as a path segment).
@@ -130,7 +130,7 @@ export function registerStorePatternRoutes(
 			initialQuery: query,
 		});
 	});
-	// /store/<section> — every other Store section (skills, engines, models, the
+	// /store/<section>: every other Store section (skills, engines, models, the
 	// legacy `account` alias, contributed `plugin:` tabs, …). StorePage resolves the
 	// section itself and falls back to Home, so callers never land on a blank tab.
 	pattern(STORE_SECTION, (tab) => {
@@ -143,7 +143,7 @@ export function registerStorePatternRoutes(
 export function registerLibraryPatternRoutes(
 	pattern: PatternRouteRegistrar
 ): void {
-	// /library/<section> — open the Library on a specific collection tab.
+	// /library/<section>: open the Library on a specific collection tab.
 	pattern(MEMORY_VIEW, (tab) => {
 		const view = tab.path.split("/")[3];
 		return withPageSkeleton(

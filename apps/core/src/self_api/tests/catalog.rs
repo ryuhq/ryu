@@ -154,7 +154,7 @@ fn git_and_workspace_reads_are_denied_and_their_writes_stay() {
 }
 
 /// EVERY denylist entry must be absent from the generated catalog, at every
-/// verb — this is the security contract.
+/// verb, this is the security contract.
 #[test]
 fn denylist_is_enforced_for_every_entry() {
     for prefix in DENIED_PREFIXES {
@@ -259,6 +259,12 @@ fn denylist_is_enforced_for_every_entry() {
         (
             "put",
             "/api/pi-config/providers/account-pools/agents/{agent_id}",
+        ),
+        // The check after a limit reset forgets an account's limit: for the
+        // owner only.
+        (
+            "post",
+            "/api/pi-config/providers/{id}/accounts/{account_id}/limit-recheck",
         ),
         ("post", "/api/pi-config/providers/openai/accounts/switch"),
         ("post", "/api/pi-config/providers/{id}/login"),

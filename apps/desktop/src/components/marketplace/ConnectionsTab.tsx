@@ -3,7 +3,7 @@
 // Marketplace → Connections: the global Composio surface. Browse the full
 // toolkit catalog, see which accounts are connected, connect new ones (OAuth via
 // Composio-managed auth), and drill into a toolkit's actions/triggers. Per the
-// connect-on-execute history, connecting here is the *proactive* path — the
+// connect-on-execute history, connecting here is the *proactive* path, the
 // agent editor then attaches already-connected toolkits per agent.
 //
 // All data lives in Core (`/api/composio/*`); this component is a thin GUI over

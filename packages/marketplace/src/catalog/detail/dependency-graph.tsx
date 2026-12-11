@@ -4,11 +4,11 @@
 // `requires.apps` resolved into the tree Core actually walks.
 //
 // A manifest names ids and nothing else ("@ryu/spaces", ">=1.2.0"), which is what
-// this tab used to render — a flat list of raw ids. That hid the two facts a
+// this tab used to render, a flat list of raw ids. That hid the two facts a
 // reader needs before clicking Install: how deep the chain goes (Core installs the
 // whole closure, `install_plugin_from_catalog` phase 1), and which of those are
 // already here versus arriving alongside (Core auto-enables them topologically,
-// `lifecycle::enable_app`). Neither is a new resolver — this is the same graph,
+// `lifecycle::enable_app`). Neither is a new resolver, this is the same graph,
 // shown before the click instead of after it.
 //
 // Live install/enable state crosses the HOST seam: a desktop store knows what its
@@ -36,7 +36,7 @@ export interface DependencyRecord {
 	enabled: boolean;
 	installed: boolean;
 	name: string;
-	/** This record's OWN direct dependencies — the edges that make the tree deep.
+	/** This record's OWN direct dependencies, the edges that make the tree deep.
 	 *  Without them the panel could only ever show one level. */
 	requires: { id: string; minVersion: string | null }[];
 }
@@ -47,8 +47,8 @@ export type DependencyLookup = (id: string) => DependencyRecord | null;
 
 const DependencyLookupContext = createContext<DependencyLookup | null>(null);
 
-/** Mount above the store surfaces so every detail view — catalog listing and
- *  installed app alike — resolves dependencies against the same node. */
+/** Mount above the store surfaces so every detail view, catalog listing and
+ *  installed app alike, resolves dependencies against the same node. */
 export function DependencyLookupProvider({
 	children,
 	lookup,
@@ -81,7 +81,7 @@ export interface DependencyNode {
 	/** `null` when the host has no record (or provided no lookup at all). */
 	record: DependencyRecord | null;
 	/** True when this id already appeared earlier in the tree. Expanded once, then
-	 *  referenced — a diamond is normal in this graph and re-expanding it would
+	 *  referenced, a diamond is normal in this graph and re-expanding it would
 	 *  render the same subtree several times and inflate every count. */
 	repeated: boolean;
 }
@@ -145,7 +145,7 @@ export function resolveDependencyTree(
 
 /** How the resolved tree splits by what enabling this listing would actually do. */
 export interface DependencyTally {
-	/** Already enabled — nothing happens to these. */
+	/** Already enabled: nothing happens to these. */
 	alreadyEnabled: number;
 	/** Installed but off; enabling this turns them on. */
 	toEnable: number;
@@ -175,7 +175,7 @@ export function tallyDependencies(
 			tally.toEnable += 1;
 		} else {
 			// No record = the host has never seen this id, so the catalog fetches it
-			// at install time — same outcome for the reader as a known-but-absent one.
+			// at install time, same outcome for the reader as a known-but-absent one.
 			tally.toInstall += 1;
 		}
 		const nested = tallyDependencies(node.children);
@@ -252,7 +252,7 @@ function summarize(
 		: head;
 }
 
-/** Per-row state pill. Nothing is rendered when there is no lookup — a surface
+/** Per-row state pill. Nothing is rendered when there is no lookup, a surface
  *  that cannot see the node must not guess at install state. */
 function DependencyStatus({
 	node,
@@ -350,7 +350,7 @@ export function RequiredPluginsSection({
 }: {
 	apps: readonly DeclaredDependency[];
 	/** Render the resolved TREE. Without it the section keeps the one fact a
-	 *  non-technical reader needs — "installing X also installs 3 other apps" —
+	 *  non-technical reader needs, "installing X also installs 3 other apps",
 	 *  and drops the nested rows plus the sentence explaining what indentation
 	 *  means. The summary is the same computation either way, so the simple view
 	 *  is not a lossy approximation of the tree; it is the tree's own conclusion. */

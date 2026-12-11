@@ -366,6 +366,17 @@ async fn run_turn_config(
     turn: AcpTurnConfig,
     workspace: WorkspaceAutonomy,
 ) -> (Vec<String>, Vec<AcpEvent>) {
+    run_turn_config_advertised(turn, workspace, Vec::new()).await
+}
+
+/// [`run_turn_config`] for a session whose agent published `advertised` as its
+/// config options. Returns the methods the fake agent received and the events
+/// Core emitted.
+pub(super) async fn run_turn_config_advertised(
+    turn: AcpTurnConfig,
+    workspace: WorkspaceAutonomy,
+    advertised: Vec<SessionConfigOption>,
+) -> (Vec<String>, Vec<AcpEvent>) {
     let node = resolve_in_path("node").expect("Node is required for ACP wire regression tests");
     let dir = tempfile::tempdir().unwrap();
     let script = dir.path().join("agent.js");
@@ -388,7 +399,16 @@ async fn run_turn_config(
                 cx.send_request(ryu_initialize_request())
                     .block_task()
                     .await?;
-                apply_turn_config(cx, SessionId::new("session"), &turn, &workspace, &tx).await;
+                let mut advertised = advertised;
+                apply_turn_config(
+                    cx,
+                    SessionId::new("session"),
+                    &turn,
+                    &workspace,
+                    &mut advertised,
+                    &tx,
+                )
+                .await;
                 Ok(())
             }),
     )

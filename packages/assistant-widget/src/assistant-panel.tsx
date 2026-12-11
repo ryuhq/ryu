@@ -45,8 +45,8 @@ export interface AssistantPanelProps extends RuntimeSetupProps {
 
 /**
  * The public assistant body: the same `RyuAssistantChat` floating surface Desktop
- * renders (quiet title row, transcript, minimal composer). Public-only concerns —
- * runtime choice, setup, and page context — use Desktop's slots for the same jobs:
+ * renders (quiet title row, transcript, minimal composer). Public-only concerns,
+ * runtime choice, setup, and page context, use Desktop's slots for the same jobs:
  * the header settings button, the composer prompt, and composer context chips.
  * Where prompts go is said once, in each runtime's description in the settings
  * popover, rather than in a footer under every conversation. Errors arrive as

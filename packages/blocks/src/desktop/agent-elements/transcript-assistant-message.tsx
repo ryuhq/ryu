@@ -3,6 +3,7 @@ import type React from "react";
 import { memo, useMemo } from "react";
 import { AssistantParts } from "./assistant-parts.tsx";
 import type { AssistantPartsProps } from "./assistant-parts-types.ts";
+import { nextTurnTimeMs, turnTimeMs } from "./date-groups.ts";
 import {
 	isMemoryCitationsAction,
 	isMessageReactionAction,
@@ -13,6 +14,10 @@ import { MessageContextMenu } from "./message-context-menu.tsx";
 import { getTextFromParts } from "./message-list-helpers.ts";
 import type { MessageListScope } from "./message-list-scope.ts";
 import type { TranscriptTurnContext } from "./transcript-turn.tsx";
+import {
+	TurnTraceSlot,
+	type TurnTraceWindow,
+} from "./turn-trace-host-context.tsx";
 import type { ContributedMessageAction } from "./types.ts";
 import { messageIsEphemeral } from "./utils/live-message-observations.ts";
 
@@ -107,6 +112,14 @@ type TranscriptAssistantMessageProps = Pick<
 	reactionAction: TranscriptAssistantTurnState["reactionAction"];
 	/** The reply's send time, on the message that closes the turn only. */
 	timestamp: React.ReactNode;
+	/**
+	 * The turn's place on the timeline, as plain values so the memo holds. The
+	 * message that closes a settled turn draws the turn's run trace from it.
+	 */
+	traceFirstTurn: TurnTraceWindow["isFirstTurn"];
+	traceNextStartedAtMs: TurnTraceWindow["nextStartedAtMs"];
+	traceStartedAtMs: TurnTraceWindow["startedAtMs"];
+	traceTurnKey: TurnTraceWindow["turnKey"];
 	/** The unread marker's label, set only on the first unread message. */
 	unreadMarkerLabel: string | undefined;
 };
@@ -119,7 +132,7 @@ export function renderTranscriptAssistantMessage(
 	msg: AssistantMessage,
 	i: number
 ) {
-	const { isLastTurn, turn, turnIndex } = turnContext;
+	const { isLastTurn, turn, turnIndex, turnKey } = turnContext;
 	const { goalCompletionNode, isTurnStreaming, reactionAction, timestampNode } =
 		assistantTurn;
 	const closesTurn = i === turn.assistantMsgs.length - 1;
@@ -164,6 +177,10 @@ export function renderTranscriptAssistantMessage(
 			suppressQuestionTool={scope.suppressQuestionTool}
 			timestamp={closesTurn ? timestampNode : undefined}
 			toolRenderers={scope.toolRenderers}
+			traceFirstTurn={turnIndex === 0 && !scope.hasOlderMessages}
+			traceNextStartedAtMs={nextTurnTimeMs(scope.turns, turnIndex)}
+			traceStartedAtMs={turnTimeMs(turn)}
+			traceTurnKey={turnKey}
 			unreadMarkerLabel={
 				msg.id === scope.firstUnreadMessageId
 					? scope.unreadMessageLabel
@@ -215,6 +232,10 @@ const TranscriptAssistantMessage = memo(function TranscriptAssistantMessage({
 	suppressQuestionTool,
 	timestamp: timestampNode,
 	toolRenderers,
+	traceFirstTurn,
+	traceNextStartedAtMs,
+	traceStartedAtMs,
+	traceTurnKey,
 	unreadMarkerLabel,
 	unreadMarkerRef,
 }: TranscriptAssistantMessageProps) {
@@ -343,13 +364,25 @@ const TranscriptAssistantMessage = memo(function TranscriptAssistantMessage({
 						toolRenderers={toolRenderers}
 					/>
 				</MessageContextMenu>
+				{closesTurn && !isTurnStreaming ? (
+					// What the run did for this reply, right under it and above the
+					// hover actions. The host draws the row (or nothing); a live turn
+					// shows its steps inline instead.
+					<TurnTraceSlot
+						isFirstTurn={traceFirstTurn}
+						isLastTurn={isLastMsg}
+						nextStartedAtMs={traceNextStartedAtMs}
+						startedAtMs={traceStartedAtMs}
+						turnKey={traceTurnKey}
+					/>
+				) : null}
 				{shouldRenderToolbar ? (
 					<MessageToolbar
 						actionState={messageActionState}
 						alignClass=""
 						contributedActions={assistantActions}
 						goalCompletion={messageGoalCompletion}
-						heightClass="h-6"
+						heightClass="h-7"
 						hoverClass="group-hover/assistant-message:pointer-events-auto group-hover/assistant-message:opacity-100 group-hover/assistant-message:duration-0"
 						isVisible={isLastMsg || copyActive}
 						menuAlign="start"

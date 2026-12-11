@@ -4,10 +4,10 @@
 //! edge, the live sender registry, and the display nudge loop all live in the
 //! extracted [`ryu_hardware`] crate. This module is the **irreducible kernel
 //! remainder**: running one captured turn end-to-end through Core's own session
-//! seams — [`run_text_turn`] (the same non-stream text-turn primitive the off-chat
+//! seams, [`run_text_turn`] (the same non-stream text-turn primitive the off-chat
 //! `AgentRunner` uses), the voice ASR path ([`crate::server::voice`]), and OuteTTS
 //! ([`crate::sidecar::providers::outetts`]). Every one of those is an `apps/core`
-//! kernel type, so — exactly like the teams `@team`-orchestration precedent — this
+//! kernel type, so (exactly like the teams `@team`-orchestration precedent) this
 //! orchestration stays Core-side as a consumer of the crate's
 //! [`ryu_hardware::TurnInput`] / [`ryu_hardware::SessionOutput`] /
 //! [`ryu_hardware::protocol`] types.
@@ -88,7 +88,7 @@ pub async fn run_chat_turn(
         TurnInput::Voice(pcm) => match transcribe_voice(&deps, &pcm).await {
             Ok(text) if !text.is_empty() => text,
             Ok(_) => {
-                // Nothing intelligible — report an empty final transcript so the
+                // Nothing intelligible: report an empty final transcript so the
                 // device can clear its "listening" UI, then stop.
                 let _ = out_tx
                     .send(SessionOutput::Control(RhpServerMsg::Stt {
@@ -136,7 +136,7 @@ pub async fn run_chat_turn(
         prompt,
         None,
         false,
-        // The device runs its bound agent as configured — no per-turn pin.
+        // The device runs its bound agent as configured, no per-turn pin.
         None,
         None,
         Arc::clone(&deps.registry),
@@ -183,7 +183,7 @@ pub async fn run_chat_turn(
         }))
         .await;
 
-    // 4) Synthesize + Opus-encode the reply for the downlink — unless the user
+    // 4) Synthesize + Opus-encode the reply for the downlink, unless the user
     // barged in during generation (skip synth entirely) or the reply is empty.
     if reply.is_empty() || abort.load(Ordering::SeqCst) {
         let _ = out_tx

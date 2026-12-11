@@ -64,7 +64,7 @@ export function EventRow({ event }: { event: CalendarEvent }) {
 	}
 
 	return (
-		<div className="flex flex-col gap-0.5 border-border border-b py-2 last:border-b-0">
+		<div className="flex flex-col gap-0.5 rounded-lg px-2 py-2">
 			<div className="flex items-center gap-2">
 				<HugeiconsIcon
 					className={cn("size-4 shrink-0", iconColor)}

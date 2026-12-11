@@ -4,7 +4,7 @@ import { z } from "zod";
 // under the `dictation` key. Owned by the `dictation` apps-store app (plugin enable
 // is the single on/off switch); Island is the OS surface that registers shortcuts
 // and runs capture → STT → insert. Separate from `voice-input` (`shared/voice.ts`)
-// on purpose — voice input drops a transcript into the island chat to run an agent,
+// on purpose, voice input drops a transcript into the island chat to run an agent,
 // while dictation types into whatever native app has OS focus (WhisprFlow /
 // SuperWhisper style). Agent-ask is a second mode on this same surface: speak a
 // question, run an agent, paste the finished answer.
@@ -12,7 +12,7 @@ import { z } from "zod";
 // postProcess keeps the standard AgentSelection as an explicit compatibility
 // override. When it is empty, cleanup uses the node's Speech Processing layer.
 // Cross-app reach (Spaces, MCP tools from other apps) still lives on a chosen
-// custom agent's allowlists — Dictation settings expose those inline.
+// custom agent's allowlists, Dictation settings expose those inline.
 
 import {
 	type AgentSelection,
@@ -99,7 +99,7 @@ export interface DictationPrefs {
 	 * registration and is synced by Core on plugin enable/disable.
 	 */
 	enabled: boolean;
-	/** Transcription engine — the `?engine=` value Core's transcribe endpoint takes. */
+	/** Transcription engine: the `?engine=` value Core's transcribe endpoint takes. */
 	engine: VoiceEngine;
 	insertMode: DictationInsertMode;
 	mode: DictationMode;

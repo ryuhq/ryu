@@ -1,16 +1,16 @@
 // Path → Iconify/Hugeicons id registry for title-bar tab glyphs.
 //
 // When a tab has no per-entity GlyphValue, TabGlyph resolves a string icon id
-// here (longest/most-specific match) and renders it via `<Icon>` — the same
+// here (longest/most-specific match) and renders it via `<Icon>`, the same
 // resolver companions / sidebar sections already use. Apps register via:
-//   1. Manifest contributions (companions, sidebar_sections, sidebar_buttons) —
+//   1. Manifest contributions (companions, sidebar_sections, sidebar_buttons),
 //      seeded automatically by `usePluginContributionTabIcons`.
 //   2. Runtime `shell.registerTabIcon` (grant `shell:integrate`) for dynamic cases.
 // Built-in seeds cover Core surfaces (spaces / pages / databases) so those tabs
 // never fall back to a generic chat icon.
 
 export interface TabIconRule {
-	/** Iconify `prefix:name`, bare Hugeicons name, or image URL — same as `<Icon>`. */
+	/** Iconify `prefix:name`, bare Hugeicons name, or image URL, same as `<Icon>`. */
 	icon: string;
 	/** Unique id so callers can dispose a specific registration. */
 	id: string;
@@ -140,8 +140,8 @@ export function resolveTabIcon(path: string): string | undefined {
  *
  * Returns null when the row's IDENTITY lives in the query string
  * (`/chat?conversationId={{item.id}}`). Such a target's path is a shared shell
- * route the app does not own — every one of its rows opens `/chat`, and `openTab`
- * stores tabs under the bare path — so a rule built from it would repaint EVERY
+ * route the app does not own, every one of its rows opens `/chat`, and `openTab`
+ * stores tabs under the bare path, so a rule built from it would repaint EVERY
  * chat tab in the app with that section's glyph, not just the ones it opened.
  */
 export function ruleFromItemTarget(
@@ -189,12 +189,12 @@ export function ruleFromItemTarget(
 	};
 }
 
-/** Built-in Core surface defaults — registered once at module load.
+/** Built-in Core surface defaults, registered once at module load.
  *
  *  Core surfaces ONLY. `/meetings` used to be seeded here too; it belongs to the
  *  `@ryu/meetings` apps-store app, which contributes its own `sidebar_sections` /
  *  `sidebar_buttons` icon that `usePluginContributionTabIcons` seeds into this same
- *  registry — so the built-in row was a second, dumber copy that painted a glyph for
+ *  registry, so the built-in row was a second, dumber copy that painted a glyph for
  *  an app the user may never have enabled. Spaces (and its `/doc/` + `/db/`
  *  variants) stay: those are Core's. */
 registerTabIcons([

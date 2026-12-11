@@ -69,7 +69,7 @@ fn recall_context_cites_only_memory_lines_within_the_budget() {
 /// This became reachable when `RetrievalStore` gained its Spaces delegate: the
 /// agent's Space allowlist now returns real document text on this list, and the
 /// label is the only provenance the model gets. Telling it a document is
-/// "memory" asserts the user said it — a claim nothing in the retrieval path
+/// "memory" asserts the user said it, a claim nothing in the retrieval path
 /// makes. Both sources in one block, so the labels cannot be swapped wholesale.
 #[test]
 fn recall_block_labels_space_chunks_by_their_own_source() {
@@ -158,7 +158,7 @@ fn drop_recency_dupes_drops_by_id_keeps_misses() {
 }
 
 /// A past-chat / non-fact Memory chunk is unaffected even if a SAME-VALUED
-/// id collision is impossible here — dedup only touches Memory-source ids in
+/// id collision is impossible here, dedup only touches Memory-source ids in
 /// the set. (Guards against accidentally widening the filter.)
 #[test]
 fn drop_recency_dupes_only_touches_ids_in_set() {

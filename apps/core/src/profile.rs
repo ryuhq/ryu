@@ -1,4 +1,4 @@
-//! `RYU_PROFILE` — backend-stack isolation on a single machine.
+//! `RYU_PROFILE`: backend-stack isolation on a single machine.
 //!
 //! A *profile* lets a dev backend stack (Core + Gateway + every managed sidecar)
 //! run FULLY ISOLATED from a release stack on one machine: distinct ports, a
@@ -21,7 +21,7 @@
 //! `sidecar/**` (the RAG registry, the Shadow clients, the gateway-config reader).
 //! Those all resolve an env var at call time, so [`apply_env_defaults`] (invoked
 //! once at the top of `main`) seeds those env vars from the profile when the user
-//! did not already set them — steering the out-of-boundary readers without editing
+//! did not already set them, steering the out-of-boundary readers without editing
 //! them. The in-boundary spawn/client code threads [`port`] directly.
 
 use std::path::PathBuf;
@@ -90,7 +90,7 @@ fn resolve() -> String {
 
     // Fail loudly rather than aliasing an unrecognised name onto dev's ports.
     // A typo used to produce a stack with its own data dir and keychain slot but
-    // dev's listeners — two stacks silently corrupting each other's ports.
+    // dev's listeners, two stacks silently corrupting each other's ports.
     if offset_of(&name).is_none() {
         crate::log_rotation::write_diagnostic(format!(
             "ryu: unknown {RYU_PROFILE_ENV}='{name}'. Known profiles: {}.\n\
@@ -151,11 +151,11 @@ fn default_gateway_config() -> Option<PathBuf> {
 /// those isolated namespaces must receive the same derived defaults.
 ///
 /// These env vars are the seams the out-of-boundary client readers already honour:
-///   - `RYU_BIND`           — Core's listener (`main.rs`).
-///   - `RYU_GATEWAY_URL`    — the gateway base URL Core forwards to + spawns at.
-///   - `GATEWAY_CONFIG`     — the gateway config path (child + Core's own reader).
-///   - `RYU_SHADOW_URL`     — every Shadow client (`clips`, `mcp/shadow`, `meetings`).
-///   - `RYU_EMBED_BASE_URL` / `RYU_RERANKER_BASE_URL` — the RAG registry clients.
+///   - `RYU_BIND`: Core's listener (`main.rs`).
+///   - `RYU_GATEWAY_URL`: the gateway base URL Core forwards to + spawns at.
+///   - `GATEWAY_CONFIG`: the gateway config path (child + Core's own reader).
+///   - `RYU_SHADOW_URL`: every Shadow client (`clips`, `mcp/shadow`, `meetings`).
+///   - `RYU_EMBED_BASE_URL` / `RYU_RERANKER_BASE_URL`: the RAG registry clients.
 /// Data location is resolved separately by `paths`; children which need the
 /// resolved location receive it explicitly instead of inheriting a guessed default.
 ///
@@ -295,7 +295,7 @@ mod tests {
     fn every_known_profile_gets_a_distinct_port_offset() {
         // The bug this replaces: `if release { 0 } else { 1000 }` gave canary,
         // nightly and beta all of dev's ports while giving each its own data dir
-        // and keychain slot — isolation that only half existed.
+        // and keychain slot, isolation that only half existed.
         let mut offsets: Vec<u16> = PROFILE_PORT_OFFSETS.iter().map(|(_, o)| *o).collect();
         let count = offsets.len();
         offsets.sort_unstable();

@@ -2,8 +2,8 @@ import {
 	OnboardingActions,
 	OnboardingCta,
 } from "@ryu/blocks/desktop/onboarding-shell.tsx";
-import { Label } from "@ryu/ui/components/label.tsx";
-import { RadioGroup, RadioGroupItem } from "@ryu/ui/components/radio-group.tsx";
+import { useLiteralMessages } from "@ryu/i18n/react";
+import { RadioGroup, RadioGroupCard } from "@ryu/ui/components/radio-group.tsx";
 import { useState } from "react";
 import {
 	ONBOARDING_SOURCES,
@@ -34,6 +34,7 @@ export function AcquisitionSourceStep({
 	onContinue: (source: OnboardingSource) => void;
 	onSkip: () => void;
 }) {
+	const tl = useLiteralMessages();
 	const [source, setSource] = useState<OnboardingSource | null>(null);
 
 	return (
@@ -43,6 +44,8 @@ export function AcquisitionSourceStep({
 		>
 			<RadioGroup
 				aria-label="Where did you hear about us?"
+				className="grid-cols-1 sm:grid-cols-2"
+				spacing="compact"
 				onValueChange={(value) => {
 					const selected = ONBOARDING_SOURCES.find(
 						(source) => source === value
@@ -53,17 +56,16 @@ export function AcquisitionSourceStep({
 				}}
 				value={source ?? ""}
 			>
-				{ONBOARDING_SOURCES.map((value) => {
-					const id = `onboarding-source-${value}`;
-					return (
-						<div className="flex items-center gap-3" key={value}>
-							<RadioGroupItem id={id} value={value} />
-							<Label htmlFor={id} typography="field-choice">
-								{SOURCE_LABELS[value]}
-							</Label>
-						</div>
-					);
-				})}
+				{ONBOARDING_SOURCES.map((value) => (
+					<RadioGroupCard
+						className="items-center p-3 pe-10"
+						data-testid={`onboarding-source-${value}`}
+						key={value}
+						value={value}
+					>
+						<span className="text-sm">{tl(SOURCE_LABELS[value])}</span>
+					</RadioGroupCard>
+				))}
 			</RadioGroup>
 			{error ? (
 				<p className="text-sm text-status-destructive" role="alert">

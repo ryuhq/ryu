@@ -63,6 +63,7 @@
       "!apps/web/src/components/stageshow/vendor",
       "!packages/ui/src/components/video-player/vendor",
       "!tools/embedded-app-ui.lock.json",
+      "!apps/core/src/agent_pins.lock.json",
       "!tools/check-i18n-sense-call-sites.baseline.json",
       "!apps/web/public/openapi.json",
       "!crates/sdk/core/specs/core-openapi.json",

@@ -202,7 +202,7 @@ function GatewaySectionPanes({
 				</>
 			) : null}
 			{/* LLM Providers. Provider *selection* (which model/keys/routing the
-			    local Pi agent uses) is strictly Core — "what runs" — NOT account/org
+			    local Pi agent uses) is strictly Core ("what runs") NOT account/org
 			    data, so it lives here on the node/infra Gateway surface, next to
 			    model routing, rather than in the account SettingsDialog. The pane
 			    is the provider list itself; its rows for keys, integrations and
@@ -244,7 +244,7 @@ function GatewaySectionPanes({
 					/>
 					{/* Threshold-driven fallback: proactively swap the model when
 					    credit / a subscription window runs low. A different axis from
-					    the cards above, which react to an error or a prompt's shape —
+					    the cards above, which react to an error or a prompt's shape,
 					    but the same question ("which model actually answers"), so it
 					    belongs in this section. */}
 					<FallbackRulesSection canConfigure={canConfigure} target={target} />

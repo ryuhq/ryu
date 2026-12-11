@@ -107,7 +107,7 @@ export function AppDetailPanel({
 		id?: string,
 		options?: { channel?: string | null }
 	) => Promise<void>;
-	/** Shared busy predicate — the same one the list rows read. */
+	/** Shared busy predicate: the same one the list rows read. */
 	isInstalling: (id: string) => boolean;
 	/** Move an installed listing onto another release train; absent when the host
 	 *  has no update seam, and the switch control then never renders. */
@@ -138,7 +138,7 @@ export function AppDetailPanel({
 	const interfaceLevel = useHostInterfaceLevel();
 	// Technical detail = the four dense tabs (API, Versions, Dependencies,
 	// Health), the trust/tags rail, raw grant ids and capability strings. NOT the
-	// grant LABELS — see `DependenciesPanel.showTechnical`.
+	// grant LABELS, see `DependenciesPanel.showTechnical`.
 	const showTechnical =
 		interfaceLevel === "advanced" || interfaceLevel === "expert";
 	// Reviews live on the control plane, reached through the money-layer host. Read
@@ -148,7 +148,7 @@ export function AppDetailPanel({
 	// Community listings are excluded even when the service IS present: they were
 	// discovered from a GitHub topic and have no record on the control plane, so a
 	// review could never be stored against one. The tab would be permanently empty
-	// and any attempt to post would fail with "item not found" — an affordance that
+	// and any attempt to post would fail with "item not found", an affordance that
 	// cannot work should not be offered.
 	const reviewsHost = useMarketplaceHostOptional()?.reviews ?? null;
 	const reviewsService = item && isCommunityEntry(item) ? null : reviewsHost;
@@ -162,7 +162,7 @@ export function AppDetailPanel({
 	// The scan needs the DETAIL payload, not just the card: half its checks read
 	// fields only the detail fetch carries (README, licence, timestamps, declared
 	// permissions). Grading a card alone would score every listing on a read-only
-	// surface as "undocumented, unlicensed" — technically true of the card, and
+	// surface as "undocumented, unlicensed", technically true of the card, and
 	// completely misleading about the listing. So no detail ⇒ no grade shown.
 	// Memoized so scrolling the panel does not re-run every check per frame.
 	// runScorecard translates when it runs, so the active language's version is
@@ -189,11 +189,11 @@ export function AppDetailPanel({
 
 	const { entry, grants, installed, enabled } = item;
 	// The repo a version tag can be read from. `repositoryUrl` is the detail's
-	// own field; `repo_url` is the card's — either names the same GitHub repo.
+	// own field; `repo_url` is the card's, either names the same GitHub repo.
 	const versionRepo = detail?.repositoryUrl ?? entry.repo_url ?? null;
 	const integrationUrl =
 		entry.integration_url ?? detail?.url ?? detail?.descriptor?.url ?? null;
-	// The hero band always renders — it is the listing's header. This gates only
+	// The hero band always renders, it is the listing's header. This gates only
 	// whether it paints the listing's ART: a descriptor-only entry's `banner` /
 	// `icon_dither` describe the UPSTREAM service, so using them would present a
 	// third-party brand as this listing's own. Those fall back to the muted band.
@@ -203,7 +203,7 @@ export function AppDetailPanel({
 	const showHero = !entry.descriptor_only;
 	// An integrations.sh reference entry is descriptor-only AND carries an
 	// integration kind. A community GitHub listing is also descriptor-only but has
-	// no integration kind — it is a real plugin with a real manifest, so it gets
+	// no integration kind, it is a real plugin with a real manifest, so it gets
 	// the full tab set rather than the integration blurb.
 	const isIntegrationDescriptor = Boolean(
 		entry.descriptor_only && entry.integration_kind
@@ -211,7 +211,7 @@ export function AppDetailPanel({
 
 	// The Overview tab is now PROSE + what-you-get. Everything reference-shaped
 	// (Information, external links) moved to the shell's right rail, and the meta
-	// facts moved to the stat strip — the two things that make a wide dialog read
+	// facts moved to the stat strip, the two things that make a wide dialog read
 	// as an app-store listing rather than one tall column with air beside it.
 	const overview = (
 		<div className="flex flex-col gap-6">
@@ -253,8 +253,8 @@ export function AppDetailPanel({
 	);
 
 	// Hero chips: the identity facts (Built-in / Community / Required / kinds).
-	// Free-form `tags` stay OUT of the hero — a listing with nine of them turned
-	// the header into a tag cloud — and live in the rail instead.
+	// Free-form `tags` stay OUT of the hero, a listing with nine of them turned
+	// the header into a tag cloud, and live in the rail instead.
 	// STATUS attributes leave the string row and become glyphs; "Community",
 	// "Required", the stability word and the kind chips stay prose, because they
 	// are facts ABOUT the listing rather than states OF it.
@@ -268,8 +268,8 @@ export function AppDetailPanel({
 		stabilityLabel(entry.stability),
 		isMandatoryListing(entry) ? "Required" : null,
 		// `companion` is deliberately dropped. Every app in the Apps tab IS a
-		// companion — that is the definition of the tab (`isCompanionApp` is its
-		// filter) — so the chip appeared on essentially every listing and told the
+		// companion, that is the definition of the tab (`isCompanionApp` is its
+		// filter), so the chip appeared on essentially every listing and told the
 		// reader nothing. The remaining kinds still distinguish one listing from
 		// another and stay.
 		...entry.kinds
@@ -427,7 +427,7 @@ export function AppDetailPanel({
 				detail={detail}
 				entry={entry}
 				fetchVersionDetail={
-					// Offered only when the host can serve it AND the listing names a repo —
+					// Offered only when the host can serve it AND the listing names a repo,
 					// without one there is no tag to read from.
 					hostFetchVersionDetail && versionRepo
 						? (tag: string) => hostFetchVersionDetail(versionRepo, tag)

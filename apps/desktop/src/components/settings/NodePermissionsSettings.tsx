@@ -27,7 +27,7 @@ import {
 /**
  * Node-wide view of every resource whose permissions have been customised.
  *
- * Most resources have no exceptions — everyone follows their role — so listing
+ * Most resources have no exceptions (everyone follows their role) so listing
  * "every space" here would bury the handful that were deliberately changed. The
  * node therefore reports only resources that CARRY an exception, and anything
  * else is reached by naming it directly below.

@@ -13,15 +13,15 @@ impl Channel for BlueBubblesChannel {
         &self.runtime
     }
 
-    /// iMessage is plain text with attachments and nothing else — no markdown, no
+    /// iMessage is plain text with attachments and nothing else: no markdown, no
     /// streaming edits, no threads, no command menu. Everything expressive it *does*
     /// have rides on the Private API helper, so those capabilities are reported from
     /// config rather than hard-coded: claiming `typing` without the helper would make
     /// [`handle_turn`] spin a keepalive against an endpoint that always 404s.
     ///
     /// `voice` is NOT gated on the helper. [`Channel::send_voice`] uploads the WAV
-    /// through the ordinary attachment endpoint — the same one `attachments: true`
-    /// already claims unconditionally — so it works on a plain bridge. Gating it
+    /// through the ordinary attachment endpoint (the same one `attachments: true`
+    /// already claims unconditionally), so it works on a plain bridge. Gating it
     /// would not avoid a silent failure; it would BE one, dropping a spoken reply
     /// the operator explicitly asked for even though the path that delivers it works.
     fn caps(&self) -> ChannelCaps {
@@ -123,7 +123,7 @@ impl Channel for BlueBubblesChannel {
 
     /// Place a tapback on a message. iMessage has exactly six, so an arbitrary emoji
     /// is mapped onto the nearest one and anything unmappable is skipped rather than
-    /// sent as a reply message — a stray "👍" as its own bubble is worse than no
+    /// sent as a reply message, because a stray thumbs-up as its own bubble is worse than no
     /// acknowledgement.
     ///
     /// **Assumed endpoint**: `POST /api/v1/message/react` with
@@ -176,7 +176,7 @@ impl Channel for BlueBubblesChannel {
     /// **Assumed endpoint**: `POST /api/v1/chat/{guid}/typing`. Unlike the other
     /// best-effort verbs this one propagates its failure, because that is how
     /// [`crate::keep_typing`] learns to stop re-asserting an indicator the platform
-    /// will never show — the error is logged there and the turn continues.
+    /// will never show; the error is logged there and the turn continues.
     ///
     /// # Errors
     /// Returns `Err` when the Private API helper is absent or the call fails.
@@ -209,7 +209,7 @@ impl Channel for BlueBubblesChannel {
         );
 
         // Reachability is reported but NOT fatal: the Mac may be asleep, and the
-        // receiver is still worth binding — BlueBubbles will deliver as soon as it
+        // receiver is still worth binding. BlueBubbles will deliver as soon as it
         // wakes, and a dead outbound path surfaces on the first reply attempt.
         match self.ping().await {
             Ok(()) => info!(
@@ -312,7 +312,7 @@ pub(super) fn send_text_payload(
 /// Derive the per-send idempotency key BlueBubbles calls `tempGuid`.
 ///
 /// This crate has neither a UUID nor an RNG dependency, so the id is a SHA-256 over
-/// the chat, the text and a nanosecond clock read — the same trick
+/// the chat, the text and a nanosecond clock read, the same trick
 /// [`crate::pairing`] uses to mint codes without an RNG. Uniqueness comes from the
 /// clock, not from the message, so sending identical text twice yields two ids;
 /// `nanos` is a parameter precisely so a test can pin the mapping.

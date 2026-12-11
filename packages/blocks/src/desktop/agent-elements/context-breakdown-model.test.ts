@@ -1,12 +1,15 @@
 import { describe, expect, test } from "bun:test";
 import {
+	CONTEXT_KIND_OTHER,
 	type ContextBreakdownData,
 	contextBands,
+	contextKindPieces,
 	contextPct,
 	formatContextPct,
 	OTHER_STYLE,
 	SEGMENT_STYLES,
 	segmentStyle,
+	UNATTRIBUTED_STYLE,
 } from "./context-breakdown-model.ts";
 
 function breakdown(
@@ -102,5 +105,99 @@ describe("contextPct", () => {
 		expect(formatContextPct(contextPct(1, 100_000))).toBe("<0.1%");
 		expect(formatContextPct(0)).toBe("0.0%");
 		expect(formatContextPct(contextPct(250, 1000))).toBe("25.0%");
+	});
+});
+
+describe("contextKindPieces", () => {
+	test("sums Core's rows into the card's groups, largest first", () => {
+		const pieces = contextKindPieces(
+			breakdown([
+				{ kind: "instructions", label: "Goals", tokens: 300 },
+				{ kind: "messages", label: "Conversation history", tokens: 6000 },
+				{ kind: "system", label: "Ryu docs", tokens: 500 },
+				{ kind: "documents", label: "Attached documents", tokens: 2000 },
+				{ kind: "compact", label: "Compacted summary", tokens: 400 },
+				{ kind: "images", label: "Images", tokens: 100 },
+				{ kind: "persona", label: "Persona", tokens: 50 },
+				{ kind: "recall", label: "Auto-recall", tokens: 70 },
+				{ kind: "memory", label: "Memory", tokens: 30 },
+			]),
+			9450
+		);
+		expect(pieces?.map((p) => [p.key, p.label, p.tokens])).toEqual([
+			["chat", "Chat", 6400],
+			["files", "Files", 2100],
+			["system", "System", 850],
+			["memory", "Memory", 100],
+		]);
+		// Each group wears its main kind's hue, as the Context panel does.
+		expect(pieces?.map((p) => p.className)).toEqual([
+			SEGMENT_STYLES.messages,
+			SEGMENT_STYLES.documents,
+			SEGMENT_STYLES.instructions,
+			SEGMENT_STYLES.memory,
+		]);
+	});
+
+	test("what Core could not attribute becomes Other, so the bar reaches the reported count", () => {
+		const pieces = contextKindPieces(
+			breakdown([
+				{ kind: "messages", label: "Conversation history", tokens: 700 },
+			]),
+			1000
+		);
+		expect(pieces?.map((p) => [p.key, p.tokens])).toEqual([
+			["chat", 700],
+			[CONTEXT_KIND_OTHER, 300],
+		]);
+		expect(pieces?.at(-1)?.className).toBe(UNATTRIBUTED_STYLE);
+		expect(pieces?.at(-1)?.label).toBe("Other");
+	});
+
+	test("names five groups at most; the sixth and unknown kinds fold into Other", () => {
+		const pieces = contextKindPieces(
+			breakdown([
+				{ kind: "messages", label: "Conversation history", tokens: 600 },
+				{ kind: "documents", label: "Attached documents", tokens: 500 },
+				{ kind: "tools", label: "Tool definitions", tokens: 400 },
+				{ kind: "skills", label: "Skills", tokens: 300 },
+				{ kind: "system", label: "Ryu docs", tokens: 200 },
+				{ kind: "memory", label: "Memory", tokens: 100 },
+				{ kind: "from_a_newer_core", label: "Something new", tokens: 50 },
+			]),
+			2150
+		);
+		expect(pieces?.map((p) => p.key)).toEqual([
+			"chat",
+			"files",
+			"tools",
+			"skills",
+			"system",
+			CONTEXT_KIND_OTHER,
+		]);
+		expect(pieces?.at(-1)?.tokens).toBe(150);
+	});
+
+	test("an over-estimate is scaled to fit instead of overflowing the bar", () => {
+		const pieces = contextKindPieces(
+			breakdown([
+				{ kind: "messages", label: "Conversation history", tokens: 900 },
+				{ kind: "tools", label: "Tool definitions", tokens: 300 },
+			]),
+			600
+		);
+		// The chips keep Core's counts; only the drawn widths shrink.
+		expect(pieces?.map((p) => p.tokens)).toEqual([900, 300]);
+		expect(pieces?.map((p) => p.weight)).toEqual([450, 150]);
+	});
+
+	test("draws nothing by group when Core saw less than half of the window", () => {
+		expect(
+			contextKindPieces(
+				breakdown([{ kind: "skills", label: "Skills", tokens: 400 }]),
+				10_000
+			)
+		).toBeNull();
+		expect(contextKindPieces(breakdown([]), 0)).toBeNull();
 	});
 });

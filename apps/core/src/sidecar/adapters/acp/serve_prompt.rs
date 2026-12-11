@@ -17,12 +17,12 @@ pub(super) fn send_turn_prompt(
 ) -> Result<TurnPrompt, agent_client_protocol::Error> {
     // Send the turn over the connection's low-level `PromptRequest`
     // path (both text-only and multimodal) so we can read the turn's
-    // final `PromptResponse.usage` — the SDK's `send_prompt` helper
+    // final `PromptResponse.usage`, the SDK's `send_prompt` helper
     // discards it. End-of-turn is signalled over a oneshot. This is
     // byte-for-byte what `send_prompt` does internally.
     let turn_usage: Arc<Mutex<Option<serde_json::Value>>> = Arc::new(Mutex::new(None));
     // Captures a fatal `session/prompt` failure (the request itself
-    // erroring — e.g. no model configured / provider unreachable, which
+    // erroring, e.g. no model configured / provider unreachable, which
     // surfaces as a transport error or timeout). Without this the error
     // was dropped inside `on_receiving_result` and the turn closed with
     // a normal `finish`, passing off any pre-failure agent banner as a

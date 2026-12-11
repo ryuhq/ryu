@@ -56,7 +56,7 @@ impl EvaluatorRegistry {
 
     /// Look up an evaluator by its stable id. Used by the offline dataset runner
     /// (P2) and the inline bridge (P3) to resolve requested/bound evaluator ids to
-    /// catalog entries — custom entries included, when built via [`Self::from_config`].
+    /// catalog entries, custom entries included, when built via [`Self::from_config`].
     pub fn get(&self, id: &str) -> Option<&Evaluator> {
         self.entries.iter().find(|e| e.id == id)
     }
@@ -135,7 +135,7 @@ impl Default for EvaluatorRegistry {
 ///
 /// `category` / `target` / `impl` validity is already guaranteed by serde: they are
 /// closed enums, so an unknown value fails deserialization before this runs. A
-/// custom `id` that matches a built-in is **permitted** — that collision is the
+/// custom `id` that matches a built-in is **permitted**, that collision is the
 /// documented override mechanism ([`EvaluatorRegistry::from_custom`] replaces the
 /// built-in with the custom entry). Returns a human-readable reason on rejection.
 pub fn validate_custom_evaluators(custom: &[Evaluator]) -> Result<(), String> {

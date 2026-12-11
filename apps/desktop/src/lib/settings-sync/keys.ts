@@ -6,16 +6,16 @@
 // paths that only exist on one machine. A denylist would sync everything nobody
 // remembered to exclude, and the first mistake would be a credential leaving the
 // device. With an allowlist, the failure mode of forgetting a key is that a
-// setting does not sync — visible, harmless, and fixable.
+// setting does not sync, visible, harmless, and fixable.
 //
 // Three categories are excluded on principle and must stay excluded:
 //
-//   1. CREDENTIALS AND IDENTITY — session token, the account vault, OIDC user,
+//   1. CREDENTIALS AND IDENTITY: session token, the account vault, OIDC user,
 //      provider API keys. These never leave the machine.
-//   2. MACHINE-LOCAL FACTS — workspace folders, audio device ids, open tabs,
+//   2. MACHINE-LOCAL FACTS: workspace folders, audio device ids, open tabs,
 //      install ids. A microphone that exists on the Mac is not on the Windows
 //      box; a path that resolves on one is a broken setting on the other.
-//   3. STATE THAT IS NOT A SETTING — recents, pins, unread markers, onboarding
+//   3. STATE THAT IS NOT A SETTING, recents, pins, unread markers, onboarding
 //      completion, imported-thread bookkeeping. Syncing these makes two machines
 //      fight over transient state that neither user ever chose.
 //
@@ -88,7 +88,7 @@ export interface SyncableKey {
  * Every desktop-client setting eligible for sync.
  *
  * Adding a row here is the deliberate act that makes a setting travel. Before
- * adding one, check it against the three exclusions above — in particular, that
+ * adding one, check it against the three exclusions above, in particular, that
  * its value means the same thing on another machine.
  */
 export const SYNCABLE_KEYS: SyncableKey[] = [
@@ -240,7 +240,7 @@ export const SYNCABLE_KEYS: SyncableKey[] = [
 		group: "layout",
 	},
 	// Portable: it is a layout preference, not a pointer at anything machine-local.
-	// The picker's SELECTION is not synced for the opposite reason — it is a folder
+	// The picker's SELECTION is not synced for the opposite reason, it is a folder
 	// path or a space id, which name things that exist on one node.
 	{
 		key: "ryu:sidebar-grouped-nav",

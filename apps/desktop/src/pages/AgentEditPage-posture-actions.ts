@@ -60,6 +60,7 @@ export function useAgentEditPostureActions(
 		chatModel,
 		setFormError,
 		selectedUninstalledAgent,
+		providerSaveBlock,
 		create,
 		name,
 		agentTitle,
@@ -200,7 +201,10 @@ export function useAgentEditPostureActions(
 			return null;
 		}
 		if (selectedUninstalledAgent) {
-			setFormError("Install this agent before selecting it here.");
+			setFormError(
+				providerSaveBlock ??
+					"Pick a chat model before building with the assistant."
+			);
 			return null;
 		}
 		try {
@@ -277,6 +281,7 @@ export function useAgentEditPostureActions(
 		canCreateAgents,
 		safetyProfile,
 		selectedUninstalledAgent,
+		providerSaveBlock,
 		create,
 		tl,
 	]);

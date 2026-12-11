@@ -3,7 +3,7 @@
 use super::*;
 
 /// True when a file's first non-whitespace character marks it as the Claude
-/// memory JSON body (`{`) or `---` front-matter shape — the cheap gate for
+/// memory JSON body (`{`) or `---` front-matter shape, the cheap gate for
 /// non-uuid memory filenames.
 pub(super) fn looks_like_json_memory(path: &Path) -> bool {
     let Ok(raw) = std::fs::read_to_string(path) else {
@@ -131,7 +131,7 @@ pub(super) fn split_front_matter(content: &str) -> (String, String) {
 }
 
 /// Parse a Codex subagent file. `None` unless it has `---` front-matter with a
-/// non-empty `name` — the gate that keeps a project's random `agents/*.md`
+/// non-empty `name`, the gate that keeps a project's random `agents/*.md`
 /// notes out of the import list.
 pub fn parse_codex_subagent(path: &Path) -> Option<CodexSubagent> {
     use serde::Deserialize;

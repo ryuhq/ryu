@@ -16,6 +16,7 @@ import { Switch } from "@ryu/ui/components/switch.tsx";
 import { Textarea } from "@ryu/ui/components/textarea.tsx";
 import type { DefaultError } from "@tanstack/react-query";
 import { useState } from "react";
+import { PageSection } from "@/src/components/views/page-layout.tsx";
 import type {
 	DraftsSettings,
 	DraftTrigger,
@@ -39,7 +40,7 @@ export function errorMessage(error: DefaultError | null): string | null {
 }
 
 /** The trigger a row can be armed with, and what to call it. `at` is deliberately
- *  absent from the picker — the sidecar supports it, but a date/time control is a
+ *  absent from the picker, the sidecar supports it, but a date/time control is a
  *  different piece of UI and none of the conditions people are actually blocked by
  *  needs one. */
 export type ArmKind = "concurrency" | "all_done" | "usage_reset";
@@ -75,7 +76,7 @@ export function TriggerEditor({
 	onArm: (trigger: DraftTrigger) => void;
 }) {
 	// "when everything finishes" leads because it is the one people reach for by
-	// name — the release prompt that should go out after the agents are done.
+	// name, the release prompt that should go out after the agents are done.
 	const [kind, setKind] = useState<ArmKind>("all_done");
 	const [agentId, setAgentId] = useState<string | null>(agents[0]?.id ?? null);
 
@@ -193,7 +194,7 @@ export function DraftCard({
 	return (
 		<div
 			aria-label={tl("Draft: {preview}", { preview: draft.preview })}
-			className="border-border border-b py-4 last:border-b-0"
+			className="rounded-xl bg-grouped-card p-3.5"
 			role="group"
 		>
 			<div className="mb-2 flex items-center gap-2">
@@ -276,11 +277,8 @@ export function SettingsPanel({
 	settings: DraftsSettings;
 }) {
 	return (
-		<section>
-			<h2 className="mb-1 font-semibold text-sm">
-				When drafts are made for you
-			</h2>
-			<div className="flex flex-col [&>*:not(:last-child)]:border-border [&>*:not(:last-child)]:border-b [&>*]:min-h-12 [&>*]:py-3">
+		<PageSection title="When drafts are made for you">
+			<div className="flex flex-col rounded-xl bg-grouped-card px-3.5 py-1 [&>*]:min-h-12 [&>*]:py-3">
 				<div className="flex items-center justify-between gap-6">
 					<div className="min-w-0">
 						<Label variant="choice">Keep unsent composer text</Label>
@@ -336,12 +334,12 @@ export function SettingsPanel({
 			{error ? (
 				<p
 					aria-live="polite"
-					className="mt-3 text-sm text-status-destructive"
+					className="text-sm text-status-destructive"
 					role="alert"
 				>
 					{error}
 				</p>
 			) : null}
-		</section>
+		</PageSection>
 	);
 }

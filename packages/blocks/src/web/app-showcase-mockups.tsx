@@ -33,7 +33,7 @@ export function SitesMockup({ compact = false }: { compact?: boolean }) {
 				<div className="min-w-0 p-3 sm:p-4">
 					<div className="flex items-center justify-between gap-2">
 						<div className="min-w-0">
-							<p className="type-tiny truncate font-mono text-muted-foreground">
+							<p className="type-mock-8 truncate font-mono text-muted-foreground">
 								PROJECT / NORTHSTAR
 							</p>
 							<p className="mt-1 truncate font-heading font-medium text-xs">
@@ -49,13 +49,13 @@ export function SitesMockup({ compact = false }: { compact?: boolean }) {
 						)}
 					>
 						<div className="overflow-hidden rounded-lg border border-border bg-card">
-							<div className="type-tiny flex items-center justify-between border-border border-b px-2.5 py-2 font-mono text-muted-foreground">
+							<div className="type-mock-8 flex items-center justify-between border-border border-b px-2.5 py-2 font-mono text-muted-foreground">
 								<span>northstar.studio</span>
 								<MiniPill active>Draft</MiniPill>
 							</div>
 							<div className="p-3 sm:p-4">
 								<div className="mb-5 flex items-center justify-between">
-									<span className="type-micro font-heading font-semibold tracking-(--tracking-section)">
+									<span className="type-mock-9 font-heading font-semibold tracking-(--tracking-section)">
 										NORTHSTAR
 									</span>
 									<span className="size-2 rounded-full bg-primary/70" />
@@ -63,14 +63,14 @@ export function SitesMockup({ compact = false }: { compact?: boolean }) {
 								<p className="max-w-[10rem] font-heading font-medium text-base leading-tight sm:text-xl">
 									Tools for a sharper launch.
 								</p>
-								<p className="type-micro mt-2 max-w-[13rem] text-muted-foreground leading-relaxed">
+								<p className="type-mock-9 mt-2 max-w-[13rem] text-muted-foreground leading-relaxed">
 									A small studio for teams making the next useful thing.
 								</p>
 								<div className="mt-5 flex items-center gap-2">
-									<span className="type-tiny rounded bg-foreground px-2 py-1 text-background">
+									<span className="type-mock-8 rounded bg-foreground px-2 py-1 text-background">
 										Start here
 									</span>
-									<span className="type-tiny inline-flex items-center gap-1 text-muted-foreground">
+									<span className="type-mock-8 inline-flex items-center gap-1 text-muted-foreground">
 										Read the story
 										<LinkArrow />
 									</span>
@@ -85,10 +85,10 @@ export function SitesMockup({ compact = false }: { compact?: boolean }) {
 						>
 							<div className="rounded-lg border border-border bg-muted/20 p-2.5">
 								<div className="mb-2 flex items-center justify-between">
-									<span className="type-micro font-medium">Pages</span>
+									<span className="type-mock-9 font-medium">Pages</span>
 									<Plus className="size-3 text-muted-foreground" />
 								</div>
-								<div className="type-tiny space-y-1.5 text-muted-foreground">
+								<div className="type-mock-8 space-y-1.5 text-muted-foreground">
 									<div className="flex items-center gap-1.5 text-foreground">
 										<FileText className="size-2.5" />
 										Home
@@ -104,11 +104,11 @@ export function SitesMockup({ compact = false }: { compact?: boolean }) {
 								</div>
 							</div>
 							<div className="rounded-lg border border-primary/20 bg-primary/5 p-2.5">
-								<p className="type-micro font-medium">Ready to publish</p>
-								<p className="type-tiny mt-1 text-muted-foreground">
+								<p className="type-mock-9 font-medium">Ready to publish</p>
+								<p className="type-mock-8 mt-1 text-muted-foreground">
 									Version 12 · private
 								</p>
-								<span className="type-tiny mt-2 block rounded bg-primary px-2 py-1 text-center text-primary-foreground">
+								<span className="type-mock-8 mt-2 block rounded bg-primary px-2 py-1 text-center text-primary-foreground">
 									Publish
 								</span>
 							</div>
@@ -142,7 +142,7 @@ export function DashboardsMockup() {
 				<div className="min-w-0 p-3 sm:p-4">
 					<div className="flex items-center justify-between gap-2">
 						<div>
-							<p className="type-tiny font-mono text-muted-foreground">
+							<p className="type-mock-8 font-mono text-muted-foreground">
 								BOARD / OVERVIEW
 							</p>
 							<p className="mt-1 font-heading font-medium text-xs">
@@ -160,12 +160,12 @@ export function DashboardsMockup() {
 								className="rounded-lg border border-border bg-card p-2.5"
 								key={label}
 							>
-								<p className="type-tiny text-muted-foreground">{label}</p>
+								<p className="type-mock-8 text-muted-foreground">{label}</p>
 								<div className="mt-2 flex items-end justify-between gap-1">
 									<span className="font-mono text-base tabular-nums sm:text-lg">
 										{value}
 									</span>
-									<span className="type-tiny font-mono text-status-success">
+									<span className="type-mock-8 font-mono text-status-success">
 										{note}
 									</span>
 								</div>
@@ -175,8 +175,8 @@ export function DashboardsMockup() {
 					<div className="mt-2 grid gap-2 sm:grid-cols-[1.1fr_0.9fr]">
 						<div className="rounded-lg border border-border bg-card p-2.5">
 							<div className="flex items-center justify-between">
-								<span className="type-micro font-medium">Run volume</span>
-								<span className="type-tiny font-mono text-muted-foreground">
+								<span className="type-mock-9 font-medium">Run volume</span>
+								<span className="type-mock-8 font-mono text-muted-foreground">
 									7 days
 								</span>
 							</div>
@@ -201,7 +201,7 @@ export function DashboardsMockup() {
 						</div>
 						<div className="rounded-lg border border-border bg-card p-2.5">
 							<div className="flex items-center justify-between">
-								<span className="type-micro font-medium">Recent activity</span>
+								<span className="type-mock-9 font-medium">Recent activity</span>
 								<ChevronRight className="size-3 text-muted-foreground rtl:-scale-x-100" />
 							</div>
 							<div className="mt-2 space-y-2">
@@ -217,7 +217,7 @@ export function DashboardsMockup() {
 												index === 1 ? "bg-primary" : "bg-success"
 											)}
 										/>
-										<span className="type-tiny truncate text-muted-foreground">
+										<span className="type-mock-8 truncate text-muted-foreground">
 											{item}
 										</span>
 									</div>
@@ -238,7 +238,7 @@ export function VideoStudioMockup() {
 				<div className="grid min-h-0 grid-cols-[1fr_7.5rem]">
 					<div className="flex min-w-0 items-center justify-center bg-foreground/[0.04] p-3 sm:p-5">
 						<div className="relative aspect-video w-full max-w-[19rem] overflow-hidden rounded border border-border bg-muted/50">
-							<div className="type-miniature absolute inset-x-0 top-0 flex items-center justify-between px-2 py-1.5 font-mono text-muted-foreground">
+							<div className="type-mock-7 absolute inset-x-0 top-0 flex items-center justify-between px-2 py-1.5 font-mono text-muted-foreground">
 								<span>00:18:42</span>
 								<span>16:9</span>
 							</div>
@@ -255,24 +255,26 @@ export function VideoStudioMockup() {
 					</div>
 					<div className="border-border border-s bg-muted/15 p-2.5">
 						<div className="mb-3 flex items-center justify-between">
-							<span className="type-micro font-medium">Inspector</span>
+							<span className="type-mock-9 font-medium">Inspector</span>
 							<Layers className="size-3 text-muted-foreground" />
 						</div>
 						<div className="space-y-3">
 							<div>
-								<p className="type-tiny mb-1.5 text-muted-foreground">
+								<p className="type-mock-8 mb-1.5 text-muted-foreground">
 									Selected layer
 								</p>
-								<div className="type-tiny rounded border border-primary/30 bg-primary/5 px-2 py-1.5">
+								<div className="type-mock-8 rounded border border-primary/30 bg-primary/5 px-2 py-1.5">
 									Title / Intro
 								</div>
 							</div>
 							<div>
-								<p className="type-tiny mb-1.5 text-muted-foreground">Timing</p>
+								<p className="type-mock-8 mb-1.5 text-muted-foreground">
+									Timing
+								</p>
 								<MiniLines count={2} widths={["w-full", "w-2/3"]} />
 							</div>
 							<div>
-								<p className="type-tiny mb-1.5 text-muted-foreground">
+								<p className="type-mock-8 mb-1.5 text-muted-foreground">
 									Captions
 								</p>
 								<MiniPill active>synced</MiniPill>
@@ -281,7 +283,7 @@ export function VideoStudioMockup() {
 					</div>
 				</div>
 				<div className="border-border border-t bg-muted/20 p-2.5">
-					<div className="type-miniature mb-1.5 flex items-center justify-between font-mono text-muted-foreground">
+					<div className="type-mock-7 mb-1.5 flex items-center justify-between font-mono text-muted-foreground">
 						<span>00:00</span>
 						<span>00:10</span>
 						<span>00:20</span>
@@ -290,7 +292,7 @@ export function VideoStudioMockup() {
 					</div>
 					<div className="space-y-1.5">
 						<div className="flex items-center gap-2">
-							<span className="type-miniature min-w-8 shrink-0 font-mono text-muted-foreground uppercase">
+							<span className="type-mock-7 min-w-8 shrink-0 font-mono text-muted-foreground uppercase">
 								{tl("Video")}
 							</span>
 							<div className="relative h-3 flex-1 overflow-hidden rounded-sm bg-foreground/[0.06]">
@@ -300,7 +302,7 @@ export function VideoStudioMockup() {
 							</div>
 						</div>
 						<div className="flex items-center gap-2">
-							<span className="type-miniature min-w-8 shrink-0 font-mono text-muted-foreground uppercase">
+							<span className="type-mock-7 min-w-8 shrink-0 font-mono text-muted-foreground uppercase">
 								{tl("Voice")}
 							</span>
 							<div className="relative h-3 flex-1 overflow-hidden rounded-sm bg-foreground/[0.06]">
@@ -308,7 +310,7 @@ export function VideoStudioMockup() {
 							</div>
 						</div>
 						<div className="flex items-center gap-2">
-							<span className="type-miniature min-w-8 shrink-0 font-mono text-muted-foreground uppercase">
+							<span className="type-mock-7 min-w-8 shrink-0 font-mono text-muted-foreground uppercase">
 								{tl("Text")}
 							</span>
 							<div className="relative h-3 flex-1 overflow-hidden rounded-sm bg-foreground/[0.06]">
@@ -329,7 +331,7 @@ export function SlidesMockup() {
 			<div className="grid min-h-[18rem] grid-cols-[5.5rem_1fr] bg-background">
 				<div className="border-border border-e bg-muted/20 p-2">
 					<div className="mb-2 flex items-center justify-between">
-						<span className="type-tiny font-medium">Frames</span>
+						<span className="type-mock-8 font-medium">Frames</span>
 						<Plus className="size-3 text-muted-foreground" />
 					</div>
 					<div className="space-y-2">
@@ -344,7 +346,7 @@ export function SlidesMockup() {
 								key={number}
 							>
 								<div className="flex aspect-[4/3] items-end rounded-sm bg-muted/60 p-1">
-									<span className="type-miniature font-mono text-muted-foreground">
+									<span className="type-mock-7 font-mono text-muted-foreground">
 										{number}
 									</span>
 									<span className="ms-auto h-1 w-4 rounded-full bg-foreground/20" />
@@ -356,7 +358,7 @@ export function SlidesMockup() {
 				<div className="min-w-0 p-3 sm:p-4">
 					<div className="flex items-center justify-between gap-2">
 						<div>
-							<p className="type-tiny font-mono text-muted-foreground">
+							<p className="type-mock-8 font-mono text-muted-foreground">
 								PROJECT / LAUNCH-STORY
 							</p>
 							<p className="mt-1 font-heading font-medium text-xs">Frame 01</p>
@@ -369,10 +371,10 @@ export function SlidesMockup() {
 					<div className="mt-3 flex min-h-[11rem] items-center justify-center rounded-lg border border-border bg-muted/20 p-3 sm:p-5">
 						<div className="relative aspect-[4/3] w-full max-w-[19rem] overflow-hidden rounded bg-foreground p-4 text-background shadow-sm sm:p-5">
 							<div className="flex items-center justify-between">
-								<span className="type-tiny font-heading font-semibold tracking-(--tracking-section)">
+								<span className="type-mock-8 font-heading font-semibold tracking-(--tracking-section)">
 									NORTHSTAR
 								</span>
-								<span className="type-miniature font-mono text-background/55">
+								<span className="type-mock-7 font-mono text-background/55">
 									01 / 04
 								</span>
 							</div>
@@ -389,7 +391,7 @@ export function SlidesMockup() {
 					</div>
 					<div className="mt-3 flex items-center gap-2">
 						<Sparkles className="size-3 text-primary" />
-						<span className="type-tiny text-muted-foreground">
+						<span className="type-mock-8 text-muted-foreground">
 							Media tools ready · 4 frames · saved locally
 						</span>
 					</div>

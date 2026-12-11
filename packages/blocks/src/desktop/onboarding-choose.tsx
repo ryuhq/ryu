@@ -27,7 +27,7 @@ function LocalErrorDetails({
 				<p className="mt-2 text-muted-foreground text-sm">{message}</p>
 			) : null}
 			{detail ? (
-				<details className="mt-2 text-muted-foreground text-xs">
+				<details className="motion-details mt-2 text-muted-foreground text-xs">
 					<summary className="cursor-pointer">Details</summary>
 					<p className="mt-1 break-all text-start" dir="ltr">
 						<bdi>{detail}</bdi>
@@ -218,10 +218,10 @@ function ChoiceCard({
 	const localizedTitle = useLocalizedText(title, { literal: true });
 	return (
 		<div
-			className="flex flex-col rounded-xl border border-border p-4 text-start"
+			className="flex flex-col rounded-xl bg-muted/50 p-4 text-start"
 			data-testid={testId}
 		>
-			<h2 className="font-semibold text-sm">{localizedTitle}</h2>
+			<h2 className="font-medium text-sm">{localizedTitle}</h2>
 			<p className="mt-1 text-pretty text-detail text-muted-foreground">
 				{description}
 			</p>
@@ -233,7 +233,7 @@ function ChoiceCard({
 
 // The `connect` step: address + optional token for a Core the user already runs.
 // The container owns the probe; this only collects and reports. The URL is the
-// only required field — a node with auth off accepts an empty token, and a wrong
+// only required field, a node with auth off accepts an empty token, and a wrong
 // one surfaces as `remoteError` rather than being guessed at here.
 export function ConnectStep({
 	onBackFromConnect,
@@ -263,7 +263,7 @@ export function ConnectStep({
 			}}
 		>
 			{/* Both fields carry their name in the placeholder, the way the sign-in
-				    form does — the labels stay in the tree but visually hidden, because a
+				    form does, the labels stay in the tree but visually hidden, because a
 				    placeholder is not an accessible name and vanishes as soon as the user
 				    types. The example address and the "optional" qualifier move into the
 				    hint below each field, which is where they still read once the

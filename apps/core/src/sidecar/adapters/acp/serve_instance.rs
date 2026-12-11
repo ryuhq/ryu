@@ -22,6 +22,9 @@ pub(super) async fn serve_acp_instance(
     // Held for the whole instance: dropping it on any exit path kills the
     // subprocess tree, not just the direct child the ACP crate knows about.
     let process_tree = crate::acp_runtime::AcpProcessTree::new();
+    // While this instance lives, a newly installed copy of its agent package is
+    // not switched in; the switch happens at a start with no session running.
+    let _pinned_copy_lease = super::super::acp_direct_spawn::SessionLease::for_spawn(&spawn_cmd);
     let prep = prepare_instance(&spawn_cmd, &cwd, &additional_directories, &environment).await?;
     let bridge_spawn_cmd = prep.bridge_spawn_cmd;
     let is_claude_code = prep.is_claude_code;
@@ -135,19 +138,26 @@ pub(super) async fn serve_acp_instance(
                 // Serve every turn for this chat on the ONE session. The first turn
                 // is already in hand (peeked above); subsequent turns block on the
                 // queue until the idle TTL or the pool dropping the queue tears the
-                // instance down (the chat's next message respawns it — see
+                // instance down (the chat's next message respawns it, see
                 // `spawn_acp_task`).
                 let mut pending_first = Some(first_turn);
                 // A session's FIRST turn sends the full `prompt` (history via
                 // short_term); every SUBSEQUENT turn sends ONLY `delta_prompt` (the
                 // raw new user message) because the live session already holds the
-                // transcript — re-sending the full prompt would DOUBLE-COUNT it.
+                // transcript, re-sending the full prompt would DOUBLE-COUNT it.
                 // A resumed session already holds the conversation, so even its
                 // first turn sends only the new message.
                 let mut is_first_turn = !resumed;
                 // Running sum of the per-turn totals this connection has seen,
                 // shipped as `sessionTotalTokens` (see `AcpUsageSnapshot`).
                 let mut session_total_tokens: Option<u64> = None;
+                // The config options the agent published for this session, from
+                // `session/new` or `session/load`. `apply_turn_config` reads an
+                // option's category from it and keeps it current.
+                let mut advertised_options: Vec<SessionConfigOption> = session
+                    .config_options()
+                    .map(<[SessionConfigOption]>::to_vec)
+                    .unwrap_or_default();
                 loop {
                     let Some(AcpTurn {
                         admission,
@@ -229,12 +239,13 @@ pub(super) async fn serve_acp_instance(
                         session.session_id().clone(),
                         &turn,
                         &workspace_autonomy,
+                        &mut advertised_options,
                         &tx,
                     )
                     .await;
 
                     // First turn: full prompt (carries history). Later turns: delta
-                    // only — the live session retains everything before it.
+                    // only, the live session retains everything before it.
                     let turn_text = if is_first_turn { prompt } else { delta_prompt };
                     is_first_turn = false;
 

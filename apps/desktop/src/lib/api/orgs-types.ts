@@ -8,7 +8,7 @@ export interface OrgSummary {
 	/** Whether the caller may move credits OUT of this org (owner/admin). */
 	canSendFrom: boolean;
 	id: string;
-	/** True for the caller's personal org — where referral rewards are paid. */
+	/** True for the caller's personal org, where referral rewards are paid. */
 	isPersonal: boolean;
 	name: string;
 	role: string | null;
@@ -38,7 +38,7 @@ export interface OrgListEntry {
 	/**
 	 * True for the caller's personal workspace. Server-computed (earliest
 	 * membership) rather than derived here from the slug, so there is one rule
-	 * for it rather than a desktop copy that can drift — the same field, from the
+	 * for it rather than a desktop copy that can drift, the same field, from the
 	 * same helper, that `/api/credits/transferable` puts on {@link OrgSummary}.
 	 */
 	isPersonal: boolean;

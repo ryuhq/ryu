@@ -5,6 +5,9 @@
 
 export const PRODUCT_ACTIVE_PREFIXES: readonly string[] = [
 	"/products",
+	// Ryu Cloud's page, which the Products menu's Cloud entry opens once
+	// `cloud.nodes` is on (cloud-route.ts).
+	"/cloud",
 	"/bot",
 	"/agent",
 	"/platform",
@@ -24,6 +27,7 @@ export const RESOURCE_ACTIVE_PREFIXES: readonly string[] = [
 	"/changelog",
 	"/stories",
 	"/wallpapers",
+	"/videos",
 	"/challenges",
 	"/compare",
 	"/community",

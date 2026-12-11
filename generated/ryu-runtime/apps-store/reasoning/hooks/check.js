@@ -5,12 +5,12 @@
 // This file is a FRAGMENT, not an ES module: Core splices it into an async IIFE
 // (apps/core/src/plugin_host/mod.rs `build_hook_program`) and it `return`s a hook
 // directive. That is why a top-level `return` is correct here, and why
-// apps-store/*/hooks is excluded from Biome — a module parser rejects it.
+// apps-store/*/hooks is excluded from Biome, a module parser rejects it.
 //
 // WHY THIS GOES THROUGH runAgent, AND WHY IT INSISTS ON A MARKER
 //
 // The verdict lives in the `ryu-reasoning` sidecar, and the sandbox this fragment
-// runs in has no HTTP and no capability call — by design, it is deny-by-default. The
+// runs in has no HTTP and no capability call, by design, it is deny-by-default. The
 // supported way out is `host.runAgent`, which is also what `@ryu/proof` uses. The
 // sub-agent is not asked to JUDGE the answer (a second opinion is a different
 // product, and `@ryu/double-check` already is it); it is asked only to CALL
@@ -18,8 +18,8 @@
 // decision procedure; the agent is transport.
 //
 // That transport is CONDITIONAL, which is the whole reason for the marker protocol
-// below. `delegation::call_sub_agent` only runs the real chat path — the sub-agent's
-// own engine, tools and MCP servers, so `reasoning.check` exists — when an
+// below. `delegation::call_sub_agent` only runs the real chat path, the sub-agent's
+// own engine, tools and MCP servers, so `reasoning.check` exists, when an
 // `agent_id` is given AND a live agent runner is present. With no runner it falls
 // back to a single clean-context completion whose "tools" are a sentence in a system
 // prompt, so the sub-agent has NOTHING to call and can only answer from its own
@@ -148,7 +148,7 @@ if (/SOLVER\s*:/i.test(body)) {
 
 const verdict = marker[1];
 // A proven answer, or one the policy has nothing to say about, is not worth
-// interrupting for — the point of the check is the cases where it disagrees.
+// interrupting for, the point of the check is the cases where it disagrees.
 if (verdict === "valid" || verdict === "no_translations") {
 	return { kind: "none" };
 }

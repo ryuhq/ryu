@@ -148,7 +148,7 @@ pub fn list_video_segments(
 // MARK: - Visual Change Log
 
 /// Record a visual change distance measurement from OCRWorker.
-/// Called for every 10-second sample — records distance regardless of whether OCR runs.
+/// Called for every 10-second sample, records distance regardless of whether OCR runs.
 pub fn record_visual_change(
     display_id: u32,
     timestamp_us: u64,
@@ -264,7 +264,7 @@ pub fn find_audio_segment(
 }
 
 /// List sealed audio segments overlapping a time range.
-/// Returns only finalized segments (end_ts > 0) — active recordings are excluded.
+/// Returns only finalized segments (end_ts > 0), active recordings are excluded.
 /// Used by the transcription worker to discover segments to process.
 pub fn list_audio_segments(
     start_us: u64,

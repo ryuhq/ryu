@@ -2,14 +2,14 @@
 // store-chrome-story.{html,tsx}`), which mounts the REAL `StoreSectionTabs` and
 // `StoreGlobalSearch` from `packages/blocks/src/desktop/store.tsx`.
 //
-// Why a browser and not happy-dom: every claim here is a LAYOUT claim — whether
+// Why a browser and not happy-dom: every claim here is a LAYOUT claim, whether
 // the strip overflows, which edge is faded, whether the bottom bar covers the
 // last row. jsdom/happy-dom report 0 for every width, which is precisely the
 // failure mode that let the sidebar's label fade ship broken (an inline box
 // measuring 0 against 0 and concluding "not clipped").
 //
 // Contract asserted:
-//   • the strip is the shared `pills` tab variant — real `role="tab"` children
+//   • the strip is the shared `pills` tab variant, real `role="tab"` children
 //     with `aria-selected`, and Base UI's roving arrow-key navigation, which the
 //     hand-rolled buttons it replaced did not have;
 //   • the group dividers (non-tab spans inside the tab list) do not swallow
@@ -206,7 +206,7 @@ test.describe("store section tabs — pills, edges, and the global search", () =
 		// strict-mode violation.
 		//
 		// Models sits past the right edge of the 420px column, so it has to be
-		// scrolled into view first — and the click must land AFTER that scroll
+		// scrolled into view first, and the click must land AFTER that scroll
 		// settles, or it hits whichever pill is still under the pointer.
 		const models = page
 			.getByTestId("narrow-panel")
@@ -221,7 +221,7 @@ test.describe("store section tabs — pills, edges, and the global search", () =
 		await page.goto(STORY_URL);
 		// Agents is the last tab of the "discover" cluster; Workflows opens "build",
 		// so a divider <span> sits between them inside the tab list. Scoped to one
-		// panel — the story mounts three strips.
+		// panel, the story mounts three strips.
 		const agents = page
 			.getByTestId("narrow-panel")
 			.getByRole("tab", { name: "Agents" });
@@ -241,7 +241,7 @@ test.describe("store section tabs — pills, edges, and the global search", () =
 		await page.goto(STORY_URL);
 		const scroller = narrowScroller(page);
 		// 12 sections in a 420px column overflow, and the strip starts at scrollLeft
-		// 0 — so only the trailing edge is faded.
+		// 0, so only the trailing edge is faded.
 		const metrics = await scroller.evaluate((el) => ({
 			client: el.clientWidth,
 			scroll: el.scrollWidth,
@@ -288,7 +288,7 @@ test.describe("store section tabs — pills, edges, and the global search", () =
 
 	test("the tab strip contains tabs only", async ({ page }) => {
 		await page.goto(STORY_URL);
-		// No input, button-that-is-not-a-tab, or select smuggled into the list —
+		// No input, button-that-is-not-a-tab, or select smuggled into the list,
 		// non-tab children are what made the strip's overflow measurement a moving
 		// target in the first place.
 		const strays = narrowScroller(page).locator(
@@ -321,7 +321,7 @@ test.describe("store section tabs — pills, edges, and the global search", () =
 		const input = globalSearch(page, "page");
 		await input.fill("notion");
 		await expect(input).toHaveValue("notion");
-		// Escape clears it in place — there is no dialog to dismiss.
+		// Escape clears it in place, there is no dialog to dismiss.
 		await input.press("Escape");
 		await expect(input).toHaveValue("");
 	});
@@ -365,7 +365,7 @@ test.describe("store section tabs — pills, edges, and the global search", () =
 
 	// The strip's own scrollbars. `overflow-x-auto` alone resolves `overflow-y` to
 	// `auto` too, so a one-line pill row reserved a vertical bar as well as a
-	// horizontal one — and the class meant to hide them (`scrollbar-none`) is
+	// horizontal one, and the class meant to hide them (`scrollbar-none`) is
 	// defined in no stylesheet in this repo. Asserted on the computed overflow and
 	// on the measured gap between the client box and the border box, which is what
 	// a painted scrollbar actually costs.

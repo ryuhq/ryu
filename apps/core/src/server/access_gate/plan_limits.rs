@@ -106,6 +106,8 @@ pub(crate) fn note_verified_token(user_id: &str, claim_org: Option<&str>, verifi
             return;
         }
     }
+    // The same token carries the published sites limit, kept by its own module.
+    super::site_limit::note_verified_token(user_id, verified_token);
     let Some(limit) = claimed_accounts_per_provider(verified_token) else {
         return;
     };

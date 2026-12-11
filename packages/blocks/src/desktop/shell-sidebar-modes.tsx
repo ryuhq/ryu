@@ -96,7 +96,7 @@ function BotModeAgentRow({
 					</span>
 				</span>
 			</button>
-			<div className="relative ms-7 border-sidebar-border/70 border-s ps-2">
+			<div className="relative ms-7 ps-2">
 				<div className="type-compact px-2 py-1 text-muted-foreground uppercase tracking-(--tracking-eyebrow)">
 					Threads
 				</div>

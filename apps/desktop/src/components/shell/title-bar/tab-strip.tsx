@@ -115,7 +115,7 @@ export function TitleBarActions({
 				// Windows caption buttons (min/max/close) sit at the top-right;
 				// give the page actions wide clearance so they never crowd them.
 				// macOS keeps its controls on the left, so only a small inset.
-				// A phone width is always the browser build — no caption
+				// A phone width is always the browser build, no caption
 				// buttons to clear, and 12rem of dead margin would push the
 				// actions off screen.
 				pageActionsMargin
@@ -153,25 +153,29 @@ export function TabDropdownStrip({
 				className="flex min-w-0 flex-1 items-center gap-1"
 				data-tauri-drag-region
 			>
-				<TabDropdown
-					activateTab={activateTab}
-					activeIcon={
-						activeTab ? (
-							<TabGlyph
-								busy={activeTab.busy}
-								busySpeed={activeTab.busySpeed}
-								className="size-4"
-								icon={activeTab.icon}
-								logoSize="16px"
-								path={activeTab.path}
-								unloaded={activeTab.unloaded}
-							/>
-						) : undefined
-					}
-					activeTabId={activeTabId}
-					closeTab={closeTab}
-					tabs={tabs}
-				/>
+				{/* With every tab closed the home is empty on purpose; a switcher
+				    reading "New chat" there would name a tab that does not exist. */}
+				{tabs.length > 0 ? (
+					<TabDropdown
+						activateTab={activateTab}
+						activeIcon={
+							activeTab ? (
+								<TabGlyph
+									busy={activeTab.busy}
+									busySpeed={activeTab.busySpeed}
+									className="size-4"
+									icon={activeTab.icon}
+									logoSize="16px"
+									path={activeTab.path}
+									unloaded={activeTab.unloaded}
+								/>
+							) : undefined
+						}
+						activeTabId={activeTabId}
+						closeTab={closeTab}
+						tabs={tabs}
+					/>
+				) : null}
 				<Button
 					aria-label={t("shell.new-chat-tab", undefined, "New chat tab")}
 					className="ms-0.5 shrink-0"

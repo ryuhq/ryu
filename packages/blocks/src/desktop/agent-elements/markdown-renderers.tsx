@@ -424,27 +424,27 @@ export const MARKDOWN_COMPONENTS: Components = withBidiAuto({
 	code: MarkdownCode,
 	h1: ({ children, ...props }) => (
 		<h1
-			className="mt-3 mb-1.5 text-balance font-semibold text-lg tracking-tight"
+			className="mt-4 mb-2 text-balance font-semibold text-xl tracking-tight"
 			{...props}
 		>
 			{children}
 		</h1>
 	),
 	h2: ({ children, ...props }) => (
-		<h2
-			className="text-(length:--text-comfortable) mt-3 mb-1.5 text-balance font-semibold leading-(--text-comfortable--line-height)"
-			{...props}
-		>
+		<h2 className="mt-4 mb-1.5 text-balance font-semibold text-lg" {...props}>
 			{children}
 		</h2>
 	),
 	h3: ({ children, ...props }) => (
-		<h3 className="mt-2 mb-1 text-balance font-semibold text-sm" {...props}>
+		<h3 className="mt-3 mb-1 text-balance font-semibold text-comfortable" {...props}>
 			{children}
 		</h3>
 	),
 	h4: ({ children, ...props }) => (
-		<h4 className="mt-2 mb-1 text-balance font-medium text-sm" {...props}>
+		<h4
+			className="mt-3 mb-1 text-balance font-semibold text-comfortable"
+			{...props}
+		>
 			{children}
 		</h4>
 	),

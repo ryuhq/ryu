@@ -106,6 +106,9 @@ test("propose files the request as the inherited broker session", async () => {
 	const polled = await tools.get("ryu_broker_proposal")?.({ id: "bp_1" });
 	expect(routes(seen)[1]?.path).toBe("/api/vault/agent/broker/proposals/bp_1");
 	expect(JSON.stringify(polled?.content)).toContain("pending");
+	// Results land in the host model's context, so they are compact JSON: an
+	// indented result would carry escaped newlines here.
+	expect(JSON.stringify(polled?.content)).not.toContain("\\n");
 });
 
 test("a machine token wins over the session, and values are refused as references", () => {

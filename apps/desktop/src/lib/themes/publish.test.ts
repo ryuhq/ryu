@@ -4,7 +4,7 @@
 // plugin that contributes one. That makes the export a CONTRACT, not a
 // convenience: what lands on the clipboard has to be something `ryu publish`
 // accepts and Core can then serve back as `contributes.themes`. These tests pin
-// the parts that would fail silently — a manifest that installs but shows no
+// the parts that would fail silently, a manifest that installs but shows no
 // theme, or an id that collides with another author's.
 
 import { describe, expect, test } from "bun:test";
@@ -32,7 +32,7 @@ describe("themeToPluginManifest", () => {
 
 	test("re-keys the theme under the plugin id instead of exporting the local one", () => {
 		// The local id embeds the millisecond it was saved. Publishing that would give
-		// every re-export a different id — the same theme would install twice and a
+		// every re-export a different id, the same theme would install twice and a
 		// user's selection would not survive an update.
 		const m = themeToPluginManifest(MINE, { scope: "@acme" });
 		expect(m.id).toBe("@acme/my-cool-theme-theme");

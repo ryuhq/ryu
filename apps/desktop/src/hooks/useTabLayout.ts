@@ -44,7 +44,7 @@ function read(): TabLayout {
 export function useTabLayout(): TabLayout {
 	const [layout, setLayout] = useState<TabLayout>(read);
 	// At phone widths the sidebar is a Sheet, so a vertical strip living inside
-	// it would put the open tabs behind an overlay. Force horizontal there — the
+	// it would put the open tabs behind an overlay. Force horizontal there, the
 	// stored preference is untouched and comes back on a wide viewport.
 	const isMobile = useIsMobile();
 
@@ -60,6 +60,6 @@ export function useTabLayout(): TabLayout {
 export function setTabLayout(layout: TabLayout) {
 	localStorage.setItem(KEY, layout);
 	// Same-document listeners don't get the native `storage` event, so broadcast
-	// one ourselves — every useTabLayout() consumer re-reads on this.
+	// one ourselves, every useTabLayout() consumer re-reads on this.
 	announceLocalStorageChange(KEY);
 }

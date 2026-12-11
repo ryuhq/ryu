@@ -1,6 +1,6 @@
 // Preload for the on-screen generative UI window. Deliberately minimal: the
 // page renders agent-authored UI in a sandboxed renderer, so it gets only what
-// drawing a screen needs — its state, the theme, the language-pack catalog,
+// drawing a screen needs, its state, the theme, the language-pack catalog,
 // mouse capture, and the user's submit/close.
 //
 // Sandboxed: the only runtime imports allowed here are `electron` and

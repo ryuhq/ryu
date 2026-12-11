@@ -20,7 +20,7 @@ import {
 } from "./channels-constants.ts";
 
 /**
- * Everything a bot does beyond "which agent, which model" — who may talk to it,
+ * Everything a bot does beyond "which agent, which model": who may talk to it,
  * how it behaves while working, and what its profile says.
  *
  * Shared by the view and the save payload so the two can never drift: a field
@@ -39,7 +39,7 @@ export interface ChannelBehaviorSettings {
 	groupPolicy: GroupPolicy;
 	/** Sender ids admitted inside groups. */
 	groupUserAllowlist: string[];
-	/** Show 👀 while a turn runs and ❌ if it fails, where reactions are supported. */
+	/** Show an "eyes" reaction while a turn runs and a "cross" if it fails, where reactions are supported. */
 	lifecycleReactions: boolean;
 	/** Send Ryu's first welcome without waiting for a user message. */
 	proactiveOpening: boolean;
@@ -97,7 +97,7 @@ export function defaultBehaviorSettings(): ChannelBehaviorSettings {
 /**
  * Which behaviour settings are worth showing for a platform.
  *
- * A control the platform cannot honour is worse than a missing one — it reads
+ * A control the platform cannot honour is worse than a missing one: it reads
  * as a promise. Telegram is the only platform with a native command menu or
  * rich text; only Discord opens a thread per message; only WhatsApp and
  * iMessage have read receipts.
@@ -212,7 +212,7 @@ export interface ChannelsViewProps {
 	onSignIn?: () => void;
 	/**
 	 * Adapter types contributed by enabled plugins (`RunnableKind::Channel`). Shown
-	 * in the platform picker as DISABLED options — functional channels need the
+	 * in the platform picker as DISABLED options, because functional channels need the
 	 * unbuilt plugin runtime, so they're informational only (selecting one would
 	 * 400 on save since the persisted `ChannelType` enum is fixed).
 	 */

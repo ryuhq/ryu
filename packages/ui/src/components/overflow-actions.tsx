@@ -1,10 +1,11 @@
 "use client";
 
+import { Cancel01Icon, MoreHorizontalIcon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 // Adapted from beui.dev/components/blocks/overflow-actions
 
 import { useHoverCapable } from "@ryu/ui/hooks/use-hover-capable.ts";
 import { cn } from "@ryu/ui/lib/utils.ts";
-import { MoreHorizontal, X } from "lucide-react";
 import {
 	AnimatePresence,
 	motion,
@@ -298,9 +299,15 @@ export function OverflowActions({
 							variants={ICON_VARIANTS}
 						>
 							{isExpanded ? (
-								<X className={ICON_SIZE_CLASS[size]} />
+								<HugeiconsIcon
+									className={ICON_SIZE_CLASS[size]}
+									icon={Cancel01Icon}
+								/>
 							) : (
-								<MoreHorizontal className={ICON_SIZE_CLASS[size]} />
+								<HugeiconsIcon
+									className={ICON_SIZE_CLASS[size]}
+									icon={MoreHorizontalIcon}
+								/>
 							)}
 						</motion.span>
 					</AnimatePresence>

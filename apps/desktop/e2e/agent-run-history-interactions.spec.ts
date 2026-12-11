@@ -108,7 +108,7 @@ test("refresh preserves history after a failed read and reopens the selected tra
 		page.getByRole("button", { name: /Private agent conversation/ })
 	).toHaveCount(0);
 	await expect(
-		page.getByRole("heading", { name: /Automated runs · 1/i })
+		page.getByRole("heading", { name: /Routine runs · 1/i })
 	).toBeVisible();
 	await expect(
 		page.getByRole("button", { name: /Nightly agent report/ })
@@ -197,7 +197,7 @@ test("empty history starts a new chat for the current agent", async ({
 	await page.goto(`${PAGE_URL}?empty=1`);
 	await expect(page.getByText("No runs yet", { exact: true })).toBeVisible();
 	await expect(
-		page.getByText(/Chat with this agent or schedule an automation/)
+		page.getByText(/Chat with this agent or give it a routine/)
 	).toBeVisible();
 	await captureProductScreenshot(page, "agent-run-history-empty-state");
 

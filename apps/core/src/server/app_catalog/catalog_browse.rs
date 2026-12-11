@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `GET /api/plugins/catalog/browse?query=&limit=&cursor=` — browse the active
+/// `GET /api/plugins/catalog/browse?query=&limit=&cursor=`: browse the active
 /// Plugin catalog source. When the active source is `ryu-marketplace`, returns
 /// the merged built-in + marketplace + legacy list (client-side filter on
 /// `query`). For federated sources (e.g. integrations.sh), searches the source
@@ -32,7 +32,7 @@ pub(in crate::server) async fn plugin_catalog_browse(
     // `?origin=community` browses the GitHub-topic feed WITHOUT changing the
     // active-source preference, so the Community store section coexists with
     // Apps/Plugins instead of replacing them. Unreviewed listings are reachable
-    // only through this explicit opt-in — never in the default merged view.
+    // only through this explicit opt-in, never in the default merged view.
     if params.get("origin").map(String::as_str) == Some(crate::catalog_source::COMMUNITY_ORIGIN) {
         let q = crate::catalog_source::CatalogQuery {
             query: query.to_string(),
@@ -81,7 +81,7 @@ pub(in crate::server) async fn plugin_catalog_browse(
 
     let active_id = resolve_plugin_source_id(&state, &params).await;
 
-    // Every marketplace at once — the store's default view.
+    // Every marketplace at once, the store's default view.
     if active_id == PLUGIN_ALL_SOURCES_ID {
         return (
             StatusCode::OK,
@@ -90,7 +90,7 @@ pub(in crate::server) async fn plugin_catalog_browse(
                 // No cursor: the page is a concatenation of N independently
                 // paginated feeds, and one opaque cursor cannot address a position
                 // in all of them. Each source contributes at most `limit` rows and
-                // the client renders them under a heading per marketplace — see
+                // the client renders them under a heading per marketplace, see
                 // `all_plugin_catalog_entries`.
                 "next_cursor": serde_json::Value::Null,
             })),
@@ -159,19 +159,19 @@ pub(in crate::server) async fn plugin_catalog_browse(
     }
 }
 
-/// `GET /api/plugins/catalog/version-detail?repo=<owner/repo>&tag=<tag>` — the
+/// `GET /api/plugins/catalog/version-detail?repo=<owner/repo>&tag=<tag>`: the
 /// listing as it stood at ONE published version.
 ///
 /// Reads the repo at that tag, so the README and the declared
 /// licence/description/engines/surfaces/permissions are genuinely historical. It
-/// deliberately does NOT include repository health — stars, open issues, archived,
+/// deliberately does NOT include repository health, stars, open issues, archived,
 /// last-updated are current-state facts GitHub reports as of now and cannot be
 /// reconstructed for a past tag. Returning them next to historical fields would
 /// produce a card that looks like "the state at that version" while half of it
 /// silently describes today.
 ///
 /// 404 when the tag has no readable manifest, which is normal for tags predating
-/// the listing being packaged — a client should render "not available for this
+/// the listing being packaged, a client should render "not available for this
 /// version", not an error.
 #[utoipa::path(
     get,
@@ -189,7 +189,7 @@ pub(in crate::server) async fn plugin_catalog_version_detail(
             Json(json!({ "error": "missing required `repo` query parameter" })),
         );
     };
-    // `?channel=` resolves the tag instead of naming it — the per-listing
+    // `?channel=` resolves the tag instead of naming it, the per-listing
     // equivalent of Core's own channel selection. Same rule: read the channel off
     // each tag, take the semver maximum within it, and NEVER fall back to another
     // channel, so asking for `beta` on a listing with no betas answers "nothing
@@ -231,7 +231,7 @@ pub(in crate::server) async fn plugin_catalog_version_detail(
     }
 }
 
-/// `GET /api/plugins/catalog/channels?repo=<owner/repo>` / `?id=<listing-id>` — the
+/// `GET /api/plugins/catalog/channels?repo=<owner/repo>` / `?id=<listing-id>`, the
 /// release channels a listing publishes, each with the version that channel
 /// currently resolves to.
 ///
@@ -241,7 +241,7 @@ pub(in crate::server) async fn plugin_catalog_version_detail(
 /// Two lookups, because a listing is published one of two ways:
 ///
 ///   - `repo=` reads the repository's own releases and derives each channel from
-///     the tag ([`crate::update::channel_of`]) — the community path, where the git
+///     the tag ([`crate::update::channel_of`]), the community path, where the git
 ///     tags ARE the publication.
 ///   - `id=` asks the marketplace control plane, which keys a listing by
 ///     `(kind, id, channel)` and knows the trains it holds.
@@ -251,8 +251,8 @@ pub(in crate::server) async fn plugin_catalog_version_detail(
 /// channel can be handed to `POST /api/plugins/catalog/install`. Presenting them
 /// identically would produce a picker whose selection silently does nothing.
 ///
-/// An EMPTY list means "no channels known" — including the case where the upstream
-/// read failed — and never "stable is the only option". A client renders no picker
+/// An EMPTY list means "no channels known", including the case where the upstream
+/// read failed, and never "stable is the only option". A client renders no picker
 /// rather than a picker with one entry it invented.
 #[utoipa::path(
     get,

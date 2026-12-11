@@ -72,7 +72,7 @@ pub(in crate::server) struct AddCatalogSourceBody {
 
 /// SSRF guard for a user-supplied custom MARKETPLACE source `base_url`
 /// (Skill/Plugin kinds). A marketplace may be:
-/// - a **local path** (user-local, read straight from disk — no outbound fetch,
+/// - a **local path** (user-local, read straight from disk, no outbound fetch,
 ///   so no SSRF surface), validated to exist,
 /// - a **`git@` / `ssh://` clone URL** (the host is screened like any git clone),
 /// - an **`https://`** repo or manifest URL (the full [`validate_remote_base_url`]

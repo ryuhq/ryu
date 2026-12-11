@@ -30,7 +30,7 @@ pub struct GatewayConfig {
     pub routing: RoutingConfig,
 
     /// Which `routing.model_map` key [`seed_classify_route`] inserted during
-    /// [`Self::load`], if any. Provenance of a DERIVED value, never configuration —
+    /// [`Self::load`], if any. Provenance of a DERIVED value, never configuration,
     /// which is why it hangs off the config root rather than living inside
     /// [`RoutingConfig`] (a `routing` value that arrived on a `PUT` body has no
     /// provenance at all).
@@ -39,14 +39,14 @@ pub struct GatewayConfig {
     /// `gateway.toml`, never written back by [`Self::save`], not a field a
     /// `PUT /v1/config` body can set. It exists so
     /// [`Self::strip_seeded_classify_route`] can drop **exactly** the row the seed
-    /// added — once a row is in the map, a seeded one and an operator's own
+    /// added, once a row is in the map, a seeded one and an operator's own
     /// byte-identical one are indistinguishable, and stripping by shape would
     /// silently rewrite a hand-authored file.
     ///
     /// `None` therefore also covers the row already being present when the file was
     /// read: a pre-existing `<classify id> → classify` row in `gateway.toml` (an
     /// alias a pre-fix gateway persisted, or a deliberate operator entry) is treated
-    /// as operator-authored and left alone — the same conservative call `or_insert`
+    /// as operator-authored and left alone, the same conservative call `or_insert`
     /// makes about which entry wins.
     #[serde(skip)]
     pub seeded_classify_model: Option<String>,
@@ -59,7 +59,7 @@ pub struct GatewayConfig {
     /// [`Self::load`]), and every provider slot serializes back out on
     /// [`Self::save`]. Without this marker the first save on a Core-spawned node
     /// would freeze Core's computed, **profile-scoped** loopback URL into the file as
-    /// an operator-authored table — a value that is wrong the moment the profile,
+    /// an operator-authored table, a value that is wrong the moment the profile,
     /// the port, or the machine changes, and one that becomes *live* the moment the
     /// gateway is started by something other than Core (no env ⇒ nothing shadows it).
     #[serde(skip)]
@@ -68,7 +68,7 @@ pub struct GatewayConfig {
     /// The `[providers.classify]` table exactly as `gateway.toml` had it, captured by
     /// [`Self::load`] immediately before the env overwrote the live slot. `None` when
     /// the file carried no table (the ordinary Core-spawned case) *and* when the env
-    /// did not fire at all — it is only ever written alongside
+    /// did not fire at all, it is only ever written alongside
     /// [`Self::env_injected_classify_provider`].
     ///
     /// This exists because env-wins and "never persist a derived slot" would
@@ -79,7 +79,7 @@ pub struct GatewayConfig {
     /// file on the next `PUT`-triggered save. [`Self::strip_env_injected_classify_provider`]
     /// therefore *restores* this value rather than clearing the slot.
     ///
-    /// `#[serde(skip)]`: provenance, never configuration — a `PUT /v1/config` body
+    /// `#[serde(skip)]`: provenance, never configuration, a `PUT /v1/config` body
     /// must not be able to nominate what a save writes into the operator's file.
     #[serde(skip)]
     pub file_classify_provider: Option<ClassifyProviderConfig>,
@@ -90,14 +90,14 @@ pub struct GatewayConfig {
     /// User-created ("create from scratch") evaluators that EXTEND the built-in
     /// evaluator catalog (unified-evaluator system). Merged over
     /// [`crate::evaluators::builtin_catalog`] by
-    /// [`crate::evaluators::EvaluatorRegistry::from_config`] — a custom entry
+    /// [`crate::evaluators::EvaluatorRegistry::from_config`], a custom entry
     /// overrides a built-in with the same `id`, and every custom entry is forced
     /// `builtin = false` at merge time. Authored via `PUT /v1/config`. Like
     /// `routing`/`tools`, the request path reads this startup snapshot, so a newly
     /// saved custom evaluator takes effect on the next gateway restart (the desktop
     /// save flow triggers a restart, mirroring the BYOK provider vault).
     /// `#[serde(default)]` + skip-when-empty keeps an existing `gateway.toml`
-    /// byte-identical when none is authored — back-compat: no field == today.
+    /// byte-identical when none is authored, back-compat: no field == today.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub custom_evaluators: Vec<crate::evaluators::Evaluator>,
 
@@ -203,7 +203,7 @@ pub struct GatewayConfig {
     /// `AppState` build (fail-closed: an unknown id refuses startup, listing the
     /// registered ids) so the registries are load-bearing rather than dead code.
     /// `#[serde(default)]` + all-`"builtin"` default keeps an existing
-    /// `gateway.toml` byte-identical — omitting the field == today's behavior.
+    /// `gateway.toml` byte-identical, omitting the field == today's behavior.
     #[serde(default)]
     pub backends: StageBackendsConfig,
 
@@ -235,7 +235,7 @@ pub struct GatewayConfig {
     /// Provider-side prompt caching (upstream keeps a prompt prefix warm so a
     /// repeated prefix is billed at a discount). Distinct from `cache` /
     /// `semantic_cache`, which are this gateway's own *response* caches.
-    /// Default off — a cache write bills above the normal input rate, so
+    /// Default off: a cache write bills above the normal input rate, so
     /// enabling it moves a caller's bill.
     #[serde(default)]
     pub prompt_cache: PromptCacheConfig,
@@ -252,7 +252,7 @@ pub struct GatewayConfig {
     /// reachable multi-tenant replica sitting behind a co-located load balancer /
     /// reverse proxy, so external callers arrive over the loopback interface and
     /// appear to the process as `127.0.0.1`. Under fleet mode the admin gate
-    /// (`/v1/config`, `/v1/audit`) DROPS loopback trust entirely — those
+    /// (`/v1/config`, `/v1/audit`) DROPS loopback trust entirely, those
     /// endpoints require the master key even from a loopback peer, because
     /// "loopback" no longer implies "local operator". Off by default (loopback
     /// trust preserved for local dev); set via `RYU_GATEWAY_FLEET`. Nothing

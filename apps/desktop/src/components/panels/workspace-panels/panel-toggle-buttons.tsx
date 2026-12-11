@@ -22,7 +22,7 @@ export interface PanelToggleButtonsProps {
 	onBottomToggle: () => void;
 	onPinnedSummaryToggle?: () => void;
 	onRightToggle: () => void;
-	/** Pinned summary toggle — omitted (no button) when the pair isn't provided. */
+	/** Pinned summary toggle: omitted (no button) when the pair isn't provided. */
 	pinnedSummaryOpen?: boolean;
 	rightOpen: boolean;
 	/** Whether the chat header should expose the bottom-panel button. */
@@ -42,7 +42,7 @@ export function PanelToggleButtons({
 	const tl = useLiteralMessages();
 	return (
 		<>
-			{/* No rule between the "Open in <editor>" group and the panel toggles —
+			{/* No rule between the "Open in <editor>" group and the panel toggles,
 			    the actions bar already reads as one cluster from its own rounded
 			    background, and the divider only cut it in half. */}
 			{folder ? <EditorButtonGroup folder={folder} /> : null}

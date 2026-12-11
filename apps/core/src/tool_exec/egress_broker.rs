@@ -37,7 +37,7 @@
 //! Residual: this mediates a cooperating client. A binary that ignores the proxy
 //! environment could still open sockets directly; only allowlisted, Core-trusted
 //! command binaries reach this path, and the `spider` CLI (reqwest with system
-//! proxy support, no `no_proxy()` override) honours the variables — verified for
+//! proxy support, no `no_proxy()` override) honours the variables, verified for
 //! `spider_cli` 2.53.9, the version the plugin's install instructions pin
 //! (`plugins-store/plugins/spider/README.md`). Core enforces that version: an
 //! `egress_url_arg` tool must declare `bin_version` (validated at manifest load
@@ -306,7 +306,7 @@ impl EgressBroker {
         Ok(Self { addr, secret, task })
     }
 
-    /// `http://ryu:<secret>@127.0.0.1:<port>` — the value for the proxy env vars.
+    /// `http://ryu:<secret>@127.0.0.1:<port>`: the value for the proxy env vars.
     pub(crate) fn proxy_url(&self) -> String {
         format!("http://{PROXY_USER}:{}@{}", self.secret, self.addr)
     }

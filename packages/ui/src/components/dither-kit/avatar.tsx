@@ -31,14 +31,14 @@ export type AvatarMirror = "auto" | "horizontal" | "vertical"
 export type AvatarDirection = "auto" | "up" | "down" | "left" | "right"
 
 export type DitherAvatarProps = {
-  /** The seed — same name, same avatar, every time. */
+  /** The seed: same name, same avatar, every time. */
   name: string
   /** Hue override (0–360). Derived from the name when omitted. */
   hue?: number
   /** Direction the dither fades toward transparent. "auto" picks one from the
    * name so each seed fades a different way. */
   direction?: AvatarDirection
-  /** Mirror axis. "auto" picks one from the name — half the avatars fold
+  /** Mirror axis. "auto" picks one from the name, half the avatars fold
    * left/right, half fold top/bottom. */
   mirror?: AvatarMirror
   /** Square size in px. Omit to size via className (e.g. `size-12`). */
@@ -65,13 +65,13 @@ export type DitherAvatarSeedUser = {
 
 /**
  * Canonical dither seed for a human. Every surface that renders a person's
- * dither avatar must derive the seed from THIS precedence — handle, then
- * display name, then email, then id — so one human gets one avatar everywhere.
+ * dither avatar must derive the seed from THIS precedence, handle, then
+ * display name, then email, then id, so one human gets one avatar everywhere.
  *
  * PUBLIC identity first, deliberately. The precedence used to lead with the
  * stable user id, which is the better key in the abstract: ids never collide
  * and never change. But the id is also invisible. Nothing else on screen is
- * derived from it, so the avatar's colour agreed with nothing — most visibly on
+ * derived from it, so the avatar's colour agreed with nothing, most visibly on
  * the membership pass, whose backdrop is seeded off the handle the member
  * chose, leaving a glyph in one hue sitting on a card in another. Seeding off
  * what a person is actually CALLED is what makes the whole surface read as one
@@ -94,7 +94,7 @@ const DRAWN_DIRECTIONS = ["right", "down", "left", "up"] as const
 /**
  * Everything the seed decides, drawn from ONE PRNG stream. It lives apart from
  * `avatarModel` so other surfaces can ask the seed for a single one of its
- * draws — the hue, say — without re-deriving the stream order and silently
+ * draws (the hue, say) without re-deriving the stream order and silently
  * drifting out of step with the avatar the answer is supposed to match.
  */
 function seedDraw(name: string) {
@@ -110,8 +110,8 @@ function seedDraw(name: string) {
 
 /**
  * The hue (0–360) this seed's avatar is drawn in. Exported so a surface that
- * puts something else beside the avatar — the waitlist pass paints its shader
- * backdrop in it — is coloured by the same draw rather than by a second,
+ * puts something else beside the avatar, the waitlist pass paints its shader
+ * backdrop in it, is coloured by the same draw rather than by a second,
  * lookalike hash that would disagree for some seeds.
  */
 export function ditherAvatarHue(name: string): number {
@@ -193,7 +193,7 @@ function paintAvatar(
     for (let r = 0; r < GRID; r++) {
       for (let c = 0; c < GRID; c++) {
         if (!model.on[r * GRID + c]) continue
-        // Cells materialize in Bayer order — the entrance is made of the same
+        // Cells materialize in Bayer order, the entrance is made of the same
         // matrix as the texture.
 		const start = (BAYER4[r % 4]?.[c % 4] ?? 0) * 0.7
         const cellAlpha = clamp01((progress - start) / 0.3)
@@ -237,7 +237,7 @@ function paintAvatar(
 }
 
 /**
- * Generative dithered avatar — a mirrored 8×8 pixel glyph derived from a name,
+ * Generative dithered avatar: a mirrored 8×8 pixel glyph derived from a name,
  * rendered with the ordered-dither texture the charts are made of. Same name,
  * same avatar; ~1.5 trillion combinations across pattern, mirror axis, and hue.
  */

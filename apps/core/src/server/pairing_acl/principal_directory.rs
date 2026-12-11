@@ -14,7 +14,7 @@ pub(in crate::server) fn acl_principals_payload(
     members: Vec<crate::sidecar::control_plane::NotifyTargetUser>,
     custom_roles: Vec<crate::sidecar::control_plane::OrgRole>,
 ) -> serde_json::Value {
-    // Roles are LOCAL — the same ids `builtin_role_catalog` keys its base sets by.
+    // Roles are LOCAL: the same ids `builtin_role_catalog` keys its base sets by.
     // They must be offered even on an unbound node, where the other two lists are
     // empty: a role overwrite resolves entirely in-process, so a picker with no
     // roles would hide the one target type that always works.
@@ -39,7 +39,7 @@ pub(in crate::server) fn acl_principals_payload(
         // agent and workflow was uneditable and nothing failed to warn about it.
         "kinds": crate::acl::ENFORCED_KINDS,
         // The org whose id an `org`-tier overwrite must name. Without it the UI
-        // wrote `Org("")`, which matches no principal — every org-wide rule the
+        // wrote `Org("")`, which matches no principal, every org-wide rule the
         // editor produced was silently dead. `None` on an unbound node, where the
         // org tier is meaningless anyway.
         "org_id": crate::sidecar::control_plane::registered_org().map(|o| o.id),
@@ -74,7 +74,7 @@ pub(in crate::server) fn acl_principals_payload(
     })
 }
 
-/// `GET /api/acl/principals` — the roles, teams and members an overwrite may
+/// `GET /api/acl/principals`: the roles, teams and members an overwrite may
 /// target, so the grant editor offers a picker instead of a raw-id text field.
 ///
 /// Read-only and never an error: both remote lookups degrade to empty (see
@@ -86,13 +86,13 @@ pub(in crate::server) async fn acl_principals(
 ) -> Result<Json<serde_json::Value>, axum::response::Response> {
     // This is the ORG DIRECTORY: every team, and every member's name and email.
     // It exists to populate a grant picker, so it is gated on the same permission
-    // as editing grants — without this any holder of the node token could
+    // as editing grants, without this any holder of the node token could
     // enumerate the whole roster, which is a disclosure independent of whether
     // they could change anything.
     //
     // ORG-WIDE (`enforce_permission`, not `_on`): the directory spans the org and
     // names no resource whose overwrites could carve an exception for it. On an
-    // unbound node that helper returns Ok, so a personal node still renders — and
+    // unbound node that helper returns Ok, so a personal node still renders, and
     // there its teams/members lists are empty anyway.
     let caller = verified_caller_from_headers(&headers).await;
     if enforce_permission(

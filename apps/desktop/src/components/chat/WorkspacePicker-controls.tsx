@@ -34,7 +34,7 @@ export interface LineStat {
 
 /** +added / −removed line counts, replacing the old dirty dot. Renders nothing
  *  when there is no change. Exported because the pinned summary panel shows the
- *  same counts in its accordion header — it used to carry a second copy of this
+ *  same counts in its accordion header, it used to carry a second copy of this
  *  component, which is how the two ended up sized differently. */
 export function DiffStat({ stat }: { stat: LineStat }) {
 	if (stat.insertions === 0 && stat.deletions === 0) {

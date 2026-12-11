@@ -119,10 +119,10 @@ export function shouldTransferPort(
  * handshake, or `null` when absent (a LEGACY frame built before the envelope was
  * versioned). Pure so it is unit-testable without a DOM.
  *
- * The host TOLERATES a missing version this major — the contract is additive
+ * The host TOLERATES a missing version this major, the contract is additive
  * within a major, so a `1.x` frame loads on a `1.y` (y ≥ x) host unchanged.
  * Absence is annotated (the caller stamps it on the iframe), never
- * rejected: {@link shouldTransferPort} — the accept/reject gate — deliberately
+ * rejected: {@link shouldTransferPort} (the accept/reject gate) deliberately
  * does NOT read this field.
  */
 export const handshakeHostApiVersion = handshakeVersionBoundarySchema.parse;

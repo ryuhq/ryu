@@ -1,5 +1,6 @@
 import { AcpAgentSettingsPanel } from "@/src/components/agents/AcpAgentSettingsPanel.tsx";
 import { AcpSessionControls } from "@/src/components/agents/AcpSessionControls.tsx";
+import { AgentAccessSection } from "@/src/components/agents/AcpSessionControls-options-section.tsx";
 import { AgentAccountAccessPanel } from "@/src/components/agents/AgentAccountAccessPanel.tsx";
 import { AgentAccountLoginUrlsPanel } from "@/src/components/agents/AgentAccountLoginUrlsPanel.tsx";
 import { AgentAccountPoolPanel } from "@/src/components/agents/AgentAccountPoolPanel.tsx";
@@ -19,6 +20,7 @@ import { MANAGED_PI_NOTE } from "@/src/components/agents/AgentLaunchWarning.tsx"
 import { AgentRoutePoolEditor } from "@/src/components/agents/AgentRoutePoolEditor.tsx";
 import { AgentSetupComposer } from "@/src/components/agents/AgentSetupComposer.tsx";
 import { AgentSmartRouteOverride } from "@/src/components/agents/AgentSmartRouteOverride.tsx";
+import { AgentTrustedFolders } from "@/src/components/agents/AgentTrustedFolders.tsx";
 import { ClaudeGatewayConfig } from "@/src/components/agents/ClaudeGatewayConfig.tsx";
 import { CodexGatewayConfig } from "@/src/components/agents/CodexGatewayConfig.tsx";
 import { GatewayRoutingConfig } from "@/src/components/agents/GatewayRoutingConfig.tsx";
@@ -81,6 +83,13 @@ export function buildAgentEditPanels(ctx: AgentEditContext) {
 		safetyProfile,
 	} = ctx;
 	return {
+		// The agent's access choice (Permissions tab). Not disabled for a locked
+		// agent: the pick is saved on this device, not in the agent record, and the
+		// chat bar offered it for a locked agent too before it moved here.
+		accessPanel:
+			!isNew && effectiveAgentId ? (
+				<AgentAccessSection agentId={effectiveAgentId} />
+			) : null,
 		accountAccessPanel: remotePeer ? null : (
 			<AgentAccountAccessPanel
 				accountAccess={accountAccess}
@@ -214,6 +223,7 @@ export function buildAgentEditPanels(ctx: AgentEditContext) {
 				disabled={
 					isLocked || (!isNew && postureLoadedScope.current !== recordScope)
 				}
+				embedded
 				isNew={isNew}
 				lifecycleStatus={lifecycleStatus}
 				onLifecycleStatusChange={(status) =>
@@ -262,5 +272,6 @@ export function buildAgentEditPanels(ctx: AgentEditContext) {
 					target={target}
 				/>
 			),
+		trustedFoldersPanel: <AgentTrustedFolders target={target} />,
 	};
 }

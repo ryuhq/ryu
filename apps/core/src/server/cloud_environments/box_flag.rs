@@ -47,7 +47,7 @@ pub(super) fn box_feature_wrong_org() -> ApiError {
 /// - Verified cloud caller (or any user principal): the flag must be in the
 ///   signed `ryu_flags` claim of the request's verified user JWT. No token, a
 ///   token that no longer verifies, or a claim without the key is 403
-///   `cloud_environment_feature_unavailable` — fail closed. The claim is
+///   `cloud_environment_feature_unavailable`, fail closed. The claim is
 ///   evaluated by the control plane when the token is minted, so a flip (or a
 ///   kill switch) reaches Core within one token lifetime (Better Auth's JWT
 ///   default is 15 minutes); Core never calls the control plane here.

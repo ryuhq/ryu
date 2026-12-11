@@ -3,7 +3,7 @@ use super::*;
 impl AcpAgentRegistry {
     /// Real tools available for `agent_id`: the tools the agent has actually
     /// invoked this process run. ACP agents publish no static tool catalog, so
-    /// an agent reports an empty list until it uses a tool — see
+    /// an agent reports an empty list until it uses a tool, see
     /// [`observed_tools`]. Returns an empty list for unknown agents.
     pub fn tools_for(&self, agent_id: &str) -> Vec<ToolInfo> {
         observed_tools_for(agent_id)
@@ -11,15 +11,15 @@ impl AcpAgentRegistry {
 
     /// The MCP tool allowlist for an agent, if one is configured.
     ///
-    /// `None` means "no restriction — every registered MCP tool is allowed";
+    /// `None` means "no restriction, every registered MCP tool is allowed";
     /// `Some(list)` restricts the agent to those tools (matched by fully-
-    /// qualified id, bare tool name, or server name — see `McpRegistry`).
+    /// qualified id, bare tool name, or server name, see `McpRegistry`).
     ///
     /// Resolution order (first match wins):
-    ///   1. `RYU_MCP_ALLOWLIST_<AGENT>` — per-agent, where `<AGENT>` is the
+    ///   1. `RYU_MCP_ALLOWLIST_<AGENT>`: per-agent, where `<AGENT>` is the
     ///      agent id upper-cased with non-alphanumerics turned into `_`
     ///      (e.g. `acp:claude` → `RYU_MCP_ALLOWLIST_ACP_CLAUDE`).
-    ///   2. `RYU_MCP_ALLOWLIST` — a global default applied to every agent.
+    ///   2. `RYU_MCP_ALLOWLIST`: a global default applied to every agent.
     /// In both cases the value is a comma-separated list; an empty value means
     /// an explicit empty allowlist (no MCP tools).
     pub fn allowlist_for(&self, agent_id: &str) -> Option<Vec<String>> {
@@ -62,14 +62,14 @@ impl AcpAgentRegistry {
     /// `route_chat_stream` when the primary route fails with a transport/provider
     /// error so the stream can recover instead of surfacing a raw error.
     ///
-    /// The chain is registry-configured — swappable at runtime via env vars:
-    ///   `RYU_FALLBACK_LLM_BASE_URL` — fallback provider base URL
+    /// The chain is registry-configured, swappable at runtime via env vars:
+    ///   `RYU_FALLBACK_LLM_BASE_URL`: fallback provider base URL
     ///                                  (default: local llamacpp at :8080)
-    ///   `RYU_FALLBACK_LLM_MODEL`    — fallback model id
+    ///   `RYU_FALLBACK_LLM_MODEL`, fallback model id
     ///                                  (default: `gemma2`)
-    ///   `RYU_FALLBACK_LLM_API_KEY`  — bearer key for the fallback (optional)
+    ///   `RYU_FALLBACK_LLM_API_KEY`, bearer key for the fallback (optional)
     ///
-    /// Returns a list with one entry — a single bounded retry, never an infinite
+    /// Returns a list with one entry, a single bounded retry, never an infinite
     /// loop. An empty list means no fallback is configured (caller must error out).
     pub fn fallback_chain_for_default(&self) -> Vec<FallbackProvider> {
         let base_url = std::env::var("RYU_FALLBACK_LLM_BASE_URL")

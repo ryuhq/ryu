@@ -2,7 +2,7 @@
 
 // Pure, presentational chart + ranked-list components for the profile stats
 // panels (desktop Stats tab, web account Stats panel, public profile). They
-// take numbers and render lightweight SVG/CSS — no data fetching, no effects,
+// take numbers and render lightweight SVG/CSS, no data fetching, no effects,
 // SSR-safe. Rendered in both apps so the visual language stays identical, the
 // same way ContributionsGraph is. The donut and feature bars are hand-rolled so
 // they don't depend on a charting library (and the ui package's recharts 3.8
@@ -91,7 +91,7 @@ const TRANSPORT_ORDER: Array<{ key: keyof TransportBreakdown; label: string }> =
 
 /**
  * Donut of observed runs by transport (Gateway / ACP / OpenAI-compatible /
- * other), with the lifetime total in the center — a chart and a headline number
+ * other), with the lifetime total in the center, a chart and a headline number
  * in one unit. Rendered as SVG ring segments with the center overlaid as HTML,
  * so the number never gets clipped by the canvas.
  */
@@ -185,7 +185,7 @@ const BAR_CHART_HEIGHT = 132;
 /**
  * Bar chart of lifetime usage split by feature (agent / chat / island /
  * autocomplete), one colored bar each. Agent seconds are shown as hours so the
- * four series share a comparable scale. Pure CSS bars — no charting library.
+ * four series share a comparable scale. Pure CSS bars, no charting library.
  */
 export function FeatureMixBar({
 	featureTotals,
@@ -246,7 +246,7 @@ export interface ActivityPoint {
 }
 
 /**
- * Area chart of per-day activity over the trailing `days` window — the numeric
+ * Area chart of per-day activity over the trailing `days` window, the numeric
  * rhythm behind the heatmap, as a smooth trend line.
  */
 export function ActivityArea({
@@ -329,7 +329,7 @@ export interface RankedItem {
 }
 
 /**
- * A "most used X" leaderboard where every row carries a proportional bar — the
+ * A "most used X" leaderboard where every row carries a proportional bar, the
  * ranking as a mini bar chart, not just a pair of numbers.
  */
 export function RankedList({

@@ -3,7 +3,7 @@
 //! `install_new_dependencies_for_update` installs a new version's new
 //! dependencies, but the install sink lands every record disabled, and the update
 //! keeps the target's enabled bit as it was. Without this step an enabled target
-//! would keep running on top of disabled dependencies — exactly the state the
+//! would keep running on top of disabled dependencies, exactly the state the
 //! dependency graph promises never to produce ("a plugin is never left enabled
 //! with a disabled dependency").
 //!

@@ -5,7 +5,7 @@
 //
 // The Store knows a plugin is installed and enabled; it did not know where its
 // credentials live. A user who just installed Exa Search had to guess that the
-// API-key field sits in the Gateway dialog, under Plugins, under "Exa Search" —
+// API-key field sits in the Gateway dialog, under Plugins, under "Exa Search",
 // three hops away from the card they were looking at. This hook is the join that
 // removes the guess: the Store's 3-dot menu asks it, and it hands back an opener
 // aimed at exactly the tab the settings nav would have shown.
@@ -14,9 +14,9 @@
 // primitives (`splitScopedTabs` + the section prefixes) rather than re-deriving
 // them. The section value we compute must be one `buildEntityNavGroups` would
 // have produced, or the dialog opens, fails its `entityById` lookup, and silently
-// falls back to General — a dead menu item with no error to explain it.
+// falls back to General, a dead menu item with no error to explain it.
 //
-//   scope "node" → the Gateway (node) dialog        — the manifest default
+//   scope "node" → the Gateway (node) dialog, the manifest default
 //   scope "user" → the App Settings dialog
 //   app (has a companion) → `app:<id>`;  plain plugin → `plugin:<id>`
 //
@@ -37,7 +37,7 @@ export type PluginSettingsOpener = (pluginId: string) => (() => void) | null;
 
 /**
  * Build the resolver. Call ONCE per surface (a Store section, the installed
- * list) and pass the returned function down — it reads the contributions feed
+ * list) and pass the returned function down, it reads the contributions feed
  * and the installed-app list, so a call per card would refetch both per row.
  */
 export function usePluginSettingsOpener(): PluginSettingsOpener {
@@ -54,7 +54,7 @@ export function usePluginSettingsOpener(): PluginSettingsOpener {
 				apps.find((a) => a.id === id)?.companion != null;
 			const destination = resolveSettingsDestination(tabs, isApp, pluginId);
 			if (!destination) {
-				// No declared settings — or the plugin is disabled, in which case Core
+				// No declared settings: or the plugin is disabled, in which case Core
 				// serves no contributions for it and there is nothing to open.
 				return null;
 			}

@@ -1,6 +1,6 @@
 // apps/desktop/src/components/agents/AgentAutoRoutingEditor.tsx
 //
-// The agent-auto rules editor (Plane B — pick WHICH AGENT serves the turn),
+// The agent-auto rules editor (Plane B, pick WHICH AGENT serves the turn),
 // reachable from the universal picker's "Auto" row. Same visual shape as the
 // gateway's SmartRoutingCard, but each rule targets an AGENT id (a select of
 // installed agents) instead of a model id, plus a `default_agent_id` select. It
@@ -88,8 +88,8 @@ export function AgentAutoRoutingEditor() {
 	const [saving, setSaving] = useState(false);
 	const [saveError, setSaveError] = useState<string | null>(null);
 	// Keyed on the node's OWN identity, not on a getter. `useActiveNodeGetter`
-	// closes over the store's `getActiveNode`, which is a stable reference — it
-	// does not change when the active node does — so memoising on `[getNode]`
+	// closes over the store's `getActiveNode`, which is a stable reference, it
+	// does not change when the active node does, so memoising on `[getNode]`
 	// froze `target` at whatever node was active when this first rendered, and a
 	// subsequent node switch left the probes, the load and the save addressing the
 	// old box. `useActiveNode` subscribes instead, and the deps are the two
@@ -147,16 +147,16 @@ export function AgentAutoRoutingEditor() {
 	// for the LLM strategy without a classifier, and the turn quietly falls back to
 	// the default agent):
 	//
-	//  - the LLM strategy with a blank classifier model — the whole feature is off
+	//  - the LLM strategy with a blank classifier model, the whole feature is off
 	//    despite the switch reading on.
 	//  - a classifier model served only by the local classify tier on a node that
-	//    cannot serve it — either no such tier at all, or (the reachable case) the
+	//    cannot serve it, either no such tier at all, or (the reachable case) the
 	//    tier's weights were never downloaded so its sidecar can never start. The
 	//    classification call errors, and routing fails open by design.
 	const classifierModel = draft.classifier_model.trim();
 	const smartLlm = draft.enabled && draft.strategy === "llm";
 	const classifierDefaulted = smartLlm && classifierModel === "";
-	// Probe the id Core will RESOLVE to, not the raw box — an empty string never
+	// Probe the id Core will RESOLVE to, not the raw box, an empty string never
 	// matches the classify-tier prefix, so probing the raw value would skip the
 	// warning in exactly the cleared-box case that now lands on that tier.
 	const resolvedClassifier = classifierModel || CLASSIFY_MODEL_ID;
@@ -178,7 +178,7 @@ export function AgentAutoRoutingEditor() {
 	 * noun this plane changes.
 	 *
 	 * It previously read "…so it never runs, and every turn falls back to the default
-	 * agent" — true of the old plain `#[serde(default)] String`, false once the field
+	 * agent", true of the old plain `#[serde(default)] String`, false once the field
 	 * gained its deserializer.
 	 */
 	const classifierDefaultedCopy = tl(
@@ -244,7 +244,7 @@ export function AgentAutoRoutingEditor() {
 				// moment the user needs them: the config persisted, the switch reads on,
 				// and nothing will ever route. So an inert save says so on the way out
 				// rather than looking like every other successful one.
-				// Only the UNSERVED case still warns — a blank classifier resolves to
+				// Only the UNSERVED case still warns, a blank classifier resolves to
 				// the local tier rather than switching the feature off.
 				if (classifierUnserved) {
 					sileo.warning({

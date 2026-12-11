@@ -85,7 +85,7 @@ fn provider_declaring_sidecar_starts_eagerly_even_when_lazy() {
     );
     assert!(may_idle_stop(&spec));
 
-    // The documented third-party auth-bridge shape — coerced to eager.
+    // The documented third-party auth-bridge shape, coerced to eager.
     spec.provides_provider = Some(provider.clone());
     assert!(
         starts_eagerly(&spec),
@@ -109,7 +109,7 @@ fn provider_declaring_sidecar_starts_eagerly_even_when_lazy() {
 
 /// **Defect 3's wiring**, as opposed to its predicate. The test above proves
 /// `starts_eagerly` computes the right answer; it says nothing about whether the
-/// enable path ever asks. The whole regression is one token wide — flipping
+/// enable path ever asks. The whole regression is one token wide, flipping
 /// `apply_sidecars`' gate from `!starts_eagerly(spec)` back to `spec.lazy` restores
 /// defect 3 in full and leaves every other test in this crate green, because they
 /// all call the predicate directly.
@@ -118,8 +118,8 @@ fn provider_declaring_sidecar_starts_eagerly_even_when_lazy() {
 /// `apply_sidecars`, which takes a whole `ServerState` (a SQLite plugin store, an
 /// MCP registry, an ACP agent registry, …) that no unit test can stand up. The
 /// comparison is whitespace-insensitive so rustfmt rewrapping cannot fail it, and
-/// it pins the branch STRUCTURE — gate first, then the register-only arm, then the
-/// eager `register_and_start` — so a gate that merely mentions `starts_eagerly`
+/// it pins the branch STRUCTURE, gate first, then the register-only arm, then the
+/// eager `register_and_start`, so a gate that merely mentions `starts_eagerly`
 /// somewhere decorative while still branching on `spec.lazy` does not pass.
 #[test]
 fn apply_sidecars_gates_the_register_only_branch_on_starts_eagerly() {
@@ -153,13 +153,13 @@ fn apply_sidecars_gates_the_register_only_branch_on_starts_eagerly() {
     );
 }
 
-/// **The crash lane.** `deregister_provider` had exactly one caller —
-/// [`ManifestSidecar::stop`] — and a crashed child runs no teardown at all, so the
+/// **The crash lane.** `deregister_provider` had exactly one caller,
+/// [`ManifestSidecar::stop`], and a crashed child runs no teardown at all, so the
 /// provider row outlived the process that justified it: a selectable model whose
 /// `baseUrl` is the loopback port the crash just freed and whose `apiKey` is this
 /// plugin's minted ext token. Pi dials that `baseUrl` DIRECTLY, so the ext proxy's
 /// registration gate and the manager's `forward_target` refusal are both out of the
-/// path — the first local process to bind the vacated port is handed the credential
+/// path, the first local process to bind the vacated port is handed the credential
 /// and every inference request body, and nothing takes the row away until the next
 /// boot's `purge_sidecar_providers`.
 ///
@@ -186,7 +186,7 @@ async fn crash_teardown_drops_the_provider_row_and_its_credential() {
         crate::downloads::DownloadCenter::with_default_client(),
     );
 
-    // The Healthy edge that publishes it — exactly what the health monitor does.
+    // The Healthy edge that publishes it, exactly what the health monitor does.
     register_provider_once(
         &sc.plugin_id,
         &provider,
@@ -228,7 +228,7 @@ async fn crash_teardown_drops_the_provider_row_and_its_credential() {
 }
 
 /// A sidecar that declares no provider has nothing to release, and the crash hook
-/// must stay a cheap no-op for it — the monitor calls this on every detected exit.
+/// must stay a cheap no-op for it, the monitor calls this on every detected exit.
 #[test]
 fn crash_teardown_is_a_noop_without_a_declared_provider() {
     let sc = ManifestSidecar::new(
@@ -262,7 +262,7 @@ fn resolve_node_runtime_rejects_missing_explicit() {
 
 #[test]
 fn which_on_path_finds_a_known_program() {
-    // `sh` on unix / `cmd` on windows is always present — proves the lookup works.
+    // `sh` on unix / `cmd` on windows is always present, proves the lookup works.
     #[cfg(unix)]
     assert!(which_on_path("sh").is_some());
     #[cfg(windows)]
@@ -345,7 +345,7 @@ async fn write_host_bootstrap_is_dependency_free() {
     let dir = tmp_plugin_dir();
     let path = write_host_bootstrap(&dir).await.unwrap();
     let src = std::fs::read_to_string(&path).unwrap();
-    // The bootstrap must stay importable on stock node AND bun — node builtins only.
+    // The bootstrap must stay importable on stock node AND bun, node builtins only.
     assert!(src.contains("node:http"));
     assert!(src.contains("activate"));
     assert!(
@@ -358,7 +358,7 @@ async fn write_host_bootstrap_is_dependency_free() {
 #[test]
 fn native_permission_record_surfaces_report() {
     // Recording a native sidecar's posture makes it appear in the status-plane
-    // reader with `enforced:false` (honest v1 — declared but not OS-enforced).
+    // reader with `enforced:false` (honest v1, declared but not OS-enforced).
     // No manifest on disk in the test env → `declared: None`, which is fine: the
     // seam (record → reader) is what this asserts.
     let name = format!("com.test.perm-{}/worker", uuid::Uuid::new_v4());

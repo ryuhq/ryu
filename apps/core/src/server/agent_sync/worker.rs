@@ -62,6 +62,11 @@ fn installed_skill_hash(installed: &Path) -> Option<String> {
 
 async fn reconcile_import(state: &ServerState, store: &AgentSyncStore, profile: &SyncProfile) {
     let root = PathBuf::from(&profile.root);
+    // A local OpenBot install is never read by the timer: its database lies
+    // beside sign-in files, so it is scanned only when a person asks for it.
+    if crate::import::frameworks::is_openbot_install(&root) {
+        return;
+    }
     let export_fingerprint = tokio::task::spawn_blocking({
         let root = root.clone();
         move || {

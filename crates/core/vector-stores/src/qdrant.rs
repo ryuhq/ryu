@@ -1,14 +1,14 @@
 //! Qdrant over its REST API.
 //!
-//! - `GET  /collections/{name}` — existence + dimension check;
-//! - `PUT  /collections/{name}` — create (`vectors: {size, distance}`);
-//! - `PUT  /collections/{name}/points?wait=true` — upsert;
-//! - `POST /collections/{name}/points/search` — KNN with a `filter`;
-//! - `POST /collections/{name}/points/delete?wait=true` — delete by point id.
+//! - `GET  /collections/{name}`: existence + dimension check;
+//! - `PUT  /collections/{name}`, create (`vectors: {size, distance}`);
+//! - `PUT  /collections/{name}/points?wait=true`, upsert;
+//! - `POST /collections/{name}/points/search`, KNN with a `filter`;
+//! - `POST /collections/{name}/points/delete?wait=true`, delete by point id.
 //!
 //! Qdrant point ids must be UUIDs or unsigned integers, so string ids are mapped
 //! through [`crate::derive_uuid`] and the original id is kept in the payload under
-//! `ryu_id`. The payload layout is `{<textKey>: text, "metadata": {...}}` — the
+//! `ryu_id`. The payload layout is `{<textKey>: text, "metadata": {...}}`, the
 //! same shape LangChain's Qdrant integration writes (with `textKey: page_content`),
 //! so an existing LangChain collection can be queried as-is. Filters address
 //! `metadata.<field>`. The `api-key` header carries the credential.

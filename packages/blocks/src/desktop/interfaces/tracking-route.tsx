@@ -249,7 +249,7 @@ const LEG_CLASS: Record<LegTone, string> = {
 	delivered: "h-1 bg-status-success",
 	exception: "h-1 bg-destructive/70",
 	travelled: "h-1 bg-primary",
-	upcoming: "h-1 bg-border",
+	upcoming: "h-1 bg-track",
 };
 
 /**

@@ -240,7 +240,7 @@ export function SkillDetailPanel({
 						trustLabel,
 					].filter((b): b is string => Boolean(b))}
 					icon={
-						// Skills carry no art of their own — no manifest, no icon field. The
+						// Skills carry no art of their own, no manifest, no icon field. The
 						// generative tile keyed on the skill id is the same rule
 						// `AppIcon` uses for an artless app, so a skill still reads as
 						// *that* skill rather than as one repeated grey glyph.

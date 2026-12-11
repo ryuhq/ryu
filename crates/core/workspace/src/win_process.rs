@@ -5,7 +5,7 @@
 //! git/worktree engine shells `git`/`gh` synchronously; it never spawns a tokio
 //! `Command`). A `Command`-builder extension trait is the wrong shape to invert
 //! through a host, and it has no shared crate home, so a small UTIL duplication
-//! is the right call — the same adjudication `ryu-webhook-ingress` made.
+//! is the right call, the same adjudication `ryu-webhook-ingress` made.
 //!
 //! Call `.no_window()` on any `std` `Command` before `spawn()`/`output()`.
 

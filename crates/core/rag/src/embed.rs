@@ -28,7 +28,7 @@ impl Embedder {
     ///
     /// The registry/env read (`RYU_EMBED_BASE_URL`, `RYU_EMBED_API_KEY`,
     /// `OPENAI_API_KEY`, registry dims/model) is the Core-side resolver's job
-    /// (`apps/core/src/rag_host.rs`) — this crate only takes the resolved config so
+    /// (`apps/core/src/rag_host.rs`), this crate only takes the resolved config so
     /// it stays free of the model registry.
     pub fn remote(base_url: &str, model: &str, dims: usize, api_key: Option<String>) -> Self {
         let base_url = base_url.trim();
@@ -175,7 +175,7 @@ pub(crate) fn tokenize(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// FNV-1a 64-bit hash — small, fast, dependency-free, stable across runs.
+/// FNV-1a 64-bit hash: small, fast, dependency-free, stable across runs.
 pub(crate) fn fnv1a(s: &str) -> u64 {
     const OFFSET: u64 = 0xcbf2_9ce4_8422_2325;
     const PRIME: u64 = 0x0000_0100_0000_01b3;

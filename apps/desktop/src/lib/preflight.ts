@@ -4,7 +4,7 @@ import { isNativeText } from "@ryu/ui/lib/native-primitive-observation.ts";
 // The preflight/health page's diagnostics bundle + issue reporter. Assembles one
 // human-readable snapshot of the components (Core, Gateway, Desktop) plus
 // versions, sidecars, and the recent console buffer, then either copies it to the
-// clipboard or — respecting the EXISTING privacy toggles — ships it via the wired
+// clipboard or (respecting the EXISTING privacy toggles) ships it via the wired
 // crash (Sentry) tier and records a content-free analytics signal. Nothing new is
 // networked here: `reportError`/`track` are the same gated sinks the rest of the
 // app uses, so "no telemetry by default" still holds.

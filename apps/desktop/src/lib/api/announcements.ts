@@ -48,7 +48,7 @@ function authToken(): string | null {
 	try {
 		return getActiveToken();
 	} catch {
-		// No storage — treated as signed out.
+		// No storage: treated as signed out.
 		return null;
 	}
 }

@@ -192,7 +192,7 @@ export function Sparkline({
 			viewBox={`0 0 ${SPARK_W} ${SPARK_H}`}
 		>
 			<line
-				className="stroke-border"
+				className="stroke-track"
 				strokeWidth={1}
 				vectorEffect="non-scaling-stroke"
 				x1={0}

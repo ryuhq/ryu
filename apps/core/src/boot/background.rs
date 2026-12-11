@@ -28,7 +28,7 @@ pub(super) fn spawn_edge_services(
     }
 
     // (The `ryu-mail` sidecar is spawned by the generic plugin-sidecar loader when
-    // the `@ryu/mail` app is reconciled — no bespoke startup here.)
+    // the `@ryu/mail` app is reconciled, no bespoke startup here.)
 
     // Webhook ingress seam (#479, P6a): build the configured ingress backend
     // (default RyuRelay; pref `webhook.ingress.backend`; env override
@@ -38,7 +38,8 @@ pub(super) fn spawn_edge_services(
     // Runs after composio_triggers::set_global so a future RyuRelay push loop can
     // dispatch in-process. Best-effort: a backend that cannot start (no public
     // URL, mesh off, Phase-6b) just leaves the public URL unset — never blocks Core.
-    if !offline_test_bootstrap {
+    // Sealed mode starts no ingress: the default backend is the Ryu Cloud relay.
+    if !offline_test_bootstrap && !crate::network_mode::is_sealed() {
         let server_url = format!("http://{bind_addr}");
         tokio::spawn(async move {
             let prefs = match server::preferences::PreferencesStore::open_default() {
@@ -77,7 +78,7 @@ pub(super) async fn spawn_scheduler(
     // stops firing while that App is disabled or uninstalled.
     //
     // Not spawned under Safe Mode. A scheduler is a background CPU source that
-    // fires work the user did not ask for during the run they are measuring —
+    // fires work the user did not ask for during the run they are measuring,
     // cron jobs, monitor checks, warmup pings. Jobs are reloaded from disk on
     // every boot, so nothing is lost: a normal restart resumes the schedule.
     if crate::safe_mode::is_active() || offline_test_bootstrap {
@@ -112,19 +113,31 @@ pub(super) async fn spawn_control_plane_loops(
     // (no file) is untouched and exchanges its bootstrap normally.
     sidecar::control_plane::load_persisted_durable_token();
 
-    // The Ryu Axiom diagnostics mirror is a typed, content-free relay separate
-    // from the customer's OTLP span destination. It no-ops on unbound local
-    // nodes and re-reads diagnostics consent and endpoint configuration every
-    // tick, so opt-out stops future mirror egress without a restart.
-    ryu_analytics::spawn();
+    // Sealed mode (`crate::network_mode`) starts none of the Ryu Cloud loops in
+    // this function. The persisted managed locks are still republished below,
+    // because that is a local read.
+    let sealed = crate::network_mode::is_sealed();
+    if sealed {
+        tracing::warn!(
+            "sealed mode: the Ryu Cloud loops (fleet, licenses, scope, free models) are not started"
+        );
+    }
 
-    // Enrolled nodes pull signed fleet desired state over an outbound-only
-    // long poll. Unenrolled/local-only nodes sleep without touching the network.
-    fleet::spawn_reconciler(server_state.clone());
+    if !sealed {
+        // The Ryu Axiom diagnostics mirror is a typed, content-free relay separate
+        // from the customer's OTLP span destination. It no-ops on unbound local
+        // nodes and re-reads diagnostics consent and endpoint configuration every
+        // tick, so opt-out stops future mirror egress without a restart.
+        ryu_analytics::spawn();
 
-    // Re-check licenses of enabled paid Marketplace items in the background and
-    // disable an item whose purchase was refunded, disputed, or lapsed.
-    server::marketplace_license_watch::spawn(server_state.clone());
+        // Enrolled nodes pull signed fleet desired state over an outbound-only
+        // long poll. Unenrolled/local-only nodes sleep without touching the network.
+        fleet::spawn_reconciler(server_state.clone());
+
+        // Re-check licenses of enabled paid Marketplace items in the background and
+        // disable an item whose purchase was refunded, disputed, or lapsed.
+        server::marketplace_license_watch::spawn(server_state.clone());
+    }
 
     // Resolve the hierarchy-scoped tool set from the control plane (U30) when a
     // gateway key is configured, and keep it live. This narrows the local
@@ -141,7 +154,7 @@ pub(super) async fn spawn_control_plane_loops(
         &server_state.app_store,
     )
     .await;
-    if !offline_test_bootstrap {
+    if !offline_test_bootstrap && !sealed {
         tokio::spawn(sidecar::control_plane::run_scope_refresh_loop(
             server_state.clone(),
         ));

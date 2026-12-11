@@ -38,7 +38,7 @@ describe("the gateway serves the routing fields this editor round-trips", () => 
 
 	it("populates them from the persisted routing, not from an empty default", () => {
 		// A Rust struct literal must be exhaustive, so the fields above are always
-		// SET — but they could be set to `HashMap::new()`. Pin the source.
+		// SET, but they could be set to `HashMap::new()`. Pin the source.
 		expect(
 			/modality_map: routing\.modality_map\.clone\(\)/.test(gatewayApiConfigRs)
 		).toBe(true);
@@ -98,8 +98,8 @@ describe("the gateway serves the routing fields this editor round-trips", () => 
 		// This is the premise behind `routingViewIncludesModalityMap` and behind the
 		// spread in `withModalityMapping`. If a clobber guard is ever added to
 		// `routing` (one exists for `custom_evaluators`), this assertion is where the
-		// change surfaces, and the desktop's "omission == erasure" reasoning — plus
-		// the warning the dialog shows an older gateway — would need revisiting.
+		// change surfaces, and the desktop's "omission == erasure" reasoning, plus
+		// the warning the dialog shows an older gateway, would need revisiting.
 		expect(
 			/section!\("routing", &patch\.routing\);/.test(gatewayApiConfigRs) &&
 				/\.insert\(name\.to_owned\(\), value\)/.test(
@@ -181,7 +181,7 @@ describe("ModalityMapping mirrors the Rust struct", () => {
 		// This is why the TS field is `string` and why the editor offers the node's
 		// whole `available_providers()` list instead of the `ProviderKind`-filtered
 		// one the model-map editor uses. Narrowing it would make the map unable to
-		// name fal / replicate / modal — the providers it exists for.
+		// name fal / replicate / modal, the providers it exists for.
 		expect(
 			rustStructFieldType(
 				gatewayConfigRs,
@@ -206,7 +206,7 @@ describe("ModalityMapping mirrors the Rust struct", () => {
 });
 
 describe("EvalRoutingConfig mirrors the Rust struct", () => {
-	// No editor — the desktop's only job is to carry it through a routing save.
+	// No editor: the desktop's only job is to carry it through a routing save.
 	// It is declared in TS solely so the field is visible to a reader auditing
 	// what the round trip covers; the preservation itself comes from the spread.
 	it("has the three fields the TS interface claims", () => {
@@ -260,7 +260,7 @@ describe("withModalityMapping", () => {
 	/**
 	 * A routing object shaped like a real `GET` response: every field the current
 	 * `RoutingView` serves, plus one the TS interface has never heard of. The
-	 * unknown key stands in for the next field someone adds to the view — the
+	 * unknown key stands in for the next field someone adds to the view, the
 	 * failure this whole family of tests is about is a save that drops what the
 	 * client could not name.
 	 */
@@ -285,7 +285,7 @@ describe("withModalityMapping", () => {
 	/**
 	 * Read a key off a routing object without claiming the interface knows it.
 	 * `GatewayRoutingConfig` has no index signature, so a direct
-	 * `as Record<string, unknown>` is rejected as a non-overlapping conversion —
+	 * `as Record<string, unknown>` is rejected as a non-overlapping conversion,
 	 * the double step is the only honest spelling.
 	 */
 	const field = (routing: GatewayRoutingConfig, key: string) =>
@@ -306,7 +306,7 @@ describe("withModalityMapping", () => {
 		expect(after.eval_routing).toEqual(before.eval_routing);
 		expect(after.smart_routing).toEqual(before.smart_routing);
 		// Read through `field`: `withModalityMapping` returns the narrow
-		// `GatewayRoutingConfig` (correctly — widening it would let callers invent
+		// `GatewayRoutingConfig` (correctly, widening it would let callers invent
 		// fields), so a bare `after.some_future_field` does not typecheck under
 		// `tsc --noEmit`, which neither `bun test` nor the esbuild-backed vite build
 		// would ever have told us.
@@ -341,7 +341,7 @@ describe("withModalityMapping", () => {
 			expect(after.modality_map?.video).toEqual({ provider: "modal" });
 			expect("model" in (after.modality_map?.video ?? {})).toBe(false);
 			// And it survives JSON encoding as an absent key, which is what the wire
-			// actually carries — `{ model: undefined }` would also pass the check
+			// actually carries, `{ model: undefined }` would also pass the check
 			// above but is a different object before serialization.
 			expect(JSON.stringify(after.modality_map?.video)).toBe(
 				'{"provider":"modal"}'

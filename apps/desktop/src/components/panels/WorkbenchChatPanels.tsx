@@ -6,21 +6,11 @@
 // the shared Right/Bottom panes, and the chat publishes its live data for those
 // tabs to read. Only the chat column and its Pinned summary render here.
 
-import { cn } from "@ryu/ui/lib/utils.ts";
-import {
-	type CSSProperties,
-	useCallback,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
 	useCurrentTabId,
 	useTabsContext,
 } from "@/src/contexts/TabsContext.tsx";
-import { useSidebarVariant } from "@/src/hooks/useSidebarVariant.ts";
-import { useTitleBarClearsContent } from "@/src/hooks/useTitleBarClearsContent.ts";
 import type { ArtifactView } from "@/src/lib/live-artifacts.ts";
 import { emptyWorkspaceSessionState } from "@/src/lib/workspace-session.ts";
 import { usePublishConversationPanelSource } from "@/src/workbench/conversation-panel-registry.ts";
@@ -30,22 +20,8 @@ import {
 } from "@/src/workbench/dock-migration.ts";
 import { ARTIFACT_PANEL_PREFIX } from "@/src/workbench/shell-panels.ts";
 import type { WorkbenchDockBridge } from "@/src/workbench/workbench-dock-bridge.tsx";
-import panelStyles from "./WorkspacePanels.module.css";
 import type { SubagentView, WorkspacePanelsProps } from "./WorkspacePanels.tsx";
-
-interface PinnedStyle extends CSSProperties {
-	"--workspace-display"?: string;
-	"--workspace-right"?: string;
-	"--workspace-transition"?: string;
-	"--workspace-width"?: string;
-}
-
-// The Pinned summary column: the panel's fixed w-72 plus a 12px gutter. When
-// docking it would leave the chat narrower than MIN_CHAT_WIDTH it floats.
-const PINNED_PANEL_WIDTH = 288;
-const PANEL_GUTTER = 12;
-const MIN_CHAT_WIDTH = 520;
-const DOCK_EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
+import { PinnedSummarySlot } from "./workspace-panels/pinned-summary-slot.tsx";
 
 /**
  * Run `handle` once per new request. The request present at mount is old
@@ -202,111 +178,10 @@ export function WorkbenchChatPanels({
 	]);
 
 	return (
-		<PinnedSummaryLayout renderPinnedSummary={renderPinnedSummary}>
-			{children}
-		</PinnedSummaryLayout>
-	);
-}
-
-/**
- * The chat column with its Pinned summary docked at the right edge, or
- * floating over the chat when docking would leave it too narrow.
- */
-function PinnedSummaryLayout({
-	children,
-	renderPinnedSummary,
-}: Pick<WorkspacePanelsProps, "children" | "renderPinnedSummary">) {
-	const [sidebarVariant] = useSidebarVariant();
-	const floatingChrome = sidebarVariant === "floating";
-	const titleBarClearsContent = useTitleBarClearsContent();
-	const dockTop =
-		titleBarClearsContent && floatingChrome
-			? "top-[58px]"
-			: titleBarClearsContent
-				? "top-14"
-				: "top-0";
-
-	const containerRef = useRef<HTMLDivElement>(null);
-	const [containerWidth, setContainerWidth] = useState(0);
-	useEffect(() => {
-		const element = containerRef.current;
-		if (!element) {
-			return;
-		}
-		const observer = new ResizeObserver((entries) => {
-			const rect = entries[0]?.contentRect;
-			if (rect) {
-				setContainerWidth(rect.width);
-			}
-		});
-		observer.observe(element);
-		return () => observer.disconnect();
-	}, []);
-
-	const pinnedRequested = Boolean(renderPinnedSummary);
-	const pinnedColumnWidth = PINNED_PANEL_WIDTH + PANEL_GUTTER;
-	const pinnedFloating =
-		pinnedRequested &&
-		containerWidth > 0 &&
-		containerWidth - pinnedColumnWidth < MIN_CHAT_WIDTH;
-	const pinnedDocked = pinnedRequested && !pinnedFloating;
-
-	return (
-		<div className="relative flex h-full overflow-hidden" ref={containerRef}>
-			<div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
-				<div className="min-h-0 flex-1 overflow-hidden">{children}</div>
-			</div>
-			<div
-				className={cn("shrink-0", panelStyles.widthSpacer)}
-				style={
-					// SAFETY: satisfies validates React CSSProperties plus the workspace CSS variable slots; the cast only drops fresh-literal metadata.
-					{
-						"--workspace-width": `${pinnedDocked ? pinnedColumnWidth : 0}px`,
-						"--workspace-transition": `width 300ms ${DOCK_EASE}`,
-					} satisfies PinnedStyle as PinnedStyle
-				}
-			/>
-			<div
-				className={cn(
-					"absolute bottom-0 z-10",
-					dockTop,
-					panelStyles.pinnedPanel
-				)}
-				style={
-					// SAFETY: satisfies validates React CSSProperties plus the workspace CSS variable slots; the cast only drops fresh-literal metadata.
-					{
-						"--workspace-display": pinnedDocked ? "block" : "none",
-						"--workspace-right": "0px",
-						"--workspace-width": `${pinnedColumnWidth}px`,
-					} satisfies PinnedStyle as PinnedStyle
-				}
-			>
-				<div
-					className={cn(
-						"h-full overflow-y-auto border-border border-s px-3 pt-6",
-						floatingChrome && "pb-2"
-					)}
-				>
-					{pinnedDocked && renderPinnedSummary?.({ floating: false })}
-				</div>
-			</div>
-			{pinnedFloating && (
-				<div
-					className={cn(
-						"pointer-events-none absolute z-20",
-						panelStyles.floatingPinned,
-						titleBarClearsContent ? "top-[64px]" : "top-0"
-					)}
-					style={
-						// SAFETY: satisfies validates React CSSProperties plus the workspace CSS variable slots; the cast only drops fresh-literal metadata.
-						{
-							"--workspace-right": `${PANEL_GUTTER}px`,
-						} satisfies PinnedStyle as PinnedStyle
-					}
-				>
-					{renderPinnedSummary?.({ floating: true })}
-				</div>
-			)}
+		<div className="relative flex h-full flex-col overflow-hidden">
+			<PinnedSummarySlot renderPinnedSummary={renderPinnedSummary}>
+				{children}
+			</PinnedSummarySlot>
 		</div>
 	);
 }

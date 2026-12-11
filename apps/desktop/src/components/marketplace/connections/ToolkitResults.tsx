@@ -133,7 +133,7 @@ export function KeyMissingState({ onOpenKeys }: { onOpenKeys: () => void }) {
 	);
 }
 
-/** Connected / pending / nothing — extracted so the card avoids a nested ternary. */
+/** Connected / pending / nothing, extracted so the card avoids a nested ternary. */
 export function ConnectionStatusBadge({
 	connected,
 	pending,
@@ -186,7 +186,7 @@ export function ToolkitCard({
 	};
 
 	return (
-		<div className="rounded-lg bg-card p-4">
+		<div className="rounded-xl bg-muted/50 p-4">
 			<div className="flex items-start gap-3">
 				<ToolkitLogo toolkit={toolkit} />
 				<div className="min-w-0 flex-1">

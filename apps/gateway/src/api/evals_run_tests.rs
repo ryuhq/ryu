@@ -92,7 +92,7 @@ fn eval_state_with_default_model(default_model: Option<&str>) -> Arc<AppState> {
 
 /// Driving `run_evals` with a custom dataset replays each case through the real
 /// pipeline against a stub provider and scores it with the local v1 scorers
-/// (latency / token-efficiency / policy-pass / substring-match) — no network.
+/// (latency / token-efficiency / policy-pass / substring-match), no network.
 #[tokio::test]
 async fn run_evals_replays_dataset_and_returns_scored_cases() {
     let state = eval_state();
@@ -326,7 +326,7 @@ async fn run_evals_uses_builtin_dataset_when_empty() {
 
 /// A multi-model run with a registry evaluator produces a per-model `models`
 /// breakdown and runs the offline detector scoring path (the judge, if any, is
-/// routed to the same stub — still no network).
+/// routed to the same stub, still no network).
 #[tokio::test]
 async fn run_evals_multi_model_with_evaluator_emits_breakdown() {
     let state = eval_state();

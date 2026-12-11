@@ -15,7 +15,7 @@ import {
 
 // ── Error shape returned by lifecycle endpoints ───────────────────────────────
 
-/** Structured error from enable/disable — used to surface Gateway denial,
+/** Structured error from enable/disable, used to surface Gateway denial,
  *  unreachability, or an unsatisfiable dependency graph via the UI without
  *  leaking raw status codes. */
 export interface AppLifecycleError {
@@ -144,7 +144,7 @@ export function describeDependencyError(
 			});
 		default:
 			// A `code` this client does not know yet (Core added a variant). Never
-			// crash — fall back to a generic sentence.
+			// crash, fall back to a generic sentence.
 			return tl("This change conflicts with the current plugin dependencies.");
 	}
 }

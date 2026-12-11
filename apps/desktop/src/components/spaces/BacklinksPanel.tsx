@@ -8,7 +8,7 @@ import { fetchBacklinks, type SpaceDocLink } from "@/src/lib/api/spaces.ts";
 import { spaceDisplayTitle } from "@/src/lib/spaces/display-title.ts";
 
 /**
- * "Linked references" — the documents that link to this page (Obsidian/Notion
+ * "Linked references": the documents that link to this page (Obsidian/Notion
  * backlinks). Rendered under the editor; hidden when there are none. Clicking a
  * reference opens the linking document.
  */
@@ -50,7 +50,7 @@ export function BacklinksPanel({
 	}
 
 	return (
-		<section className="shrink-0 border-border border-t px-4 py-3">
+		<section className="shrink-0 bg-muted/30 px-4 py-3">
 			<h2 className="mb-1 flex h-7 items-center gap-1.5 text-detail text-muted-foreground">
 				<HugeiconsIcon className="size-3.5" icon={Link01Icon} />
 				{tl(

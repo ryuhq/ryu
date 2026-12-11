@@ -8,7 +8,7 @@ import { cn } from "../lib/utils.ts";
 
 interface PageHeaderProps {
 	/**
-	 * The heading element to render the title as. Defaults to `h1` — the routed
+	 * The heading element to render the title as. Defaults to `h1`, the routed
 	 * page's own header. A page that already has its `h1` and wants this same
 	 * title/subtitle pair for a SECTION further down must pass `h2`, otherwise
 	 * the page ships two `h1`s and its heading outline stops describing it.
@@ -24,7 +24,7 @@ interface PageHeaderProps {
 	/**
 	 * Set to `false` where the header is already inside a `StaggerReveal`. That
 	 * wrapper reveals the header as one line among its siblings, so leaving the
-	 * internal cascade on would compound the two — 24px of travel and a double
+	 * internal cascade on would compound the two, 24px of travel and a double
 	 * blur on the same text.
 	 */
 	stagger?: boolean;
@@ -48,7 +48,7 @@ interface PageHeaderProps {
  *
  * `useInView` fires immediately for anything already on screen, so a header at
  * the top of a page and one far below the fold need no separate mount path. The
- * default `margin` is deliberate — the landing blocks' `-80px` shrinks the root
+ * default `margin` is deliberate, the landing blocks' `-80px` shrinks the root
  * box, which would delay a header sitting inside a short modal.
  */
 export function PageHeader({

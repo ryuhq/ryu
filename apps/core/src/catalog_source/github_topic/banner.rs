@@ -20,7 +20,7 @@ pub(super) const MAX_BANNER_COLORS: usize = 8;
 /// A finite number from an untrusted manifest, clamped into range.
 ///
 /// The clamp is the point. These values become shader uniforms on the client, and
-/// `swirlIterations: 1e6` or `scale: 1e9` is a loop the GPU runs — a frozen tab,
+/// `swirlIterations: 1e6` or `scale: 1e9` is a loop the GPU runs, a frozen tab,
 /// not a bad-looking listing. The client clamps again on paint (a banner can also
 /// arrive from a source that never came through here); this is the near end of
 /// that same guard, so a hostile value is never even cached.
@@ -40,7 +40,7 @@ pub(super) fn scrub_enum(value: Option<&Value>, allowed: &[&str]) -> Option<Valu
 /// The animated-gradient spec inside a banner, rebuilt field by field.
 ///
 /// Keys are emitted in the camelCase the client's `CatalogBannerGradient`
-/// declares (`shapeSize`, `swirlIterations`, `color1`) — this JSON is read by the
+/// declares (`shapeSize`, `swirlIterations`, `color1`), this JSON is read by the
 /// render layer, not by serde, so the snake_case spelling a Rust struct would
 /// produce would arrive and paint nothing.
 pub(super) fn scrub_banner_gradient(value: &Value) -> Option<Value> {
@@ -94,8 +94,8 @@ pub(super) fn scrub_banner_gradient(value: &Value) -> Option<Value> {
 ///
 /// Community listings used to lose this entirely: every icon field was lifted and
 /// `banner` was not, so a repo could declare a hero and only ever get the wash
-/// derived from its icon. It is presentation only — it changes how the band is
-/// painted, never what the card claims about itself — and it is the same key a
+/// derived from its icon. It is presentation only, it changes how the band is
+/// painted, never what the card claims about itself, and it is the same key a
 /// first-party manifest declares, so one shape serves both.
 ///
 /// TWO NARROWINGS relative to what a first-party manifest may declare, both
@@ -108,7 +108,7 @@ pub(super) fn scrub_banner_gradient(value: &Value) -> Option<Value> {
 ///   expressed with `colors` instead.
 /// * `colors` is all-or-nothing. The stops are joined into ONE ramp downstream, so
 ///   keeping the survivors of a rejected palette would paint a gradient the author
-///   never wrote — the same rule the render layer applies.
+///   never wrote, the same rule the render layer applies.
 pub(crate) fn scrub_banner(value: &Value) -> Option<Value> {
     let obj = value.as_object()?;
     let mut out = serde_json::Map::new();
@@ -133,7 +133,7 @@ pub(crate) fn scrub_banner(value: &Value) -> Option<Value> {
             out.insert("colors".to_string(), Value::Array(scrubbed));
         }
     }
-    // Both spellings on the way IN, camelCase on the way out — the same
+    // Both spellings on the way IN, camelCase on the way out, the same
     // asymmetry `iconDither` already has, and for the same reason: a manifest is
     // authored in camelCase and this cache is read back in snake_case.
     if let Some(url) = obj
@@ -167,9 +167,9 @@ pub(crate) fn scrub_banner(value: &Value) -> Option<Value> {
 
 /// Does a LOOSELY-PARSED third-party manifest claim a UI destination?
 ///
-/// The same three keys Core's typed `manifest_declares_destination` reads — a
+/// The same three keys Core's typed `manifest_declares_destination` reads, a
 /// `companion` runnable, a non-empty `contributes.dock_panels`, or a top-level
-/// `contributes.sidebar_buttons[].target` — restated against raw JSON because a
+/// `contributes.sidebar_buttons[].target`, restated against raw JSON because a
 /// community manifest is never deserialized into `PluginManifest` (one missing
 /// required field on any typed member would drop the whole thing, and this path
 /// must survive a manifest that is merely sloppy). The route test itself is not
@@ -207,7 +207,7 @@ pub(super) fn manifest_claims_destination(obj: &serde_json::Map<String, Value>) 
         })
 }
 
-/// A version string from an untrusted manifest — semver's alphabet only, so the
+/// A version string from an untrusted manifest, semver's alphabet only, so the
 /// version field cannot smuggle markup or a URL onto the card.
 pub(crate) fn scrub_version(value: &str) -> Option<String> {
     let trimmed = value.trim();

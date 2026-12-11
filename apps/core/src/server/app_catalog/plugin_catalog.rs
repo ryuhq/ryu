@@ -6,7 +6,7 @@ use crate::server::*;
 pub(in crate::server) async fn merged_plugin_catalog_entries(
     state: &ServerState,
 ) -> Vec<serde_json::Value> {
-    // 1. Loaded built-in / installed plugin manifests — always offline-safe.
+    // 1. Loaded built-in / installed plugin manifests, always offline-safe.
     let mut manifest_entries: Vec<serde_json::Value> = {
         let manifests = state.app_manifests.read().await;
         manifests.iter().map(plugin_manifest_to_entry).collect()
@@ -120,13 +120,13 @@ pub(in crate::server) async fn merged_plugin_catalog_entries(
     //
     // Applied AFTER the merge, not before it, and that ordering is the whole point:
     // dedup is first-writer-wins, so a hidden built-in manifest must still be the
-    // entry that WINS its id — otherwise a lower-priority remote card for the same
+    // entry that WINS its id, otherwise a lower-priority remote card for the same
     // plugin would take the slot and the listing would reappear, unhidden and with
     // worse metadata. Suppress the winner; never let a loser be promoted.
     //
     // This is browse-only. `hidden` says "do not offer this in the Store", not "this
     // does not exist": an already-installed hidden app keeps working, keeps its
-    // routes, and still shows up in the installed list — which is what makes the
+    // routes, and still shows up in the installed list, which is what makes the
     // flag safe to set on something that is already shipping.
     merged
         .into_iter()
@@ -138,15 +138,15 @@ pub(in crate::server) async fn merged_plugin_catalog_entries(
 /// with the marketplace it came from.
 ///
 /// The stamp (`catalog_source_id` / `catalog_source_name`) is what makes this a
-/// grouped view rather than an undifferentiated pile — the client renders one
+/// grouped view rather than an undifferentiated pile, the client renders one
 /// heading per source and files each row under it. It is a NEW pair of keys rather
 /// than a reuse of the existing `source`, which is per-entry provenance
 /// (`"built-in"`, a repo host, …) and does not name a browsable marketplace.
 ///
 /// Ordering and dedup are one rule: sources are visited in
 /// [`all_plugin_view_sources`] order and the FIRST source to claim an id keeps it.
-/// So the unified first-party view — which answers from compiled manifests and a
-/// cached catalog, and is the one that knows an app is built in — always wins over
+/// So the unified first-party view, which answers from compiled manifests and a
+/// cached catalog, and is the one that knows an app is built in, always wins over
 /// a federated source that happens to list the same id, and no listing can appear
 /// under two headings.
 ///

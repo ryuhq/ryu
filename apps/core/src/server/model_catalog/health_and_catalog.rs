@@ -24,7 +24,7 @@ pub(in crate::server) async fn health() -> Json<serde_json::Value> {
         // ⇒ "stable"), so a build is self-describing with nothing stored.
         //
         // Clients need this because version alone cannot answer "am I a stable
-        // desktop talking to a canary node?" — the desktop's own comparator
+        // desktop talking to a canary node?", the desktop's own comparator
         // (`node-compat.ts`) parses major.minor.patch and DISCARDS the prerelease,
         // so channel skew was structurally invisible to it.
         //
@@ -74,7 +74,7 @@ pub(in crate::server) fn is_seam_model_source(source: &crate::catalog_source::So
 
 /// Resolve the active Model [`HfEndpoint`] from the catalog-source registry.
 /// The active source (HF by default, or a selected ModelScope/custom source)
-/// owns the host every model fetch points at — this is the seam in action
+/// owns the host every model fetch points at, this is the seam in action
 /// (#460). Falls back to the Hugging Face default when no model source resolves.
 pub(in crate::server) async fn active_model_endpoint(
     state: &ServerState,
@@ -90,7 +90,7 @@ pub(in crate::server) async fn active_model_endpoint(
     }
 }
 
-/// `GET /api/composio/status` — is a Composio key configured + the active base.
+/// `GET /api/composio/status`: is a Composio key configured + the active base.
 #[utoipa::path(
     get,
     path = "/api/composio/status",
@@ -115,7 +115,7 @@ pub(in crate::server) async fn composio_status(
     )
 }
 
-/// `GET /api/composio/toolkits` — browse the user's Composio toolkits.
+/// `GET /api/composio/toolkits`: browse the user's Composio toolkits.
 #[utoipa::path(
     get,
     path = "/api/composio/toolkits",

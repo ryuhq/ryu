@@ -15,12 +15,12 @@ use crate::server::*;
 // call). The endpoint is top-level (`POST /api/btw`, not under
 // `/conversations/:id`) because some clients hold the transcript themselves and
 // have no Core conversation id: the body carries either a `messages` array (CLI,
-// mobile — the client's own transcript) or a `conversation_id` (desktop — Core
+// mobile, the client's own transcript) or a `conversation_id` (desktop, Core
 // has the authoritative, possibly-fuller transcript).
 
 /// Resolve the model that answers `/btw` side questions: pref `btw-model` →
 /// env `RYU_BTW_MODEL`/`RYU_DEFAULT_LLM_MODEL` → the built-in default. Nothing
-/// hardcoded — the stored value is any gateway-routable model id.
+/// hardcoded, the stored value is any gateway-routable model id.
 pub(in crate::server) async fn resolve_btw_model(state: &ServerState) -> String {
     if let Ok(Some(pref)) = state.preferences.get(BTW_MODEL_PREF).await {
         let trimmed = pref.trim();
@@ -37,7 +37,7 @@ pub(in crate::server) async fn resolve_btw_model(state: &ServerState) -> String 
     }
     // Nothing configured anywhere. `DEFAULT_LLM_MODEL` is a REMOTE id
     // (`gpt-4o-mini`), so on a node with no OpenAI credential the gateway
-    // rejected every side question and `/btw` surfaced as a bare 502 — while the
+    // rejected every side question and `/btw` surfaced as a bare 502, while the
     // main chat, pointed at a model the node can actually reach, worked fine.
     // Borrow that model: if chat works, the side question works. The constant
     // stays as the last resort for a node with no Pi selection at all.
@@ -74,7 +74,7 @@ pub(in crate::server) struct BtwBody {
     pub(in crate::server) conversation_id: Option<String>,
 }
 
-/// `POST /api/btw` — answer an ephemeral side question against the conversation
+/// `POST /api/btw`: answer an ephemeral side question against the conversation
 /// context. The answer is persisted as a side-chat entry when a parent
 /// conversation id is supplied, but never added to the main message timeline.
 /// Returns `{ answer, model, id }`.
@@ -99,7 +99,7 @@ pub(in crate::server) async fn btw_handler(
         );
     }
     // Per-resource ACL: `/btw` loads the conversation's stored transcript as context
-    // and persists the aside back onto it — a read AND a write of that thread.
+    // and persists the aside back onto it, a read AND a write of that thread.
     if let Some(cid) = body.conversation_id.as_deref().filter(|s| !s.is_empty()) {
         if let Err(resp) = require_conversation_access_if_known(&state, &caller, cid, true).await {
             return resp;
@@ -107,7 +107,7 @@ pub(in crate::server) async fn btw_handler(
     }
 
     // Prefer a client-supplied transcript; otherwise load it from the stored
-    // conversation. Either is fine — a `/btw` with no prior context still works
+    // conversation. Either is fine, a `/btw` with no prior context still works
     // (it just has less to draw on).
     let transcript = match body.messages {
         Some(msgs) if !msgs.is_empty() => {
@@ -250,7 +250,7 @@ pub(in crate::server) async fn resolve_advisor_model(
     crate::registry::local_chat_model_id()
 }
 
-/// `POST /api/advisor/consult` request body — mirrors the `advisor.consult`
+/// `POST /api/advisor/consult` request body, mirrors the `advisor.consult`
 /// tool's `input_schema` (fixtures/advisor.manifest.json). The agent supplies the
 /// context it wants reviewed (the transcript is not reachable at tool dispatch).
 #[derive(serde::Deserialize)]
@@ -262,7 +262,7 @@ pub(in crate::server) struct AdvisorConsultBody {
     pub(in crate::server) model: Option<String>,
 }
 
-/// `POST /api/advisor/consult` — the loopback bridge behind the declarative
+/// `POST /api/advisor/consult`: the loopback bridge behind the declarative
 /// `advisor.consult` plugin tool. Consult a stronger reviewer model for a second
 /// opinion: resolve the swappable advisor model, build the review prompt from the
 /// agent-supplied `question`/`context`, and route ONE high-effort, non-streaming

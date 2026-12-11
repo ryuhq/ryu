@@ -33,8 +33,8 @@ export function AgentFillSetItemRow({
 	const unboundId = `agent-fill-set-box-unbound-${index}`;
 	const warningId = `${unboundId}-warning`;
 	return (
-		<li className="flex flex-col gap-3 rounded-lg border p-3">
-			<span className="truncate font-mono text-xs">{itemReference(item)}</span>
+		<li className="flex flex-col gap-3 rounded-lg bg-muted/50 p-3">
+			<span className="truncate font-medium text-xs">{itemReference(item)}</span>
 			<div className="flex flex-col gap-1.5">
 				<Label htmlFor={urlId}>Login URL</Label>
 				<Input

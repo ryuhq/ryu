@@ -187,8 +187,8 @@ pub(crate) async fn install_from_source_named(
     source: &str,
     root_name: Option<&str>,
 ) -> Result<InstallResult> {
-    // Form 7: a direct `SKILL.md` over HTTP(S). There is no repo to clone — the
-    // URL *is* the skill — so this is handled before `parse_source`, which would
+    // Form 7: a direct `SKILL.md` over HTTP(S). There is no repo to clone, the
+    // URL *is* the skill, so this is handled before `parse_source`, which would
     // otherwise treat it as a generic git remote and fail. It uses the same
     // pinned Core client as archive sources; skipping it would make this the one
     // fetch that could be pointed at the loopback interface.
@@ -252,7 +252,7 @@ pub(crate) async fn install_from_source_named(
     result
 }
 
-/// Install a skill from an in-memory `.tar.gz` bundle — the signed
+/// Install a skill from an in-memory `.tar.gz` bundle, the signed
 /// **Ryu-bundle** path for a Marketplace skill. Unlike
 /// [`install_from_source`], there is no public git repo / URL: the archive bytes
 /// were served from the control plane and their integrity was already verified

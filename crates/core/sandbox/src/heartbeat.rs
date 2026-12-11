@@ -7,13 +7,13 @@
 //!
 //!   1. A run registers via [`register`] when its sandbox is created.
 //!   2. A single background ticker (started lazily, once) wakes every
-//!      [`TICK_INTERVAL`] (~10 s — kept ≥ 10 s so per-tick cost clears the
+//!      [`TICK_INTERVAL`] (~10 s, kept ≥ 10 s so per-tick cost clears the
 //!      Gateway's sub-1-micro rounding guard) and, for each live run, POSTs
 //!      `{gateway_url}/sandbox/tick` with the elapsed second-delta, the billed
 //!      [`SandboxSpec`], the per-run budget, and a monotonic `tick_index`.
 //!   3. On a `kill_budget` / `kill_balance` / `kill_accounting` verdict Core stops the sandbox
-//!      with the run's [`KillAction`] — `destroy_workspace` (the SIGKILL/stop
-//!      hook) or, for session Boxes, a park that saves state — retrying with
+//!      with the run's [`KillAction`], `destroy_workspace` (the SIGKILL/stop
+//!      hook) or, for session Boxes, a park that saves state, retrying with
 //!      backoff (1 s, 5 s, 30 s, then every 60 s) until the stop is confirmed,
 //!      and marks the run killed; on `warn` it records the warning (see
 //!      [`run_snapshot`]) and continues. A transient transport failure (Gateway

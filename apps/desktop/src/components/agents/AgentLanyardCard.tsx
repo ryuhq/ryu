@@ -70,7 +70,7 @@ export interface AgentLanyardCardProps extends AgentBadgeInput {
  * under React StrictMode's dev mount→unmount→remount, tearing the scene down
  * frees that world and leaves the canvas blank. So we (a) render outside the app
  * tree (no StrictMode wrapper) and (b) cancel the teardown if React remounts in
- * the same tick — the root, and rapier's world, survive. Real unmount still
+ * the same tick, the root, and rapier's world, survive. Real unmount still
  * tears down (the deferred teardown fires when no remount cancels it). Also
  * keeps three.js + the rapier wasm out of the main bundle (dynamic import).
  */
@@ -135,14 +135,14 @@ export function AgentLanyardCard({
 			return;
 		}
 		// A StrictMode remount lands here right after the cleanup below scheduled
-		// a teardown — cancel it so the existing root (and rapier's world) lives.
+		// a teardown, cancel it so the existing root (and rapier's world) lives.
 		if (teardownRef.current) {
 			clearTimeout(teardownRef.current);
 			teardownRef.current = null;
 		}
 
 		if (rootRef.current) {
-			// Reused after a cancelled teardown — repaint with the latest badge.
+			// Reused after a cancelled teardown, repaint with the latest badge.
 			const imgs = imagesRef.current;
 			if (lanyardRef.current && imgs) {
 				renderLanyard(rootRef.current, lanyardRef.current, imgs);
@@ -168,7 +168,7 @@ export function AgentLanyardCard({
 					}
 				})
 				.catch(() => {
-					/* chunk load failed — leave the fallback spinner in place */
+					/* chunk load failed: leave the fallback spinner in place */
 				});
 		}
 

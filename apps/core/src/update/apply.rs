@@ -15,7 +15,7 @@
 //!
 //! Platform note: on Windows a running `.exe` cannot be overwritten in place, so
 //! the self-replace renames the live binary aside (`*.old`) and moves the new
-//! one into its slot — the classic rename-then-replace. The `.old` file is
+//! one into its slot, the classic rename-then-replace. The `.old` file is
 //! cleaned up on the next launch.
 
 use anyhow::{anyhow, Context, Result};
@@ -72,7 +72,7 @@ pub struct ApplyResult {
 }
 
 /// The Gateway binary the running Core launches: `RYU_GATEWAY_BIN`, else
-/// `ryu-gateway` on `PATH` — the same resolution `sidecar::gateway` spawns with.
+/// `ryu-gateway` on `PATH`, the same resolution `sidecar::gateway` spawns with.
 fn managed_gateway_path() -> Option<PathBuf> {
     let configured = std::env::var("RYU_GATEWAY_BIN")
         .ok()
@@ -129,8 +129,8 @@ async fn update_gateway_alongside(
 /// Download `asset` into the staging dir. Returns the staged file path.
 ///
 /// Goes through the global [`crate::downloads::DownloadCenter`] rather than a bare
-/// `reqwest` GET. This is the largest single transfer Core ever performs — a whole
-/// release binary or installer — and it used to buffer the entire body in memory
+/// `reqwest` GET. This is the largest single transfer Core ever performs, a whole
+/// release binary or installer, and it used to buffer the entire body in memory
 /// with no row anywhere, so a headless `POST /api/update/apply` looked hung for
 /// minutes. The center streams it to `<dest>.part`, publishes byte progress to the
 /// Downloads page and tray, and makes it pausable/resumable/cancelable like every
@@ -176,8 +176,8 @@ pub async fn apply_update(downloads: &DownloadCenter, asset: &ReleaseAsset) -> R
     let staged_str = staged.display().to_string();
 
     match asset.kind.as_str() {
-        // This platform's standalone Core binary — the asset `/api/update/check`
-        // offers — is swapped directly on every OS. Any other `exe` (an installer,
+        // This platform's standalone Core binary, the asset `/api/update/check`
+        // offers, is swapped directly on every OS. Any other `exe` (an installer,
         // another release binary) is only staged: swapping it in as Core would
         // replace this process with a different program.
         "exe" if asset.name == super::core_asset_name() && !running_inside_app_bundle() => {

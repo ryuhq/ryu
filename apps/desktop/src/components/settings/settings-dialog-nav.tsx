@@ -26,7 +26,7 @@ import { ServicesOrgSwitcher } from "./ServicesOrgSwitcher.tsx";
 // Static (built-in) sections defined in the store so external openers (the Gateway
 // dialog cross-link, the command palette) can request one without importing this
 // component. Per-app/plugin tabs are dynamic (`app:<id>` / `plugin:<id>`) and are
-// NOT part of this union — they are matched by prefix at render time.
+// NOT part of this union, they are matched by prefix at render time.
 export type SectionValue = SettingsSectionValue;
 
 export const KEYBOARD_SHORTCUT_CONTEXT = new Map<string, string>([
@@ -39,7 +39,7 @@ export interface NavItem {
 	/**
 	 * The plain muted glyph left of the label. Optional because the dynamic
 	 * Apps/Plugins items are built elsewhere and a manifest declares a settings
-	 * tab, not a glyph — the label always carries the meaning.
+	 * tab, not a glyph, the label always carries the meaning.
 	 */
 	icon?: IconSvgElement;
 	label: string;
@@ -88,7 +88,7 @@ export interface NavGroup {
 // updates this desktop client. They are separate installs that can sit at
 // different versions. The level switch above the list says which one it is.
 //
-// KNOWN HYBRID — `voice` is the one entry below that is NOT the shell's own
+// KNOWN HYBRID: `voice` is the one entry below that is NOT the shell's own
 // setting: it belongs to the voice/dictation sidecar stack and could arrive
 // through `contributes.settings_tabs` under the dynamic Apps/Plugins headers
 // (as memory/meetings/quests/predict already do). It is kept here because it is

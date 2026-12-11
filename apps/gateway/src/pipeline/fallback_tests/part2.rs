@@ -280,7 +280,7 @@ async fn a_node_preference_reorders_the_fleet_fallback_chain() {
 
 /// THE acceptance criterion: a preference may narrow and reorder the org's
 /// envelope, never widen it. A provider the fleet's own chain does not
-/// contain is never dispatched to, even when it is registered and healthy —
+/// contain is never dispatched to, even when it is registered and healthy,
 /// because `preflight_credit_gate` only ever gated the PRIMARY's pool.
 #[tokio::test]
 async fn a_node_preference_can_never_add_a_provider_to_the_chain() {

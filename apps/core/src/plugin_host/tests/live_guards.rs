@@ -225,7 +225,7 @@ async fn live_auto_expand_slash_command_replaces_stripped_prompt() {
         return;
     }
     // `/expand <prompt>` expands just `<prompt>` (the command prefix stripped),
-    // even with the toggle off — the all-surfaces on-demand path.
+    // even with the toggle off, the all-surfaces on-demand path.
     let ctx = HookContext {
         conversation_id: Some("c1".into()),
         input: Some("/expand write tests".into()),

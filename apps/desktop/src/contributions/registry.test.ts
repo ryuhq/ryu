@@ -18,7 +18,7 @@ describe("ContributionRegistry route resolution", () => {
 
 	it("prefers an exact match over a pattern (first-match-wins)", () => {
 		const reg = new ContributionRegistry();
-		// Pattern registered FIRST, exact SECOND — exact must still win, matching
+		// Pattern registered FIRST, exact SECOND, exact must still win, matching
 		// the old chain where `/agents` sat above `/agents/.+/edit`.
 		reg.registerRoute({
 			kind: "pattern",

@@ -1,6 +1,6 @@
 // Unit tests for the pure helpers behind the Apps catalog detail panel. They run
 // only inside the Dialog-portaled preview (unreachable through the package's
-// static-markup render idiom — see apps-catalog-render.test.tsx), so they are
+// static-markup render idiom, see apps-catalog-render.test.tsx), so they are
 // exported and exercised directly here. The security-relevant one is
 // `safeHttpUrl`: it is the render guard that keeps a `javascript:`/`data:` link
 // an untrusted publisher put in a manifest field out of an `<a href>`.
@@ -149,14 +149,14 @@ describe("isCommunityEntry", () => {
 		expect(isCompanionApp(community)).toBe(true);
 		expect(isCommunityEntry(community)).toBe(true);
 		// The section filter excludes it from apps/plugins/all on the strength of
-		// isCommunityEntry alone — see `visibleItems` in apps-catalog-section.tsx.
+		// isCommunityEntry alone, see `visibleItems` in apps-catalog-section.tsx.
 	});
 });
 
 // The unified first-party view interleaves the FREE git catalog with the PAID
 // hosted listings, so "is this paid, and how much" has to be readable off the card
-// itself. Free is encoded as an ABSENT `pricing` — the shape the hosted catalog
-// actually emits — which is why absence and zero must both read as free rather than
+// itself. Free is encoded as an ABSENT `pricing`, the shape the hosted catalog
+// actually emits, which is why absence and zero must both read as free rather than
 // as a "$0.00" badge.
 describe("priceLabel", () => {
 	test("formats a paid listing's amount in its currency", () => {

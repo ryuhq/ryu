@@ -65,7 +65,7 @@ pub(crate) async fn connect_openai(
     // Per-agent Plane A model-routing override (spec §1). When `Some`, Core injects
     // it into the body as `ryu_smart_route`; the gateway reads and strips it,
     // building an ephemeral per-agent smart router for this request. Only ever set
-    // on the gateway-forward path — the raw provider on the fallback leg never sees
+    // on the gateway-forward path, the raw provider on the fallback leg never sees
     // it (an unknown body field can 400 a strict OpenAI endpoint).
     smart_route_override: Option<&Value>,
     // This node's own routing PREFERENCES, pre-encoded as the `x-ryu-node-routing`
@@ -92,7 +92,7 @@ pub(crate) async fn connect_openai(
     payload_map.insert("stream".to_owned(), Value::Bool(true));
     // Ask any OpenAI-compatible endpoint to emit a final `usage` chunk
     // (prompt/completion/total tokens). llama.cpp additionally streams a
-    // non-standard `timings` object with `predicted_per_second` — both feed the
+    // non-standard `timings` object with `predicted_per_second`, both feed the
     // per-message inference stats surfaced by `build_stats_part` (mirrors Jan's
     // `includeUsage: true`). Harmless to providers that ignore the option.
     payload_map.insert(
@@ -160,7 +160,7 @@ pub(crate) async fn connect_openai(
     }
     // Forward the verified caller so the gateway's per-user usage attribution and
     // per-user budgets are live (previously never sent, leaving them inert). Only
-    // set when non-empty — anonymous/loopback turns leave it off, as before.
+    // set when non-empty, anonymous/loopback turns leave it off, as before.
     if let Some(uid) = user_id.filter(|u| !u.is_empty()) {
         builder = builder.header("x-ryu-user-id", uid);
     }
@@ -173,7 +173,7 @@ pub(crate) async fn connect_openai(
     // usage, not chat.
     builder = builder.header("x-ryu-feature", chat_feature_tag(background, user_id));
     // Raw-tools passthrough (R1 / A4): when Core offers its own `tools`, the
-    // gateway must NOT run its managed tool loop over them — it passes `tools` and
+    // gateway must NOT run its managed tool loop over them, it passes `tools` and
     // the model's `tool_calls` through untouched, so Core owns the loop while chat
     // egress stays governed. An unverified caller's turn also marks the Gateway
     // hop (see `caller_trust_headers`).
@@ -209,7 +209,7 @@ pub(crate) async fn connect_openai(
     // rules), which on a remote data plane have no other way to reach the fleet.
     // Already gated to the gateway-forward leg by the caller; omitted entirely
     // when the node has stated none. The fleet clamps every knob so it can only
-    // narrow the org's envelope, and IGNORES anything it cannot honour — a
+    // narrow the org's envelope, and IGNORES anything it cannot honour, a
     // preference must never fail a turn that would otherwise succeed.
     if let Some(prefs) = node_routing.filter(|p| !p.is_empty()) {
         builder = builder.header("x-ryu-node-routing", prefs);
@@ -220,7 +220,7 @@ pub(crate) async fn connect_openai(
         builder = builder.header("x-ryu-companion-source", "true");
     }
     // Admission priority for the shared local engine (interactive vs background).
-    // Only background is forwarded — the gateway defaults an absent header to
+    // Only background is forwarded, the gateway defaults an absent header to
     // interactive, so a directly-typing user never needs the header.
     if background {
         builder = builder.header("x-ryu-priority", "background");

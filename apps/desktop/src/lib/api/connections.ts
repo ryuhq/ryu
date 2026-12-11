@@ -1,13 +1,11 @@
 import { z } from "zod";
-// apps/desktop/src/lib/api/connections.ts
-//
 // Typed client for Core's connected-client presence surface
 // (`GET /api/connections`). This is the "who's on this node" view: every client
-// that talks to a node declares an identity (client id, label, surface, and —
-// when signed in — user id/name), and Core keeps a short-TTL in-memory registry
+// that talks to a node declares an identity (client id, label, surface, and,
+// when signed in, user id/name), and Core keeps a short-TTL in-memory registry
 // of who has been active recently.
 //
-// IMPORTANT: this is presence/attribution, NOT verified identity or access
+// This is presence/attribution, NOT verified identity or access
 // control. Identities are self-declared behind the shared node token and the
 // data model is single-tenant, so the panel answers "who is here", never "who is
 // allowed to see what". See apps/core/src/connections for the full rationale.
@@ -32,7 +30,7 @@ const rawResponseSchema = z.looseObject({
 
 /** One currently-connected client (normalized to camelCase). */
 export interface ConnectedClient {
-	/** Stable per-install id — the dedup key. */
+	/** Stable per-install id: the dedup key. */
 	clientId: string;
 	/** Short device label, e.g. "Desktop", "CLI", "Phone". */
 	clientLabel: string | null;

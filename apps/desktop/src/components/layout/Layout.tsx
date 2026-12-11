@@ -44,7 +44,7 @@ import { LayoutContent } from "../shell/layout/layout-content.tsx";
 
 // Populate the contribution registry with every built-in route BEFORE first
 // render, so `RouteOutlet` (which resolves a tab's path through the registry)
-// can render built-in tabs. Idempotent — safe to call at module load.
+// can render built-in tabs. Idempotent, safe to call at module load.
 seedBuiltinRoutes();
 
 function getSavedSidebarWidth(): number {

@@ -19,7 +19,7 @@ const MAX_RECONNECT_DELAY_MS = 10_000;
 /**
  * Manifest id of the Meetings app (`apps-store/meetings`). Meetings runs
  * out-of-process, so its `/api/meetings/*` routes only exist on Core while the
- * app is enabled — see the gate in {@link useMeetingStream}.
+ * app is enabled, see the gate in {@link useMeetingStream}.
  */
 const MEETINGS_APP_ID = "@ryu/meetings";
 
@@ -33,11 +33,11 @@ const MEETINGS_APP_ID = "@ryu/meetings";
  * Gated on the Meetings app being ENABLED on the active node. Meetings is an
  * apps-store satellite serving `/api/meetings/*` off its sidecar's
  * `public_mount`, so while the app is off there is no mount and Core answers
- * 404 — not the 503 an in-crate `require_app_enabled` gate would give. Ungated,
+ * 404, not the 503 an in-crate `require_app_enabled` gate would give. Ungated,
  * the seed read and the reconnect loop made that a permanent 404 every couple of
  * seconds for as long as the window stayed open. `useEnabledApps`
  * returns `undefined` while the app list is unknown (first fetch in flight, Core
- * down) and this gate fails CLOSED on that — unlike the numeric caps, where
+ * down) and this gate fails CLOSED on that, unlike the numeric caps, where
  * unknown must fail open. A stream that cannot connect anyway loses nothing by
  * waiting for the list, and the effect re-runs the moment it resolves.
  */
@@ -124,7 +124,7 @@ export function useMeetingStream(): void {
 				try {
 					await streamMeetingEvents(target, onEvent, controller.signal);
 				} catch {
-					// Connect/transient failure — fall through to the reconnect delay.
+					// Connect/transient failure: fall through to the reconnect delay.
 				}
 				if (cancelled) {
 					break;

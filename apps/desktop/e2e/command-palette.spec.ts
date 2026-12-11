@@ -1,12 +1,12 @@
 // Real-browser spec for the shared command palette story (`e2e/harness/
 // command-palette-story.{html,tsx}`), which mounts the REAL `@ryu/command/
-// CommandPalette` — the same component the desktop's Cmd+K modal renders. The
+// CommandPalette`, the same component the desktop's Cmd+K modal renders. The
 // story frames it as a controlled dialog behind an open button, so this spec
 // certifies the component's own behavior: dialog open, grouped rows, cmdk fuzzy
 // filtering, empty state, and `onSelect`.
 //
 // SCOPE: the Cmd+K *keybinding* is owned by the desktop wrapper (useHotkey +
-// contexts) and is NOT under test here — an isolated shared component can't carry
+// contexts) and is NOT under test here, an isolated shared component can't carry
 // it. The open button stands in for whatever the host wires the hotkey to.
 //
 // It navigates to its OWN story page (not the cert harness), so it waits on the

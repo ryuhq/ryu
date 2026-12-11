@@ -12,7 +12,7 @@ interface JobBody {
 	enabled: boolean;
 	name: string;
 	require_approval: boolean;
-	schedule: { kind: "cron"; expr: string };
+	schedule: { kind: "cron"; expr: string; tz?: string };
 	target: {
 		type: "agent";
 		agent_id: string;
@@ -21,7 +21,9 @@ interface JobBody {
 	};
 }
 interface CreateJobBody extends Omit<JobBody, "target"> {
-	quick_routine: true;
+	// The one routine editor saves an ordinary named routine, never Core's
+	// per-agent quick slot.
+	quick_routine?: never;
 	target: Omit<JobBody["target"], "conversation_id"> & {
 		conversation_id?: string | null;
 	};
@@ -117,18 +119,10 @@ async function fixture(
 			url.pathname === "/selected-core/heartbeat/jobs"
 		) {
 			const input = request.postDataJSON() as CreateJobBody;
-			expect(input.quick_routine).toBe(true);
-			const candidates = state.jobs.filter(
-				(candidate) =>
-					candidate.name.endsWith(" (scheduled)") &&
-					candidate.target.agent_id === input.target.agent_id
-			);
-			expect(candidates.length).toBeLessThanOrEqual(1);
-			const previous = candidates[0];
-			// quick_routine selects Core's atomic slot and is not a stored DTO
-			// property. An explicitly cleared conversation serializes as absent.
+			expect(input).not.toHaveProperty("quick_routine");
+			// An ordinary create stores a new routine. An explicitly cleared
+			// conversation serializes as absent.
 			const created: StoredJob = {
-				...previous,
 				enabled: input.enabled,
 				name: input.name,
 				require_approval: input.require_approval,
@@ -138,24 +132,15 @@ async function fixture(
 					agent_id: input.target.agent_id,
 					prompt: input.target.prompt,
 				},
-				id: previous?.id ?? "created-calendar-routine",
-				created_at: previous?.created_at ?? NOW,
+				id: `created-calendar-routine-${state.jobs.length + 1}`,
+				created_at: NOW,
 				updated_at: NOW,
-				history: previous?.history ?? [],
+				history: [],
 			};
 			if (typeof input.target.conversation_id === "string") {
 				created.target.conversation_id = input.target.conversation_id;
-			} else if (
-				input.target.conversation_id === undefined &&
-				previous?.target.conversation_id !== undefined
-			) {
-				created.target.conversation_id = previous.target.conversation_id;
 			}
-			if (previous) {
-				state.jobs[state.jobs.indexOf(previous)] = created;
-			} else {
-				state.jobs.push(created);
-			}
+			state.jobs.push(created);
 			body = { success: true, job: created };
 		} else {
 			status = 404;
@@ -298,52 +283,55 @@ test("refresh preserves saved calendar while loading, reads changes back and rec
 	await screenshot(page, "calendar-recovery-refresh-recovered.png");
 });
 
-test("reachable New automation cancels without writing then creates and reloads canonical saved schedule", async ({
+test("reachable New routine cancels without writing then creates and reloads canonical saved schedule", async ({
 	page,
 }) => {
 	await page.clock.install({ time: new Date(NOW) });
 	const core = await fixture(page);
 	await page.goto(PROOF_PAGE);
 	await expect(
-		page.getByText("No automations scheduled", { exact: true })
+		page.getByText("No routines scheduled", { exact: true })
 	).toBeVisible();
 	const open = page
-		.getByRole("button", { name: "New automation", exact: true })
+		.getByRole("button", { name: "New routine", exact: true })
 		.first();
 	await open.click();
 	await expect(page.getByRole("dialog")).toBeVisible();
-	await expect(page.getByLabel("Agent")).toHaveValue("agent-daily");
-	await page.getByLabel("Time (UTC)").fill("15:25");
+	await expect(page.getByLabel("Agent", { exact: true })).toHaveValue(
+		"agent-daily"
+	);
+	await page.getByLabel("Time", { exact: true }).fill("15:25");
 	await page.getByRole("button", { name: "Cancel", exact: true }).click();
 	await expect(page.getByRole("dialog")).toBeHidden();
 	expect(core.requests.filter((r) => r.method !== "GET")).toHaveLength(0);
 	await open.click();
-	await expect(page.getByLabel("Time (UTC)")).toHaveValue("09:00");
+	await expect(page.getByLabel("Time", { exact: true })).toHaveValue("09:00");
 	await page.keyboard.press("Escape");
 	await expect(page.getByRole("dialog")).toBeHidden();
 	expect(core.requests.filter((r) => r.method !== "GET")).toHaveLength(0);
 	await page
-		.getByRole("button", { name: "New automation", exact: true })
+		.getByRole("button", { name: "New routine", exact: true })
 		.last()
 		.click();
-	await page.getByLabel("Time (UTC)").fill("15:25");
+	await page.getByLabel("Routine name").fill("Afternoon brief");
+	await page.getByLabel("Time", { exact: true }).fill("15:25");
+	await page.getByLabel("Instructions").fill("Summarize the afternoon.");
 	await page
-		.getByRole("button", { name: "Create automation", exact: true })
+		.getByRole("button", { name: "Create routine", exact: true })
 		.click();
 	await expect(page.getByRole("dialog")).toBeHidden();
 	await expect(
-		page.getByRole("button", { name: /Daily Brief \(scheduled\)/ }).first()
+		page.getByRole("button", { name: /Afternoon brief/ }).first()
 	).toBeVisible();
 	const expected: CreateJobBody = {
 		enabled: true,
-		name: "Daily Brief (scheduled)",
-		quick_routine: true,
+		name: "Afternoon brief",
 		require_approval: false,
-		schedule: { kind: "cron", expr: "25 15 * * *" },
+		schedule: { kind: "cron", expr: "25 15 * * *", tz: "UTC" },
 		target: {
 			type: "agent",
 			agent_id: "agent-daily",
-			prompt: "Run",
+			prompt: "Summarize the afternoon.",
 			conversation_id: null,
 		},
 	};
@@ -352,7 +340,7 @@ test("reachable New automation cancels without writing then creates and reloads 
 	).toEqual([expected]);
 	await page.reload();
 	await expect(
-		page.getByRole("button", { name: /Daily Brief \(scheduled\)/ }).first()
+		page.getByRole("button", { name: /Afternoon brief/ }).first()
 	).toBeVisible();
 	expect(core.jobs).toHaveLength(1);
 	expect(core.reads.at(-1)).toEqual(core.jobs);
@@ -361,7 +349,11 @@ test("reachable New automation cancels without writing then creates and reloads 
 		name: expected.name,
 		require_approval: expected.require_approval,
 		schedule: expected.schedule,
-		target: { type: "agent", agent_id: "agent-daily", prompt: "Run" },
+		target: {
+			type: "agent",
+			agent_id: "agent-daily",
+			prompt: "Summarize the afternoon.",
+		},
 	});
 	expect(core.jobs[0]).not.toHaveProperty("quick_routine");
 	expect(core.jobs[0]?.target).not.toHaveProperty("conversation_id");

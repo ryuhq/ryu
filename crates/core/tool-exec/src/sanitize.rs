@@ -34,7 +34,7 @@ pub(crate) fn push_log(logs: &mut Vec<String>, line: &str) -> bool {
 /// Truncate `s` to at most `max_bytes` bytes, never splitting a UTF-8 char.
 /// The caps in this module are **byte** budgets (the `MAX_PREVIEW_CHARS`
 /// ceiling), but a multibyte char counted as one via `.chars().take()` would
-/// overshoot the byte budget by up to ~4× — so accumulate by `len_utf8` instead.
+/// overshoot the byte budget by up to ~4×, so accumulate by `len_utf8` instead.
 pub(crate) fn truncate_bytes(s: &str, max_bytes: usize) -> String {
     let mut used = 0usize;
     let mut out = String::with_capacity(max_bytes.min(s.len()));
@@ -65,14 +65,14 @@ pub(crate) fn sanitize_error(e: &str) -> String {
 /// Also strips LLM chat-template control tokens (`<|im_start|>`, `<|eot_id|>`, ...)
 /// so a poisoned tool result on the PTC plane cannot impersonate the transcript.
 /// NO boundary-wrapping here: `sanitize_tool_value` round-trips a JSON `Value`, so
-/// wrapping each string would corrupt structure — token-stripping only. Feeds
+/// wrapping each string would corrupt structure, token-stripping only. Feeds
 /// `sanitize_tool_value`, `sanitize_error`, and `push_log`.
 ///
 /// **`\n` and `\t` survive; everything else in C0/C1 does not.** The threat is a
-/// sequence that MOVES A CURSOR, repaints, or rings — `ESC`, `CR` (overwrites the
+/// sequence that MOVES A CURSOR, repaints, or rings, `ESC`, `CR` (overwrites the
 /// line just drawn), `BEL`, `SO`/`SI`. A line feed does none of those: it is
 /// ordinary text layout, and it is what every multi-line result is made of. Sinking
-/// it too cost real output — a hook returning `"…:\n\n" + advice` had its paragraph
+/// it too cost real output, a hook returning `"…:\n\n" + advice` had its paragraph
 /// break silently deleted on the way back (`live_advisor_slash_command_continues`),
 /// and every markdown/code/log value a sandboxed tool returns was flattened to one
 /// line for the same reason. Impersonating a turn boundary does not need a newline
@@ -241,7 +241,7 @@ mod tests {
     #[test]
     fn truncate_bytes_respects_byte_budget_on_multibyte() {
         // '€' is 3 bytes. A budget of 7 bytes must keep at most 2 chars (6
-        // bytes) and never split a char — never overshoot the byte budget.
+        // bytes) and never split a char, never overshoot the byte budget.
         let s = "€€€€";
         let out = truncate_bytes(s, 7);
         assert!(out.len() <= 7, "must not exceed the byte budget");

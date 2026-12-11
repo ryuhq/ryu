@@ -1,7 +1,7 @@
 // Story for the unswept-b settings proofs: Settings search, navigation and
 // reveal, and the lazy Settings entry point. It mounts the PRODUCTION lazy
 // entry points (`LazySettingsDialog`, `LazyGatewayDialog`) the way `NavUser`
-// does — store-driven open state, preload on focus/pointer — with the app's
+// does (store-driven open state, preload on focus/pointer) with the app's
 // Toaster. Every API request is a local fixture (copied from the settings
 // dialog shell story so neither story can change the other) and is recorded.
 import { HotkeysProvider } from "@ryu/hotkeys/react";

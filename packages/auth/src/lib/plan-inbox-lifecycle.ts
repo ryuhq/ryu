@@ -6,26 +6,26 @@ import { MS_PER_DAY } from "./plan-desktop-gate.ts";
  * Agent Inboxes (Ryu Mail) are a hosted feature: the free baseline gets a small
  * allowance (one inbox per person), while an active Plus/Pro/Max/Teams/Teams
  * Lite/Business plan carries the larger `emailEnabled` quota. When an inbox
- * stops being covered — the plan lapsed, or after a downgrade the inbox is
- * beyond the free baseline's one-inbox allowance — it must not
+ * stops being covered, the plan lapsed, or after a downgrade the inbox is
+ * beyond the free baseline's one-inbox allowance, it must not
  * simply vanish (its address is a real, published identity and its stored mail
  * is the user's data), nor keep costing Ryu SES/storage forever. This is the one
  * place the lapse policy lives; it is a PURE, deterministic function (inject
- * `nowMs`) mirroring `decideDesktopAccess` (`plan-desktop-gate.ts`) — the only verification surface
+ * `nowMs`) mirroring `decideDesktopAccess` (`plan-desktop-gate.ts`), the only verification surface
  * without a live SES/Polar runtime.
  *
  * The states, in order:
- *  - `active`      — the owner's plan includes email. Inbound accepted; agent has
+ *  - `active`: the owner's plan includes email. Inbound accepted; agent has
  *                    full access. Any prior lapse anchors are CLEARED, so a
  *                    re-upgrade within retention restores the inbox in full (the
  *                    row was never deleted; restore == reactivate, never recreate).
- *  - `grace`       — plan lapsed < `graceDays` ago. Inbound STILL accepted + stored
+ *  - `grace`: plan lapsed < `graceDays` ago. Inbound STILL accepted + stored
  *                    (never lose already-sent mail), but agent access is paused /
  *                    read-only. A clear, recoverable state.
- *  - `deactivated` — grace expired. Inbound is REJECTED (dropped-and-retained here;
- *                    a true SMTP bounce is an SES receipt-rule reject — owner-side
+ *  - `deactivated`: grace expired. Inbound is REJECTED (dropped-and-retained here;
+ *                    a true SMTP bounce is an SES receipt-rule reject, owner-side
  *                    config). Stored mail is RETAINED for `retentionDays`, then
- *                    eligible for hard deletion (a scheduled sweep — follow-up).
+ *                    eligible for hard deletion (a scheduled sweep, follow-up).
  *                    The address is RESERVED: the inbox row is not deleted, so the
  *                    unique-address index blocks reassignment to any other account
  *                    (address reuse would leak the prior owner's mail).
@@ -84,7 +84,7 @@ export interface InboxLifecycleVerdict {
  * Decide an inbox's lifecycle state from the owner's entitlement and the stored
  * lapse/deactivation anchors. Pure and deterministic (inject `nowMs`). The caller
  * persists the returned anchors back to the inbox when they differ from what was
- * stored (a lazy state machine — transitions are realized on next access/inbound,
+ * stored (a lazy state machine, transitions are realized on next access/inbound,
  * with a scheduled sweep as the follow-up for hard deletion).
  */
 export const resolveInboxLifecycle = (

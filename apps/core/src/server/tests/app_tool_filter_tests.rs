@@ -83,7 +83,7 @@ fn trailing_wildcard_hides_the_namespace() {
 }
 
 /// A DISABLED plugin must stop hiding. Otherwise disabling a plugin would
-/// leave its policy silently in force — the user disabled it to stop it acting.
+/// leave its policy silently in force, the user disabled it to stop it acting.
 #[test]
 fn disabled_plugin_contributes_no_hide_filters() {
     let manifests = vec![make_hider("com.test.hider", &["shell.exec"])];
@@ -106,7 +106,7 @@ fn plugin_without_contributes_hides_nothing() {
 }
 
 /// A tool claimed by a disabled app (not claimed by any enabled app) is
-/// in `disabled_claimed` but not `enabled_claimed` — filter it out.
+/// in `disabled_claimed` but not `enabled_claimed`, filter it out.
 #[test]
 fn disabled_app_tool_is_in_disabled_set() {
     let manifests = vec![make_manifest("com.test.app", &["mcp:web_search"])];
@@ -123,7 +123,7 @@ fn disabled_app_tool_is_in_disabled_set() {
     );
 }
 
-/// A tool claimed by an enabled app is in `enabled_claimed` — always show it.
+/// A tool claimed by an enabled app is in `enabled_claimed`, always show it.
 #[test]
 fn enabled_app_tool_is_in_enabled_set() {
     let manifests = vec![make_manifest("com.test.app", &["mcp:web_search"])];
@@ -151,7 +151,7 @@ fn one_enabled_claimant_keeps_tool_visible() {
     ];
 
     let (disabled, enabled) = app_tool_claim_sets(&manifests, &lifecycle);
-    // Both sets include web_search — caller checks enabled wins.
+    // Both sets include web_search, caller checks enabled wins.
     assert!(disabled.contains("web_search"));
     assert!(
         enabled.contains("web_search"),

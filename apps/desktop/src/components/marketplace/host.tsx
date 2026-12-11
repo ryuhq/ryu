@@ -39,8 +39,8 @@ import {
 } from "@/src/lib/api/marketplace.ts";
 
 /** Ratings + reviews, backed by the control plane (:3000) with the Better-Auth
- *  bearer. The wire has no "is this mine" flag — it returns each review's
- *  `userId` — so ownership is derived here against the active account, which is
+ *  bearer. The wire has no "is this mine" flag, it returns each review's
+ *  `userId`, so ownership is derived here against the active account, which is
  *  what gates the edit/delete affordances. */
 const desktopReviews: MarketplaceReviewsService = {
 	canWrite: hasMarketplaceAuth,
@@ -78,7 +78,7 @@ const desktopReviews: MarketplaceReviewsService = {
 
 /** The heart on a store card, backed by the control plane (:3000).
  *
- *  A SIGNED-OUT desktop still gets counts — the bulk read is public — so the
+ *  A SIGNED-OUT desktop still gets counts (the bulk read is public) so the
  *  control renders with its real number and only the WRITE needs a session. A
  *  signed-out click therefore prompts rather than failing silently: the desktop
  *  cannot navigate to a hosted login, so the prompt is a toast pointing at the

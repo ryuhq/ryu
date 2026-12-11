@@ -38,7 +38,7 @@ export function VaultShownOnce({
 		}
 	};
 	return (
-		<div className="space-y-1.5 rounded-md border p-3">
+		<div className="space-y-1.5 rounded-xl bg-muted/50 p-3">
 			<Label htmlFor={id}>{label}</Label>
 			<div className="flex gap-2">
 				<Input

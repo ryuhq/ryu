@@ -8,7 +8,7 @@
 //
 // It reuses the shared iOS-style settings primitives (SettingsSection / Group /
 // Item) so plugin settings look identical to the Gateway cards and the built-in
-// settings tabs — nothing bespoke. Field values persist as bare strings
+// settings tabs, nothing bespoke. Field values persist as bare strings
 // (booleans as "true"/"false"), matching the conventions in lib/api/preferences.
 //
 // Used by two surfaces: inline on the Store's installed plugin card (the
@@ -147,7 +147,7 @@ interface PluginSettingsFieldsProps {
 
 /**
  * Footer caption for a picker field the plugin didn't describe itself. Both
- * picker types say the same load-bearing thing — blank inherits the node-wide
+ * picker types say the same load-bearing thing, blank inherits the node-wide
  * default set in the Gateway dialog, so "blank" is a real choice, not an
  * oversight.
  */

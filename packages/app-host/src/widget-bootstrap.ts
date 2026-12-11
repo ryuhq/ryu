@@ -5,15 +5,15 @@
 // that document into the exact srcdoc the host mounts, WITHOUT the `new Function`/
 // `eval` bootstrap the third-party plugin path uses:
 //
-//   D2 — one delivery model: the widget's own `<script type="module">` runs
+//   D2, one delivery model: the widget's own `<script type="module">` runs
 //        natively. There is NO `unsafe-eval`. Before that module runs, a trusted
 //        inline bootstrap (admitted by hash, as the module is) installs `window.ryu`/`window.openai`
 //        SYNCHRONOUSLY with the initial globals, because real Apps-SDK components
 //        read `window.openai.toolOutput` at module top-level.
-//   D3 — the CSP keeps the GOVERNED-EGRESS LOCK but matches ChatGPT's rendering:
+//   D3, the CSP keeps the GOVERNED-EGRESS LOCK but matches ChatGPT's rendering:
 //        `default-src 'none'; script-src 'sha256-<h>'...; style-src 'unsafe-inline';
 //        img-src data: <proxy>; font-src data: <proxy>; media-src data: <proxy>;
-//        connect-src 'none'`. `connect-src 'none'` is NEVER widened — all
+//        connect-src 'none'`. `connect-src 'none'` is NEVER widened; all
 //        widget->host RPC (incl. `callTool`) goes over the transferred MessagePort,
 //        so active egress stays fully governed. A widget's DECLARED remote
 //        `resource_domains` assets are the only widening, and even those do not
@@ -59,7 +59,7 @@ export {
  *  `window.openai.toolOutput` see real data. */
 export interface WidgetInitialGlobals {
 	displayMode: "inline" | "fullscreen" | "pip";
-	/** The host's app-wide "Friendly names" preference — `true` when the shell is
+	/** The host's app-wide "Friendly names" preference, `true` when the shell is
 	 *  showing plain language rather than technical terms. Baked in synchronously
 	 *  alongside `theme` so a widget that renders its own labels at module top-level
 	 *  gets the right vocabulary on FIRST paint; a later push would show the widget
@@ -359,7 +359,7 @@ export function widgetBootstrapSrcdoc(
 			? { origin: proxyOrigin, allowHosts, proxy: assetProxy }
 			: null;
 
-	// (1) The widget's own CSP (if any) never governs — ours is authoritative (D3).
+	// (1) The widget's own CSP (if any) never governs; ours is authoritative (D3).
 	for (const meta of Array.from(
 		doc.querySelectorAll('meta[http-equiv="Content-Security-Policy" i]')
 	)) {

@@ -67,15 +67,15 @@ export function FilesTableSection({
 			<div className="flex flex-wrap items-end justify-between gap-3">
 				<div>
 					<h2
-						className="font-heading text-2xl tracking-tight"
+						className="font-heading font-medium text-xl"
 						id="space-files-title"
 					>
 						Files
 					</h2>
 				</div>
 			</div>
-			<div className="overflow-hidden rounded-3xl border border-border/70 bg-card/70 shadow-sm">
-				<div className="flex flex-wrap items-center justify-between gap-3 border-border/60 border-b px-4 py-4 sm:px-6">
+			<div className="overflow-hidden rounded-xl bg-muted/40">
+				<div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
 					<p className="text-muted-foreground text-xs">
 						{tl("{visibleCount} of {totalCount} visible", {
 							visibleCount: String(filteredDocuments.length),
@@ -187,7 +187,7 @@ export function FilesTableSection({
 											</TableCell>
 											<TableCell inset="end">
 												{badge ? (
-													<Badge variant="outline">{badge}</Badge>
+													<Badge variant="secondary">{badge}</Badge>
 												) : (
 													<span className="text-muted-foreground text-xs">
 														{friendly

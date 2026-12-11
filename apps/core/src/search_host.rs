@@ -1,9 +1,9 @@
 //! Core's kernel side of the extracted [`ryu_search`] seam.
 //!
-//! The `ryu-search` crate owns the conversation search stores — the sealed-vector
-//! semantic index and the blind-term FTS5 keyword index — plus their
-//! schema, KNN/FTS query logic, and dims reconciliation. What it cannot own —
-//! because they are kernel/RAG couplings that must stay in Core — are the two
+//! The `ryu-search` crate owns the conversation search stores, the sealed-vector
+//! semantic index and the blind-term FTS5 keyword index, plus their
+//! schema, KNN/FTS query logic, and dims reconciliation. What it cannot own,
+//! because they are kernel/RAG couplings that must stay in Core, are the two
 //! wirings the semantic index needs: the registry-configured embedder
 //! ([`crate::server::retrieval::Embedder`], whose per-consumer choice is a RAG
 //! concern deferred to a later wave) and the default `~/.ryu` db paths
@@ -13,7 +13,7 @@
 //!
 //! Mirrors the `crypto_host`/`recipes_host` precedent (kernel wiring the extracted
 //! crate can't own), but by *constructor injection* like `ryu-storage`
-//! (`open(path)`), not a process-global host — the embedder is per-instance state,
+//! (`open(path)`), not a process-global host, the embedder is per-instance state,
 //! not an ambient singleton.
 
 use std::path::PathBuf;
@@ -26,7 +26,7 @@ use ryu_search::{MessageFtsIndex, MessageIndex, SearchEmbedder};
 
 use ryu_rag::Embedder;
 
-/// Core's `SearchEmbedder` — wraps the registry-configured [`Embedder`] behind the
+/// Core's `SearchEmbedder`: wraps the registry-configured [`Embedder`] behind the
 /// crate's narrow embedding seam so `ryu-search` never sees the model registry.
 pub struct CoreSearchEmbedder {
     inner: Embedder,
@@ -49,7 +49,7 @@ impl CoreSearchEmbedder {
     /// `rag_host::retrieval_registry()` (`ProviderRegistry::load`) because they read
     /// `registry.json`-backed fields. This one reads **only** the embed trio
     /// (`embed_base_url`, `embedder.id`, `embedder.dims`), which has no
-    /// `registry.json` key at all — the vector space of `message-embeddings.db`
+    /// `registry.json` key at all, the vector space of `message-embeddings.db`
     /// hangs off it, and `registry`'s module header explains why that makes it
     /// env-only. So `load()` here would be a redundant file read that implies a file
     /// layer this path does not have. Swap the model with `RYU_EMBED_MODEL` /
@@ -117,7 +117,7 @@ pub fn open_default_message_fts() -> Result<MessageFtsIndex> {
 }
 
 /// An in-memory semantic message index wired with the local (network-free)
-/// embedder. Test-only — Core's `ConversationStore` unit tests use it to keep the
+/// embedder. Test-only, Core's `ConversationStore` unit tests use it to keep the
 /// pre-extraction `MessageIndex::open_in_memory()` semantics.
 #[cfg(test)]
 pub fn in_memory_message_index() -> Result<MessageIndex> {

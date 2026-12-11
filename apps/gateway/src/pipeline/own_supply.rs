@@ -2,12 +2,12 @@
 //! when the caller's free credit can pay for it.
 //!
 //! The user picks models from ONE provider, Ryu Router, by their real
-//! (OpenRouter-catalog) ids. Their free credit — active grants of any pool —
+//! (OpenRouter-catalog) ids. Their free credit, active grants of any pool,
 //! pays only for work Ryu serves from its OWN supply (`credit_pools::
 //! is_own_supply_pool`). So when a managed caller with free credit picks a model
 //! Ryu can also serve itself (an enabled row of the own-supply table: the
 //! control plane's published table on fleet gateways, the compiled seed
-//! elsewhere — `crate::own_supply_table`), the request is served from that slot
+//! elsewhere, `crate::own_supply_table`), the request is served from that slot
 //! instead of OpenRouter, and the response is rewritten back to the id the user
 //! picked. In every other case the request goes to OpenRouter exactly as before.
 //!

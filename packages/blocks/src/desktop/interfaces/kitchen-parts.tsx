@@ -20,7 +20,7 @@ export const STATE_BAR: Record<TicketState, string> = {
 	needs: "bg-(--gk-gold)",
 	queued: "bg-muted-foreground/35",
 	ready: "bg-success",
-	served: "bg-border",
+	served: "bg-track",
 };
 
 /** The ticket bar's track: the state colour, faint, so it never reads empty. */

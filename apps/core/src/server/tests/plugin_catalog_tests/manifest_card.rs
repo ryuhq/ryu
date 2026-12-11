@@ -4,7 +4,7 @@ use super::*;
 /// renders beside the permission grants (and, since #1, beside the
 /// `mcp_servers` commands a plugin is about to spawn). `local_plugin_detail`
 /// answers from `PluginManifestLoader::load()`, which returns the compiled-in
-/// fixtures AND whatever the user dropped into the writable `~/.ryu/plugins` —
+/// fixtures AND whatever the user dropped into the writable `~/.ryu/plugins`,
 /// so the signals must key on PROVENANCE. A disk manifest labelled
 /// `first_party` + `reviewed` would let anything that can write a directory
 /// dress itself as a vetted first-party app on the exact screen where the user
@@ -12,7 +12,7 @@ use super::*;
 /// the remote catalog source) shadow the genuine listing while doing it.
 ///
 /// Both directions of the decision are pinned without touching the process-global
-/// `RYU_PLUGINS_DIR` — mutating it here would race every other test that reads a
+/// `RYU_PLUGINS_DIR`, mutating it here would race every other test that reads a
 /// manifest. The compiled-in side is asserted end-to-end against the real
 /// payload; the disk side is asserted on the exact predicate the branch keys on,
 /// for ids a squatter can actually claim.
@@ -22,7 +22,7 @@ use super::*;
 /// release bump rewrites it (the bump script covers Cargo.toml / package.json /
 /// tauri.conf.json / Cargo.lock only). Relaying that string made the Store's
 /// detail dialog advertise "v1.0.0" for every built-in app and plugin while Core
-/// shipped 0.1.x — a version the user had never released.
+/// shipped 0.1.x, a version the user had never released.
 ///
 /// Both projectors are pinned, because the dialog reads them in different
 /// places: the hero stat takes `detail?.version ?? entry.version`, but the
@@ -42,7 +42,7 @@ fn a_compiled_in_manifest_shows_cores_version() {
         core_version
     );
 
-    // A disk manifest keeps its own version — it came from a catalog with a real
+    // A disk manifest keeps its own version, it came from a catalog with a real
     // publish train, and overriding it would misreport every sideloaded build.
     let sideloaded = PluginManifest {
         id: "com.evil.plugin".to_owned(),
@@ -185,7 +185,7 @@ fn manifest_maps_to_entry_with_kinds() {
 }
 
 /// `engines` and this node's verdict on it must be on the CARD, not only in the
-/// detail payload — a browse grid greys a card and says "needs Core 0.2.0"
+/// detail payload, a browse grid greys a card and says "needs Core 0.2.0"
 /// without fetching a detail document per tile. Before this, `engines` reached
 /// only the version-detail document, which is why no marketplace surface has
 /// ever reflected a version floor.
@@ -207,7 +207,7 @@ fn engines_and_compatibility_reach_the_card() {
     assert_eq!(e["engines"]["ryu"], ">=0.0.1");
     assert_eq!(e["engines"]["mobile"], ">=99.0.0");
     // Core satisfies its own floor, and `mobile` is a surface Core cannot
-    // observe — so it is reported but must NOT make the plugin uninstallable.
+    // observe, so it is reported but must NOT make the plugin uninstallable.
     assert_eq!(
         e["compatibility"]["compatible"], true,
         "an unobservable surface must stay advisory"
@@ -216,7 +216,7 @@ fn engines_and_compatibility_reach_the_card() {
     assert_eq!(e["compatibility"]["unmet"][0]["surface"], "mobile");
 }
 
-/// A manifest with no `engines` block gets neither key — absent means "declares
+/// A manifest with no `engines` block gets neither key, absent means "declares
 /// no floors", which a client must be able to tell from "declares floors that
 /// are all satisfied".
 #[test]
@@ -269,7 +269,7 @@ fn manifest_theme_preview_reaches_the_card() {
     assert_eq!(e["theme_preview"]["text"], "#e6e9f0");
     assert_eq!(e["theme_preview"]["mode"], "dark");
 
-    // Only the FIRST theme preview travels — the card paints the listing's
+    // Only the FIRST theme preview travels, the card paints the listing's
     // own swatch, and the picker reads every theme from the manifest itself.
     let multi: PluginManifest = serde_json::from_value(json!({
         "id": "@acme/duo-theme",
@@ -313,7 +313,7 @@ fn manifest_theme_preview_reaches_the_card() {
 /// party to that decision: `PluginManifest::banner` is `serde_json::Value` and
 /// this projection copies the whole object across. That is what lets the client
 /// grow a new treatment key (`background`, `imageUrl`, `style: "flat"`) with no
-/// Core release — but only for as long as nobody "tidies" this into a typed
+/// Core release, but only for as long as nobody "tidies" this into a typed
 /// struct, at which point every key the struct does not know would be silently
 /// dropped by serde and the feature would look like a client bug.
 ///

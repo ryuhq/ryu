@@ -8,7 +8,7 @@ use super::*;
 // ── Signing ─────────────────────────────────────────────────────────────────
 
 /// Resolve the process signing key, in priority order:
-///   1. `RYU_MARKETPLACE_SIGNING_KEY` env (base64 32-byte seed) — the production
+///   1. `RYU_MARKETPLACE_SIGNING_KEY` env (base64 32-byte seed), the production
 ///      source of truth. Stable across restarts and across replicas.
 ///   2. A dev-persisted key file (`<data dir>/secrets/marketplace-signing-key`,
 ///      or `RYU_MARKETPLACE_SIGNING_KEY_PATH`): read it if present, else
@@ -20,7 +20,7 @@ use super::*;
 ///
 /// The public half is always discoverable via [`public_key_b64`] (same process
 /// key), which is how the verify side (`POST /v1/manifests/verify` with no
-/// pinned `public_key`) checks a signature — so a persistent private key gives a
+/// pinned `public_key`) checks a signature, so a persistent private key gives a
 /// persistent public key and prior signatures keep verifying.
 pub(super) fn signing_key() -> &'static SigningKey {
     static KEY: OnceLock<SigningKey> = OnceLock::new();
@@ -96,7 +96,7 @@ pub(super) fn signing_key() -> &'static SigningKey {
             return key;
         }
 
-        // 3. No data dir at all — ephemeral, loudly.
+        // 3. No data dir at all, ephemeral, loudly.
         tracing::error!(
             "governance: no data dir for a persisted signing key; using EPHEMERAL key (signatures will NOT survive restart — set {ENV_SIGNING_KEY})"
         );

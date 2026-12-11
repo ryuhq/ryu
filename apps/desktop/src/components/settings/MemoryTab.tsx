@@ -52,7 +52,7 @@ const LONG_TERM_MEMORY_KEY = "ryu_long_term_memory";
 
 export function MemoryTab() {
 	const activeNode = useActiveNode();
-	// Memoize so this object is stable across renders — the data-loading effects
+	// Memoize so this object is stable across renders, the data-loading effects
 	// depend on it and would otherwise re-fire on every keystroke.
 	const target: ApiTarget = useMemo(
 		() => ({
@@ -423,7 +423,7 @@ export function MemoryTab() {
 				title="Add to memory"
 			>
 				{/* `bare`: what the card holds is one tall textarea plus its OWN status
-				    line and submit button — not sibling settings — so the surface only
+				    line and submit button (not sibling settings) so the surface only
 				    draws a second edge around the textarea's border. */}
 				<SettingsCard bare>
 					<form className="flex flex-col gap-3" onSubmit={handleIndex}>

@@ -11,7 +11,7 @@ impl ConversationStore {
     ///
     /// `tenancy` stamps the row's owner **on creation** (see [`Tenancy`] and the
     /// [`upsert_conversation_row`] choke point). Pass [`Tenancy::Unattributed`] on
-    /// an unbound personal node or when the row is already known to exist — the
+    /// an unbound personal node or when the row is already known to exist, the
     /// choke point preserves any owner already stamped.
     pub async fn ensure_conversation(
         &self,

@@ -42,7 +42,7 @@ pub(in crate::server) fn protected_routes_1(state: &ServerState) -> Router<Serve
         .route("/api/models/engines", get(models_engines))
         .route("/api/models/installed", get(models_installed))
         .route("/api/models/updates", get(models_updates))
-        // Live hardware snapshot for this node (CPU/RAM/disk/GPU) — backs the
+        // Live hardware snapshot for this node (CPU/RAM/disk/GPU), backs the
         // desktop node selector's per-node "what's this machine" view.
         .route("/api/system/info", get(system_info_handler))
         .merge(crate::fleet::routes())
@@ -94,13 +94,13 @@ pub(in crate::server) fn protected_routes_1(state: &ServerState) -> Router<Serve
         // governs the whole SKILL.md discovery/authoring/catalog surface. Both route
         // blocks (catalog + CRUD/versions) live in the one fn. ──
         .merge(skills_routes(&state))
-        // ── Output styles (`/api/output-styles/*`) — the style registry + authoring
+        // ── Output styles (`/api/output-styles/*`), the style registry + authoring
         // + legacy node-default selection. UNGATED on purpose (see `output_styles_routes`):
         // a style is a Core axis like the selected model, and three of its four
         // sources are not plugins at all. ──
         .merge(output_styles_routes())
         // ── Composio catalog (browse the user's toolkits/actions/triggers using
-        // their configured key; gateway still executes — see composio_catalog) ──
+        // their configured key; gateway still executes, see composio_catalog) ──
         .route("/api/composio/status", get(composio_status))
         .route("/api/composio/toolkits", get(composio_toolkits))
         // Merged Integrations directory (integrations.sh + Composio toolkits +
@@ -109,7 +109,7 @@ pub(in crate::server) fn protected_routes_1(state: &ServerState) -> Router<Serve
         .route("/api/integrations/:id", get(integrations_get))
         .route("/api/composio/actions", get(composio_actions))
         .route("/api/composio/triggers", get(composio_triggers))
-        // Composio connections — proactively connect the user's accounts to a
+        // Composio connections: proactively connect the user's accounts to a
         // toolkit (Marketplace → Connections), ahead of any agent run.
         .route("/api/composio/connections", get(composio_connections))
         .route(
@@ -250,7 +250,7 @@ pub(in crate::server) fn protected_routes_1(state: &ServerState) -> Router<Serve
             post(marketplace_package_uninstall),
         )
         // Isolation + trust report. Listed before `/:id/*` routes purely for
-        // readability — axum matches the static segment regardless.
+        // readability, axum matches the static segment regardless.
         .route("/api/plugins/isolation", get(plugins_isolation_handler))
         // The node's local plugin revocation list (local only; never synced).
         .route(
@@ -275,7 +275,7 @@ pub(in crate::server) fn protected_routes_1(state: &ServerState) -> Router<Serve
         )
         .route("/api/plugins/:id/ui-bundle", get(plugin_ui_bundle))
         // Per-plugin BYOK secrets (the `secret` settings-field type). GET is
-        // metadata-only — it can never return a value. Protected router →
+        // metadata-only, it can never return a value. Protected router →
         // inherits `require_auth`.
         .route("/api/plugins/:id/secrets", get(list_plugin_secrets_handler))
         .route(

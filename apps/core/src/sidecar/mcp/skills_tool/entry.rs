@@ -9,7 +9,7 @@ use super::*;
 /// and `load` to exactly the set the injected L1 index shows, via
 /// [`SkillRegistry::enabled_for`], and scopes which slugs `author` may write.
 ///
-/// **Empty = all enabled** — `enabled_for`'s documented back-compat semantics, and
+/// **Empty = all enabled**, `enabled_for`'s documented back-compat semantics, and
 /// a deliberate fail-open here. The callers with no agent card at all (workflows,
 /// monitors, recipes, the approval engine re-running an approved call) pass an
 /// empty slice, as does an agent whose record cannot be read. Failing *closed*
@@ -31,7 +31,7 @@ pub async fn dispatch(
         "search" => do_search(arguments, registry, skills_allowlist).await,
         "load" => do_load(arguments, registry, skills_allowlist),
         "author" => do_author(arguments, registry, skills_allowlist),
-        // Everything else under the `skills` server — including a `skills.<slug>`
+        // Everything else under the `skills` server, including a `skills.<slug>`
         // id the model found in `tool_search` and mistook for a callable tool.
         //
         // This is where "a skill must not become callable" is actually enforced.
@@ -44,7 +44,7 @@ pub async fn dispatch(
         // The message is deliberately **independent of whether `{other}` names a
         // real skill**: a reply that confirmed existence would hand an agent the
         // enumeration oracle the rest of this module spends its scoping avoiding.
-        // Pointing every caller at `skills.load` costs nothing — `load` re-checks
+        // Pointing every caller at `skills.load` costs nothing, `load` re-checks
         // the allowlist and answers identically for "absent" and "not yours".
         other => Err(anyhow::anyhow!(
             "'{SERVER_NAME}.{other}' is not a callable tool. The {SERVER_NAME} server \
@@ -60,7 +60,7 @@ pub async fn dispatch(
 ///
 /// Duplicates the four lines of `McpRegistry::resolve_ranker` because that is a
 /// private method on the registry object, and this dispatcher is handed a
-/// [`SkillRegistry`] only — there is no `McpRegistry` handle to borrow it from.
+/// [`SkillRegistry`] only, there is no `McpRegistry` handle to borrow it from.
 /// The pref key itself ([`RANKER_PREF_KEY`]) is the shared constant, so the two
 /// resolutions cannot drift on *which* pref they read. An unopenable store
 /// degrades to the Needle 3 default, exactly as it does for `tool_search`.
@@ -82,7 +82,7 @@ pub(super) async fn resolve_ranker() -> ToolRanker {
 ///   Core-specific special case in the (Core-independent) registry crate;
 /// - `McpRegistry::call_tool` routes `skills.<slug>` to this provider, which is
 ///   what gives [`dispatch`] the chance to refuse explicitly. A bare-slug id would
-///   die in `split_tool_id` as "malformed tool id" — an accidental refusal with an
+///   die in `split_tool_id` as "malformed tool id", an accidental refusal with an
 ///   unhelpful message, in a module this one cannot reach;
 /// - the id is self-describing to a model that has just read `skills.search`.
 pub fn catalog_id(slug: &str) -> String {
@@ -97,12 +97,12 @@ pub fn slug_from_catalog_id(id: &str) -> Option<&str> {
         .filter(|slug| !slug.is_empty())
 }
 
-/// Whether a skill record has something to load — Core's spelling of the one rule.
+/// Whether a skill record has something to load, Core's spelling of the one rule.
 ///
 /// **Thin delegate to [`SkillRecord::is_loadable`], which owns the rule.** It moved
 /// into the `ryu-skills` crate because that crate owns the type *and*
 /// `register_app_skill`, the producer of the body-less records this exists to catch
-/// (`instructions: String::new()` and `enabled: true` — identity metadata only,
+/// (`instructions: String::new()` and `enabled: true`, identity metadata only,
 /// because the plugin's `SkillConfig` is `skill_id`-only and the real body lands when
 /// the skill is materialised on disk). A `SKILL.md` that is front-matter only parses
 /// to an empty body too, so the disk half produces the shape as well: the predicate
@@ -113,7 +113,7 @@ pub fn slug_from_catalog_id(id: &str) -> Option<&str> {
 ///
 /// The reason the rule had to move: this module only governs the doors it owns.
 /// A body-less record answered `ok:true` with an empty `instructions` string from
-/// `skills.load` — a status that reports healthy for a thing that is not there — and
+/// `skills.load` (a status that reports healthy for a thing that is not there) and
 /// filtering the two search doors fixed those two. It did **not** fix the injected
 /// surfaces, which live in the Core-independent crate and could not call this
 /// function: `SkillRegistry::progressive_block` kept listing the same records in the
@@ -123,17 +123,17 @@ pub fn slug_from_catalog_id(id: &str) -> Option<&str> {
 ///
 /// - progressive-disclosure L1 index (`progressive_block`);
 /// - always-on / full-body injection (`progressive_block`, `skill_block`);
-/// - `skills.search` — [`do_search`];
-/// - `skills.load` — [`do_load`], the one door that still *sees* the record so it can
+/// - `skills.search`, [`do_search`];
+/// - `skills.load`, [`do_load`], the one door that still *sees* the record so it can
 ///   refuse it by name instead of by the enumeration-proof generic message;
-/// - the merged tool catalog — `catalog.rs`, list and resolve.
+/// - the merged tool catalog, `catalog.rs`, list and resolve.
 pub fn is_loadable(s: &SkillRecord) -> bool {
     s.is_loadable()
 }
 
-/// Map a skill to its catalog descriptor — the one mapping both search doors use.
+/// Map a skill to its catalog descriptor, the one mapping both search doors use.
 ///
-/// Identity only — id / name / description. The instruction *body* is deliberately
+/// Identity only: id / name / description. The instruction *body* is deliberately
 /// left out even though the old substring scorer gave it a weight-1 hit: BM25
 /// length-normalises, so folding a multi-KB body into the document would let one
 /// verbose skill dominate the term statistics of a set whose other documents are

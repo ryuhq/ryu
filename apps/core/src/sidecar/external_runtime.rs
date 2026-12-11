@@ -1,14 +1,14 @@
 //! Declarative **external-runtime** provisioning (M3 / #449).
 //!
 //! A plugin can declare that one of its runnables needs an external language
-//! runtime — today a **Python venv** with pip dependencies and fetched assets —
+//! runtime, today a **Python venv** with pip dependencies and fetched assets,
 //! exactly like the `apps-store/voice/sidecar` (`RyuTtsManager`) precedent, but as a
 //! reusable, *declarative* spec instead of bespoke per-engine code.
 //!
 //! ## What exists today vs. this scaffold
 //!
 //! The TTS sidecar's `python_program()` only *uses* a `.venv` if one already
-//! exists and otherwise falls back to a bare `python3` — nothing creates the
+//! exists and otherwise falls back to a bare `python3`, nothing creates the
 //! venv or runs pip; the doc tells the user to `python -m venv` + `pip install`
 //! by hand. The four engine installers (`mlx`/`mlx_vlm`/`vllm`/`sglang`) each
 //! shell `python -m pip install <pkg>` in their own `installer.rs`. This module
@@ -19,7 +19,7 @@
 //! The config type, OS-correct path derivation, and a best-effort [`provision`]
 //! that fetches declared assets, creates the venv, and pip-installs are all real.
 //! Assets are fetched through the shared [`crate::downloads::DownloadCenter`]
-//! (streaming `.part` + resume + checksum) — never a hand-rolled fetcher — with
+//! (streaming `.part` + resume + checksum) (never a hand-rolled fetcher) with
 //! the source resolved by [`resolve_asset_url`] and the destination made
 //! traversal-safe by [`asset_dest`]. The pure parts (URL/dest resolution, the
 //! provisioning gate) are unit-tested. The working `RyuTtsManager` venv path is
@@ -31,7 +31,7 @@
 //! arbitrary-code surface. Provisioning is gated by [`may_provision`]: a
 //! **Core-tier** (first-party) plugin is auto-allowed; a **Community-tier**
 //! plugin may provision IFF the Gateway approved the [`GRANT_EXTERNAL_RUNTIME`]
-//! (`runtime:external`) grant — read from the plugin's *approved* grants
+//! (`runtime:external`) grant, read from the plugin's *approved* grants
 //! (`PluginRecord.approved_grants`, post-Gateway-validation), never the manifest's
 //! declared, unvalidated `permission_grants`. Deciding *what is allowed* is the
 //! Gateway's call; this module only describes the gate + performs the install
@@ -71,7 +71,7 @@ pub use pip::*;
 pub use provision::*;
 
 /// The kind of external runtime a plugin declares. Open-ended (a `String`) so a
-/// future `"node"`/`"deno"` runtime is a data change, not a code change —
+/// future `"node"`/`"deno"` runtime is a data change, not a code change,
 /// "nothing hardcoded". Only `"python"` is provisionable today.
 pub const RUNTIME_PYTHON: &str = "python";
 
@@ -99,7 +99,7 @@ pub const GRANT_EXTERNAL_RUNTIME: &str = "runtime:external";
 ///
 /// `approved_grants` MUST be the Gateway-approved set
 /// (`crate::plugins::PluginRecord::approved_grants`), never the manifest's
-/// declared, unvalidated `permission_grants` — the latter would bypass the
+/// declared, unvalidated `permission_grants`, the latter would bypass the
 /// Gateway. Fail-closed: an unknown/Community plugin without the approved grant
 /// does not provision. Pure so the gate is unit-tested without a live enable.
 pub fn may_provision(tier: crate::plugin_manifest::PluginTier, approved_grants: &[String]) -> bool {
@@ -360,7 +360,7 @@ async fn fetch_and_extract_source(
 ///
 /// Idempotent: a checksum-less asset already on disk is skipped (DownloadCenter's
 /// fast-path cannot skip without a checksum); a checksummed asset relies on that
-/// fast-path — it skips on a matching hash and re-downloads on a mismatch, so a
+/// fast-path, it skips on a matching hash and re-downloads on a mismatch, so a
 /// tampered file is fail-closed rather than trusted.
 ///
 /// Residual: the SSRF screen resolves the host but DownloadCenter re-resolves when
@@ -379,7 +379,7 @@ async fn fetch_assets(
 
         // Idempotency: without a checksum, an already-present file is left as-is
         // (DownloadCenter's fast-path can only skip when it has a checksum to
-        // compare). With a checksum, hand to DownloadCenter — it verifies the
+        // compare). With a checksum, hand to DownloadCenter, it verifies the
         // on-disk file and skips or re-downloads.
         if sha.is_none() && dest.exists() {
             tracing::info!(

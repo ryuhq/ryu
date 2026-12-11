@@ -56,8 +56,9 @@ function coreRunSummary(run: Options["runs"][number]) {
 		...run,
 	};
 }
+let lastState: ReturnType<typeof useReconnectRetryRecovery> | null = null;
 function Harness() {
-	useReconnectRetryRecovery(options);
+	lastState = useReconnectRetryRecovery(options);
 	return null;
 }
 async function render() {
@@ -422,4 +423,16 @@ test("release fresh Start clears Stop intent without enabling capture of every t
 	options = { ...options, activeNodeOnline: false };
 	await render();
 	expect(localStorage.getItem(storageKey)).toContain("release-start");
+});
+test("the outage notice clears when the node returns with nothing to retry", async () => {
+	prepare({ online: false });
+	options = { ...options, runs: [run("still-running", "running")] };
+	freshRuns = [run("still-running", "running")];
+	await render();
+	expect(lastState?.phase).toBe("offline");
+	options = { ...options, activeNodeOnline: true };
+	await render();
+	await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+	expect(retries).toHaveLength(0);
+	expect(lastState?.phase).toBe("idle");
 });

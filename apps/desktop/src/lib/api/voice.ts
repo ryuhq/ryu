@@ -30,7 +30,7 @@ import {
 // recorder uploads 16 kHz mono PCM WAV (see hooks/useVoiceRecorder.ts) rather
 // than the browser's default webm/opus.
 //
-// Placement: this is a Core data-path call (it decides *what runs* — which local
+// Placement: this is a Core data-path call (it decides *what runs*, which local
 // voice engine transcribes), reached through the same node target as every other
 // Core client module.
 
@@ -88,7 +88,7 @@ async function transcriptionResponse(
 				detail = body.error;
 			}
 		} catch {
-			// Non-JSON error body — keep the status-based message.
+			// Non-JSON error body: keep the status-based message.
 		}
 		throw new Error(detail);
 	}
@@ -283,7 +283,7 @@ export async function listTtsModels(target: ApiTarget): Promise<TtsModel[]> {
 }
 
 /** Download a curated Audio model into Core's HF cache. Resolves when the snapshot
- * is present (idempotent — a cache hit returns immediately). */
+ * is present (idempotent, a cache hit returns immediately). */
 export async function installTtsModel(
 	target: ApiTarget,
 	engine: string,
@@ -342,7 +342,7 @@ export interface SpeakOptions {
 
 /** Synthesize speech via Core's `/api/voice/speak`, returning a playable blob
  * typed with the container Core served (WAV unless `format` chose another).
- * The engine is whatever the caller selects — Core routes it to the matching
+ * The engine is whatever the caller selects, Core routes it to the matching
  * built-in, native audio.cpp, cloud, or RyuTTS runtime. */
 export async function speakText(
 	target: ApiTarget,
@@ -369,7 +369,7 @@ export async function speakText(
 				detail = body.error;
 			}
 		} catch {
-			// Non-JSON error body — keep the status-based message.
+			// Non-JSON error body: keep the status-based message.
 		}
 		throw new Error(detail);
 	}

@@ -1,7 +1,7 @@
-//! # `ResourceKey` — the compound tenancy composition layer
+//! # `ResourceKey`: the compound tenancy composition layer
 //!
-//! One key type that *composes* the full tenancy address of a resource — org,
-//! node, project, session, user — and *collapses* to the exact `(owner_user_id,
+//! One key type that *composes* the full tenancy address of a resource, org,
+//! node, project, session, user, and *collapses* to the exact `(owner_user_id,
 //! org_id)` column pair every Core store writes and filters on today. It is the
 //! layer **above** the choke points ([`Tenancy`] in `conversations.rs`,
 //! [`DocOwner`] in `ryu-spaces`, the memory/rag owner fields): those keep their
@@ -14,7 +14,7 @@
 //! must survive byte-for-byte:
 //!
 //!   - [`ResourceKey::to_tenancy_parts`] **collapses exactly like the existing
-//!     owner types**: when `user` is absent it yields `(None, None)` — an org
+//!     owner types**: when `user` is absent it yields `(None, None)`, an org
 //!     without a user is *never* emitted, matching `Tenancy::owned_by(None, org)
 //!     → Unattributed → (None, None)` and `DocOwner::owned(None, org) →
 //!     (None, None)`. No production path has ever produced `(None, Some(org))`,
@@ -22,26 +22,26 @@
 //!   - The `node` / `project` / `session` fields **compose but never emit** this
 //!     wave: a `ResourceKey` carrying them yields a pair byte-identical to one
 //!     without them. They exist so a future wave can fold project/session
-//!     scoping (see the followups below) with the address already threaded — they
+//!     scoping (see the followups below) with the address already threaded, they
 //!     change no SQL and no filter today.
 //!   - An unbound node disables every filter upstream (`bound = 0` /
 //!     `node_bound = false`); `ResourceKey` never re-enables it.
 //!
 //! ## Deferred (documented followups, out of scope this wave)
 //!
-//!   - Fold `MemoryScope` (`ryu-memory`) — memory has no `org_id` and shares by
+//!   - Fold `MemoryScope` (`ryu-memory`): memory has no `org_id` and shares by
 //!     scope, so `project`/`node` here would drive `MemoryScope::Project`/`Node`
 //!     rather than the `(user, org)` pair. Not this wave.
-//!   - Fold `permission_scope_id` — the ACP bridge's per-turn scope id maps to
+//!   - Fold `permission_scope_id`: the ACP bridge's per-turn scope id maps to
 //!     `session` here, but the choke points still key on `(user, org)`. Not this
 //!     wave.
-//!   - Migrate the DB to store `project`/`session` columns. Not this wave — the
+//!   - Migrate the DB to store `project`/`session` columns. Not this wave, the
 //!     fields are in-memory composition only.
 
 /// The compound tenancy address of a resource. Every field is optional; the
 /// production-relevant collapse is user-driven (see [`Self::to_tenancy_parts`]).
 ///
-/// Deliberately **not** in the `PluginManifest`/`JsonSchema` reachable graph — it
+/// Deliberately **not** in the `PluginManifest`/`JsonSchema` reachable graph, it
 /// is a tenancy composition type, not a manifest shape, so it derives only the
 /// plain data traits and never lands in a schema snapshot.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -64,7 +64,7 @@ pub struct ResourceKey {
 }
 
 impl ResourceKey {
-    /// The unattributed key — collapses to `(None, None)`, byte-identical to
+    /// The unattributed key: collapses to `(None, None)`, byte-identical to
     /// `Tenancy::Unattributed` / `DocOwner::unattributed()`. This is what an
     /// unbound personal node, or a write into an already-existing row, passes.
     pub fn unattributed() -> Self {
@@ -87,7 +87,7 @@ impl ResourceKey {
     }
 
     /// Reconstruct a key from the collapsed `(owner_user_id, org_id)` pair a store
-    /// row already holds — the inverse of [`Self::to_tenancy_parts`]. Used to lift
+    /// row already holds, the inverse of [`Self::to_tenancy_parts`]. Used to lift
     /// an existing owner type into a `ResourceKey` without re-deriving it.
     pub fn from_tenancy_parts(owner_user_id: Option<&str>, org_id: Option<&str>) -> Self {
         Self::owned(owner_user_id, org_id)
@@ -116,12 +116,12 @@ impl ResourceKey {
         self
     }
 
-    /// **THE COLLAPSE** — the `(owner_user_id, org_id)` column pair this key
+    /// **THE COLLAPSE**: the `(owner_user_id, org_id)` column pair this key
     /// writes/filters on, byte-identical to today's owner types.
     ///
     /// `user` absent ⇒ `(None, None)`: an org without a user is never emitted, so
     /// this can never produce the `(None, Some(org))` pair the existing SQL has
-    /// never seen. The `node`/`project`/`session` fields are **not** emitted —
+    /// never seen. The `node`/`project`/`session` fields are **not** emitted,
     /// a populated key collapses identically to a bare one.
     pub fn to_tenancy_parts(&self) -> (Option<&str>, Option<&str>) {
         match &self.user {
@@ -145,7 +145,7 @@ mod tests {
     /// `user` absent ⇒ `(None, None)`, regardless of `org`.
     #[test]
     fn collapse_drops_org_when_user_absent() {
-        // org-only (no user) must NOT emit (None, Some(org)) — the pair the SQL
+        // org-only (no user) must NOT emit (None, Some(org)), the pair the SQL
         // has never seen. It collapses to fully unattributed.
         let org_only = ResourceKey {
             org: Some("acme".into()),
@@ -161,7 +161,7 @@ mod tests {
         assert_eq!(ResourceKey::unattributed().to_tenancy_parts(), (None, None));
     }
 
-    /// An attributed key emits `(Some(user), org)` — matching
+    /// An attributed key emits `(Some(user), org)`, matching
     /// `Tenancy::Owned { user_id, org_id }.parts()`.
     #[test]
     fn attributed_emits_user_and_org() {
@@ -185,7 +185,7 @@ mod tests {
             .with_project(Some("/home/u1/proj"))
             .with_session(Some("conv-123"));
 
-        // Same collapsed pair — the extra address is carried, never emitted.
+        // Same collapsed pair: the extra address is carried, never emitted.
         assert_eq!(bare.to_tenancy_parts(), compound.to_tenancy_parts());
 
         // And it is genuinely carried (not silently dropped by the builders).

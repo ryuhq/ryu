@@ -16,14 +16,32 @@ test("agent routines show health, durable destinations, and safe controls", asyn
 		"Routine health"
 	);
 	await expect(page.getByTestId("agent-routine-row")).toHaveCount(3);
-	// e7bd96bbb3 (P8) folds schedule, destination and last run into one muted
-	// meta line per routine, so match the schedule and destination at its start.
-	await expect(
-		page.getByText(/^cron: 0 9 \* \* 1-5 · Persistent chat · /)
-	).toBeVisible();
-	await expect(
-		page.getByText(/^Every 2h · New chat each run · /)
-	).toBeVisible();
+	// The shared routine row says each schedule in plain words beside its
+	// destination; a raw cron is only its title.
+	const briefRow = page
+		.getByTestId("agent-routine-row")
+		.filter({ hasText: "Morning research brief" });
+	const briefSchedule = briefRow.getByTestId("routine-schedule");
+	// The saved time in plain words (the routine's zone follows it when this
+	// browser shows another zone) and the exact expression as the hover title.
+	await expect(briefSchedule).toHaveText(/^Weekdays at 9:00(\s?AM)?( \S+)?$/);
+	await expect(briefSchedule).toHaveAttribute(
+		"title",
+		/^0 9 \* \* 1-5( \(\S+\))?$/
+	);
+	await expect(briefRow).toContainText("Persistent chat");
+	await expect(briefRow).not.toContainText("0 9 * * 1-5");
+	const releaseRow = page
+		.getByTestId("agent-routine-row")
+		.filter({ hasText: "Release watch" });
+	await expect(releaseRow.getByTestId("routine-schedule")).toHaveText(
+		"Every 2h"
+	);
+	await expect(releaseRow.getByTestId("routine-schedule")).toHaveAttribute(
+		"title",
+		"2h"
+	);
+	await expect(releaseRow).toContainText("New chat each run");
 	await expect(
 		page.getByRole("heading", { name: "Run history" })
 	).toBeVisible();
@@ -31,8 +49,11 @@ test("agent routines show health, durable destinations, and safe controls", asyn
 		"2 completed"
 	);
 
-	await page.getByRole("button", { name: "Add routine", exact: true }).click();
-	const dialog = page.getByRole("dialog", { name: "Add routine" });
+	await page
+		.getByRole("button", { name: "New routine", exact: true })
+		.first()
+		.click();
+	const dialog = page.getByRole("dialog", { name: "New routine" });
 	await dialog
 		.getByRole("combobox", { name: "Transcript destination" })
 		.selectOption("existing");
@@ -45,8 +66,11 @@ test("agent routines show health, durable destinations, and safe controls", asyn
 	await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
 
 	await page
-		.getByRole("button", { name: "Delete Weekly planning review" })
+		.getByTestId("agent-routine-row")
+		.filter({ hasText: "Weekly planning review" })
+		.getByRole("button", { name: "Actions for Weekly planning review" })
 		.click();
+	await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
 	await expect(
 		page.getByRole("alertdialog", { name: "Delete this routine?" })
 	).toBeVisible();

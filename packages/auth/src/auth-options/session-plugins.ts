@@ -37,7 +37,7 @@ export const deviceSessionPlugins = [
 	// Telegram Mini App launches exchange Telegram-signed initData for a bearer
 	// session, only for a Telegram identity the owner already linked.
 	telegramMiniAppSessionPlugin(),
-	// The built-in GET /device only returns { user_code, status } — it hides the
+	// The built-in GET /device only returns { user_code, status }, it hides the
 	// requesting clientId/scope. The approve consent screen needs to name the app
 	// asking for access ("Ryu Desktop is requesting…"), so expose a read-only
 	// lookup that surfaces the persisted clientId + scope for a pending code.
@@ -93,7 +93,7 @@ export const accountSessionPlugins = [
 	admin({
 		// Support access (#545): cap any impersonation session at 1 hour, the AC
 		// ceiling for a user-granted support session. Admins still cannot
-		// impersonate other admins by default (Better Auth's built-in behavior —
+		// impersonate other admins by default (Better Auth's built-in behavior,
 		// we deliberately do NOT grant the `impersonate-admins` permission).
 		impersonationSessionDuration: 60 * 60,
 		// The default admin role would also grant session listing (live

@@ -1,11 +1,11 @@
 // apps/desktop/src/pages/DownloadsPage.tsx
 //
-// The full-page download center — the pop-out from the sidebar download popup
+// The full-page download center, the pop-out from the sidebar download popup
 // (mirrors how the Inbox popover opens the full Inbox page). Three sections:
-//   1. Available updates — promoted, suggested downloads for anything installed
+//   1. Available updates: promoted, suggested downloads for anything installed
 //      that has a newer version (see AvailableUpdates).
-//   2. Active downloads — everything currently queued/downloading/paused.
-//   3. History — previously finished downloads. The durable Core history log
+//   2. Active downloads: everything currently queued/downloading/paused.
+//   3. History: previously finished downloads. The durable Core history log
 //      (survives restart) merged with any terminal tasks from the live session.
 //
 // Durable history comes from GET /api/downloads/history (Core persists finished
@@ -94,7 +94,7 @@ export default function DownloadsPage() {
 
 	// A refresh that resolves in 80ms and redraws the same rows is indistinguishable
 	// from a dead button, so the pressed state is held for a beat. `MIN_REFRESH_MS`
-	// is a floor on the *feedback*, never a delay on the data — the queries are
+	// is a floor on the *feedback*, never a delay on the data, the queries are
 	// already refetching while it runs.
 	const [refreshHeld, setRefreshHeld] = useState(false);
 	const refreshing = refreshHeld || loading || historyQuery.isFetching;

@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react";
 import { useDeveloperMode } from "@/src/hooks/useDeveloperMode.ts";
 
 // Lazy, client-only import so the toolbar's chunk is never bundled into the
-// shipped app — the dev guard below returns before it ever mounts, so Vite
+// shipped app, the dev guard below returns before it ever mounts, so Vite
 // never fetches the dynamic chunk in a production build.
 const Agentation = lazy(() =>
 	import("agentation").then((m) => ({ default: m.Agentation }))

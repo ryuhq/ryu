@@ -215,12 +215,12 @@ export function useWaitlistGate({
 				}
 				setGateStatus("pending");
 			} else if (localStorage.getItem(WAITLIST_APPROVED_KEY) === "1") {
-				// Couldn't resolve, but this account was confirmed approved before —
+				// Couldn't resolve, but this account was confirmed approved before,
 				// don't lock them out over a transient failure.
 				setGateStatus("approved");
 			} else {
 				// Unknown: distinguish dead credentials (→ re-login) from a transient
-				// outage. Probe with whatever we have — the webapp is often cookie-only
+				// outage. Probe with whatever we have, the webapp is often cookie-only
 				// (no bearer after the device flow's returnTo redirect), so requiring a
 				// stored token here skipped the probe and fell straight through to
 				// pending.
@@ -234,7 +234,7 @@ export function useWaitlistGate({
 						return;
 					}
 					// get-session answers 200 with a null body when the credentials are
-					// dead, so status alone can't tell "signed out" from "signed in" —
+					// dead, so status alone can't tell "signed out" from "signed in",
 					// checking only the status left a stuck account looking healthy.
 					// An unreadable 200 body is read like that null body.
 					const decoded = z
@@ -268,7 +268,7 @@ export function useWaitlistGate({
 						return;
 					}
 				} catch {
-					// Network blip — fall through to fail-closed pending below.
+					// Network blip: fall through to fail-closed pending below.
 				}
 				// Unknown + never confirmed → stay gated (fail closed).
 				setGateStatus("pending");

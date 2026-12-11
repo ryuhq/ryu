@@ -5,7 +5,7 @@ use super::*;
 /// **ResourceKey regression (task C2, deliverable #1): behavior-preserving.**
 ///
 /// The memory plane derives its owning user from a `ResourceKey` and its read
-/// filter from one, both byte-identical to the pre-ResourceKey values —
+/// filter from one, both byte-identical to the pre-ResourceKey values,
 /// including the two load-bearing no-ops: an unattributed key maps to the
 /// `LOCAL_USER` sentinel (the exact value the write path used), and an UNBOUND
 /// node (`node_bound = false`) disables filtering regardless of the key.
@@ -34,7 +34,7 @@ fn resource_key_memory_derivation_is_behavior_preserving() {
     assert!(bound.node_bound);
     assert_eq!(bound.caller_user_id, Some("u1"));
 
-    // UNBOUND node: filtering is a total no-op regardless of the key — the
+    // UNBOUND node: filtering is a total no-op regardless of the key, the
     // invariant that keeps a personal node from filtering itself out.
     let key = ResourceKey::owned(Some("u1"), Some("acme"));
     let unbound = MemoryVisibility::from_resource_key(&key, false);
@@ -70,7 +70,7 @@ async fn org_memory_is_visible_only_inside_its_own_org() {
         .unwrap();
     let filter = MemoryFilter::default();
 
-    // A member of acme sees acme's fact and NOT initech's — even though the
+    // A member of acme sees acme's fact and NOT initech's, even though the
     // initech fact is owned by a different user entirely, the gate is the org.
     let acme = store
         .list_visible(
@@ -113,7 +113,7 @@ async fn org_memory_fails_closed_without_a_caller_org() {
 #[tokio::test]
 async fn org_memory_is_visible_on_an_unbound_personal_node() {
     // On an unbound node there is exactly one principal and the node token is the
-    // boundary, so nothing is filtered — including org rows. Without this the
+    // boundary, so nothing is filtered, including org rows. Without this the
     // owner of a personal node could be locked out of their own data.
     let store = MemoryStore::open_in_memory().unwrap();
     store

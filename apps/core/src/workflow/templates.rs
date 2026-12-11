@@ -1,4 +1,4 @@
-//! Workflow **template catalog** — curated, installable workflow blueprints.
+//! Workflow **template catalog**: curated, installable workflow blueprints.
 //!
 //! Each template is one *primary* [`Workflow`] plus zero or more *body*
 //! workflows (a durable `While` loop needs its body as a separate workflow, so
@@ -11,11 +11,11 @@
 //!
 //! Per the Core-vs-Gateway rule this is **Core**: a template decides *what runs*
 //! (which nodes, in what order). Every model call a node makes stays
-//! Gateway-governed. Nothing is hardcoded beyond the blueprint shapes — the
+//! Gateway-governed. Nothing is hardcoded beyond the blueprint shapes, the
 //! catalog is data, and installing produces ordinary editable workflows.
 //!
 //! The blueprints themselves are **data files**, one JSON document per template
-//! in `templates/`, and [`catalog()`] is derived from them — the same
+//! in `templates/`, and [`catalog()`] is derived from them, the same
 //! file-based-definitions move that `registry.json` made (generated from the
 //! manifests by `tools/generate-registry.mjs`). They are `include_str!`d, exactly
 //! like the plugin manifest fixtures (`plugin_manifest::BUILTIN_MANIFESTS`), so
@@ -74,7 +74,7 @@ pub struct WorkflowTemplate {
 /// The file shape is exactly the serde image of [`WorkflowTemplate`]:
 /// `{ "meta": {…}, "primary": <Workflow>, "bodies": [["<placeholder>", <Workflow>]] }`.
 /// A `Workflow`'s `triggers` / `created_at` / `updated_at` are `#[serde(default)]`,
-/// so a template file omits them (a template is never a persisted workflow — the
+/// so a template file omits them (a template is never a persisted workflow, the
 /// install path mints ids and persists through `persist_workflow`).
 const TEMPLATE_FILES: &[&str] = &[
     include_str!("templates/autoresearch.json"),
@@ -94,7 +94,7 @@ const TEMPLATE_FILES: &[&str] = &[
 
 /// Every curated template. Order = display order.
 ///
-/// A malformed embedded file is skipped with a warning rather than panicking —
+/// A malformed embedded file is skipped with a warning rather than panicking,
 /// the same fail-soft idiom as `PluginManifestLoader::load`, so one bad template
 /// degrades the catalog instead of taking the process down. `all_template_files_parse`
 /// makes that a CI failure, so the skip path can only ever fire on a bug that
@@ -250,7 +250,7 @@ mod tests {
         assert_eq!(marketplace, builtin);
     }
 
-    /// The catalog is ordered — the store section renders it in sequence — so the
+    /// The catalog is ordered (the store section renders it in sequence) so the
     /// file order in `TEMPLATE_FILES` is load-bearing, not incidental.
     #[test]
     fn catalog_order_is_the_declared_display_order() {

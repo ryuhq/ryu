@@ -8,17 +8,17 @@
 //! clock beyond what the host's empty WASI context answers.
 //!
 //! Protocol (all strings UTF-8):
-//! - `script_len` / `script_read` — fetch the script once at startup.
-//! - `call(req)` → id — start one host operation (`{kind, ...}` JSON). It returns
+//! - `script_len` / `script_read`: fetch the script once at startup.
+//! - `call(req)` → id: start one host operation (`{kind, ...}` JSON). It returns
 //!   at once unless the host has not yet drained its operation channel, in which
 //!   case it blocks until the host reads it (backpressure); the script awaits the
 //!   promise it registered under that id. The host holds each operation's
 //!   concurrency slot until `wait` hands its reply over, and fails the run if a
 //!   script starts more operations than its waiting queue holds.
-//! - `wait(buf, cap)` — block until the next operation settles and copy its
+//! - `wait(buf, cap)`: block until the next operation settles and copy its
 //!   reply JSON into `buf`. Returns the length, `-needed` when `cap` is too small
 //!   (the host keeps the frame for the retry), or `0` when the host is gone.
-//! - `log(line)` / `done(value, is_error)` — console output and the final result.
+//! - `log(line)` / `done(value, is_error)`, console output and the final result.
 //!
 //! The guest also provides pure helpers that never leave the instance:
 //! `__ryu_url_*` / `__ryu_query_*` back the bootstrap's WHATWG `URL` and

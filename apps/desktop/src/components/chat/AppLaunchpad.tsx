@@ -7,19 +7,19 @@
 //
 // Two decisions are load-bearing.
 //
-// WHAT IS LISTED. The source is `usePluginContributions().companions` — the
-// full-page surfaces of ENABLED apps, already enabled-filtered server-side —
+// WHAT IS LISTED. The source is `usePluginContributions().companions`, the
+// full-page surfaces of ENABLED apps, already enabled-filtered server-side,
 // narrowed further to navigable UI companions. It is deliberately NOT the apps catalog: most
 // feature apps are install-on-demand, and a sidecar-only app (`@ryu/social`) has no UI
 // at all, so gridding the catalog would paint a dozen tiles that do nothing when
 // clicked. If it has a tile here, it opens. Same list, same order, same launch
-// call as the sidebar's Apps section — this is a second door onto that surface,
+// call as the sidebar's Apps section, this is a second door onto that surface,
 // not a second definition of it.
 //
 // WHY THE GRID IS SPLIT OUT. {@link AppLaunchpadGrid} takes its items as a prop
 // and is exported, so `e2e/harness/app-launchpad-story.tsx` can mount the real
-// component in real Chromium. The deliverable here is a laid-out row — a
-// rendered-geometry fact a type-check cannot see — and the hooks the wrapper
+// component in real Chromium. The deliverable here is a laid-out row, a
+// rendered-geometry fact a type-check cannot see, and the hooks the wrapper
 // uses need the app's whole node/provider tree, which a story cannot supply.
 import AppIcon from "@ryu/marketplace/catalog/chrome/app-icon";
 import { iconCacheKey } from "@ryu/marketplace/catalog/icon-cache";
@@ -62,7 +62,7 @@ export interface LaunchpadItem {
 	/** Manifest-declared inset and letterbox treatment for icon art. */
 	iconPadding?: string | null;
 	iconUrl?: string | null;
-	/** The companion id — what {@link pluginCompanionPath} routes to. */
+	/** The companion id: what {@link pluginCompanionPath} routes to. */
 	id: string;
 	label: string;
 	/** Generative-tile seed. ALWAYS the owning PLUGIN id, so an app that appears

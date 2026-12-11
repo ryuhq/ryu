@@ -93,7 +93,7 @@ export function latestConversationByAgent(
 }
 
 /** The right-aligned stamp on a messaging-style row: a clock time today, a
- *  weekday inside the last week, a short date beyond that — the shape every
+ *  weekday inside the last week, a short date beyond that, the shape every
  *  messaging app uses. Buckets come from `dateBucketKey` so this and the Chats
  *  section can never disagree about where "yesterday" ends. */
 export function sidebarCivilStarts(now: number): DateBucketCivilStarts {
@@ -217,7 +217,15 @@ export function MessagingAgentRowBody({
 				>
 					{agent.name}
 				</TooltipTrigger>
-				<TooltipContent align="start" className="max-w-64" side="inline-end">
+				{/* Pushed past the row's trailing actions (two 24px buttons, the row's
+				    padding and the list inset), so the card never covers Show threads
+				    or Edit while the pointer heads for them. */}
+				<TooltipContent
+					align="start"
+					className="max-w-64"
+					side="inline-end"
+					sideOffset={76}
+				>
 					<span className="flex min-w-0 flex-col gap-0.5">
 						<span className="truncate" data-ryu-i18n="off">
 							{agent.title?.trim()
@@ -370,10 +378,6 @@ export function AgentThreadRow({
 								nodeUrl={nodeUrl}
 							/>
 						) : null}
-						<span
-							aria-hidden="true"
-							className="absolute -start-[5px] top-1/2 size-2 -translate-y-1/2 rounded-full bg-sidebar-foreground/35 ring-2 ring-sidebar"
-						/>
 						<HugeiconsIcon
 							className={`size-3.5 shrink-0 ${forked ? "text-foreground" : "text-muted-foreground"}`}
 							icon={GitBranchIcon}

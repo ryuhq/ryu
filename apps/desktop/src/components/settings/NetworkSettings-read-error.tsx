@@ -30,7 +30,7 @@ export function NetworkReadError({
 				}
 				title={title}
 			>
-				<details className="text-muted-foreground text-xs">
+				<details className="motion-details text-muted-foreground text-xs">
 					<summary className="cursor-pointer select-none">Details</summary>
 					<span className="mt-1 block break-all">{error}</span>
 				</details>

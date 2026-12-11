@@ -1,7 +1,7 @@
 // Tests for the CrashBoundary retry policy.
 //
-// The budget is the whole safety property here — an unbounded retry against a
-// render loop spins forever — so these tests are written against the failure
+// The budget is the whole safety property here, an unbounded retry against a
+// render loop spins forever, so these tests are written against the failure
 // modes, not the happy path: budget exhaustion, the dev kill switch, and the two
 // ways an episode can be wrongly refunded.
 

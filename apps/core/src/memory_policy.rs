@@ -1,13 +1,13 @@
-//! User-facing controls over how long-term memory behaves in chat — the
+//! User-facing controls over how long-term memory behaves in chat, the
 //! Hermes/Honcho-style knobs (`recall_mode`, `recall_budget`,
 //! `recall_min_relevance`, `write_frequency`) surfaced as plugin settings on
 //! `@ryu/memory`.
 //!
 //! ## Why this is a policy object and not three scattered reads
 //!
-//! Memory touches the chat path in three separate places — the recency block
+//! Memory touches the chat path in three separate places, the recency block
 //! (`assemble_long_term_system_message`), the semantic auto-recall
-//! (`run_auto_recall`), and the per-turn write (`record_turn_memory`) — all inside
+//! (`run_auto_recall`), and the per-turn write (`record_turn_memory`), all inside
 //! `sidecar::adapters::route_chat_stream`. Reading three preferences at three call
 //! sites is how the three drift apart: "recall is off" must mean BOTH recall paths,
 //! not whichever one the reader remembered. So the policy is resolved ONCE per turn
@@ -17,7 +17,7 @@
 //!
 //! `enable_long_term` is the per-REQUEST opt-in (privacy-by-default: a request that
 //! does not ask for memory gets none). This policy is the per-NODE preference that
-//! applies when a request DID ask. The two compose as an AND — the policy can only
+//! applies when a request DID ask. The two compose as an AND, the policy can only
 //! ever narrow what the request enabled, never widen it. That ordering is what keeps
 //! privacy-by-default intact: no preference can turn memory on for a caller that did
 //! not request it.
@@ -56,7 +56,7 @@ pub enum RecallMode {
     /// still deliberately call `memory.search`, which is the point of keeping this
     /// distinct from disabling the memory layer outright.
     Off,
-    /// No automatic injection, but the memory tools stay available — recall becomes
+    /// No automatic injection, but the memory tools stay available, recall becomes
     /// something the model decides to do, not something that happens to every turn.
     Manual,
     /// Both the recency block and semantic auto-recall run. The default, and what
@@ -84,7 +84,7 @@ impl RecallMode {
 /// the tuning stays meaningful if the retrieval strategy changes underneath it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum RecallBudget {
-    /// Few facts — cheapest, least context spent.
+    /// Few facts: cheapest, least context spent.
     Low,
     /// The pre-existing default.
     #[default]
@@ -217,7 +217,7 @@ const MAX_RECALL_BASELINE: f32 = 0.9;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum WriteFrequency {
     /// Never capture. Read-only memory: existing facts still recall, but the session
-    /// adds nothing. Distinct from `recall_mode = off`, and the two are independent —
+    /// adds nothing. Distinct from `recall_mode = off`, and the two are independent,
     /// "remember nothing new but use what you know" is a real preference.
     Never,
     /// Capture from each turn, as before.
@@ -256,7 +256,7 @@ pub struct MemoryPolicy {
     /// so the two do not drift. Inert while the built-in is the selected provider.
     pub mirror_builtin: bool,
     /// Hand raw turns to the external provider and let IT extract. Distinct from
-    /// mirroring a fact this node already curated — a user may want either, both, or
+    /// mirroring a fact this node already curated, a user may want either, both, or
     /// neither, which is why they are separate knobs.
     pub sync_turns: bool,
     /// Inject the external provider's own standing summary of the user each turn.
@@ -278,7 +278,7 @@ impl Default for MemoryPolicy {
             write_frequency: WriteFrequency::default(),
             // Mirroring ON: once a user has deliberately selected an external
             // provider, a built-in write that never reaches it is the surprising
-            // outcome — the two stores would silently diverge.
+            // outcome, the two stores would silently diverge.
             mirror_builtin: true,
             // Sync and context OFF: both send or spend more than the user asked for
             // (raw turns leaving the node; prompt space on every turn), so they are
@@ -300,7 +300,7 @@ impl MemoryPolicy {
     }
 
     /// Resolve from the three preference values. Any unrecognised or absent value
-    /// falls back to the default, which reproduces pre-policy behaviour — a garbled
+    /// falls back to the default, which reproduces pre-policy behaviour, a garbled
     /// preference must never silently disable a user's memory.
     pub fn from_raw(
         recall_mode: Option<&str>,
@@ -358,7 +358,7 @@ impl MemoryPolicy {
     /// Whether automatic recall should run for a request that asked for memory.
     ///
     /// Takes `request_enabled` so the AND with the per-request opt-in is expressed
-    /// in ONE place rather than re-derived at each call site — the drift this module
+    /// in ONE place rather than re-derived at each call site, the drift this module
     /// exists to prevent.
     pub fn should_auto_recall(self, request_enabled: bool) -> bool {
         request_enabled && self.recall_mode.injects_automatically()

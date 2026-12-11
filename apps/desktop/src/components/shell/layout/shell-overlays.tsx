@@ -86,7 +86,7 @@ export function ConversationOverlays({
 			{/* Global "Ask Ryu" assistant: a Notion-AI-style chat that floats over or
 			    docks beside any page, carrying the current page as context and able to
 			    promote itself to a full `/chat` tab. Mounted only while open so its
-			    `useChat` fully unmounts on close — that is what lets the "open full
+			    `useChat` fully unmounts on close, that is what lets the "open full
 			    screen" hand-off mount a `/chat` tab on the SAME conversation id without
 			    two live `useChat` instances colliding on that id. The conversation
 			    survives close/reopen because its id lives in the assistant store. */}
@@ -173,7 +173,7 @@ export function ShellOverlays({
 			    other workspace interface relies on the app's palette. */}
 			{!(botProduct || showOsDesktop) && <DeferredCommandPalette />}
 			{/* One instance for every split menu that offers "Save layout as
-			    preset" — a context menu unmounts on click, so it cannot host its
+			    preset", a context menu unmounts on click, so it cannot host its
 			    own dialog. */}
 			<SaveSplitPresetDialog />
 			{canSwitchInterface ? (

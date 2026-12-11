@@ -1,13 +1,13 @@
 //! Data-folder relocation, backup (export) and restore (import).
 //!
 //! The *destructive* operations (copy/move a relocation, restore an import) must
-//! run while **no store has its SQLite files open** — copying a live `.db` (plus
+//! run while **no store has its SQLite files open**, copying a live `.db` (plus
 //! its `-wal`/`-shm`) corrupts it. So those run as a one-shot CLI subcommand
 //! (`ryu-core data-path …`) that the desktop invokes while Core is stopped, then
 //! restarts Core (which re-resolves [`crate::paths::ryu_dir`] from the pointer
 //! file). Export (read-only zip) is safe to run online and is exposed on the API.
 //!
-//! All path *logic* lives here in Core per the Core-vs-Gateway rule — the desktop
+//! All path *logic* lives here in Core per the Core-vs-Gateway rule, the desktop
 //! only orchestrates stop → run subcommand (with progress) → restart.
 
 use std::io::{Read, Write};
@@ -45,7 +45,7 @@ use self::{archive::*, archive_key::*, backup_exclusions::*, key_bundle::*, rest
 pub struct DataPathInfo {
     /// The active data dir.
     pub current: String,
-    /// The default (`~/.ryu`) — shown so the user can reset.
+    /// The default (`~/.ryu`): shown so the user can reset.
     pub default: String,
     /// True when `current` differs from `default`.
     pub is_custom: bool,
@@ -114,7 +114,7 @@ fn check_target(
     if !target.is_absolute() {
         return Some("Target path must be absolute.".to_string());
     }
-    // Reject nesting in either direction — copying a folder into itself loops.
+    // Reject nesting in either direction, copying a folder into itself loops.
     if paths::paths_overlap(source, target) {
         return Some(
             "Target cannot be inside the current data folder (or vice versa).".to_string(),

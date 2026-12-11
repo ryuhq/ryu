@@ -1,6 +1,6 @@
 // apps/desktop/src/live/adapters/approvals.ts
 //
-// Built-in live-activity adapter for PENDING APPROVALS — the "needs your input"
+// Built-in live-activity adapter for PENDING APPROVALS, the "needs your input"
 // card. Reads the existing approvals react-query cache (invalidated live by
 // `useApprovalEvents`, mounted app-wide) and publishes one card per pending
 // request. A decided request is removed by the reconcile pass. Tapping the card

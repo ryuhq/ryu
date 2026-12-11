@@ -19,28 +19,28 @@ pub(super) struct OwnerExclusiveGrant {
 /// review decision, and the policy itself stays app-agnostic. It cannot be driven
 /// by the requesting manifest, because the manifest is the untrusted party here.
 ///
-/// - `execution:control` — the kill switch's stop-all-executions primitive.
-/// - `hook:run-self` — `host.runHook`, restricted to the seeded chat-title plugin.
-/// - `timeline:speech` — Shadow speech history, only Life Recorder requests it.
-/// - `media:record` — host-owned microphone windows, requested by Life Recorder,
+/// - `execution:control`: the kill switch's stop-all-executions primitive.
+/// - `hook:run-self`: `host.runHook`, restricted to the seeded chat-title plugin.
+/// - `timeline:speech`: Shadow speech history, only Life Recorder requests it.
+/// - `media:record`: host-owned microphone windows, requested by Life Recorder,
 ///   Teleprompter, Voice, and Video Studio (short windows only; no Shadow speech
 ///   history).
-/// - `hook:run-agent:write` — mutating sub-agent presets (autopilot, sites).
-/// - `vault:fill` — an agent's own website login or TOTP code, released in
+/// - `hook:run-agent:write`: mutating sub-agent presets (autopilot, sites).
+/// - `vault:fill`: an agent's own website login or TOTP code, released in
 ///   plaintext to the Browser sidecar that types it into the page.
-/// - `security-key:relay` — a WebAuthn ceremony relayed from the Browser
+/// - `security-key:relay`: a WebAuthn ceremony relayed from the Browser
 ///   sidecar to the user's own hardware security key.
-/// - `chat:project-guidance` — a project's standing goal and instructions, which
+/// - `chat:project-guidance`: a project's standing goal and instructions, which
 ///   Core puts in the system prompt of every turn in that project.
-/// - `runs:rerun-agent` — an unattended agent turn on an app-supplied prompt.
-/// - `runs:failures` — every member's failed-run instruction and output.
-/// - `warmup:crud` — scheduled unattended agent turns on an app-supplied prompt.
-/// - `workflows:crud` / `workflows:runstate` — saved workflows whose nodes call
+/// - `runs:rerun-agent`: an unattended agent turn on an app-supplied prompt.
+/// - `runs:failures`: every member's failed-run instruction and output.
+/// - `warmup:crud`: scheduled unattended agent turns on an app-supplied prompt.
+/// - `workflows:crud` / `workflows:runstate`: saved workflows whose nodes call
 ///   any MCP tool or agent as the owner without approval.
-/// - `tool:command:<bin>` — a manifest-chosen argv for a trusted binary, i.e.
+/// - `tool:command:<bin>`: a manifest-chosen argv for a trusted binary, i.e.
 ///   unsandboxed process execution; only the plugin that ships that command.
-/// - `tool:http-egress:127.0.0.1` — reach to every loopback port on the node.
-/// - `mail:crud` / `social:crud` — owner-token Agent Mail / Outpost bridges,
+/// - `tool:http-egress:127.0.0.1`: reach to every loopback port on the node.
+/// - `mail:crud` / `social:crud`: owner-token Agent Mail / Outpost bridges,
 ///   for the cross-app holders in `crossapp_grants`.
 /// - `rlm:query` / `blueprint:review` / `app:http:@ryu/recipes` (every route of
 ///   another app's sidecar mount as the owner), for the holders in

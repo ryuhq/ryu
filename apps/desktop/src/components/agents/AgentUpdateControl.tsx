@@ -46,7 +46,7 @@ export function AgentUpdateControl({ agentId }: { agentId: string }) {
 						: "The runtime was refreshed.",
 				});
 			} else if (res.hint) {
-				// Not a failure — the runtime is real, it just isn't Ryu's to move.
+				// Not a failure: the runtime is real, it just isn't Ryu's to move.
 				toast.info("Update it where it was installed", {
 					description: res.hint,
 				});
@@ -92,7 +92,7 @@ export function AgentUpdateControl({ agentId }: { agentId: string }) {
 		);
 	}
 
-	// Up to date with a known installed version — show it subtly.
+	// Up to date with a known installed version, show it subtly.
 	return (
 		<span className="shrink-0 text-muted-foreground/70 text-xs group-hover/row:hidden">
 			v{check.installedVersion}

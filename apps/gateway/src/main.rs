@@ -118,7 +118,7 @@ async fn run(seal_key: SealKeyStatus) -> anyhow::Result<()> {
     // OpenTelemetry export seam (#540, P1): build an OPTIONAL OTLP layer that is
     // installed ONLY when diagnostics export is enabled (`RYU_DIAGNOSTICS_EXPORT_ENABLED`)
     // AND a destination is set (`OTEL_EXPORTER_OTLP_ENDPOINT`). With the flag off this
-    // resolves to `None` — `Option<Layer>` is itself a `Layer` whose `None` does
+    // resolves to `None`, `Option<Layer>` is itself a `Layer` whose `None` does
     // nothing, so zero spans egress and the always-on local sinks (stdout `fmt` + the
     // `audit/` SQLite store) are untouched. The provider is retained inside
     // `telemetry` and flushed by `telemetry::shutdown()` when the server returns.
@@ -325,7 +325,7 @@ async fn run(seal_key: SealKeyStatus) -> anyhow::Result<()> {
     }
 
     // Static policy-drift check (dangerous-tool-combo + elevation drift). Run
-    // unconditionally — standalone gateways with no control plane still get the
+    // unconditionally, standalone gateways with no control plane still get the
     // check. Warn-only: nothing is blocked. The firewall is read live via
     // `with_firewall` (at startup it equals `state.config.firewall`).
     for warning in policy::detect_drift(
@@ -402,8 +402,8 @@ async fn run(seal_key: SealKeyStatus) -> anyhow::Result<()> {
     )
     .tcp_nodelay(true);
     // Core stops (and respawns) its managed Gateway with SIGTERM and a bounded
-    // grace period. Exit promptly on it — in-flight requests are cut exactly as
-    // before — but flush the consented OTLP batch first so spans that already
+    // grace period. Exit promptly on it, in-flight requests are cut exactly as
+    // before, but flush the consented OTLP batch first so spans that already
     // ended are not lost.
     let served = tokio::select! {
         served = std::future::IntoFuture::into_future(serve) => served,

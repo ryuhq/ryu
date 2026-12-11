@@ -31,7 +31,7 @@ export function ActivationValueStep({
 		>
 			<div className="grid gap-8 md:grid-cols-2">
 				<section className="flex flex-col gap-3">
-					<h2 className="font-semibold text-sm">Hire for the workflow</h2>
+					<h2 className="font-medium text-sm">Hire for the workflow</h2>
 					<ul className="flex flex-col gap-2 text-muted-foreground text-sm">
 						{HIRING_COSTS.map((item) => (
 							<li key={item}>{item}</li>
@@ -39,7 +39,7 @@ export function ActivationValueStep({
 					</ul>
 				</section>
 				<section className="flex flex-col gap-3">
-					<h2 className="font-semibold text-sm">Start with Ryu</h2>
+					<h2 className="font-medium text-sm">Start with Ryu</h2>
 					<div>
 						<p className="font-medium font-sans text-2xl tabular-nums tracking-tight">
 							{offer.amount}

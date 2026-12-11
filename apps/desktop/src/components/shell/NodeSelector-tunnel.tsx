@@ -50,7 +50,7 @@ const TUNNEL_LABEL = {
  * The **Tunnel** toolkit: which network backend this node uses, and the
  * enable/disable for the network itself.
  *
- * It sits in the Toolkits block because that is what the user is picking — the
+ * It sits in the Toolkits block because that is what the user is picking, the
  * thing behind "can my nodes reach each other". The built-in backends read the
  * node's own `mesh-backend` pref; plugin tunnel adapters (apps providing the
  * `network.tunnel` capability) are listed beside them, and picking one pins the
@@ -75,7 +75,7 @@ export function useTunnel(target: ApiTarget) {
 		queryKey: ["node-tunnel", target.url],
 		queryFn: async () => {
 			// `/api/mesh/status` answers 200 with `enabled:false` on a mesh-off node
-			// and 404s on a Core with no mesh plane — only the 404 hides this row.
+			// and 404s on a Core with no mesh plane, only the 404 hides this row.
 			const status = await fetchMeshStatus(target);
 			const [backendPref, loginServer] = await Promise.all([
 				getPreference(target, MESH_BACKEND_PREF).catch(() => null),
@@ -270,7 +270,7 @@ export function TunnelLayer({
 		await pickBackend(MESH_BACKEND_PLUGIN, backend === MESH_BACKEND_PLUGIN);
 	};
 
-	// No mesh plane on this Core (an older binary) — no row, rather than a fake one.
+	// No mesh plane on this Core (an older binary), no row, rather than a fake one.
 	if (status === null) {
 		return null;
 	}
@@ -419,7 +419,7 @@ export function TunnelLayer({
 					label: TUNNEL_LABEL[MESH_BACKEND_HEADSCALE],
 					active: backend === MESH_BACKEND_HEADSCALE,
 					// Honest about the one thing that stops it working. The row stays
-					// SELECTABLE — picking it is how a user gets the prompt for the URL.
+					// SELECTABLE, picking it is how a user gets the prompt for the URL.
 					detail:
 						loginServer === "" ? "needs control server" : tl("self-hosted"),
 					select: () => pickBackend(MESH_BACKEND_HEADSCALE),
@@ -441,7 +441,7 @@ export function TunnelLayer({
 				...pluginRows,
 			]}
 			label="VPN"
-			// The mesh is a real process, so the dot means connected — not "a backend
+			// The mesh is a real process, so the dot means connected, not "a backend
 			// is selected". A selected-but-off tunnel is honestly down.
 			running={enabled ? status.reachable : false}
 			selectionMode="swap"

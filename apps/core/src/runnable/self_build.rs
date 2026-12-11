@@ -13,13 +13,13 @@
 //! case table + sealed manifest and **never hot-reloads**; `verify_tool` runs
 //! the gate (purity scan → manifest contract → drift → every case twice in the
 //! deny-all JS sandbox, see [`crate::runnable::tool_build`]); `install_tool`
-//! re-runs the gate and refuses unless it passes — the ONLY path that makes an
+//! re-runs the gate and refuses unless it passes, the ONLY path that makes an
 //! AI-authored tool callable. Nothing an agent writes becomes live unverified.
 //!
 //! # Core-vs-Gateway placement
 //!
 //! Deciding *what runs* (scaffold, write, install) is Core. Deciding *whether an
-//! agent is allowed* to write a new Runnable is a Gateway grant — mirrors the
+//! agent is allowed* to write a new Runnable is a Gateway grant, mirrors the
 //! `enable_app` pattern where Core calls `/v1/grants/validate`. Until the
 //! Gateway endpoint exists, the grant check is stubbed behind
 //! `RYU_STUB_SELF_BUILD_GRANTS=1` (same pattern as `RYU_STUB_GRANT_VALIDATION`).
@@ -38,7 +38,7 @@
 //! injects these tools into ACP sessions (the `_mcp/*` MCP-over-ACP wire of ACP
 //! 0.11's `with_mcp_server`, now Ryu's own `acp_mcp_over_acp`). The ACP agent
 //! calls them through the standard `SessionUpdate::ToolCall` / `ToolCallUpdate`
-//! path — `call_tool` here is invoked from `McpRegistry::call_tool` which is
+//! path, `call_tool` here is invoked from `McpRegistry::call_tool` which is
 //! invoked by the bridge's `call_tool` handler. The round-trip (call → execute →
 //! result → continue) works provided the ACP agent chooses to call an injected
 //! tool rather than a built-in. The remaining gap (#17) is that ACP agents may
@@ -78,7 +78,7 @@ const ENV_STUB_GRANTS: &str = "RYU_STUB_SELF_BUILD_GRANTS";
 
 /// Dispatch a tool call from the MCP registry to the correct self-build handler.
 ///
-/// `hot_manifests` is the shared mutable manifest store — mutations here are
+/// `hot_manifests` is the shared mutable manifest store, mutations here are
 /// immediately visible to `GET /api/apps` without restarting Core.
 pub async fn dispatch(
     tool: &str,

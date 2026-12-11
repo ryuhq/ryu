@@ -9,14 +9,14 @@
 // called `fetchGitStatus` from its own
 // effect on its own schedule: two of them polled every 5s from independently
 // started timers, two fetched exactly once and then never again. That is why the
-// numbers drifted — not because any one of them was wrong, but because they were
+// numbers drifted, not because any one of them was wrong, but because they were
 // each right about a different moment.
 //
 // The cache key includes the node credentials and canonical working directory.
 // Branch is *output*, not
 // part of the key: keying on folder+branch would mint a fresh entry on every
 // checkout and leave the old one behind, still holding the numbers from before
-// the switch. A git worktree is not a third axis either — it is simply a
+// the switch. A git worktree is not a third axis either, it is simply a
 // different working directory, so `~/proj` and `~/proj/.claude/worktrees/foo`
 // are two keys, which is correct.
 //
@@ -24,13 +24,13 @@
 //
 // Three triggers, in order of how much of the problem each one actually solves:
 //
-//  1. **Window focus.** To run git OUTSIDE Ryu — commit, reset, checkout, pull —
+//  1. **Window focus.** To run git OUTSIDE Ryu, commit, reset, checkout, pull,
 //     the user has to leave this window and come back. So focus is not a
 //     heuristic here, it is the exact event: every out-of-app change is followed
 //     by a focus, and every focus is cheap (one read per open folder). The
 //     app-wide client sets `refetchOnWindowFocus: false` (right for slow-moving
 //     catalog data), so each query below opts back IN explicitly. Without this
-//     the number stayed whatever it was when the user tabbed away — the "silently
+//     the number stayed whatever it was when the user tabbed away, the "silently
 //     wrong for hours" failure. Note this only works because `query-client.ts`
 //     teaches TanStack what focus means on a desktop: out of the box v5 watches
 //     `visibilitychange` alone, which a cmd-tab away from a still-visible window
@@ -120,7 +120,7 @@ export function useGitStatus(
 			fetchGitStatus(target, canonicalCwd(cwd ?? ""), signal),
 		enabled: Boolean(cwd),
 		refetchInterval: POLL_INTERVAL_MS,
-		// Re-read the moment the user comes back — that is when an out-of-app git
+		// Re-read the moment the user comes back, that is when an out-of-app git
 		// command has just happened. The app-wide default is `false`.
 		refetchOnWindowFocus: true,
 		// A thread may mount after another thread (or an external terminal) changed
@@ -140,8 +140,8 @@ export function useGitStatus(
 /**
  * Force every mounted consumer to re-read git for `cwd` now.
  *
- * Call this straight after any action that changes the tree — checkout, branch
- * create, commit/push, worktree apply — instead of refreshing only the component
+ * Call this straight after any action that changes the tree, checkout, branch
+ * create, commit/push, worktree apply, instead of refreshing only the component
  * that performed it. That local-refresh-only habit is what left the other panels
  * showing pre-commit numbers until their own timer happened to fire.
  *
@@ -216,13 +216,13 @@ export function invalidateWorktreeStatus(conversationId?: string | null): void {
 // The +added/−removed totals and the per-file list behind the Changes section,
 // the Artifacts list and the run-mode chip. Core recomputes this from the live
 // worktree on every read (it used to answer with a snapshot taken when the run
-// finished — the number that stayed on screen long after the change was
+// finished, the number that stayed on screen long after the change was
 // committed, reset or discarded outside the app).
 //
 // It is here, next to status, for the same reason status is: three consumers
 // (DiffReviewPane, CoworkContextPanel, WorkspacePicker) each fetched it from
-// their own effect on their own trigger — one on mount only, one per turn
-// transition, one on worktree-status changes — so the same run could show three
+// their own effect on their own trigger, one on mount only, one per turn
+// transition, one on worktree-status changes, so the same run could show three
 // different totals. One query, one answer, one refetch schedule.
 
 const EMPTY_DIFF: WorktreeDiff = {
@@ -241,12 +241,12 @@ export function worktreeDiffKey(
 /**
  * The live aggregate diff for a conversation's worktree, shared across every
  * consumer. Returns the empty diff while loading, when the conversation never
- * ran in a worktree, or when Core is unreachable — callers render `has_changes`
+ * ran in a worktree, or when Core is unreachable, callers render `has_changes`
  * directly rather than handling an error state.
  *
  * No poll: a diff read is heavier than a status read (it walks every changed
- * file), and the two events that can change it — an agent turn finishing and the
- * user doing something to the tree — are both announced (turn end invalidates;
+ * file), and the two events that can change it, an agent turn finishing and the
+ * user doing something to the tree, are both announced (turn end invalidates;
  * an out-of-app change is followed by a window focus).
  */
 export function useWorktreeDiff(

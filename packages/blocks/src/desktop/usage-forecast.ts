@@ -2,7 +2,7 @@
  * Trend forecasts for usage charts.
  *
  * A least-squares linear trend fitted to the most recent completed buckets,
- * with an 80% prediction range from the fit's residuals — the same "forecast
+ * with an 80% prediction range from the fit's residuals, the same "forecast
  * plus range" reading as cloud cost explorers. Four weeks of daily buckets
  * spans whole weekday/weekend cycles, so the trend is not skewed by where in
  * the week it is read. Inputs are plain series so every usage surface can

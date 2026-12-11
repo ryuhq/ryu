@@ -53,14 +53,14 @@ import { useCreateAgentDialog } from "@/src/store/useCreateAgentDialog.ts";
 
 // "New agent", as a dialog rather than a whole tab.
 //
-// Creating an agent needed three facts — what it is called, what it should do,
-// and what it looks like — but the entry point opened the full editor, a page
+// Creating an agent needed three facts, what it is called, what it should do,
+// and what it looks like, but the entry point opened the full editor, a page
 // with every advanced control on it. This asks for the three, shows the agent's
 // badge taking shape as you type, and hands off to that editor once the agent
 // actually exists (so the advanced controls have something to edit).
 //
-// It opens on one question first — how the agent should work: as you, as
-// itself, or both — because that decides whose accounts it may ever touch. The
+// It opens on one question first, how the agent should work: as you, as
+// itself, or both, because that decides whose accounts it may ever touch. The
 // answer is saved as the agent's identity mode; which accounts exactly is left
 // to the editor's Account access, so a new agent starts unrestricted within its
 // mode.
@@ -204,7 +204,7 @@ export function CreateAgentDialog() {
 				},
 				// The avatar rides on the persona bundle, the same slot the full editor
 				// writes. `glyphToPersonaFields` is what enforces the five sources'
-				// mutual exclusivity — an uploaded image is only ONE of them, so
+				// mutual exclusivity, an uploaded image is only ONE of them, so
 				// reading the glyph as a string would silently drop an icon, emoji,
 				// dicebear or dither pick.
 				persona: {
@@ -319,7 +319,7 @@ export function CreateAgentDialog() {
 
 						<div className="grid items-center gap-8 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)]">
 							{/* The badge the agent will carry, built from what has been typed
-							    so far — the same card the Agents page shows once it exists. */}
+							    so far, the same card the Agents page shows once it exists. */}
 							<div className="mx-auto w-full max-w-[17rem] md:mx-0">
 								<EmployeeBadge
 									employeeId="new"

@@ -5,36 +5,36 @@
 // This file is a FRAGMENT, not an ES module: Core splices it into an async IIFE
 // (apps/core/src/plugin_host/hook_program.rs `build_hook_program`) and it `return`s a hook
 // directive. That is why a top-level `return` is correct here, and why
-// plugins-store/*/*/hooks is excluded from Biome — a module parser rejects it.
+// plugins-store/*/*/hooks is excluded from Biome, a module parser rejects it.
 //
 // What this is: the learning half. A correction ("no, never edit that file", "you
 // broke the build again") is the one moment where the user states, for free, a rule
-// they expect to hold forever — and today that rule lives exactly as long as the
+// they expect to hold forever, and today that rule lives exactly as long as the
 // chat window does. This hook catches the correction as it is typed and has a side
 // model compress it into ONE proposed line. It never persists model-derived text:
 // the user must explicitly confirm with `/mistakes add ...` before it becomes a
 // standing instruction.
 //
 // Why `pre_user_turn` and not `post_assistant_turn`: the correction is a USER
-// message. On the post phase the correcting message has not been typed yet — the
+// message. On the post phase the correcting message has not been typed yet, the
 // hook would be judging an answer nobody has objected to. Here `ctx.input` is the
 // pending message and `ctx.transcript` still holds the answer it is objecting to,
 // which is exactly the pair the rule has to be derived from.
 //
 // Three things this deliberately does NOT do:
 //   1. It never returns `replace`. Rewriting the user's own words to smuggle a rule
-//      in would change what is persisted as their message — the one text in the
+//      in would change what is persisted as their message, the one text in the
 //      conversation that must stay theirs. It returns `inject`, which appends to the
 //      outgoing turn only. The proposal is shown as a note and takes effect only
 //      after explicit confirmation.
 //   2. It never files a rule the ledger already has. The existing titles go to the
-//      model with the correction, and a `duplicate` verdict ends the turn — a ledger
+//      model with the correction, and a `duplicate` verdict ends the turn, a ledger
 //      that re-lists "don't run git stash" nine times is a ledger nobody reads.
 //   3. It pre-gates in JS on correction-shaped wording BEFORE any host call, so an
 //      ordinary turn costs a regex sweep and nothing else. There is no manifest
 //      `match` that can express "this message reads like a complaint" (the pre-gate
 //      grammar is flag / commands / stateful / tools), so the cheap gate has to live
-//      here — and it is why this plugin is install-on-demand rather than pre-installed.
+//      here, and it is why this plugin is install-on-demand rather than pre-installed.
 
 // `host.t` renders a sentence in the user's language through Core's catalog; a
 // host without it (an older Core, a test stub) gets the English source back.
@@ -52,7 +52,7 @@ const DEFAULT_SPACE_NAME = "Mistakes";
 // Correction markers, matched case-insensitively against the pending message.
 // English-only on purpose: this is a cost gate, not the decision. A correction in
 // another language simply is not auto-captured, and `/mistakes add` still records
-// it by hand — which is the right failure, because the alternative (no gate) is a
+// it by hand, which is the right failure, because the alternative (no gate) is a
 // sandbox spawn plus a model call on every message anyone ever sends.
 const CORRECTION_PATTERNS = [
 	/\b(no|nope|wrong|incorrect)\b/i,
@@ -72,7 +72,7 @@ const CORRECTION_PATTERNS = [
 const convId = ctx.conversation_id;
 const input = String(ctx.input || "").trim();
 
-// A slash command is addressed to a plugin, not a complaint about an answer —
+// A slash command is addressed to a plugin, not a complaint about an answer,
 // `/mistakes forget 2` must never be mined as a correction of the last turn.
 if (!input || input.charAt(0) === "/") {
 	return { kind: "none" };

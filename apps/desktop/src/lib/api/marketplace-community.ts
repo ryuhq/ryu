@@ -34,7 +34,7 @@ import {
 // Keyed by the listing's NAMESPACE (`@ryu/crm`, `owner/repo`), never by an
 // internal row id. The desktop browses the catalog through CORE's adapter, whose
 // payload carries no like fields at all, so these three calls are how a desktop
-// card learns its count — one BULK read per page, never one per card.
+// card learns its count, one BULK read per page, never one per card.
 
 /** One listing's like state, as the control plane returns it. */
 export interface LikeSnapshot {
@@ -56,7 +56,7 @@ function toSnapshot(
 }
 
 /**
- * GET /api/marketplace/likes?ns=… — BULK counts for a whole page of cards.
+ * GET /api/marketplace/likes?ns=…: BULK counts for a whole page of cards.
  *
  * Public: an unauthenticated desktop still sees real counts (every row comes
  * back `liked: false`), which is why the heart renders before sign-in rather
@@ -79,7 +79,7 @@ export async function fetchLikeCounts(
 	return (json.likes ?? []).map((row) => toSnapshot(row, ""));
 }
 
-/** POST /api/marketplace/likes — like one listing. Idempotent server-side. */
+/** POST /api/marketplace/likes: like one listing. Idempotent server-side. */
 export async function likeItem(namespace: string): Promise<LikeSnapshot> {
 	const resp = await fetch(`${BASE}/likes`, {
 		method: "POST",
@@ -92,7 +92,7 @@ export async function likeItem(namespace: string): Promise<LikeSnapshot> {
 	return toSnapshot(await resp.json(), namespace);
 }
 
-/** DELETE /api/marketplace/likes?namespace= — remove the caller's own like. */
+/** DELETE /api/marketplace/likes?namespace=: remove the caller's own like. */
 export async function unlikeItem(namespace: string): Promise<LikeSnapshot> {
 	const q = new URLSearchParams({ namespace });
 	const resp = await fetch(`${BASE}/likes?${q.toString()}`, {
@@ -107,7 +107,7 @@ export async function unlikeItem(namespace: string): Promise<LikeSnapshot> {
 
 // ── Creators ─────────────────────────────────────────────────────────────────
 
-/** GET /api/marketplace/creators — the public Creators directory. */
+/** GET /api/marketplace/creators: the public Creators directory. */
 export async function fetchMarketplaceCreators(input: {
 	query?: string;
 	signal?: AbortSignal;
@@ -135,7 +135,7 @@ export async function fetchMarketplaceCreators(input: {
 	return Array.isArray(json.creators) ? json.creators : [];
 }
 
-/** GET /api/marketplace/creators/:handle — one creator and their listings. */
+/** GET /api/marketplace/creators/:handle: one creator and their listings. */
 export async function fetchMarketplaceCreator(
 	handle: string,
 	signal?: AbortSignal
@@ -174,7 +174,7 @@ export async function fetchMarketplaceCreator(
 	};
 }
 
-/** GET /api/marketplace/creator-profile — the active org's editable profile. */
+/** GET /api/marketplace/creator-profile: the active org's editable profile. */
 export async function fetchOwnCreatorProfile(): Promise<MarketplaceOwnCreatorProfile> {
 	const resp = await fetch(`${BASE}/creator-profile`, {
 		headers: authHeaders(),
@@ -188,7 +188,7 @@ export async function fetchOwnCreatorProfile(): Promise<MarketplaceOwnCreatorPro
 	);
 }
 
-/** PUT /api/marketplace/creator-profile — save the active org's profile. */
+/** PUT /api/marketplace/creator-profile: save the active org's profile. */
 export async function saveOwnCreatorProfile(
 	fields: MarketplaceCreatorProfileFields,
 	organizationId?: string

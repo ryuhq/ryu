@@ -102,7 +102,7 @@ pub(in crate::server) async fn gateway_run_evals(
 
             // Merge Code evaluator scores in on the success path only. On any
             // non-2xx (or an unparseable response missing `cases`) we pass the
-            // gateway's body through untouched — never fabricate scores over an
+            // gateway's body through untouched, never fabricate scores over an
             // error, and never 500 on a shape we don't recognise.
             if status.is_success() && !code_specs.is_empty() && response_body.get("cases").is_some()
             {

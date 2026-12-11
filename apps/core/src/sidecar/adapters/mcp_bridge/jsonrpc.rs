@@ -24,7 +24,7 @@ pub(super) fn rpc_err(id: Value, code: i64, message: impl Into<String>) -> Value
 
 /// Serve one JSON-RPC message against the live registry, as `agent_id`.
 ///
-/// Returns the response to send, or `None` for a **notification** — a message with
+/// Returns the response to send, or `None` for a **notification**, a message with
 /// no `id`, which JSON-RPC requires be answered with nothing at all. The caller
 /// (`server::mod`) turns `None` into `202 Accepted` with an empty body.
 ///
@@ -37,7 +37,7 @@ pub(super) fn rpc_err(id: Value, code: i64, message: impl Into<String>) -> Value
 /// before it reaches here (`server::mcp_batch_refusal`): the revision this server
 /// advertises, [`MCP_PROTOCOL_VERSION`], removed JSON-RPC batching, and a loop over
 /// caller-sized input would turn one authenticated request into N registry
-/// dispatches. Do not re-introduce a fan-out here — the refusal is what bounds the
+/// dispatches. Do not re-introduce a fan-out here, the refusal is what bounds the
 /// work a single request can commission.
 ///
 /// # What this caller is, and is not
@@ -56,7 +56,7 @@ pub(super) fn rpc_err(id: Value, code: i64, message: impl Into<String>) -> Value
 ///   has no conversation, so it passes `None`, and the conversation-reading tools
 ///   (`threads.*`, `search_conversations.*`) resolve `Unresolved` and refuse on a
 ///   bound node. **Do not "fix" that by accepting a conversation id from the
-///   request.** It would be client-supplied and unauthenticated — the same trap
+///   request.** It would be client-supplied and unauthenticated, the same trap
 ///   `CallToolBody::user_id` is documented as, one step worse, because this one
 ///   names a tenancy principal rather than just an audit label. Bob's node token
 ///   would read Alice's threads by typing her conversation id.
@@ -141,7 +141,7 @@ pub(crate) async fn serve_http_jsonrpc_versioned_with_headers(
                 allowlist,
                 // Composio actions are a per-agent ACP-session concern (`acp.rs` threads the
                 // selected slugs in). An HTTP client discovers them through `tool_search`
-                // instead, which pulls Composio live — so nothing is lost by offering none.
+                // instead, which pulls Composio live, so nothing is lost by offering none.
                 composio_actions: Vec::new(),
                 agent_id,
                 identity_profile_ids,
@@ -194,7 +194,7 @@ pub(super) const MANAGED_PI_INSTRUCTIONS: &str =
 /// from the request: the route resolves it from the session capability.
 pub(crate) struct AcpSessionMcpScope {
     pub(crate) agent_id: String,
-    /// The host conversation. It is the tool principal on the ACP plane — the
+    /// The host conversation. It is the tool principal on the ACP plane, the
     /// same value the in-process bridge receives as `permission_scope_id`.
     pub(crate) conversation_id: String,
     /// Effective allowlist (registry grants + merged `composio.*` ids).
@@ -216,7 +216,7 @@ pub(crate) struct AcpSessionMcpScope {
 /// [`build_ryu_mcp_server`] for every other ACP agent, so the conversation
 /// principal, Composio actions, profile scopes, widget emission, `ask_user`, and
 /// the interactive agent-builder approval all apply. Only the transport differs
-/// — pi-acp does not forward `session/new` `mcpServers`, so Pi's own MCP client
+/// pi-acp does not forward `session/new` `mcpServers`, so Pi's own MCP client
 /// connects here instead.
 pub(crate) async fn serve_acp_session_jsonrpc(
     mcp: Arc<McpRegistry>,
@@ -265,7 +265,7 @@ where
             "request must be a JSON-RPC object",
         ));
     };
-    // A notification carries NO `id` key at all — distinct from `"id": null`, which
+    // A notification carries NO `id` key at all, distinct from `"id": null`, which
     // is a (badly-behaved but answerable) request.
     let is_notification = !obj.contains_key("id");
     let id = obj.get("id").cloned().unwrap_or(Value::Null);
@@ -376,7 +376,7 @@ where
                 }
             }
             // A tool that RAN and reported a problem is a successful JSON-RPC call
-            // carrying `isError: true` — not a JSON-RPC error. Conflating the two
+            // carrying `isError: true`, not a JSON-RPC error. Conflating the two
             // makes a refused tool read to the client as a transport fault, and a
             // model driving the client cannot recover from a transport fault.
             // Behind the same device-read guards as the rmcp transport; a

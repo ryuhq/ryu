@@ -13,7 +13,7 @@ use tower::ServiceExt;
 
 /// A stand-in for `meetings_routes` / `spaces_routes`: same gate, same middleware,
 /// trivial handler. Parameterized over the App, because the gate is generic over
-/// it — there is ONE `require_app_enabled`, and every gated feature (Meetings
+/// it, there is ONE `require_app_enabled`, and every gated feature (Meetings
 /// today, Spaces here, anything tomorrow) is the same three lines with a different
 /// id. Testing it per-App would be the copy the gate exists to avoid.
 fn gated_router(store: &PluginStore, app_id: &'static str, label: &'static str) -> Router {
@@ -58,7 +58,7 @@ async fn call_gated(
 #[tokio::test]
 async fn a_disabled_app_refuses_its_routes_with_an_actionable_503() {
     let store = PluginStore::open_in_memory().unwrap();
-    // Installed but never enabled — the lifecycle store's install-disabled default.
+    // Installed but never enabled, the lifecycle store's install-disabled default.
     store.insert(MEETINGS_PLUGIN_ID, "1.0.0").await.unwrap();
 
     let (status, body) = call(&store, "/api/meetings").await;
@@ -104,7 +104,7 @@ async fn an_enabled_app_serves_its_routes_normally() {
 #[tokio::test]
 async fn an_unknown_path_is_still_a_plain_404() {
     let store = PluginStore::open_in_memory().unwrap();
-    // App disabled — if the gate ran on the fallback, this would 503.
+    // App disabled: if the gate ran on the fallback, this would 503.
     store.insert(MEETINGS_PLUGIN_ID, "1.0.0").await.unwrap();
 
     let (status, body) = call(&store, "/api/not-a-route").await;
@@ -118,7 +118,7 @@ async fn an_unknown_path_is_still_a_plain_404() {
 ///
 /// This is what makes the Spaces `enabled` bit real rather than decorative: the
 /// Store renders a live Switch for it (it is not a `SYSTEM_PLUGINS` built-in), and
-/// the dependency graph refuses to disable it under Meetings/Whiteboard/Canvas —
+/// the dependency graph refuses to disable it under Meetings/Whiteboard/Canvas,
 /// both of which would be theatre if flipping the Switch off still served every
 /// `/api/spaces/*` route.
 #[tokio::test]

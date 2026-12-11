@@ -10,7 +10,7 @@ impl PluginHookBridge {
     /// config. Provider rows keep auth kind, routing, and configuration state,
     /// but drop auth environment names and every
     /// credential. Agent rows drop prompts and persona payloads. Hook rows expose
-    /// declarations only — never code or grants — so an app can discover the
+    /// declarations only (never code or grants) so an app can discover the
     /// shared ecosystem without becoming a privileged plugin host.
     pub(super) async fn catalog_snapshot(&self, _args: Value) -> InvokeOutcome {
         if !self.grants.contains(GRANT_CATALOG) {
@@ -294,7 +294,7 @@ impl PluginHookBridge {
         )
         .await
         {
-            // No per-plugin key at all — the node-wide default still applies.
+            // No per-plugin key at all, the node-wide default still applies.
             return (resolved.model, resolved.effort);
         }
         if let Ok(v) = std::env::var("RYU_DEFAULT_LLM_MODEL") {

@@ -74,7 +74,6 @@ export function CalendarChevron({
 			className={cn("size-4", className)}
 			data-chevron={pointing}
 			icon={glyph}
-			strokeWidth={2}
 			{...props}
 		/>
 	);

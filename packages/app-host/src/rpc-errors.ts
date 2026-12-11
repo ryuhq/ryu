@@ -138,7 +138,7 @@ export class AppRequestRpcError extends CodedRpcError {
  * {@link CodedRpcError} (or anything carrying a PUBLIC widget `code`) becomes the
  * structured `{ code, message }` a widget expects (D6). An unknown string code is
  * normalized to `server_error` instead of escaping the closed wire vocabulary.
- * Everything else — notably the legacy {@link CapabilityError} — stays a plain
+ * Everything else (notably the legacy {@link CapabilityError}) stays a plain
  * string so the existing plugin bridge (which checks `typeof error === "string"`)
  * is unaffected.
  */

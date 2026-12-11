@@ -1,4 +1,4 @@
-//! Voice engine data path — Voice Recognition transcription and Audio synthesis.
+//! Voice engine data path, Voice Recognition transcription and Audio synthesis.
 //!
 //! `POST /api/voice/transcribe` accepts a multipart upload with a `file` field
 //! (the audio) and proxies it to the selected local/cloud STT runtime, returning
@@ -6,7 +6,7 @@
 //! makes the voice engines callable: install + start the chosen runtime from the
 //! Store, then POST audio here.
 //!
-//! Per the Core-vs-Gateway rule this is **Core** (it decides *what runs* — which
+//! Per the Core-vs-Gateway rule this is **Core** (it decides *what runs*, which
 //! voice engine handles the audio). Both legs can also route to the cloud:
 //! `?engine=gateway` on transcribe goes through the Gateway's Voice Recognition slot
 //! (`crates/core/stt`), and `engine: "gateway"` on speak goes through its Audio
@@ -28,9 +28,9 @@ use tempfile::NamedTempFile;
 
 use super::ServerState;
 
-// The Voice Recognition primitive — result types (`Transcription`/`TranscriptSegment`),
+// The Voice Recognition primitive, result types (`Transcription`/`TranscriptSegment`),
 // `verbose_json` parsing, the engine dispatch, and the in-process parakeet ONNX
-// engine — now lives in the extracted `ryu-stt` crate. Re-export the result types
+// engine, now lives in the extracted `ryu-stt` crate. Re-export the result types
 // + the cross-surface default resolver + the Core-wired data-path entrypoints
 // (`stt_host`) so the route handlers below and external callers keep referring to
 // `crate::server::voice::{...}` unchanged.
@@ -42,7 +42,7 @@ pub use crate::stt_host::{transcribe_wav, transcribe_wav_detailed};
 #[derive(Debug, Deserialize)]
 pub struct TranscribeQuery {
     /// `"parakeet"` (default), `"whisper"` (local whisper.cpp), `"audiocpp"`
-    /// (the native audio.cpp runtime), or `"gateway"` (Gateway-routed Whisper —
+    /// (the native audio.cpp runtime), or `"gateway"` (Gateway-routed Whisper,
     /// the swappable cloud Voice Recognition slot, default Groq).
     /// When omitted, the cross-surface default from [`default_stt_engine`] is used.
     #[serde(default)]

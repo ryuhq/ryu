@@ -4,7 +4,7 @@
  * Core answers that request with the running turn REPLAYED from its first frame
  * (compacted UI message chunks), followed by live frames until the turn ends. So
  * the reader rebuilds the whole assistant message with the AI SDK's own
- * reducer — text, Thinking traces, tool rows and data parts all keep streaming
+ * reducer, text, Thinking traces, tool rows and data parts all keep streaming
  * after a reload or a return to the tab, not just the text. Chunks are parsed
  * with the same schema `DefaultChatTransport` uses for the live turn.
  */
@@ -50,8 +50,8 @@ export interface ResumedTurnSnapshot {
 export interface ReadResumedTurnOptions {
 	/**
 	 * Core's own statement of what the replay holds (the response's
-	 * {@link RESUME_REPLAY_HEADER}). Without it — an older Core, or a proxy that
-	 * stripped the header — the reader infers it from the chunks.
+	 * {@link RESUME_REPLAY_HEADER}). Without it, an older Core, or a proxy that
+	 * stripped the header, the reader infers it from the chunks.
 	 */
 	replay?: ResumeReplay;
 }
@@ -63,7 +63,7 @@ type ParsedChunk =
 /**
  * Infer a replay's completeness when Core did not state it: the stream is the
  * whole turn when its `start` chunk arrives before any part content. Leading
- * data chunks do not decide it — a plugin hook note (session start, an expanded
+ * data chunks do not decide it, a plugin hook note (session start, an expanded
  * prompt) is streamed ahead of the turn's `start`.
  */
 function createReplayInference() {

@@ -7,9 +7,9 @@ import { z } from "zod";
 // use. Mirrors `shared/voice.ts`: a plain schema with no `@ryu/ui` dependency
 // (the main process inlines workspace packages and `@ryu/ui` is renderer UI code).
 //
-// The default engine is Kokoro 82M (`kokoro`) — an open-weight, CPU-friendly ONNX
+// The default engine is Kokoro 82M (`kokoro`), an open-weight, CPU-friendly ONNX
 // TTS served by the Ryu TTS sidecar, whose model is fetched during onboarding
-// alongside the other local defaults (the built-in OuteTTS is the fallback) — so
+// alongside the other local defaults (the built-in OuteTTS is the fallback), so
 // speech works out of the box. Swappable, never a lock.
 
 /** Preference key shared with the desktop's preferences client + Core KV store. */

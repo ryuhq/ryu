@@ -17,7 +17,7 @@ import { ensureMaplibreWorker } from "@/src/lib/maplibre-worker.ts";
 import { asRecord, resolveArray, toNumber } from "./data.ts";
 import { mapConfigSchema, parseConfig } from "./schema.ts";
 
-/** Public OpenFreeMap style — vector tiles, no key required. */
+/** Public OpenFreeMap style: vector tiles, no key required. */
 const OPENFREEMAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 
 interface Marker {

@@ -2,8 +2,9 @@
 //! OpenClaw (`~/.openclaw`, legacy `~/.clawdbot` / `~/.moltbot`), Hermes Agent
 //! (`~/.hermes`, on Windows `%LOCALAPPDATA%\hermes`, with one bot per
 //! `profiles/<name>/`), an extracted Meta Muse filesystem export, a staged Grok
-//! Bot export archive (see `bot_archive`), and Mastra or LangChain/LangGraph
-//! projects.
+//! Bot export archive (see `bot_archive`). Mastra and LangChain projects are
+//! frameworks, not sources: they scan as plain folders, and an app built on
+//! one reaches Ryu through the SDK adapters instead.
 //!
 //! This extends the generic setup scan in the parent module rather than adding
 //! a second importer. Every item is emitted as an existing scan kind
@@ -16,13 +17,17 @@
 //! - Markdown memory files (`MEMORY.md`, `USER.md`, dated daily notes, Muse
 //!   `memory/bank/`) are split into individual memory entries;
 //! - MCP servers in `openclaw.json` (JSON5, `mcp.servers`) and Hermes
-//!   `config.yaml` (`mcp_servers`) are lowered into `McpServerConfig`;
-//! - Mastra `new Agent({...})` and LangChain `create_agent(...)`-style calls
-//!   whose instructions are static string literals become Ryu agents.
+//!   `config.yaml` (`mcp_servers`) are lowered into `McpServerConfig`.
 //!
 //! Credentials, channel tokens, schedules, and runtime state are never imported
 //! here. The scan reports them as review notes (names only, never values) so
 //! the user can recreate access through Ryu's own vault and channel flows.
+//!
+//! OpenBot comes in two ways. A bot export archive whose manifest names
+//! OpenBot is read like the Grok Bot one (see `bot_archive`). A local OpenBot
+//! install is read where it lies: its agents are rows of a database, so it has
+//! a reader of its own and none of the file walks above run on it (see
+//! `openbot`).
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -30,35 +35,33 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use super::{
-    counted, file_size, kind, messages, rel_path, CodexSubagent, Collector, Message, ScanItem,
-};
+use super::{counted, kind, messages, rel_path, CodexSubagent, Collector, Message, ScanItem};
 use crate::sidecar::mcp::McpServerConfig;
 
-mod code_agents;
 mod config;
 mod grok_bot;
 mod hermes_profiles;
-mod lexer;
 mod memory;
 mod notes;
+mod openbot;
+mod openbot_db;
+#[cfg(test)]
+pub(crate) mod openbot_fixture_tests;
+mod openbot_items;
+mod openbot_mcp;
+mod openbot_routines;
+mod openbot_workspace;
 
-pub use code_agents::*;
 pub use config::*;
 use grok_bot::*;
 use hermes_profiles::*;
-pub use lexer::*;
 pub use memory::*;
 pub use notes::*;
+pub use openbot::*;
+pub use openbot_items::*;
 
 /// Largest config / persona / memory file read by a framework detector.
 const MAX_FRAMEWORK_FILE_BYTES: u64 = 1024 * 1024;
-/// Largest source file inspected for code-defined agents.
-const MAX_SOURCE_FILE_BYTES: u64 = 512 * 1024;
-/// Source files inspected per project scan.
-const MAX_SOURCE_FILES: usize = 400;
-/// Directory depth for the code-agent walk (`src/mastra/agents/x.ts` is 3).
-const MAX_SOURCE_DEPTH: usize = 6;
 /// Memory entries recorded from one Markdown memory file.
 pub const MAX_MEMORY_ENTRIES_PER_FILE: usize = 200;
 /// Longest single imported memory entry, in characters.
@@ -72,13 +75,19 @@ pub enum Framework {
     OpenClaw,
     Hermes,
     Muse,
-    Mastra,
-    LangChain,
     /// A bot export archive, unpacked into a staging folder: the zip a
     /// migrator prompt builds inside xAI's Grok Bot.
     GrokBot,
+    /// A local OpenBot install: the app data folder that holds `openbot.db`.
+    /// Its agents, memories and MCP servers are rows of that database, read
+    /// by `openbot`; nothing else in the folder is opened.
+    OpenBot,
+    /// A bot export archive whose manifest names OpenBot as its source: the
+    /// zip the OpenBot migrator builds. Same wire id and label as
+    /// [`Framework::OpenBot`], and the layout of [`Framework::GrokBot`].
+    OpenBotArchive,
     /// A bare persona folder (`SOUL.md` / `IDENTITY.md`, optional `MEMORY.md`)
-    /// with no product-specific markers — for example a scanned OpenClaw
+    /// with no product-specific markers, for example a scanned OpenClaw
     /// workspace, or instructions and notes saved out of a hosted agent that
     /// has no export.
     Persona,
@@ -91,9 +100,8 @@ impl Framework {
             Self::OpenClaw => "openclaw",
             Self::Hermes => "hermes",
             Self::Muse => "muse",
-            Self::Mastra => "mastra",
-            Self::LangChain => "langchain",
             Self::GrokBot => "grok-bot",
+            Self::OpenBot | Self::OpenBotArchive => "openbot",
             Self::Persona => "persona",
         }
     }
@@ -104,9 +112,8 @@ impl Framework {
             Self::OpenClaw => "OpenClaw",
             Self::Hermes => "Hermes",
             Self::Muse => "Muse",
-            Self::Mastra => "Mastra",
-            Self::LangChain => "LangChain",
             Self::GrokBot => "Grok Bot",
+            Self::OpenBot | Self::OpenBotArchive => "OpenBot",
             Self::Persona => "Persona",
         }
     }
@@ -115,8 +122,18 @@ impl Framework {
     pub fn has_persona_home(self) -> bool {
         matches!(
             self,
-            Self::OpenClaw | Self::Hermes | Self::Muse | Self::GrokBot | Self::Persona
+            Self::OpenClaw
+                | Self::Hermes
+                | Self::Muse
+                | Self::GrokBot
+                | Self::OpenBotArchive
+                | Self::Persona
         )
+    }
+
+    /// True for a staged bot export archive, whatever product it came from.
+    pub fn is_bot_archive(self) -> bool {
+        matches!(self, Self::GrokBot | Self::OpenBotArchive)
     }
 }
 
@@ -127,9 +144,10 @@ pub const OPENCLAW_CONFIG_FILES: &[&str] = &["openclaw.json", "clawdbot.json", "
 /// Detect which framework a scanned folder belongs to. Cheap probes only; a
 /// plain project with none of these markers returns `None`.
 pub fn detect(root: &Path) -> Option<Framework> {
-    // A staging folder is written by Ryu itself and holds nothing else.
-    if is_bot_archive(root) {
-        return Some(Framework::GrokBot);
+    // A staging folder is written by Ryu itself and holds nothing else. Its
+    // checked manifest names the product the archive came from.
+    if let Some(framework) = archive_framework(root) {
+        return Some(framework);
     }
     let dir_name = root
         .file_name()
@@ -158,60 +176,42 @@ pub fn detect(root: &Path) -> Option<Framework> {
     {
         return Some(Framework::Muse);
     }
-    let package_json = read_bounded(&root.join("package.json"), MAX_FRAMEWORK_FILE_BYTES);
-    if let Some(pkg) = package_json.as_deref() {
-        if package_depends_on(pkg, |name| name == "@mastra/core") {
-            return Some(Framework::Mastra);
-        }
-        if package_depends_on(pkg, |name| {
-            name == "langchain" || name.starts_with("@langchain/")
-        }) {
-            return Some(Framework::LangChain);
-        }
-    }
-    if root.join("langgraph.json").is_file() {
-        return Some(Framework::LangChain);
-    }
-    for file in ["pyproject.toml", "requirements.txt", "setup.py", "Pipfile"] {
-        if let Some(text) = read_bounded(&root.join(file), MAX_FRAMEWORK_FILE_BYTES) {
-            let lower = text.to_ascii_lowercase();
-            if lower.contains("langchain") || lower.contains("langgraph") {
-                return Some(Framework::LangChain);
-            }
-        }
-    }
+    // Mastra and LangChain projects are frameworks, not sources: they fall
+    // through to a plain folder like any other code project.
     // A bare persona workspace (someone scanned `~/.openclaw/workspace` or a
     // folder of saved instructions directly) still imports as a persona home.
     if is_persona_dir(root) {
         return Some(Framework::Persona);
     }
+    // Asked last, so a folder an older source claims keeps its answer.
+    if is_openbot_home(root) {
+        return Some(Framework::OpenBot);
+    }
     None
-}
-
-fn package_depends_on(raw: &str, matches: impl Fn(&str) -> bool) -> bool {
-    let Ok(pkg) = serde_json::from_str::<Value>(raw) else {
-        return false;
-    };
-    ["dependencies", "devDependencies", "peerDependencies"]
-        .iter()
-        .filter_map(|key| pkg.get(key).and_then(Value::as_object))
-        .any(|deps| deps.keys().any(|name| matches(name)))
 }
 
 /// Run the framework detectors for `root` and append their items/notes to the
 /// shared collector. Returns the detected framework.
 pub(super) fn collect(root: &Path, c: &mut Collector) -> Option<Framework> {
     let framework = detect(root)?;
+    if framework == Framework::OpenBot {
+        // Rows of a database that lies beside sign-in files: there are no
+        // persona files, and no `.env` is read in that folder.
+        collect_openbot(root, c);
+        return Some(framework);
+    }
     if framework.has_persona_home() {
         collect_persona_home(root, framework, c);
     }
     match framework {
+        // A local install was handled above. Its archive reads like any other.
+        Framework::OpenBot => {}
+        Framework::OpenBotArchive => collect_bot_archive(root, c),
         Framework::OpenClaw => collect_openclaw_notes(root, c),
         Framework::Hermes => collect_hermes_notes(root, c),
         Framework::Muse => collect_muse_notes(root, c),
         Framework::Persona => note_persona_leftovers(root, c),
         Framework::GrokBot => collect_bot_archive(root, c),
-        Framework::Mastra | Framework::LangChain => collect_code_agents(root, framework, c),
     }
     collect_env_credential_names(root, framework, c);
     Some(framework)
@@ -242,7 +242,7 @@ fn persona_workspaces(root: &Path, framework: Framework) -> Vec<PathBuf> {
         out.extend(hermes_profile_dirs(root));
         return out;
     }
-    if framework == Framework::GrokBot {
+    if framework.is_bot_archive() {
         return archive_bot_dirs(root);
     }
     if framework != Framework::OpenClaw {
@@ -355,7 +355,8 @@ fn push_memory_item(path: &Path, framework: Framework, c: &mut Collector) {
         .and_then(|n| n.to_str())
         .unwrap_or("memory");
     // Every bot of an export archive has a `MEMORY.md`; name it by its bot.
-    let bot_name = (framework == Framework::GrokBot)
+    let bot_name = framework
+        .is_bot_archive()
         .then(|| archive_memory_name(&c.root, path))
         .flatten();
     let name = bot_name.as_deref().unwrap_or(file_name);
@@ -373,6 +374,27 @@ fn push_memory_item(path: &Path, framework: Framework, c: &mut Collector) {
         title.text("source", framework.label()).text("name", name),
         Some(path.to_string_lossy().to_string()),
     ));
+}
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+fn read_bounded(path: &Path, max: u64) -> Option<String> {
+    let meta = fs::metadata(path).ok()?;
+    if !meta.is_file() || meta.len() > max {
+        return None;
+    }
+    fs::read_to_string(path).ok()
+}
+
+fn expand_home(path: &str) -> PathBuf {
+    match path.strip_prefix('~') {
+        Some(rest) => dirs::home_dir()
+            .map(|home| home.join(rest.trim_start_matches(['/', '\\'])))
+            .unwrap_or_else(|| PathBuf::from(path)),
+        None => PathBuf::from(path),
+    }
 }
 
 #[cfg(test)]

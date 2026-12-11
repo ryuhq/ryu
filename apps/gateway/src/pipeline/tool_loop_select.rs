@@ -12,7 +12,7 @@ use super::*;
 ///     Composio loop, instead of being force-buffered into the unified loop.
 ///     The fallback still feeds `effective_tool_allowlist` for migration.
 ///   - `config.tools.always_on` is NOT a trigger: it is request-independent, so
-///     keying off it would fire on header-less ACP egress — the exact
+///     keying off it would fire on header-less ACP egress, the exact
 ///     double-surface the design forbids. Always-on tools stay reachable once a
 ///     per-request signal legitimately activates the loop (injected by
 ///     `inject_search_tool` and granted by `effective_tool_allowlist`).
@@ -32,7 +32,7 @@ pub(super) enum ToolLoopKind {
     Unified,
     /// Legacy Composio tool loop (Composio configured).
     Composio,
-    /// Plain completion — no managed tool loop.
+    /// Plain completion: no managed tool loop.
     Plain,
 }
 
@@ -54,12 +54,12 @@ pub(super) fn unified_composio_identity(
     Ok((identity, state.resolve_cache.is_some()))
 }
 
-/// Decide which completion branch to run — the single source of truth for the
+/// Decide which completion branch to run, the single source of truth for the
 /// precedence in `run` (unified → legacy Composio → plain).
 ///
 /// Raw passthrough (`x-ryu-raw-tools`, `ctx.raw_tools`) short-circuits to
 /// `Plain` so an SDK-side agent loop's own `tools`/`tool_calls` are forwarded
-/// verbatim even on a Composio-on node — Core's loop never intercepts them.
+/// verbatim even on a Composio-on node, Core's loop never intercepts them.
 pub(super) fn select_tool_loop(
     ctx: &RequestContext,
     has_catalog: bool,
@@ -136,16 +136,16 @@ pub(super) fn legacy_composio_allowlist(
 /// Default path (no profile, or an unknown profile name): the per-request
 /// `x-ryu-tools` CSV when present, else empty, plus the registry's `always_on`
 /// tool names (so always-on tools are callable without a header). This is the
-/// byte-for-byte original behavior — selecting no profile changes nothing.
+/// byte-for-byte original behavior, selecting no profile changes nothing.
 ///
 /// Profile path (`ctx.tool_profile` names a configured `cfg.profiles` entry),
 /// modeled on OpenClaw's profile layering (profile → allow/deny):
 ///   1. seed the allow set from `profile.allow` (or the wildcard `"*"` when the
-///      profile is `unrestricted` — the "full" preset);
+///      profile is `unrestricted`, the "full" preset);
 ///   2. union the explicit `x-ryu-tools` CSV on top (explicit allow augments the
 ///      profile);
 ///   3. strip any id listed in `profile.deny` (deny wins over allow);
-///   4. append `always_on` names last — they are never deny-stripped, preserving
+///   4. append `always_on` names last, they are never deny-stripped, preserving
 ///      the always-on contract.
 ///
 /// `tool_search` is always permitted by the loop itself, independent of this

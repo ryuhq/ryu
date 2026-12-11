@@ -3,7 +3,7 @@ import { z } from "zod";
 import { gatewayJsonValueSchema } from "@/src/lib/api/gateway-json-contracts.ts";
 // apps/desktop/src/lib/api/routing.ts
 //
-// Typed client for Core's threshold model fallback (`/api/routing/*`) — the
+// Typed client for Core's threshold model fallback (`/api/routing/*`), the
 // rules that say "when I'm nearly out of X, run Y instead".
 //
 // Two surfaces, one evaluator behind them:
@@ -13,7 +13,7 @@ import { gatewayJsonValueSchema } from "@/src/lib/api/gateway-json-contracts.ts"
 //   GET/PUT /api/routing/policy -> the node's rule list, edited in the Gateway
 //                               (node) settings dialog.
 //
-// `advice` is a pure read — asking never applies a rule — and it is the same
+// `advice` is a pure read (asking never applies a rule) and it is the same
 // evaluator, over the same cached signals, that the turn itself runs through in
 // Core. That is the point: the bar cannot promise one thing and the turn do
 // another. Signal reads are cached per source in Core (subscription windows 5
@@ -55,7 +55,7 @@ export type RoutingCondition =
 /**
  * A fallback target. Deliberately the SAME `AgentSelection` every other
  * agent/model setting on this node uses, so the rule form is the existing
- * `AgentSelectionField` rather than a bespoke model dropdown — and so a rule can
+ * `AgentSelectionField` rather than a bespoke model dropdown, and so a rule can
  * express anything the composer's picker can. All-empty means "notify only,
  * change nothing".
  */
@@ -83,7 +83,7 @@ export interface RoutingPolicy {
 
 /**
  * The policy plus what a rule is allowed to name. `credit_providers` comes from
- * Core (which owns the balance readers) rather than a hand-copied list here —
+ * Core (which owns the balance readers) rather than a hand-copied list here,
  * only a few vendors expose a balance to an inference key, and a rule naming any
  * other provider would evaluate to "unknown" forever and read as broken.
  */
@@ -116,7 +116,7 @@ export interface RoutingAdvice {
 	signal?: RoutingSignalReading;
 }
 
-/** The empty selection — a notify-only rule. */
+/** The empty selection: a notify-only rule. */
 export function emptyRoutingSelection(): RoutingSelection {
 	return {
 		agent_id: "",
@@ -132,7 +132,7 @@ export function emptyRoutingSelection(): RoutingSelection {
  * What the next turn would do for `agentId` / `model`.
  *
  * Always resolves: Core answers 200 with `severity: "continue"` when no rule
- * fires, and a transport failure is treated the same way by the caller — a
+ * fires, and a transport failure is treated the same way by the caller, a
  * routing check that cannot be made must never block or annotate a turn.
  */
 export async function fetchRoutingAdvice(
@@ -146,7 +146,7 @@ export async function fetchRoutingAdvice(
 		model,
 		// A rule that swaps the AGENT only applies at a conversation start (an ACP
 		// agent owns its session state), and Core applies that gate inside the
-		// evaluator — so sending the flag is what makes the bar's prediction and
+		// evaluator, so sending the flag is what makes the bar's prediction and
 		// the turn's behaviour the same thing.
 		at_conversation_start: String(atConversationStart),
 	});
@@ -208,7 +208,7 @@ export function formatRoutingSignal(signal: RoutingSignalReading): string {
 export interface RetryPolicy {
 	/**
 	 * Restrict failover to these agent ids, in PREFERENCE ORDER (not merely a
-	 * filter — listing Codex before Copilot states a priority that beats a raw
+	 * filter, listing Codex before Copilot states a priority that beats a raw
 	 * headroom comparison). Empty = any subscription agent Core can read.
 	 */
 	candidates: string[];
@@ -236,12 +236,12 @@ export interface RetryPolicyView {
 
 /**
  * What Core decided about a failed turn, delivered as a `data-ryu-failover`
- * message part. `stand` never reaches a client — it means the failure was not a
+ * message part. `stand` never reaches a client, it means the failure was not a
  * cap and nothing was added to the stream.
  *
  * This is the MACHINE-READABLE record, not the display path. Core also emits the
  * same verdict's `note` as an ordinary text block, because `/api/chat/stream` is
- * not desktop-only — the TUI, native app and island all POST to it and none of
+ * not desktop-only, the TUI, native app and island all POST to it and none of
  * them renders `data-*` frames, so a data-part-only explanation would let those
  * surfaces receive an answer from a different subscription with no indication.
  * Nothing renders this type today; it exists so tooling can read the structured
@@ -274,7 +274,7 @@ export type FailoverVerdict =
 	  }
 	| { kind: "no_candidate"; note: string };
 
-/** The default config — what a node that never opted in behaves as. */
+/** The default config: what a node that never opted in behaves as. */
 export function defaultRetryPolicy(): RetryPolicy {
 	return {
 		enabled: false,

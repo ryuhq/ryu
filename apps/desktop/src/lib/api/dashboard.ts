@@ -245,7 +245,7 @@ export async function deleteDashboard(
 }
 
 /**
- * Switch a dashboard's desktop render mode (grid ↔ canvas). Additive PUT — sends
+ * Switch a dashboard's desktop render mode (grid ↔ canvas). Additive PUT, sends
  * only `view_mode`, so it never touches the dashboard name.
  */
 export async function setDashboardViewMode(
@@ -348,7 +348,7 @@ export async function updateWidgetLayout(
 
 /**
  * Persist a widget's v2 canvas position/size. Additive PUT to the same layout
- * endpoint — sends only `{ canvas }`, so the grid layout (v1) is never disturbed.
+ * endpoint, sends only `{ canvas }`, so the grid layout (v1) is never disturbed.
  */
 export async function updateWidgetCanvas(
 	target: ApiTarget,
@@ -400,7 +400,7 @@ export async function getCatalog(target: ApiTarget): Promise<DashboardCatalog> {
  * the sidecar's own SSE feed at `/api/dashboards/events` (reached over the node
  * URL via the sidecar's `public_mount`). That endpoint holds a **viewer guard**
  * for the life of the connection, which is what tells the sidecar's refresh loop
- * a human is watching — so expensive widget sources only run while Home is open.
+ * a human is watching, so expensive widget sources only run while Home is open.
  * (We must NOT pass `?internal=1`; that path holds no guard and is reserved for
  * the hardware nudge loop.)
  */
@@ -447,7 +447,7 @@ export async function streamDashboardEvents(
 					try {
 						onEvent(dashboardEventSchema.parse(JSON.parse(payload)));
 					} catch {
-						// Non-JSON keep-alive or partial frame — ignore; the feed self-heals.
+						// Non-JSON keep-alive or partial frame, ignore; the feed self-heals.
 					}
 				}
 			}

@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `GET /api/agents/:id/update-check` — the agent runtime's installed vs latest
+/// `GET /api/agents/:id/update-check`: the agent runtime's installed vs latest
 /// version, mirroring the engine catalog's update check but per agent. Installed
 /// version is tracked for the managed Pi (`ryu`); npx-fetched agents report a
 /// latest only (npx caches globally, so there is no persisted installed version).
@@ -42,7 +42,7 @@ pub(in crate::server) async fn agent_update_check(
     // `agent_npm_package` parses the SPAWN command, so for an ACP agent it yields
     // the bridge (`@zed-industries/claude-code-acp`), not the CLI the version
     // below is probed from (`claude`). Comparing one against the other reported a
-    // permanent, unclearable update — the two packages version independently and
+    // permanent, unclearable update, the two packages version independently and
     // are never equal. The CLI's own package is the only correct `latest` source.
     let cli_npm_package = if agent_id == "ryu" {
         agent_npm_package(&state, &agent_id).await
@@ -83,12 +83,15 @@ pub(in crate::server) async fn agent_update_check(
     };
     let installed_bridge = match (managed_bridge.clone(), bridge_npm_package.as_deref()) {
         (Some(installed), _) => installed,
-        (None, Some(pkg)) => probe_npx_package_version(pkg).await,
+        (None, Some(pkg)) => installed_bridge_version(pkg),
         (None, None) => None,
     };
     let latest_bridge = match (managed_bridge.is_some(), bridge_npm_package.as_deref()) {
         (true, _) => managed_target.as_ref().map(|target| target.bridge.clone()),
-        (false, Some(pkg)) => resolve_npm_latest_for_agent(&state.catalog, pkg).await,
+        (false, Some(pkg)) => match pinned_bridge_version(pkg) {
+            Some(version) => Some(version),
+            None => resolve_npm_latest_for_agent(&state.catalog, pkg).await,
+        },
         (false, None) => entry.as_ref().and_then(|e| e.bridge_version.clone()),
     };
     // Semver-ordered, exactly like the catalog's `version_status`, so this row and
@@ -96,10 +99,9 @@ pub(in crate::server) async fn agent_update_check(
     // update, and called two unparseable strings an update forever.
     //
     // The bridge pair is reported for information but deliberately does NOT arm the
-    // flag: the bridge is spawned as `npx -y <pkg>@latest`, so npx re-resolves it on
-    // every launch and it cannot be behind. Its "installed" side is itself a
-    // `@latest` probe, so comparing the two measures only the skew between that live
-    // resolve and Core's cached npm latest — an update nothing could apply.
+    // flag: the bridge is Ryu's own copy at the version the lock file pins, read
+    // from disk, and Ryu installs that version by itself. A newer bridge on npm
+    // is not an update this build can apply; it arrives when a release moves the pin.
     // The managed Pi's bridge is the exception: it updates with the engine, so a
     // behind bridge is an update the `ryu` action really applies, and so is a
     // damaged or outdated managed generation the action repairs.
@@ -125,7 +127,7 @@ pub(in crate::server) async fn agent_update_check(
 /// How an on-PATH agent CLI was installed, which is what decides whether Ryu can
 /// upgrade it in place.
 pub(in crate::server) enum AgentInstallChannel {
-    /// Under `<data dir>/runtimes/npm` — Core installed it with `npm install --prefix`.
+    /// Under `<data dir>/runtimes/npm`: Core installed it with `npm install --prefix`.
     RyuPrefix,
     /// A global npm install: `<prefix>/bin/x` symlinked into `lib/node_modules/…`.
     NpmGlobal,
@@ -146,7 +148,7 @@ pub(in crate::server) fn agent_install_channel(binary: &str) -> Option<AgentInst
     // A homebrew formula that happens to ship a Node CLI lands in
     // `<prefix>/Cellar/<formula>/<ver>/libexec/lib/node_modules/…`, so the
     // node_modules test alone would claim it. `npm install -g` would then plant a
-    // second copy in the same prefix's `lib/node_modules` and shadow brew's link —
+    // second copy in the same prefix's `lib/node_modules` and shadow brew's link,
     // two package managers fighting over one binary. Brew's is brew's to update.
     if component("Cellar") || component("Homebrew") {
         return Some(AgentInstallChannel::External(real));

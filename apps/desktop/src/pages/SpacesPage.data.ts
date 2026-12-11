@@ -105,8 +105,8 @@ export function useSpacesPageData({ initialSpaceId }: SpacesPageDataInput) {
 	// /api/spaces/:id/documents` (`space_file_index::attach_index_states`), so
 	// `SpaceDocument.indexState` is populated by `fetchDocuments` and nothing else.
 	//
-	// This used to be a second pass — one `…/documents/:doc_id/index` request per
-	// file row, batched eight at a time — because the status lived in a Core-side
+	// This used to be a second pass, one `…/documents/:doc_id/index` request per
+	// file row, batched eight at a time, because the status lived in a Core-side
 	// store the list route did not read. Against the **Uploads** system space, which
 	// collects every chat attachment and editor paste on the node and is nothing but
 	// file rows, that was one round trip per row with no upper bound. The join

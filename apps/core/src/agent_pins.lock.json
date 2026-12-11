@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "about": "Exact versions of the agent packages Ryu installs itself. Core embeds this file. Change a row only with `bun tools/bump-agent-pin.mjs`. See docs/agent-version-pins.md.",
+  "npm": [
+    {
+      "package": "@agentclientprotocol/claude-agent-acp",
+      "version": "0.108.0",
+      "integrity": "sha512-Y0HI3CB0DfhpWItCn2RE3xgpen001V2U/bHm3G6ZVKXsElF5N4uYyjYlmgNzZBKcBtZK0JqiE96NMaeVXtgJjw==",
+      "published": "2026-11-17",
+      "pinned": "2026-11-18",
+      "minVersion": "0.108.0",
+      "blocked": [],
+      "requires": [
+        {
+          "package": "@anthropic-ai/claude-agent-sdk",
+          "minVersion": "0.3.326"
+        }
+      ]
+    },
+    {
+      "package": "@agentclientprotocol/codex-acp",
+      "version": "2.7.0",
+      "integrity": "sha512-fFFU/tV5DltBzN4cZIh5tJEWGTZFXbwHU7I5RxPkmrGraw3jhAIuvTeudYwK3wAbV311WgIi7qONl2I8uRV2jw==",
+      "published": "2026-11-16",
+      "pinned": "2026-11-18",
+      "minVersion": "2.7.0",
+      "blocked": [],
+      "requires": [
+        {
+          "package": "@openai/codex",
+          "minVersion": "0.166.0"
+        }
+      ]
+    },
+    {
+      "package": "@google/gemini-cli",
+      "version": "0.68.0",
+      "integrity": "sha512-eq7AWY+YCijNGKVwyiRjN+GuOdXU/djuOZhX18p+HDmNyUqFdqH7C5V6vDJLl1uffhRPhGijePV+YvY8lymrbQ==",
+      "published": "2026-11-10",
+      "pinned": "2026-11-18",
+      "minVersion": "0.68.0",
+      "blocked": [],
+      "requires": []
+    },
+    {
+      "package": "pi-acp",
+      "version": "0.0.34",
+      "integrity": "sha512-MrCp37UbpUzkTkzTIMJQf1RYrT+kr4fgGDGFoLmBN26UupuCZp0XxVIY+7XYsMo3yDnzDeZUJ0jPyM3Si6Bkkg==",
+      "published": "2026-09-24",
+      "pinned": "2026-11-18",
+      "minVersion": "0.0.34",
+      "blocked": [],
+      "requires": []
+    },
+    {
+      "package": "cline",
+      "version": "3.0.74",
+      "integrity": "sha512-pCaRaJ6Jx50Urej+BYjpGkpZnFbPDCPsibKEbIjEuVxETXbZ/A1SMij8Thy8FobercevXX6hV7joAzU7OG5lzA==",
+      "published": "2026-10-26",
+      "pinned": "2026-11-18",
+      "minVersion": "3.0.74",
+      "blocked": [],
+      "requires": []
+    },
+    {
+      "package": "@augmentcode/auggie",
+      "version": "0.37.0",
+      "integrity": "sha512-TFDyF4dphA41woTw0LPkfYqGnXhWrjvbogec9uJYWDJdhIfOmGGwMXOKJf3ZtCjgjXVWcy5owOPEkyJoYejwGw==",
+      "published": "2026-11-04",
+      "pinned": "2026-11-18",
+      "minVersion": "0.37.0",
+      "blocked": [],
+      "requires": []
+    },
+    {
+      "package": "@qwen-code/qwen-code",
+      "version": "0.28.0",
+      "integrity": "sha512-79fiaWIKI/WmhsyysCdpPtwQOE5wjoC2Y2vT3AoZkBX7unJ1S9Y2UCwyXDDPbSK+Vy0Nko2M8aM/cjC6jd2OUA==",
+      "published": "2026-11-17",
+      "pinned": "2026-11-18",
+      "minVersion": "0.28.0",
+      "blocked": [],
+      "requires": []
+    },
+    {
+      "package": "@github/copilot",
+      "version": "1.0.114",
+      "integrity": "sha512-qhiUzWGAu3v9jRMU62YFpoI/x9/sQJbylUU2rNrKpTgJSw+jRX7eee0RKf/ZC/FfOPtuACpXWNBQrf08WhVEEw==",
+      "published": "2026-11-18",
+      "pinned": "2026-11-18",
+      "minVersion": "1.0.113",
+      "blocked": [],
+      "requires": []
+    },
+    {
+      "package": "@xai-official/grok",
+      "version": "1.0.89",
+      "integrity": "sha512-iO1F2Z/ni165WPFYtHg+nvIVLsgPxhjcHKwG5fTihiDO9yaCsnu1gzBzIihe2n5BOxpkCTVv6FNKUclGpRUBZA==",
+      "published": "2026-11-17",
+      "pinned": "2026-11-18",
+      "minVersion": "1.0.89",
+      "blocked": [],
+      "requires": []
+    }
+  ],
+  "uvx": [
+    {
+      "package": "agentpool",
+      "version": "2.9.22",
+      "published": "2026-11-17",
+      "pinned": "2026-11-18"
+    },
+    {
+      "package": "fast-agent-acp",
+      "version": "0.10.57",
+      "published": "2026-11-17",
+      "pinned": "2026-11-18"
+    },
+    {
+      "package": "minion-code",
+      "version": "0.1.45",
+      "published": "2026-10-05",
+      "pinned": "2026-11-18"
+    }
+  ]
+}

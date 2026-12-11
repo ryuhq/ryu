@@ -176,7 +176,7 @@ describe("getProactive", () => {
 });
 
 // ---------------------------------------------------------------------------
-// postFeedback — AC4: feedback actions map to correct FeedbackKind payloads
+// postFeedback, AC4: feedback actions map to correct FeedbackKind payloads
 // ---------------------------------------------------------------------------
 
 describe("postFeedback", () => {

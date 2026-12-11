@@ -164,7 +164,7 @@ async function writeSmartRouting(
 /**
  * Persist the full custom-evaluator set to the gateway, then restart it so the
  * new entry becomes catalogued + runnable (`custom_evaluators` is a startup
- * snapshot, like routing — invisible until the gateway respawns).
+ * snapshot, like routing, invisible until the gateway respawns).
  *
  * Read the current custom set from `fetchEvaluators()` filtered by
  * `builtin === false`, add/replace your entry, and pass the COMPLETE array here

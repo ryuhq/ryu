@@ -136,7 +136,7 @@ export function ToolRow({
 			{open ? (
 				<CardContent layout="stack">
 					{agents.length === 0 ? (
-						<p className="rounded bg-muted px-3 py-2 text-muted-foreground text-xs">
+						<p className="rounded-lg bg-muted px-3 py-2 text-muted-foreground text-xs">
 							Create an agent first, then come back here to try this tool. Tools
 							always run as one of your agents.
 						</p>
@@ -193,10 +193,10 @@ export function ToolRow({
 					)}
 					{resultText === null ? null : (
 						<pre
-							className={`max-h-60 overflow-auto rounded border px-3 py-2 text-xs ${
+							className={`max-h-60 overflow-auto rounded-lg px-3 py-2 font-mono text-xs ${
 								result?.ok
 									? "bg-muted"
-									: "border-destructive/40 bg-destructive/10 text-status-destructive"
+									: "bg-destructive/10 text-status-destructive"
 							}`}
 						>
 							{resultText}

@@ -31,7 +31,7 @@ import { EmbeddingCard } from "./EditorEmbeddingSettings-embedding-card.tsx";
 /**
  * Settings for the in-app editor's AI (which model routes Cmd+J inline edits via
  * the Gateway) and the default RAG embedding model. Changing the embedding model
- * is a correctness event — every existing vector lives in an incomparable space —
+ * is a correctness event, every existing vector lives in an incomparable space,
  * so Core auto-reindexes in the background; this panel shows that progress.
  */
 export function EditorEmbeddingSettings() {
@@ -56,7 +56,7 @@ export function EditorEmbeddingSettings() {
 	);
 }
 
-/** Sentinel value for the agent picker meaning "no agent — use the model below". */
+/** Sentinel value for the agent picker meaning "no agent, use the model below". */
 const CUSTOM_AGENT_VALUE = "__custom__";
 
 function EditorAiCard({
@@ -136,7 +136,7 @@ function EditorAiCard({
 	const [friendly] = useFriendlyMode();
 	// Match the rest of the app: in friendly mode show the readable model name +
 	// friendly compression (never "Q4_K_M"); the raw id stays available on hover.
-	// The raw id is still what's sent — this label is purely informational.
+	// The raw id is still what's sent, this label is purely informational.
 	const agentModelFriendly = agentModel
 		? friendlyModelDisplay(agentModel)
 		: null;

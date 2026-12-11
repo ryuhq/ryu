@@ -286,7 +286,7 @@ test("narrow saved-agent calendar toolbar remains reachable after navigation and
 		"Day",
 		"Agenda",
 		"Refresh",
-		"New automation",
+		"New routine",
 	]) {
 		const button = page.getByRole("button", { name, exact: true });
 		await expect(button).toBeVisible();

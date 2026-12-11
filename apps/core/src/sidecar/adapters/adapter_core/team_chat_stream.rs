@@ -51,7 +51,7 @@ pub async fn route_team_chat_stream(
     };
 
     // Turn-boundary hooks for a team turn fire exactly ONCE, here, over the whole
-    // turn — never per member. A `Replace`/`Inject` is applied to the outgoing
+    // turn, never per member. A `Replace`/`Inject` is applied to the outgoing
     // messages before either the single persisted user row or the fan-out reads
     // them, so every member sees the governed prompt and the transcript keeps the
     // text that actually ran.
@@ -59,13 +59,13 @@ pub async fn route_team_chat_stream(
     // `post_assistant_turn` is deliberately NOT wired for a team turn. Its
     // `continue` directive means "run another assistant turn", and on this path an
     // assistant turn is a whole N-member fan-out: one user message could become
-    // MAX_CONTINUE_TURNS × N model calls, with the team's coordination strategy —
-    // which already owns the who-runs-next decision — and the hook loop each
+    // MAX_CONTINUE_TURNS × N model calls, with the team's coordination strategy
+    // (which already owns the who-runs-next decision) and the hook loop each
     // driving it. A team that wants iteration expresses it as a coordination
     // strategy; a plugin loop wrapped around one multiplies rather than composes.
     let inbound_text = last_user_message(&req.messages);
     // Bound to a local before the match so the borrow of `req` taken by the
-    // dispatch ends here — the `Prompt` arm rewrites `req.messages` in place.
+    // dispatch ends here, because the `Prompt` arm rewrites `req.messages` in place.
     let pre = run_pre_user_turn_hooks(
         inbound_text.clone(),
         req.conversation_id.as_deref(),
@@ -85,7 +85,7 @@ pub async fn route_team_chat_stream(
             interactive_markup: _,
         } => {
             // No member runs at all. Both rows are written here because
-            // `route_chat_stream` — the only site that persists the user turn — is
+            // `route_chat_stream` (the only site that persists the user turn) is
             // never reached, and the reply is framed exactly like a streamed turn so
             // the client cannot tell the difference (it must not: a client that gets
             // a turn which never opens or never closes hangs).
@@ -130,7 +130,7 @@ pub async fn route_team_chat_stream(
     let original_messages = req.messages.clone();
     let members = member_names(&team.members, &agent_store).await;
 
-    // Persist the user turn once (attributed to no agent — it's the user's), so
+    // Persist the user turn once (attributed to no agent, since it's the user's), so
     // the conversation has exactly one user row regardless of member count.
     // TODO (Phase 0 follow-up): stamp the verified author_user_id here once the
     // team path carries the caller (single-agent path is wired; see chat_stream).

@@ -85,7 +85,7 @@ pub(super) fn channel_allowlist(platform: &str) -> Option<Vec<String>> {
 }
 
 /// Pure: does this env value opt into open mode? Only an explicit enable token
-/// counts — absent or anything else stays closed. Unit-testable without env.
+/// counts, absent or anything else stays closed. Unit-testable without env.
 pub(super) fn channel_allow_all_from(val: Option<&str>) -> bool {
     matches!(
         val.map(str::trim).map(str::to_ascii_lowercase).as_deref(),
@@ -110,7 +110,7 @@ pub(super) fn channel_allow_all() -> bool {
 ///
 /// The last row is the one behaviour change: a bot with no configuration used to
 /// refuse every message with only a log line to explain it. It now answers a
-/// stranger with a pairing code they can get approved. Groups stay closed —
+/// stranger with a pairing code they can get approved. Groups stay closed,
 /// nobody is admitted without a human acting, which is the property that
 /// mattered.
 pub fn policy_from(allowlist: Option<Vec<String>>, allow_all: bool) -> AccessPolicy {
@@ -146,8 +146,8 @@ pub fn policy_from_env(platform: &str) -> AccessPolicy {
 ///
 /// Platforms expire a typing status after a few seconds so a bot that shows it
 /// once appears to stop working immediately. This re-asserts it on a ticker and
-/// aborts on drop, which makes the correct usage — hold it across the agent call
-/// — the same as the easy usage.
+/// aborts on drop, which makes the correct usage, hold it across the agent call
+/// the same as the easy usage.
 pub struct TypingGuard {
     pub(super) handle: tokio::task::JoinHandle<()>,
 }

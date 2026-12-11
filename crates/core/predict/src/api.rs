@@ -83,7 +83,7 @@ async fn load_config(ctx: &PredictCtx) -> PredictConfig {
 /// model → `config.model` → env `RYU_PREDICT_MODEL`/`RYU_DEFAULT_LLM_MODEL` →
 /// the built-in default. Nothing hardcoded.
 async fn resolve_model(ctx: &PredictCtx, config: &PredictConfig, agent_id: Option<&str>) -> String {
-    // An explicit agent's bound chat model wins — it makes the prediction agent
+    // An explicit agent's bound chat model wins, it makes the prediction agent
     // a real, swappable card.
     if let Some(id) = agent_id.filter(|s| !s.is_empty()) {
         if let Some(m) = ctx
@@ -109,7 +109,7 @@ async fn resolve_model(ctx: &PredictCtx, config: &PredictConfig, agent_id: Optio
     ctx.host.default_model()
 }
 
-/// `GET /api/predict/config` — the normalized predictive-typing config.
+/// `GET /api/predict/config`: the normalized predictive-typing config.
 #[utoipa::path(
     get,
     path = "/api/predict/config",
@@ -121,7 +121,7 @@ pub async fn get_config(State(ctx): State<PredictCtx>) -> Json<PredictConfig> {
     Json(load_config(&ctx).await)
 }
 
-/// `PUT /api/predict/config` — persist the predictive-typing config.
+/// `PUT /api/predict/config`: persist the predictive-typing config.
 #[utoipa::path(
     put,
     path = "/api/predict/config",
@@ -167,7 +167,7 @@ pub struct CompleteBody {
 
 /// `POST /api/predict/complete` response. `suggestion` is empty when there is
 /// nothing to suggest OR the request was refused (disabled / app not allowed /
-/// secure field / no context) — `reason` says which, for diagnostics.
+/// secure field / no context), `reason` says which, for diagnostics.
 #[derive(Debug, Serialize)]
 pub struct CompleteResponse {
     pub suggestion: String,
@@ -184,7 +184,7 @@ fn refused(reason: &str) -> Json<CompleteResponse> {
     })
 }
 
-/// `POST /api/predict/complete` — return one inline suggestion for the caret
+/// `POST /api/predict/complete`: return one inline suggestion for the caret
 /// context. Always 200 with a (possibly empty) suggestion; refusals carry a
 /// `reason` rather than an error status, so the dumb overlay never has to branch
 /// on HTTP codes.

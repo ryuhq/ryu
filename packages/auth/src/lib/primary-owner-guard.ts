@@ -11,6 +11,7 @@ import {
 	type PrimaryOwnerAction,
 	primaryOwnerRefusal,
 } from "@ryu/db/models/primary-owner";
+import type { Types } from "mongoose";
 import { z } from "zod";
 import {
 	FAMILY_OWNER_FIXED_MESSAGE,
@@ -111,7 +112,7 @@ export const mongoPrimaryOwnerLookups: PrimaryOwnerLookups = {
 		}
 		const user = await User.findOne({ email: email.toLowerCase() })
 			.select("_id")
-			.lean<{ _id: unknown }>();
+			.lean<{ _id: Types.ObjectId }>();
 		if (!user) {
 			return null;
 		}

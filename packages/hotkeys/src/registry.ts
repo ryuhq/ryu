@@ -2,7 +2,7 @@
 //
 // A surface declares its bindable actions once (id, label, category, default
 // chord). User customizations live in a separate `Overrides` map so defaults are
-// never mutated — a reset is just deleting the override, and "clear" is an
+// never mutated, a reset is just deleting the override, and "clear" is an
 // explicit `null` (bound to nothing). Resolution merges the two.
 
 import type { Chord } from "./chord.ts";

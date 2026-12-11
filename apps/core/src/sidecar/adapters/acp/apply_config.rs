@@ -4,13 +4,13 @@ use super::*;
 /// if any.
 ///
 /// pi-acp computes its prelude (a "## Skills" listing of every skill root it can
-/// see — including the hard-coded `~/.agents/skills` — and/or an available-update
+/// see (including the hard-coded `~/.agents/skills`) and/or an available-update
 /// notice), returns it verbatim under `_meta.piAcp.startupInfo`, and then emits
 /// that *same string, whole, as a single* `agent_message_chunk` once the session
 /// is live (`sendStartupInfoIfPending`). Capturing it here is what lets
 /// [`take_startup_banner`] recognise that chunk **by identity**: the agent told
 /// us in-band exactly what it was about to say. That is deliberately not a
-/// content heuristic — matching something like `## Skills` would silently
+/// content heuristic, matching something like `## Skills` would silently
 /// swallow a genuine model reply that happened to discuss skills.
 ///
 /// Agents that declare nothing return `None` and the whole path is inert for
@@ -22,7 +22,7 @@ pub(super) fn declared_startup_banner(
     (!text.is_empty()).then(|| text.to_owned())
 }
 
-/// Whether `text` is this session's still-unconsumed startup banner — consuming
+/// Whether `text` is this session's still-unconsumed startup banner, consuming
 /// it when so, so it can match at most once.
 ///
 /// The consume is the load-bearing part. The ACP instance is **pooled per
@@ -43,8 +43,8 @@ pub(super) fn take_startup_banner(pending: &Mutex<Option<String>>, text: &str) -
 }
 
 /// The conventional ACP session-config-option id for model selection. Agents
-/// that predate the (unstable) `session/set_model` capability — pi-acp among
-/// them — expose the model as a `select` config option under this id instead.
+/// that predate the (unstable) `session/set_model` capability, pi-acp among
+/// them, expose the model as a `select` config option under this id instead.
 pub(super) const MODEL_CONFIG_OPTION_ID: &str = "model";
 
 /// Conventional ACP ids used by agents for reasoning effort. The protocol does
@@ -52,7 +52,7 @@ pub(super) const MODEL_CONFIG_OPTION_ID: &str = "model";
 /// known ids when the client deliberately omitted its config map.
 const EFFORT_CONFIG_OPTION_IDS: &[&str] = &["effort", "thought_level", "reasoning_effort"];
 
-fn is_effort_config_id(config_id: &str) -> bool {
+pub(super) fn is_effort_config_id(config_id: &str) -> bool {
     EFFORT_CONFIG_OPTION_IDS.contains(&config_id)
 }
 
@@ -61,14 +61,14 @@ fn is_effort_config_id(config_id: &str) -> bool {
 ///
 /// Config options are not independent: an agent may validate one against the
 /// value of another, and the model is the one every other option is plausibly
-/// scoped to. opencode 1.18.5 is the proof — its `effort` values are the current
+/// scoped to. opencode 1.18.5 is the proof, its `effort` values are the current
 /// model's effort levels, so writing effort BEFORE the model is rejected
 /// (`Invalid params: effort not found: high`) and the later model write resets
 /// effort to that model's default. The user's pick is silently lost.
 ///
 /// This is not a nicety: the values arrive as a `HashMap` from the request body,
 /// so without an explicit order the pair that goes first is whatever Rust's
-/// randomized hashing yields *this process* — the failure is intermittent, which
+/// randomized hashing yields *this process*, the failure is intermittent, which
 /// is strictly worse than always broken. Nothing here names an agent; it encodes
 /// "the model scopes the rest", which is true of the ACP shape in general.
 ///
@@ -94,8 +94,8 @@ pub(super) const ACP_AUTH_REQUIRED_CODE: i32 = -32000;
 
 /// Turn a client-supplied config value string into the ACP wire value.
 ///
-/// Every layer above this holds config picks as `String` — the desktop persists
-/// `{ optionId: value }` to localStorage and posts it on the turn body — but the
+/// Every layer above this holds config picks as `String`, the desktop persists
+/// `{ optionId: value }` to localStorage and posts it on the turn body, but the
 /// protocol distinguishes a select's value id from a boolean toggle
 /// (`SessionConfigKind::Boolean`, stable since ACP 3.x; formerly
 /// `unstable_boolean_config`).
@@ -104,8 +104,8 @@ pub(super) const ACP_AUTH_REQUIRED_CODE: i32 = -32000;
 /// the write.
 ///
 /// Exactly `"true"`/`"false"` map to the boolean form; everything else is a
-/// value id. The ambiguity that leaves — a SELECT option whose value id is
-/// literally the string `"true"` would be sent as a boolean — is accepted
+/// value id. The ambiguity that leaves, a SELECT option whose value id is
+/// literally the string `"true"` would be sent as a boolean, is accepted
 /// knowingly: the alternative is threading the option's declared type through
 /// the turn body from a client that has only ever stored strings, and no
 /// observed agent names a select value `"true"`. If one ever does, the fix is a
@@ -124,16 +124,23 @@ pub(super) fn config_option_value(raw: &str) -> SessionConfigOptionValue {
 /// still proceeds with the agent's defaults.
 ///
 /// An explicit model config option is authoritative. Otherwise model selection
-/// has a two-step application: `session/set_model` first, then —
+/// has a two-step application: `session/set_model` first, then,
 /// when that is rejected (pi-acp returns JSON-RPC -32601 "Method not found"; QA
-/// finding B2) — the `model` session config option, which pi-acp DOES implement.
+/// finding B2), the `model` session config option, which pi-acp DOES implement.
 /// If both fail, a non-fatal [`AcpEvent::ConfigWarning`] is emitted on `events`
 /// so the client can stop displaying a model the agent never applied.
+///
+/// `advertised` is the config option list the agent published for this session.
+/// The untrusted workspace refusal reads an option's category from it
+/// ([`WorkspaceAutonomy::refuse_config_option`]), and every answer to
+/// `session/set_config_option` replaces it, because that answer is the full
+/// refreshed list.
 pub(super) async fn apply_turn_config(
     connection: ConnectionTo<Agent>,
     session_id: SessionId,
     turn: &AcpTurnConfig,
     workspace: &WorkspaceAutonomy,
+    advertised: &mut Vec<SessionConfigOption>,
     events: &mpsc::UnboundedSender<AcpEvent>,
 ) {
     if let Some(mode) = turn.session_mode.as_ref().filter(|m| !m.is_empty()) {
@@ -158,7 +165,7 @@ pub(super) async fn apply_turn_config(
             }
         }
     }
-    // Model first, then the rest in their given order — an option can be scoped
+    // Model first, then the rest in their given order, an option can be scoped
     // to the model (see [`model_first`]), so the reverse order loses the pick.
     // `model_first` also drops the Core-synthesized ids, which never go on the
     // wire: the agent never advertised them and rejects them. `ryu.plan` is
@@ -167,7 +174,27 @@ pub(super) async fn apply_turn_config(
     // rather than removed from `turn.config_options`, because the model fallback
     // below still has to see the full list to decide whether `model` was already
     // sent explicitly.
+    //
+    // An approval like option is the same choice as a session mode on another
+    // carrier, so an untrusted workspace refuses it the same way: warned, not
+    // sent, and the rest of the turn's settings go on unchanged. A saved
+    // default and a hook supplied option arrive in this same list.
     for (config_id, value) in model_first(turn.config_options.iter().map(|(a, b)| (a, b))) {
+        if let Some(message) =
+            workspace.refuse_config_option(config_id, value, advertised.as_slice())
+        {
+            tracing::warn!(
+                config_id = %config_id,
+                value = %value,
+                "ACP config option refused in an untrusted workspace"
+            );
+            let _ = events.send(AcpEvent::ConfigWarning {
+                field: WORKSPACE_TRUST_WARNING_FIELD.to_owned(),
+                requested: value.clone(),
+                message,
+            });
+            continue;
+        }
         let applied: Result<SetSessionConfigOptionResponse, _> = connection
             .send_request_to(
                 Agent,
@@ -180,7 +207,7 @@ pub(super) async fn apply_turn_config(
             .block_task()
             .await;
         match applied {
-            // The response is the FULL refreshed option list, not an ack — the
+            // The response is the FULL refreshed option list, not an ack, the
             // same contract the probe path consumes. Forwarding it is the only
             // way an option that exists only for another option's VALUE reaches
             // the client mid-session (codex reveals its reasoning `effort` list
@@ -190,6 +217,7 @@ pub(super) async fn apply_turn_config(
                 if let Ok(json) = serde_json::to_value(&refreshed.config_options) {
                     let _ = events.send(AcpEvent::ConfigOptions(json));
                 }
+                *advertised = refreshed.config_options;
             }
             Err(e) => {
                 tracing::warn!("ACP set_config_option '{config_id}'='{value}' failed: {e}");
@@ -236,6 +264,7 @@ pub(super) async fn apply_turn_config(
                     if let Ok(json) = serde_json::to_value(&refreshed.config_options) {
                         let _ = events.send(AcpEvent::ConfigOptions(json));
                     }
+                    *advertised = refreshed.config_options;
                 }
                 Err(e2) => {
                     tracing::warn!(
@@ -282,6 +311,7 @@ pub(super) async fn apply_turn_config(
                         if let Ok(json) = serde_json::to_value(&refreshed.config_options) {
                             let _ = events.send(AcpEvent::ConfigOptions(json));
                         }
+                        *advertised = refreshed.config_options;
                         applied = true;
                         break;
                     }

@@ -4,22 +4,22 @@
 //! stream. On a fat, high-latency pipe a single TCP connection leaves most of the
 //! bandwidth-delay product unused, so N streams finish N× faster; once the link
 //! (or the server, or the disk) is the bottleneck, adding streams just splits the
-//! same bytes into more pieces and makes every individual file slower — and each
+//! same bytes into more pieces and makes every individual file slower, and each
 //! extra connection still costs a handshake and a server slot. So there is no
 //! single right number: it depends on the connection in front of the user.
 //!
 //! This is why the tuner does not simply read a bandwidth number off a table and
-//! trust it. The table only *seeds* the search — from there it hill-climbs against
+//! trust it. The table only *seeds* the search, from there it hill-climbs against
 //! measured aggregate throughput, which is the only signal that actually knows
 //! whether the last slot it added bought anything:
 //!
 //! 1. **Seed** from the first real throughput sample ([`slots_for_throughput`]),
 //!    so a fast connection does not have to climb from 1 one step at a time.
-//! 2. **Only judge while slot-limited** — if fewer downloads are running than we
+//! 2. **Only judge while slot-limited**, if fewer downloads are running than we
 //!    already allow, or nothing is queued behind them, the slot count is provably
 //!    not the constraint and a sample says nothing about it. Adjusting on those
 //!    samples is how a naive controller talks itself down to 1 slot during a lull.
-//! 3. **Climb on evidence** — a sample meaningfully *better* than the best seen
+//! 3. **Climb on evidence**: a sample meaningfully *better* than the best seen
 //!    (>10%) means the last increase paid off, so try one more. A sample
 //!    meaningfully *worse* (>10%) means we pushed past the bottleneck (or the
 //!    server started throttling), so give a slot back. Flat means we found the
@@ -28,18 +28,18 @@
 //! Bounds are [`MIN_SLOTS`]..=[`MAX_SLOTS`]. The ceiling of 8 is the same
 //! neighbourhood every mainstream downloader settles on (browsers allow 6
 //! connections per host, aria2 defaults to 5 concurrent downloads, IDM to 8
-//! segments) — past that the marginal file gets slower and shared hosts start
+//! segments), past that the marginal file gets slower and shared hosts start
 //! refusing connections.
 //!
 //! Everything here is pure and synchronous so the policy is unit-testable without
 //! a network; [`crate::DownloadCenter`] owns the sampling loop that feeds it.
 
-/// Never drop below a single active transfer — 0 would deadlock the queue.
+/// Never drop below a single active transfer, 0 would deadlock the queue.
 pub const MIN_SLOTS: usize = 1;
 /// Ceiling on parallel transfers. See the module docs for why 8.
 pub const MAX_SLOTS: usize = 8;
 
-/// Improvement/regression band. A sample within ±10% of the best is "flat" —
+/// Improvement/regression band. A sample within ±10% of the best is "flat",
 /// noise, not signal, so it neither buys another slot nor costs one.
 const BAND: f64 = 0.10;
 
@@ -107,7 +107,7 @@ impl AutoTuner {
 
     /// Fold one sample in and return the (possibly unchanged) slot recommendation.
     pub fn observe(&mut self, sample: ThroughputSample) -> usize {
-        // Nothing is moving — there is no evidence in this sample either way.
+        // Nothing is moving: there is no evidence in this sample either way.
         if sample.active == 0 || sample.aggregate_bps == 0 {
             return self.slots;
         }
@@ -122,7 +122,7 @@ impl AutoTuner {
 
         // Not slot-limited: fewer transfers running than allowed, or nothing
         // waiting behind them. The slot count is not what is holding throughput
-        // back, so it must not be adjusted on this sample — but a new high-water
+        // back, so it must not be adjusted on this sample, but a new high-water
         // mark is still real evidence about the link and is worth keeping.
         if sample.active < self.slots || sample.queued == 0 {
             self.best_bps = self.best_bps.max(sample.aggregate_bps);
@@ -132,11 +132,11 @@ impl AutoTuner {
         let best = self.best_bps as f64;
         let now = sample.aggregate_bps as f64;
         if now >= best * (1.0 + BAND) {
-            // The last slot paid off — buy one more.
+            // The last slot paid off, buy one more.
             self.best_bps = sample.aggregate_bps;
             self.slots = (self.slots + 1).min(MAX_SLOTS);
         } else if now <= best * (1.0 - BAND) {
-            // Past the knee (or being throttled) — give one back.
+            // Past the knee (or being throttled), give one back.
             self.slots = self.slots.saturating_sub(1).max(MIN_SLOTS);
         }
         // Flat: this is the knee. Hold.

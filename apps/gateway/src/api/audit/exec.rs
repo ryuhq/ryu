@@ -41,7 +41,7 @@ fn bounded_audit_identity(
 ///
 /// Sent by Core's sandbox backends after each execution. The `api_key` header
 /// must belong to a `trusted_forwarder` key (or the master key) so only Core
-/// — not arbitrary callers — can ingest exec events.
+/// not arbitrary callers, can ingest exec events.
 #[derive(Debug, Deserialize)]
 pub struct ExecAuditBody {
     /// Sandbox backend that ran the command (e.g. `"wasmtime"`, `"docker"`).
@@ -113,7 +113,7 @@ pub struct ExecBudgetCheckResponse {
     pub max_count: u64,
 }
 
-/// `POST /v1/exec/audit` — ingest a non-model exec event from Core's sandbox.
+/// `POST /v1/exec/audit`: ingest a non-model exec event from Core's sandbox.
 ///
 /// Authentication: trusted-forwarder or master-key only.  Open ingest would
 /// allow anyone to forge rows and drain exec budgets without running anything.
@@ -159,7 +159,7 @@ pub async fn ingest_exec_audit(
 
     if is_credential_read {
         if state.audit.is_enabled() {
-            // `backend` carries the CredentialSource id, `command` the domain —
+            // `backend` carries the CredentialSource id, `command` the domain,
             // never the secret itself (Core sends only the domain).
             let mut record = AuditLogger::make_credential_read_record(
                 Uuid::new_v4().to_string(),
@@ -210,7 +210,7 @@ pub async fn ingest_exec_audit(
     })))
 }
 
-/// `POST /v1/exec/budget/check` — pre-run budget gate.
+/// `POST /v1/exec/budget/check`: pre-run budget gate.
 ///
 /// Core calls this BEFORE running a sandbox execution. Returns `allowed: false`
 /// when the exec budget is exhausted and the configured action is `stop`.

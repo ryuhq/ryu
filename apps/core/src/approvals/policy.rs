@@ -3,10 +3,10 @@
 //! Three layers, composed with logical **OR** (any layer that says "gate" gates
 //! the call):
 //!
-//!   - **Layer A — per-agent allowlist.** `AgentRecord.approval_tools` lists the
+//!   - **Layer A: per-agent allowlist.** `AgentRecord.approval_tools` lists the
 //!     exact tool ids this agent must get approval for. Core orchestration config
 //!     (same shape as the skills allowlist / identity binding).
-//!   - **Layer B — global mode + risk tags.** The `approval-mode` preference
+//!   - **Layer B: global mode + risk tags.** The `approval-mode` preference
 //!     (`off` / `smart` / `manual`), Hermes-style:
 //!       - `off`    → Layer B never gates (Layers A/B′ may still).
 //!       - `manual` → every tool call is gated.
@@ -15,7 +15,7 @@
 //!         irreversible tools (send/delete/pay/deploy) get HITL on a default
 //!         install. `off` must be an explicit operator choice.
 //!
-//!   - **Layer C — organization policy consult.** On an org-bound node the
+//!   - **Layer C: organization policy consult.** On an org-bound node the
 //!     control plane's effective tool policy (`deniedTools` / `allowedTools`,
 //!     refreshed live by `sidecar::control_plane::run_scope_refresh_loop`) is
 //!     consulted *before* Layers A/B. A tool the organization denies, or one
@@ -35,7 +35,7 @@
 //! of clearly destructive / outbound verbs (send, delete, pay, deploy, …). A
 //! false positive only adds an approval prompt; a false negative (a dangerous
 //! tool that isn't matched) is the real cost, so the list errs toward inclusion
-//! for genuinely irreversible or outbound actions — but deliberately excludes
+//! for genuinely irreversible or outbound actions, but deliberately excludes
 //! broad read-ish verbs (get/list/search/read) to avoid gating everything.
 
 /// Preference key for the global approval mode (`off` / `smart` / `manual`).
@@ -124,7 +124,7 @@ const RISKY_PATTERNS: &[&str] = &[
     "open_pr",
     // Workflow minting: workflows dispatch tools through the ungated engine
     // plane, so an agent creating/reconfiguring one is a laundering path around
-    // HITL — gate the minting itself.
+    // HITL, gate the minting itself.
     "create_workflow",
     "configure_workflow",
 ];
@@ -133,7 +133,7 @@ const RISKY_PATTERNS: &[&str] = &[
 /// agent alter its own damage-limiting controls (e.g. raise or remove the
 /// Gateway spend cap via `ryu.gateway.budget.set`). Like the CoreApi-mutation
 /// rule, these gate whenever the operator has not EXPLICITLY opted out with
-/// `approval-mode=off` — the verb heuristic alone would miss them.
+/// `approval-mode=off`, the verb heuristic alone would miss them.
 const GOVERNANCE_ACTIONS: &[&str] = &["budget.set"];
 
 /// Spaces mutations change user-owned knowledge or the calling agent's access
@@ -245,7 +245,7 @@ pub fn org_policy_denial(
     }
 }
 
-/// Layers **A + B** (Core-local, pure, synchronous — the fast path). Returns
+/// Layers **A + B** (Core-local, pure, synchronous, the fast path). Returns
 /// `Some(risk_tags)` when the call must be gated, `None` when the Core-local
 /// layers permit it (Layer C, the Gateway consult, is ORed in separately by the
 /// async caller). `agent_approval_tools` is the calling agent's
@@ -285,7 +285,7 @@ pub fn should_require_approval_local(
         tags.push("agent-gated".to_owned());
         return Some(tags);
     }
-    // Layer B′ — Core self-API mutations and the interface switch. A mutating
+    // Layer B′: Core self-API mutations and the interface switch. A mutating
     // (non-GET) `ryu_api.*` tool lets an agent drive Ryu itself (Gateway
     // routing, budgets, guardrails, model launch settings, installed packages),
     // and switching the interface changes what the user is looking at. Both
@@ -309,7 +309,7 @@ pub fn should_require_approval_local(
         tags.push("workspace-shell-mutation".to_owned());
         return Some(tags);
     }
-    // Layer B′ (continued) — DERIVED app-API mutations. A derived tool
+    // Layer B′ (continued): DERIVED app-API mutations. A derived tool
     // (`ryu_ext.…`, generated from an app sidecar's OpenAPI document) reaches an
     // endpoint nobody hand-picked: a single installed app can contribute hundreds
     // of them, so a non-GET one is the same "the model is writing to real state"
@@ -317,7 +317,7 @@ pub fn should_require_approval_local(
     //
     // It needs its own arm because neither existing layer covers it.
     // `self_api::is_mutating` keys on the `ryu_api.` prefix and returns false
-    // for these, and `RISKY_PATTERNS` carries no `put`/`patch` entry — so a
+    // for these, and `RISKY_PATTERNS` carries no `put`/`patch` entry, so a
     // derived PUT or PATCH was gated by *nothing*, on a node whose operator had
     // explicitly chosen `approval-mode=smart`. (`post` and `delete` do happen to
     // hit the verb heuristic, but that is coincidence, not coverage: the
@@ -330,7 +330,7 @@ pub fn should_require_approval_local(
     // `.`) rather than scanning for a verb word anywhere in the id. That is not a
     // refactor of the same rule: a scan classifies `…__get_blog_post` as a WRITE
     // because the slug contains `post`, and gating plain reads is how operators
-    // learn to click through prompts — which is how the real writes stop being
+    // learn to click through prompts, which is how the real writes stop being
     // read either.
     //
     // Unlike the CoreApi rule, an app's own API keeps the `off` escape hatch:
@@ -341,7 +341,7 @@ pub fn should_require_approval_local(
         tags.push("ext-api-mutation".to_owned());
         return Some(tags);
     }
-    // Layer B′ (continued) — governance mutations. Same escape-hatch semantics
+    // Layer B′ (continued): governance mutations. Same escape-hatch semantics
     // as the CoreApi rule: an agent must never silently loosen its own
     // damage-limiting controls unless the operator explicitly opted out.
     if !core_api_opted_out && GOVERNANCE_ACTIONS.contains(&action_suffix(tool_id).as_str()) {

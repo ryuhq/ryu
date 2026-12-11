@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/plugins/:id/uninstall` — disable the plugin (and, with
+/// `POST /api/plugins/:id/uninstall`: disable the plugin (and, with
 /// `?cascade=true`, its enabled dependents), tear down its runtime contributions,
 /// then remove its lifecycle record. An optional body `{ "cleanup": [...] }`
 /// deletes only the app-data rows named by the user in the uninstall review.
@@ -25,7 +25,7 @@ use crate::server::*;
 ///
 /// - **Built-in / pre-installed plugins** → 409 `code: "built_in"`. Their manifest is
 ///   compiled into the binary and the startup seed would resurrect a removed
-///   pre-installed record, so they can only be disabled, never uninstalled — matching
+///   pre-installed record, so they can only be disabled, never uninstalled, matching
 ///   how `SystemAppCard` already offers no uninstall.
 /// - **Enabled dependents** → 409 with `dependency_error.dependents`, unless
 ///   `?cascade=true`.
@@ -123,7 +123,7 @@ pub(in crate::server) async fn uninstall_app_handler(
                 .into_response();
             }
             // Tear down every plugin the uninstall disabled, in disable order
-            // (dependents first, target last) — reusing the SAME per-RunnableKind
+            // (dependents first, target last), reusing the SAME per-RunnableKind
             // teardown a disable runs. The record was already removed by
             // `uninstall_app`; `deactivate_plugin` operates on the in-memory
             // manifest + subsystems, not the store row, so the order is safe.
@@ -158,7 +158,7 @@ pub(in crate::server) async fn uninstall_app_handler(
             }
             // ONE plugin model: uninstalling a synth MCP-server record must also
             // remove its `~/.ryu/mcp.json` entry, else the server keeps running and
-            // its tools stay listed/callable — a misleading Uninstall that removed
+            // its tools stay listed/callable, a misleading Uninstall that removed
             // only the governance record. `deactivate_plugin` above already cleared
             // the enabled flag; this drops the entry outright. Best-effort + a
             // no-op for every non-MCP-server manifest.
@@ -213,7 +213,7 @@ pub(in crate::server) async fn uninstall_app_handler(
                     "uninstall: skipping on-disk teardown for a plugin with an invalid id"
                 );
             }
-            // Live contributions refresh — same lossy `system:plugins` nudge as
+            // Live contributions refresh: same lossy `system:plugins` nudge as
             // the enable/disable handlers, so an uninstalled plugin disappears
             // from subscribed shells immediately.
             state.realtime.broadcast_event(
@@ -253,7 +253,7 @@ pub(in crate::server) async fn uninstall_app_handler(
             })),
         )
             .into_response(),
-        // Enabled dependents block the uninstall — same typed blast radius a disable
+        // Enabled dependents block the uninstall, same typed blast radius a disable
         // uses; retry with `?cascade=true`.
         Err(UninstallError::Dependency(e)) => (
             StatusCode::CONFLICT,

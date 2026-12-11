@@ -45,7 +45,7 @@ import {
 } from "./agent-selection-rows.tsx";
 
 export interface AgentSelectionFieldProps {
-	/** Restrict the picker to the agents offered by the preceding onboarding step. */
+	/** Restrict the picker to these agents (setup offers Ryu alone). */
 	allowedAgentIds?: readonly string[];
 	/** Restrict provider/model choices to the providers usable in this lane. */
 	allowedProviderIds?: readonly string[];
@@ -323,7 +323,7 @@ function AgentSelectionFieldContent({
 				trigger={
 					<button
 						aria-label={ariaLabel}
-						className="flex h-8 w-full items-center gap-2 rounded-md border border-input bg-transparent px-2.5 text-sm shadow-xs transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+						className="flex h-9 w-full items-center gap-2 rounded-lg bg-input/50 px-3 text-sm outline-none transition-colors duration-150 ease-out hover:bg-input/80 hover:duration-0 focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-expanded:bg-input/80"
 						disabled={disabled}
 						type="button"
 					>
@@ -339,9 +339,8 @@ function AgentSelectionFieldContent({
 							{label}
 						</span>
 						<HugeiconsIcon
-							className="shrink-0 text-muted-foreground"
+							className="shrink-0 text-muted-foreground size-4"
 							icon={ArrowDown01Icon}
-							size={14}
 						/>
 					</button>
 				}

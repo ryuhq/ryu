@@ -1,17 +1,17 @@
 /**
- * Points economy — the pure, server-authoritative math for XP levels and the
+ * Points economy: the pure, server-authoritative math for XP levels and the
  * daily-rollup point awards (epic: Profiles, Usage Metrics & Points Economy;
  * see `docs/profiles-usage-points-spec.md` §6).
  *
  * Two SEPARATE numbers live on `UserStats` (never conflate them):
- *  - `xp` — never decreases, drives `level` + heatmap prestige. Cosmetic.
- *  - `pointsBalance` — spendable; decreases when a feature is unlocked.
+ *  - `xp`: never decreases, drives `level` + heatmap prestige. Cosmetic.
+ *  - `pointsBalance`: spendable; decreases when a feature is unlocked.
  * Both grow by the same positive award deltas; only points shrink on spend.
  *
  * NOTHING HARDCODED downstream: every earn rate/cap lives ONLY here, exactly
  * like the plan pricing lives only in `plans.ts`. The API ingest step (which
  * owns the DB writes) calls these pure helpers, then appends the returned
- * awards to `PointsLedger` idempotently by `refId` — a re-sent daily rollup
+ * awards to `PointsLedger` idempotently by `refId`, a re-sent daily rollup
  * therefore never double-awards. This module performs NO DB writes.
  */
 
@@ -35,7 +35,7 @@ export const xpForLevel = (level: number): number =>
 	XP_PER_LEVEL_UNIT * level * level;
 
 /* -------------------------------------------------------------------------- *
- * Earn rules (server-side only — never trust the client). Spec §6.1.
+ * Earn rules (server-side only, never trust the client). Spec §6.1.
  * -------------------------------------------------------------------------- */
 
 /** Points for being active at all on a given day (once/day, idempotent). */
@@ -49,7 +49,7 @@ export const POINTS_TOKEN_DAILY_CAP = 100;
 /**
  * Ryu-metered spend (micro-USD) that must back EACH token point a user earns.
  *
- * Token points are paid out of spend Ryu itself metered and charged — never
+ * Token points are paid out of spend Ryu itself metered and charged, never
  * out of totals a gateway reported, because a self-hosted gateway can report
  * any number it likes and the rewards store turns points into credit. Tying
  * every point to $0.10 of charged usage keeps the payout a rebate of roughly a
@@ -207,7 +207,7 @@ export const computeDailyRollupAwards = (
 
 /**
  * The activity awards for one PERSONAL day: daily-active plus the streak bonus.
- * Token points are deliberately NOT here — see {@link meteredTokenAwards}. The
+ * Token points are deliberately NOT here, see {@link meteredTokenAwards}. The
  * user ingest path calls this; {@link computeDailyRollupAwards} remains the
  * cosmetic XP basis for agents, which hold no spendable points.
  */
@@ -279,6 +279,6 @@ export const meteredTokenAwards = (
 	return awards;
 };
 
-/** Sum of an award list's deltas — the XP gained (and net points, pre-spend). */
+/** Sum of an award list's deltas, the XP gained (and net points, pre-spend). */
 export const totalAwardDelta = (awards: readonly PointAward[]): number =>
 	awards.reduce((sum, award) => sum + award.delta, 0);

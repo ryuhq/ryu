@@ -1,0 +1,88 @@
+// Fragment of ryu-plan.ts, built by tools/build-ryu-plan.mjs; not a module on its own.
+// ── Gateway exec scan (Core round trip) ─────────────────────────────────────
+//
+// Core's exec/write scan runs ONLY inside its ACP `request_permission` handler,
+// and Pi never sends `request_permission` — so the flagship's `bash` was the one
+// agent's shell that reached the machine with no gateway governance at all. The
+// denylist above narrows that; `POST /api/exec/scan` closes it. It is a thin
+// proxy to `gateway::check_exec_scan`, keeping that function's fail-closed
+// semantics (an unreachable or unparseable gateway is a `deny`), and it answers
+// EVERY verdict with HTTP 200 including `deny` — precisely so a deny cannot be
+// mistaken here for a transport failure.
+//
+// The credentials are the ones Core already injects into the Pi spawn for
+// `ryu-mcp.ts` (`RYU_MCP_CORE_URL` / `RYU_MCP_CORE_TOKEN` / `RYU_MCP_AGENT_ID`),
+// and `/api/exec/scan` sits on the same `protected` router as
+// `/api/mcp/tools/call`, so no new credential exists to be provisioned or to go
+// stale. A subagent child inherits them with the rest of the environment.
+
+/** Core's own base URL, injected into the Pi spawn. Loopback in practice. */
+const CORE_URL = (
+	process.env.RYU_MCP_CORE_URL || "http://127.0.0.1:7980"
+).replace(/\/+$/, "");
+
+/** Core node-admittance bearer. Absent when the node runs without auth. */
+const CORE_TOKEN = process.env.RYU_MCP_CORE_TOKEN || "";
+
+/** Attribution only — it tags the gateway's audit row and grants nothing. */
+const SCAN_AGENT_ID = process.env.RYU_MCP_AGENT_ID || "ryu";
+
+/**
+ * Hard bound on the scan round trip. A safety check that hangs a turn is worse
+ * than one that refuses, and Core's own gateway call is already bounded — this
+ * only covers a half-open loopback socket, where a fetch would otherwise never
+ * settle. A timeout yields no verdict, which blocks the command.
+ */
+const SCAN_TIMEOUT_MS = 5000;
+
+/** Verdict vocabulary, round-tripped from the gateway rather than renamed. */
+type ScanDecision = "allow" | "approval_required" | "deny";
+
+interface ScanVerdict {
+	decision: ScanDecision;
+	reason?: string;
+}
+
+/**
+ * Ask Core whether this command may run.
+ *
+ * Returns `undefined` when no valid verdict was obtained: a transport failure,
+ * a timeout, a non-2xx answer, or a body outside the verdict schema. The
+ * caller treats that as a refusal, never as permission: the local lists only
+ * cover a subset of the shared deletion classifier this scan applies.
+ */
+async function scanExecCommand(
+	command: string
+): Promise<ScanVerdict | undefined> {
+	try {
+		const headers = new Headers({ "content-type": "application/json" });
+		if (CORE_TOKEN) {
+			headers.set("authorization", `Bearer ${CORE_TOKEN}`);
+		}
+		const res = await fetch(`${CORE_URL}/api/exec/scan`, {
+			method: "POST",
+			headers,
+			body: JSON.stringify({ agent_id: SCAN_AGENT_ID, command }),
+			signal: AbortSignal.timeout(SCAN_TIMEOUT_MS),
+		});
+		if (!res.ok) {
+			log(`exec scan unavailable (HTTP ${res.status}); blocking the command.`);
+			return undefined;
+		}
+		const body = await res.json();
+		if (!Check(scanVerdictSchema, body)) {
+			log("exec scan returned an unknown decision; blocking the command.");
+			return undefined;
+		}
+		return {
+			decision: body.decision,
+			reason: Check(scanReasonSchema, body) ? body.reason : undefined,
+		};
+	} catch (err) {
+		log(
+			`exec scan failed (${errorText(err instanceof Error ? err : new Error(String(err)))}); blocking the command.`
+		);
+		return undefined;
+	}
+}
+

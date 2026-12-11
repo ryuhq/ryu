@@ -33,7 +33,7 @@ import { useNodeStore } from "@/src/store/useNodeStore.ts";
  * injection loops over every frame, so raising this is a desktop-only change. */
 const MAX_FRAMES = 24;
 
-/** The Clips app id — the composer controls only appear when it's enabled. */
+/** The Clips app id, the composer controls only appear when it's enabled. */
 const CLIPS_PLUGIN_ID = "@ryu/clips";
 
 /** Pick up to {@link MAX_FRAMES} moments: prefer the recommended (diagnostic)
@@ -250,7 +250,7 @@ export function ClipComposerControls({
 
 	// Clips is an APP: only surface its composer controls when `@ryu/clips` is
 	// installed AND enabled, so an install-on-demand Clips leaves the composer clean
-	// — the app owns its own presence in the shell rather than the composer
+	// the app owns its own presence in the shell rather than the composer
 	// hardcoding it. Hidden while the app list is still loading.
 	if (!apps.some((a) => a.id === CLIPS_PLUGIN_ID && a.enabled)) {
 		return null;

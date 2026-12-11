@@ -25,9 +25,9 @@ export function useAssistantHistorySync({
 }) {
 	// Rehydrate a previously-sent thread when the panel reopens on the same id
 	// (the panel unmounts while closed, so in-memory messages are lost). Skipped
-	// in builder mode — builder threads are ephemeral (`persist: false`). The
+	// in builder mode, builder threads are ephemeral (`persist: false`). The
 	// empty-history early return is load-bearing: it also fires right after the
-	// first send, before Core has persisted anything — wiping useChat then would
+	// first send, before Core has persisted anything, wiping useChat then would
 	// drop the just-sent turn.
 	useEffect(() => {
 		if (builderRef.current) {

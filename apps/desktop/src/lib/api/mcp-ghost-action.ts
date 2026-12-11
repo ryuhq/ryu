@@ -33,7 +33,7 @@ export function ghostActionToCall(
 			};
 		}
 		default: {
-			// Exhaustive check — TypeScript ensures all GhostActionKind variants
+			// Exhaustive check: TypeScript ensures all GhostActionKind variants
 			// are handled above; this branch is unreachable at runtime.
 			return null;
 		}

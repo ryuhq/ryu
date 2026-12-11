@@ -10,7 +10,7 @@ import type { z } from "zod";
 // module (agents, system, engines, chat, ...) builds on these helpers so bearer
 // auth and base-URL handling live in exactly one place. The base URL + token
 // always come from the node store (`getActiveNode()` -> { url, token, userJwt }), never
-// hardcoded — Core listens on :7980 but the active node may be remote.
+// hardcoded, Core listens on :7980 but the active node may be remote.
 
 import {
 	isDevMetricsEnabled,
@@ -145,7 +145,7 @@ export function apiUrl(target: ApiTarget, path: string): string {
 	const suffix = path.startsWith("/") ? path : `/${path}`;
 	// An empty base silently produced a SAME-ORIGIN relative URL. On the webapp
 	// that is app.ryuhq.com, whose nginx SPA fallback answers any unknown path
-	// with index.html and a 200 — so the caller parsed HTML as JSON and surfaced
+	// with index.html and a 200, so the caller parsed HTML as JSON and surfaced
 	// "JSON.parse: unexpected character at line 1 column 1" instead of anything
 	// pointing at the real problem (no node URL). Fail loudly instead.
 	if (!base) {
@@ -229,7 +229,7 @@ async function verifiedUserHeader(
 			return { [USER_JWT_HEADER]: jwt };
 		}
 	} catch {
-		// Signed out / offline — proceed with attribution + node token only.
+		// Signed out / offline, proceed with attribution + node token only.
 	}
 	return {};
 }
@@ -238,7 +238,7 @@ async function verifiedUserHeader(
  * The complete header set {@link request} sends: node token, client attribution,
  * and the verified-user JWT.
  *
- * Exported for the one caller that cannot go through {@link request} — a
+ * Exported for the one caller that cannot go through {@link request}, a
  * progress-reporting upload needs `XMLHttpRequest.upload.onprogress`, which
  * `fetch` has no equivalent for. Composing the headers here rather than
  * re-listing them at that call site is what stops the two paths from drifting on
@@ -393,7 +393,7 @@ export async function request<T>(
 		decoded = appResponseValueSchema.parse(JSON.parse(text));
 	} catch {
 		// A 200 that isn't JSON means we reached something that is not this node's
-		// API — typically an SPA/proxy fallback serving index.html. Report that
+		// API, typically an SPA/proxy fallback serving index.html. Report that
 		// rather than leaking a bare JSON.parse SyntaxError to the caller.
 		const contentType = resp.headers.get("content-type") ?? "unknown";
 		throw new Error(

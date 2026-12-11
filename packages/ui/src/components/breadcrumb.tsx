@@ -97,7 +97,7 @@ function BreadcrumbSeparator({
 			role="presentation"
 			{...props}
 		>
-			{children ?? <DirectionalIcon icon={ArrowRight01Icon} strokeWidth={2} />}
+			{children ?? <DirectionalIcon icon={ArrowRight01Icon} />}
 		</li>
 	);
 }
@@ -117,7 +117,7 @@ function BreadcrumbEllipsis({
 			role="presentation"
 			{...props}
 		>
-			<HugeiconsIcon icon={MoreHorizontalCircle01Icon} strokeWidth={2} />
+			<HugeiconsIcon icon={MoreHorizontalCircle01Icon} />
 			<span className="sr-only">More</span>
 		</span>
 	);

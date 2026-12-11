@@ -38,7 +38,7 @@ import type {
 
 /**
  * Sort options for the skills list. The skills.sh directory carries no category
- * taxonomy (only install counts), so sort — not a category filter — is what's
+ * taxonomy (only install counts), so sort (not a category filter) is what's
  * applicable here.
  */
 const SORT_OPTIONS: { value: SkillSort; label: string }[] = [

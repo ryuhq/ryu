@@ -1,4 +1,4 @@
-// The node's threshold model fallback rules — "when I'm nearly out of X, run Y
+// The node's threshold model fallback rules, "when I'm nearly out of X, run Y
 // instead, and tell me you did it".
 //
 // Lives in the Gateway (node) settings dialog next to the other routing cards,
@@ -18,7 +18,7 @@
 //   Subscription      -> percent left of a rolling rate-limit window
 //
 // Picking the source swaps the threshold field with it, so "Claude subscription
-// below $5" — a rule that could never evaluate — is unrepresentable here rather
+// below $5" (a rule that could never evaluate) is unrepresentable here rather
 // than merely discouraged.
 
 import { Add01Icon } from "@hugeicons/core-free-icons";
@@ -67,7 +67,7 @@ export function FallbackRulesSection({
 	const queryClient = useQueryClient();
 	const { agents } = useAgents();
 	// Only agents whose subscription windows Core can actually read can back a
-	// percent rule — the same gate the usage bar uses, so the two never disagree
+	// percent rule, the same gate the usage bar uses, so the two never disagree
 	// about which agents have a readable plan.
 	const subscriptionAgents = agents
 		.map((a) => a.id)
@@ -109,7 +109,7 @@ export function FallbackRulesSection({
 	});
 
 	const rules = policyQuery.data?.rules ?? [];
-	// Which providers a credit rule may name — served by Core, which owns the
+	// Which providers a credit rule may name, served by Core, which owns the
 	// balance readers, so this form can never offer a provider whose balance
 	// cannot actually be read.
 	const creditProviders = policyQuery.data?.credit_providers ?? [];

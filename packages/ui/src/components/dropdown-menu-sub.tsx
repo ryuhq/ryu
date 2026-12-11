@@ -137,7 +137,6 @@ function DropdownMenuSubTrigger({
 				<HugeiconsIcon
 					className="ms-auto rtl:rotate-180"
 					icon={ArrowRight01Icon}
-					strokeWidth={2}
 				/>
 			</MenuPrimitive.Item>
 		);
@@ -172,7 +171,6 @@ function DropdownMenuSubTrigger({
 			<HugeiconsIcon
 				className="ms-auto rtl:rotate-180"
 				icon={ArrowRight01Icon}
-				strokeWidth={2}
 			/>
 		</MenuPrimitive.SubmenuTrigger>
 	);

@@ -38,6 +38,12 @@ impl GhostProcess {
 
         let mut command = Command::new(&self.binary_path);
         command.args(["mcp"]);
+        // `ghost mcp` serves MCP over stdio and exits as soon as its stdin hits
+        // EOF. Core's own stdin is /dev/null under Docker and most service
+        // managers, so an inherited stdin ended the child at once and the health
+        // monitor logged "ghost process exited" every 30 s. A piped stdin is held
+        // open by the `Child` that `SupervisedChild` keeps for the child's life.
+        command.stdin(std::process::Stdio::piped());
         // Ghost's state lives in the profile-aware data dir: `services/ghost` (also
         // its working dir) and `models/vision/ghost`, so a dev and a release Ghost
         // keep their own recipes. Ghost reads both env vars (`ghost_core::paths`).
@@ -72,6 +78,11 @@ impl GhostProcess {
     /// Returns true if the child process is still alive.
     pub fn is_running(&mut self) -> bool {
         self.child.is_running()
+    }
+
+    /// Returns true if the child ended on its own (not through [`Self::stop`]).
+    pub fn has_exited(&mut self) -> bool {
+        self.child.has_exited()
     }
 }
 
@@ -135,7 +146,7 @@ mod tests {
     }
 
     // NOTE: these cover only the pure state-machine defaults and path helpers.
-    // `start`/`stop` are deliberately NOT exercised — they spawn or signal real
+    // `start`/`stop` are deliberately NOT exercised, they spawn or signal real
     // processes, which a unit test must never do. The orphan identity checks are
     // covered in `sidecar::tools::orphan`.
 

@@ -281,8 +281,8 @@ describe("CatalogHost seam — Apps section", () => {
 			<StoreItemAction installed locked onOpenSettings={() => undefined} />
 		);
 		// The word now lives on the status glyph's `aria-label`, not as visible
-		// text. That is the ONLY place it can be asserted from here — and the only
-		// place a screen reader can reach it — because `TooltipContent` is portaled
+		// text. That is the ONLY place it can be asserted from here, and the only
+		// place a screen reader can reach it, because `TooltipContent` is portaled
 		// and `renderToStaticMarkup` never emits a portal.
 		expect(html).toContain('aria-label="Built in"');
 		expect(html).toContain("More actions");
@@ -290,8 +290,8 @@ describe("CatalogHost seam — Apps section", () => {
 
 	// ── host-floor (engines) incompatibility ──────────────────────────────────
 	//
-	// The listing must still RENDER — it used to vanish from the catalog entirely,
-	// leaving no way to discover that updating would bring it back — while the
+	// The listing must still RENDER, it used to vanish from the catalog entirely,
+	// leaving no way to discover that updating would bring it back, while the
 	// install verb is withheld, because Core refuses the install anyway.
 
 	test("an incompatible listing shows Unavailable instead of Add", () => {
@@ -321,7 +321,7 @@ describe("CatalogHost seam — Apps section", () => {
 		);
 	});
 
-	/** An installed-but-held-back plugin must stay removable — it is on disk, it is
+	/** An installed-but-held-back plugin must stay removable, it is on disk, it is
 	 *  not running, and Remove is the only verb that still makes sense. */
 	test("an installed incompatible plugin keeps a manage menu", () => {
 		const html = renderToStaticMarkup(
@@ -336,7 +336,7 @@ describe("CatalogHost seam — Apps section", () => {
 		expect(html).toContain("Manage");
 	});
 
-	/** A compatible listing must be completely unaffected — `incompatible` is the
+	/** A compatible listing must be completely unaffected, `incompatible` is the
 	 *  only thing that suppresses Add, and an advisory-only verdict yields null. */
 	test("a compatible listing is untouched", () => {
 		const html = renderToStaticMarkup(

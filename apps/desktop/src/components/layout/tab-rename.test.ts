@@ -9,7 +9,7 @@ import {
 
 // `isRenamableTab` gates whether a double-click on a tab chip opens the inline
 // rename editor. Rename a tab whose title is route-derived and the label would
-// be overwritten by the page on the next reload — so those must be excluded.
+// be overwritten by the page on the next reload, so those must be excluded.
 // `commitTabRename` is the commit seam; the chat half must persist through the
 // same `renameConversation` the sidebar uses, and a page tab must NOT be
 // persisted here (its editor page does that through `useTabTitleSync`).

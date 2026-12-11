@@ -6,8 +6,48 @@ import {
 	isConversationPanelKind,
 	scopeMatchesFolder,
 	shellPanelKind,
+	workbenchTabLabels,
 	workbenchToolItem,
 } from "./shell-panels.ts";
+
+const contextFor = (id: string, title: string) => ({
+	conversation: { id, title },
+	id: "context",
+	label: "Context",
+	region: "right" as const,
+});
+
+describe("workbench tab labels", () => {
+	test("a chat panel tab shows just its name while it is the only one", () => {
+		const context = workbenchToolItem(
+			contextFor("c1", "Hi Ryu, reply with one short sentence"),
+			null,
+			"x1"
+		);
+		const terminal = workbenchToolItem(TERMINAL, "/work/ryu", "t1");
+		expect(context.title).toBe("Context: Hi Ryu, reply with one short sentence");
+		const labels = workbenchTabLabels([context, terminal]);
+		expect(labels.get("x1")).toBe("Context");
+		expect(labels.get("t1")).toBe("Terminal");
+	});
+
+	test("names the chat again when two chats' panels share a strip", () => {
+		const first = workbenchToolItem(contextFor("c1", "Plan"), null, "x1");
+		const second = workbenchToolItem(contextFor("c2", "Ship"), null, "x2");
+		const labels = workbenchTabLabels([first, second]);
+		expect(labels.get("x1")).toBe("Context: Plan");
+		expect(labels.get("x2")).toBe("Context: Ship");
+	});
+
+	test("an artifact keeps its own title", () => {
+		const artifact = workbenchToolItem(
+			{ ...contextFor("c1", "Plan"), id: "artifact:a1", label: "Report: Q4" },
+			null,
+			"a1"
+		);
+		expect(workbenchTabLabels([artifact]).get("a1")).toBe("Report: Q4");
+	});
+});
 
 const TERMINAL = {
 	id: "terminal",

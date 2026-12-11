@@ -28,7 +28,7 @@ function entry(overrides: Partial<CatalogEntry> = {}): CatalogEntry {
 	};
 }
 
-/** A listing that passes essentially everything — the control for the tests that
+/** A listing that passes essentially everything, the control for the tests that
  *  assert a single degraded signal moves the grade. */
 function healthyDetail(
 	overrides: Partial<PluginCatalogDetail> = {}

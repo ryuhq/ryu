@@ -41,7 +41,7 @@ export interface CatalogItem {
 	 */
 	unsupportedReason: string | null;
 	/**
-	 * Whether reinstalling would actually deliver a newer build — decided by the
+	 * Whether reinstalling would actually deliver a newer build, decided by the
 	 * NODE, never re-derived here. `installedVersion !== latestVersion` is not a
 	 * safe client-side substitute: a pinned downloader cannot reach upstream's
 	 * newest tag, and some installers record a sentinel ("latest", "adopted")
@@ -50,7 +50,7 @@ export interface CatalogItem {
 	updateAvailable: boolean;
 }
 
-// NOTE: agent CRUD (`/api/agents`) and engine endpoints (`/api/engines`,
+// Agent CRUD (`/api/agents`) and engine endpoints (`/api/engines`,
 // `/api/engine/active`) moved to the typed client modules under
 // `src/lib/api/{agents,engines}.ts` (DA0). Import from there. This file retains
 // only the catalog / sidecar / dependency helpers used by the services page.
@@ -154,7 +154,7 @@ async function postAction(
 
 /**
  * The engine/app catalog. `signal` is optional and exists for callers that poll
- * this in a loop with a wall-clock budget — onboarding's local-stack wait, above
+ * this in a loop with a wall-clock budget, onboarding's local-stack wait, above
  * all. `fetch` has no default timeout, so a Core that accepts the connection and
  * never answers used to hang the await forever, and a `while (Date.now() < ...)`
  * deadline around it never got another turn to fire.
@@ -221,7 +221,7 @@ export async function fetchSidecarStatus(
 		throw new Error(`sidecar status failed: ${resp.status}`);
 	}
 	const json = sidecarStatusResponseSchema.parse(await resp.json());
-	// Returns { sidecars: [{ name, running }] } — normalize to a map
+	// Core returns { sidecars: [{ name, running }] }; normalize it to a map.
 	const map: Record<string, boolean> = {};
 	for (const s of json.sidecars ?? []) {
 		map[s.name] = s.running;
@@ -250,7 +250,7 @@ export async function fetchDependencies(
 }
 
 /**
- * Install a sidecar. Idempotent by default — Core's installers open with an
+ * Install a sidecar. Idempotent by default: Core's installers open with an
  * already-installed fast path, which is what makes the auto-install-on-first-use
  * route safe to call repeatedly.
  *
@@ -404,7 +404,7 @@ export async function fetchSandboxStatus(
 		headers: makeHeaders(token, userJwt),
 	});
 	if (!resp.ok) {
-		// Core may not yet expose this endpoint (older build) — degrade gracefully.
+		// Core may not yet expose this endpoint (older build), so degrade gracefully.
 		return {
 			enabled: false,
 			available: false,

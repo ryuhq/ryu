@@ -8,8 +8,8 @@ import { gatewayJsonValueSchema } from "@/src/lib/api/gateway-json-contracts.ts"
 // balance. Both come back as the same `UsageMeter` rows, so the same components
 // render them.
 //
-// Core owns the provider logic AND the credential lookup — the key never leaves
-// the node — so this is a thin typed reader. Always 200: refusals carry
+// Core owns the provider logic AND the credential lookup, the key never leaves
+// the node, so this is a thin typed reader. Always 200: refusals carry
 // `available: false` + a `reason`.
 
 import type { ApiTarget } from "@/src/lib/api/client.ts";
@@ -47,14 +47,14 @@ interface WireSnapshot {
 }
 
 /**
- * The providers that expose a balance to the inference key you already hold —
+ * The providers that expose a balance to the inference key you already hold,
  * mirrors Core's `supports_provider_credits`.
  *
  * Deliberately short, and the reason matters: OpenAI has no endpoint for an
  * `sk-` key (its credit-grants route wants a browser session), Anthropic's cost
  * reports need a separate Admin key, and Groq/Mistral are only readable from a
  * signed-in browser session. Polling those would spend a request per picker open
- * to be told "unsupported", so this list is what gates the query — the picker
+ * to be told "unsupported", so this list is what gates the query, the picker
  * lists ~16 providers and a badge per row must not mean a request per row.
  */
 const CREDIT_PROVIDERS = new Set(["openrouter", "deepseek", "moonshot"]);

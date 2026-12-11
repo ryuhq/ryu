@@ -3,7 +3,7 @@
 // "Here is exactly what leaves this machine." The panel the Publish dialog shows
 // above the listing form when the thing being published is an agent.
 //
-// It renders the DESCRIPTOR that is about to be sent — not a description of it.
+// It renders the DESCRIPTOR that is about to be sent, not a description of it.
 // `buildAgentDescriptor` is the single place the wire shape is built, and this
 // component reads its output field by field, so a field added to the payload
 // shows up here or it shows up nowhere. A disclosure assembled from prose next
@@ -118,7 +118,7 @@ export function AgentPublishDisclosure({
 					</SharedRow>
 					<SharedRow label="Model">
 						{modelLabel ? (
-							<span className="font-mono">{modelLabel}</span>
+							<span className="font-medium">{modelLabel}</span>
 						) : (
 							<span className="text-muted-foreground">
 								No preference — it runs on the installer's default.
@@ -176,7 +176,7 @@ export function AgentPublishDisclosure({
 				</div>
 			</section>
 
-			<section className="border-border border-t pt-4">
+			<section className="pt-2">
 				<h4 className="flex items-center gap-2 font-medium text-sm">
 					<HugeiconsIcon className="size-4" icon={Key01Icon} />
 					Stays on this machine
@@ -193,7 +193,7 @@ export function AgentPublishDisclosure({
 					))}
 				</ul>
 				{notes.droppedAvatarImage || notes.droppedLocalCommand ? (
-					<ul className="mt-3 flex flex-col gap-1.5 border-border border-t pt-3 text-muted-foreground text-xs">
+					<ul className="mt-4 flex flex-col gap-1.5 text-muted-foreground text-xs">
 						{notes.droppedAvatarImage ? (
 							<li>
 								Your uploaded avatar image is stored inline on this node, so it
@@ -225,7 +225,7 @@ export function AgentPublishDisclosure({
  *  Deliberately says nothing about Space NAMES: when this agent reads a Space,
  *  its name is published (the row above says so, and says why). Claiming here
  *  that "which Spaces they are" stays put would contradict the shared column on
- *  the same screen — and a disclosure that contradicts itself is worse than a
+ *  the same screen, and a disclosure that contradicts itself is worse than a
  *  terse one. */
 const STAYS_HERE = [
 	"API keys and provider credentials — an agent record never holds one.",

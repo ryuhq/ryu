@@ -1,8 +1,8 @@
 //! Sub-agent delegation engine for Ryu Core.
 //!
 //! A *parent* agent (or workflow node) can hand a self-contained task to one or
-//! more *sub-agents*. Each sub-agent runs with a **clean context** — only the
-//! task prompt is sent, never the parent's conversation history — under a named
+//! more *sub-agents*. Each sub-agent runs with a **clean context**, only the
+//! task prompt is sent, never the parent's conversation history, under a named
 //! **permission preset** and within hard **safety caps**:
 //!
 //!   - max delegation depth: [`MAX_DELEGATION_DEPTH`] (3)
@@ -17,7 +17,7 @@
 //! sub-agent, with what task, how deep, how many at once). The permission preset
 //! here is an *intent label* Core attaches to the delegate; the Gateway remains
 //! the place that actually *enforces* tool/data policy on the model call. Core
-//! never reaches around the Gateway to grant capability — it only narrows it.
+//! never reaches around the Gateway to grant capability, it only narrows it.
 //!
 //! # Durable fan-out
 //!
@@ -118,7 +118,7 @@ impl PermissionPreset {
     }
 }
 
-/// An **inline, ephemeral sub-agent definition** — a "dynamic subagent" the
+/// An **inline, ephemeral sub-agent definition**, a "dynamic subagent" the
 /// parent (or the calling LLM) invents at runtime instead of naming a
 /// pre-registered [`agent_id`](DelegateSpec::agent_id). It carries just enough to
 /// run one focused, clean-context turn: an LLM-authored system prompt, an optional
@@ -139,7 +139,7 @@ pub struct InlineAgentDef {
     pub model: Option<String>,
     /// Tool names listed in this sub-agent's system prompt **for awareness only**.
     /// The inline path is a single clean-context completion with no tool loop, so
-    /// an inline sub-agent *cannot execute* these — name a registered `agent_id`
+    /// an inline sub-agent *cannot execute* these, name a registered `agent_id`
     /// (which runs the full ACP tool loop) for a tool-executing specialist. An
     /// empty list lists none.
     #[serde(default)]
@@ -152,7 +152,7 @@ pub struct DelegateSpec {
     /// Stable id for this delegate within its fan-out (used in progress events).
     pub id: String,
     /// The self-contained task prompt. This is the *only* context the sub-agent
-    /// receives — parent history is deliberately excluded.
+    /// receives, parent history is deliberately excluded.
     pub task: String,
     /// Optional agent id to route the sub-agent to (defaults to plain LLM).
     #[serde(default)]
@@ -163,7 +163,7 @@ pub struct DelegateSpec {
     /// Optional **inline ephemeral agent** definition. When set (and no registered
     /// `agent_id` runner takes the call), the delegate runs as an LLM-authored,
     /// clean-context sub-agent using this definition instead of the preset-derived
-    /// system prompt — the "dynamic subagent" path. See [`InlineAgentDef`].
+    /// system prompt, the "dynamic subagent" path. See [`InlineAgentDef`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub inline: Option<InlineAgentDef>,
 }

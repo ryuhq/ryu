@@ -1,4 +1,4 @@
-//! Context compression — the egress transform that "auto-wraps" every
+//! Context compression: the egress transform that "auto-wraps" every
 //! gateway-routed agent (M2 / #425).
 //!
 //! When [`CompressionConfig::enabled`] is set, the pipeline calls
@@ -8,7 +8,7 @@
 //!
 //! Placement follows the Core-vs-Gateway rule: deciding *what is shared* with
 //! the provider is a Gateway concern, so compression lives here, on the egress
-//! path, as a swappable transform — not in Core. Because the default
+//! path, as a swappable transform, not in Core. Because the default
 //! OpenAI-compat chat path and the `ryu`/`pi`/`codex` ACP agents all already
 //! route through the gateway, enabling this compresses all of them with no
 //! per-agent wiring.

@@ -1,5 +1,5 @@
-// Real-browser proof for the eight layout interfaces — Board, Inbox, Graph,
-// Timeline, Messenger, Terminal, Arena and Desk — mounted by
+// Real-browser proof for the eight layout interfaces, Board, Inbox, Graph,
+// Timeline, Messenger, Terminal, Arena and Desk, mounted by
 // `e2e/harness/interfaces-story.{html,tsx}` from the REAL renderers in
 // `packages/blocks/src/desktop/interfaces/`.
 //

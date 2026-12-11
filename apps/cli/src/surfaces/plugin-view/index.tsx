@@ -1,6 +1,6 @@
 /* @jsxImportSource @opentui/react */
 // The GENERIC surface for a plugin-contributed declarative view (path
-// /plugin-view/<plugin>/<viewId>) — the terminal's counterpart to the desktop's
+// /plugin-view/<plugin>/<viewId>), the terminal's counterpart to the desktop's
 // `PluginViewPage` route mint. Every view an enabled plugin contributes is reachable
 // here without the shell knowing a single app id: the path carries the owning
 // plugin + view id, the contributions feed supplies the spec, and

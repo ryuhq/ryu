@@ -1,11 +1,11 @@
-/** Named pane layouts ("split presets") — the shape of a split, without the
+/** Named pane layouts ("split presets"), the shape of a split, without the
  *  tabs.
  *
  *  A `Split` cannot be a preset: its leaves are tab ids, and tab ids are
  *  per-session (session restore regenerates them, which is exactly why the
  *  session snapshot serializes the tree over tab INDEXES). So a preset is a
  *  parallel, id-free tree: branches carry orientation + fractions like
- *  `SplitBranch`, but the leaves are `slot`s — "a pane goes here" — with an
+ *  `SplitBranch`, but the leaves are `slot`s ("a pane goes here") with an
  *  optional route the slot should open.
  *
  *  Geometric by default: "save this layout" means the arrangement, and a
@@ -46,7 +46,7 @@ export interface PresetBranch {
 export type PresetNode = PresetBranch | PresetSlot;
 
 export interface SplitPreset {
-	/** True for the shipped starter layouts — they live in code, are never
+	/** True for the shipped starter layouts, they live in code, are never
 	    persisted, and cannot be renamed or deleted. */
 	builtin?: boolean;
 	createdAt: number;
@@ -80,7 +80,7 @@ export function makePresetBranch(
 	};
 }
 
-/** Every slot in pane order (depth-first) — the order `applySplitPreset`
+/** Every slot in pane order (depth-first), the order `applySplitPreset`
     consumes tab ids in, so slot i gets tab id i. */
 export function presetSlots(node: PresetNode): PresetSlot[] {
 	if (node.type === "slot") {
@@ -94,7 +94,7 @@ export function presetSlotCount(node: PresetNode): number {
 	return presetSlots(node).length;
 }
 
-/** Whether the shape nests — a branch inside a branch, i.e. an arrangement no
+/** Whether the shape nests, a branch inside a branch, i.e. an arrangement no
     single axis describes ("one tall pane beside two stacked", a 2 × 2 grid). */
 export function presetIsNested(node: PresetNode): boolean {
 	return (
@@ -124,7 +124,7 @@ export function presetPinsRoutes(node: PresetNode): boolean {
 /** Capture a live split's arrangement as a reusable shape. Leaves become slots;
     with `pinRoutes` each slot remembers the route its tab was showing (the
     "remember what each pane was showing" option), otherwise the preset is
-    purely geometric. Query strings are dropped — a route is portable, a
+    purely geometric. Query strings are dropped, a route is portable, a
     one-shot query is not. */
 export function presetFromSplit(
 	root: SplitBranch,
@@ -134,7 +134,7 @@ export function presetFromSplit(
 	const walk = (node: SplitNode): PresetNode => {
 		if (node.type === "leaf") {
 			const path = opts?.pinRoutes ? pathOf(node.tabId) : undefined;
-			// Never pin the chooser itself — a preset that reopens empty panes as
+			// Never pin the chooser itself, a preset that reopens empty panes as
 			// "remembered content" would be a confusing no-op.
 			return makeSlot(
 				path && path !== PANE_CHOOSER_PATH ? path.split("?")[0] : undefined
@@ -153,7 +153,7 @@ export function presetFromSplit(
 /** Build a real split tree from a preset shape by filling its slots with
     `tabIds` in pane order. Returns null when the ids don't cover every slot or
     the result degenerates to a single pane (which `reconcileSplits` would
-    rebuild FLAT, silently throwing the preset's nesting away — so callers must
+    rebuild FLAT, silently throwing the preset's nesting away, so callers must
     treat null as "do not apply"). Pure: the caller owns membership. */
 export function buildPresetTree(
 	root: PresetBranch,

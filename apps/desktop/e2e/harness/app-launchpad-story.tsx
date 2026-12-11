@@ -5,11 +5,11 @@ declare module "react" {
 }
 
 import proofStyles from "./app-launchpad-story.module.css";
-// Standalone browser story for the REAL `AppLaunchpadGrid` — the macOS-Launchpad
+// Standalone browser story for the REAL `AppLaunchpadGrid`, the macOS-Launchpad
 // grid of app tiles under the composer on the empty chat start page.
 //
 // Why a browser story rather than a unit test: the whole deliverable is rendered
-// geometry — how many columns fit a given width, whether the pages snap whole,
+// geometry, how many columns fit a given width, whether the pages snap whole,
 // whether two rows stay two rows. None of that is visible to a type-check, and the
 // column count comes from a `ResizeObserver` measurement that only exists in a real
 // browser.
@@ -139,7 +139,7 @@ function recordOpen(item: LaunchpadItem, newTab: boolean) {
 	}
 }
 
-/** One mount at a fixed width, labelled — the widths stand in for a narrow split
+/** One mount at a fixed width, labelled, the widths stand in for a narrow split
  *  pane, the start page's own column, and a wide window. */
 function Pane({
 	items,
@@ -247,7 +247,7 @@ function Story() {
 				onRemoveStandalone={onRemoveStandalone}
 				width={1040}
 			/>
-			{/* The empty list must render NOTHING — no stray strip under the
+			{/* The empty list must render NOTHING, no stray strip under the
 			    composer for a user whose apps are all off. */}
 			<section>
 				<h2 className={proofStyles.fixture4}>

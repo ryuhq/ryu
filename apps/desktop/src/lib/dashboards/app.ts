@@ -1,13 +1,13 @@
 // The Dashboards Ryu App's identity, as the desktop shell knows it.
 //
-// The Home dashboard (`HomePage` — the widget grid/canvas) is a SHELL page, but the
+// The Home dashboard (`HomePage`, the widget grid/canvas) is a SHELL page, but the
 // feature it renders belongs to `@ryu/dashboards`: the store, the refresh loop and
 // the `/api/dashboards/*` surface all live in that app's out-of-process sidecar, and
 // its sidebar button is already app-registered (`contributes.sidebar_buttons`). Only
 // the route was still frozen into shell code at `/home`.
 //
-// So the shell names the APP, never the path — the same way `WHITEBOARD_PLUGIN_ID`
-// does — and `contributions/app-shell-routes.ts` mints the route at whatever
+// So the shell names the APP, never the path, the same way `WHITEBOARD_PLUGIN_ID`
+// does, and `contributions/app-shell-routes.ts` mints the route at whatever
 // `sidebar_buttons[].target` the manifest declares. Moving the page is then a
 // one-line manifest edit, and the route disappears when the app is disabled.
 
@@ -30,5 +30,5 @@ export const DASHBOARDS_HOME_BUTTON_ID = "home";
 export const DASHBOARD_DEFAULT_PATH = "/dashboard";
 
 /** The path the dashboard used to be hardcoded at. Kept only to rewrite it out of a
- *  restored session — no route answers to it any more. */
+ *  restored session, no route answers to it any more. */
 export const LEGACY_DASHBOARD_PATH = "/home";

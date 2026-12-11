@@ -105,8 +105,8 @@ function matchPolicy(value: string | null | undefined) {
 }
 
 /**
- * The cache policy for a model. `provider` is a fallback hint — a provider id
- * (`anthropic`) or an agent id (`claude-code`, `codex`) — used when the model id
+ * The cache policy for a model. `provider` is a fallback hint, a provider id
+ * (`anthropic`) or an agent id (`claude-code`, `codex`), used when the model id
  * alone is ambiguous (ACP agents often report `default`).
  */
 export function promptCachePolicy(
@@ -121,7 +121,7 @@ export type PromptCacheState =
 	| "active"
 	/** Within the provider's default TTL of the last cache read/write. */
 	| "warm"
-	/** Past the default TTL — the next turn most likely re-writes the cache. */
+	/** Past the default TTL, the next turn most likely re-writes the cache. */
 	| "expired"
 	/** The provider reported cache tokens but publishes no expiry. */
 	| "unknown"
@@ -167,7 +167,7 @@ export function promptCacheHitRate(usage: ContextUsage): number | undefined {
 
 /**
  * Derive the cache state for the last reported turn. Returns null when the
- * provider reported no cache counters at all — there is nothing honest to say.
+ * provider reported no cache counters at all, there is nothing honest to say.
  */
 export function promptCacheStatus(
 	usage: ContextUsage,
@@ -236,7 +236,7 @@ export function modelSwitchLosesCache(
 	const status = promptCacheStatus(usage, now);
 	if (!status) {
 		// No cache counters, but a long conversation still pays full input price
-		// on the switch when the provider caches silently — warn when it has history.
+		// on the switch when the provider caches silently, warn when it has history.
 		return (finiteCount(usage.used) ?? 0) > 0;
 	}
 	return (

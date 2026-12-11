@@ -42,7 +42,7 @@ pub struct WidgetStateBody {
     state: Value,
 }
 
-/// `POST /api/widgets/state` — persist a `widgetState` snapshot server-side (D4)
+/// `POST /api/widgets/state`: persist a `widgetState` snapshot server-side (D4)
 /// so it survives reload. Best-effort; unknown/expired instances are a no-op.
 #[utoipa::path(
     post,

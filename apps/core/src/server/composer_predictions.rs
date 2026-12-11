@@ -9,7 +9,7 @@
 //!
 //! The model may abstain (`NONE`) when the next step is unclear, so a
 //! prediction does not appear after every reply. It reads only this
-//! conversation's recent turns — no memories, connected apps, or other threads.
+//! conversation's recent turns, with no memories, connected apps, or other threads.
 //!
 //! Model selection mirrors suggestions: the `composer-predictions-model`
 //! preference (a cheap/fast side model through the Gateway, tagged
@@ -34,13 +34,13 @@ const PREDICTIONS_MODEL_PREF: &str = "composer-predictions-model";
 /// Preference: master toggle. Defaults on while an enabled plugin contributes it.
 const PREDICTIONS_ENABLED_PREF: &str = "composer-predictions-enabled";
 
-/// Recent turns fed to the model — enough to learn the user's voice.
+/// Recent turns fed to the model, enough to learn the user's voice.
 const RECENT_TURNS: usize = 12;
 /// Largest transcript slice (chars) handed to the model.
 const MAX_INPUT_CHARS: usize = 6000;
 /// How many of the user's own earlier messages are quoted as style samples.
 const STYLE_SAMPLES: usize = 6;
-/// Longest single style sample (chars) — a pasted log isn't a voice sample.
+/// Longest single style sample (chars), because a pasted log isn't a voice sample.
 const MAX_STYLE_SAMPLE_CHARS: usize = 300;
 /// Longest prediction we surface; anything longer is dropped, not truncated,
 /// so the user never accepts a half-sentence.
@@ -60,7 +60,7 @@ pub struct PredictionResponse {
     pub prediction: Option<String>,
 }
 
-/// `POST /api/chat/prediction` — best-effort next-message prediction. Any
+/// `POST /api/chat/prediction`, best-effort next-message prediction. Any
 /// generation failure (plugin/toggle off, no model, abstain) returns `null`; a
 /// caller without read access to the conversation is refused before generation.
 #[utoipa::path(
@@ -167,7 +167,7 @@ fn contributes_toggle(manifest: &crate::plugin_manifest::PluginManifest) -> bool
 }
 
 /// The model's user turn: the user's own style samples, then the transcript.
-/// `None` unless the thread has a user turn followed by an assistant reply —
+/// `None` unless the thread has a user turn followed by an assistant reply:
 /// a prediction always answers "what would they say to *that*".
 fn build_prompt(messages: &[StoredMessage]) -> Option<String> {
     let last_conversational = messages.iter().rev().find(|m| {

@@ -7,10 +7,10 @@
 use super::*;
 
 /// Resolve a single whitespace-delimited `word` against the secret grammar.
-/// A `word` that does not carry a known prefix is [`SecretToken::Literal`] —
+/// A `word` that does not carry a known prefix is [`SecretToken::Literal`],
 /// surrounding scheme text (e.g. `Bearer`) passes through untouched.
 ///   - `env:VARNAME`    → process env, else the encrypted plugin secret store
-///     (the BYOK seam — see [`resolve_env_secret_from`]), gated by
+///     (the BYOK seam, see [`resolve_env_secret_from`]), gated by
 ///     [`may_read_env_secret`]; empty/unset/ungated → absent.
 ///   - `vault:<domain>` → the governed `identity::read_credential` (grant
 ///     `identity.read` + audit) for the connection bound to `<domain>` among the
@@ -72,7 +72,7 @@ pub(super) async fn resolve_secret_token(
 
 /// Resolve a `secret_headers` value TEMPLATE to its concrete header value, or
 /// `Ok(None)` when any token resolves to "absent" (missing env var / no bound
-/// vault connection) so the header is simply omitted — which, with `fail_open` +
+/// vault connection) so the header is simply omitted, which, with `fail_open` +
 /// a downstream 401, reproduces the exa missing-key path.
 ///
 /// The value is a template: every whitespace-delimited `env:VARNAME` /
@@ -91,7 +91,7 @@ pub(super) async fn resolve_secret_token(
 ///   - `secret:NAME`     → the encrypted user-managed vault, resolved against
 ///     the server-derived user/node/team/org context.
 ///
-/// A value carrying NO token at all is an `Err` (never a silent skip — mirrors
+/// A value carrying NO token at all is an `Err` (never a silent skip, mirrors
 /// the command `env:` unsupported-source rejection). Resolved values are spliced
 /// only into `resolved_secret_headers` (never the args map), so they stay out of
 /// the model-visible schema and the firewall/DLP scan.
@@ -135,7 +135,7 @@ pub(super) async fn resolve_secret_header_source_with_context(
             cursor += ws_len;
             continue;
         }
-        // A maximal non-whitespace word — a candidate token.
+        // A maximal non-whitespace word, a candidate token.
         let word_len = rest.find(char::is_whitespace).unwrap_or(rest.len());
         let word = &rest[..word_len];
         cursor += word_len;
@@ -159,7 +159,7 @@ pub(super) async fn resolve_secret_header_source_with_context(
 
 /// The URL scheme a manifest uses to reach **this node's own Core** over loopback.
 ///
-/// `core:/api/ext/@ryu/browser/tabs` — note the single slash; everything after
+/// `core:/api/ext/@ryu/browser/tabs`: note the single slash; everything after
 /// `core:` is the path, and the origin is filled in at call time.
 pub const CORE_URL_SCHEME: &str = "core:";
 
@@ -177,7 +177,7 @@ pub(super) fn core_loopback_origin() -> String {
 /// precedence is testable without mutating process env in a parallel test binary.
 ///
 /// `RYU_BIND` is seeded per profile by `profile::apply_env_defaults`, so reading it
-/// keeps this in step with whatever Core actually bound — including an operator who
+/// keeps this in step with whatever Core actually bound, including an operator who
 /// set it by hand. Falling back through `profile::port` keeps the "one offset
 /// source" rule when it is absent.
 pub(super) fn core_port_from_bind(bind: Option<&str>) -> u16 {
@@ -196,7 +196,7 @@ pub(super) fn resolve_core_url_with(url: &str, origin: &str) -> String {
 }
 
 /// Core's base (release-profile) bind port. Every other profile is this plus the
-/// profile offset, resolved through `profile::port` — never hardcoded shifted.
+/// profile offset, resolved through `profile::port`, never hardcoded shifted.
 pub(super) const CORE_BASE_PORT: u16 = 7980;
 
 /// Expand a `core:`-scheme url into a concrete loopback URL for this profile.
@@ -207,7 +207,7 @@ pub(super) const CORE_BASE_PORT: u16 = 7980;
 /// A manifest that wants to reach Core's own HTTP surface (the ext-proxy, the memory
 /// CRUD) used to hardcode `http://127.0.0.1:7980`. That is wrong on every profile but
 /// `release`: `bun dev` runs the `dev` profile, where Core binds 8980, so the tool
-/// either reached nothing or — far worse — reached a *release-profile* Core that
+/// either reached nothing or (far worse) reached a *release-profile* Core that
 /// happened to be running, crossing two profiles' data. `profile.rs` states the rule
 /// this restores: there is exactly ONE offset source, and nothing hardcodes a shifted
 /// port.
@@ -315,18 +315,18 @@ pub(super) fn guarded_http_client(
 
 /// Proxy a plugin `http` tool call to `url`, Gateway-governed and egress-grant-gated.
 ///
-/// Order matters. The **egress-grant check runs first** (deterministic — no
+/// Order matters. The **egress-grant check runs first** (deterministic, no
 /// network, no gateway), so an ungranted domain is refused identically whether or
 /// not the gateway is reachable. Then the SAME governance the PTC path uses gates
 /// the call: a fail-closed budget check and the opt-in firewall/DLP scan, with a
 /// post-call audit. Only then does Core make the outbound request.
 ///
-/// `grants` is the owning plugin's grant set — for a Community-tier plugin the
+/// `grants` is the owning plugin's grant set, for a Community-tier plugin the
 /// RECORD's Gateway-approved grants, resolved by the dispatcher (see
 /// `McpRegistry::resolve_app_tool_backend` / `effective_tool_grants`), not the
 /// manifest's self-declaration. It must contain `tool:http-egress:<domain>` (or the
-/// `*` wildcard). This tool reaches an EXTERNAL service — it never reads local user
-/// data — so it needs no ACL principal. `agent_id` is the owning **plugin id** at
+/// `*` wildcard). This tool reaches an EXTERNAL service, it never reads local user
+/// data, so it needs no ACL principal. `agent_id` is the owning **plugin id** at
 /// this seam; it names the audit principal AND scopes which process env vars the
 /// `secret_headers` `env:` tokens may read.
 #[allow(clippy::too_many_arguments)]

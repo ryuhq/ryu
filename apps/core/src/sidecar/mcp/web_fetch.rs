@@ -1,10 +1,10 @@
-//! Built-in authenticated web-fetch tool (`web_fetch.get`) — the Identity
+//! Built-in authenticated web-fetch tool (`web_fetch.get`), the Identity
 //! Vault's first real **credential consumer** (epic #517 follow-up).
 //!
 //! The Identity Vault (`crate::identity`) captures and seals a user's per-domain
 //! login, and the tool-call-time consult (`identity::consult_for_tool_call`)
 //! reads it under the Gateway `identity.read` grant. Until now there was no tool
-//! that knew how to *use* that credential — the seam read + audited it then
+//! that knew how to *use* that credential, the seam read + audited it then
 //! dropped it (`identity/consult.rs`). This tool closes that loop: it fetches a
 //! page over HTTPS and, when the calling agent has an `AUTHENTICATED` Identity
 //! Vault connection for the URL's host, the request is made **as the user** by
@@ -15,13 +15,13 @@
 //! Core makes the HTTP request itself, so the decrypted [`SecretState`] is
 //! consumed entirely server-side: it is passed to [`dispatch`] out-of-band (never
 //! through the tool `arguments` the model authored), converted to request headers
-//! here, and dropped. Only the *fetched page* is returned to the model — never the
+//! here, and dropped. Only the *fetched page* is returned to the model, never the
 //! cookie/token. The header values are never logged.
 //!
 //! ## Architecture note (Core-vs-Gateway)
 //!
 //! Deciding *what tools run* is Core, so this provider lives here, registered as a
-//! reserved server name (`web_fetch`) like spider/exa — the `<server>.<tool>` id
+//! reserved server name (`web_fetch`) like spider/exa, the `<server>.<tool>` id
 //! scheme, per-agent allowlist, catalog search, and the single dispatch entry all
 //! work for free. *Whether the credential may be read* stays a Gateway concern,
 //! enforced upstream in `identity::read_credential` before the secret ever reaches

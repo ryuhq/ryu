@@ -1,4 +1,4 @@
-//! `POST /api/cloud/web-search` — the loopback bridge behind the built-in
+//! `POST /api/cloud/web-search`: the loopback bridge behind the built-in
 //! `@ryu/cloud-search` provider of the swappable `web.search` layer.
 //!
 //! The hosted Gateway serves `/v1/web/search` from search accounts Ryu owns and
@@ -180,7 +180,7 @@ fn http_client() -> &'static reqwest::Client {
     })
 }
 
-/// `POST /api/cloud/web-search` — search the web through Ryu Cloud's hosted
+/// `POST /api/cloud/web-search`: search the web through Ryu Cloud's hosted
 /// search, billed to the organization's credit balance.
 #[utoipa::path(
     post,

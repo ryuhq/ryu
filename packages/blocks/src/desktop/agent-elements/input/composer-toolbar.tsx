@@ -373,6 +373,7 @@ export function ComposerToolbar({
 			{rightActions}
 			{onExpand && (
 				<Button
+					appearance="composer-icon"
 					aria-label="Expand composer"
 					disabled={disabled}
 					onClick={onExpand}
@@ -452,7 +453,7 @@ export function ComposerToolbar({
 			className={
 				compact
 					? "contents"
-					: "order-2 flex items-center justify-between gap-2 px-2 pt-0.5 pb-2"
+					: "order-2 flex items-center justify-between gap-2 px-3 pt-1 pb-3"
 			}
 		>
 			{leftCluster}

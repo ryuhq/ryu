@@ -24,7 +24,7 @@ interface CustomProviderFormProps {
 	}) => Promise<void>;
 }
 
-// The "custom OpenAI-compatible provider" affordance — base URL + optional key +
+// The "custom OpenAI-compatible provider" affordance, base URL + optional key +
 // api type + a user-named id → POST /providers, which then surfaces it in the
 // list above like any other provider.
 export function CustomProviderForm({

@@ -159,7 +159,7 @@ pub(super) async fn stream_once(
         )));
     }
     if status == reqwest::StatusCode::UNAUTHORIZED || status == reqwest::StatusCode::FORBIDDEN {
-        // Gated (e.g. HF) — not resolvable by retrying.
+        // Gated (e.g. HF): not resolvable by retrying.
         return Err(StreamErr::Io(format!(
             "remote refused the download (HTTP {}). If this is a gated model, set a \
              Hugging Face token in Settings → Integrations and accept the model terms.",

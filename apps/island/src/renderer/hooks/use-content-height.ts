@@ -46,7 +46,7 @@ export function useContentHeight(): ContentHeight {
 		// Seed synchronously so the pill does not sit at its base height for a frame
 		// while the observer's first callback lands. `offsetHeight`, not
 		// `getBoundingClientRect()`: the content mounts inside a `scale: 0.92` entry
-		// transform, which the rect reflects and the layout box does not — seeding
+		// transform, which the rect reflects and the layout box does not, seeding
 		// from the rect would report ~92% of the natural height and then correct.
 		setHeight(node.offsetHeight);
 	}, []);

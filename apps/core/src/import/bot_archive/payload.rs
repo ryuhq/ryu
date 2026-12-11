@@ -9,13 +9,6 @@ use crate::native_history::ImportedMessage;
 
 use super::*;
 
-/// Conversation import origin. The same origin and conversation id resolve to
-/// the same Ryu conversation, so a second import adds nothing.
-pub const ORIGIN: &str = "import:grok-bot";
-/// Id of the source, recorded in the project folder an import creates.
-pub const SOURCE_ID: &str = "grok-bot";
-/// Name of the source, as shown to the user.
-pub const SOURCE_LABEL: &str = "Grok Bot";
 /// Folder inside a bot's project folder that receives the bot's files.
 pub const FILES_DIR: &str = "files";
 

@@ -19,7 +19,7 @@ export interface EvalStat {
 }
 
 export interface EvalCaseRow {
-	/** Substring-match label already formatted (e.g. "100%") or null for "—". */
+	/** Substring-match label already formatted (e.g. "100%") or null for ", ". */
 	matchLabel: string | null;
 	prompt: string;
 	responseText: string;

@@ -57,6 +57,8 @@
   "Form unpublished. Its public link no longer accepts responses.": "フォームの公開を停止しました。公開リンクでは回答を受け付けなくなります。",
   "Forms": "フォーム",
   "Forms could not connect": "フォームに接続できませんでした",
+  "Forms could not finish that request. Try again.": "フォームはこのリクエストを完了できませんでした。もう一度お試しください。",
+  "Forms isn't running right now. Try again in a moment.": "フォームは現在実行されていません。しばらくしてからもう一度お試しください。",
   "Helper text": "補足テキスト",
   "Insert a question": "質問を挿入",
   "Insert anything": "何でも挿入",

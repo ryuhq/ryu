@@ -36,7 +36,7 @@ export interface StoreCatalogCardProps {
 	 *  the reason lives on the detail page. */
 	deprecated?: boolean;
 	description?: string | null;
-	/** Dim the whole row — the listing exists but cannot be installed here (wrong
+	/** Dim the whole row, the listing exists but cannot be installed here (wrong
 	 *  platform, unmet requirement).
 	 *
 	 *  Dimmed, never HIDDEN. Dropping the row answers "why can I not find X?" with
@@ -46,7 +46,7 @@ export interface StoreCatalogCardProps {
 	 *  A boolean rather than a `className` passthrough on purpose: three card
 	 *  components dim for this reason and they must dim by the same amount, so the
 	 *  value lives once in `UNAVAILABLE_ROW_CLASS`. There is also no `className`
-	 *  prop here to widen — the row's geometry is the component's, not a caller's.
+	 *  prop here to widen, the row's geometry is the component's, not a caller's.
 	 *
 	 *  It does NOT gate pointer events: an unavailable listing is still worth
 	 *  opening to read why. */
@@ -58,7 +58,7 @@ export interface StoreCatalogCardProps {
 	/** Mark a hosted provider and its public swappable capability layers. */
 	external?: boolean;
 	/** A real destination for the row. Set it and the stretched click target is an
-	 *  <a href>, which is what keeps the web store's listings crawlable — the web
+	 *  <a href>, which is what keeps the web store's listings crawlable, the web
 	 *  cards this replaced were anchors, and swapping them for JS navigation would
 	 *  have stripped every item link off /marketplace. Unset (the desktop, whose
 	 *  click opens an in-process preview panel) and the target is a <button>. */
@@ -66,7 +66,7 @@ export interface StoreCatalogCardProps {
 	/** Legacy fallback glyph. Accepted so the ~15 call sites that pass one keep
 	 *  compiling, but NOT rendered: an item with no `iconId`/`iconUrl`/`brandIcon`
 	 *  gets the generative tile seeded from its id, which is specific to the item
-	 *  where a generic glyph is not. It has never rendered — the old inline square
+	 *  where a generic glyph is not. It has never rendered, the old inline square
 	 *  reached for it only in the branch where the avatar already won. Optional now
 	 *  rather than required, so a new call site is not made to hand over a node that
 	 *  goes nowhere; the existing callers that pass one still compile. */
@@ -83,7 +83,7 @@ export interface StoreCatalogCardProps {
 	iconUrl?: string | null;
 	iconUrlDark?: string | null;
 	layers?: CatalogLayer[] | null;
-	/** The listing's NAMESPACE (`@ryu/crm`, `owner/repo`) — its public scoped id.
+	/** The listing's NAMESPACE (`@ryu/crm`, `owner/repo`), its public scoped id.
 	 *  Set it to give the row the heart control. Deliberately a separate prop from
 	 *  `seedId` (which only seeds the generative avatar) and NOT derived from any
 	 *  internal row id: likes are keyed on the namespace so a community/GitHub
@@ -105,7 +105,7 @@ export interface StoreCatalogCardProps {
 	/** Fires on activation. Required when there is no {@link href}; alongside one it
 	 *  is an extra side effect (analytics, tab state) and must not preventDefault. */
 	onClick?: () => void;
-	/** The PUBLISHING ORGANIZATION is identity-verified — the blue check beside the
+	/** The PUBLISHING ORGANIZATION is identity-verified, the blue check beside the
 	 *  name. One of THREE separate axes, never to be merged: `reviewed` is "did Ryu
 	 *  vet this listing's CODE" (the amber "Not reviewed by Ryu" notice),
 	 *  `verification` is "did the manifest SIGNATURE verify" (install trust, and
@@ -117,7 +117,7 @@ export interface StoreCatalogCardProps {
 	orgVerified?: boolean;
 	/** The org's verification tier, used only as a qualifier in the badge's label.
 	 *  Camel-cased like every other prop even though the card payload spells it
-	 *  `org_verified_tier` — props are camelCase regardless of the wire's casing. */
+	 *  `org_verified_tier`, props are camelCase regardless of the wire's casing. */
 	orgVerifiedTier?: string | null;
 	/** Optional publisher identity/action row, supplied by the host surface. */
 	publisher?: ReactNode;
@@ -128,19 +128,19 @@ export interface StoreCatalogCardProps {
 	publisherVerification?: VerificationDetails | null;
 	/** Ryu's human code review of an app listing; independent of org identity. */
 	reviewed?: boolean;
-	/** Stable seed for the placeholder dither avatar — the item's unique id
+	/** Stable seed for the placeholder dither avatar, the item's unique id
 	 *  (`namespace/name`, a model/skill id, …) when available, else the name. */
 	seedId?: string | null;
 	/** Paint the seeded generative tile behind the item's art when it declares no
 	 *  plate of its own. Set on community listings, whose repos rarely declare a
-	 *  wash — see {@link AppIcon.seedPlate}. */
+	 *  wash, see {@link AppIcon.seedPlate}. */
 	seedPlate?: boolean;
 	selected?: boolean;
 	/** How finished this listing is ("alpha", "beta", …). Absent/stable renders
-	 *  nothing — a finished listing must not sprout a badge. */
+	 *  nothing, a finished listing must not sprout a badge. */
 	stability?: string | null;
 	/** A theme listing's own palette. Painted as the icon square (bg/surface/primary
-	 *  bars) instead of a dither avatar when the item ships no art — the same swatch
+	 *  bars) instead of a dither avatar when the item ships no art, the same swatch
 	 *  the Appearance tab's preset picker shows. */
 	themePreview?: CardThemePreview | null;
 }

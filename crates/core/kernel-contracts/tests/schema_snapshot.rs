@@ -1,6 +1,6 @@
 //! Blessed-file guard for the checked-in `manifest.json` JSON Schema.
 //!
-//! The crate itself stays pure data (no I/O — the runtime charter); tests are
+//! The crate itself stays pure data (no I/O, the runtime charter); tests are
 //! allowed I/O, so this integration test is where the schema file lives its
 //! lifecycle. `schemas/plugin-manifest.schema.json` is the artifact downstream
 //! tooling consumes (the TS SDK's `generate:contracts` codegen reads it), so it

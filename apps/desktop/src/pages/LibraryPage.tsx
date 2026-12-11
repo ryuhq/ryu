@@ -1,4 +1,4 @@
-// Unified Library page — the single browsing surface for everything the app
+// Unified Library page: the single browsing surface for everything the app
 // holds (agents, workflows, chats, spaces, teams, meetings, channels,
 // identities) PLUS every collection an app registers, modelled on the Store
 // shell (`StorePage`). One inline row of section tabs switches collections
@@ -28,6 +28,7 @@ import type {
 	ViewMode,
 } from "@ryu/blocks/desktop/view-toggle.tsx";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { withCompanionIcons } from "@/src/components/library/page/companion-library-icons.tsx";
 import { LibraryCollectionBody } from "@/src/components/library/page/library-collection-body.tsx";
 import { LibraryItemDialogs } from "@/src/components/library/page/library-item-dialogs.tsx";
 import { LibraryPageChrome } from "@/src/components/library/page/library-page-chrome.tsx";
@@ -78,7 +79,7 @@ import { useCreateAgentDialog } from "@/src/store/useCreateAgentDialog.ts";
 /**
  * Library entry point. The Memory section renders a bespoke management surface
  * (its items don't fit the shared card/grid machinery), so it's dispatched to
- * `MemoryLibrary` before the collection shell — keeping the collection hooks
+ * `MemoryLibrary` before the collection shell, keeping the collection hooks
  * below unconditional.
  */
 export default function LibraryPage(props: { initialSection?: string }) {
@@ -213,7 +214,7 @@ function LibraryCollections({
 		mcpLoading,
 		removedProjects,
 		sandboxBackendsLoading,
-		sidebarItemsBySection,
+		sidebarItemsBySection: librarySidebarItems,
 		sidebarSectionLoading,
 	} = useLibrarySidebarItems({
 		activateTab,
@@ -229,6 +230,17 @@ function LibraryCollections({
 		setEngineDetailId,
 		tabs,
 	});
+	// Library > Apps rows paint each app's own manifest glyph, else the generic one.
+	const sidebarItemsBySection = useMemo(
+		() => ({
+			...librarySidebarItems,
+			companions: withCompanionIcons(
+				librarySidebarItems.companions,
+				companions
+			),
+		}),
+		[librarySidebarItems, companions]
+	);
 	const skillRelationsEnabled = section === "skills" && view === "graph";
 	const skillRelations = useSkillRelations({
 		agents,
@@ -369,7 +381,7 @@ function LibraryCollections({
 
 	// A custom-surface section (Tools) brings its own search, filters and empty
 	// states, so the shell's search box and collection toolbar are omitted rather
-	// than rendered dead beside them — two search fields on one screen is the exact
+	// than rendered dead beside them, two search fields on one screen is the exact
 	// kind of duplication that made this area feel bolted together.
 	const customSurface = CUSTOM_SURFACE_SECTIONS.has(section);
 	const collectionView: ViewMode =
@@ -394,7 +406,7 @@ function LibraryCollections({
 		<div className="flex h-full flex-col overflow-hidden">
 			{/* Page chrome, inline and in the order it works: the library-wide search
 			    (with the collection's own controls beside it), then the tabs. No
-			    floating bar — the tab list is open-ended (every app may register a
+			    floating bar, the tab list is open-ended (every app may register a
 			    collection), so it scrolls in the page flow.
 
 			    There is no section TITLE. It restated the pill that was already

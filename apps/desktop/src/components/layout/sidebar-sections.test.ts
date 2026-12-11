@@ -24,7 +24,7 @@ import {
 
 // The order reconciliation is the load-bearing bit: it runs against whatever a
 // user persisted on an older build, and losing their layout is a silent, per-user
-// regression nobody reports. These cover the three ways a stored order drifts —
+// regression nobody reports. These cover the three ways a stored order drifts,
 // it IS an old default (migrate), it is customised (preserve), or it names a
 // section this build has never heard of (an app's, or a retired built-in).
 
@@ -75,7 +75,7 @@ describe("section vocabulary", () => {
 describe("reconcileSectionOrder", () => {
 	it("migrates a stored order that is exactly a legacy default", () => {
 		// Verbatim copy of the first legacy snapshot (pinned still at the bottom,
-		// no `companions`) — a user who never customised anything on that build.
+		// no `companions`), a user who never customised anything on that build.
 		const legacy = [
 			"tabs",
 			"agents",
@@ -99,7 +99,7 @@ describe("reconcileSectionOrder", () => {
 	});
 
 	it("migrates the pre-bottom-apps default (plugins/apps still in the middle)", () => {
-		// The default persisted before `plugins`/`companions` moved to the bottom —
+		// The default persisted before `plugins`/`companions` moved to the bottom,
 		// a user who never customised anything on that build.
 		const legacy = [
 			"tabs",
@@ -126,7 +126,7 @@ describe("reconcileSectionOrder", () => {
 
 	it("migrates the pre-apps-under-agents default (Apps still at the bottom)", () => {
 		// The default persisted before `companions` (Apps) moved up beneath `agents`,
-		// leaving `plugins` alone at the bottom — a user who never customised
+		// leaving `plugins` alone at the bottom, a user who never customised
 		// anything on that build. Without this snapshot every existing install reads
 		// as "customised" and keeps Apps at the bottom forever.
 		const legacy = [
@@ -159,7 +159,7 @@ describe("reconcileSectionOrder", () => {
 	});
 
 	it("preserves a customised order verbatim", () => {
-		// Archived dragged to the top — nothing missing, nothing unknown.
+		// Archived dragged to the top, nothing missing, nothing unknown.
 		const customised: SectionKey[] = [
 			"archived",
 			...DEFAULT_SECTION_ORDER.filter((k) => k !== "archived"),
@@ -183,7 +183,7 @@ describe("reconcileSectionOrder", () => {
 		const result = reconcileSectionOrder(stored);
 		expect(result[1]).toBe(appKey);
 		// The app's section survives even though the shell has no built-in entry for
-		// it — that is the whole point of the `plugin:` seam.
+		// it, that is the whole point of the `plugin:` seam.
 		expect(result).toHaveLength(DEFAULT_SECTION_ORDER.length + 1);
 	});
 

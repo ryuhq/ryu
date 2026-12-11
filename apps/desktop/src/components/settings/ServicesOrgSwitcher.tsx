@@ -32,8 +32,8 @@ import { queryClient as appQueryClient } from "@/src/lib/query-client.ts";
  * group, directly above Billing.
  *
  * WHY IT IS HERE AND NOT IN THE TABS. Billing, Referrals, Teams and Credits are
- * all ORG-SCOPED — each resolves its org from the session's active organization
- * — but not one of them printed WHICH org it was showing. A user in two
+ * all ORG-SCOPED, each resolves its org from the session's active organization
+ * but not one of them printed WHICH org it was showing. A user in two
  * workspaces read four screens of numbers with no way to tell whose they were,
  * and no way to change it without leaving for the web dashboard. Putting the
  * control at the head of the group makes the scope a property of the whole
@@ -43,7 +43,7 @@ import { queryClient as appQueryClient } from "@/src/lib/query-client.ts";
  * SWITCHING IS A SERVER MUTATION, not local state: `set-active` rewrites
  * `activeOrganizationId` on the session row that every org-scoped route already
  * reads. That is also why the whole query cache is dropped afterwards rather
- * than a hand-picked list of keys invalidated — the switch changes the meaning
+ * than a hand-picked list of keys invalidated, the switch changes the meaning
  * of every org-scoped response in flight, and enumerating them here would leave
  * the next org-scoped tab someone adds silently stale.
  *
@@ -55,7 +55,7 @@ import { queryClient as appQueryClient } from "@/src/lib/query-client.ts";
  * paint. Dropping both is the only version of "everything org-scoped" that is
  * actually everything.
  *
- * Neither drop can reach the surfaces that are not queries at all — the wallet
+ * Neither drop can reach the surfaces that are not queries at all, the wallet
  * balance, the auto-recharge and low-balance cards are plain state behind an
  * effect. Those re-run because `useActiveOrgId()` is one of their effect
  * dependencies, and its key is dropped here like any other. Every one of them
@@ -67,7 +67,7 @@ import { queryClient as appQueryClient } from "@/src/lib/query-client.ts";
  * else is touched, because it is the key half of every org-keyed query here. An
  * invalidation that runs while those queries are still mounted under the
  * PREVIOUS org's id refetches them under that id and stores the new org's answer
- * there — so switching back a minute later is served the wrong org's numbers
+ * there, so switching back a minute later is served the wrong org's numbers
  * from cache, which is the exact flash the keys were added to remove.
  */
 
@@ -112,8 +112,8 @@ export function ServicesOrgSwitcher() {
 			//    above on why this is a blanket invalidation, and why it is two of
 			//    them. Only the DIALOG's client is awaited: the spinner on this
 			//    trigger is a promise about the tabs directly below it, and the
-			//    app-wide client backs the whole shell — catalogs, model lists, node
-			//    reads — so awaiting it would hold the switcher disabled until the
+			//    app-wide client backs the whole shell, catalogs, model lists, node
+			//    reads, so awaiting it would hold the switcher disabled until the
 			//    slowest unrelated query in the app resolved.
 			//    A failed refetch lands in each query's own error state.
 			appQueryClient.invalidateQueries().catch(() => undefined);
@@ -121,7 +121,7 @@ export function ServicesOrgSwitcher() {
 
 			// 3. Sweep what the switch left behind: the entries left under the
 			//    PREVIOUS org's key once the tabs re-keyed onto the new one. Nothing
-			//    observes them, so nothing on screen changes — but they survive the
+			//    observes them, so nothing on screen changes, but they survive the
 			//    default 5-minute gcTime, and a switch BACK inside that window would
 			//    be served from them. Restricted to `inactive` for that reason (a
 			//    live query must reload, not disappear) and to the DIALOG's client,
@@ -150,14 +150,14 @@ export function ServicesOrgSwitcher() {
 	// workspace IS the user, so it wears the user's own avatar; a real org wears
 	// its uploaded logo; and anything without one falls back to the generative
 	// dither avatar seeded by ID, so renaming an org does not change its picture.
-	// The point of routing through `EntityAvatar` at all is that fallback — the
+	// The point of routing through `EntityAvatar` at all is that fallback, the
 	// stock building glyph this replaced was identical for every workspace, which
 	// is the one thing a workspace picker must not be.
 	//
 	// `?? org.logo` in the personal branch is insurance against the one hole
 	// `resolvePersonalOrgId` documents: a user invited into a company org BEFORE
-	// they ever signed in has no personal org, so their earliest membership — and
-	// therefore their `isPersonal` — is that company. Falling through to the logo
+	// they ever signed in has no personal org, so their earliest membership, and
+	// therefore their `isPersonal`, is that company. Falling through to the logo
 	// means a misclassification degrades to showing the company's real picture
 	// rather than suppressing it in favour of a personal avatar.
 	const avatarFor = (org: OrgListEntry) =>
@@ -216,8 +216,8 @@ export function ServicesOrgSwitcher() {
 								}}
 							>
 								{/* The role is the fact that decides what the tabs below will let
-							    this person DO — an org they are a plain member of shows the
-							    same billing screen with every control disabled — so it is
+							    this person DO, an org they are a plain member of shows the
+							    same billing screen with every control disabled, so it is
 							    worth the line it costs. */}
 								<span className="me-1 flex size-4 shrink-0 items-center justify-center">
 									{org.id === activeId ? (

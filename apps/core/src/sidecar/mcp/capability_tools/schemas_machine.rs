@@ -6,7 +6,7 @@ use super::*;
 
 pub(super) fn schema_browser_navigate() -> Value {
     // Deliberately NO `tab_id`. The verb means "open this URL in a new tab and tell
-    // me which tab that is" — the cold-start move an agent actually needs, and the
+    // me which tab that is", the cold-start move an agent actually needs, and the
     // one every browser provider can serve. Re-pointing an EXISTING tab was dropped
     // from the contract because a declarative provider tool has a single static URL
     // and cannot branch between "open" and "navigate" routes; advertising an
@@ -25,7 +25,7 @@ pub(super) fn schema_browser_navigate() -> Value {
 pub(super) fn schema_browser_tab_only() -> Value {
     // `tab_id` is REQUIRED, not "omit for the active tab". A declarative provider
     // tool interpolates it into a static URL path, so omitting it is a hard error
-    // rather than a fall back to some active tab — and providers have no shared
+    // rather than a fall back to some active tab, and providers have no shared
     // notion of an active tab anyway. Call `browser.tabs` or `browser.navigate`
     // first; both return the id.
     json!({
@@ -192,7 +192,7 @@ pub(super) fn schema_computer_capture() -> Value {
     // provider knows how; advertising a som/ax/screenshot choice that providers
     // silently ignore is worse than not offering it, because the model cannot tell
     // from the result which mode it actually got. (Ghost, the only provider today,
-    // always returns set-of-mark output — an image plus an indexed element list.)
+    // always returns set-of-mark output, an image plus an indexed element list.)
     json!({ "type": "object", "properties": {}, "additionalProperties": false })
 }
 

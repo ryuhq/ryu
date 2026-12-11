@@ -9,7 +9,7 @@ import { z } from "zod";
 // variant carries scalars only (ids, enum literals, counts, booleans). There is
 // no free-text / content field anywhere, so the data plane physically cannot feed
 // a prompt, a completion, a file path, or any agent content into analytics. If you
-// add an event, keep this invariant — no open `string` that is not an id/enum, no
+// add an event, keep this invariant, no open `string` that is not an id/enum, no
 // `Record<string, unknown>`, no catch-all.
 //
 // Privacy posture (matches the web provider + the §6 defaults):
@@ -18,11 +18,11 @@ import { z } from "zod";
 //   - Opt-out gate (the load-bearing AC): emit() is a no-op unless BOTH a PostHog
 //     key is configured AND the in-memory enabled flag is true. The flag is flipped
 //     live by setAnalyticsEnabled() from the Privacy settings toggle, which also
-//     opt_out/opt_in's the PostHog client — so toggling off stops egress
+//     opt_out/opt_in's the PostHog client, so toggling off stops egress
 //     immediately, without waiting on an async Core re-read.
 //   - EU Cloud host by default (IP capture off project-side).
 //   - A local egress audit log (a small localStorage ring buffer) records exactly
-//     what was sent — the Zed "open telemetry log" idea — and is itself
+//     what was sent (the Zed "open telemetry log" idea) and is itself
 //     content-free since it only holds the typed props.
 //
 // Nothing hardcoded: the PostHog key/host come from VITE_POSTHOG_KEY /
@@ -59,7 +59,7 @@ const MAX_EGRESS_LOG_ENTRIES = 200;
 
 /**
  * Every analytics event the desktop shell may send. Discriminated on `event`.
- * Props are scalars only (ids / enum literals / counts / booleans) — there is no
+ * Props are scalars only (ids / enum literals / counts / booleans), there is no
  * content field, by design.
  */
 export type AnalyticsEvent =
@@ -145,7 +145,7 @@ export const ANALYTICS_EVENT_CATALOG = {
 	},
 	onboarding_agent_catalog_failed: {
 		description:
-			"Onboarding could not read the agent catalog, so the 'Add your agents' step fell back to its curated list.",
+			"Onboarding could not read the agent catalog during setup. Nothing is shown; the bot editor reads the catalog again.",
 		props: ["reason"],
 	},
 } satisfies Record<
@@ -360,7 +360,7 @@ function scheduleLoad(key: string): void {
 
 /**
  * Initialize PostHog once. Safe to call when no key is set (graceful no-op). The
- * install id is the bootstrap distinct id, and identify() is never called — events
+ * install id is the bootstrap distinct id, and identify() is never called, events
  * stay anonymous and account-unlinked. The SDK itself loads only when the first
  * event is tracked, once the main thread is idle.
  */

@@ -8,8 +8,8 @@ use super::*;
 ///
 /// ## Every verb here is served by at least one shipped provider
 ///
-/// That was not true when the table was written — six verbs were forward-declared
-/// placeholders — and the gap was not a design problem but a GRAMMAR one: the binding
+/// That was not true when the table was written, six verbs were forward-declared
+/// placeholders, and the gap was not a design problem but a GRAMMAR one: the binding
 /// language could rename keys and array-wrap a scalar, so any provider whose request
 /// body was an array of objects (Mem0's `messages: [{role, content}]`) was unbindable
 /// in principle. `arg_template` closed it, and the browser sidecar gained real

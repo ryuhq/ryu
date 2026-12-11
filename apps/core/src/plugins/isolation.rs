@@ -1,4 +1,4 @@
-//! Which installed plugins actually run sandboxed — and which run with full host
+//! Which installed plugins actually run sandboxed, and which run with full host
 //! access, on whose authority.
 //!
 //! Ryu runs plugin code on lanes with **very different** isolation strength, and
@@ -11,7 +11,7 @@
 //!   bare program names the manifest's `run` list and capability shims name. See
 //!   `ryu_tool_exec`'s `js_backend`.
 //! - The **browser lane** (a plugin's `ui_code` bundle) renders in an iframe with
-//!   `sandbox="allow-scripts"` and no `allow-same-origin` — browser-enforced.
+//!   `sandbox="allow-scripts"` and no `allow-same-origin`, browser-enforced.
 //! - The **native lane** (manifest `sidecars`, `mcp_servers`) has **no enforcement
 //!   mechanism at all**. `crate::sidecar::manifest_sidecar` says so in as many
 //!   words: a declared `permissions` set is "RECORDED BUT NOT OS-ENFORCED … the
@@ -24,9 +24,9 @@
 //! These are kept as separate fields on purpose, and must never be collapsed into
 //! one "unsandboxed" badge:
 //!
-//! - [`Enforcement::Unenforceable`] — the lane has no mechanism. **Nobody chose
+//! - [`Enforcement::Unenforceable`]: the lane has no mechanism. **Nobody chose
 //!   this.** It is a statement about Ryu, not about the plugin or the user.
-//! - [`HostAccess::Permitted`] — the lane runs with host access and a trust basis
+//! - [`HostAccess::Permitted`]: the lane runs with host access and a trust basis
 //!   says that is allowed.
 //!
 //! If the two ever render as one badge, then the day OS-level sandboxing lands for
@@ -66,17 +66,17 @@ use crate::plugin_manifest::PluginManifest;
 /// The catalog source id of the first-party Ryu marketplace. Items served by this
 /// source went through the publish boundary in `packages/api/src/routers/
 /// marketplace.ts` (caps, review state, signature verification, channel
-/// derivation) — which is what makes it a usable trust signal at all.
+/// derivation), which is what makes it a usable trust signal at all.
 pub const OFFICIAL_MARKETPLACE_SOURCE_ID: &str = "ryu-marketplace";
 
 /// Preference key: the user's explicit list of plugin ids allowed to run
-/// host-access lanes. **Not** a bypass — an id here is only honoured when its
+/// host-access lanes. **Not** a bypass, an id here is only honoured when its
 /// captured provenance already vouches for the publisher. See
 /// [`TrustPolicy::resolve_trust`].
 pub const TRUSTED_IDS_PREF: &str = "ryu:plugins-trusted-ids";
 
 /// Preference key: when truthy, a plugin whose host-access lane has no trust basis
-/// is refused rather than merely reported. **Default off** — turning it on is a
+/// is refused rather than merely reported. **Default off**, turning it on is a
 /// tightening that can stop an already-installed sideloaded app from running, so
 /// it is the user's call, not a silent upgrade.
 pub const REQUIRE_TRUST_PREF: &str = "ryu:plugins-require-trust-for-host-access";
@@ -125,10 +125,10 @@ pub enum Enforcement {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum LaneKind {
-    /// `contributes.turn_hooks[]` — a JS fragment spliced into an async IIFE and
+    /// `contributes.turn_hooks[]`: a JS fragment spliced into an async IIFE and
     /// run in the JS sandbox on the turn boundary.
     TurnHook,
-    /// `provides[].tools.<verb>.adapter` — a capability adapter body, same lane.
+    /// `provides[].tools.<verb>.adapter`: a capability adapter body, same lane.
     CapabilityAdapter,
     /// The plugin's `ui_code` bundle, rendered in a `sandbox="allow-scripts"`
     /// iframe without `allow-same-origin`.
@@ -178,7 +178,7 @@ pub struct LaneReport {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "basis", rename_all = "snake_case")]
 pub enum TrustBasis {
-    /// Compiled into the Core binary. Descriptive, not a grant — see the module
+    /// Compiled into the Core binary. Descriptive, not a grant, see the module
     /// docs.
     SystemPlugin,
     /// The publishing organization carries the marketplace identity check.
@@ -220,7 +220,7 @@ pub enum HostAccess {
 ///
 /// `None` on a [`crate::plugins::PluginRecord`] means the column predates this
 /// feature or the install path never supplied it. That reads as **untrusted**,
-/// never as trusted-by-default — see [`TrustPolicy::resolve_trust`] and its test.
+/// never as trusted-by-default, see [`TrustPolicy::resolve_trust`] and its test.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PluginProvenance {
     /// Catalog source that served the install (`ryu-marketplace`, `github-topic`, …).
@@ -249,7 +249,7 @@ pub struct PluginProvenance {
     #[serde(default)]
     pub builtin: bool,
     /// RFC3339 capture time, so a future staleness policy can expire a capture
-    /// without a schema change (revocation is not retroactive — see module docs).
+    /// without a schema change (revocation is not retroactive, see module docs).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub captured_at: Option<String>,
 }
@@ -380,7 +380,7 @@ pub fn lanes_of(manifest: &PluginManifest) -> Vec<LaneReport> {
     for sidecar in &manifest.sidecars {
         // Every process kind lands on the same verdict. A `node` sidecar is gated
         // behind the experimental-plugin-runtime flag, but that gate decides
-        // whether it spawns — not what it can reach once it has.
+        // whether it spawns, not what it can reach once it has.
         let runtime = match &sidecar.process {
             SidecarProcess::Binary(_) => "binary",
             SidecarProcess::Python(_) => "python",
@@ -431,7 +431,7 @@ pub fn lanes_of(manifest: &PluginManifest) -> Vec<LaneReport> {
 }
 
 /// Build the isolation report for one installed plugin. Pure over persisted facts
-/// — no network, no clock, no process state.
+/// no network, no clock, no process state.
 #[must_use]
 pub fn resolve(
     manifest: &PluginManifest,

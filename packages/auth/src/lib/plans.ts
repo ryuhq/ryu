@@ -1,6 +1,6 @@
 /**
  * Plan catalog: the single source of truth for Ryu's subscription / license
- * plans (epic #496 — Ryu Cloud + organization pricing, Unit 0).
+ * plans (epic #496, Ryu Cloud + organization pricing, Unit 0).
  *
  * CLAUDE.md placement rule (§1): "what is allowed, shared, measured, or paid
  * for" is control-plane. Plans decide *what a user is entitled to* (desktop
@@ -53,8 +53,8 @@
  * `CreditWallet.balanceMicroUsd`.
  *
  * Usage that debits at cost is BOTH model tokens (reason `gateway_usage`,
- * OpenRouter pass-through) AND tool calls. Composio is not free — it charges per
- * action execution — so each executed `composio.*` tool call debits the wallet
+ * OpenRouter pass-through) AND tool calls. Composio is not free, it charges per
+ * action execution, so each executed `composio.*` tool call debits the wallet
  * at cost under reason `composio`, separately from the token debit. The managed
  * gateway meters tool calls and the per-call rate is provisioned per managed node
  * (`GATEWAY_CREDITS_COST_PER_TOOL_CALL_MICRO_USD`); builtin/MCP/app tools are free.

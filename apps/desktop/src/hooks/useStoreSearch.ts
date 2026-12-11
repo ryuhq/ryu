@@ -1,8 +1,8 @@
 // apps/desktop/src/hooks/useStoreSearch.ts
 //
 // Store-wide search for the desktop Store shell (apps/desktop/src/pages/StorePage).
-// One debounced query fans out across every searchable realm at once — Plugins,
-// Models, Skills, MCP, and Agents — and returns the matches grouped per realm so
+// One debounced query fans out across every searchable realm at once, Plugins,
+// Models, Skills, MCP, and Agents, and returns the matches grouped per realm so
 // the shell can render one sectioned result view (a header per realm) instead of
 // making the user pick a tab first. Engines are excluded: that section is a
 // curated, modality-grouped layout with no searchable card list.
@@ -228,13 +228,13 @@ export function useStoreSearch(query: string) {
 		// discriminator, and fall back to the legacy "ships a Companion runnable"
 		// derivation only for an older wire that predates `type`.
 		//
-		// Preferring `type` is not a nicety — it is the whole rule. An app claims a
+		// Preferring `type` is not a nicety, it is the whole rule. An app claims a
 		// UI DESTINATION, and Core's `manifest_declares_destination` reads three
 		// keys for that (a companion runnable, a `contributes.dock_panels` entry in
 		// any panel mode, or a top-level `contributes.sidebar_buttons[].target`).
 		// `kinds` carries only the first of the three, so deriving here filed
 		// Browser, Simulator, CRM, UGC, Dashboards, Drafts and Mission Control into
-		// the Plugins realm while the Store tabs — which do read `type` — showed
+		// the Plugins realm while the Store tabs (which do read `type`) showed
 		// them under Apps. Same rule, one source; see `isCompanionApp` in
 		// packages/marketplace/src/catalog/apps-catalog-section.tsx.
 		const installedIds = new Set(

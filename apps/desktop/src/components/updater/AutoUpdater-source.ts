@@ -19,13 +19,13 @@ import { isLocalNode } from "@/src/store/useNodeStore.ts";
  *
  * - a LOCAL node answered. The verdict is replayed hours later without a
  *     re-check, so a remote node's `tag` would let it choose which signed Ryu
- *     build lands on this machine — the exposure `canPinInstall` exists to
+ *     build lands on this machine, the exposure `canPinInstall` exists to
  *     deny. The live "Update now" path is not exposed the same way: it resolves
  *     the static feed, which always yields genuine-latest whatever a node says.
  * - a `tag`. Without one there is nothing to pin to, and the install would
  *     fall through to the static feed and deliver whatever is newest at 03:00.
  * - a FIXED channel. `nightly` / `canary` are rolling pointers, so pinning to
- *     one installs whatever it holds at the window — the unpinned behaviour
+ *     one installs whatever it holds at the window, the unpinned behaviour
  *     with extra steps.
  *
  * Exported so the surface can hide the offer rather than fail at the window.
@@ -117,7 +117,7 @@ export async function prepareUpdate(
 /**
  * Whether a clamped verdict may be installed by pinning to `verdict.tag`.
  *
- * Every input is a fact the CLIENT owns — never a flag the node asserted.
+ * Every input is a fact the CLIENT owns, never a flag the node asserted.
  * `checkForUpdate` accepts an arbitrary node URL, so a hostile or compromised
  * node could otherwise choose which signed Ryu build lands on this machine, and
  * signature verification does not help when the attacker is picking among
@@ -140,14 +140,14 @@ function canPinInstall(
 	// construction (Core only waives to a marked release newer than the window),
 	// so the at-or-before test below is its exact complement: without this
 	// allowance the waiver could never install and the whole escape hatch would be
-	// inert — a lapsed owner would never receive a security fix.
+	// inert, a lapsed owner would never receive a security fix.
 	//
 	// This is the one node-asserted input we accept, and the exposure is bounded:
 	// the pin resolves to `releases/download/<tag>/…` on Ryu's own repo, the tag
 	// charset is validated in Rust, minisign verification is unchanged, and
 	// tauri-plugin-updater refuses any version not strictly newer than the running
 	// one. So a hostile node can at most choose among genuinely signed Ryu
-	// releases newer than the current build — it cannot downgrade or substitute.
+	// releases newer than the current build, it cannot downgrade or substitute.
 	const withinWindow =
 		Number.isFinite(publishedAtMs) &&
 		cutoffMs !== null &&
@@ -157,7 +157,7 @@ function canPinInstall(
 		(withinWindow || verdict.cutoff_waived_for_security === true) &&
 		tag !== "" &&
 		// A rolling pointer (`nightly` / `canary`) does not identify a specific
-		// build, so pinning to it is meaningless — it would install whatever the
+		// build, so pinning to it is meaningless, it would install whatever the
 		// pointer currently holds.
 		channel !== "nightly" &&
 		channel !== "canary"

@@ -287,7 +287,7 @@ export interface UpdateMcpServerResult {
  * into `~/.ryu/state/mcp.json` and reloads the registry so the server and its tools
  * appear immediately in GET /api/mcp/servers and GET /api/mcp/tools.
  *
- * A non-2xx response carries `{ ok: false, error }` — surfaced inline in the
+ * A non-2xx response carries `{ ok: false, error }`, surfaced inline in the
  * form rather than thrown, consistent with `callMcpTool`.
  */
 export async function createMcpServer(
@@ -416,7 +416,7 @@ export async function deleteMcpServer(
 
 /**
  * Invoke a Ghost computer-use action through Core's MCP path.
- * An `agentId` whose allowlist includes the Ghost server must be supplied —
+ * An `agentId` whose allowlist includes the Ghost server must be supplied,
  * Core will deny the call otherwise (fail-closed per the allowlist rules).
  *
  * This is the entry point for the Companion overlay "do it" button. The caller

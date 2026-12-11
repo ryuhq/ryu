@@ -5,8 +5,8 @@ import { pluginSidebarSpec } from "@/src/lib/api/plugin-contribution-specs.ts";
 // doesn't hardcode them: every `sidebar_buttons` entry becomes a navigate command,
 // and every `sidebar_sections` entry's live items (meeting notes, canvas docs, …)
 // become searchable rows under the section's name. The section fetch reuses the
-// exact declarative pattern the sidebar's DynamicSidebarSection uses — `toTarget`
-// → authed `fetch(apiUrl(...))` → `sourceItemsFromResponse` — so a section that
+// exact declarative pattern the sidebar's DynamicSidebarSection uses, `toTarget`
+// → authed `fetch(apiUrl(...))` → `sourceItemsFromResponse`, so a section that
 // lists in the sidebar is searchable in the palette with zero extra wiring.
 
 import {
@@ -36,13 +36,13 @@ export interface ContributedSectionItems {
 	itemTarget?: string;
 	plugin: string;
 	sectionId: string;
-	/** The section's display name — becomes the command group heading. */
+	/** The section's display name, becomes the command group heading. */
 	title: string;
 }
 
 /**
  * Fetch the live items of every app-contributed sidebar section, so the command
- * palette can search them. `enabled` gates the network — pass the palette's open
+ * palette can search them. `enabled` gates the network, pass the palette's open
  * state so nothing fetches until the user opens it. Results are cached (staleTime)
  * so reopening is instant.
  */

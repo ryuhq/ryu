@@ -159,11 +159,7 @@ function SiblingMenu({
 				data-crumb-stop=""
 				data-testid="crumb-siblings"
 			>
-				<HugeiconsIcon
-					className="size-3.5"
-					icon={ArrowDown01Icon}
-					strokeWidth={2}
-				/>
+				<HugeiconsIcon className="size-3.5" icon={ArrowDown01Icon} />
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="start" className="max-w-72" side="bottom">
 				{crumb.siblings.map((sibling) => (

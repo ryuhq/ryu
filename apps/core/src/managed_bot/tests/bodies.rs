@@ -218,7 +218,7 @@ fn claim_status_maps_pending_ready_and_unknown() {
 
     // A ready with no token is a protocol bug, not a pairing to celebrate.
     assert!(claim_status_from_body(&json!({ "status": "ready", "bot_id": 1 })).is_err());
-    // An unknown status must NOT degrade to "pending" — that is an infinite poll.
+    // An unknown status must NOT degrade to "pending", that is an infinite poll.
     assert!(claim_status_from_body(&json!({ "status": "banana" })).is_err());
     assert!(claim_status_from_body(&json!({})).is_err());
 }

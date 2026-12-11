@@ -73,8 +73,8 @@ pub(crate) async fn call_side_model_with_provider(
 
 /// The OpenAI chat body for a side-model call. With no images the user turn
 /// stays a plain string (the long-standing wire shape every provider accepts).
-/// With images it becomes OpenAI content parts — the text first, then one
-/// `image_url` part per image — which the Gateway already translates for
+/// With images it becomes OpenAI content parts, the text first, then one
+/// `image_url` part per image, which the Gateway already translates for
 /// Anthropic, Bedrock, Gemini and OpenRouter. A model that cannot read images
 /// answers with the Gateway's own error rather than silently ignoring them.
 pub(crate) fn side_model_payload(

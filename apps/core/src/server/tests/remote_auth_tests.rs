@@ -51,7 +51,7 @@ fn exposed_core_requires_a_real_token() {
 
 /// A 256-bit token this machine minted secures a plain non-loopback bind
 /// perfectly well. Refusing here would be a regression with no security gain
-/// — the mesh's shared-secret assumption is what a mint actually breaks, and
+/// the mesh's shared-secret assumption is what a mint actually breaks, and
 /// that is gated separately below.
 #[test]
 fn non_loopback_bind_accepts_a_self_minted_token() {
@@ -80,7 +80,7 @@ fn non_loopback_bind_accepts_a_self_minted_token() {
 /// always minted.
 #[test]
 fn mesh_accepts_any_strong_non_placeholder_token() {
-    // A strong token — minted, file-persisted, or env-provisioned — is accepted.
+    // A strong token (minted, file-persisted, or env-provisioned) is accepted.
     for source in [TokenSource::File, TokenSource::Minted, TokenSource::Env] {
         let token = enforce_remote_auth(
             Some("ryu_deadbeef_0123456789abcdef0123456789abcdef".to_string()),

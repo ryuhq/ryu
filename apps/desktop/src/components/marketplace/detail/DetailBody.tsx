@@ -83,7 +83,7 @@ export function DetailBody({
 	return (
 		<div className="flex flex-col gap-6 p-5 lg:p-7">
 			<header className="flex items-start gap-4 pe-10">
-				<div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-muted ring-1 ring-border">
+				<div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-muted">
 					<DetailLogo iconUrl={iconUrl} name={name} />
 				</div>
 				<div className="min-w-0 flex-1">
@@ -192,7 +192,7 @@ export function CommunityStatsSection({
 }) {
 	return (
 		<section>
-			<h3 className="mb-1 font-semibold text-sm">Community usage</h3>
+			<h3 className="mb-1 font-medium text-sm">Community usage</h3>
 			<p className="text-detail text-muted-foreground">
 				Anonymous aggregate counts. No account, prompt or content is collected.
 			</p>

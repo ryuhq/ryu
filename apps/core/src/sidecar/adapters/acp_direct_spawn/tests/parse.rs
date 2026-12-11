@@ -58,12 +58,9 @@ fn leaves_non_npx_and_shell_pipelines_alone() {
 }
 
 #[test]
-fn package_names_and_latest_specs() {
+fn package_names_are_read_from_versioned_and_plain_specs() {
     assert_eq!(package_name("@scope/pkg@1.2.3"), Some("@scope/pkg"));
     assert_eq!(package_name("pkg@latest"), Some("pkg"));
     assert_eq!(package_name("pkg"), Some("pkg"));
     assert_eq!(package_name("@scope"), None);
-    assert!(spec_follows_latest("pkg"));
-    assert!(spec_follows_latest("@s/pkg@latest"));
-    assert!(!spec_follows_latest("@s/pkg@1.0.0"));
 }

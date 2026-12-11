@@ -32,7 +32,7 @@ pub struct ControlPlaneConfig {
     /// Per-model price table (#9). Keyed by model id (exact, then longest-prefix
     /// match, e.g. `"claude-sonnet"`). When a model matches, spend is attributed
     /// with real input/output rates instead of the flat `cost_per_1k_micro_usd`.
-    /// Empty (the default) keeps the flat estimate — nothing hardcoded, fully
+    /// Empty (the default) keeps the flat estimate, nothing hardcoded, fully
     /// swappable per deployment.
     #[serde(default)]
     pub model_pricing: HashMap<String, ModelPrice>,
@@ -66,8 +66,8 @@ impl ControlPlaneConfig {
     /// The spend ceiling is computed from this rather than from the flat rate,
     /// and the difference is the whole point: output prices span roughly 500x
     /// across the catalog, so one blended rate makes the ceiling far too
-    /// generous on a frontier model — which is exactly where an overdraft is
-    /// worth having — and needlessly tight on a cheap one, truncating
+    /// generous on a frontier model, which is exactly where an overdraft is
+    /// worth having, and needlessly tight on a cheap one, truncating
     /// completions that were affordable all along.
     ///
     /// OUTPUT only, not the blend `cost_for` uses: the ceiling bounds how many
@@ -111,7 +111,7 @@ pub(super) fn default_cost_per_gpu_second_micro_usd() -> u64 {
 // ─── Media fallback rates (micro-USD per call) ───────────────────────────────
 // The four flat per-call rates the media debit falls back to when the provider
 // reported no compute time. Each is DERIVED from the one published price this
-// file already holds — Replicate's L40S GPU-second — times the nominal duration
+// file already holds (Replicate's L40S GPU-second) times the nominal duration
 // of that kind of job, so there is exactly one number to re-check when the
 // hardware rate changes and no invented figures at all.
 //
@@ -119,7 +119,7 @@ pub(super) fn default_cost_per_gpu_second_micro_usd() -> u64 {
 // on `cost_per_gpu_second_micro_usd`: "a two-second image and a sixty-second
 // video". Nothing in this file publishes a per-character, per-second-of-audio or
 // per-minute rate for speech, so TTS and STT take the shortest job the fallback
-// can honestly represent — one GPU-second.
+// can honestly represent, one GPU-second.
 //
 // These are FALLBACKS, not prices. The metered path
 // ([`CreditsConfig::media_cost_from_response`]) is what should pay for a real
@@ -145,7 +145,7 @@ pub(super) fn default_cost_per_tts_micro_usd() -> u64 {
     default_cost_per_gpu_second_micro_usd()
 }
 
-/// One L40S second — see [`default_cost_per_tts_micro_usd`].
+/// One L40S second: see [`default_cost_per_tts_micro_usd`].
 pub(super) fn default_cost_per_stt_micro_usd() -> u64 {
     default_cost_per_gpu_second_micro_usd()
 }

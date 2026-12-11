@@ -4,7 +4,7 @@ use super::*;
 
 impl ProviderEnvironment {
     pub(super) fn apply_credit_pool_providers(&self, config: &mut GatewayConfig) {
-        // Cloudflare Workers AI — the `cloudflare` credit pool's supply. Both the
+        // Cloudflare Workers AI: the `cloudflare` credit pool's supply. Both the
         // account id and the token are required because the endpoint embeds the
         // account (`…/accounts/{id}/ai/v1`); absent either, the provider stays off
         // and the id is simply missing from the registry (nothing hardcoded, no
@@ -35,7 +35,7 @@ impl ProviderEnvironment {
             }
         }
 
-        // AWS Bedrock — the `bedrock` credit pool's supply. `AWS_BEARER_TOKEN_BEDROCK`
+        // AWS Bedrock: the `bedrock` credit pool's supply. `AWS_BEARER_TOKEN_BEDROCK`
         // is Bedrock's own long-lived API key (not SigV4 credentials), which is what
         // lets the Anthropic-Messages impl talk to it unmodified. Region-scoped, so
         // the URL is interpolated from `AWS_REGION` unless `BEDROCK_BASE_URL` pins it.
@@ -61,13 +61,13 @@ impl ProviderEnvironment {
             }
         }
 
-        // Google Cloud Vertex AI — the `vertex` credit pool's supply, on Vertex's
+        // Google Cloud Vertex AI, the `vertex` credit pool's supply, on Vertex's
         // OpenAI-compatible surface. Project AND location are both required because
         // the endpoint embeds both; absent either, the provider stays off and the id
         // is simply missing from the registry. `VERTEX_BASE_URL` overrides the
         // interpolation wholesale (global endpoint, a proxy, or a pinned API version).
         //
-        // The interpolated form deliberately stops at `/endpoints/openapi` — the
+        // The interpolated form deliberately stops at `/endpoints/openapi`, the
         // OpenAI impl appends `/chat/completions` itself.
         if let Ok(token) = self.var("VERTEX_API_KEY") {
             let project = self.var("VERTEX_PROJECT_ID").unwrap_or_default();
@@ -96,7 +96,7 @@ impl ProviderEnvironment {
             }
         }
 
-        // The donated OpenAI allowance — a SEPARATE env var from `OPENAI_API_KEY`
+        // The donated OpenAI allowance, a SEPARATE env var from `OPENAI_API_KEY`
         // on purpose. Reading the same var would tag a BYOK deploy's own key as
         // donated supply, which is the whole failure this slot exists to avoid.
         // Unlike the other three pools the endpoint is not account/region-scoped,
@@ -114,7 +114,7 @@ impl ProviderEnvironment {
                 });
             }
         }
-        // Ryu's own first-party Anthropic account — a SEPARATE env var from
+        // Ryu's own first-party Anthropic account, a SEPARATE env var from
         // `ANTHROPIC_API_KEY` so a BYOK deploy's key is never tagged as Ryu supply.
         if let Ok(key) = self.var("ANTHROPIC_CREDITS_API_KEY") {
             if !key.trim().is_empty() {

@@ -177,7 +177,7 @@ export function CommandPalette({
 		}
 	}, [activeResultType, searchTabs]);
 
-	// Saving to memory is an explicit, confirmed action — never the silent default
+	// Saving to memory is an explicit, confirmed action, never the silent default
 	// for an unmatched query. Selecting it stashes the text and opens a confirm
 	// dialog; the actual save happens (with feedback) only after the user agrees.
 	const requestRemember = () => {
@@ -260,7 +260,7 @@ export function CommandPalette({
 	};
 
 	// Run a plugin-contributed command from the palette: fire its `onCommand:<id>`
-	// activation event so any onCommand-gated plugin wakes. Best-effort — the UX
+	// activation event so any onCommand-gated plugin wakes. Best-effort, the UX
 	// (closing the palette) never blocks on the POST, and a failure is swallowed
 	// (Core only validates the `onCommand:` prefix, so a no-op is harmless).
 	const handleRunPluginCommand = (commandId: string, label: string) => {

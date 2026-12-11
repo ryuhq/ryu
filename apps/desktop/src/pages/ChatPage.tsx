@@ -2,8 +2,11 @@ import "./ChatPage.css";
 import { ArtifactHostContext } from "@ryu/blocks/desktop/agent-elements/artifact-host-context.tsx";
 import { Button } from "@ryu/ui/components/button.tsx";
 import { AgentActivityPanel } from "@/src/components/agents/AgentActivityPanel.tsx";
+import { ChatApprovalHost } from "@/src/components/chat/approval-card-host.tsx";
 import { BtwOverlay } from "@/src/components/chat/BtwOverlay.tsx";
+import { ChatClaudeLimitReset } from "@/src/components/chat/ChatClaudeLimitReset.tsx";
 import { ChatSearchBar } from "@/src/components/chat/ChatSearchBar.tsx";
+import { ContextBreakdownHost } from "@/src/components/chat/ContextBreakdownHost.tsx";
 import { DiffReviewPane } from "@/src/components/chat/DiffReviewPane.tsx";
 import { DrawesomeSketchDialog } from "@/src/components/chat/DrawesomeSketchDialog.tsx";
 import { ForkDialog } from "@/src/components/chat/ForkDialog.tsx";
@@ -12,8 +15,8 @@ import {
 	McpForms,
 } from "@/src/components/chat/McpForms.tsx";
 import { RewindDialog } from "@/src/components/chat/RewindDialog.tsx";
-import { RunTracePanel } from "@/src/components/chat/RunTracePanel.tsx";
 import { ShareConversationDialog } from "@/src/components/chat/ShareConversationDialog.tsx";
+import { RunTraceProvider } from "@/src/components/chat/TurnRunTrace.tsx";
 import { WorkspaceRequiredDialog } from "@/src/components/chat/WorkspaceRequiredDialog.tsx";
 import { ImageEditorDialog } from "@/src/components/media/ImageEditorDialog.tsx";
 import { SubagentActivityChips } from "@/src/components/panels/CoworkContextPanel.tsx";
@@ -145,7 +148,7 @@ export default function ChatPage({
 		pinnedSummaryVisible,
 		pinnedSummaryFolder,
 		handleAttachTextFile,
-		dismissPinnedSummary,
+		unpinSummary,
 		handleHandOffToWorktree,
 		handleStop,
 		handleWorktreeModeChange,
@@ -262,15 +265,15 @@ export default function ChatPage({
 					onRightOpenChange={setRightPanelOpen}
 					renderPinnedSummary={
 						pinnedSummaryVisible
-							? ({ floating }) => (
+							? () => (
 									<PinnedSummaryPanel
 										conversationId={convId ?? draftConvId.current}
 										cowork={coworkData}
 										folder={pinnedSummaryFolder}
 										onAttachTextFile={handleAttachTextFile}
-										onDismiss={floating ? dismissPinnedSummary : undefined}
 										onHandOffToWorktree={handleHandOffToWorktree}
 										onInterruptChat={handleStop}
+										onUnpin={unpinSummary}
 										onWorktreeModeChange={handleWorktreeModeChange}
 										pullRequestsEnabled={pullRequestsEnabled}
 										showLineStats={interfaceLevel !== "simple"}
@@ -310,11 +313,31 @@ export default function ChatPage({
 									query={chatSearch.query}
 								/>
 							)}
-							{renderChatTranscript(scope, transcriptProps)}
-							{/* The Pinned summary sidebar (project ▸ branch ▸ worktree + git
+							<ChatApprovalHost scope={scope}>
+								{/* What each reply's run did sits under that reply, not in a
+						    panel below the transcript. Off at the simple level, as the
+						    panel was. */}
+								<RunTraceProvider
+									enabled={interfaceLevel !== "simple" && !botProduct}
+									runId={convId ?? null}
+									target={chatTarget}
+								>
+									{/* The composer's context card names what fills the window
+							    (chat, files, tools…) from the same Core breakdown the
+							    Context panel lists. */}
+									<ContextBreakdownHost
+										conversationId={activeConversationId ?? null}
+										target={chatTarget}
+										usage={contextUsage}
+									>
+										{renderChatTranscript(scope, transcriptProps)}
+									</ContextBreakdownHost>
+								</RunTraceProvider>
+							</ChatApprovalHost>
+							{/* The Pinned summary card (project ▸ branch ▸ worktree + git
 					    changes + commit & push) is rendered by WorkspacePanels via
-					    renderPinnedSummary — docked column stacked with the right panel,
-					    auto-demoted to a floating overlay when the chat gets narrow. */}
+					    renderPinnedSummary, over the top of the chat column and
+					    aligned with the transcript. */}
 							{/* Multi-user presence: who else is in this conversation, and whether
 					    they are typing. Hidden when alone (single-user flow unchanged). */}
 							{presenceLabel && (
@@ -326,14 +349,14 @@ export default function ChatPage({
 								</div>
 							)}
 						</div>
+						<ChatClaudeLimitReset
+							conversationId={convId ?? null}
+							enabled={isActiveTab}
+							turnFailed={effectiveStatus === "error"}
+						/>
 						{diffConvId && (
 							<div className="shrink-0 px-4 pb-3">
 								<DiffReviewPane runId={diffConvId} target={chatTarget} />
-								{interfaceLevel !== "simple" && !botProduct && (
-									<div className="mt-2">
-										<RunTracePanel runId={diffConvId} target={chatTarget} />
-									</div>
-								)}
 							</div>
 						)}
 					</div>

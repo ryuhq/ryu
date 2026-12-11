@@ -82,7 +82,7 @@ pub(in crate::server) async fn workflow_webhook(
             Json(json!({ "error": "stale webhook timestamp (replay window exceeded)" })),
         );
     }
-    // Authenticate the raw bytes BEFORE parsing — verify exactly what was received,
+    // Authenticate the raw bytes BEFORE parsing, verify exactly what was received,
     // never a re-serialized value. Accept the common signature-header spellings.
     let signature = ["webhook-signature", "x-signature", "x-hub-signature-256"]
         .iter()
@@ -140,8 +140,11 @@ pub(in crate::server) async fn workflow_webhook(
         WorkflowWebhookOutcome::BadBody(msg) => {
             (StatusCode::BAD_REQUEST, Json(json!({ "error": msg })))
         }
+        // A routine webhook refusal (rate limit, size limit, busy, paused) has its
+        // own status; the delivery id was released, so the sender may retry.
         WorkflowWebhookOutcome::RunError(e) => (
-            StatusCode::INTERNAL_SERVER_ERROR,
+            crate::webhook_ingress_host::routine_webhooks::refusal_status(&e)
+                .unwrap_or(StatusCode::INTERNAL_SERVER_ERROR),
             Json(json!({ "error": e })),
         ),
     }
@@ -188,7 +191,7 @@ pub(in crate::server) async fn models_catalog_list(
         .map(String::as_str)
         .filter(|s| !s.is_empty());
 
-    // A model-index active source has no HF query surface — route the search
+    // A model-index active source has no HF query surface, route the search
     // through the active CatalogSource so its flat JSON index is listed. The
     // installed-only view is local + source-agnostic, so it always uses the HF
     // helper (which reads the on-disk models dir).

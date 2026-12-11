@@ -2,7 +2,7 @@
 //
 // Typed client for Core's advanced Space retrieval: per-Space chunking
 // strategies (`/api/spaces/:id/chunking`) and the full search options of
-// `POST /api/spaces/:id/search` — hybrid BM25 + vector fusion, metadata
+// `POST /api/spaces/:id/search`, hybrid BM25 + vector fusion, metadata
 // filters, parent-document (small-to-big) expansion, and multi-query / HyDE
 // query expansion. Wire shapes mirror `apps/core/src/server/mod.rs`
 // (snake_case on the wire); `searchSpace` in `spaces.ts` remains the plain call.

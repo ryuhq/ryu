@@ -97,7 +97,7 @@ export function OsHomeSettings({
 					<WallpaperPicker />
 				</section>
 				<h3 className="font-medium text-sm">Home</h3>
-				<div className="divide-y divide-border/50">
+				<div className="flex flex-col rounded-xl bg-grouped-card px-3.5">
 					{OS_HOME_SETTINGS.map((setting) => (
 						<HomeSetting key={setting.key} setting={setting} />
 					))}

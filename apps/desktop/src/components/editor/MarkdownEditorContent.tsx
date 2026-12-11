@@ -62,7 +62,7 @@ export interface MarkdownCollab {
  *  - NON-collaborative (no `collab` prop): the page's canonical form is Markdown
  *    (what Core stores + embeds). We deserialize it into Plate on mount and
  *    serialize back on every change; the parent debounces the save. Unchanged
- *    from before — all existing callers keep this behaviour.
+ *    from before, all existing callers keep this behaviour.
  *
  *  - COLLABORATIVE (`collab` given): the editor is bound to a Yjs CRDT through a
  *    {@link RyuYjsProvider} and `YjsPlugin`. The CRDT is the source of truth;
@@ -101,7 +101,7 @@ export function MarkdownEditor({
 
 	// The resolved access from join_ack. A read-only collaborator's edits are
 	// dropped server-side (Core's write-ACL), so the editor must refuse edits
-	// locally too — otherwise an edit would appear to apply, broadcast, get dropped,
+	// locally too, otherwise an edit would appear to apply, broadcast, get dropped,
 	// and vanish on reload (silent data loss). Mirrors the grid's `readOnly` gate.
 	const [access, setAccess] = useState<"read" | "write" | null>(null);
 	const readOnly = readOnlyOverride || access === "read";
@@ -222,7 +222,7 @@ export function MarkdownEditor({
 		let seeded = false;
 		const yjs = editor.getApi(YjsPlugin).yjs;
 
-		// Seed AFTER the first sync, and only when Core's copy is empty — never from
+		// Seed AFTER the first sync, and only when Core's copy is empty, never from
 		// `initialMarkdown` unconditionally. Core never decodes the CRDT back into
 		// the document `source`, so `source` (hence `initialMarkdown`) drifts from
 		// the CRDT the moment the body is edited (e.g. a title save snapshots the
@@ -252,7 +252,7 @@ export function MarkdownEditor({
 		};
 
 		// `value:null` binds the editor to the (empty) shared root without seeding;
-		// `autoConnect:false` keeps `init` from blocking on a round-trip — we open
+		// `autoConnect:false` keeps `init` from blocking on a round-trip, we open
 		// the socket ourselves right after.
 		yjs
 			.init({ id: provider.roomId, value: null, autoConnect: false })

@@ -4,13 +4,13 @@
 //
 // Subscription providers are connected by completing a real OAuth flow. Core
 // drives pi-ai's own flow modules and streams what they emit; this dialog is the
-// surface that was missing — before it, the "Login" button ran an agent-advertised
+// surface that was missing, before it, the "Login" button ran an agent-advertised
 // ACP method that logs nobody in, and there was nowhere for an authorization URL,
 // a device code, or a prompt to appear.
 //
 // Every flow shape the providers use is handled: an authorization URL to open
 // (Claude), a device code to type on a verification page (Copilot), a localhost
-// callback that completes on its own (ChatGPT), and prompts in between — free
+// callback that completes on its own (ChatGPT), and prompts in between, free
 // text, a pasted code, or a choice.
 
 import { useLiteralMessages } from "@ryu/i18n/react";
@@ -165,12 +165,12 @@ export function ProviderLoginDialog({
 	);
 
 	// One flow per opening of the dialog. Closing aborts the stream AND cancels
-	// the flow server-side — these providers bind fixed localhost callback ports,
+	// the flow server-side, these providers bind fixed localhost callback ports,
 	// so a flow left running would make the next attempt fail to bind.
 	//
 	// This effect OWNS a subprocess lifecycle, so its dependency list is a
 	// correctness surface, not a lint detail: every re-run tears down a live
-	// login. `applyEvent` is intentionally absent — it is a `useCallback` over
+	// login. `applyEvent` is intentionally absent, it is a `useCallback` over
 	// `onSuccess` (itself a stable `useCallback`) and a string, so it never
 	// changes in practice, and listing it would put a render-identity value in
 	// charge of whether the user's sign-in survives.
@@ -206,7 +206,7 @@ export function ProviderLoginDialog({
 					enablePlanUse,
 				});
 				if (cancelled) {
-					// Raced the dialog closing — do not leave the flow running.
+					// Raced the dialog closing, do not leave the flow running.
 					cancelProviderLogin(target(), started.sessionId).catch(
 						() => undefined
 					);
@@ -275,7 +275,7 @@ export function ProviderLoginDialog({
 	// dismissal here does not merely hide a panel: it runs the effect cleanup,
 	// which kills the OAuth child and drops its callback port. The gesture that
 	// triggers it is the ordinary one for re-focusing the app window after the
-	// browser — precisely what this flow asks the user to do — so an accidental
+	// browser (precisely what this flow asks the user to do) so an accidental
 	// click was enough to abort a sign-in that had already been authorized.
 	// Only a settled flow closes itself; until then the Cancel button below is
 	// the deliberate way out, and it stays wired straight to `onOpenChange` so a

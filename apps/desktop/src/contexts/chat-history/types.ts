@@ -7,7 +7,7 @@ import type { Conversation, Message } from "@/types/chat.ts";
 
 /** Outcome of a history fetch. An empty thread and an unreachable node produce
  * the same `messages: []`, and telling them apart is the whole difference
- * between "this chat is new" and "this chat has not loaded" — see
+ * between "this chat is new" and "this chat has not loaded", see
  * `loadMessagesResult`. */
 export interface LoadMessagesResult {
 	hasOlderMessages?: boolean;
@@ -25,14 +25,14 @@ export interface ChatHistoryContextValue {
 	 * Lets a consumer tell "no conversations" from "could not load them". */
 	conversationsLoadFailed?: boolean;
 	/** True while the first conversation-list fetch for this node is in flight.
-	 * Consumers must gate a skeleton on `conversations.length === 0` as well —
+	 * Consumers must gate a skeleton on `conversations.length === 0` as well,
 	 * `refresh` re-runs on node/preview changes and must not flash over a list
 	 * that is already on screen. */
 	conversationsLoading: boolean;
 	/** Optimistically add a draft conversation locally; it is persisted in Core
 	 * by the chat stream once the first message is sent.
 	 *
-	 * Pass `folderPath` whenever a workspace folder is active — the sidebar
+	 * Pass `folderPath` whenever a workspace folder is active, the sidebar
 	 * buckets rows by it, so a draft created without it lands in the loose
 	 * "Chats" list and only moves under its project when Core's row arrives
 	 * after the first turn. See {@link DraftInit}. */
@@ -55,7 +55,7 @@ export interface ChatHistoryContextValue {
 	getConversation: (id: string) => Conversation | undefined;
 	listConversations: () => Conversation[];
 	/** Fetch a conversation's full message history from Core. Returns `[]` for a
-	 * failed fetch as well as an empty thread — use `loadMessagesResult` when the
+	 * failed fetch as well as an empty thread, use `loadMessagesResult` when the
 	 * caller has to tell those apart. */
 	loadMessages: (id: string) => Promise<Message[]>;
 	/** Fetch the newest message page, or the page immediately before `before`.
@@ -95,7 +95,7 @@ export interface ChatHistoryContextValue {
 	 * write and restores the previous title so the caller can offer a retry. */
 	renameConversation: (id: string, title: string) => Promise<boolean>;
 	/** Name a still-unnamed conversation after the message being sent, using the
-	 * same rule Core applies when it persists the turn. Local state only — this is
+	 * same rule Core applies when it persists the turn. Local state only, this is
 	 * NOT a rename, so it never marks the title user-chosen and never blocks the
 	 * chat-title plugin from replacing it. A no-op once the row has a real title. */
 	seedTitleFromFirstMessage: (id: string, content: string) => void;
@@ -105,7 +105,7 @@ export interface ChatHistoryContextValue {
 	setActiveConversationId: (id: string | null) => void;
 	/** Record which workspace folder a conversation is running in, locally.
 	 *
-	 * Local state only — Core stamps the same value itself from the turn's `cwd`
+	 * Local state only: Core stamps the same value itself from the turn's `cwd`
 	 * (`set_run_metadata`), so this is not a write-through, it just removes the
 	 * wait. Call it at send time with the folder the turn is about to run
 	 * against: a draft created before the user switched folders would otherwise
@@ -130,7 +130,7 @@ export interface ChatHistoryContextValue {
 /** The fields a caller may seed on an optimistic draft conversation. */
 export interface DraftInit {
 	agentId?: string;
-	/** Workspace folder the chat belongs to — what the sidebar groups by. */
+	/** Workspace folder the chat belongs to, what the sidebar groups by. */
 	folderPath?: string;
 	title?: string;
 }

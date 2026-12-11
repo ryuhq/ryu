@@ -3,7 +3,7 @@
 // `OverflowTooltip fade` from `src/components/layout/overflow-tooltip.tsx`.
 //
 // The contract:
-//   • a clipped line wears the fade mask — including one unbroken, space-free
+//   • a clipped line wears the fade mask, including one unbroken, space-free
 //     token, the case the old single-element measurement always missed;
 //   • the streaming shimmer state fades exactly like the resting state (it must
 //     never fall back to an ellipsis);
@@ -19,7 +19,7 @@ test.describe.configure({ timeout: 90_000 });
 
 const STORY_URL = "/title-fade-story.html";
 
-/** The clip box is the label's outer span — the element the mask is set on, and
+/** The clip box is the label's outer span, the element the mask is set on, and
  *  the first child of the row's title slot. */
 function clip(page: import("@playwright/test").Page, testid: string) {
 	return page.getByTestId(testid).locator("> span").first();

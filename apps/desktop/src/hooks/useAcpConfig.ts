@@ -62,7 +62,7 @@ export function useAcpConfig(
 		// cold (npx + hundreds of MB to mmap), and some agents (Codex) only finish
 		// `session/new` once their model backend is reachable. A single failure with
 		// no retry left the composer's per-agent model/approval/thinking pickers
-		// permanently empty until a manual reload — the exact "Codex has no pickers,
+		// permanently empty until a manual reload, the exact "Codex has no pickers,
 		// Claude does" gap. Core now bounds each probe (30s) so a retry is cheap and
 		// self-heals once the binary is warm and the backend is up.
 		retry: 2,

@@ -1,11 +1,11 @@
-// Ryu extension-host bootstrap (RFC Option B) — the first-party entrypoint Core
+// Ryu extension-host bootstrap (RFC Option B): the first-party entrypoint Core
 // spawns for a `kind: "node"` manifest sidecar. It loads the plugin's declared
 // backend module, calls its exported `activate(context)`, and serves the managed
 // HTTP surface (health + the `/api/ext/<id>/*` proxied request handler) the rest of
 // Ryu's sidecar lifecycle already expects.
 //
 // DEPENDENCY-FREE: only `node:http`, dynamic `import()`, and the global `fetch`
-// (built in on bun and node >= 18) — no third-party packages, so the SAME file runs
+// (built in on bun and node >= 18). No third-party packages, so the SAME file runs
 // on stock `node` and on `bun` unchanged. Core injects everything via env; nothing is
 // hardcoded.
 //
@@ -51,7 +51,7 @@ function log(msg, extra) {
 
 // Presented-bearer check: loopback is NOT authentication (Core mints a per-plugin
 // token, re-stamps it on every proxied hop, and presents it on the health probe).
-// A request without the exact token is refused — the same fail-closed posture the
+// A request without the exact token is refused: the same fail-closed posture the
 // native test sidecar enforces.
 function authorized(req) {
 	if (!EXT_TOKEN) {
@@ -70,7 +70,7 @@ let activated = false;
 // The host bridge exposed to the plugin: every call routes through Core's ONE
 // governed RPC endpoint (`POST /api/host/rpc`), which grant-gates + dispatches
 // through the same PluginHookBridge the JS turn-hook sandbox uses. No new
-// vocabulary — `method` must be a row in the kernel-contracts host-API table.
+// vocabulary: `method` must be a row in the kernel-contracts host-API table.
 async function hostCall(method, args) {
 	if (!CORE_PORT) {
 		throw new Error("RYU_CORE_PORT is not set; host RPC is unavailable");
@@ -366,8 +366,8 @@ async function main() {
 	log("plugin activated");
 
 	// Cooperative shutdown: run the plugin's optional deactivate() on SIGTERM/SIGINT.
-	// NOTE: Core's current `handle.stop()` sends SIGKILL (not catchable), so this path
-	// is aspirational today — it fires only if the process receives a catchable signal
+	// Core's current `handle.stop()` sends SIGKILL (not catchable), so this path
+	// is aspirational today. It fires only if the process receives a catchable signal
 	// (e.g. a future graceful-stop that sends SIGTERM first, or a manual kill).
 	const shutdown = async () => {
 		const deactivation = parseExtensionDeactivation(mod);

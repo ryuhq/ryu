@@ -111,6 +111,18 @@ fixture and is deliberately NOT shipped as a built-in.)
   content}` record. Its key is `RYU_DEEPSEEK_API_KEY`, deliberately not the model
   provider's `DEEPSEEK_API_KEY`, so configuring chat models never turns on a
   billed search layer.
+- `cloudflare-search.manifest.json` — Cloudflare Web Search tool plugin (BYOK
+  token, billed per request to the account's AI Gateway credits). A `web.search`
+  provider only, bound declaratively on ONE host
+  (`POST api.cloudflare.com/client/v4/accounts/{account_id}/ai/websearch`). The
+  account is a PATH parameter, so the binding fills it from a plain `pref:`
+  (`cloudflare-search.account-id`) the way `honcho` fills its workspace; the
+  search engine, the provider-key alias and the nested `options.gateway.id` come
+  from `pref:` tokens too, and a blank one drops its argument so the tool's
+  `body_defaults` supply the `default` gateway Cloudflare requires. `limit` is
+  clamped to 1-10 because Cloudflare answers 400 above 10. Its tool slug is
+  `cloudflare_search.search`, not `cloudflare.*`, which is the namespace of the
+  external Cloudflare Browser Run plugin.
 - `ghost.manifest.json` — Ghost desktop-automation MCP tool (system plugin, cross-platform).
 - `shadow.manifest.json` — Shadow screen/audio capture + semantic memory (system plugin, cross-platform).
 

@@ -119,7 +119,7 @@ export function useConversationMutations({
 
 	// Default chat naming, independent of any plugin: the moment the user sends,
 	// the thread is called what they asked. Core derives the identical title when
-	// it persists the turn, so this only removes the round trip — nothing here is
+	// it persists the turn, so this only removes the round trip, nothing here is
 	// written back, and the guard on `UNTITLED` keeps a later send (or a title the
 	// chat-title plugin already produced) from being overwritten.
 	const seedTitleFromFirstMessage = useCallback(

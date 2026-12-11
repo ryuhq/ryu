@@ -266,11 +266,11 @@ export interface GatewayRoutingConfig {
 	/**
 	 * Provider to use when no model-map entry matches. An OPEN `ProviderId`
 	 * registry id (gateway `RoutingView`), not the closed {@link ProviderKind}
-	 * union — `modal`, `replicate`, `fal` and custom providers are valid.
+	 * union; `modal`, `replicate`, `fal` and custom providers are valid.
 	 */
 	default_provider: string;
 	/**
-	 * Eval-driven (A/B) routing. Optional on the wire — a gateway whose
+	 * Eval-driven (A/B) routing. Optional on the wire: a gateway whose
 	 * `RoutingView` predates this field omits it. Round-trip only; no editor.
 	 */
 	eval_routing?: EvalRoutingConfig;
@@ -289,7 +289,7 @@ export interface GatewayRoutingConfig {
 	 * serializes a `HashMap<Modality, ModalityMapping>`, so only configured
 	 * modalities appear as keys.
 	 *
-	 * Optional on the wire for a load-bearing reason — see
+	 * Optional on the wire for a load-bearing reason; see
 	 * {@link routingViewIncludesModalityMap}. Do NOT coalesce this to `{}` in
 	 * {@link fetchGatewayConfig}: "this gateway never served the field" and "this
 	 * gateway says the map is empty" must stay distinguishable, because a save
@@ -303,7 +303,7 @@ export interface GatewayRoutingConfig {
 	/**
 	 * Per-provider cost tier used to order the fallback chain: 0 = subscription,
 	 * 1 = cheap, 2 = free. Keyed by provider kind. Absent providers default to
-	 * tier 0. Optional on the wire — gateways that don't surface it omit the
+	 * tier 0. Optional on the wire: gateways that don't surface it omit the
 	 * field (treat `undefined` as `{}`).
 	 */
 	provider_tiers?: Record<string, number>;
@@ -312,7 +312,7 @@ export interface GatewayRoutingConfig {
 }
 
 /**
- * The alert tiers, ASCENDING in severity — the wire form of the gateway's
+ * The alert tiers, ASCENDING in severity: the wire form of the gateway's
  * `AlertTier` (`crates/gateway/contracts/src/lib.rs`, `rename_all = "lowercase"`,
  * so these are the variant names lowercased).
  *
@@ -333,19 +333,19 @@ export const ALERT_TIERS = ["silent", "warn", "fanout", "email"] as const;
  * {@link ALERT_TIERS} so the union and the ordered list cannot drift apart.
  *
  * What each tier actually delivers, read out of Core's `dispatch`
- * (`apps/core/src/policy_alerts/mod.rs`) — the only place the tier is turned into
+ * (`apps/core/src/policy_alerts/mod.rs`), the only place the tier is turned into
  * sinks. Note that Core does not import the gateway's `AlertTier`; that module
  * declares its own mirror of the enum, so "the Rust type" is two types that agree
  * only on their wire strings (see the mirror warning on the gateway enum).
  *
- * - `silent` — nothing. The default, so every pre-existing config is silent.
- * - `warn` — the in-app desktop notification only (Core publishes that SSE event
+ * - `silent` delivers nothing. The default, so every pre-existing config is silent.
+ * - `warn` sends the in-app desktop notification only (Core publishes that SSE event
  *   for any delivered alert, before it matches on the tier), no external sink.
- * - `fanout` — `targets.targets`: webhook / Telegram / Expo push.
- * - `email` — `targets.emails` over the node's BYO SMTP transport. It REPLACES
+ * - `fanout` sends to `targets.targets` (webhook / Telegram / Expo push).
+ * - `email` sends to `targets.emails` over the node's BYO SMTP transport. It REPLACES
  *   the fan-out channels rather than adding to them: Core's match arms are
  *   exclusive, so an `email` rule does not also hit the webhook. Do not describe
- *   `email` as "fanout plus email" in UI copy — `AlertTier`'s own doc comment
+ *   `email` as "fanout plus email" in UI copy: `AlertTier`'s own doc comment
  *   used to say that and now says the same thing this comment does.
  *
  * Every tier above `silent` needs delivery targets configured on the node

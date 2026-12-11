@@ -15,12 +15,12 @@ import { responseCodec1 } from "./plugins-response-codecs.ts";
  *
  *  Re-exported rather than re-declared: this file used to carry its own copy with a
  *  REQUIRED `colors`, so the two drifted the moment the render layer learned
- *  `background`/`imageUrl` — the wire carried those keys through fine (the entry is
+ *  `background`/`imageUrl`, the wire carried those keys through fine (the entry is
  *  verbatim JSON) while the desktop type could not express them. */
 export type { CatalogBanner };
 
 /** A single installable-app entry from Core's remote registry
- *  (`GET /api/plugins/catalog`). Pure discovery metadata — lifecycle state
+ *  (`GET /api/plugins/catalog`). Pure discovery metadata, lifecycle state
  *  (installed/enabled) lives on {@link AppInfo} and is joined by `id`. */
 export interface CatalogEntry {
 	/** Hex accent color used for chrome tinting / banner fallback. */
@@ -53,7 +53,7 @@ export interface CatalogEntry {
 	homepage?: string | null;
 	/** Icon-primitive glyph id painted inside the tile. Declared here as well as on
 	 *  `@ryu/marketplace`'s `CatalogEntry` because it is on the same wire and the
-	 *  Store's Home rows read it — without it those rows fell back to the
+	 *  Store's Home rows read it, without it those rows fell back to the
 	 *  generative placeholder and Home was the one tab whose icons were wrong. */
 	icon?: string | null;
 	/** Optional CSS background for the icon square (e.g. a gradient). */
@@ -82,7 +82,7 @@ export interface CatalogEntry {
 	org_verified_tier?: string | null;
 	/** Who listed this and how vetted it is. `"community"` = discovered
 	 *  automatically from a public GitHub topic and NOT reviewed by Ryu; absent
-	 *  = first-party. MUST stay snake_case — this is the exact key Core's
+	 *  = first-party. MUST stay snake_case, this is the exact key Core's
 	 *  `plugin_marketplace_item_to_entry` emits, and a camelCase spelling would
 	 *  read as undefined, i.e. an unreviewed listing rendered with no notice. */
 	origin?: "community" | "first_party" | null;
@@ -93,7 +93,7 @@ export interface CatalogEntry {
 	permission_grants: string[];
 	/** Commerce disclosure for a PAID listing; absent/null = free. Present on cards
 	 *  in the unified first-party view, where free (git catalog) and paid (hosted)
-	 *  listings sit in one list — without it a paid item is indistinguishable from a
+	 *  listings sit in one list, without it a paid item is indistinguishable from a
 	 *  free one until checkout. Display only; it does not gate the install handoff. */
 	pricing?: {
 		amountMinor?: number;
@@ -145,7 +145,7 @@ export interface CatalogEntry {
 	website?: string | null;
 }
 
-/** `GET /api/plugins/catalog` — browse installable apps from the remote registry. */
+/** `GET /api/plugins/catalog`: browse installable apps from the remote registry. */
 export async function fetchAppsCatalog(
 	target: ApiTarget
 ): Promise<CatalogEntry[]> {

@@ -42,7 +42,7 @@ const originalUserProfile = process.env.USERPROFILE;
 let testHome: string | null = null;
 
 // The canonical path each surface owns (deep-link aliases own a different path
-// than their id — store-models owns /models, etc.).
+// than their id, store-models owns /models, etc.).
 const canonicalSurfacePathsSchema = z.looseObject({
 	home: z.literal("/home"),
 	chat: z.literal("/chat"),

@@ -1,8 +1,8 @@
 // Channel names for the on-screen generative UI window's preload (`surface.ts`).
 //
 // The screen window renders agent-authored UI, so it runs a sandboxed renderer.
-// A sandboxed preload's `require` resolves only Electron's sandbox modules — never
-// a relative chunk — so each preload entry must bundle into one self-contained
+// A sandboxed preload's `require` resolves only Electron's sandbox modules, never
+// a relative chunk, so each preload entry must bundle into one self-contained
 // `.cjs`. Rollup hoists any local module that BOTH preload entries import at
 // runtime into a shared `chunks/*.cjs`, which would break both windows. So this
 // module stays dependency-free and is imported only by `surface.ts`; the values

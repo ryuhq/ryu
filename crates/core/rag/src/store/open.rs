@@ -138,7 +138,7 @@ impl RetrievalStore {
         // the explicit shared stamp `space_tenancy_allows` now requires, so legacy
         // OKF content does not go dark under the fail-closed bare-unowned default.
         // Non-OKF legacy Space chunks (no `okf_chunks` row) are deliberately left
-        // unowned — this store cannot tell a leaked private document from
+        // unowned, this store cannot tell a leaked private document from
         // node-shared content, so it fails closed exactly like the memory backfill
         // does for a bound-but-unresolvable owner.
         if let Err(e) = Self::backfill_okf_space_owner(&conn, backfill_owner) {
@@ -208,7 +208,7 @@ impl RetrievalStore {
     /// [`SpaceRecall`] for what it buys and what it costs). Builder form because
     /// the hook needs the `SpaceStore`, which Core opens *before* the retrieval
     /// store; `RetrievalStore` is `Clone` over `Arc`s, so this must be applied to
-    /// the ONE instance that goes into `ServerState` — a later `with_space_recall`
+    /// the ONE instance that goes into `ServerState`, a later `with_space_recall`
     /// on a clone would not reach the copies already handed out.
     #[must_use]
     pub fn with_space_recall(mut self, spaces: Arc<dyn SpaceRecall>) -> Self {

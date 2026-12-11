@@ -4,7 +4,7 @@
 // `ThreeElements` interface (which R3F merges into `JSX.IntrinsicElements`), NOT
 // the legacy global `JSX` namespace.
 //
-// Asset-module (`*.glb` / `*.png`) declarations live in lanyard-assets.d.ts —
+// Asset-module (`*.glb` / `*.png`) declarations live in lanyard-assets.d.ts,
 // they must be in a script file, not this module file.
 import type { ThreeElement } from "@react-three/fiber";
 import type { MeshLineGeometry, MeshLineMaterial } from "meshline";

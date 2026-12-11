@@ -53,7 +53,7 @@ export function SectionHeader({
 							/>
 						}
 					>
-						<HugeiconsIcon icon={HelpCircleIcon} size={13} />
+						<HugeiconsIcon className="size-4" icon={HelpCircleIcon} />
 					</TooltipTrigger>
 					<TooltipContent className="max-w-56">{tooltip}</TooltipContent>
 				</Tooltip>
@@ -66,10 +66,8 @@ export function LoadingRow({ text = "Detecting…" }: { text?: string }) {
 	return (
 		<div className="text-(length:--text-detail) flex items-center gap-2 px-2.5 py-2 text-muted-foreground">
 			<HugeiconsIcon
-				className="shrink-0 animate-spin"
+				className="shrink-0 animate-spin size-4"
 				icon={Loading03Icon}
-				size={14}
-				strokeWidth={2}
 			/>
 			<span>{text}</span>
 		</div>
@@ -103,10 +101,8 @@ export function SettingItemRow({
 				</span>
 				{isActive && (
 					<HugeiconsIcon
-						className="shrink-0 text-muted-foreground"
+						className="shrink-0 text-muted-foreground size-4"
 						icon={Tick02Icon}
-						size={16}
-						strokeWidth={2}
 					/>
 				)}
 			</span>
@@ -151,20 +147,17 @@ export function UseTargetItem({
 		>
 			<HugeiconsIcon
 				className={cn(
+					"size-4",
 					"shrink-0",
 					isActive ? "text-foreground" : "text-muted-foreground"
 				)}
 				icon={CheckmarkCircle02Icon}
-				size={16}
-				strokeWidth={2}
 			/>
 			<span className="flex-1 truncate">{label}</span>
 			{isActive && (
 				<HugeiconsIcon
-					className="shrink-0 text-muted-foreground"
+					className="shrink-0 text-muted-foreground size-4"
 					icon={Tick02Icon}
-					size={16}
-					strokeWidth={2}
 				/>
 			)}
 		</DropdownMenuItem>
@@ -218,10 +211,8 @@ export function ActionRow({
 		>
 			<span className="flex w-full items-center gap-2">
 				<HugeiconsIcon
-					className="shrink-0 text-muted-foreground"
+					className="shrink-0 text-muted-foreground size-4"
 					icon={icon}
-					size={16}
-					strokeWidth={2}
 				/>
 				<span className="flex-1 truncate">{label}</span>
 			</span>
@@ -329,7 +320,7 @@ export function AvailableAgentRow({
 				type="button"
 				variant="ghost"
 			>
-				<HugeiconsIcon icon={Download04Icon} size={12} strokeWidth={2} />
+				<HugeiconsIcon className="size-3.5" icon={Download04Icon} />
 				{installing ? "Installing" : "Install"}
 			</Button>
 		</div>

@@ -50,7 +50,7 @@ export function DetailRow({
 	return (
 		<div className="flex items-center justify-between gap-6">
 			<span className="text-muted-foreground">{label}</span>
-			<span className="font-mono text-foreground tabular-nums">{value}</span>
+			<span className="text-foreground tabular-nums">{value}</span>
 		</div>
 	);
 }
@@ -78,9 +78,7 @@ function UsageBar({
 		<div className="mt-1.5" data-testid={testId}>
 			<div className="mb-1 flex items-center justify-between gap-3">
 				<span className="text-muted-foreground">{label}</span>
-				<span className="font-mono text-foreground tabular-nums">
-					{percent}
-				</span>
+				<span className="text-foreground tabular-nums">{percent}</span>
 			</div>
 			<div className="relative h-1.5 overflow-hidden rounded-full bg-muted">
 				<div

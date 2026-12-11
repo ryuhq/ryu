@@ -14,7 +14,7 @@ const { registerLiteralCatalogLoader } = await import("@ryu/i18n/core");
 const { AlertTierSelect, alertTierOptions } = await import("./budget-form.tsx");
 
 // The budget-rule tier picker shows one whole message per tier in its trigger,
-// so a catalog translates "Silent — no notification (default)" as a unit
+// so a catalog translates "Silent, no notification (default)" as a unit
 // instead of meeting a runtime-joined English label. The DOM localizer is off,
 // so the component itself must translate.
 const DE: Record<string, string> = {

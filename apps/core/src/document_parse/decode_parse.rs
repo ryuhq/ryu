@@ -10,8 +10,8 @@ use crate::document_parse::*;
 /// a *mis-encoded* input is decoded anyway (BOM'd UTF-16 properly, anything else
 /// lossily) with the compromise recorded in `warnings`, because this caller CAN carry
 /// that nuance where an HTTP status code cannot. That tolerance stops at bytes which
-/// are not text at all — those are [`ParseFailureReason::NotText`], see [`decode_text`].
-/// A non-floor extension is [`ParseFailureReason::Unsupported`] — never an empty
+/// are not text at all, those are [`ParseFailureReason::NotText`], see [`decode_text`].
+/// A non-floor extension is [`ParseFailureReason::Unsupported`], never an empty
 /// string, which is the one answer that would let a document disappear silently.
 pub fn builtin_parse(filename: &str, bytes: &[u8]) -> Result<ParseOutcome, ParseFailure> {
     if bytes.len() > MAX_BLOB_PARSE_BYTES {
@@ -53,7 +53,7 @@ pub fn builtin_parse(filename: &str, bytes: &[u8]) -> Result<ParseOutcome, Parse
     })
 }
 
-/// `".pdf"`, or `"this file"` when there is no extension — for a message a human reads.
+/// `".pdf"`, or `"this file"` when there is no extension, for a message a human reads.
 pub(in crate::document_parse) fn display_extension(filename: &str) -> String {
     let ext = extension_of(filename);
     if ext.is_empty() {
@@ -68,8 +68,8 @@ pub(in crate::document_parse) fn display_extension(filename: &str) -> String {
 /// 8 KiB, the same window `git` uses to call a blob binary. Bounded rather than
 /// whole-file for one reason: a NUL is only *evidence* of a binary, and a text file
 /// with one stray NUL a megabyte in is still a text file. Every real container puts
-/// its NULs in the header — a zip's local file header has them by byte 30, PNG's
-/// IHDR length by byte 8 — so a window this size costs nothing in detection.
+/// its NULs in the header, a zip's local file header has them by byte 30, PNG's
+/// IHDR length by byte 8, so a window this size costs nothing in detection.
 pub(in crate::document_parse) const BINARY_SNIFF_BYTES: usize = 8 * 1024;
 
 /// The share of decoded characters that may be U+FFFD before [`decode_text`] calls
@@ -77,14 +77,14 @@ pub(in crate::document_parse) const BINARY_SNIFF_BYTES: usize = 8 * 1024;
 ///
 /// 10% is where "a legacy encoding we are approximating" stops and "these bytes are
 /// not prose" starts. A latin-1 document decoded lossily loses only its accented
-/// characters — a few percent of a European-language page — while a binary that
+/// characters (a few percent of a European-language page) while a binary that
 /// happens to carry no NUL in its first 8 KiB (a JPEG, a bare `%PDF` header) shreds
 /// into replacement characters at several times this rate. The threshold is over
 /// **decoded characters, not bytes**, because `from_utf8_lossy` collapses a run of
 /// invalid bytes into one U+FFFD and the ratio must not depend on how they clump.
 pub(in crate::document_parse) const MAX_REPLACEMENT_RATIO: f64 = 0.10;
 
-/// UTF-8 first, BOM'd UTF-16 second, lossy last — with a warning for anything but the
+/// UTF-8 first, BOM'd UTF-16 second, lossy last, with a warning for anything but the
 /// first. Returns the text and whatever had to be compromised to get it, or
 /// [`ParseFailureReason::NotText`] when the bytes are not plausibly text at all.
 ///
@@ -107,10 +107,10 @@ pub(in crate::document_parse) const MAX_REPLACEMENT_RATIO: f64 = 0.10;
 ///
 /// # The two signals, and why they are only these two
 ///
-/// This is not a content sniffer and must not grow into one — guessing formats is what
+/// This is not a content sniffer and must not grow into one, guessing formats is what
 /// a `document.parse` provider is for. It refuses the *obvious* case on two cheap,
 /// standard tests: a NUL byte in the first [`BINARY_SNIFF_BYTES`] (no text encoding
-/// this floor accepts produces one — UTF-16, which does, is decoded on the arm above
+/// this floor accepts produces one, UTF-16, which does, is decoded on the arm above
 /// and never reaches the probe), and a decoded U+FFFD share over
 /// [`MAX_REPLACEMENT_RATIO`]. Anything subtler is allowed through with the warning it
 /// always had; the compromise stays visible either way.
@@ -120,7 +120,7 @@ pub(in crate::document_parse) fn decode_text(
     // UTF-16 leads, because its ASCII content is half NUL bytes and the probe below
     // would refuse a legitimately-decodable file. A BOM'd stream is never valid UTF-8
     // (0xFF/0xFE cannot start one), so testing it before or after the UTF-8 arm is the
-    // same answer — but it MUST come before the NUL probe.
+    // same answer, but it MUST come before the NUL probe.
     if let Some(text) = decode_utf16_bom(bytes) {
         return Ok((text, vec!["input was UTF-16; decoded to UTF-8".to_owned()]));
     }
@@ -160,7 +160,7 @@ pub(in crate::document_parse) fn nul_byte_offset(bytes: &[u8]) -> Option<usize> 
     bytes.iter().take(BINARY_SNIFF_BYTES).position(|b| *b == 0)
 }
 
-/// The share of `text`'s characters that are U+FFFD. `0.0` for empty input — an empty
+/// The share of `text`'s characters that are U+FFFD. `0.0` for empty input, an empty
 /// file is not binary, it is empty, and [`crate::space_file_index`] already has a state
 /// for that (`skipped/empty_document`).
 pub(in crate::document_parse) fn replacement_ratio(text: &str) -> f64 {
@@ -219,8 +219,8 @@ pub(in crate::document_parse) fn sha256_hex(bytes: &[u8]) -> String {
 /// **The validation is the point.** `sha256` reaches us from a store row that
 /// ultimately came from a client, and the result is joined onto a filesystem root
 /// and handed to another process to open. A 64-lowercase-hex check makes traversal
-/// unrepresentable — there is no `..`, no separator, and no absolute path in the
-/// accepted alphabet — which is a stronger guarantee than sanitising after the fact.
+/// unrepresentable, there is no `..`, no separator, and no absolute path in the
+/// accepted alphabet, which is a stronger guarantee than sanitising after the fact.
 /// (The sidecar re-checks containment on its side; this is the near half of the same
 /// fence.)
 ///

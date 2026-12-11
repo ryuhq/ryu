@@ -52,7 +52,7 @@ impl std::str::FromStr for ProviderKind {
     }
 }
 
-/// A provider registry id — an arbitrary, open string naming which backend a
+/// A provider registry id, an arbitrary, open string naming which backend a
 /// route resolves to (e.g. `"openai"`, `"anthropic"`, or a novel plugin id like
 /// `"acme"`). This is the routing-layer analogue of the string-keyed
 /// [`crate::providers::ProviderRegistry`]: routing is no longer pinned to the

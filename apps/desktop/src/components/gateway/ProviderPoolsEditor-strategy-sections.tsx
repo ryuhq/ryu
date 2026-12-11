@@ -31,7 +31,7 @@ export function AutoWeightsDetails({
 	controlsDisabled: boolean;
 }) {
 	return (
-		<details className="pt-4">
+		<details className="motion-details pt-4">
 			<summary className="cursor-pointer font-medium text-sm">
 				Advanced Auto scoring weights
 			</summary>

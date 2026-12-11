@@ -15,7 +15,7 @@ use super::{
     normalize_legacy_completion_token_limit, streaming_request, EgressClientPool, Provider,
 };
 
-/// Modal (https://modal.com) — serverless GPU inference. A Ryu Cloud GPU node
+/// Modal (https://modal.com): serverless GPU inference. A Ryu Cloud GPU node
 /// deploys an OpenAI-compatible app (vLLM/TGI) on Modal and routes heavy local
 /// model calls to it: GPU on demand (pay-per-second, scale-to-zero) while the
 /// always-on orchestration node stays on cheap CPU. The wire format is OpenAI's,

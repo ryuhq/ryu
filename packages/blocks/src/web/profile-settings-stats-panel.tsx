@@ -62,7 +62,7 @@ const RANKED_LIST_SURFACE_CLASS =
 
 /**
  * Presentational Stats panel: profile header, contributions heatmap, lifetime
- * stat tiles and the points-unlock list, plus the Ryu Wrapped share row. Pure —
+ * stat tiles and the points-unlock list, plus the Ryu Wrapped share row. Pure,
  * the live page (apps/web) fetches `/me/*` and passes resolved data + the
  * point-spend callback; the storyboard can render it with static data.
  */

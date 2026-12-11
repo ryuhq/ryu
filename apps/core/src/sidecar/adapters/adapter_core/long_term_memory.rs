@@ -13,7 +13,7 @@ pub(crate) fn long_term_agent_scope(agent_id: Option<&str>) -> String {
 /// Auto-classify a captured fact from its text and the active project.
 ///
 /// A cheap, deterministic first pass (no model call): the scope **level** comes
-/// from context — inside a working folder (`project_id`) a fact is Project-scoped
+/// from context, inside a working folder (`project_id`) a fact is Project-scoped
 /// to that folder, otherwise User-scoped; the **category** is a keyword heuristic.
 /// This is intentionally conservative; users refine level/category/importance/tags
 /// in the desktop Memory Library, and a Gateway classifier can replace the
@@ -167,8 +167,8 @@ pub(crate) async fn assemble_long_term_context_for_user(
     // Recalled memory is STORED text: a fact captured from an earlier turn can
     // carry whatever untrusted content that turn contained (pasted web text,
     // poisoned tool output echoed by the user), and this block re-enters at
-    // system rank next session. Neutralize like any other external result —
-    // template tokens stripped + boundary-wrapped — so stored injection cannot
+    // system rank next session. Neutralize like any other external result,
+    // template tokens stripped + boundary-wrapped, so stored injection cannot
     // impersonate the transcript at the highest privilege.
     let facts = if untrusted::is_enabled() {
         untrusted::neutralize(facts.trim_end())

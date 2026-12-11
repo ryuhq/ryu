@@ -11,11 +11,11 @@ use crate::host::LearningHost;
 // Preference keys (dot-namespaced; defaults live in the resolvers, not the store)
 // ---------------------------------------------------------------------------
 
-/// Global opt-in for the **training** path — turning conversations into PRM-scored
+/// Global opt-in for the **training** path, turning conversations into PRM-scored
 /// experience samples and fine-tune data. Default OFF (explicit consent: the PRM
 /// judge can route off-device). Gates sweep/score/cycle + the scheduled retrain.
 pub const LEARNING_ENABLED_PREF: &str = "learning.enabled";
-/// Opt-in for the **local skills** loop — distilling reusable skills from
+/// Opt-in for the **local skills** loop, distilling reusable skills from
 /// conversations and proposing them in the approval inbox. Default OFF. Even
 /// local synthesis turns conversation content into a durable artifact, so it
 /// requires explicit consent.
@@ -42,7 +42,7 @@ pub const LEARNING_BASE_MODEL_PREF: &str = "learning.base-model";
 /// Current skill-library generation; bumped when auto-evolution lands a skill.
 pub const LEARNING_SKILL_GENERATION_PREF: &str = "learning.skill-generation";
 /// Whether a synthesized skill must be approved in the inbox before it joins the
-/// active library. Default ON — the loop *proposes*, the user *disposes*. Applies
+/// active library. Default ON, the loop *proposes*, the user *disposes*. Applies
 /// to a `force` synth too: `force` only bypasses the opt-in/quality gates, never
 /// the approval gate (an activated skill is node-global context, so the write must
 /// always pass the inbox). Set falsy to restore silent auto-activation.
@@ -58,7 +58,7 @@ pub const LEARNING_MIN_GAP_HOURS_PREF: &str = "learning.min-cycle-gap-hours";
 
 /// Whether a thumbs 👍/👎 on a chat message writes a long-term RAG memory fact
 /// (good answers become recallable examples; bad answers become "avoid" notes).
-/// Default ON — the memory store is local and private, and auto-recall already
+/// Default ON: the memory store is local and private, and auto-recall already
 /// surfaces its facts, so this improves answers on install with no egress. The
 /// feedback fan-out itself stays Core-side (it writes the RAG memory + retrieval
 /// stores); this crate owns only the pref resolver so all learning prefs live here.
@@ -115,7 +115,7 @@ pub(super) fn truthy(s: &str) -> bool {
     )
 }
 
-/// Global opt-in. Default OFF — learning never happens unless the user enables it.
+/// Global opt-in. Default OFF, learning never happens unless the user enables it.
 pub async fn resolve_enabled(host: &dyn LearningHost) -> bool {
     if let Some(v) = pref(host, LEARNING_ENABLED_PREF).await {
         return truthy(&v);
@@ -125,7 +125,7 @@ pub async fn resolve_enabled(host: &dyn LearningHost) -> bool {
         .unwrap_or(false)
 }
 
-/// Local skills-loop opt-in. Default OFF — skill synthesis still turns
+/// Local skills-loop opt-in. Default OFF, skill synthesis still turns
 /// conversation content into a durable artifact.
 pub async fn resolve_skills_enabled(host: &dyn LearningHost) -> bool {
     if let Some(v) = pref(host, LEARNING_SKILLS_ENABLED_PREF).await {
@@ -137,7 +137,7 @@ pub async fn resolve_skills_enabled(host: &dyn LearningHost) -> bool {
 }
 
 /// Whether a synthesized skill needs inbox approval before it goes live. Default
-/// ON. Applies to every synthesis path, `force` included — see
+/// ON. Applies to every synthesis path, `force` included, see
 /// [`LEARNING_REQUIRE_APPROVAL_PREF`].
 pub async fn resolve_require_approval(host: &dyn LearningHost) -> bool {
     match pref(host, LEARNING_REQUIRE_APPROVAL_PREF).await {
@@ -205,7 +205,7 @@ pub async fn resolve_in_sleep_window(host: &dyn LearningHost) -> bool {
         .and_then(|v| v.parse::<u32>().ok())
         .filter(|h| *h <= 24);
     // Only BOTH-unset means "no restriction". A single bound is honored: a missing
-    // start means from midnight (0), a missing end means until midnight (24) — so
+    // start means from midnight (0), a missing end means until midnight (24), so
     // `sleep-start=22` alone yields [22, 24) rather than firing all day.
     if start.is_none() && end.is_none() {
         return true;
@@ -267,7 +267,7 @@ pub async fn resolve_base_model(host: &dyn LearningHost) -> Option<String> {
 }
 
 /// PRM judge source. Defaults to a *remote* model via the Gateway so the judge is
-/// stronger than the (typically local) model being trained — a local model
+/// stronger than the (typically local) model being trained, a local model
 /// grading itself only reinforces its own style, not correctness.
 pub async fn resolve_prm(host: &dyn LearningHost) -> ModelSource {
     let model = pref(host, LEARNING_PRM_MODEL_PREF)
@@ -288,7 +288,7 @@ pub async fn resolve_prm(host: &dyn LearningHost) -> ModelSource {
     }
 }
 
-/// Skill-synthesis source. Defaults local-first (cheap, private) — synthesis is a
+/// Skill-synthesis source. Defaults local-first (cheap, private), synthesis is a
 /// summarization task, not a correctness judgement, so the local model is fine.
 pub async fn resolve_synth(host: &dyn LearningHost) -> ModelSource {
     let model = pref(host, LEARNING_SYNTH_MODEL_PREF)

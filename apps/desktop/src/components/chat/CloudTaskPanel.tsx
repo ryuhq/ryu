@@ -3,7 +3,7 @@
 // Live status strip for a locked cloud chat, rendered in the composer's
 // WorkspaceBar after the Cloud picker. It projects Core's cloud task: state,
 // session countdown, the managed agent's redacted output tail, and the three
-// actions Core exposes — review the diff, push a branch (optionally opening a
+// actions Core exposes, review the diff, push a branch (optionally opening a
 // GitHub pull request, which Core creates), stop the session.
 //
 // Desktop never talks to the Box service and never holds Box or GitHub

@@ -282,7 +282,7 @@ export function SpaceImportsPanel({
 					<CardContent layout="spaced-stack">
 						{configured ? (
 							availableToolkits.length === 0 ? (
-								<div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 text-sm">
+								<div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/50 p-3 text-sm">
 									<span>
 										Connect an app to make its import actions available here.
 									</span>
@@ -315,7 +315,7 @@ export function SpaceImportsPanel({
 								/>
 							)
 						) : (
-							<div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 text-sm">
+							<div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/50 p-3 text-sm">
 								<span>Configure Composio in Connections before importing.</span>
 								<Button
 									onClick={onManageConnections}

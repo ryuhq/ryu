@@ -2,7 +2,7 @@
 //
 // Both push-to-talk voice input and system-wide dictation capture raw Float32 PCM
 // via the Web Audio graph (not MediaRecorder, whose webm/opus the bundled
-// whisper.cpp cannot decode) and ship a 16 kHz mono 16-bit WAV — the exact format
+// whisper.cpp cannot decode) and ship a 16 kHz mono 16-bit WAV, the exact format
 // Core's `/api/voice/transcribe` expects. These pure functions do the downsample
 // and WAV encode; the capture graph itself stays in each hook.
 

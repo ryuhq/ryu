@@ -114,7 +114,7 @@ export function VaultPoliciesPanel({ target }: { target: ApiTarget }) {
 						No policies yet.
 					</p>
 				) : (
-					<ul className="divide-y">
+					<ul className="flex flex-col py-1.5">
 						{policies.map((policy) => (
 							<VaultListRow
 								actions={

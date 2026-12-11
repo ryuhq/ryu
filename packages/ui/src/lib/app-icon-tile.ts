@@ -1,6 +1,6 @@
 // packages/ui/src/lib/app-icon-tile.ts
 //
-// The app/plugin icon TILE, as class strings — the two treatments an item's art is
+// The app/plugin icon TILE, as class strings, the two treatments an item's art is
 // ever painted on, in one file.
 //
 // The component that owns them is `AppIcon`
@@ -8,7 +8,7 @@
 // must: the component also carries the resolution order (glyph id → raster → brand
 // mark → generative avatar), the dither validation, and the legibility branch that
 // decides the glyph colour. None of that is expressible as a class string, so these
-// constants are not an alternative to `AppIcon` — they are the fallback for the two
+// constants are not an alternative to `AppIcon`, they are the fallback for the two
 // places the component cannot reach:
 //
 //   - `@ryu/blocks`, which `@ryu/marketplace` DEPENDS ON. The arrow only points one
@@ -19,7 +19,7 @@
 // Before this file each of those hand-wrote its own square, and the drift is
 // measurable: the store card rounds `rounded-lg` with no border, the paid strip card
 // rounded `rounded-lg` WITH one, and the web detail page rounded `rounded-xl` with
-// one — three radii and two border rules for the same object. A shared constant
+// one, three radii and two border rules for the same object. A shared constant
 // cannot stop a fourth from being typed, but it does mean the three that exist now
 // change together.
 //
@@ -43,18 +43,18 @@ export const APP_ICON_TILE_CARD =
 	"relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg";
 
 /** The neutral plate under a card tile. Apply ONLY when the item declares neither a
- *  dither wash nor a flat `iconBackground` — either of those paints the square
+ *  dither wash nor a flat `iconBackground`, either of those paints the square
  *  itself, and stacking the muted surface behind them just hides one of the two. */
 export const APP_ICON_TILE_CARD_SURFACE = "bg-muted";
 
 /** The card tile's foreground: the glyph colour that reads on the muted surface (and
  *  on an ordinary flat `iconBackground`) in both themes. Drop it only when a dither
- *  wash is painted — a wash brings its own foreground rule, because whether it
+ *  wash is painted, a wash brings its own foreground rule, because whether it
  *  covers the square edge to edge or dissolves decides whether white is legible. */
 export const APP_ICON_TILE_CARD_GLYPH = "text-muted-foreground";
 
 /** The detail-hero tile: the large square that sits ON the hero wash, above the
- *  scrim. Deliberately NOT the card treatment — a bigger radius, a ring and a shadow
+ *  scrim. Deliberately NOT the card treatment, a bigger radius, a ring and a shadow
  *  to lift it off the band it overlaps, and a FIXED white foreground.
  *
  *  The fixed foreground is the load-bearing part and the reason the two treatments

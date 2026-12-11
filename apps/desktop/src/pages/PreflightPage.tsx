@@ -2,7 +2,7 @@
 //
 // The preflight / boot-health page. Shown when Core failed to come up (degraded);
 // auto-advances into the app the moment Core reports running. It checks the four
-// components — Core · Gateway · Desktop · Island — plus Core's sidecars, and
+// components (Core · Gateway · Desktop · Island) plus Core's sidecars, and
 // gives each a status dot, version, "update available" action, and (auto-start
 // plus a manual) Start/Restart control. A footer copies a diagnostics bundle or
 // reports the issue through the wired, privacy-gated crash/analytics sinks.
@@ -178,7 +178,7 @@ export function PreflightPage({
 						) : null}
 						{/* Safe Mode: restart with apps, plugins, skills, user MCP servers
 						    and the scheduler switched off, to find out whether one of them
-						    is what's wrong. Nothing is uninstalled — it only changes what
+						    is what's wrong. Nothing is uninstalled, it only changes what
 						    loads, so leaving it puts everything back. */}
 						{!safeMode?.enabled || safeMode.userClearable ? (
 							<ActionButton
@@ -195,7 +195,7 @@ export function PreflightPage({
 								onRun={async () => {
 									const next = !safeModeArmed;
 									// Core first when it is up, so BOTH persistence tiers move
-									// together — see `applySafeMode`.
+									// together, see `applySafeMode`.
 									await changeSafeMode(next);
 								}}
 							/>
@@ -220,7 +220,7 @@ export function PreflightPage({
 										return;
 									}
 									// Routes to the node's OWN updater when this Core is
-									// remote — the bundled desktop updater would otherwise
+									// remote, the bundled desktop updater would otherwise
 									// replace this machine's app and leave that node behind.
 									const message = await applyReleaseUpdate(
 										target,
@@ -237,7 +237,7 @@ export function PreflightPage({
 						) : null}
 						{/* Only for a REMOTE node. A local node's Core ships inside this
 						    app bundle and is installed by the native updater with its own
-						    restart flow, so there is nothing on it to defer — offering the
+						    restart flow, so there is nothing on it to defer, offering the
 						    choice there would be a button that always errors. */}
 						{coreUpdateAvailable && health.coreUpdate && !isLocalNode(node) ? (
 							<ActionButton
@@ -265,7 +265,7 @@ export function PreflightPage({
 						) : null}
 					</div>
 					{health.coreState === "running" && visibleSidecars.length > 0 ? (
-						<div className="flex flex-col gap-2 border-border border-t pt-3">
+						<div className="flex flex-col gap-2 pt-3">
 							<span className="text-detail text-foreground">
 								{tl("Helpers ({running}/{total} running)", {
 									running: String(
@@ -460,7 +460,7 @@ export function PreflightPage({
 
 	return (
 		// Full-window boot screen renders outside Layout, so it has no TitleBar
-		// drag region — mark the background draggable so the window can still be
+		// drag region, mark the background draggable so the window can still be
 		// moved. Interactive children override it.
 		<div className="size-full bg-background">
 			<OnboardingShell

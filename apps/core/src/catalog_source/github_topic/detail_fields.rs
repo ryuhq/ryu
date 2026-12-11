@@ -131,13 +131,13 @@ pub(crate) fn manifest_display_fields_for_card(
         }
     }
     // The detail payload carries the banner too, through the SAME scrub the card
-    // path uses. The hero reads the card's copy, so this is not what paints today —
+    // path uses. The hero reads the card's copy, so this is not what paints today,
     // but a list and a detail that disagree about a listing's own art is the exact
     // drift this function's doc opens by warning about.
     if let Some(banner) = display.banner.filter(|_| !guarded) {
         out.insert("banner".to_string(), banner);
     }
-    // Runnable *kinds* only — the shapes, never their code.
+    // Runnable *kinds* only: the shapes, never their code.
     if let Some(runnables) = obj.get("runnables").and_then(|v| v.as_array()) {
         let kinds: Vec<Value> = runnables
             .iter()

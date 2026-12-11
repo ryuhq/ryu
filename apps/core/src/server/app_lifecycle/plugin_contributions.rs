@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `GET /api/plugins/contributions` — the declarative UI contributions (composer
+/// `GET /api/plugins/contributions`: the declarative UI contributions (composer
 /// controls, settings tabs, slash commands) of every **enabled** plugin, each
 /// tagged with its owning `plugin` id. The desktop renders the known widget types
 /// from this; new widget types need no Core change (Core passes them verbatim).
@@ -65,14 +65,14 @@ pub(in crate::server) async fn plugin_contributions(
     let surface = surface_from_headers(&headers);
 
     let manifests = state.app_manifests.read().await;
-    // Slash commands are collected by a shared walk because a SECOND reader —
-    // `GET /api/channels/commands` — has to apply exactly the same enabled filter;
+    // Slash commands are collected by a shared walk because a SECOND reader,
+    // `GET /api/channels/commands`, has to apply exactly the same enabled filter;
     // see [`collect_plugin_slash_commands`]. Imported user commands (Codex
     // prompts) are appended here, unenabled (they are the user's own, not gated
     // by a plugin's enabled bit).
     let mut slash_commands = collect_plugin_slash_commands(&manifests, &enabled_ids, surface);
     slash_commands.extend(read_user_slash_commands(&state.preferences).await);
-    // Marketplace tabs — the ONE family collected outside the enabled filter. See
+    // Marketplace tabs: the ONE family collected outside the enabled filter. See
     // `Contributes::store_tabs`: the Store is where an app gets installed, and every
     // built-in feature app is absent until explicit install, so an enabled-gated tab would be
     // absent exactly when the user needs it. The surface filter still applies (a
@@ -84,7 +84,7 @@ pub(in crate::server) async fn plugin_contributions(
         &enabled_ids,
         surface,
     ));
-    // Settings tabs — the OTHER family collected outside the enabled filter, for the
+    // Settings tabs: the OTHER family collected outside the enabled filter, for the
     // same reason and with the same honesty requirement; see
     // [`collect_plugin_settings_tabs`]. Installed-gated, and each tab carries the
     // app's `app_enabled` bit so the shell can say "saved, applies once enabled"
@@ -95,7 +95,7 @@ pub(in crate::server) async fn plugin_contributions(
         &enabled_ids,
         surface,
     ));
-    // Output styles — enabled-filtered like the in-loop families, but collected by
+    // Output styles: enabled-filtered like the in-loop families, but collected by
     // its own walk because building a row means PARSING the contributed markdown
     // (design §4's one-parser rule), not cloning a `Value`; see
     // [`collect_plugin_output_styles`].
@@ -149,7 +149,7 @@ pub(in crate::server) async fn plugin_contributions(
                 .filter_map(|planner| serde_json::to_value(planner).ok())
                 .map(tag),
         );
-        // Per-message toolbar actions and context-menu rows — the in-conversation
+        // Per-message toolbar actions and context-menu rows, the in-conversation
         // seams. Stored raw + tagged with the owning plugin id, exactly like the
         // sibling client-rendered families; the renderer owns the `kind`/`anchor`
         // vocabulary and ignores a member it does not know.
@@ -185,7 +185,7 @@ pub(in crate::server) async fn plugin_contributions(
                 .filter_map(|v| serde_json::to_value(v).ok())
                 .map(tag),
         );
-        // App-registered sidebar sections + buttons — same tag-and-collect shape as
+        // App-registered sidebar sections + buttons, same tag-and-collect shape as
         // views; the `spec`/`target` stay opaque to Core and the desktop's sidebar
         // renderer interprets them.
         sidebar_sections.extend(
@@ -200,7 +200,7 @@ pub(in crate::server) async fn plugin_contributions(
                 .filter_map(|b| serde_json::to_value(b).ok())
                 .map(tag),
         );
-        // Sidebar MODES — how the sidebar as a whole is arranged, next to the two
+        // Sidebar MODES: how the sidebar as a whole is arranged, next to the two
         // members that say what is in it. Same tag-and-collect shape; the sections a
         // mode names stay opaque to Core, which never resolves them (the shell owns
         // the section vocabulary, and a mode may legitimately name a section from a
@@ -211,7 +211,7 @@ pub(in crate::server) async fn plugin_contributions(
                 .filter_map(|m| serde_json::to_value(m).ok())
                 .map(tag),
         );
-        // Colour themes (`contributes.themes`) — a marketplace theme is a plugin that
+        // Colour themes (`contributes.themes`): a marketplace theme is a plugin that
         // contributes one, exactly as in VS Code and Zed. Enabled-gated like the rest
         // of this loop, and deliberately so: disabling the plugin is how a user turns
         // its themes back off, so a disabled plugin's theme must leave the picker.
@@ -252,7 +252,7 @@ pub(in crate::server) async fn plugin_contributions(
         if remaining > 0 {
             interfaces.extend(serialize_plugin_interfaces(c, &tag, remaining));
         }
-        // Workspace dock panels — the app-owned replacement for the desktop's closed
+        // Workspace dock panels: the app-owned replacement for the desktop's closed
         // `TabKind` union. Same tag-and-collect shape as the sibling families; the
         // `panel` discriminant and `spec` stay opaque to Core, so a panel capability
         // this build has never heard of still reaches a newer shell intact.
@@ -272,7 +272,7 @@ pub(in crate::server) async fn plugin_contributions(
                 .filter_map(|p| serde_json::to_value(p).ok())
                 .map(tag),
         );
-        // Live activities — the app-owned "Dynamic Island" cards. Same tag-and-collect
+        // Live activities: the app-owned "Dynamic Island" cards. Same tag-and-collect
         // shape as the sibling families; the `spec` stays opaque to Core, so an
         // activity capability this build has never heard of still reaches a newer
         // shell intact.
@@ -287,7 +287,7 @@ pub(in crate::server) async fn plugin_contributions(
                 .iter()
                 .map(|h| serde_json::json!({ "plugin": manifest.id, "id": h.id, "on": h.on })),
         );
-        // App events this plugin EMITS — the provider half of the hook system, and
+        // App events this plugin EMITS, the provider half of the hook system, and
         // what a consumer author (or the workflow builder's event-trigger picker)
         // reads to discover what there is to subscribe to. Served next to
         // `turn_hooks` (which is the consumer half) on purpose: the two together are
@@ -316,18 +316,18 @@ pub(in crate::server) async fn plugin_contributions(
     // the experimental flag is on.
     // Which enabled apps can put an interactive card in chat.
     //
-    // A STATUS flag, not the `contributes.widgets` payload — that payload is
+    // A STATUS flag, not the `contributes.widgets` payload, that payload is
     // Core-interpreted (uri / mime / ui_entry) and is deliberately not served here,
     // gathered at its consumption site instead. What a client cannot otherwise know
     // is the DECISION, and until now it could not: a widget announced itself only
     // when a turn happened to emit one, so no store or settings surface could say
-    // "this app renders in chat" ahead of time — the same thing `has_ui` answers
+    // "this app renders in chat" ahead of time, the same thing `has_ui` answers
     // for companions.
     //
     // `granted` mirrors the manifest side of Core's own promotion gate: declared
     // (non-empty `contributes.widgets`) AND the owning record enabled (this loop)
     // AND holding `widget:render`. An app that declares widgets but lacks the grant
-    // is reported with `granted: false` rather than omitted — that is precisely the
+    // is reported with `granted: false` rather than omitted, that is precisely the
     // state worth surfacing, because its widgets silently degrade to text and
     // nothing else in the UI says so.
     let widget_apps = plugin_widget_apps(&manifests, &enabled_records);
@@ -377,7 +377,7 @@ pub(in crate::server) async fn plugin_contributions(
         "interfaces": interfaces,
         "dock_panels": dock_panels,
         "fileHandlers": file_handlers,
-        // Contributed live activities (the "Dynamic Island" cards) — enabled-gated
+        // Contributed live activities (the "Dynamic Island" cards), enabled-gated
         // like the rest of the client-rendered families, tagged with their owning
         // plugin id so the dock can group and the contributed adapter can poll their
         // `source` through the host's authenticated Core seam.
@@ -385,8 +385,8 @@ pub(in crate::server) async fn plugin_contributions(
         // Metadata-only widget catalog. It contains no HTML, React, capability,
         // or executable action payload; the desktop owns the compact affordance.
         "chat_widget_templates": chat_widget_templates,
-        // Contributed output styles (design §4). The DECLARATION view — which
-        // enabled plugin ships which style — next to `themes`, its closest sibling.
+        // Contributed output styles (design §4). The DECLARATION view, which
+        // enabled plugin ships which style, next to `themes`, its closest sibling.
         // Which style is in FORCE is a different question with a different answer,
         // and `GET /api/output-styles` is the one place that answers it.
         "output_styles": output_styles,

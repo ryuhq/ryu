@@ -1,5 +1,3 @@
-// apps/desktop/src/hooks/useSystemStatus.ts
-//
 // The system-status spine. Polls Core for liveness (`/api/health`), the active
 // engine (`/api/engine/active`), and sidecar run state (`/api/sidecar/status`)
 // against the active node, and exposes a single reachable/down + active-engine
@@ -25,6 +23,8 @@ import {
 	resolveConnectionPhase,
 } from "@/src/lib/connectivity.ts";
 import { triggerGlobalRefresh } from "@/src/lib/core-refresh.ts";
+import { ISLAND_ENABLED } from "@/src/lib/island-availability.ts";
+import { startStatusPolling } from "@/src/lib/status-poll-schedule.ts";
 import { invokeWhenReady, isTauriReady } from "@/src/lib/tauri-ready.ts";
 import { isLocalNode, useNodeStore } from "@/src/store/useNodeStore.ts";
 
@@ -71,7 +71,7 @@ export interface SystemStatus {
 	gatewayReachable: boolean;
 	/**
 	 * Whether the device-local Island companion (Electron, loopback :7989) is
-	 * running. `null` when Island is not relevant — the active node is remote (a
+	 * running. `null` when Island is not relevant: the active node is remote (a
 	 * device-local process has no meaning for another machine). Only `false`
 	 * (local node, Island down) is a real "down" signal.
 	 */
@@ -79,8 +79,8 @@ export interface SystemStatus {
 	/** True until the first poll resolves. */
 	loading: boolean;
 	/**
-	 * Whether the mesh is enabled-and-reachable. `null` when mesh is NOT relevant
-	 * — either not enabled on this node, the mesh feature is absent (404), or Core
+	 * Whether the mesh is enabled-and-reachable. `null` when mesh is NOT relevant:
+	 * either not enabled on this node, the mesh feature is absent (404), or Core
 	 * is unreachable. Consumers MUST treat `null` as "not relevant" (it never
 	 * contributes amber). Only `false` (enabled but down) is a real "mesh down"
 	 * signal. Mirrors `shadowReachable`'s null semantics exactly.
@@ -97,7 +97,7 @@ export interface SystemStatus {
 	refresh: () => Promise<void>;
 	/**
 	 * Whether Shadow is running, as reported by the active node's Core. `null`
-	 * only when Core itself is unreachable (status unknown) — consumers must
+	 * only when Core itself is unreachable (status unknown); consumers must
 	 * treat `null` as "not relevant" (it never contributes amber).
 	 */
 	shadowReachable: boolean | null;
@@ -108,6 +108,13 @@ export interface SystemStatus {
 const POLL_INTERVAL_MS = 5000;
 const STATUS_PROBE_TIMEOUT_MS = 3000;
 const HEALTH_FALLBACK_TIMEOUT_MS = 1500;
+/**
+ * Consecutive failed polls before a node that was up is shown as offline. The
+ * webview allows six HTTP/1.1 connections per host and the app keeps several
+ * event streams open, so one probe can sit in the queue past its timeout
+ * while Core is healthy. A real outage still shows within about 15 seconds.
+ */
+export const OFFLINE_AFTER_MISSED_POLLS = 3;
 
 /** Bound a black-holed node so the shell can say "offline" promptly. */
 async function fetchSystemStatusWithTimeout(
@@ -189,12 +196,13 @@ export function useSystemStatus(): SystemStatus {
 	const [meshStatus, setMeshStatus] = useState<MeshStatus | null>(null);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
-	const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 	// Tracks the previous reachability so we can fire ONE global refresh the moment
-	// Core comes back — not on the first successful poll. `null` = never probed yet.
+	// Core comes back, not on the first successful poll. `null` = never probed yet.
 	const wasReachableRef = useRef<boolean | null>(null);
 	const activeNodeUrlRef = useRef(activeNodeUrl);
 	const latestPollRef = useRef(0);
+	// Failed polls in a row since the node last answered.
+	const missedPollsRef = useRef(0);
 
 	const poll = useCallback(async () => {
 		const node = getActiveNode();
@@ -209,19 +217,21 @@ export function useSystemStatus(): SystemStatus {
 
 		// Core merges engine/sidecar/gateway/mesh (and the degrade rules) into one
 		// call, so the client makes a single request. Shadow's run state rides in
-		// `snapshot.sidecars` like every other Core-managed sidecar — no separate
+		// `snapshot.sidecars` like every other Core-managed sidecar, with no separate
 		// device-local probe (which was Windows-only and wrong for remote nodes).
 		//
 		// Island is the exception: it is a device-local Electron process (loopback
 		// :7989), NOT a Core sidecar, so Core cannot report it. Probe it directly,
-		// but only for a local node — a device-local process is meaningless for a
+		// but only for a local node: a device-local process is meaningless for a
 		// remote machine (→ null, "not relevant"). The probe is independent of the
-		// Core snapshot, so it is set even when Core itself is down.
+		// Core snapshot, so it is set even when Core itself is down. While the
+		// release gate keeps Island out of the build nothing listens on the port,
+		// so the probe is skipped and a local node reads "not running" as before.
 		const [statusResult, islandUp] = await Promise.all([
 			fetchSystemStatusWithTimeout(target)
 				.then((snapshot) => ({ error: null, snapshot }))
 				.catch((error) => ({ error, snapshot: null })),
-			local ? probeIsland() : Promise.resolve(false),
+			local && ISLAND_ENABLED ? probeIsland() : Promise.resolve(false),
 		]);
 		if (pollId !== latestPollRef.current || getActiveNode().url !== node.url) {
 			return;
@@ -244,6 +254,25 @@ export function useSystemStatus(): SystemStatus {
 						local ? probeLocalNodeNative(node.name) : Promise.resolve(false),
 					])
 				).some(Boolean);
+			if (
+				pollId !== latestPollRef.current ||
+				getActiveNode().url !== node.url
+			) {
+				return;
+			}
+			if (nodeAnswered) {
+				missedPollsRef.current = 0;
+			} else {
+				missedPollsRef.current += 1;
+				// A node that was up keeps its state through a short run of missed
+				// polls (see OFFLINE_AFTER_MISSED_POLLS).
+				if (
+					wasReachableRef.current === true &&
+					missedPollsRef.current < OFFLINE_AFTER_MISSED_POLLS
+				) {
+					return;
+				}
+			}
 			setNodeReachable(nodeAnswered);
 			setActiveNodeOnline(nodeAnswered);
 			setCoreReachable(nodeAnswered);
@@ -261,11 +290,12 @@ export function useSystemStatus(): SystemStatus {
 		}
 
 		// Core just came back after being down: refetch every data source once so
-		// the whole app recovers on its own — no per-section "Try again" needed.
+		// the whole app recovers on its own, with no per-section "Try again" needed.
 		if (wasReachableRef.current === false) {
 			triggerGlobalRefresh();
 		}
 		wasReachableRef.current = true;
+		missedPollsRef.current = 0;
 
 		setCoreReachable(true);
 		setNodeReachable(true);
@@ -284,18 +314,17 @@ export function useSystemStatus(): SystemStatus {
 		setLoading(false);
 	}, [getActiveNode, setActiveNodeOnline]);
 
+	// The first poll always runs, also in a window that starts hidden. The
+	// repeats pause while the page is hidden (see status-poll-schedule.ts).
 	// `poll` turns every probe failure into `error` and the reachability flags,
 	// and it runs again every interval; these catches see nothing.
 	useEffect(() => {
+		// `poll` turns a failed status call into "down" state itself, so the
+		// rejections ignored here and below carry nothing to report.
 		poll().catch(() => undefined);
-		intervalRef.current = setInterval(() => {
+		return startStatusPolling(() => {
 			poll().catch(() => undefined);
 		}, POLL_INTERVAL_MS);
-		return () => {
-			if (intervalRef.current) {
-				clearInterval(intervalRef.current);
-			}
-		};
 	}, [poll]);
 
 	useEffect(() => {
@@ -333,6 +362,7 @@ export function useSystemStatus(): SystemStatus {
 		// treating it as a down→up recovery would invalidate every query a second
 		// time and duplicate the catalog burst during a fast node switch.
 		wasReachableRef.current = null;
+		missedPollsRef.current = 0;
 		setNodeReachable(null);
 		setActiveNodeOnline(null);
 		setLoading(true);

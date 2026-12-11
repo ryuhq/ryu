@@ -90,7 +90,7 @@ export function OAuthAppRow({
 				</span>
 			}
 		>
-			<details className="group/details text-detail text-muted-foreground">
+			<details className="group/details motion-details text-detail text-muted-foreground">
 				<summary className="w-fit cursor-pointer select-none rounded-lg hover:text-foreground">
 					Details
 				</summary>

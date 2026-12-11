@@ -46,6 +46,72 @@ pub struct ArchiveSummary {
     pub left_out_entries: usize,
 }
 
+/// The product an archive came from, read from the manifest's `source.app`.
+/// A closed list. A model inside the other product writes that field, so the
+/// label, the source id and the chat origin Core uses always come from this
+/// list and never from the field's own text. Any other value, and no value,
+/// reads as Grok Bot, the product this format was first written for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SourceApp {
+    GrokBot,
+    OpenBot,
+}
+
+impl SourceApp {
+    /// The source a manifest's `source.app` names. Letter case, spaces,
+    /// hyphens and underscores do not count, so `OpenBot`, `openbot` and
+    /// `open-bot` are one source.
+    pub fn of(source_app: &str) -> Self {
+        let folded: String = source_app
+            .chars()
+            .filter(|c| !matches!(c, ' ' | '-' | '_'))
+            .map(|c| c.to_ascii_lowercase())
+            .collect();
+        match folded.as_str() {
+            "openbot" => Self::OpenBot,
+            _ => Self::GrokBot,
+        }
+    }
+
+    /// Id of the source: recorded in the project folder an import creates,
+    /// and the wire id of the scan.
+    pub fn id(self) -> &'static str {
+        match self {
+            Self::GrokBot => "grok-bot",
+            Self::OpenBot => "openbot",
+        }
+    }
+
+    /// Name of the source, as shown to the user.
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::GrokBot => "Grok Bot",
+            Self::OpenBot => "OpenBot",
+        }
+    }
+
+    /// Conversation import origin. The same origin and conversation id
+    /// resolve to the same Ryu conversation, so a second import adds nothing.
+    pub fn origin(self) -> &'static str {
+        match self {
+            Self::GrokBot => "import:grok-bot",
+            Self::OpenBot => "import:openbot",
+        }
+    }
+}
+
+impl ArchiveSummary {
+    /// The product this archive came from.
+    pub fn source(&self) -> SourceApp {
+        SourceApp::of(&self.source_app)
+    }
+}
+
+/// The source of the staging folder `root`, or `None` when `root` is not one.
+pub fn staged_source(root: &Path) -> Option<SourceApp> {
+    read_staged_summary(root).map(|summary| summary.source())
+}
+
 /// One line of display text: control characters and line breaks become
 /// spaces, runs of whitespace collapse, and the result is cut to `max`
 /// characters.

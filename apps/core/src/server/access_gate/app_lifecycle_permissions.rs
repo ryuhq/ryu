@@ -115,7 +115,7 @@ pub(in crate::server) fn portable_package_version(
     Ok(version)
 }
 
-/// `GET /api/marketplace/packages/installed` — local package state only.
+/// `GET /api/marketplace/packages/installed`: local package state only.
 ///
 /// This endpoint deliberately does not consult the control plane. Once an
 /// archive has been installed, its local bytes and lifecycle state remain
@@ -141,7 +141,7 @@ pub(in crate::server) struct MarketplaceUsageBody {
     pub(in crate::server) kind: String,
 }
 
-/// `POST /api/marketplace/usage` — record a local, content-free Marketplace
+/// `POST /api/marketplace/usage`: record a local, content-free Marketplace
 /// install signal. The caller cannot submit counters; Core increments the one
 /// event after the normal lifecycle permission check and the existing beacon
 /// later sends its aggregate snapshot when community stats are enabled.

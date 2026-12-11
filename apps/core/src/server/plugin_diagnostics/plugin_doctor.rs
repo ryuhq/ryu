@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `GET /api/plugins/doctor` — audit loaded plugin/app manifests through the
+/// `GET /api/plugins/doctor`: audit loaded plugin/app manifests through the
 /// same Core loader output used by the Store and lifecycle routes.
 ///
 /// This is intentionally a read-only lint profile. It does not import arbitrary

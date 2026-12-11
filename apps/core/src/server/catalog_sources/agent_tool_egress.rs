@@ -21,7 +21,7 @@ pub(in crate::server) const ENV_AGENT_EGRESS_SSRF_GUARD: &str = "RYU_AGENT_EGRES
 /// Env var holding a comma-separated allowlist of targets that bypass the egress
 /// screen (case-insensitive, whitespace-trimmed, empty entries ignored).
 ///
-/// Entries are `host:port` (narrow — that one port only) or bare `host` (wide —
+/// Entries are `host:port` (narrow, that one port only) or bare `host` (wide,
 /// every port on that host). Prefer the narrow form: see [`host_is_allowlisted_in`]
 /// for why the difference is a security boundary and not a formatting preference.
 pub(in crate::server) const ENV_AGENT_EGRESS_ALLOW_HOSTS: &str = "RYU_AGENT_EGRESS_ALLOW_HOSTS";
@@ -31,10 +31,10 @@ pub(in crate::server) const ENV_AGENT_EGRESS_ALLOW_HOSTS: &str = "RYU_AGENT_EGRE
 ///
 /// Two removals, both of which are places hosted MCP providers really do put
 /// secrets:
-/// - **userinfo** — `https://user:token@host/…` (the `headers` map is not the only
+/// - **userinfo**: `https://user:token@host/…` (the `headers` map is not the only
 ///   way an operator can authenticate a remote server, and a pasted URL is the
 ///   easiest);
-/// - **the query string**, replaced wholesale with `?<redacted>` — Smithery and
+/// - **the query string**, replaced wholesale with `?<redacted>`, Smithery and
 ///   friends authenticate with `?api_key=…` / `?token=…`, and a per-parameter
 ///   denylist would be a guessing game against every provider's naming.
 ///
@@ -48,7 +48,7 @@ pub(in crate::server) const ENV_AGENT_EGRESS_ALLOW_HOSTS: &str = "RYU_AGENT_EGRE
 /// and unlike userinfo and the query there is no syntactic marker to redact by.
 ///
 /// Operates on the raw string rather than a parsed [`url::Url`], because it is used
-/// on inputs that FAILED to parse — which is exactly when the caller is least able
+/// on inputs that FAILED to parse, which is exactly when the caller is least able
 /// to reason about what the string contains.
 pub(crate) fn redact_url_for_display(url: &str) -> String {
     let trimmed = url.trim();
@@ -83,7 +83,7 @@ pub(crate) fn redact_url_for_display(url: &str) -> String {
     out
 }
 
-/// Pure: is the egress guard enabled for this env value? Pre-installed — only an
+/// Pure: is the egress guard enabled for this env value? Pre-installed, only an
 /// explicit disable token (`0`/`false`/`off`/`no`, case-insensitive, trimmed)
 /// turns it off. Mirrors [`parse_auto_recall_enabled`] so the behavior is
 /// unit-testable without mutating process env.
@@ -115,7 +115,7 @@ pub(in crate::server) fn agent_egress_guard_enabled_from(val: Option<&str>) -> b
 /// Consumer 2 is the reason host granularity is too coarse. The blocked-egress
 /// message tells a developer to allowlist `127.0.0.1` so their local MCP server on
 /// :3000 is reachable; a bare `127.0.0.1` entry then also hands every model-chosen
-/// URL the whole loopback interface — Core's own admin surface on :7980 and every
+/// URL the whole loopback interface, Core's own admin surface on :7980 and every
 /// other sidecar port included. `127.0.0.1:3000` grants the one port the developer
 /// actually meant, and nothing else.
 ///
@@ -124,7 +124,7 @@ pub(in crate::server) fn agent_egress_guard_enabled_from(val: Option<&str>) -> b
 /// recommends the narrow form so new entries start scoped.
 ///
 /// The comparison is textual against both candidate spellings rather than a parse
-/// of the entry, so an IPv6 literal needs no bracket-handling special case — the
+/// of the entry, so an IPv6 literal needs no bracket-handling special case, the
 /// operator writes the host exactly as it appears in the URL.
 pub(in crate::server) fn host_is_allowlisted_in(host: &str, port: u16, list: Option<&str>) -> bool {
     host_is_allowlisted_in_with_mode(host, port, list, true)
@@ -164,8 +164,8 @@ pub(crate) fn agent_egress_allow_hosts() -> Option<String> {
 /// SSRF egress screen for agent browsing tools that fetch arbitrary URLs.
 ///
 /// Parses `url`, requires an `http`/`https` scheme (rejecting `file://`,
-/// `ldap://`, etc.), and — unless the guard is disabled or the host is
-/// allowlisted — resolves the host and rejects it if any resolved IP is
+/// `ldap://`, etc.), and, unless the guard is disabled or the host is
+/// allowlisted, resolves the host and rejects it if any resolved IP is
 /// loopback / RFC1918 private / link-local (incl. 169.254.169.254 metadata) /
 /// ULA / CGNAT, reusing [`resolve_guarded_host`]. Returns the parsed URL so the
 /// caller can dispatch it.
@@ -192,7 +192,7 @@ pub(crate) async fn screen_agent_egress_url(url: &str) -> anyhow::Result<url::Ur
 ///
 /// Split out so the screen can be asserted without `std::env::set_var`. Core's
 /// tests all run in ONE bin-target process, so a test that mutates process env
-/// races every other test in the binary — it passes alone and flakes in the
+/// races every other test in the binary, it passes alone and flakes in the
 /// suite. The sibling pure helpers ([`agent_egress_guard_enabled_from`],
 /// [`host_is_allowlisted_in`]) exist for the same reason; this completes the
 /// pattern for the part that actually resolves.
@@ -212,7 +212,7 @@ pub(crate) async fn screen_egress_url_with(
 /// meanings, and an in-process fetcher must not conflate them.
 pub(crate) enum ScreenedEgress {
     /// The guard resolved the host and validated every address. Pin the client to
-    /// EXACTLY these — re-resolving would reopen the rebinding window this closes.
+    /// EXACTLY these, re-resolving would reopen the rebinding window this closes.
     Pinned(Vec<std::net::SocketAddr>),
     /// The screen passed WITHOUT resolving: the guard is disabled, or the operator
     /// put this host in the allowlist (which is the loopback development case,
@@ -225,8 +225,8 @@ pub(crate) enum ScreenedEgress {
 ///
 /// ## Why the caller must not re-resolve
 ///
-/// The obvious shape — screen the URL, then call [`resolve_guarded_host`] again to
-/// build the pin — is unsafe in a way that looks like hardening. It performs TWO
+/// The obvious shape: screen the URL, then call [`resolve_guarded_host`] again to
+/// build the pin, is unsafe in a way that looks like hardening. It performs TWO
 /// independent resolutions and pins to the second, so nothing guarantees the
 /// addresses it pins to are the addresses it validated. Worse, if that second
 /// resolve is treated as "this must have been exempted" and the failure swallowed,

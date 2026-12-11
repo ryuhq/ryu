@@ -5,6 +5,7 @@ import {
 	RECONNECT_RETRY_FEATURE_KIND,
 	RECONNECT_RETRY_PLUGIN_ID,
 } from "@/src/lib/reconnect-retry.ts";
+import { useBackgroundStatusPolling } from "@/src/lib/status-poll-schedule.ts";
 import { useNodeStore } from "@/src/store/useNodeStore.ts";
 import {
 	type ReconnectRetryState,
@@ -33,10 +34,14 @@ export function useReconnectRetry(): ReconnectRetryState {
 	);
 	const activeNodeOnline = useNodeStore((state) => state.activeNodeOnline);
 	const probeActiveNode = useNodeStore((state) => state.probeActiveNode);
+	const devRecovery = Boolean(import.meta.env.DEV);
+	// The retry acts on `activeNodeOnline`, which the status poll publishes, and
+	// it must also see an outage that starts and ends in a hidden window.
+	useBackgroundStatusPolling(devRecovery || pluginEnabled);
 	return useReconnectRetryRecovery({
 		activeNode,
 		activeNodeOnline,
-		devRecovery: Boolean(import.meta.env.DEV),
+		devRecovery,
 		pluginEnabled,
 		probeActiveNode,
 		runs,

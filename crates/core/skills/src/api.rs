@@ -6,13 +6,13 @@
 //! **Routing shape (why this differs from `ryu_quests`).** The `/api/skills`
 //! prefix is *shared*: this crate owns the CRUD/version/activate leaves, while the
 //! `catalog`/`updates`/`install-from-source` leaves stay in Core (they are wired to
-//! Core-only machinery — the download center, `catalog_source`, and marketplace
-//! buyer tokens — which is out of this crate's scope). Because the two halves
+//! Core-only machinery, the download center, `catalog_source`, and marketplace
+//! buyer tokens, which is out of this crate's scope). Because the two halves
 //! interleave under one prefix, Core cannot `nest_service` just this half. So
 //! [`routes`] returns a **generic, state-agnostic** `Router<S>` whose handlers are
 //! State-free named fns reading the process-global [`crate::SkillRegistry`]
-//! (published by Core at startup via [`crate::set_global_registry`], and shared —
-//! it is `Arc`-backed — with the chat-turn injection's own `ServerState.skills`
+//! (published by Core at startup via [`crate::set_global_registry`], and shared,
+//! it is `Arc`-backed, with the chat-turn injection's own `ServerState.skills`
 //! handle). Core `.merge`s that router alongside its catalog routes and applies the
 //! single Skills-App `route_layer`, so the mounted route set + gate is byte-identical
 //! to the pre-extraction inline router. The OpenAPI annotations keep the full
@@ -58,7 +58,7 @@ fn registry() -> &'static SkillRegistry {
 /// router beside the (Core-owned) `catalog`/`updates`/`install-from-source` routes
 /// and gate the whole `/api/skills` surface with one `route_layer`. Static literal
 /// segments are registered before the `:id` param routes so matchit resolves them
-/// first — byte-identical to the pre-extraction inline order.
+/// first, byte-identical to the pre-extraction inline order.
 pub fn routes<S>(ctx: SkillsCtx) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
@@ -101,7 +101,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
 ))]
 struct SkillsApiDoc;
 
-/// `GET /api/skills` — list all installed skills with their enabled state.
+/// `GET /api/skills`: list all installed skills with their enabled state.
 ///
 /// Skills live in the universal `~/.claude/skills/<id>/SKILL.md`. This endpoint lets agents and
 /// UIs discover available skills (AC1). Each entry carries a `kind = "skill"`
@@ -122,7 +122,7 @@ pub async fn list_skills() -> Json<serde_json::Value> {
     Json(json!({ "skills": summaries }))
 }
 
-/// `GET /api/skills/:id/source` — the full editable SKILL.md for the editor.
+/// `GET /api/skills/:id/source`: the full editable SKILL.md for the editor.
 ///
 /// Returns both the decomposed form fields (name/description/allowed_tools/
 /// always_on/body) and the raw `source` string (the diff baseline for version
@@ -190,7 +190,7 @@ fn skill_write_error(e: store::CreateError) -> (StatusCode, Json<serde_json::Val
     }
 }
 
-/// `POST /api/skills` — create a new user-authored skill from the editor.
+/// `POST /api/skills`: create a new user-authored skill from the editor.
 pub async fn create_skill_handler(
     Json(draft): Json<store::SkillDraft>,
 ) -> (StatusCode, Json<serde_json::Value>) {
@@ -218,7 +218,7 @@ pub async fn create_skill_handler(
     }
 }
 
-/// `PUT /api/skills/:id` — update an existing skill's SKILL.md (autosaved from the
+/// `PUT /api/skills/:id`: update an existing skill's SKILL.md (autosaved from the
 /// editor). Front-matter keys the editor does not manage are preserved.
 #[utoipa::path(
     put,
@@ -249,7 +249,7 @@ pub async fn update_skill_handler(
     }
 }
 
-/// `GET /api/skills/:id/versions` — list a skill's saved versions (newest first).
+/// `GET /api/skills/:id/versions`: list a skill's saved versions (newest first).
 #[utoipa::path(
     get,
     path = "/api/skills/{id}/versions",
@@ -275,7 +275,7 @@ pub struct CreateSkillVersionBody {
     label: Option<String>,
 }
 
-/// `POST /api/skills/:id/versions` — snapshot the skill's current SKILL.md.
+/// `POST /api/skills/:id/versions`: snapshot the skill's current SKILL.md.
 pub async fn create_skill_version_handler(
     Path(id): Path<String>,
     body: Option<Json<CreateSkillVersionBody>>,
@@ -297,7 +297,7 @@ pub async fn create_skill_version_handler(
     }
 }
 
-/// `GET /api/skills/:id/versions/:version_id` — fetch one version in full
+/// `GET /api/skills/:id/versions/:version_id`: fetch one version in full
 /// (including its captured SKILL.md source, used for the diff view).
 #[utoipa::path(
     get,
@@ -323,7 +323,7 @@ pub async fn get_skill_version_handler(
     }
 }
 
-/// `POST /api/skills/:id/versions/:version_id/restore` — restore a version as the
+/// `POST /api/skills/:id/versions/:version_id/restore`: restore a version as the
 /// skill's current SKILL.md. The current definition is recorded as a named undo
 /// point first, so the restore is itself undoable; unlabeled identical saves stay
 /// idempotent.
@@ -365,7 +365,7 @@ pub struct SkillActivateBody {
     active: bool,
 }
 
-/// `POST /api/skills/activate { id, active }` — toggle whether a skill's
+/// `POST /api/skills/activate { id, active }`, toggle whether a skill's
 /// instructions inject on the openai_compat default route. Installed-but-inactive
 /// is the default for skills discovered in the shared dir (so dozens of them don't
 /// flood a local model's context); this lets the user opt one in or out. Reloads

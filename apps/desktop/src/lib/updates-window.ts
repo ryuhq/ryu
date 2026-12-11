@@ -13,7 +13,7 @@
 //
 // Why the window end is stored while it is still OPEN: it is written only when
 // the entitlement check succeeds. Were it written only once LAPSED, the very
-// first post-lapse launch would race that check — the updater would find no key,
+// first post-lapse launch would race that check, the updater would find no key,
 // send no cutoff, and auto-install one build past the ceiling. Storing it early
 // and applying the lapse test at READ time removes the race at zero cost.
 //
@@ -23,14 +23,14 @@
 // billing copy about a licence they do not own. Scoping on read makes sign-out,
 // full logout and account switching all correct without a single teardown call.
 //
-// KNOWN AND ACCEPTED — the one-launch staleness window. The record carries no
+// KNOWN AND ACCEPTED: the one-launch staleness window. The record carries no
 // freshness stamp, and the launch-time updater reads it synchronously before
 // `useEntitlement.resolve()` has re-fetched the entitlement. So on the FIRST
 // launch after an owner renews (or after they take a subscription, which exempts
 // them via `updatesWindowApplies`), the previous lapsed value can still clamp
 // that one check. It self-heals the moment the resolve lands and is corrected
 // for every later launch. This is deliberate: the alternative is either blocking
-// launch on a network round-trip, or expiring the record — which would drop the
+// launch on a network round-trip, or expiring the record, which would drop the
 // window exactly when an OFFLINE owner needs it, trading a one-launch clamp for
 // a fail-open hole. Renewing owners can force it immediately with the Check for
 // updates button in Settings, which re-reads after the resolve.
@@ -50,7 +50,7 @@ import {
 /** localStorage key: `{ accountId, windowEndsAt }` for the active account. */
 const UPDATES_WINDOW_KEY = "ryu.updates-window";
 
-/** localStorage key: `{ accountId, version }` — the last version nagged about. */
+/** localStorage key: `{ accountId, version }`, the last version nagged about. */
 const UPDATES_NAG_KEY = "ryu.updates-nag";
 
 /**
@@ -104,7 +104,7 @@ export function setUpdatesWindow(windowEndsAtIso: string | null): void {
 /**
  * The active account's window end, or null when none is stored, the stored
  * record belongs to another account, or the value does not parse. NOT
- * lapse-aware — this is the date to DISPLAY.
+ * lapse-aware, this is the date to DISPLAY.
  */
 export function getUpdatesWindowEnd(): string | null {
 	const record = readScopedRecord(
@@ -136,7 +136,7 @@ export function getUpdatesCutoffMs(): number | null {
 /**
  * The cutoff to SEND to Core: the grace-inclusive instant, and only once the
  * window has actually lapsed. The skew grace is added exactly once, upstream in
- * `updatesCutoffMs` — never again here or downstream.
+ * `updatesCutoffMs`, never again here or downstream.
  */
 export function getUpdatesCutoff(): string | null {
 	const cutoffMs = getUpdatesCutoffMs();
@@ -158,7 +158,7 @@ export function formatUpdatesCutoff(iso: string): string {
 
 /**
  * Whether the lapsed-window prompt has already been shown for this version. One
- * prompt per newly-published version — not one per launch. Defaults to showing
+ * prompt per newly-published version, not one per launch. Defaults to showing
  * it: only an exact account + version match suppresses.
  */
 export function shouldNagForVersion(version: string): boolean {

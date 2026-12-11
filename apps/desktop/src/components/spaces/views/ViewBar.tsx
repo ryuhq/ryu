@@ -96,7 +96,7 @@ export function ViewBar({
 	};
 
 	return (
-		<div className="flex h-10 shrink-0 items-center gap-1 border-border border-b px-2">
+		<div className="flex h-10 shrink-0 items-center gap-1 px-2">
 			{views.map((view) => {
 				const icon = KIND_ICON[view.kind];
 				const active = view.id === activeViewId;

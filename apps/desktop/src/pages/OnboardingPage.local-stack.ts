@@ -25,15 +25,15 @@ export const ADOPT_POLL_MS = 2000;
 export const POLL_INTERVAL_MS = 2000;
 
 // Every Core request onboarding makes carries this. `fetch` has no default
-// timeout, so one unanswered request is enough to freeze a whole phase — which
+// timeout, so one unanswered request is enough to freeze a whole phase, which
 // is exactly how the setup screen used to hang with no way out.
 export const REQUEST_TIMEOUT_MS = 15 * 1000;
 
 // How long onboarding will sit on the "installing" screen waiting for the local
 // inference stack. A fast (cached) install finishes well inside this and the user
 // lands ready. But the install is a sizable model/binary download that can run
-// for many minutes — and on macOS it sometimes stays in `installing` for a long
-// time — so we never hold the user hostage past this budget: the install keeps
+// for many minutes, and on macOS it sometimes stays in `installing` for a long
+// time, so we never hold the user hostage past this budget: the install keeps
 // running in the background and the Models / Getting-Started surfaces track the
 // rest. Better to drop them into the app than to freeze the setup screen.
 export const MAX_BLOCK_MS = 45 * 1000;
@@ -51,7 +51,7 @@ export const sleep = (ms: number) =>
  * blip? Two shapes reach here: the typed {@link ApiError} the node client throws
  * (`status`), and `services-api`'s plain `Error("catalog fetch failed: 401")`.
  * Worth distinguishing because a 401 never heals by retrying with the same
- * credential — it means the token is missing, which on a first run it is.
+ * credential, it means the token is missing, which on a first run it is.
  */
 export function isUnauthorized<TError>(err: TError): boolean {
 	if (err instanceof ApiError) {
@@ -67,7 +67,7 @@ export function isUnauthorized<TError>(err: TError): boolean {
  * Why this exists rather than a plain `nodes.find(isLocalNode)`: Core mints
  * `~/.ryu/secrets/node-auth.token` on its FIRST boot, and the desktop only attaches that
  * token to the local node inside the Tauri `list_nodes` command
- * (`nodes.rs::fill_local_token`) — i.e. at store-load time. On a first run the
+ * (`nodes.rs::fill_local_token`), i.e. at store-load time. On a first run the
  * store hydrates at app boot, long before onboarding's "run locally" pick has
  * started a Core, so the local node it holds carries `token: null`. Every Core
  * call made with that captured object then 401s (`require_auth` rejects a
@@ -81,7 +81,7 @@ export async function refreshLocalNode(): Promise<Node> {
 	try {
 		await useNodeStore.getState().refresh();
 	} catch {
-		// Not in Tauri, or the store command failed — fall through to whatever the
+		// Not in Tauri, or the store command failed, fall through to whatever the
 		// store already holds rather than failing the whole pick.
 	}
 	return useNodeStore.getState().nodes.find(isLocalNode) ?? LOCAL_FALLBACK;
@@ -118,7 +118,7 @@ export async function adoptManagedNode(
 
 /**
  * Poll Core's catalog until the bundled local inference stack finishes (or
- * fails) installing, or the grace budget passes — then let onboarding proceed
+ * fails) installing, or the grace budget passes, then let onboarding proceed
  * regardless.
  *
  * On Windows Core auto-triggers the llamacpp install on startup; on macOS that
@@ -145,7 +145,7 @@ export async function waitForLocalStack(
 		// The credential this loop authenticates with. Mutable because Core may
 		// have minted the node token only moments ago (first run): if a poll comes
 		// back 401 we re-read it once rather than spending the whole 45s budget on
-		// requests that can never succeed — which is what made the local pick look
+		// requests that can never succeed, which is what made the local pick look
 		// like it stalled and then skipped the agents step.
 		let auth = node.token ?? null;
 		let reauthed = false;
@@ -195,7 +195,7 @@ export async function waitForLocalStack(
 						AbortSignal.timeout(REQUEST_TIMEOUT_MS)
 					).catch(() => undefined);
 				}
-				// Nothing has started the install (macOS path) — start it once, then
+				// Nothing has started the install (macOS path), start it once, then
 				// keep polling. Best-effort: a failed kick just leaves us polling.
 				if (!triggered && entry?.installState === "not_installed") {
 					triggered = true;
@@ -209,7 +209,7 @@ export async function waitForLocalStack(
 					).catch(() => undefined);
 				}
 			} catch (err) {
-				// A 401 is not transient — it means we are holding the wrong (or no)
+				// A 401 is not transient, it means we are holding the wrong (or no)
 				// credential, and every remaining poll would fail identically. Re-read
 				// the node once; only then fall back to "keep polling".
 				if (isUnauthorized(err) && !reauthed) {
@@ -225,12 +225,12 @@ export async function waitForLocalStack(
 		}
 	};
 	// The `Date.now() < deadline` check only runs BETWEEN iterations, so a single
-	// request that never settles used to pin this phase forever — the 45s budget
+	// request that never settles used to pin this phase forever, the 45s budget
 	// was never enforced. Every request inside now carries its own timeout, and
 	// this race is the belt-and-braces: the budget is honoured even if one does
 	// not. The install keeps running in the background either way.
 	await Promise.race([poll(), sleep(MAX_BLOCK_MS)]);
-	// Grace budget elapsed and the stack is still installing — proceed anyway and
+	// Grace budget elapsed and the stack is still installing, proceed anyway and
 	// let it finish in the background rather than stranding the user here.
 }
 
@@ -246,7 +246,7 @@ export const CORE_BOOT_POLL_MS = 1500;
 // than repeating "Starting Ryu…" for another four minutes.
 export const CORE_BOOT_SLOW_MS = 45 * 1000;
 
-// A typed node address gets one short probe — long enough for a LAN round trip,
+// A typed node address gets one short probe, long enough for a LAN round trip,
 // short enough that a wrong address fails fast.
 export const CONNECT_PROBE_TIMEOUT_MS = 6000;
 
@@ -256,8 +256,8 @@ export const CONNECT_PROBE_TIMEOUT_MS = 6000;
  * health until it answers. Resolves true once Core is running.
  *
  * This is the moment the desktop earns the right to install anything. The app
- * itself opens with no Core at all — a user who connects to their team's node
- * never downloads one — so the install is deferred to the explicit local pick
+ * itself opens with no Core at all, a user who connects to their team's node
+ * never downloads one, so the install is deferred to the explicit local pick
  * rather than run at boot.
  */
 export async function startLocalCore(
@@ -273,7 +273,7 @@ export async function startLocalCore(
 	}
 	onStatus("Getting Ryu ready…", STAGE_PREPARING);
 	// A download failure still leaves an older binary usable, so this is not fatal
-	// on its own — but it must not be SWALLOWED either. Both halves used to be
+	// on its own, but it must not be SWALLOWED either. Both halves used to be
 	// `.catch(() => undefined)`, so a 404 on the release asset (or a full disk)
 	// bought five silent minutes of polling for a binary that was never on disk,
 	// and then a generic "couldn't start" card that named nothing.
@@ -298,7 +298,7 @@ export async function startLocalCore(
 	// The download is over but the pick is not: Core still has to boot and answer
 	// its health check, which is up to CORE_BOOT_MAX_MS. The installer stops
 	// emitting at `done`, so without a status of our own the card would revert to
-	// its marketing copy and sit there for five minutes — the same "nothing is
+	// its marketing copy and sit there for five minutes, the same "nothing is
 	// happening" shape, just moved past the download.
 	const started = Date.now();
 	const deadline = started + CORE_BOOT_MAX_MS;
@@ -335,7 +335,7 @@ export async function startLocalCore(
 	};
 }
 
-/** The stages the installer events cannot see — Core booting, the local engine
+/** The stages the installer events cannot see, Core booting, the local engine
  *  install, and agent detection. A fixed position keeps the bar honest across
  *  the whole local setup flow. */
 // The stages either side of the installer range have no measurable fraction of
@@ -369,7 +369,7 @@ export function normalizeNodeUrl(raw: string): string {
 }
 
 /** Probe a node the user just typed. Unlike `test_node` this takes a URL rather
- *  than the name of an already-persisted node — nothing is written to nodes.json
+ *  than the name of an already-persisted node, nothing is written to nodes.json
  *  until this passes. */
 export async function probeNodeUrl(
 	url: string,

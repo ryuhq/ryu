@@ -17,7 +17,7 @@ pub(in crate::server) struct ForkWorkflowRunBody {
     pub(in crate::server) state_patch: Option<serde_json::Map<String, serde_json::Value>>,
 }
 
-/// `POST /workflows/runs/:run_id/fork` — replay a run from one of its history
+/// `POST /workflows/runs/:run_id/fork`: replay a run from one of its history
 /// checkpoints as a NEW run linked to its parent (`forked_from`), optionally
 /// patching the checkpoint's state first. Nodes completed at the checkpoint are
 /// reused; the rest run again under the fork's own run id (fresh idempotency
@@ -124,7 +124,7 @@ pub(in crate::server) fn default_delegate_depth() -> usize {
     1
 }
 
-/// `POST /api/delegate/stream` — run a delegation fan-out and stream progress.
+/// `POST /api/delegate/stream`: run a delegation fan-out and stream progress.
 ///
 /// Each delegate's `started`/`finished` event is emitted as an SSE line as it
 /// happens, so the client sees same-depth delegates progress concurrently. A

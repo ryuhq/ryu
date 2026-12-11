@@ -102,7 +102,7 @@ export function dockTabActions({
 	};
 	const addRightTab = (kind: TabKind) => {
 		// Pages are offered from the "+" menu's submenu, so their labels live in
-		// `PAGE_TAB_TYPES` rather than in `rightTabTypes` — without them in the
+		// `PAGE_TAB_TYPES` rather than in `rightTabTypes`, without them in the
 		// lookup a page tab would be titled with its raw `route:/…` kind.
 		const label =
 			rightTabTypes.find((t) => t.kind === kind)?.label ??

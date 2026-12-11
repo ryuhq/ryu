@@ -1,7 +1,7 @@
 "use client";
 
-// A collection item rendered as a physical book — front cover, printed spine and
-// a visible fore-edge of pages — vendored from smoothui's `Book`
+// A collection item rendered as a physical book, front cover, printed spine and
+// a visible fore-edge of pages, vendored from smoothui's `Book`
 // (https://smoothui.dev/docs/components/book) and re-expressed in our tokens.
 //
 // Kept purely presentational on purpose: a Library collection shelf owns each
@@ -12,14 +12,14 @@
 // Two things about the geometry are load-bearing:
 //  - `width` is a real px number, not a percentage. The fore-edge is positioned
 //    with `translateX(calc(width - depth/2 …))` and the depth is `29cqw`, so both
-//    resolve against the book's own container query — a fluid width makes the
+//    resolve against the book's own container query, a fluid width makes the
 //    pages detach from the cover.
 //  - The extrusion is the fore-edge (right), not the spine, because the hover
 //    tilt is `rotateY(-20deg)`: that swings the right edge toward the viewer. The
 //    spine stays a printed band on the cover's left, which is also where its
 //    label reads.
 //
-// Extensions are REQUIRED on the `@ryu/ui` import — see the header comment in
+// Extensions are REQUIRED on the `@ryu/ui` import, see the header comment in
 // `entity-avatar.tsx` for why an extensionless specifier resolves to nothing on
 // web (and only on web).
 
@@ -39,7 +39,7 @@ const DEFAULT_WIDTH = 176;
 
 export interface BookCardProps {
 	className?: string;
-	/** Full-bleed art for the cover's upper band — an avatar, a glyph, a thumbnail. */
+	/** Full-bleed art for the cover's upper band, an avatar, a glyph, a thumbnail. */
 	coverArt?: ReactNode;
 	/** Rendered under the title, e.g. a count or a kind chip. */
 	footer?: ReactNode;
@@ -48,7 +48,7 @@ export interface BookCardProps {
 	spineLabel?: string;
 	/** Printed on the cover. */
 	title: string;
-	/** Cover width in px. Must be a number — see the geometry note above. */
+	/** Cover width in px. Must be a number, see the geometry note above. */
 	width?: number;
 }
 
@@ -95,7 +95,7 @@ export function BookCard({
 				>
 					<div className="flex h-full w-full flex-row items-stretch">
 						{/* Spine. The sheen is a separate absolutely-positioned child
-						    because it blends in `overlay` — printing the label inside it
+						    because it blends in `overlay`, printing the label inside it
 						    would blend the text away too. */}
 						<div
 							className={cn(
@@ -122,7 +122,7 @@ export function BookCard({
 						</div>
 
 						<div className="flex min-w-0 flex-1 flex-col">
-							{/* Cover art band — muted rather than a brand colour, so the art
+							{/* Cover art band: muted rather than a brand colour, so the art
 							    (usually a generative dither avatar) carries the hue. */}
 							<div
 								className={cn(

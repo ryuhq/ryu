@@ -23,7 +23,7 @@ const BaseWikiLinkInputPlugin = createSlatePlugin({
 // `@platejs/combobox`'s `withTriggerCombobox` only consumes the trigger char, so
 // a plain `[` trigger would leave a stray `[` before the input. Instead we own
 // `insertText`: when a second `[` is typed right after a `[`, we delete that
-// first bracket and open the combobox input in its place — a clean `[[`.
+// first bracket and open the combobox input in its place, a clean `[[`.
 const BaseWikiLinkPlugin = createTSlatePlugin({
 	key: WIKILINK_KEY,
 	node: {

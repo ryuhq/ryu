@@ -66,7 +66,7 @@ export function HistoryPlaceholder({
 }) {
 	if (error) {
 		// The shared `Empty` primitive: one title, one line of copy and one
-		// small outline Retry — no card, no illustration.
+		// small outline Retry, no card, no illustration.
 		return (
 			<div
 				className={cn(

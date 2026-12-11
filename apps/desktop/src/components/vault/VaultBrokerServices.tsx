@@ -151,7 +151,7 @@ export function BrokerServices({
 			}
 			title="Services"
 		>
-			<SettingsCard className="divide-y p-0">
+			<SettingsCard className="p-0">
 				{servicesQuery.isLoading ? (
 					<SkeletonRows inset="panel" rows={3} />
 				) : servicesQuery.error ? (
@@ -167,7 +167,7 @@ export function BrokerServices({
 						No broker services yet.
 					</p>
 				) : (
-					<ul className="divide-y">
+					<ul className="flex flex-col py-1.5">
 						{services.map((service) => (
 							<li
 								className="flex items-start justify-between gap-4 px-4 py-3"
@@ -175,10 +175,10 @@ export function BrokerServices({
 							>
 								<div className="min-w-0">
 									<p className="flex flex-wrap items-center gap-2 text-sm">
-										<code className="font-medium font-mono">
+										<code className="font-medium font-sans">
 											{service.name}
 										</code>
-										<Badge variant="outline">{service.environment}</Badge>
+										<Badge variant="secondary">{service.environment}</Badge>
 										{service.enabled ? null : (
 											<Badge variant="secondary">Disabled</Badge>
 										)}

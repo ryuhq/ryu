@@ -5,25 +5,25 @@ import { PRISM_OG_COLORS } from "./prism-colors.ts";
 // The Prism backdrop behind every social card. This server-safe generator lives in the shared UI package so all OG surfaces use the same background.
 //
 // On the site this look is the `warp` shader (`ShaderBackground`, which wraps
-// @paper-design/shaders-react) — a WebGL fragment shader running per frame. A
+// @paper-design/shaders-react), a WebGL fragment shader running per frame. A
 // social card is a static raster produced by takumi, which has no GL context,
 // no canvas, and (per the note in `pass-card.tsx`) no dependable CSS gradient.
 // So the shader is re-derived here on the CPU: the same maths as
 // `warpFragmentShader`, evaluated once per pixel of a small field, encoded as a
 // PNG and handed to takumi as a data URI. `og-card.tsx` stretches that field
-// over the whole 1200x630 canvas — takumi resamples it smoothly, and the
+// over the whole 1200x630 canvas, takumi resamples it smoothly, and the
 // pattern is low-frequency enough that the upscale is invisible.
 //
 // Two departures from the GL original, both deliberate:
 //
 //   * `randomG` samples the green channel of a bundled noise texture. Decoding
 //     that PNG here would mean shipping a decoder to feed an encoder, for a
-//     field whose colours are randomised anyway — so the lattice is hashed with
+//     field whose colours are randomised anyway, so the lattice is hashed with
 //     paper's own `hash21` instead. Statistically the same value-noise, a
 //     different (but equally arbitrary) grain.
 //   * `fwidth`/`smoothstep` antialiasing in the colour loop is dead code at
-//     `softness: 1` — the shader's own `mix(stepped, m, u_softness)` discards
-//     it — and screen-space derivatives have no meaning off the GPU. Prism runs
+//     `softness: 1`, the shader's own `mix(stepped, m, u_softness)` discards
+//     it, and screen-space derivatives have no meaning off the GPU. Prism runs
 //     at full softness, so that branch is simply absent.
 
 /**
@@ -50,7 +50,7 @@ const PRISM = {
 const FIELD_WIDTH = 300;
 const FIELD_HEIGHT = 158;
 
-/** The canvas the field is *addressed* in — the shader's pattern scale is in
+/** The canvas the field is *addressed* in, the shader's pattern scale is in
  * device pixels, so sampling a 300px grid of a 1200px card is not the same as
  * rendering a 300px card. Sample positions stay in card space. */
 const CARD_WIDTH = 1200;
@@ -59,7 +59,7 @@ const CARD_HEIGHT = 630;
 /**
  * How strongly the field prints on the card.
  *
- * The card uses white type, and the colours below are picked at random — at
+ * The card uses white type, and the colours below are picked at random, at
  * full strength some rolls would be unreadable. Blending toward white keeps
  * the wash pastel and the backdrop consistent. Baked into the pixel, never
  * expressed as an `opacity` or an `rgba()` fill: `pass-card.tsx` records that
@@ -79,7 +79,7 @@ const OG_PRISM_PEAK_ALPHA = 0.58;
 const TWO_PI = Math.PI * 2;
 /** The shader's own offset, so frame 0 is not the shader's blank first frame. */
 const FIRST_FRAME_OFFSET = 118;
-/** Period of the noise lattice — `randomG` folds coordinates through 100. */
+/** Period of the noise lattice, `randomG` folds coordinates through 100. */
 const NOISE_PERIOD = 100;
 
 const fract = (value: number): number => value - Math.floor(value);
@@ -155,7 +155,7 @@ export interface PrismRoll {
  *
  * Seeded rather than truly random, and that is not a detail. Both OG routes
  * answer `Cache-Control: immutable, max-age=31536000`, so a per-request roll
- * would be frozen by the CDN on whichever one it happened to cache first —
+ * would be frozen by the CDN on whichever one it happened to cache first,
  * "random" in name only, and non-reproducible in dev, in tests and across
  * regions. The shared card passes one fixed brand seed, so every page gets the
  * same gradient and every render gets the same one.
@@ -219,7 +219,7 @@ const sampleWarp = (px: number, py: number, time: number): number => {
 		}
 		uvX += (PRISM.swirl / i) * Math.cos(t + i * 1.5 * uvY);
 		// The `* 1` mirrors the shader's own `iFloat * 1. * uv.x`. Kept so the
-		// two lines read as the pair they are — not dead arithmetic to simplify.
+		// two lines read as the pair they are, not dead arithmetic to simplify.
 		uvY += (PRISM.swirl / i) * Math.cos(t + i * 1 * uvX);
 	}
 
@@ -358,7 +358,7 @@ export const prismField = (seed: string): PrismRaster => {
 
 /**
  * The Prism backdrop for a card, as a `data:image/png` URI ready to hand to
- * takumi. Same seed in, byte-identical image out — the immutable cache in front
+ * takumi. Same seed in, byte-identical image out, the immutable cache in front
  * of both OG routes depends on it.
  */
 export const prismBackgroundDataUri = (seed: string): string => {

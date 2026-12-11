@@ -38,7 +38,7 @@ export function useComposerAutoGrow({
 }: UseComposerAutoGrowInput) {
 	// Image generation: take the composer text as the prompt, hand it to the host
 	// (which calls Core's /api/images/generate and surfaces the result), then clear
-	// the composer. An in-flight flag disables the button while the engine works —
+	// the composer. An in-flight flag disables the button while the engine works,
 	// sd-server runs on CPU and can be slow, so the control must not look dead.
 	const [isGenerating, setIsGenerating] = useState(false);
 	const handleGenerateImage = useCallback(() => {
@@ -165,7 +165,7 @@ export function useComposerAutoGrow({
 		// roomier expanded cap). Without
 		// `input` in the deps this only ran on mount and the box never resized.
 		// A repo-wide lint/format sweep (9fed37659) emptied this array once already
-		// and the composer went back to a permanently one-line box — `input` is
+		// and the composer went back to a permanently one-line box, `input` is
 		// load-bearing, not a lint artefact.
 	}, [compact, input, isCompactSingleRow, isExpanded, markdownComposer]);
 

@@ -27,7 +27,7 @@ export type ScorecardCategory =
 
 export interface ScorecardCheck {
 	category: ScorecardCategory;
-	/** Human sentence explaining the verdict — always populated, including for
+	/** Human sentence explaining the verdict, always populated, including for
 	 *  `pass`, so the tab reads as a report rather than a row of ticks. */
 	detail: string;
 	id: string;
@@ -168,7 +168,7 @@ const STATUS_POINTS = {
 	warn: 0.5,
 } satisfies Record<CheckStatus, number>;
 
-/** Weighted points a check contributes. `unknown` never reaches here — it is
+/** Weighted points a check contributes. `unknown` never reaches here, it is
  * filtered out of both the numerator and the denominator. */
 function points(check_: ScorecardCheck): number {
 	return check_.weight * STATUS_POINTS[check_.status];

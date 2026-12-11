@@ -1,6 +1,6 @@
 //! Health-check loop for the Identity Vault (Unit 6, #524).
 //!
-//! A connection can go `AUTHENTICATED` and then quietly lapse — a captured
+//! A connection can go `AUTHENTICATED` and then quietly lapse, a captured
 //! session expires, a token is revoked, a cookie jar is cleared upstream. The
 //! health loop catches that: it periodically re-validates every
 //! `AUTHENTICATED` connection through its [`CredentialSource`] and flips the
@@ -10,7 +10,7 @@
 //! ## Placement (Core vs Gateway)
 //!
 //! Per `CLAUDE.md` §1 this is Core: it decides *what runs and when*. It mirrors
-//! [`crate::monitors`] — a single process-global [`HealthEngine`] backed by a
+//! [`crate::monitors`], a single process-global [`HealthEngine`] backed by a
 //! [`crate::scheduler`] job ([`JobTarget::IdentityHealth`]) so the sweep rides
 //! the same 30s tick loop as monitors/workflows/agents instead of spawning its
 //! own interval. The interval is a swappable env knob, never a constant
@@ -47,7 +47,7 @@ use super::{ConnectionStatus, CredentialSourceRegistry, IdentityStore};
 /// e.g. `15m`, `1h`). Falls back to [`DEFAULT_INTERVAL`] when unset/unparseable.
 pub const INTERVAL_ENV: &str = "RYU_IDENTITY_HEALTH_INTERVAL";
 
-/// Default health-check interval when [`INTERVAL_ENV`] is unset. Conservative —
+/// Default health-check interval when [`INTERVAL_ENV`] is unset. Conservative,
 /// re-validating sessions hourly is plenty for catching lapsed logins without
 /// hammering live capture backends.
 pub const DEFAULT_INTERVAL: &str = "1h";
@@ -55,7 +55,7 @@ pub const DEFAULT_INTERVAL: &str = "1h";
 /// A status change the health loop made (or observed), fanned out to SSE
 /// subscribers so the desktop reflects a connection going stale without a poll.
 ///
-/// **Never carries credential state** — only the identifying fields and the new
+/// **Never carries credential state**, only the identifying fields and the new
 /// status. (The [`super::SealedState`] newtype also makes leaking the blob hard,
 /// but this struct simply never reads it.)
 #[derive(Debug, Clone, Serialize)]
@@ -67,7 +67,7 @@ pub struct HealthEvent {
     /// The domain (e.g. `app.netflix.com`).
     pub domain: String,
     /// The status after the check (today only [`ConnectionStatus::NeedsAuth`]
-    /// is broadcast — a flip — but the field is general so a later
+    /// is broadcast (a flip) but the field is general so a later
     /// re-authentication can broadcast `AUTHENTICATED` too).
     pub status: ConnectionStatus,
 }
@@ -76,7 +76,7 @@ pub struct HealthEvent {
 /// [`CredentialSourceRegistry`] used to resolve each connection's backend, plus
 /// a broadcast channel for status changes. Cheap to clone (`Arc`/`Sender`
 /// inside). Shared by the scheduler (via a process-global handle) and exposed
-/// so a later HTTP unit can subscribe an SSE stream — mirroring
+/// so a later HTTP unit can subscribe an SSE stream, mirroring
 /// [`crate::monitors::MonitorEngine`].
 #[derive(Clone)]
 pub struct HealthEngine {
@@ -100,7 +100,7 @@ impl HealthEngine {
 
     /// Subscribe to health status-change events (for the SSE stream a later
     /// unit hangs off this). Like monitors, the channel may have zero
-    /// subscribers — a send with no receivers is simply dropped.
+    /// subscribers, a send with no receivers is simply dropped.
     pub fn subscribe(&self) -> broadcast::Receiver<HealthEvent> {
         self.tx.subscribe()
     }
@@ -137,7 +137,7 @@ impl HealthEngine {
             };
             match state {
                 Ok(_sealed) => {
-                    // Alive — record the successful check. The sealed blob is
+                    // Alive: record the successful check. The sealed blob is
                     // intentionally dropped here; nothing logs it.
                     if let Err(e) = self.store.touch_checked(&conn.id).await {
                         tracing::warn!(
@@ -147,7 +147,7 @@ impl HealthEngine {
                     }
                 }
                 Err(_stale) => {
-                    // Stale — flip back to NEEDS_AUTH and broadcast. The error is
+                    // Stale: flip back to NEEDS_AUTH and broadcast. The error is
                     // deliberately not logged: a backend error can embed request
                     // detail, and we never want credential context in a log line.
                     match self.store.mark_needs_auth(&conn.id).await {
@@ -218,7 +218,7 @@ mod tests {
     /// state must be flipped to `NEEDS_AUTH` by a sweep, and the flip must be
     /// broadcast. We drive the stale signal deterministically by overriding the
     /// connection's domain to the test-only [`AlwaysStale`] backend, whose
-    /// `fetch_state` always errors — standing in for a real backend that has
+    /// `fetch_state` always errors, standing in for a real backend that has
     /// lost the live session. (It is `#[cfg(test)]`, so unlike the retired
     /// `browser-tool` stub it can never be selected in a real binary.) The
     /// engine holds its own in-memory store so the test never depends on the

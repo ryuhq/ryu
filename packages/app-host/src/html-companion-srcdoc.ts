@@ -4,7 +4,7 @@
 // `new Function`-eval'd ESM module: the CSS is dropped, `process.env` is undefined,
 // and fonts fight the CSP. Instead it is built to ONE self-contained HTML document
 // via `vite-plugin-singlefile` (the same pipeline the inline widget apps use), and
-// mounted DIRECTLY as the iframe `srcdoc` — no bundle eval. This builder wraps that
+// mounted DIRECTLY as the iframe `srcdoc`, no bundle eval. This builder wraps that
 // app HTML by injecting, as the FIRST children of <head> (so both run before the
 // app's own deferred module scripts):
 //   1. A per-document default CSP that keeps the egress lock (`connect-src 'none'`) but
@@ -210,7 +210,7 @@ ${handshakeAnnounceScript()}
  * @param nonce       Host-generated per-mount nonce, echoed in the handshake.
  * @param appHtml     The app's self-contained HTML (a `vite-plugin-singlefile`
  *                    build). Mounted directly as `srcdoc`; NOT eval'd.
- * @param pluginId    The owning plugin id (baked into the bridge; not secret — the
+ * @param pluginId    The owning plugin id (baked into the bridge; not secret, the
  *                    host re-validates every claim against the same id).
  * @param mountContext Optional `{ spaceId, docId }` baked as `window.ryu.context`.
  * @param csp         Optional per-app CSP allowlist (only ever a TRUSTED manifest's).

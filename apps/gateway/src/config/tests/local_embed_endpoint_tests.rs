@@ -58,7 +58,7 @@ fn defaults_to_the_profile_adjusted_embed_port() {
 }
 
 /// `RYU_EMBED_LLM_URL` wins, mirroring `RYU_CLASSIFY_LLM_URL` for the classify
-/// tier — that is how a Core-spawned gateway is repointed.
+/// tier, that is how a Core-spawned gateway is repointed.
 #[test]
 fn env_override_wins() {
     let _env = EnvVar::set("RYU_EMBED_LLM_URL", "http://10.0.0.4:9999/v1");

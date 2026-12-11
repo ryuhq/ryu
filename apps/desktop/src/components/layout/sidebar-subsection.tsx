@@ -21,8 +21,10 @@ import {
 	bucketByDate,
 	DATE_BUCKET_LABELS,
 	type DateBucket,
+	isMonthBucketKey,
+	type MonthOf,
 } from "@/src/lib/sidebar/date-buckets.ts";
-import { startOfDisplayDayMs } from "@/src/lib/timezone.ts";
+import { formatDate, startOfDisplayDayMs } from "@/src/lib/timezone.ts";
 import { sidebarCivilStarts } from "./sidebar-agent-rows.tsx";
 import {
 	type ChatMoveDrop,
@@ -53,6 +55,7 @@ export function SubSection({
 	size = "sm",
 	testId,
 	trailing,
+	variant = "default",
 	visibilityDrop,
 	wrapHeader,
 }: {
@@ -79,6 +82,14 @@ export function SubSection({
 	 * the section above rather than peers of it.
 	 */
 	size?: "sm" | "md";
+	/**
+	 * `label` is the plain date header of a chat list ("Today", "Previous 7
+	 * days", "October"): 12px muted text on the rows' own left edge, with no
+	 * icon, count, chevron or drag handle. Clicking it still folds the group.
+	 * `headless` drops the header entirely and keeps only the drop target and
+	 * the rows, for a group that would only repeat its parent's name.
+	 */
+	variant?: "default" | "label" | "headless";
 	/** Optional resource visibility drop target for this group header/body. */
 	visibilityDrop?: VisibilitySubSectionDrop;
 	/** Optional metadata kept beside the label, such as remote node status. */
@@ -231,8 +242,25 @@ export function SubSection({
 					className={`reorder-drop-indicator pointer-events-none absolute inset-x-1 z-10 h-0.5 bg-primary ${dropBelow ? "bottom-0" : "top-0"}`}
 				/>
 			)}
-			{(() => {
-				const headerRow = (
+			{variant === "headless" ? null : (() => {
+				const headerRow =
+					variant === "label" ? (
+						<div className="relative flex items-center" ref={headerRef}>
+							<button
+								aria-expanded={!collapsed}
+								className="flex h-7 min-w-0 flex-1 cursor-default items-center px-2 pt-1 text-start text-muted-foreground text-xs outline-none transition-colors duration-150 hover:text-foreground hover:duration-0 focus-visible:ring-2 focus-visible:ring-ring"
+								onClick={() => onToggleCollapsed(sectionKey)}
+								type="button"
+							>
+								<span className="min-w-0 truncate">{localizedLabel}</span>
+							</button>
+							{action && (
+								<div className="absolute end-1 top-1/2 flex -translate-y-1/2 items-center">
+									{action}
+								</div>
+							)}
+						</div>
+					) : (
 					<div
 						className={`relative flex items-center rounded-lg ${isNestOver ? "bg-accent" : ""}`}
 						data-nest-target={isNestOver ? "true" : undefined}
@@ -281,12 +309,32 @@ export function SubSection({
 							</div>
 						)}
 					</div>
-				);
+					);
 				return wrapHeader ? wrapHeader(headerRow) : headerRow;
 			})()}
-			{!collapsed && <div className="mt-0.5">{children}</div>}
+			{variant === "headless" ? (
+				children
+			) : (
+				!collapsed && <div className="mt-0.5">{children}</div>
+			)}
 		</div>
 	);
+}
+
+/** Calendar months in the display zone and locale: "October" this year,
+ *  "October 2025" before it. */
+function displayMonthOf(now: number): MonthOf {
+	const currentYear = formatDate(now, { year: "numeric" });
+	return (ts) => {
+		const year = formatDate(ts, { year: "numeric" });
+		return {
+			id: `${year}-${formatDate(ts, { month: "2-digit" })}`,
+			label:
+				year === currentYear
+					? formatDate(ts, { month: "long" })
+					: formatDate(ts, { month: "long", year: "numeric" }),
+		};
+	};
 }
 
 /** Whether `clientY` falls in the "drop inside" band of a sub-section header. */
@@ -332,7 +380,7 @@ export function dateBucketStorageKeys(scope: string) {
  * (a chat row, a space document row, a contributed row) unchanged.
  */
 export function DateGroupedRows<T>({
-	className = "space-y-0.5",
+	className = "space-y-2",
 	collapsedKey,
 	items,
 	orderKey,
@@ -367,7 +415,8 @@ export function DateGroupedRows<T>({
 				items,
 				stampOf,
 				startOfDisplayDayMs(now),
-				sidebarCivilStarts(now)
+				sidebarCivilStarts(now),
+				displayMonthOf(now)
 			);
 		},
 		// biome-ignore lint/correctness/useExhaustiveDependencies: bucketing reads
@@ -377,10 +426,6 @@ export function DateGroupedRows<T>({
 	// Keyed by plain string: `useNestedSections` speaks the same string-keyed
 	// vocabulary as every other reorderable surface, so the bucket key crosses that
 	// boundary widened rather than making the shared machinery generic.
-	const bucketByKey = useMemo(
-		() => new Map<string, DateBucket<T>>(buckets.map((b) => [b.key, b])),
-		[buckets]
-	);
 	const bucketKeys = useMemo<string[]>(
 		() => buckets.map((b) => b.key),
 		[buckets]
@@ -393,21 +438,22 @@ export function DateGroupedRows<T>({
 
 	return (
 		<div className={className}>
-			{nested.orderedKeys.map((key) => {
-				const bucket = bucketByKey.get(key);
-				if (!bucket) {
-					return null;
-				}
-				const label = DATE_BUCKET_LABELS[bucket.key] ?? bucket.label;
+			{/* Chronological, always: a date list reads newest first, so the
+			    buckets are plain labels rather than reorderable groups. */}
+			{buckets.map((bucket) => {
+				const key = bucket.key;
+				const label = isMonthBucketKey(bucket.key)
+					? bucket.label
+					: (DATE_BUCKET_LABELS[bucket.key] ?? bucket.label);
 				return (
 					<SubSection
 						collapsed={nested.isCollapsed(key)}
-						count={bucket.items.length}
 						dnd={nested.dnd}
 						key={key}
 						label={label}
 						onToggleCollapsed={nested.toggle}
 						sectionKey={key}
+						variant="label"
 						wrapHeader={
 							wrapHeader ? (header) => wrapHeader(bucket, header) : undefined
 						}

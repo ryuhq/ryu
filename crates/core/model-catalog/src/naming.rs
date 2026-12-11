@@ -139,7 +139,7 @@ pub fn validate_hub_gguf_path(path: &str) -> Result<()> {
 }
 
 /// Reject anything that isn't a single, safe GGUF filename. The name must be one
-/// normal path component — no `/`, `\`, `..`, or leading `.` — ending in
+/// normal path component (no `/`, `\`, `..`, or leading `.`) ending in
 /// `.gguf`. This is security-critical: `filename` becomes the on-disk stem
 /// (`models/<modality>/<stem>.gguf`, see [`gguf_download_spec`]), so an
 /// unchecked `..`, path separator, or absolute path from the install endpoint

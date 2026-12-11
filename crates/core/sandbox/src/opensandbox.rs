@@ -3,7 +3,7 @@
 //! Runs workloads via the `osb` CLI (project:
 //! `opensandbox-group/OpenSandbox`). OpenSandbox fronts secure container
 //! runtimes (gVisor / Kata / Firecracker) behind a uniform API; Core drives it
-//! through the CLI exactly like [`super::docker`] and [`super::microsandbox`] —
+//! through the CLI exactly like [`super::docker`] and [`super::microsandbox`],
 //! **no compile-time dependency, no install/bundle path**. Core detects `osb`
 //! and uses it, or falls back to wasmtime.
 //!

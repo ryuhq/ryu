@@ -59,7 +59,7 @@ function NotificationPreview({ name }: { name: string }) {
 	return (
 		<div
 			aria-hidden="true"
-			className="flex w-full items-center gap-3 rounded-xl border border-border p-3"
+			className="flex w-full items-center gap-3 rounded-xl bg-muted/50 p-3"
 		>
 			<RyuOnboardingAvatar size={40} />
 			<div className="min-w-0 flex-1">

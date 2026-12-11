@@ -1,4 +1,4 @@
-//! Ryu Gateway model-routing core (Plane A) — the pure decision logic.
+//! Ryu Gateway model-routing core (Plane A), the pure decision logic.
 //!
 //! **Decomposition (W6): the routing algorithm moved out.** This crate owns the
 //! model→provider *resolution*, keyed on provider **strings** (the
@@ -9,11 +9,11 @@
 //! sort, the eval-driven A/B [`RoutingTables::eval_route`] explore/exploit picker,
 //! and the classifier ("smart routing") text helpers ([`build_prompt`],
 //! [`parse_choice`], [`last_user_message`], [`keyword_match`], [`truncate`]).
-//! Everything here is pure — it operates over `&str` / `String` /
+//! Everything here is pure, it operates over `&str` / `String` /
 //! `serde_json::Value` / `usize` with no gateway config-types, no async, and no
 //! process/network state.
 //!
-//! What stays in `apps/gateway` (`src/router/`) — "engine moves, wiring stays":
+//! What stays in `apps/gateway` (`src/router/`), "engine moves, wiring stays":
 //! the `ModelRouter` / `SmartRouter` structs that hold the config snapshot and
 //! build these tables once, the `RouterRegistry` / `SmartRouterBackend` traits +
 //! registration, the `RouteDecision` + config value-types, the `AtomicU64` A/B

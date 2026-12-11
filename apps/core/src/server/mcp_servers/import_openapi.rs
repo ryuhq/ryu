@@ -81,10 +81,10 @@ pub(in crate::server) fn build_openapi_plugin_manifest(
     }
 }
 
-/// `POST /api/tools/import/openapi` — turn a REST API's OpenAPI/Swagger spec into
+/// `POST /api/tools/import/openapi`: turn a REST API's OpenAPI/Swagger spec into
 /// a set of gateway-governed `http` tools. Resolves the spec (direct `spec_url` or
 /// via apis.guru from `domain`), SSRF-guarded-fetches + parses it, and installs a
-/// **disabled** plugin record whose runnables are one `http` tool per operation —
+/// **disabled** plugin record whose runnables are one `http` tool per operation,
 /// mirroring the MCP catalog install (the user enables it to activate the tools).
 pub(in crate::server) async fn import_openapi_tools(
     State(state): State<ServerState>,
@@ -278,7 +278,7 @@ pub(in crate::server) fn build_graphql_plugin_manifest(
     }
 }
 
-/// `POST /api/tools/import/graphql { url, name? }` — install a GraphQL endpoint as
+/// `POST /api/tools/import/graphql { url, name? }`, install a GraphQL endpoint as
 /// a single gateway-governed `http` tool. Disabled on install (mirrors the others).
 pub(in crate::server) async fn import_graphql_tool(
     State(state): State<ServerState>,

@@ -39,7 +39,7 @@ export function LifecycleAccessCard({
 			className="flex flex-col gap-1"
 			data-testid="app-lifecycle-access"
 		>
-			<h3 className="font-semibold text-sm">Lifecycle access</h3>
+			<h3 className="font-medium text-sm">Lifecycle access</h3>
 			<p className="text-detail text-muted-foreground">
 				{loading
 					? "Checking this node's access…"
@@ -63,7 +63,7 @@ export function LifecycleAccessCard({
 				<ul className="mt-1">
 					{denied.map((permission) => (
 						<li
-							className="flex items-baseline justify-between gap-3 border-border border-b py-2 text-sm last:border-b-0"
+							className="flex items-baseline justify-between gap-3 py-1.5 text-sm"
 							key={permission}
 						>
 							<span>{LIFECYCLE_LABELS[permission]}</span>

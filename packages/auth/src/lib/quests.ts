@@ -1,16 +1,16 @@
 /**
- * Quest catalog — the single source of truth for what quests exist, what cadence
+ * Quest catalog: the single source of truth for what quests exist, what cadence
  * they run on, how completion is detected, and what each one pays.
  *
  * SAME DISCIPLINE AS `plans.ts` / `features.ts`: ONE `QUESTS` const, imported
  * everywhere, so the catalog can never drift from the code that renders or pays
- * it. A quest's `key` is stable — it is persisted in `UserQuest` rows and in
+ * it. A quest's `key` is stable, it is persisted in `UserQuest` rows and in
  * the `PointsLedger` / grant `refId` idempotency keys. Never rename one in
  * flight; re-keying orphan every row that already recorded it.
  *
  * CADENCE IS WHAT A QUEST RESETS ON. `daily`, `weekly`, and `monthly` reset on
  * their calendar boundary via a `periodKey` ("2026-08-17" / "2026-W33" /
- * "2026-08") — the same "YYYY-MM" discipline the referral campaign instances
+ * "2026-08"), the same "YYYY-MM" discipline the referral campaign instances
  * use, generalized to shorter windows. `one_time` never resets (claim once,
  * forever). `permanent` is a non-resetting REPEATABLE quest: the user can claim
  * it again whenever the target is met again (a "refer one more friend" style
@@ -18,12 +18,12 @@
  * idempotent row.
  *
  * VERIFICATION IS HOW COMPLETION IS KNOWN, AND IT IS THE FRAUD SURFACE.
- *  - `auto` — the server derives progress from data it already trusts (referral
+ *  - `auto`: the server derives progress from data it already trusts (referral
  *    rows, a ledger). Nobody can claim one without the underlying signal.
- *  - `submit` — the user submits proof (a link, a handle) that a HUMAN reviews
+ *  - `submit`: the user submits proof (a link, a handle) that a HUMAN reviews
  *    before the reward is claimable. This is the `UpdatesRedemption` model: the
  *    post must be real, public, and on-mission before it pays. A submit quest
- *    has NO reward until its proof is approved — the reward field below is the
+ *    has NO reward until its proof is approved, the reward field below is the
  *    same shape, but the router refuses to pay it while the proof is pending.
  *
  * Nothing here writes. Like `points.ts`, this module is pure and server-side:
@@ -42,14 +42,14 @@ export const QUEST_CADENCES = [
 ] as const;
 export type QuestCadence = (typeof QUEST_CADENCES)[number];
 
-/** How completion is detected — see the header note on the fraud surface. */
+/** How completion is detected, see the header note on the fraud surface. */
 export const QUEST_VERIFICATIONS = ["auto", "submit"] as const;
 export type QuestVerification = (typeof QUEST_VERIFICATIONS)[number];
 
 /**
  * What a quest pays. Two kinds, deliberately narrow:
- *  - `points` — credits the user's `pointsBalance` (the store currency).
- *  - `credit` — mints a pool-restricted `CreditGrant` into the wallet of an org
+ *  - `points`: credits the user's `pointsBalance` (the store currency).
+ *  - `credit`: mints a pool-restricted `CreditGrant` into the wallet of an org
  *    the user CHOOSES at claim time (the reward-received dialog). The pool is
  *    the ONLY supply the money is spendable against, exactly like a campaign or
  *    referral grant.
@@ -78,7 +78,7 @@ const usd = (dollars: number): number => Math.round(dollars * 1_000_000);
  * The catalog.
  *
  * The daily row is the return habit. The one-time rows are the onboarding ladder
- * (connect, join, link). The weekly rows are the outreach/inbound treadmill —
+ * (connect, join, link). The weekly rows are the outreach/inbound treadmill,
  * posted on cadence, so a user has a reason to come back every week rather than
  * once. The monthly rows inherit the referral campaign's already-monthly window.
  * The permanent rows are the repeatable "one more" rewards.
@@ -251,12 +251,12 @@ export const questByKey = (key: string): QuestDef | undefined =>
 	QUEST_BY_KEY.get(key);
 
 /* -------------------------------------------------------------------------- *
- * Period keys — the window a quest row belongs to.
+ * Period keys, the window a quest row belongs to.
  *
  * `null` for one-time/permanent (never resets); "YYYY-MM-DD" for daily,
  * "YYYY-MM" for monthly (the same shape the referral campaign instances use,
  * derived in UTC here), and "YYYY-Www" for weekly (ISO-8601 week, so week 1 is
- * the first week with a Thursday — the same definition calendar apps use). The
+ * the first week with a Thursday, the same definition calendar apps use). The
  * value is persisted in `UserQuest.periodKey` and is what "reset" means: a new
  * period is a new row.
  * -------------------------------------------------------------------------- */

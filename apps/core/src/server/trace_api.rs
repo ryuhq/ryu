@@ -46,7 +46,7 @@ fn parse_format(value: Option<&str>) -> Option<TraceFormat> {
     }
 }
 
-/// `GET /api/runs/:id/trace` — the spans for a run (M4 / issue #178).
+/// `GET /api/runs/:id/trace`: the spans for a run (M4 / issue #178).
 ///
 /// `:id` is the `conversation_id` used as the run key. The default response is
 /// `{ "spans": [...] }` (every v1 field plus the hierarchical `trace_id`,
@@ -200,7 +200,7 @@ fn build_query(params: &TraceListParams) -> Result<ryu_tracing::TraceQuery, Stri
     })
 }
 
-/// `GET /api/traces` — list and search run traces.
+/// `GET /api/traces`: list and search run traces.
 ///
 /// Returns traces (one per agent run or workflow run) across the caller's
 /// readable runs, newest first. Each item carries the root span's `trace_id`,

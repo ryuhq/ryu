@@ -4,14 +4,14 @@
 // "Computer settings" dialog). The same layer components render in two
 // surfaces:
 //
-//   - `menu`  — the compact node dropdown: every layer is a Base UI submenu.
-//   - `panel` — the expanded dialog: every layer is a tappable row that PUSHES a
+//   - `menu`: the compact node dropdown: every layer is a Base UI submenu.
+//   - `panel`: the expanded dialog: every layer is a tappable row that PUSHES a
 //               full-width subpage listing its options, with a back button.
 //
 // Subpages are rendered through a portal by the row that owns them, not
 // snapshotted into a stack. The owning row stays mounted (lower pages are only
 // `hidden`), so a pushed page keeps polling and re-rendering exactly like the
-// submenu it replaces — a running engine flips to "stopped" in place instead of
+// submenu it replaces, a running engine flips to "stopped" in place instead of
 // freezing at the moment it was opened.
 
 import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
@@ -166,7 +166,7 @@ export function NodePanelNav({
 	const top = stack.at(-1) ?? null;
 	const below = stack.length > 1 ? stack.at(-2) : null;
 
-	// Every push/pop lands at the top of the new page, like a navigation stack —
+	// Every push/pop lands at the top of the new page, like a navigation stack,
 	// not wherever the previous page happened to be scrolled. Focus follows the
 	// navigation: a push moves it to the back button (the page that held the
 	// focused row is now hidden), a pop returns it to the row that opened the
@@ -210,7 +210,7 @@ export function NodePanelNav({
 				    dialog. The capture handler drops the rest of a double-click that
 				    started on the previous page: a push swaps the page under the
 				    pointer instantly, and the second click would otherwise land on
-				    whatever row now sits there — often a Stop action. */}
+				    whatever row now sits there, often a Stop action. */}
 				<div
 					className="contents"
 					onClickCapture={(event) => {
@@ -247,7 +247,7 @@ export function NodePanelNav({
 	);
 }
 
-/** Back button for the panel header — App Settings' sub-page back button. */
+/** Back button for the panel header, App Settings' sub-page back button. */
 export function PanelBackButton({
 	label,
 	onClick,
@@ -275,7 +275,7 @@ export function PanelBackButton({
 }
 
 /**
- * A row that pushes a subpage — `SettingsNavRow`'s tile, title, value and
+ * A row that pushes a subpage, `SettingsNavRow`'s tile, title, value and
  * chevron. `children` is the page body; it only mounts while the page is on the
  * stack, and renders through a portal from HERE so it stays live.
  */
@@ -305,7 +305,7 @@ export function PanelPageLink({
 	const pageTitle = title ?? (typeof label === "string" ? label : "Details");
 
 	// An owner that disappears (the layer it describes was uninstalled, the
-	// section stopped rendering) takes its page — and anything above it — along.
+	// section stopped rendering) takes its page (and anything above it) along.
 	useEffect(() => () => removeFrom(id), [id, removeFrom]);
 
 	return (

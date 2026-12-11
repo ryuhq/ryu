@@ -3,7 +3,7 @@
 // Mounts one app-wide subscription to Core's download SSE stream and pipes
 // snapshots + deltas into the downloads store. Follows the active node and
 // re-subscribes when it changes, and auto-reconnects if the stream drops (Core
-// restart, transient network). This is a side-effect-only hook — mount it once
+// restart, transient network). This is a side-effect-only hook, mount it once
 // near the app shell (Layout) alongside the other headless watchers.
 
 import { useEffect } from "react";
@@ -33,7 +33,7 @@ export function useDownloadsStream(): void {
 
 		// Drop the mirror from any previous node; the snapshot event refills it.
 		reset();
-		// The in-flight install flags are node-scoped too — an add running on the
+		// The in-flight install flags are node-scoped too, an add running on the
 		// node we just left has no way to report back here, so its id would spin
 		// forever on a node where nothing is happening.
 		useInstallStore.getState().reset();

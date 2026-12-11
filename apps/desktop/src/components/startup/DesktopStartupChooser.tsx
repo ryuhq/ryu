@@ -382,10 +382,7 @@ export function DesktopStartupChooser() {
 									)}
 								</span>
 								<span
-									className={cn(
-										"font-semibold text-sm text-white",
-										TEXT_SHADOW
-									)}
+									className={cn("font-medium text-sm text-white", TEXT_SHADOW)}
 								>
 									Add account
 								</span>
@@ -411,9 +408,7 @@ export function DesktopStartupChooser() {
 						className="flex flex-col items-center gap-5"
 						data-testid="startup-node-step"
 					>
-						<p
-							className={cn("font-semibold text-sm text-white/85", TEXT_SHADOW)}
-						>
+						<p className={cn("font-medium text-sm text-white/85", TEXT_SHADOW)}>
 							Choose a node
 						</p>
 						<div

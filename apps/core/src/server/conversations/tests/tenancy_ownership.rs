@@ -6,7 +6,7 @@ use super::*;
 async fn claim_tenancy_never_steals_an_already_owned_conversation() {
     // First-writer-wins. Two authenticated callers racing on the same id (or a
     // deliberate re-POST with someone else's conversation id) must not be able to
-    // re-tenant a row — the loser is denied by the ACL on their next request.
+    // re-tenant a row, the loser is denied by the ACL on their next request.
     let store = ConversationStore::open_in_memory().unwrap();
     store
         .claim_tenancy("c1", "alice", Some("org1"))
@@ -264,7 +264,7 @@ async fn conversation_folder_can_be_cleared_without_deleting_the_chat() {
 // These are the tests that catch a fix which trades a leak for an OUTAGE. The
 // regression they guard: tenancy used to be stamped at a handful of HANDLERS, so
 // every other creation path (MCP `create_thread`/`fork_thread`, sync replay, the
-// healing simulator, …) minted a NULL-tenanted row — and on an org-bound node
+// healing simulator, …) minted a NULL-tenanted row, and on an org-bound node
 // NULL means DENIED TO EVERYONE, including the row's rightful owner.
 // ══════════════════════════════════════════════════════════════════════════
 

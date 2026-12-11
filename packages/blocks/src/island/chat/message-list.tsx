@@ -1,7 +1,7 @@
 "use client";
 
 // The island mini-chat transcript, rendered as plain text that blends into the
-// island glass — no bubbles, no cards. Your turns read slightly dimmer than
+// island glass, no bubbles, no cards. Your turns read slightly dimmer than
 // Ryu's replies; that role tint is the only styling. A streaming reply shows a
 // minimal caret.
 

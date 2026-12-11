@@ -1,10 +1,10 @@
 // Real-browser spec for the composer "+" story (`e2e/harness/
-// composer-plus-story.{html,tsx}`), which mounts the REAL shared `InputBar` — the
+// composer-plus-story.{html,tsx}`), which mounts the REAL shared `InputBar`, the
 // bar the chat page, launchpad, Ask Ryu dock and builder panes all render.
 //
 // The regression it guards: the "+" opened a dropdown only when the host wired an
 // OPTIONAL row (goal / ghost / plugin toggle / media gen). Surfaces that wired
-// none — the launchpad and the builder panes — silently got a bare button that
+// none (the launchpad and the builder panes) silently got a bare button that
 // opened the OS file picker instead. Both spellings compile and both build, so
 // this has to be clicked to be certified.
 
@@ -183,7 +183,7 @@ test.describe("composer + menu — real InputBar in isolation", () => {
 		await page.goto(STORY_URL);
 		await plusIn(page, "full").click();
 
-		// Same attach row as the minimal surface — one affordance, not two designs.
+		// Same attach row as the minimal surface, one affordance, not two designs.
 		await expect(
 			page.getByRole("option", { name: "Files and images" })
 		).toBeVisible();
@@ -433,7 +433,7 @@ test.describe("composer + menu — real InputBar in isolation", () => {
 
 	// The roomy textarea block's vertical rhythm. It used to pin its content with
 	// `pt-3` against a 56px floor, which put a 22px line 12px from the top and left
-	// twice that below it — the caret sat visibly high in an apparently empty box.
+	// twice that below it, the caret sat visibly high in an apparently empty box.
 	// A padding value is a number a build cannot judge; the laid-out gap is.
 	test("the roomy textarea sits centred in its block, not pinned to the top", async ({
 		page,

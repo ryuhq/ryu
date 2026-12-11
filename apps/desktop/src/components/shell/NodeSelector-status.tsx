@@ -12,7 +12,7 @@ import { isLocalNode, type Node } from "@/src/store/useNodeStore.ts";
  * Deep-link out to the web org page to provision / manage managed (Ryu Cloud)
  * servers. Server CRUD is web-only (WS4/WS7); the desktop only links out. The
  * `Node` record carries no orgId, so this targets the org list, not a per-server
- * page — the web app resolves the active org and its servers table from there.
+ * page, the web app resolves the active org and its servers table from there.
  */
 export function openManageCloudServers() {
 	openExternal(`${WEB_URL}/organizations`).catch((error: unknown) => {

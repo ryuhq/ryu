@@ -3,8 +3,10 @@
 use super::*;
 
 mod acting;
+mod agent_launch_settings;
 mod catalog;
 mod catalog_sources;
+mod local_egress;
 mod person_only;
 mod restricted;
 

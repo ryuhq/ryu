@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// Realtime Voice-Mode Protocol (RVP) — TS mirror of the wire contract.
+// Realtime Voice-Mode Protocol (RVP), TS mirror of the wire contract.
 //
 // The client-side counterpart of the Rust `crate::voice::protocol`
 // (apps/core/src/voice/protocol.rs) served at `GET /api/voice/ws`. Hand-written

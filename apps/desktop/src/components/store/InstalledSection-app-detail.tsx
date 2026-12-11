@@ -89,7 +89,7 @@ function InstalledAppSettings({
 				/>
 			</Button>
 			{open ? (
-				<div className="w-full border-t pt-3">
+				<div className="w-full rounded-xl bg-muted/50 p-3">
 					<PluginSettingsFields
 						hideTabTitles={settingsTabs.length === 1}
 						tabs={settingsTabs}
@@ -186,12 +186,12 @@ export function InstalledAppDetail({
 					) : null}
 					{/* A mandatory app gets no toggle at all. Core refuses the disable
 					    with a 403 and no force override, so a switch here could only
-					    flip back with an error — and a switch that refuses to move reads
+					    flip back with an error, and a switch that refuses to move reads
 					    as a bug, not as a policy. The "Required" hero chip carries the
 					    explanation instead. */}
 					{isInstalled && !app.mandatory ? (
 						<label className="ms-auto flex shrink-0 items-center gap-2 text-sm">
-							{/* Safe Mode is a READ mask — `enabled` is still the user's own
+							{/* Safe Mode is a READ mask, `enabled` is still the user's own
 							    choice, and the switch stays where they left it. What the
 							    label has to say is that the app is not actually loaded this
 							    boot, or the card would read "Enabled" beside a panel that
@@ -245,7 +245,7 @@ export function InstalledAppDetail({
 					</ListingAsideCard>
 					<ListingAsideCard title="Plugin ID">
 						<code
-							className="block truncate rounded-lg bg-muted px-2 py-1 text-muted-foreground text-xs"
+							className="block truncate rounded-lg bg-muted px-2 py-1 font-sans text-muted-foreground text-xs"
 							title={app.id}
 						>
 							{app.id}
@@ -366,7 +366,7 @@ export function InstalledAppDetail({
 				<OAuthConnections apps={[app]} loading={false} />
 			) : null}
 
-			{/* Inline plugin settings — the fields the plugin declared in its manifest. */}
+			{/* Inline plugin settings: the fields the plugin declared in its manifest. */}
 			{hasSettings ? (
 				<InstalledAppSettings settingsTabs={settingsTabs} target={target} />
 			) : null}

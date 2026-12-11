@@ -65,7 +65,7 @@ pub struct SemanticCache {
     /// embedding plus a full response and every lookup scans all of them, so
     /// the TTL alone does not bound memory or per-request CPU.
     max_entries: usize,
-    /// Monotonic counter used as insert key — safe across evictions.
+    /// Monotonic counter used as insert key, safe across evictions.
     next_key: AtomicU64,
 }
 
@@ -202,7 +202,7 @@ impl SemanticCache {
 /// gateway `ProviderRegistry` inversion. The pure
 /// [`SemanticCache::messages_to_text`] helper stays a concrete associated fn.
 ///
-/// NOTE: unifying the embedder with Core's `rag` capability is a **cross-tier**
+/// Unifying the embedder with Core's `rag` capability is a **cross-tier**
 /// edge deferred per the platform-decomposition handoff (§4 Track B); this
 /// inversion is purely the in-process store/backend seam.
 pub trait SemanticCacheBackend: Send + Sync {
@@ -347,7 +347,7 @@ impl SemanticCacheRegistry {
         }
     }
 
-    /// The active backend, or `None` when the semantic cache is disabled — the
+    /// The active backend, or `None` when the semantic cache is disabled. This is the
     /// drop-in replacement for the old `Option<SemanticCache>` field access.
     pub fn active(&self) -> Option<&Arc<dyn SemanticCacheBackend>> {
         self.active.as_ref()

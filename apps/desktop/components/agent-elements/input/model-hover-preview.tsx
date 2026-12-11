@@ -156,7 +156,7 @@ function ModalityRow({
 /**
  * Compact model insight card for the agent/model picker hover.
  * Stacked five-pip score bars (speed / intelligence / cost / context) plus price,
- * context tokens, and modality chips — filled from Core's insight cascade.
+ * context tokens, and modality chips, filled from Core's insight cascade.
  */
 export function ModelHoverPreview({ insight }: { insight: ModelInsight }) {
 	const tl = useLiteralMessages();

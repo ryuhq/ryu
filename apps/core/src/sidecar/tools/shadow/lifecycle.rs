@@ -11,18 +11,9 @@ use super::peer::{
     api_token, check_peer, ensure_api_token, local_base_url, rotate_api_token, ShadowPeer,
     PEER_PROOF_CACHE,
 };
+use super::untrusted::{end_ungated, reap_recorded, UNGATED_RISK};
 use super::{data_dir, models_dir, ShadowDownloader, ShadowManager, ShadowProcess};
 use crate::sidecar::{BoxFuture, HealthStatus, Sidecar};
-
-/// Whether anything accepts TCP connections on `127.0.0.1:<port>`.
-async fn port_accepts_connections(port: u16) -> bool {
-    tokio::time::timeout(
-        Duration::from_millis(500),
-        tokio::net::TcpStream::connect(("127.0.0.1", port)),
-    )
-    .await
-    .is_ok_and(|connected| connected.is_ok())
-}
 
 fn shadow_binary_path() -> std::path::PathBuf {
     let name = if cfg!(target_os = "windows") {
@@ -31,41 +22,6 @@ fn shadow_binary_path() -> std::path::PathBuf {
         "shadow"
     };
     crate::paths::bin_dir().join(name)
-}
-
-/// Stop a running Shadow that cannot prove the capture consent gate. Core
-/// sends it no request: `/stop` needs the bearer, and the token goes only to a
-/// peer that proved the gate. So Core ends it only as a process it can
-/// identify, through the PID file an earlier Core left behind (signalled only
-/// while that process is still Shadow's own binary, see `tools/orphan.rs`).
-/// Core never signals a process it cannot identify, so a Shadow that no Core
-/// spawned, or whose PID file is gone, stays up and the caller reports it.
-/// Returns whether the port is free.
-pub(super) async fn stop_ungated(port: u16, binary_path: &std::path::Path) -> bool {
-    ShadowProcess::new(binary_path.to_path_buf(), port)
-        .cleanup_orphan()
-        .await;
-    for _ in 0..10 {
-        if !port_accepts_connections(port).await {
-            return true;
-        }
-        tokio::time::sleep(Duration::from_millis(200)).await;
-    }
-    false
-}
-
-/// What a person has to know about a running Shadow that cannot prove the
-/// capture consent gate. Part of the health reason of such a Shadow and of the
-/// error of `start` and `stop` when Core could not end it.
-pub(super) const UNGATED_RISK: &str = "It may be recording without consent and must be quit";
-
-/// The error of `start` and `stop` for a Shadow that cannot prove the capture
-/// consent gate and is still up. It is the text a person gets from the API, so
-/// it says what the state means and what to do.
-pub(super) fn ungated_still_running(port: u16, reason: &str) -> String {
-    format!(
-        "the Shadow on 127.0.0.1:{port} {reason}, and Core could not stop it. {UNGATED_RISK}. Core does not use it and does not send it the Shadow API token. Quit that Shadow process by hand, then start Shadow again"
-    )
 }
 
 /// How long a freshly spawned Shadow has to become a verified peer.
@@ -131,6 +87,51 @@ pub(super) async fn wait_for_verified_child(
         }
         _ => anyhow::bail!("shadow did not start within {}s", STARTUP_TIMEOUT.as_secs()),
     }
+}
+
+/// Stop the Shadow on `port` that this Core holds no handle of (adopted,
+/// dev-started, or orphaned), without killing a stranger PID. What Core does
+/// depends on what the listener has just proved (`check_peer`):
+///
+/// - the token and the capture consent gate: one `GET /stop` with the bearer;
+/// - the token but not the gate: the same request, the stop grace, then the
+///   PID file reaper, and the error for a person when it is still up
+///   ([`end_ungated`]);
+/// - no proof of the token: neither the token nor a request, only the PID
+///   file reaper ([`reap_recorded`]), as in `start`;
+/// - no answer: nothing.
+///
+/// The reaper ends only the process an earlier Core recorded, and only while
+/// that process still runs `binary_path`.
+pub(super) async fn stop_unowned(
+    client: &reqwest::Client,
+    port: u16,
+    binary_path: &std::path::Path,
+) -> anyhow::Result<()> {
+    let token = api_token();
+    match check_peer(client, &local_base_url(port), token.as_deref()).await {
+        ShadowPeer::Proven => {
+            if let Some(token) = token {
+                let url = format!("http://127.0.0.1:{port}/stop");
+                if let Err(e) = client.get(&url).bearer_auth(token).send().await {
+                    tracing::warn!("shadow external stop request failed: {e}");
+                }
+            }
+        }
+        // The one Core most wants gone.
+        ShadowPeer::Ungated(reason) => end_ungated(client, port, reason, binary_path).await?,
+        ShadowPeer::Unverified(reason) => {
+            // It may be the orphan of an earlier Core, from before the peer
+            // challenge. `start` ends such an orphan the same way.
+            if !reap_recorded(port, binary_path).await {
+                tracing::warn!(
+                    "shadow: not asking 127.0.0.1:{port} to stop: it {reason}; the port is still held after the PID file reaper ran"
+                );
+            }
+        }
+        ShadowPeer::Absent => {}
+    }
+    Ok(())
 }
 
 impl Default for ShadowManager {
@@ -199,29 +200,24 @@ impl Sidecar for ShadowManager {
                     // prove the capture consent gate: a build from before the
                     // gate, which opens the devices at start without asking
                     // (typically the orphan of an older Core after an upgrade).
-                    // Never adopt it and never send it the token. End it when
-                    // an earlier Core recorded its process, then go on to the
-                    // checked binary.
+                    // Never adopt it. Ask it once to stop, with the bearer it
+                    // has just proved it holds, then end it through the PID
+                    // file when an earlier Core recorded its process, and go
+                    // on to the checked binary.
                     adopted_external.store(false, Ordering::Relaxed);
                     external_alive.store(false, Ordering::Relaxed);
                     tracing::warn!(
-                        "shadow on 127.0.0.1:{port} {reason}; not adopting it, ending it if an earlier Core started it"
+                        "shadow on 127.0.0.1:{port} {reason}; not adopting it, asking it to stop"
                     );
-                    if !stop_ungated(port, &binary_path).await {
-                        let message = ungated_still_running(port, reason);
-                        tracing::error!("shadow: {message}");
-                        anyhow::bail!(message);
-                    }
+                    end_ungated(&client, port, reason, &binary_path).await?;
                     PEER_PROOF_CACHE.forget();
                 }
                 ShadowPeer::Unverified(reason) => {
                     // An orphan from an earlier Core may be an old Shadow that
                     // gives no proof. Reap it through the PID file (identity
-                    // checked), then look at the port again.
-                    ShadowProcess::new(binary_path.clone(), port)
-                        .cleanup_orphan()
-                        .await;
-                    if port_accepts_connections(port).await {
+                    // checked), then look at the port again. It gets no token
+                    // and no request.
+                    if !reap_recorded(port, &binary_path).await {
                         adopted_external.store(false, Ordering::Relaxed);
                         external_alive.store(false, Ordering::Relaxed);
                         tracing::warn!(
@@ -290,50 +286,22 @@ impl Sidecar for ShadowManager {
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner)
                 .take();
-            if let Some(mut p) = proc {
+            let stopped = if let Some(mut p) = proc {
                 // We spawned it, so stop the process we own.
                 if let Err(e) = p.stop().await {
                     tracing::warn!("shadow stop error: {e}");
                 }
+                Ok(())
             } else {
                 // We don't own the process (adopted, dev-started, or orphaned).
-                // Ask it to exit over Shadow's bearer-gated `/stop` rather than
-                // killing a stranger PID, and only once it proved the token
-                // and the capture consent gate: any other listener gets
-                // neither the token nor the request.
                 adopted_external.store(false, Ordering::Relaxed);
-                let token = api_token();
-                match check_peer(&client, &local_base_url(port), token.as_deref()).await {
-                    ShadowPeer::Proven => {
-                        if let Some(token) = token {
-                            let url = format!("http://127.0.0.1:{port}/stop");
-                            if let Err(e) = client.get(&url).bearer_auth(token).send().await {
-                                tracing::warn!("shadow external stop request failed: {e}");
-                            }
-                        }
-                    }
-                    ShadowPeer::Ungated(reason) => {
-                        // The one Core most wants gone, and it gets no
-                        // request. End it when an earlier Core recorded its
-                        // process; otherwise the person has to quit it.
-                        if !stop_ungated(port, &shadow_binary_path()).await {
-                            PEER_PROOF_CACHE.forget();
-                            external_alive.store(false, Ordering::Relaxed);
-                            let message = ungated_still_running(port, reason);
-                            tracing::error!("shadow: {message}");
-                            anyhow::bail!(message);
-                        }
-                    }
-                    ShadowPeer::Unverified(reason) => {
-                        tracing::warn!("shadow: not asking 127.0.0.1:{port} to stop: it {reason}")
-                    }
-                    ShadowPeer::Absent => {}
-                }
-            }
+                stop_unowned(&client, port, &shadow_binary_path()).await
+            };
             PEER_PROOF_CACHE.forget();
             // Reflect the stop immediately; the liveness probe will reconcile.
             external_alive.store(false, Ordering::Relaxed);
-            Ok(())
+            // The error of a Shadow without the gate that is still up.
+            stopped
         })
     }
 

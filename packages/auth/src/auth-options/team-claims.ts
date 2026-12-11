@@ -10,7 +10,7 @@ interface OrgClaim {
 	role: string;
 }
 
-/** Mirrors Core's `TeamMembership` — the keys are a wire contract, keep them short. */
+/** Mirrors Core's `TeamMembership`: the keys are a wire contract, keep them short. */
 export interface TeamClaim {
 	id: string;
 	org: string;
@@ -23,7 +23,7 @@ export interface TeamClaim {
  *
  * Better Auth's `teamMember` row carries no role of its own (verified against the
  * organization plugin's schema), so a team's effective role is the user's role in
- * the team's owning org — hence the join back through `orgs`. A team whose org is
+ * the team's owning org, hence the join back through `orgs`. A team whose org is
  * not in `orgs` is dropped: a team is only ever reachable through its org, which
  * is exactly what Core narrows on, so carrying it would only inflate every token.
  *
@@ -43,7 +43,7 @@ export async function resolveTeamClaims(
 		// `org.id` and `team.organizationId` are both ObjectId-backed (see the
 		// schema note in `control-plane.model.ts`), so BOTH the key and the lookup
 		// go through `String(...)`. Comparing them raw type-checks but misses by
-		// reference — two ObjectId instances for the same id are never `===` — and
+		// reference (two ObjectId instances for the same id are never `===`) and
 		// the `flatMap` would then drop every team, shipping `teams: []` in every
 		// token with nothing logged. Normalizing only the lookup side is the same
 		// bug wearing a green typecheck.

@@ -36,10 +36,10 @@ import { useCallback, useId, useState } from "react";
 
 // How many branches the list renders before it stops and offers "show all". A
 // repo with hundreds of branches would otherwise mount hundreds of menu rows on
-// every open — and nobody scrolls past the first screen anyway. Core sorts by
+// every open, and nobody scrolls past the first screen anyway. Core sorts by
 // most-recent commit, so the visible head is the branches actually in play; the
 // search box filters the FULL list, so a capped-away branch is always one query
-// away (filter first, cap the filtered result — capping first would hide rows
+// away (filter first, cap the filtered result, capping first would hide rows
 // from search, which is the trap this affordance exists to avoid).
 const BRANCH_PAGE = 50;
 
@@ -62,7 +62,7 @@ export function BranchList({
 	loading: boolean;
 	switching: string | null;
 	error: string | null;
-	/** Working tree has uncommitted changes — creating a branch is disabled. */
+	/** Working tree has uncommitted changes, creating a branch is disabled. */
 	dirty: boolean;
 	onClose: () => void;
 	onSwitch: (b: string) => void;

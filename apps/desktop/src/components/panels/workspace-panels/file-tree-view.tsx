@@ -36,7 +36,7 @@ import {
 
 // Builds the `@pierre/trees` model ONCE (`useFileTree` captures its options at
 // construction and ignores later changes) and pushes path updates through
-// `resetPaths` — without this the tree stays empty, because `git ls-files`
+// `resetPaths`, without this the tree stays empty, because `git ls-files`
 // resolves after mount so the model is built with `[]`. The parent remounts this
 // (via `key`) when display prefs change, since those are constructor-time.
 export function FileTreeView({

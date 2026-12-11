@@ -73,15 +73,20 @@ pub(in crate::server) async fn list_agent_catalog(
                             Some(pkg) => resolve_npm_latest_for_agent(&catalog, pkg).await,
                             None => None,
                         };
-                        // Catalog browsing must remain metadata-only. Probing a
-                        // registry bridge here invokes `npx -y`, which can install
-                        // and execute an unpinned package merely because a user
-                        // opened the catalog. The update-check path retains the
-                        // explicit probe for an installed agent; this browse path
-                        // reports only the registry metadata.
-                        let bridge_installed: Option<String> = None;
+                        // Catalog browsing must remain metadata-only: the
+                        // bridge version is read from Ryu's own installed copy
+                        // on disk, and nothing is fetched or started. A package
+                        // the lock file pins is compared with its pinned
+                        // version, the only one Ryu installs.
+                        let bridge_installed = probe
+                            .bridge_npm_package
+                            .as_deref()
+                            .and_then(installed_bridge_version);
                         let bridge_latest = match probe.bridge_npm_package.as_deref() {
-                            Some(pkg) => resolve_npm_latest_for_agent(&catalog, pkg).await,
+                            Some(pkg) => match pinned_bridge_version(pkg) {
+                                Some(version) => Some(version),
+                                None => resolve_npm_latest_for_agent(&catalog, pkg).await,
+                            },
                             None => registry_bridge_version.clone(),
                         };
                         (
@@ -183,91 +188,54 @@ pub(in crate::server) fn npx_package_of(spawn_cmd: &str) -> Option<String> {
     Some(crate::sidecar::agents::acp_registry::npm_package_name(&raw))
 }
 
-pub(in crate::server) async fn probe_npx_package_version(pkg: &str) -> Option<String> {
+/// The version of Ryu's own installed copy of an agent's npm bridge. Read from
+/// disk; nothing is fetched or started.
+pub(in crate::server) fn installed_bridge_version(pkg: &str) -> Option<String> {
     let base = crate::sidecar::agents::acp_registry::npm_package_name(pkg);
-    let spec = format!("{base}@latest");
-    #[cfg(target_os = "windows")]
-    let (prog, args): (&str, Vec<&str>) = ("cmd", vec!["/c", "npx", "-y", &spec, "--version"]);
-    #[cfg(not(target_os = "windows"))]
-    let (prog, args): (&str, Vec<&str>) = ("npx", vec!["-y", &spec, "--version"]);
-
-    let output = tokio::time::timeout(
-        std::time::Duration::from_secs(30),
-        tokio::process::Command::new(prog)
-            .args(&args)
-            .stdout(std::process::Stdio::piped())
-            .stderr(std::process::Stdio::piped())
-            .no_window()
-            .output(),
-    )
-    .await
-    .ok()
-    .and_then(Result::ok)?;
-
-    let mut combined = String::new();
-    combined.push_str(&String::from_utf8_lossy(&output.stdout));
-    combined.push('\n');
-    combined.push_str(&String::from_utf8_lossy(&output.stderr));
-    crate::sidecar::adapters::acp::parse_cli_version(&combined)
+    crate::sidecar::adapters::acp_direct_spawn::installed_version(&base)
 }
 
-/// Warm npx's cache for `pkg` so the package is downloaded and ready before the
-/// first chat, mirroring Zed's `npm exec --yes`. We run a cheap `--version` so
-/// npx fetches + caches the package without launching the long-lived ACP server;
-/// a timeout bounds agents that ignore `--version` (the package is already
-/// fetched by the time npx executes it, so the cache stays warm regardless).
-pub(in crate::server) async fn warm_npx_package(pkg: &str) {
-    #[cfg(target_os = "windows")]
-    let (prog, args): (&str, Vec<&str>) = ("cmd", vec!["/c", "npx", "-y", pkg, "--version"]);
-    #[cfg(not(target_os = "windows"))]
-    let (prog, args): (&str, Vec<&str>) = ("npx", vec!["-y", pkg, "--version"]);
-
-    let mut cmd = tokio::process::Command::new(prog);
-    cmd.args(&args)
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null());
-    cmd.no_window();
-    let _ = tokio::time::timeout(std::time::Duration::from_secs(180), cmd.status()).await;
+/// The version the agent lock file pins for a bridge package, when it has a row.
+pub(in crate::server) fn pinned_bridge_version(pkg: &str) -> Option<String> {
+    let base = crate::sidecar::agents::acp_registry::npm_package_name(pkg);
+    crate::sidecar::agents::acp_registry::pins::npm_pin(&base).map(|pin| pin.version.clone())
 }
 
-/// [`warm_npx_package`], tracked as a row in the global download center.
+/// Stage Ryu's own copy of the npm package `spawn_cmd` launches, at its pinned
+/// version, tracked as a row in the global download center. `Ok(None)` when
+/// the launch is not an npm package Ryu installs.
 ///
-/// The npx cache warm IS the install for every self-fetching agent (Claude Code,
-/// Codex, Gemini, Pi and every ACP bridge), and it is the slow part — up to the
-/// 180 s bound above, pulling tens of MB. Untracked, clicking Install in the store
-/// or the composer's agent picker produced no row anywhere: the Downloads page and
-/// the tray popover both stayed empty while npm downloaded, which is exactly the
-/// "can't track it" report. Only the archive/binary legs (`ensure_direct_archive`,
-/// `archive_agent`, ZeroClaw) ever showed up, because those fetch through
-/// `download_blocking`.
+/// This IS the install for every npm-distributed agent (Claude, Codex, Gemini,
+/// the Pi bridge and the registry's npx agents), and it is the slow part: the
+/// download, the dependency install and the handshake check each have their
+/// own time limit. Untracked, clicking Install in the store or the composer's
+/// agent picker produced no row anywhere while npm downloaded.
 ///
-/// One row PER PACKAGE, not per agent: an ACP agent is usually a CLI plus a
-/// separate bridge package, and the user sees both being fetched. The id is the
-/// package name so a re-install dedups onto the same row rather than stacking.
+/// One row per package. The id is the package name, so a second install lands
+/// on the same row instead of stacking.
 ///
-/// A subprocess reports no byte counts, so this is an INDETERMINATE task: it shows
-/// active → done/failed and is cancelable (cancel drops the future, which kills the
-/// child), without a progress bar.
-pub(in crate::server) async fn warm_npx_package_tracked(
+/// A subprocess reports no byte counts, so this is an INDETERMINATE task: it
+/// shows active, then done or failed, without a progress bar.
+pub(in crate::server) async fn install_pinned_agent_tracked(
     downloads: &crate::downloads::DownloadCenter,
-    pkg: &str,
-    label: &str,
-) {
-    let _ = downloads
+    spawn_cmd: &str,
+) -> anyhow::Result<Option<String>> {
+    let Some((pinned, _)) = crate::sidecar::adapters::acp_direct_spawn::pinned_launch_of(spawn_cmd)
+    else {
+        return Ok(None);
+    };
+    downloads
         .register_indeterminate(
-            format!("npx:{pkg}"),
+            format!("npx:{}", pinned.name),
             crate::downloads::DownloadKind::Agent,
-            label.to_string(),
-            async {
-                warm_npx_package(pkg).await;
-                Ok(())
-            },
+            npx_row_label(&pinned.spec()),
+            crate::sidecar::adapters::acp_direct_spawn::ensure_pinned_installed(spawn_cmd),
         )
-        .await;
+        .await
 }
 
-/// The display name for an npx package row — the bare package name, without the
-/// `@latest` the warm appends or the npm scope, which reads as noise in a list of
+/// The display name for an npx package row: the bare package name, without the
+/// version or the npm scope, which reads as noise in a list of
 /// downloads ("`@zed-industries/claude-code-acp`" → "claude-code-acp").
 pub(in crate::server) fn npx_row_label(pkg_with_tag: &str) -> String {
     let base = pkg_with_tag

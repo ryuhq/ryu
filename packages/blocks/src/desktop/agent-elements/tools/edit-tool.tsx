@@ -12,13 +12,8 @@ import {
 	mapToolStateToStepState,
 } from "../utils/tool-adapters.ts";
 import styles from "./edit-tool.module.css";
-import {
-	type ToolApproval,
-	ToolApprovalFooter,
-} from "./tool-approval-footer.tsx";
 
 export interface EditToolDiffCardProps {
-	approval?: ToolApproval;
 	input?: { old_string?: NativeSdkValue; new_string?: NativeSdkValue };
 	isCollapsible?: boolean;
 	onComplete: () => void;
@@ -57,7 +52,6 @@ export function EditToolDiffCard({
 	input,
 	output,
 	isCollapsible = false,
-	approval,
 }: EditToolDiffCardProps) {
 	useToolComplete(state === "animating", step.duration, onComplete);
 	const isPending = state === "animating";
@@ -140,7 +134,6 @@ export function EditToolDiffCard({
 					{pendingTitle} {fileName}
 				</span>
 			)}
-			{approval && <ToolApprovalFooter isPending={isPending} {...approval} />}
 		</div>
 	);
 }
@@ -160,7 +153,6 @@ export const EditTool = memo(function EditTool({
 	isCollapsible = false,
 	expandByDefault = false,
 }: EditToolProps) {
-	const approval = part.input?.approval ?? part.args?.approval;
 	const toolName = part.type?.replace("tool-", "") || "Edit";
 	const step = mapToolInvocationToStep(part.toolCallId ?? part.id ?? "edit", {
 		toolName,
@@ -184,7 +176,6 @@ export const EditTool = memo(function EditTool({
 
 	return (
 		<EditToolDiffCard
-			approval={approval}
 			input={part.input ?? part.args}
 			isCollapsible={expandByDefault ? false : isCollapsible}
 			onComplete={noop}

@@ -85,7 +85,7 @@ export function CharacterRing({ length }: { length: number }) {
 				width={size}
 			>
 				<circle
-					className="stroke-border"
+					className="stroke-track"
 					cx="11"
 					cy="11"
 					fill="none"

@@ -37,7 +37,7 @@ import {
 export function GeneralTab() {
 	const { canManageDesktopLifecycle, canUseNativeShell } = useAppSurface();
 	// Which sub-page a settings-search hit lives on, so the reveal has something
-	// to find — a row on a closed page is not in the DOM.
+	// to find, a row on a closed page is not in the DOM.
 	const pendingSubpage = usePendingSubpage("general");
 	const navigate = useNavigate();
 	const systemControls = useGeneralTabSystemControls(canManageDesktopLifecycle);
@@ -66,7 +66,7 @@ export function GeneralTab() {
 
 	// ── Sub-pages ────────────────────────────────────────────────────────────
 	// Seven groups covering startup, tabs, chats, language, terminal, file opening,
-	// tray behaviour and setup — unrelated topics that shared one scroll. Split the
+	// tray behaviour and setup, unrelated topics that shared one scroll. Split the
 	// way iOS/macOS General
 	// is: an index of topics, one page each. "On startup" stays on the index
 	// because it is the question people open this pane to answer.

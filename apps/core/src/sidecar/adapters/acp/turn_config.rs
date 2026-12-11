@@ -67,7 +67,7 @@ pub struct AcpTurnConfig {
     /// When `true` (desktop streaming), a tool-permission request is surfaced to
     /// the user as a `PermissionRequest` event and the handler awaits their
     /// choice (cancel on timeout). When `false` (headless/bots/CLI/legacy), the
-    /// handler auto-approves the first offered option — preserving the prior
+    /// handler auto-approves the first offered option, preserving the prior
     /// non-interactive behaviour so tool use keeps working without a UI.
     pub interactive: bool,
     /// The user's own-chat device offer for this turn, stamped only by the
@@ -140,6 +140,74 @@ impl WorkspaceAutonomy {
             "Ryu kept the agent asking before it runs commands: the '{mode}' mode skips \
              permission prompts, and this folder is not trusted. Trust the folder to use it."
         ))
+    }
+
+    /// `Some(reason)` when the config option pair `config_id` = `value` must
+    /// not reach the agent: the workspace is untrusted, the option is approval
+    /// like ([`config_option_is_approval_like`]) and the value is not one Ryu
+    /// knows to keep the agent asking
+    /// ([`crate::workspace_trust::mode_asks_before_commands`]). A value Ryu
+    /// does not know is refused.
+    ///
+    /// This is [`Self::refuse_mode`] for the second carrier of the same
+    /// choice: Codex publishes its approval presets as a config option of
+    /// category `mode`, not as an ACP session mode.
+    pub(super) fn refuse_config_option(
+        &self,
+        config_id: &str,
+        value: &str,
+        advertised: &[SessionConfigOption],
+    ) -> Option<String> {
+        if self.trusted
+            || !config_option_is_approval_like(config_id, advertised)
+            || crate::workspace_trust::mode_asks_before_commands(value, self.is_claude_code)
+        {
+            return None;
+        }
+        Some(format!(
+            "Ryu kept the agent asking before it runs commands: '{value}' for the \
+             '{config_id}' setting is not a value Ryu knows to ask first, and this folder is \
+             not trusted. Trust the folder to use it."
+        ))
+    }
+}
+
+/// Whether the config option `config_id` can change how the agent asks before
+/// it acts. The one place Core decides this. `advertised` is the option list
+/// the agent published for this session.
+///
+/// The rule, in order:
+/// 1. An id Core made up (`ryu.plan`) is never sent to the agent, so it is not
+///    approval like.
+/// 2. The agent advertised the option with category `mode`, so it is approval
+///    like.
+/// 3. The agent advertised it with category `model`, `model_config` or
+///    `thought_level`, so it is not approval like.
+/// 4. Core cannot see what the option is (the agent did not advertise the id,
+///    gave it no category, or gave it a category Core does not know): the
+///    conservative answer, approval like. The one exception is the ids Core
+///    itself defines as the model option and the reasoning effort options
+///    ([`MODEL_CONFIG_OPTION_ID`], [`is_effort_config_id`]), so a model or
+///    effort pick still reaches an agent that advertises no categories.
+pub(super) fn config_option_is_approval_like(
+    config_id: &str,
+    advertised: &[SessionConfigOption],
+) -> bool {
+    if is_core_synthesized_config_id(config_id) {
+        return false;
+    }
+    let category = advertised
+        .iter()
+        .find(|option| &*option.id.0 == config_id)
+        .and_then(|option| option.category.as_ref());
+    match category {
+        Some(SessionConfigOptionCategory::Mode) => true,
+        Some(
+            SessionConfigOptionCategory::Model
+            | SessionConfigOptionCategory::ModelConfig
+            | SessionConfigOptionCategory::ThoughtLevel,
+        ) => false,
+        _ => config_id != MODEL_CONFIG_OPTION_ID && !is_effort_config_id(config_id),
     }
 }
 

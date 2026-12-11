@@ -1,4 +1,4 @@
-//! Pre-installed plugin seeding — the ONE definition of "what is enabled on a fresh
+//! Pre-installed plugin seeding: the ONE definition of "what is enabled on a fresh
 //! install".
 //!
 //! # Why this is not `lifecycle::enable_app`
@@ -7,20 +7,20 @@
 //! (`main.rs` starts it well after this; the gateway-policy seed comment says the
 //! same). `enable_app` fails **closed** on an unreachable Gateway, so routing the
 //! seed through it would leave every pre-installed plugin disabled on every fresh
-//! install — a hard regression. The seed is a trusted first-party bootstrap that
+//! install, a hard regression. The seed is a trusted first-party bootstrap that
 //! writes the store directly, with explicit, hardcoded grants.
 //!
 //! That bypass is safe for *policy* (these are our own plugins, with grants we
-//! chose) but it MUST NOT bypass the **dependency graph** — otherwise the very
+//! chose) but it MUST NOT bypass the **dependency graph**, otherwise the very
 //! first first-party plugin to declare `requires` would be seeded enabled while
 //! its dependency stayed disabled, i.e. exactly the half-enabled state the graph
 //! exists to prevent, on the path every user hits. So this module keeps the
 //! store-only write and adds the two things the graph gives `enable_app`:
 //!
-//! 1. **Topological order** — a dependency is always seeded before its dependent
+//! 1. **Topological order**: a dependency is always seeded before its dependent
 //!    (the declaration order of [`crate::plugins::builtins::CORE_PREINSTALLED`] is
 //!    NOT topological, and must not have to be).
-//! 2. **Fail-closed satisfiability** — a pre-installed plugin whose `requires` cannot
+//! 2. **Fail-closed satisfiability**: a pre-installed plugin whose `requires` cannot
 //!    be satisfied *from within the pre-installed set* is SKIPPED (logged loudly),
 //!    never seeded enabled with a missing dependency.
 //!
@@ -36,7 +36,7 @@
 //! # Core-vs-Gateway boundary
 //!
 //! Pure Core: this decides *what runs* on a fresh install. No policy is enforced
-//! here — the grants below are the fixed, first-party set the Gateway is asked to
+//! here, the grants below are the fixed, first-party set the Gateway is asked to
 //! honour, and every *call-time* capability check still goes through the Gateway.
 
 use crate::plugin_manifest::PluginManifest;
@@ -77,7 +77,7 @@ pub use migrations::run_one_time_migrations;
 /// The companions need a UI bundle + the grants their sandboxed frames use.
 /// A row that ships no frame (`ui_code: None`, e.g. `recipes`) is here purely for
 /// its grants: it really does drive the host over a kernel capability, so its
-/// approved grants must match the `permission_grants` its manifest declares —
+/// approved grants must match the `permission_grants` its manifest declares,
 /// otherwise the record would claim less than the app does.
 ///
 /// # This table is the ONE list of compiled-in companion bundles
@@ -97,7 +97,7 @@ fn seed_overrides() -> Vec<SeedSpec> {
 
 /// The full pre-installed seed table, in declaration order.
 ///
-/// One list, derived from [`CORE_PREINSTALLED`] — the overridden plugins are the same
+/// One list, derived from [`CORE_PREINSTALLED`], the overridden plugins are the same
 /// ids with richer specs, so a plugin can never be pre-installed in one list and absent
 /// from the other.
 pub fn preinstalled_specs() -> Vec<SeedSpec> {
@@ -133,7 +133,7 @@ pub struct SkippedSeed {
 ///
 /// Returns `(ordered_ids, skipped)`. `ordered_ids` is a valid topological order of
 /// the seedable pre-installed plugins; `skipped` names the ones whose dependency graph
-/// is unsatisfiable *within the pre-installed set* — they are NOT enabled (fail-closed).
+/// is unsatisfiable *within the pre-installed set*, they are NOT enabled (fail-closed).
 pub fn seed_order(
     specs: &[SeedSpec],
     manifests: &[PluginManifest],
@@ -141,10 +141,10 @@ pub fn seed_order(
     // Lower capability edges (`requires.capabilities`) to concrete app-id edges
     // FIRST, resolving providers against the FULL installed set, so a `requires:[rag]`
     // consumer's provider is materialized as an ordinary dependency the graph honors.
-    // The universe for resolution stays the pre-installed set (see module docs) — so a
+    // The universe for resolution stays the pre-installed set (see module docs), so a
     // pre-installed consumer whose capability provider is NOT pre-installed becomes an edge
     // to a plugin absent from the universe, which `resolve_enable_order` reports as a
-    // MissingDependency and the loop below SKIPS (fail-closed) — matching the posture
+    // MissingDependency and the loop below SKIPS (fail-closed), matching the posture
     // for an un-installed app dependency, and preserving the enabled-set binding
     // invariant at seed time.
     let binding_cfg = crate::plugins::binding::active_config();
@@ -227,7 +227,7 @@ pub async fn seed_preinstalled_with_materialized(
         };
 
         match store.get(id).await {
-            // A record exists (enabled or disabled) — the user's choice wins,
+            // A record exists (enabled or disabled), the user's choice wins,
             // except for a row created by this boot's first materialization.
             Ok(Some(record)) => {
                 if !newly_materialized.contains(id) || record.enabled {
@@ -278,7 +278,7 @@ pub async fn seed_preinstalled_with_materialized(
 /// # The upgrade gap this closes
 ///
 /// Seeding is one-time: a user who already enabled a built-in keeps the record they
-/// have, grants and all. That is the right rule for *user* state — but a grant the
+/// have, grants and all. That is the right rule for *user* state, but a grant the
 /// BUILD declares is not user state. When a release splits a verb out behind a new,
 /// narrower grant (`quests.capture` leaving `quests:crud`), every existing install
 /// would keep only the old grant and the new verb would be denied for them and only
@@ -293,11 +293,11 @@ pub async fn seed_preinstalled_with_materialized(
 /// - it never removes a grant, so a user's own additions survive;
 /// - it never touches the `enabled` bit, so it cannot resurrect a disabled app;
 /// - it skips DISABLED records entirely. `set_disabled` wipes `approved_grants` to
-///   `[]` — disabling is a consent revocation, not a pause — so re-granting a
+///   `[]` (disabling is a consent revocation, not a pause) so re-granting a
 ///   disabled app here would quietly undo that. Its grants come back when the user
 ///   enables it again, from the seed spec, which is where they belong.
 ///
-/// A record that does not exist is skipped — installing is the seed's job, not this.
+/// A record that does not exist is skipped, installing is the seed's job, not this.
 async fn backfill_declared_grants(store: &PluginStore) {
     for spec in seed_overrides() {
         if spec.grants.is_empty() {
@@ -329,13 +329,13 @@ async fn backfill_declared_grants(store: &PluginStore) {
 }
 
 /// Every built-in companion that ships a compiled-in `ui_code` bundle, derived from
-/// [`seed_overrides`] — the ONE table — so a newly added companion cannot be
+/// [`seed_overrides`] (the ONE table) so a newly added companion cannot be
 /// forgotten here. The explicit install path uses this list to carry the bundle.
 ///
 /// `pub(crate)` for one more reader: `plugin_manifest`'s
 /// `companion_ui_fixtures_exist_and_are_nontrivial` size guard drives its loop off
 /// this list instead of a hand-copied one, which is how `SKILL_EDITOR_UI_HTML` had
-/// gone unguarded — the const existed, the table carried it, the guard's 14-row copy
+/// gone unguarded, the const existed, the table carried it, the guard's 14-row copy
 /// did not.
 pub(crate) fn companion_ui_specs() -> Vec<SeedSpec> {
     seed_overrides()

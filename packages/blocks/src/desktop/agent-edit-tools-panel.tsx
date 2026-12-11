@@ -18,9 +18,9 @@ import { MemorySpacesCard } from "./agent-edit-memory-spaces.tsx";
 import { formatToolDisplayName } from "./agent-elements/tools/tool-registry.ts";
 import { SettingsCard, SettingsSection } from "./settings-items.tsx";
 
-/** Tools & knowledge tab: identity, execution policy, tools + skills, and
- *  memory. The capability search query stays with the form so it survives a
- *  tab switch. */
+/** Tools & knowledge tab: identity, tools + skills, and memory. Lifecycle and
+ *  the safety profile live in the Permissions tab. The capability search query
+ *  stays with the form so it survives a tab switch. */
 export function AgentToolsPanel({
 	capabilityQuery,
 	props,
@@ -49,7 +49,6 @@ export function AgentToolsPanel({
 		onToggleMemoryReadLevel,
 		memoryWriteEnabled,
 		onMemoryWriteEnabledChange,
-		executionPolicyPanel,
 		identityModePanel,
 		accountAccessPanel,
 		simple = false,
@@ -118,8 +117,6 @@ export function AgentToolsPanel({
 					</SettingsSection>
 				</div>
 			) : null}
-			{/* Lifecycle + safety: what an available agent may do. */}
-			{executionPolicyPanel}
 			{/* 4. Tools + skills — one readable settings surface. */}
 			<SettingsSection
 				caption="New agents start with every available tool and enabled skill. Turn off anything this agent should not use."
@@ -278,7 +275,7 @@ export function AgentToolsPanel({
 
 			{/* What the agent may read and remember. Grouped with tools and skills
 			    because "what it can do" and "what it knows" are one question to a
-			    user — it used to be buried under Advanced. */}
+			    user, it used to be buried under Advanced. */}
 			<MemorySpacesCard
 				disabled={isLocked}
 				memoryReadLevels={memoryReadLevels}

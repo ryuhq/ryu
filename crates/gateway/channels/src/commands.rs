@@ -3,7 +3,7 @@
 //! The desktop composer offers three kinds of slash command (see
 //! `SlashCommandAutocomplete.tsx`): commands a plugin contributes, commands the
 //! active agent advertises over ACP, and Ryu's own built-ins. A channel bot is the
-//! same assistant reached over a different wire, so it should offer the same set —
+//! same assistant reached over a different wire, so it should offer the same set;
 //! otherwise `/proof` works in the desktop and silently becomes a literal message
 //! in Telegram.
 //!
@@ -13,7 +13,7 @@
 //!
 //! Execution needs nothing here. Plugin commands are intercepted by
 //! `pre_user_turn` hooks inside Core's `run_reply_text`, which the channel path
-//! already goes through — the command text simply has to *reach* Core intact. What
+//! already goes through, so the command text simply has to *reach* Core intact. What
 //! was missing was never dispatch; it was discovery.
 
 use std::time::Duration;
@@ -52,7 +52,7 @@ struct CommandsResponse {
 
 /// Fetch the command union from Core.
 ///
-/// Returns an empty vec on any failure — a channel with no menu still works
+/// Returns an empty vec on any failure. A channel with no menu still works
 /// (commands typed by hand reach Core regardless), so this must never be fatal.
 pub async fn fetch(http: &reqwest::Client, core_url: &str) -> Vec<ChannelCommand> {
     let url = format!("{}/api/channels/commands", core_url.trim_end_matches('/'));
@@ -149,8 +149,8 @@ fn normalize_description(raw: &str) -> String {
 /// Split an inbound message into `(command, remainder)` when it starts with a
 /// slash command, or `None` when it is ordinary text.
 ///
-/// Handles Telegram's `/cmd@botname` form so a command typed in a group — where
-/// clients append the bot's username — matches the bare command name. Used by the
+/// Handles Telegram's `/cmd@botname` form so a command typed in a group (where
+/// clients append the bot's username) matches the bare command name. Used by the
 /// platforms with no native command menu (WhatsApp, iMessage) to recognise a
 /// command, and by every platform to decide whether a group message is addressed
 /// to the bot.

@@ -8,7 +8,7 @@
 //! Two TTLs, mirroring a DNS-style positive/negative cache:
 //!   - **Positive** (~60s): a resolved org is reused so the hot path never hits
 //!     the control plane on every request. 60s also bounds how stale a budget can
-//!     be — a topped-up org auto-recovers within one window (the pre-flight gate
+//!     be, a topped-up org auto-recovers within one window (the pre-flight gate
 //!     reads the freshly-fetched `remaining_budget`).
 //!   - **Negative** (~10s): an invalid/revoked/unreachable token is cached briefly
 //!     so a flood of bad bearers cannot turn into a resolve-DoS against the control
@@ -22,7 +22,7 @@
 //!
 //! Enabled only when a control-plane URL is configured (`CONTROL_PLANE_URL`); when
 //! absent the dynamic path is a no-op and single-org behavior is unchanged. The
-//! raw token is used only as the in-memory map key — it is never logged.
+//! raw token is used only as the in-memory map key, it is never logged.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
@@ -165,7 +165,7 @@ impl ResolveCache {
     }
 
     /// Build from environment, sharing the gateway's HTTP client. Returns `None`
-    /// when `CONTROL_PLANE_URL` is unset/empty — the dynamic path stays a no-op.
+    /// when `CONTROL_PLANE_URL` is unset/empty, the dynamic path stays a no-op.
     pub fn from_env(http: reqwest::Client) -> Option<Self> {
         let url = std::env::var(ENV_CONTROL_PLANE_URL)
             .ok()

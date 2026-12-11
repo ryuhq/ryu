@@ -8,15 +8,15 @@ use super::*;
 ///
 /// **Three routes, no app names.** Every sidecar → Core callback in the product goes
 /// through one of them:
-/// - `/api/host/model/complete` — the proven single-purpose model callback;
-/// - `/api/host/rpc` — the extension-host RPC vocabulary (`ryu-kernel-contracts`);
-/// - `/api/host/capability/:cap` — the capability broker, which serves BOTH the
+/// - `/api/host/model/complete`: the proven single-purpose model callback;
+/// - `/api/host/rpc`, the extension-host RPC vocabulary (`ryu-kernel-contracts`);
+/// - `/api/host/capability/:cap`, the capability broker, which serves BOTH the
 ///   app-provided capabilities (proxied to the bound provider's sidecar) AND the
 ///   **kernel** capabilities Core itself implements ([`KERNEL_CAPABILITIES`]).
 ///
-/// This used to carry seven more rows — `/api/host/monitors/{spider,alert}`,
+/// This used to carry seven more rows, `/api/host/monitors/{spider,alert}`,
 /// `/api/host/meetings/save-notes` and `/api/host/recipes/{run,record-start,
-/// record-status,record-stop}` — i.e. an app id baked into Core's route table right
+/// record-status,record-stop}`, i.e. an app id baked into Core's route table right
 /// next to the generic seam built to replace it. They are now
 /// [`KERNEL_CAPABILITIES`] rows reached as `POST /api/host/capability/<cap>`: the
 /// sidecar names the *capability* it needs, Core dispatches from a table, and adding
@@ -50,7 +50,7 @@ pub(super) const GRANT_MODEL_COMPLETE: &str = "hook:side-model";
 /// claim). The `required_grant` must survive that intersection.
 /// Authenticate a sidecar callback: verify `x-ryu-plugin-id` + minted-token bearer,
 /// confirm the plugin is enabled, and return its id + Gateway-approved grants. The
-/// shared front half of every `/api/host/*` handler — both [`authorize_host_call`]
+/// shared front half of every `/api/host/*` handler, both [`authorize_host_call`]
 /// (kernel-primitive grant intersection) and the capability broker build on it.
 pub(crate) async fn authenticate_sidecar(
     state: &ServerState,
@@ -72,7 +72,7 @@ pub(crate) async fn authenticate_sidecar(
 
     // The ONE site that must canonicalize explicitly. Everything else sees only
     // canonical ids (the manifest loader rewrites them), but this id arrives from
-    // OUTSIDE — a sidecar sends whatever its manifest said when it was spawned, and
+    // OUTSIDE, a sidecar sends whatever its manifest said when it was spawned, and
     // an older third-party sidecar still sends its legacy id.
     //
     // Credentials are minted only for canonical ids. Never mint or accept a
@@ -124,7 +124,7 @@ pub(crate) async fn authorize_host_call(
     Ok((plugin_id, usable))
 }
 
-/// `POST /api/host/model/complete` — a sidecar's authenticated model-completion
+/// `POST /api/host/model/complete`: a sidecar's authenticated model-completion
 /// callback, gated on `hook:side-model` and routed through the SAME
 /// [`PluginHookBridge`](crate::plugin_host::PluginHookBridge) `host.sideModel`
 /// capability the JS turn-hook sandbox and the in-desktop bridge use (one
@@ -156,11 +156,11 @@ pub(super) async fn host_model_complete(
     }
 }
 
-/// `POST /api/host/rpc` — the **extension-host RPC** endpoint. A managed `kind:
+/// `POST /api/host/rpc`: the **extension-host RPC** endpoint. A managed `kind:
 /// "node"` sidecar (via the embedded bootstrap's `ctx.host.call`) invokes ONE
 /// host-API method, which Core dispatches through the SAME
 /// [`PluginHookBridge`](crate::plugin_host::PluginHookBridge) the JS turn-hook
-/// sandbox and the iframe app-host use — arm-for-arm, one grant vocabulary, one
+/// sandbox and the iframe app-host use, arm-for-arm, one grant vocabulary, one
 /// Gateway-governed egress.
 ///
 /// No new vocabulary is minted: `method` MUST be a row in the single-sourced
@@ -168,7 +168,7 @@ pub(super) async fn host_model_complete(
 /// ([`crate::plugin_host::dispatch_path_for`]); anything else is `400`. Auth is the
 /// standard three-way [`authenticate_sidecar`] (token → plugin identity + approved
 /// grants) plus the declared∩approved intersection ([`authorize_host_call`]) on the
-/// method's required grant — so a node backend can never exceed its plugin's
+/// method's required grant, so a node backend can never exceed its plugin's
 /// Gateway-approved authority.
 pub(super) async fn host_rpc(
     State(state): State<ServerState>,
@@ -220,7 +220,7 @@ pub(super) async fn host_rpc(
 }
 
 /// Request body for [`host_rpc`]: `{ method, args }`. `args` is forwarded to the
-/// bridge VERBATIM — every bridge arm narrows its own fields defensively.
+/// bridge VERBATIM, every bridge arm narrows its own fields defensively.
 #[derive(serde::Deserialize)]
 pub(super) struct HostRpcBody {
     pub(super) method: String,

@@ -5,7 +5,7 @@ import { z } from "zod";
 // localStorage-backed preferences for the workspace "Changes" diff viewer
 // (`@pierre/diffs` `PatchDiff`). One JSON blob under a single key, shared across
 // every consumer via an external store so the Appearance settings panel and the
-// Changes tab stay in sync the instant either one changes a value — within and
+// Changes tab stay in sync the instant either one changes a value, within and
 // across windows. Mirrors the `usePersistedToggle` idiom (external store +
 // `storage` event) but holds a whole options object instead of one boolean.
 
@@ -86,7 +86,7 @@ export const DEFAULT_DIFF_VIEW_PREFS: DiffViewPrefs = {
 const listeners = new Set<() => void>();
 
 // One cached parsed object so `getSnapshot` returns a referentially stable value
-// between changes — `useSyncExternalStore` bails on the render loop otherwise.
+// between changes, `useSyncExternalStore` bails on the render loop otherwise.
 let cache: DiffViewPrefs = DEFAULT_DIFF_VIEW_PREFS;
 let cacheRaw: string | null = null;
 
@@ -136,7 +136,7 @@ function write(next: DiffViewPrefs) {
 	}
 }
 
-// Don't tokenize pathologically long (usually minified/generated) lines — Shiki
+// Don't tokenize pathologically long (usually minified/generated) lines, Shiki
 // cost is superlinear in line length and a single such line can stall rendering.
 const TOKENIZE_MAX_LINE_LENGTH = 2000;
 
@@ -159,7 +159,7 @@ function buildDiffViewOptions(prefs: DiffViewPrefs) {
 		// A light/dark PAIR: the library emits both sets of CSS variables and
 		// `light-dark()` picks per `color-scheme`, which `themeType` sets on the
 		// host ("system" inherits the app's, since next-themes writes
-		// `color-scheme` on <html>). Never a single name — that would pin one
+		// `color-scheme` on <html>). Never a single name, that would pin one
 		// theme across both modes.
 		theme: { light: prefs.lightTheme, dark: prefs.darkTheme },
 		themeType: prefs.themeMode,

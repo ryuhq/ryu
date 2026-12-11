@@ -82,7 +82,7 @@ use inline_eval::{
 pub mod node_routing;
 
 /// A minimal [`RequestContext`] for tests in OTHER modules (`state`, …) that need
-/// one but have no business restating all thirty-odd fields — and would silently
+/// one but have no business restating all thirty-odd fields, and would silently
 /// rot every time one is added. Tests inside this module keep their own local
 /// builders, which encode per-test intent.
 #[cfg(test)]

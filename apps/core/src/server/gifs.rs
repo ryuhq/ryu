@@ -1,4 +1,4 @@
-//! GIF search proxy — a keyless-from-the-client lookup over a third-party GIF
+//! GIF search proxy: a keyless-from-the-client lookup over a third-party GIF
 //! provider (Klipy by default; Giphy or Tenor when configured).
 //!
 //! No major GIF API is truly unauthenticated, so rather than ship a dead public
@@ -7,7 +7,7 @@
 //! surface, makes the provider swappable, and routes GIF egress through the node
 //! like the rest of the media path.
 //!
-//! Per the Core-vs-Gateway rule this is **Core** (it decides *what runs* — which
+//! Per the Core-vs-Gateway rule this is **Core** (it decides *what runs*, which
 //! provider serves the lookup, from the node's own config); it is not an LLM call
 //! and carries no policy of its own.
 //!
@@ -375,7 +375,7 @@ mod tests {
         assert_eq!(str_num(&json!("-5")), None);
     }
 
-    /// The empty/absent `q` path defaults to 24 and clamps limit into [1, 50] —
+    /// The empty/absent `q` path defaults to 24 and clamps limit into [1, 50],
     /// the same clamp the `search` handler applies before hitting a provider.
     #[test]
     fn limit_clamps_into_provider_bounds() {
@@ -399,7 +399,7 @@ mod tests {
     }
 }
 
-/// `GET /api/gifs/search?q=&limit=` — search (or, with empty `q`, trending) GIFs
+/// `GET /api/gifs/search?q=&limit=`: search (or, with empty `q`, trending) GIFs
 /// via the configured provider. Returns `{ configured, provider, results }`.
 #[utoipa::path(
     get,

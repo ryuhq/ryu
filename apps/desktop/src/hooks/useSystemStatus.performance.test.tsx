@@ -46,6 +46,12 @@ mock.module("@/src/lib/tauri-ready.ts", () => ({
 	isTauriReady: () => false,
 	invokeWhenReady: async () => ({}),
 }));
+// The release gate keeps Island out of the build, and the hook then skips the
+// probe. This file covers the probe itself, so it runs with the gate open.
+mock.module("@/src/lib/island-availability.ts", () => ({
+	ISLAND_ENABLED: true,
+	ISLAND_UNAVAILABLE_NOTE: "",
+}));
 const { useSystemStatus } = await import("./useSystemStatus.ts");
 let result: ReturnType<typeof useSystemStatus>;
 let commits = 0;

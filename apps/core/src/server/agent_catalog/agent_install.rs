@@ -20,16 +20,23 @@ pub(in crate::server) async fn install_agent_runtime(
         return;
     }
 
-    // Already resolvable on PATH — nothing to fetch.
+    // Already resolvable on PATH and not launched through an npm bridge: nothing
+    // to fetch. A bridge is Ryu's own install whatever is on PATH, because the
+    // launch runs the bridge, not the CLI the user installed.
+    let npm_bridge = matches!(
+        &entry.transport,
+        AgentTransport::Acp { spawn_cmd }
+            if crate::sidecar::adapters::acp_direct_spawn::pinned_launch_of(spawn_cmd).is_some()
+    );
     if let Some(bin) = entry.detect_binary {
-        if binary_in_path(bin) {
+        if binary_in_path(bin) && !npm_bridge {
             return;
         }
     }
 
     let id = entry.id.clone();
     let result: anyhow::Result<()> = async {
-        // Registry `binary` distribution — full archive under `~/.ryu/agents/<id>`.
+        // Registry `binary` distribution: full archive under `~/.ryu/agents/<id>`.
         if let Some(dist) = entry.direct_archive.as_ref() {
             crate::sidecar::agents::acp_registry::ensure_direct_archive(dist, &downloads).await?;
             return Ok(());
@@ -45,7 +52,7 @@ pub(in crate::server) async fn install_agent_runtime(
         // instead of only being added to the picker.
         match id.as_str() {
             // A subprocess installer (npm), so it registers as an indeterminate row
-            // — the same id `/api/setup/openclaw/install` uses, so triggering the
+            // the same id `/api/setup/openclaw/install` uses, so triggering the
             // install from the Agents tab and from the Engines tab shows ONE row
             // rather than two competing ones.
             //
@@ -85,37 +92,19 @@ pub(in crate::server) async fn install_agent_runtime(
         {
             anyhow::bail!("manual runtime installation required: {}", entry.install_hint);
         }
-        // npx self-fetching agents (claude/codex/gemini/pi, …): warm the cache.
-        // uvx agents and OpenAI-compat servers self-fetch on first use.
+        // npm agents (claude/codex/gemini/pi and the registry's npx agents):
+        // stage Ryu's own copy at the pinned version, check its hash and its
+        // handshake, and switch to it. uvx agents and OpenAI-compat servers
+        // fetch themselves on first use.
         //
-        // Tracked, one row per package: this leg is what the *majority* of catalog
-        // agents install through, and it used to be completely invisible — the CLI
-        // and its ACP bridge could be pulling ~100 MB through npm with an empty
-        // Downloads page in front of the user.
+        // Tracked, one row per package: this leg is what the *majority* of
+        // catalog agents install through, and it used to be invisible.
+        //
+        // Only the package the launch runs is installed. The CLI a bridge
+        // wraps is either inside the bridge's own tree or the user's own
+        // install; fetching its newest release next to it started nothing.
         if let AgentTransport::Acp { spawn_cmd } = &entry.transport {
-            if let Some(pkg) = npx_package_of(spawn_cmd) {
-                let tagged = format!("{pkg}@latest");
-                warm_npx_package_tracked(&downloads, &tagged, &npx_row_label(&tagged)).await;
-            }
-        }
-        if let Some(probe) = entry.version_probe.as_ref() {
-            if let Some(pkg) = probe.npm_package.as_deref() {
-                let tagged = format!(
-                    "{}@latest",
-                    crate::sidecar::agents::acp_registry::npm_package_name(pkg)
-                );
-                warm_npx_package_tracked(&downloads, &tagged, &npx_row_label(&tagged)).await;
-            }
-            if let Some(bridge) = probe.bridge_npm_package.as_deref() {
-                let tagged = format!(
-                    "{}@latest",
-                    crate::sidecar::agents::acp_registry::npm_package_name(bridge)
-                );
-                // Named as the bridge so the two rows are tellable apart — this is
-                // the "downloading bridge AND agent" the user could not follow.
-                let label = format!("{} (bridge)", npx_row_label(&tagged));
-                warm_npx_package_tracked(&downloads, &tagged, &label).await;
-            }
+            install_pinned_agent_tracked(&downloads, spawn_cmd).await?;
         }
         Ok(())
     }

@@ -88,7 +88,7 @@ export function ActivityChart({ buckets }: { buckets: number[] }) {
 					viewBox={`0 0 ${CHART_W} ${CHART_H}`}
 				>
 					<line
-						className="stroke-border"
+						className="stroke-track"
 						strokeDasharray="2 3"
 						vectorEffect="non-scaling-stroke"
 						x1="0"
@@ -111,7 +111,7 @@ export function ActivityChart({ buckets }: { buckets: number[] }) {
 						</>
 					) : null}
 					<line
-						className="stroke-border"
+						className="stroke-track"
 						vectorEffect="non-scaling-stroke"
 						x1="0"
 						x2={CHART_W}

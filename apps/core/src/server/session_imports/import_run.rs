@@ -15,7 +15,7 @@ pub(in crate::server) struct ScanImportBody {
     pub(in crate::server) path: String,
 }
 
-/// `POST /api/import/scan { path }` — list what a folder has that Ryu can
+/// `POST /api/import/scan { path }`, list what a folder has that Ryu can
 /// import (instructions, skills, MCP servers, plugins, Claude project
 /// memories). Read-only; runs the bounded walk on a blocking thread.
 #[utoipa::path(
@@ -66,7 +66,7 @@ pub(in crate::server) struct RunImportBody {
     pub(in crate::server) idempotency_key: Option<String>,
 }
 
-/// `POST /api/import/run { path, items: [{ kind, id }] }` — import the selected
+/// `POST /api/import/run { path, items: [{ kind, id }] }`, import the selected
 /// items found by a prior scan. Each item is re-resolved against the folder on
 /// disk (never trusting client bytes), validated, and written into Ryu's own
 /// store. Returns one outcome per item.
@@ -266,6 +266,12 @@ pub(in crate::server) async fn import_setup_item(
     root: &std::path::Path,
     selection: &crate::import::ImportSelection,
 ) -> crate::import::ImportOutcome {
+    // A local OpenBot install has item ids of its own, which name database
+    // rows. No other handler may run there: it would resolve an id to a file
+    // of a folder that holds sign-in files.
+    if crate::import::frameworks::is_openbot_install(root) {
+        return import_openbot_item(state, caller, root, selection).await;
+    }
     match selection.kind.as_str() {
         crate::import::kind::INSTRUCTIONS => import_instructions_item(state, root, selection).await,
         crate::import::kind::SKILL => import_skill_item(state, root, selection).await,
@@ -358,7 +364,7 @@ pub(in crate::server) async fn import_instructions_item(
     outcome
 }
 
-/// Copy a found skill directory into the skills registry and activate it — the
+/// Copy a found skill directory into the skills registry and activate it, the
 /// exact same path a URL/source skill install uses.
 pub(in crate::server) async fn import_skill_item(
     state: &ServerState,
@@ -376,20 +382,31 @@ pub(in crate::server) async fn import_skill_item(
             );
         }
     };
-    // A skill from a bot export archive was written by a model in another
-    // product. It never replaces an installed skill, and it stays off until
-    // the user turns it on.
     let from_archive = crate::import::bot_archive::is_staged_root(root);
-    if from_archive && crate::import::bot_archive::skill_is_installed(&dir) {
+    install_imported_skill(state, selection, &dir, from_archive)
+}
+
+/// Install the skill folder `dir` that `selection` resolved to. With
+/// `from_other_product` the skill was written inside another product (a bot
+/// export archive, or a local OpenBot install) for that product's tools: it
+/// never replaces an installed skill, and it stays off until the user turns
+/// it on.
+pub(in crate::server) fn install_imported_skill(
+    state: &ServerState,
+    selection: &crate::import::ImportSelection,
+    dir: &std::path::Path,
+    from_other_product: bool,
+) -> crate::import::ImportOutcome {
+    if from_other_product && crate::import::bot_archive::skill_is_installed(dir) {
         return crate::import::ImportOutcome::already(
             crate::import::kind::SKILL,
             &selection.id,
             &selection.id,
         );
     }
-    match crate::skills_catalog::from_source::install_from_dir(&dir, None) {
+    match crate::skills_catalog::from_source::install_from_dir(dir, None) {
         Ok(result) => {
-            if from_archive {
+            if from_other_product {
                 ryu_skills::set_active(&result.slug, false);
             }
             state.skills.reload();

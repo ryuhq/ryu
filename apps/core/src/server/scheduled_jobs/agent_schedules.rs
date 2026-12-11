@@ -190,12 +190,12 @@ pub(in crate::server) fn disable_agent_schedules(agent_id: &str) -> std::io::Res
     Ok(())
 }
 
-/// `POST /heartbeat/jobs/:id/run` — run a scheduled job now, off-schedule.
+/// `POST /heartbeat/jobs/:id/run`: run a scheduled job now, off-schedule.
 ///
 /// The "does this actually work" affordance every automation surface wants, and
 /// the only honest one: it runs the *saved* job through the same
 /// [`crate::scheduler::run_target_for_job`] the tick loop uses, so what it proves is what
-/// will happen when the schedule fires — not an approximation assembled by the
+/// will happen when the schedule fires, not an approximation assembled by the
 /// caller. The outcome is recorded in the job's history exactly as a scheduled
 /// run is, which is why a manual run shows up alongside the automatic ones.
 ///

@@ -69,7 +69,7 @@ mod tests {
     use super::*;
     use std::sync::atomic::{AtomicU64, Ordering};
 
-    // Unique temp root per test — cargo runs tests in parallel threads within one
+    // Unique temp root per test, cargo runs tests in parallel threads within one
     // process, so a shared path (or one keyed only on pid) would collide. No `uuid`
     // dep here, so use pid + a monotonic counter.
     static SEQ: AtomicU64 = AtomicU64::new(0);

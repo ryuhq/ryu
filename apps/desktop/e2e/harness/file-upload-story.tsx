@@ -1,10 +1,10 @@
-// Standalone browser story for the REAL FileUpload — the dropzone + queue behind
+// Standalone browser story for the REAL FileUpload, the dropzone + queue behind
 // the Spaces "Add to space" dialog.
 //
 // Every row state is rendered at once because they are what the component exists
 // to distinguish, and three of them are easy to get wrong without looking:
 // a DETERMINATE bar (a real `onprogress` fraction), an INDETERMINATE one
-// (`progress: null` — in flight, fraction not yet known), and a `success` row whose
+// (`progress: null`, in flight, fraction not yet known), and a `success` row whose
 // note says the file stored but its contents could NOT be indexed. That last one is
 // the whole reason the dialog reads Core's `index.state` instead of trusting the
 // 200, so it has to be visibly different from a plain "stored and searchable".

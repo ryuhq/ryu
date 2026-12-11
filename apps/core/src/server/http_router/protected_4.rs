@@ -94,7 +94,7 @@ pub(in crate::server) fn protected_routes_4(state: &ServerState) -> Router<Serve
         //    (fixtures/advisor.manifest.json, an `http`-backend runnable) proxies to.
         //    Lives in Core because it resolves the `advisor-model` preference and
         //    routes a high-effort completion through the Gateway (`call_side_model`)
-        //    — the model-resolution the former native `sidecar/mcp/advisor` provider
+        //    the model-resolution the former native `sidecar/mcp/advisor` provider
         //    did, now behind a stable HTTP seam a declarative tool can reach.
         .route("/api/advisor/consult", post(advisor_consult_handler))
         // ── Ryu Cloud hosted web search bridge ───────────────────────────────
@@ -107,7 +107,7 @@ pub(in crate::server) fn protected_routes_4(state: &ServerState) -> Router<Serve
         )
         // ── Predictive typing: system-wide inline autocomplete brain ──────────
         // Gated on the (opt-in) Predict app in its own sub-router. See
-        // `predict_routes` — and the OPT-IN adjudication in `plugins::builtins`.
+        // `predict_routes`, and the OPT-IN adjudication in `plugins::builtins`.
         .merge(predict_routes(&state))
         .route(
             "/api/conversations/:id/participants/:agent_id",
@@ -217,7 +217,7 @@ pub(in crate::server) fn protected_routes_4(state: &ServerState) -> Router<Serve
         )
         // Sandbox (code-execution) backend default. Unlike the engine swap, this
         // is a *default* the agent's `sandbox_exec` tool uses when no per-call
-        // backend is given — backends coexist, they are not mutually exclusive.
+        // backend is given, backends coexist, they are not mutually exclusive.
         .route(
             "/api/sandbox/backend",
             get(get_sandbox_backend).post(set_sandbox_backend),
@@ -236,7 +236,7 @@ pub(in crate::server) fn protected_routes_4(state: &ServerState) -> Router<Serve
         .merge(voice_routes(&state.app_store))
         // ── Fine-tuning `/api/finetune/*` is now served OUT-OF-PROCESS by the
         //    `ryu-finetune` sidecar via the manifest `public_mount` (generic ext-proxy
-        //    loader) — no in-process route merge. The sidecar owns `finetune.db`, the
+        //    loader), no in-process route merge. The sidecar owns `finetune.db`, the
         //    adapter catalog, and the Python `unsloth` worker. See `@ryu/finetune`.
         // ── Continual-learning loop (experience buffer + PRM + skill synthesis) ──
         // The ONE mount of `/api/learn/*` + `/api/experience/list`, in its own gated
@@ -257,7 +257,7 @@ pub(in crate::server) fn protected_routes_4(state: &ServerState) -> Router<Serve
         // ── Generative-media producers (image/video/gif) ─────────────────────
         // Gated on the (pre-installed) Media app in its own sub-router (see
         // `media_routes`). The shared no-cloud blob store below (`/api/media/upload` +
-        // `/api/media/:file`) stays UNGATED kernel storage — it still serves TTS audio
+        // `/api/media/:file`) stays UNGATED kernel storage, it still serves TTS audio
         // and legacy media URLs. User chat/editor uploads go to `/api/uploads`.
         .merge(media_routes(&state.app_store))
 }

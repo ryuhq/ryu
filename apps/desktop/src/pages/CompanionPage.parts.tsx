@@ -86,7 +86,7 @@ export function ContextPill({
 
 // ── RecordingIndicator ────────────────────────────────────────────────────
 
-/** Always-visible recording indicator — AC3: reflects capture state. */
+/** Always-visible recording indicator: AC3: reflects capture state. */
 export function RecordingIndicator({
 	paused,
 	enabled,

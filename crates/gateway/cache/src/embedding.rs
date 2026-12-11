@@ -2,7 +2,7 @@
 //!
 //! Each input string is cached on its own under a key derived from the
 //! request's provider scope (tenant, caller, provider, routed model, provider
-//! epoch — see [`CacheScope::semantic_scope`](crate::exact::CacheScope::semantic_scope)),
+//! epoch, see [`CacheScope::semantic_scope`](crate::exact::CacheScope::semantic_scope)),
 //! the output-shaping parameters (`dimensions`, `encoding_format`), and a
 //! SHA-256 of the normalized input. Normalization trims leading/trailing
 //! whitespace and folds `\r\n` / `\r` to `\n`; nothing else (case, inner

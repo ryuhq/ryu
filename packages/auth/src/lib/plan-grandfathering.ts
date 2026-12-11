@@ -16,7 +16,7 @@ import {
 import { SELF_SERVE_MAX_SEATS } from "./seat-tiers.ts";
 
 /**
- * GRANDFATHERING — what happens to a subscriber when the price they bought is
+ * GRANDFATHERING: what happens to a subscriber when the price they bought is
  * no longer the price we sell.
  *
  * Every superseded version row has an EXPLICIT fate, chosen by a person and

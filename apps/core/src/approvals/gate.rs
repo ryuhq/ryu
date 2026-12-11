@@ -4,7 +4,7 @@ use super::*;
 
 /// Layer-B approval gate at the tool-dispatch chokepoint. If the global approval
 /// mode gates `tool_id`, mint a `ToolCall` approval capturing the full
-/// re-dispatch context and return `Some(err)` — the caller returns that error
+/// re-dispatch context and return `Some(err)`, the caller returns that error
 /// **instead of dispatching** the tool. Returning an error (not a plain
 /// "pending" value) is deliberate: every plane treats a tool error as
 /// not-done, so a gated call can never masquerade as a completed side effect
@@ -19,7 +19,7 @@ use super::*;
 /// `Some(err)` so the risky action is NOT run when its required approval could
 /// not be recorded.
 ///
-/// `agent_approval_tools` is Layer A — the calling agent's configured
+/// `agent_approval_tools` is Layer A, the calling agent's configured
 /// `approval_tools` list (pass `&[]` for agent-less callers). Composio tools are
 /// NOT exempt: the connection flow is authentication, not approval, so a risky
 /// `composio.*` action (send/delete/pay across 250+ SaaS apps) gates like any
@@ -33,7 +33,7 @@ use super::*;
 /// gate-off path in `server::host_chat` call exactly this, so an approved send and
 /// an unattended one cannot drift into behaving differently.
 ///
-/// `run_worker` rather than `run` because it is the `persist = true` primitive —
+/// `run_worker` rather than `run` because it is the `persist = true` primitive,
 /// both the user instruction and the reply are written to history. `isolate =
 /// false` and no `cwd`: a message the user asked to be sent belongs in an ordinary
 /// conversation, not in a coordinator's throwaway git worktree.

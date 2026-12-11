@@ -4,7 +4,7 @@
 //
 // The point of these tests is NOT that the names look nice. It is that the four
 // suffixes the updater feed matches on, and the seven the marketing site's
-// download resolver matches on, survive the rewrite — because every one of those
+// download resolver matches on, survive the rewrite, because every one of those
 // consumers omits a miss rather than failing, so a broken rename ships green.
 
 import assert from "node:assert/strict";
@@ -57,7 +57,7 @@ test("the version already in the name is kept, not duplicated", () => {
 
 test("the updater bundle has no version of its own, so one is inserted", () => {
 	// This is the shape that would otherwise reach the release page as
-	// `Ryu.Research.Preview.-aarch64.app.tar.gz` — branded, and versionless.
+	// `Ryu.Research.Preview.-aarch64.app.tar.gz`, branded, and versionless.
 	assert.equal(
 		rename(`${STABLE}-aarch64.app.tar.gz`, STABLE, V),
 		"Ryu.Desktop.Research_Preview.0.1.7-aarch64.app.tar.gz"
@@ -146,7 +146,7 @@ test("foreign and already-renamed files are left alone", () => {
 });
 
 test("the guard rejects a set that breaks a matcher", () => {
-	// A rename that dropped the arch suffix from the updater bundle — the exact
+	// A rename that dropped the arch suffix from the updater bundle, the exact
 	// v0.1.5 macOS-no-update shape.
 	assert.throws(
 		() =>

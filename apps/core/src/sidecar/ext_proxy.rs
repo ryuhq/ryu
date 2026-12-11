@@ -1,24 +1,24 @@
 //! Generic **app ⇄ HTTP** loader: turn a manifest-declared managed sidecar
-//! ([`crate::sidecar::manifest_sidecar`]) into a full first-class *app* — a proxied
+//! ([`crate::sidecar::manifest_sidecar`]) into a full first-class *app*, a proxied
 //! HTTP surface (`/api/ext/<plugin_id>/*`) plus an authenticated host-API callback
-//! (`/api/host/*`) — driven entirely by manifest data.
+//! (`/api/host/*`), driven entirely by manifest data.
 //!
 //! This is the generalization of what used to be the hand-coded `ryu-mail` proxy:
 //! where that hardcoded its route list, its shared-secret bearer, and its verbatim
 //! body/header pass-through, this module reads the SAME shape from a sidecar's
 //! declarative [`HttpProxySpec`]/[`HostApiSpec`]. Mail itself now rides this engine
-//! (the `@ryu/mail` app + a `public_mount` — see [`public_mount_routes`]); the
+//! (the `@ryu/mail` app + a `public_mount`, see [`public_mount_routes`]); the
 //! dedicated `sidecar/mail.rs` was retired (Track C).
 //!
 //! ## The two lanes
 //!
 //! - **Inbound proxy** (`/api/ext/<plugin_id>/*rest`, client → Core → sidecar). One
-//!   catch-all registered on the PUBLIC router — a single catch-all path cannot be
+//!   catch-all registered on the PUBLIC router, a single catch-all path cannot be
 //!   gated two ways by router middleware, and the public|protected decision is
 //!   per-route manifest data. So [`ext_proxy`] itself enforces the node bearer, from
 //!   the matched route's declared [`RouteAuth`], using the SAME `Option<String>`
 //!   node-token Extension `require_auth` reads (layered onto the ext sub-router). A
-//!   sub-path matching NONE of the declared routes is refused (404) — undeclared
+//!   sub-path matching NONE of the declared routes is refused (404), undeclared
 //!   paths are never forwarded (mail's exact-route safety, expressed as data).
 //!
 //! - **Host-API callback** (`/api/host/*`, sidecar → Core). The sidecar process does
@@ -34,7 +34,7 @@
 //! [`ext_token`] derives a per-plugin secret from the node token + plugin id (a hash,
 //! not a concatenation, so plugin A's token can never yield plugin B's). Core injects
 //! it into the sidecar at spawn (`RYU_EXT_TOKEN`), presents it on the (previously
-//! unauthenticated) health probe, and re-stamps it on every proxied hop — so a
+//! unauthenticated) health probe, and re-stamps it on every proxied hop, so a
 //! well-behaved sidecar can refuse any loopback caller that did not come through
 //! Core. Sidecars SHOULD bind loopback only.
 //!
@@ -117,7 +117,7 @@ pub const ENV_EXT_TOKEN: &str = "RYU_EXT_TOKEN";
 pub const ENV_EXT_PLUGIN_ID: &str = "RYU_EXT_PLUGIN_ID";
 /// Header the sidecar sends on a host-API callback naming its own plugin id.
 /// Also stamped by the generated capability CLI shims
-/// ([`crate::sidecar::cli_shims`]) — the one definition both the HTTP callers and
+/// ([`crate::sidecar::cli_shims`]), the one definition both the HTTP callers and
 /// the shim scripts read, so the header name can never drift.
 pub(crate) const HDR_PLUGIN_ID: &str = "x-ryu-plugin-id";
 /// Internal hop header used only to carry a caller's MPP credential alongside the
@@ -170,7 +170,7 @@ const DEFAULT_MAX_PROXY_BYTES: usize = 10 * 1024 * 1024;
 /// unreachable sidecar fails fast (502). Deliberately a connect-only bound, NOT a
 /// total-request timeout: the proxy must carry long-lived SSE streams (dashboards
 /// `/events`, meetings `/stream`, quests/monitors event feeds) that never complete by
-/// design — a total `.timeout()` would sever them mid-stream (and, worse, block their
+/// design, a total `.timeout()` would sever them mid-stream (and, worse, block their
 /// HEADERS behind the never-arriving body-end). Once connected the response streams
 /// through (see [`forward_to_sidecar`]); a hung sidecar still cannot stall Core (every
 /// hop is its own task).
@@ -189,7 +189,7 @@ const WAKE_RETRY_AFTER_SECS: &str = "5";
 ///
 /// "Still starting" (the caller's wait ran out; the start continues detached) is a
 /// retryable 503 with `Retry-After`. A start that actually FAILED is a 503 without
-/// it — retrying immediately will not help — and says so instead of "warming up".
+/// it (retrying immediately will not help) and says so instead of "warming up".
 /// The start's own error text is logged, not returned. `json_body` keeps each
 /// lane's existing body shape (plain text on the proxy lanes, JSON on the broker).
 fn wake_failed_response(who: &str, name: &str, err: &anyhow::Error, json_body: bool) -> Response {
@@ -229,7 +229,7 @@ const ACTIVATION_ON_ROUTE: &str = "onRoute";
 const ACTIVATION_ON_CAPABILITY_CALL: &str = "onCapabilityCall";
 
 /// Fire an activation event off the request path (spawned, never awaited) so a lazy
-/// sidecar's cold-start never blocks on the register loop — mirrors the chat path's
+/// sidecar's cold-start never blocks on the register loop, mirrors the chat path's
 /// `fire_on_chat_once`. Called only on the cold-start edge (a wake that actually
 /// started the process), so it does not re-run per request.
 fn fire_lazy_activation(state: &ServerState, event: &'static str) {
@@ -242,7 +242,7 @@ fn fire_lazy_activation(state: &ServerState, event: &'static str) {
 // ── Token derivation ──────────────────────────────────────────────────────────
 
 /// The node token (`RYU_TOKEN`), trimmed + non-empty, or `None` (loopback dev with
-/// no token configured — the same posture [`crate::server`]'s `require_auth` accepts,
+/// no token configured, the same posture [`crate::server`]'s `require_auth` accepts,
 /// where the `None` branch allows the request).
 pub fn node_token() -> Option<String> {
     crate::node_token::active_token()

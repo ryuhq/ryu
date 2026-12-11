@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/plugins/:id/grants` — set an enabled app's approved grants to an
+/// `POST /api/plugins/:id/grants`: set an enabled app's approved grants to an
 /// explicit subset (per-grant revocation). Delegates to
 /// [`crate::plugins::lifecycle::set_app_grants`], which escalation-guards against
 /// the manifest's declared set, re-validates through the Gateway, and refuses on a
@@ -56,7 +56,7 @@ pub(in crate::server) async fn set_app_grants_handler(
     .await
     {
         Ok(record) => {
-            // Grants gate which contributions are live — nudge subscribed shells
+            // Grants gate which contributions are live, nudge subscribed shells
             // to refetch. Lossy no-op if the room has no members (see the enable
             // handler's broadcast for the full rationale).
             state.realtime.broadcast_event(

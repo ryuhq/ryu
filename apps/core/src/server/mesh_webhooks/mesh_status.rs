@@ -25,16 +25,16 @@ pub(in crate::server) async fn mesh_status(
     Json(serde_json::to_value(status).unwrap_or_default())
 }
 
-/// `GET /api/mesh/peers` — reachable tailnet peers + a candidate bearer for the
+/// `GET /api/mesh/peers`: reachable tailnet peers + a candidate bearer for the
 /// desktop's `addNode`, so a freshly added mesh peer's protected routes don't 401.
 ///
 /// This route is on the protected router (`require_auth`), so only a caller who
-/// already holds THIS node's `RYU_TOKEN` reaches it — returning that same token as
+/// already holds THIS node's `RYU_TOKEN` reaches it, returning that same token as
 /// the peer bearer is not a disclosure. Fail-closed auth on the peer is NOT
 /// weakened: the peer still requires a valid token; we merely hand one over. The
 /// bearer is this node's `RYU_TOKEN` and is valid on a peer **only if that peer was
 /// provisioned with the same token** (the shared-fleet convention). That
-/// precondition is surfaced via `bearer_source`/`note` rather than faked — a peer
+/// precondition is surfaced via `bearer_source`/`note` rather than faked, a peer
 /// running a distinct token 401s and the operator must supply its own token.
 #[utoipa::path(
     get,
@@ -59,7 +59,7 @@ pub(in crate::server) async fn mesh_peers(
     Json(serde_json::to_value(resp).unwrap_or_default())
 }
 
-/// `POST /api/mesh/config` — enable or disable the network plane from the desktop.
+/// `POST /api/mesh/config`: enable or disable the network plane from the desktop.
 ///
 /// Persists the `mesh-enabled` pref (so the choice survives a Core restart),
 /// updates the in-process signal [`ryu_mesh::set_pref_enabled`] immediately, and
@@ -79,20 +79,20 @@ pub(in crate::server) async fn mesh_peers(
 /// pair Ryu can install a managed one, so this handler answers with two more
 /// non-contract fields beside `start_error`:
 ///
-/// - `missing_binaries: string[]` — what could not be resolved anywhere.
-/// - `can_install: bool` — whether THIS node has a managed install route for the
+/// - `missing_binaries: string[]`: what could not be resolved anywhere.
+/// - `can_install: bool`: whether THIS node has a managed install route for the
 ///   selected network client. True ⇒ the background install starts; false ⇒ the
 ///   response names the operator-managed fallback.
 ///
 /// **Enabling any network backend INSTALLS its client** when one is missing and
-/// this node has an install route — the same way picking an engine installs it.
+/// this node has an install route, the same way picking an engine installs it.
 /// Tailcat uses a pinned, checksum-verified release asset; Tailscale/Headscale
 /// use the pinned official userspace pair. The user asked for a connection, not
 /// for a shopping list; making them find
 /// `POST /api/setup/tailscale/install` themselves was the whole reason enabling
 /// the mesh felt broken. So a third non-contract field rides along:
 ///
-/// - `installing: bool` — an install was started for this enable; the client
+/// - `installing: bool`: an install was started for this enable; the client
 ///   should show progress (it also lands in the download overlay) and re-read
 ///   `/api/mesh/status` rather than treat `start_error` as final.
 ///

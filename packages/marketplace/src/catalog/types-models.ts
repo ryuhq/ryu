@@ -194,7 +194,7 @@ export interface AaStats {
 	timeToFirstTokenS: number | null;
 }
 
-/** Detected hardware the fit verdicts were computed against — always the Core
+/** Detected hardware the fit verdicts were computed against, always the Core
  *  node serving the request, which may be remote. */
 export interface DeviceInfo {
 	/** Free bytes on the volume holding the node's models directory. */

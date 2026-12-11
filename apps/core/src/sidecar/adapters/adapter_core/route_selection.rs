@@ -67,7 +67,7 @@ pub(crate) enum AgentRoute {
     /// OpenAI-compatible loopback endpoint; Core calls it directly (`via_gateway:
     /// false`). The app's own model calls are governed by gateway env-injection
     /// (see `sdk::sdk_app_spawn_parts`). Model calls made inside the SDK process
-    /// flow through the gateway — policy at the subprocess boundary, not the
+    /// flow through the gateway, policy at the subprocess boundary, not the
     /// Core hop.
     SdkApp {
         base_url: String,
@@ -185,22 +185,22 @@ pub(crate) fn direct_managed_pi_configured(
 ///
 /// The `ryu` agent runs the managed Pi with its model egress forced through the
 /// gateway's `local` provider (llama.cpp). On a fresh node with no model weights
-/// and no remote provider, that provider returns 503 — but the managed Pi
+/// and no remote provider, that provider returns 503, but the managed Pi
 /// *swallows* that error and returns a clean `EndTurn`, streaming its own
 /// context/skills banner as if it were the assistant reply (input-independent
 /// garbage, with no error surfaced). This predicate lets the caller short-circuit
 /// BEFORE spawning Pi with an actionable error instead.
 ///
 /// Returns `true` only when the node is *unambiguously* unable to serve a chat
-/// completion for this agent. It is conservative by construction — every servable
+/// completion for this agent. It is conservative by construction, every servable
 /// configuration trips one check open, so it can never block a working node:
-///   1. Only the flagship default (`ryu`) agent — every other agent brings its
+///   1. Only the flagship default (`ryu`) agent, every other agent brings its
 ///      own engine and is out of scope here.
 ///   2. No remote egress configured (default base_url, no default API key, no
-///      file-configured providers) — any remote provider would serve.
-///   3. The resident local engine is the default llama.cpp, or none — a keyless
+///      file-configured providers), any remote provider would serve.
+///   3. The resident local engine is the default llama.cpp, or none, a keyless
 ///      engine such as `apfel` (Apple Foundation Models) serves without weights.
-///   4. The local chat model weight file is absent — present ⇒ llama.cpp serves.
+///   4. The local chat model weight file is absent, present ⇒ llama.cpp serves.
 ///
 /// It deliberately does NOT fire on some exotic no-LLM configs (e.g. a remote key
 /// set but the local model still selected with no weights): that is an accepted
@@ -215,7 +215,7 @@ pub(crate) async fn ryu_default_unservable(
     if !is_default_agent(effective_agent_id) {
         return false;
     }
-    // 2. A remote provider would serve — fail open if any is configured. Mirrors
+    // 2. A remote provider would serve, fail open if any is configured. Mirrors
     //    `default_agent_route`'s key resolution, plus the file-configured
     //    `providers` list (a key in `registry.json` with no env var set).
     let remote_configured = provider_reg.default_llm_base_url
@@ -269,7 +269,7 @@ pub(crate) fn default_agent_route(reg: &ProviderRegistry) -> AgentRoute {
 /// Build the route for the flagship "Ryu" agent: Pi bound as the engine with every
 /// call forced through the local ryu-gateway.
 ///
-/// Pi is looked up in the in-code `registry` so the binding is swappable — changing
+/// Pi is looked up in the in-code `registry` so the binding is swappable, changing
 /// the Pi entry (or overriding it via the U1/U30 config registry) automatically
 /// changes what Ryu uses. If the Pi entry is absent the route falls back to the
 /// plain-LLM `default_agent_route()` so chat keeps working even without Pi.

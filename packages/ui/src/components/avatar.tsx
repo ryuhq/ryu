@@ -61,9 +61,9 @@ function AvatarFallback({
 	return (
 		<AvatarPrimitive.Fallback
 			className={cn(
-				"group-data-[size=xs]/avatar:type-tiny flex size-full items-center justify-center rounded-full bg-muted text-muted-foreground text-sm group-data-[size=sm]/avatar:text-xs group-data-[size=xs]/avatar:leading-[inherit]",
+				"group-data-[size=xs]/avatar:type-caption flex size-full items-center justify-center rounded-full bg-muted text-muted-foreground text-sm group-data-[size=sm]/avatar:text-xs group-data-[size=xs]/avatar:leading-[inherit]",
 				appearance === "artwork" && "bg-transparent p-0",
-				typography === "tiny" && "type-tiny",
+				typography === "tiny" && "type-caption",
 				typography === "large" && "text-lg",
 				appearance === "primary" && "bg-primary text-primary-foreground",
 				className
@@ -120,7 +120,7 @@ function AvatarGroupCount({
 		<div
 			className={cn(
 				"relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground text-sm group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=sm]/avatar-group:size-6 [&>svg]:size-4 group-has-data-[size=lg]/avatar-group:[&>svg]:size-5 group-has-data-[size=sm]/avatar-group:[&>svg]:size-3",
-				purpose === "message-readers" && "type-micro size-5",
+				purpose === "message-readers" && "type-caption size-5",
 				className
 			)}
 			data-slot="avatar-group-count"

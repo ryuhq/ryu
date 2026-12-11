@@ -46,11 +46,11 @@ export function AnimatedTitle({
 	}, [motionEnabled, text]);
 
 	return (
+		// Inline, not inline-block: every caller truncates this inside a parent,
+		// and text-overflow cannot cut into an inline-block, so a long title was
+		// clipped mid-letter ("New C", "about the v") with no ellipsis.
 		<span
-			className={cn(
-				"relative inline-block whitespace-pre align-bottom",
-				className
-			)}
+			className={cn("whitespace-pre", className)}
 			data-animated-title
 			data-animated-title-state={transitioning ? "transitioning" : "settled"}
 		>

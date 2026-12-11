@@ -1,6 +1,6 @@
 // Island screen-privacy preference: the cross-process contract persisted in Core
 // under the `island-screen-privacy` key. When enabled, the island window is
-// excluded from screen capture — it stays visible to the user on their physical
+// excluded from screen capture, it stays visible to the user on their physical
 // display but is omitted from screenshots, screen recordings, and screen-sharing
 // (meetings, Cluely/Pluely-style capture). Implemented with Electron's built-in
 // `BrowserWindow.setContentProtection`, which maps to `WDA_EXCLUDEFROMCAPTURE`

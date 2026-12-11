@@ -6,7 +6,7 @@ use super::*;
 ///
 /// The local default uses exact term-overlap (Jaccard-style token intersection)
 /// as a second signal that is orthogonal to the hashed cosine used in the first
-/// pass — so the two passes can genuinely disagree on ordering, which makes the
+/// pass, so the two passes can genuinely disagree on ordering, which makes the
 /// reranker testable with a deterministic fixture.
 ///
 /// Operators can point `RYU_RERANKER_BASE_URL` at an OpenAI-compatible scoring
@@ -30,7 +30,7 @@ impl Reranker {
     ///
     /// The registry/env read (`RYU_RERANKER_BASE_URL`, `RYU_RERANKER_API_KEY`, the
     /// registry reranker model/base-url) is the Core-side resolver's job
-    /// (`apps/core/src/rag_host.rs`) — this crate only takes the resolved config.
+    /// (`apps/core/src/rag_host.rs`), this crate only takes the resolved config.
     pub fn remote(base_url: &str, model: &str, api_key: Option<String>) -> Self {
         let base_url = base_url.trim();
         if base_url.is_empty() {

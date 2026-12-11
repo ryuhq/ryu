@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/conversations/:id/save` — promote a temporary chat snapshot into
+/// `POST /api/conversations/:id/save`: promote a temporary chat snapshot into
 /// a normal conversation. Temporary turns stay client-held until this explicit
 /// action, so the endpoint is a creation path rather than an update path.
 #[utoipa::path(
@@ -172,7 +172,7 @@ pub(in crate::server) async fn delete_conversation(
     axum::extract::Path(id): axum::extract::Path<String>,
 ) -> axum::response::Response {
     // Per-resource ACL: deleting is a write, so a read-only grant is refused too.
-    // Runs BEFORE the session_end hooks — a denied caller must not be able to fire
+    // Runs BEFORE the session_end hooks, a denied caller must not be able to fire
     // another user's hooks (which snapshot that user's transcript into the event).
     if let Err(resp) = require_resource_write(
         state.conversations.get_access_meta(&id).await,
@@ -183,7 +183,7 @@ pub(in crate::server) async fn delete_conversation(
     }
     // SessionEnd hooks (Claude parity): fire BEFORE the delete so a hook can still
     // observe the transcript (snapshotted into `event`). Observation-only + fully
-    // detached — never blocks or fails the deletion.
+    // detached, never blocks or fails the deletion.
     fire_session_end_hooks(&state, &id).await;
     match delete_conversation_with_residue(&state, &id).await {
         Ok(removed) => {

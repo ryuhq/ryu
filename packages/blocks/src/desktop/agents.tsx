@@ -53,7 +53,7 @@ import {
 } from "@ryu/ui/components/tooltip";
 import type { ChangeEvent, ReactNode, RefObject } from "react";
 
-/** A single agent row as the view needs it — the engine label is pre-resolved
+/** A single agent row as the view needs it, the engine label is pre-resolved
  *  by the container so this layer stays presentational. */
 export interface AgentRow {
 	builtIn: boolean;

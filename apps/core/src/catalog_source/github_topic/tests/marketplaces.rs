@@ -127,7 +127,7 @@ fn a_marketplace_wins_the_dedupe_over_a_single_listing_of_the_same_repo() {
 #[test]
 fn an_unhydrated_marketplace_degrades_to_a_single_repo_listing() {
     // A `ryu-marketplace` repo whose marketplace.json has not been probed yet
-    // (or carries no entries) still renders — as the repo itself.
+    // (or carries no entries) still renders, as the repo itself.
     let record = repo_item_to_marketplace_record(&repo("acme/bazaar", 3)).unwrap();
     assert!(record.marketplace.is_none());
     let item = record_to_item(&record);

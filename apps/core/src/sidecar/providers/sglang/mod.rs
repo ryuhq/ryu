@@ -138,7 +138,7 @@ impl Sidecar for SglangManager {
             *process.lock().unwrap() = Some(proc);
 
             // Readiness is the live child answering the OpenAI API with the
-            // model it was asked to serve — never a bare TCP connect, which a
+            // model it was asked to serve, never a bare TCP connect, which a
             // stale listener on the port would satisfy.
             let probe = readiness::ReadyProbe {
                 engine: "sglang",
@@ -203,7 +203,7 @@ impl Sidecar for SglangManager {
 
     fn uninstall(&self, delete_data: bool) -> crate::sidecar::BoxFuture<anyhow::Result<()>> {
         Box::pin(async move {
-            // SGLang is a Python package — uninstall via pip.
+            // SGLang is a Python package, uninstall via pip.
             let python = installer::python_cmd()
                 .await
                 .unwrap_or_else(|_| "python3".to_string());

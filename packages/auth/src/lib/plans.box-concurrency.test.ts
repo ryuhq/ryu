@@ -177,10 +177,18 @@ describe("ryu_limits claim", () => {
 			return { plan: "teams", seats: 7 };
 		});
 		const claim = await resolveCoreLimitsClaim("org-1");
-		expect(claim).toEqual({ accountsPerProvider: 50, boxConcurrency: 10 });
+		expect(claim).toEqual({
+			accountsPerProvider: 50,
+			boxConcurrency: 10,
+			sites: 21,
+		});
 		expect(seen).toEqual(["org-1"]);
 		expect(withCoreLimitsClaim({ sub: "user-1" }, claim)).toEqual({
-			[CORE_LIMITS_CLAIM]: { accountsPerProvider: 50, boxConcurrency: 10 },
+			[CORE_LIMITS_CLAIM]: {
+				accountsPerProvider: 50,
+				boxConcurrency: 10,
+				sites: 21,
+			},
 			sub: "user-1",
 		});
 	});
@@ -209,6 +217,7 @@ describe("ryu_limits claim", () => {
 		expect(await resolveCoreLimitsClaim("org-free")).toEqual({
 			accountsPerProvider: 10,
 			boxConcurrency: 1,
+			sites: 1,
 		});
 	});
 

@@ -1,5 +1,5 @@
 //! `GET /v1/budget/spend`: the local-admin gate (an inference key and a remote
-//! anonymous peer are refused) and the master-key projection — per-scope
+//! anonymous peer are refused) and the master-key projection, per-scope
 //! filters plus the configured `limits` in micro-USD.
 
 use super::{get_spend, SpendQuery};

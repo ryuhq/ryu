@@ -117,14 +117,14 @@ export async function setEmbeddingModel(
 /**
  * Search a single Space, returning ranked chunk matches.
  *
- * **Not necessarily a KNN search** — as this comment used to say. Core's
+ * **Not necessarily a KNN search**, as this comment used to say. Core's
  * `search_ext` (`crates/core/spaces/src/lib.rs`) reads the Space's stored
  * `retrieval_mode` and branches: `vector` runs a nearest-neighbour search over
  * the `vec0` index, `graph` runs entity-matching plus a BFS traversal of the
  * Space's co-occurrence graph. A graph Space can therefore answer a multi-hop
  * question ("who at Acme is in Paris") that no single nearest-neighbour lookup
- * answers. Anything that describes this call to a user — or to a model, via an
- * MCP tool description — must not promise vector semantics.
+ * answers. Anything that describes this call to a user, or to a model, via an
+ * MCP tool description, must not promise vector semantics.
  *
  * **The graph branch is bounded, and the bounds are lossy.** It walks at most 3
  * hops and caps each hop's frontier at 512 entities, because the edges are

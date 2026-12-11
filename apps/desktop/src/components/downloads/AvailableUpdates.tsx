@@ -1,6 +1,6 @@
 // apps/desktop/src/components/downloads/AvailableUpdates.tsx
 //
-// "Available updates" — the promoted, suggested-download section the download
+// "Available updates": the promoted, suggested-download section the download
 // center shows when any installed artifact (the app, an agent, engine, tool,
 // plugin, …) has a newer version. Rendered both in the compact tray and on the
 // full DownloadsPage from the same `useAvailableUpdates` aggregate, so the two
@@ -206,7 +206,7 @@ export function AvailableUpdates({ compact = false }: { compact?: boolean }) {
 				// The app update goes LAST: on a local node it installs the bundle and
 				// exits the app, which would cut every update queued behind it.
 				for (const update of batch) {
-					// Sequential on purpose — see note above. One failure must not abort
+					// Sequential on purpose: see note above. One failure must not abort
 					// the rest of the run, so each is caught individually.
 					await applyUpdate(update).catch(() => undefined);
 				}

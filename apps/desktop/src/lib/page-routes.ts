@@ -8,13 +8,13 @@ import { isNativeText } from "@ryu/ui/lib/native-primitive-observation.ts";
 // allowlist an inbound `ryu://open/<page>` link is checked against. It moved here
 // because a SECOND consumer needs exactly the same allowlist: the workspace dock
 // can host a page (see `dock-panels.ts`'s `route:` tab kind), and the programmatic
-// seam that opens one — `useSidePanelRouteStore` — must be reachable by
+// seam that opens one (`useSidePanelRouteStore`) must be reachable by
 // system-/agent-controlled callers WITHOUT letting them name an arbitrary path.
 //
 // Keeping one map is the point: a key that cannot be deep-linked to cannot be
 // raised in the side panel either, and adding a page to one surface adds it to
-// both. The module is PURE (no React, no Tauri) so both consumers — a component
-// that imports the Tauri deep-link plugin, and the pure dock helpers — can share
+// both. The module is PURE (no React, no Tauri) so both consumers, a component
+// that imports the Tauri deep-link plugin, and the pure dock helpers, can share
 // it without dragging the other's dependencies along.
 
 /**
@@ -37,9 +37,10 @@ export const PAGE_ROUTES = {
 	channels: "/library/channel",
 	identities: "/library/identity",
 	vault: "/vault",
-	// `automations` was merged into Workflows; keep the alias pointing at the
-	// surviving surface so existing ryu://…automations deep links still resolve.
-	automations: "/library/workflow",
+	// Agent scheduled work lives on the Routines page; `automations` is the old
+	// name of the same thing, so existing ryu://…automations links land there.
+	routines: "/routines",
+	automations: "/routines",
 	monitors: "/monitors",
 	// Approvals live inside the unified Inbox; the /approvals route resolves there.
 	approvals: "/approvals",
@@ -64,7 +65,7 @@ const PAGE_ROUTES_BY_KEY = new Map(Object.entries(PAGE_ROUTES));
  * object literal, so a bare `PAGE_ROUTES_BY_KEY.get(page)` resolves `"toString"` and
  * `"constructor"` up the prototype chain and hands back a FUNCTION. TypeScript
  * types the index access as `string`, so nothing catches it at build time, and the
- * value is truthy — it would sail past every `if (!route)` guard and blow up on
+ * value is truthy, it would sail past every `if (!route)` guard and blow up on
  * the first string operation downstream. This function is the allowlist an
  * agent-chosen key is checked against, so an own-property check is the whole job.
  */
@@ -80,7 +81,7 @@ export function pageRoute(page: string): string | undefined {
  * The pages OFFERED in the dock's "+" menu, in menu order.
  *
  * A subset of {@link PAGE_ROUTES}, not the whole map: the map carries aliases
- * (`automations` → Workflows, `plugins` → Apps) that would read as duplicate rows,
+ * (`automations` → Routines, `plugins` → Apps) that would read as duplicate rows,
  * and `settings` is a modal surface everywhere else in the shell. Every entry here
  * still resolves through the map above, so the menu can never offer a page the
  * allowlist would refuse.
@@ -101,6 +102,7 @@ export const SIDE_PANEL_PAGES: { label: string; page: string }[] = [
 	{ page: "monitors", label: "Monitors" },
 	{ page: "timeline", label: "Timeline" },
 	{ page: "approvals", label: "Inbox" },
+	{ page: "routines", label: "Routines" },
 	{ page: "calendar", label: "Calendar" },
 ];
 

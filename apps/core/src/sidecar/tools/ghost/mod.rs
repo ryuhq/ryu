@@ -1,4 +1,4 @@
-//! Ghost sidecar — MCP server providing AI eyes and hands for desktop apps.
+//! Ghost sidecar: MCP server providing AI eyes and hands for desktop apps.
 
 pub mod downloader;
 pub mod process;
@@ -118,6 +118,15 @@ impl Sidecar for GhostManager {
         let running = Arc::clone(&self.running);
         let downloads = self.downloads.clone();
         Box::pin(async move {
+            // Ghost sees and drives a desktop. A headless host (the Core server
+            // image) has none, so the process would exit at once and the health
+            // monitor would report it every 30 s. Refuse before downloading.
+            if ghost_permissions::headless_session() {
+                anyhow::bail!(
+                    "ghost needs a desktop session (no DISPLAY or WAYLAND_DISPLAY, or {} is set), so it does not run on this host",
+                    ghost_permissions::HEADLESS_ENV
+                );
+            }
             let downloads = downloads.expect("ghost manager: download center not wired (main.rs)");
 
             // Download binary if not already installed.
@@ -182,6 +191,14 @@ impl Sidecar for GhostManager {
     fn is_running(&self) -> bool {
         let mut guard = self.process.lock().unwrap();
         guard.as_mut().map(|p| p.is_running()).unwrap_or(false)
+    }
+
+    /// A Ghost that ended on its own is reported once to the health monitor,
+    /// which records the crash and stops polling, instead of an "unhealthy"
+    /// error every interval for the life of Core.
+    fn has_exited(&self) -> bool {
+        let mut guard = self.process.lock().unwrap();
+        guard.as_mut().is_some_and(GhostProcess::has_exited)
     }
 
     fn uninstall(&self, delete_data: bool) -> crate::sidecar::BoxFuture<anyhow::Result<()>> {

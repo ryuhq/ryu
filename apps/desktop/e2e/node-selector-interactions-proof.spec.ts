@@ -71,7 +71,7 @@ async function openCompactMenu(
 async function openComputerSettings(page: Page) {
 	const { menu } = await openCompactMenu(page);
 	await menu
-		.getByRole("menuitem", { name: /Engines, voice, toolkits/ })
+		.getByRole("menuitem", { name: /Engines, voice and toolkits/ })
 		.click();
 	await expect(page.getByRole("dialog", { name: "Computer" })).toBeVisible();
 	return page.getByRole("dialog");

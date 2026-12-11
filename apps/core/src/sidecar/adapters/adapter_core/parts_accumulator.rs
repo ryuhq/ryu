@@ -2,13 +2,13 @@ use super::*;
 
 /// Accumulates an assistant turn's structured render `parts` (the AI SDK *reduced*
 /// UIMessage part shape) alongside the SSE frames, so the exact tool/text/file
-/// parts the live turn showed can be persisted and re-rendered on reload — the
+/// parts the live turn showed can be persisted and re-rendered on reload, the
 /// cowork context (Progress / Sources / Subagents) and the transcript's tool rows,
 /// not just flat `content` text.
 ///
 /// It mirrors the AI SDK client's frame reduction: text deltas coalesce into one
 /// `text` part per block id, and a tool's `tool-output-available` frame patches the
-/// same part its `tool-input-available` opened (matched by `toolCallId`) — so the
+/// same part its `tool-input-available` opened (matched by `toolCallId`), so the
 /// persisted array is byte-for-byte what the client built from the live stream.
 #[derive(Default)]
 pub(crate) struct PartsAccumulator {
@@ -154,7 +154,7 @@ impl PartsAccumulator {
     /// Called exactly once, at finalization, when a `message_end` hook rewrote the
     /// reply. Rewriting only `messages.content` would leave the sealed parts
     /// holding the pre-hook text, and the desktop renders `parts` whenever they
-    /// exist — so a reloaded conversation would disagree with the message the user
+    /// exist, so a reloaded conversation would disagree with the message the user
     /// is looking at. Collapsing rather than patching each block is deliberate: the
     /// hook returns one finalized string, so which of several streamed text blocks
     /// a given slice of it belonged to is no longer knowable.

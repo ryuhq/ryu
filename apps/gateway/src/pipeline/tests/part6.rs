@@ -122,7 +122,7 @@ fn allowlist_deny_does_not_strip_always_on() {
 
 #[test]
 fn allowlist_unknown_profile_falls_back_to_default() {
-    // A stale / typo'd profile name must NOT deny-all — it behaves exactly as
+    // A stale / typo'd profile name must NOT deny-all, it behaves exactly as
     // if no profile were selected.
     let cfg = cfg_with_always_on("search.web");
     let ctx = profile_ctx(Some("spider.crawl"), Some("does-not-exist"));

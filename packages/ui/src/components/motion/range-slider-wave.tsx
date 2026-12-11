@@ -16,7 +16,7 @@ const SPRING_BAR = {
 } as const;
 /** Bar count that reads as a wave without turning into a stripe pattern. */
 const BARS = 32;
-/** Width of the crest in bars — bigger spreads the bell wider. */
+/** Width of the crest in bars, bigger spreads the bell wider. */
 const SPREAD = 2.6;
 /** Cap on the per-bar stagger, so a far bar never lags visibly behind. */
 const MAX_BAR_DELAY = 0.12;
@@ -32,7 +32,7 @@ export interface WaveSliderProps extends SliderOptions {
  * Equalizer slider: bars rise into a crest around the handle position and fall
  * back as it passes, so the value reads as a travelling wave. Bars up to the
  * value are filled, the rest stay muted. Use it for audio-domain values
- * (volume, gain, input level) — `FluidSlider` is the general settings one.
+ * (volume, gain, input level), `FluidSlider` is the general settings one.
  */
 export function WaveSlider({
 	bars = BARS,
@@ -42,7 +42,7 @@ export function WaveSlider({
 	const reduce = useReducedMotion();
 	const { percent, dragging, trackProps, sliderProps } = useSlider(options);
 
-	// Keys only change when the bar count does — the list never reorders.
+	// Keys only change when the bar count does, the list never reorders.
 	const keys = useMemo(
 		() => Array.from({ length: bars }, (_, i) => `bar-${i}`),
 		[bars]

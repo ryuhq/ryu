@@ -76,7 +76,7 @@ fn the_declarative_response_map_does_not_reshape_a_providers_values() {
     // `collapse_scalar` helper here unwrapped single-element arrays purely
     // because Firecrawl types `metadata.title` as `string | string[]`. One
     // vendor's quirk sitting in shared code that every provider flows through
-    // is the wrong place for it — Firecrawl now normalizes that in its own
+    // is the wrong place for it, Firecrawl now normalizes that in its own
     // adapter, which is what adapters exist for. Guard the boundary so the next
     // provider-specific transform does not get added here either.
     let mut binding = CapabilityToolBinding {
@@ -97,7 +97,7 @@ fn the_declarative_response_map_does_not_reshape_a_providers_values() {
     );
     assert_eq!(scalar["results"][0]["title"], json!("Foo"));
 
-    // Verbatim, array and all — no kernel-side unwrapping.
+    // Verbatim, array and all, no kernel-side unwrapping.
     let array = map_response(
         &binding,
         "@ryu/firecrawl",
@@ -133,7 +133,7 @@ fn a_provider_failure_envelope_is_never_flattened_into_zero_results() {
     // declarative http tool fails: the `fail_open` 401/403 envelope (a bad or
     // missing API key) and the generic non-2xx envelope. Reporting either as
     // `results: []` would tell the model "no search results" when the truth is
-    // "your key is rejected" — the failure this test exists to prevent.
+    // "your key is rejected", the failure this test exists to prevent.
     let provider = search_provider("@ryu/exa", true, "exa.search");
     let binding = provider.provides[0].tools.get("web.search").unwrap();
 
@@ -206,7 +206,7 @@ fn the_success_shape_matches_what_an_unwrapped_http_tool_returns() {
     // Every provider manifest sets `unwrap_body: true`, and
     // `tool_exec::finalize_http_result` returns "the parsed upstream body
     // VERBATIM, no envelope" for a 2xx in that mode. So the declared `results`
-    // paths are relative to the provider's OWN body — this test pins that
+    // paths are relative to the provider's OWN body, this test pins that
     // assumption, since a wrapped envelope would make every mapping miss.
     let provider = search_provider("@ryu/exa", true, "exa.search");
     let binding = provider.provides[0].tools.get("web.search").unwrap();

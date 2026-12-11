@@ -16,7 +16,7 @@ import {
 
 // The vendored Plate components use a Radix-style `PopoverAnchor` to position a
 // popover against an arbitrary element (incl. a virtual ref). Base UI has no
-// `Anchor` part, but its `Positioner` accepts an `anchor` prop — so we bridge
+// `Anchor` part, but its `Positioner` accepts an `anchor` prop, so we bridge
 // the two through context: `PopoverAnchor` registers the anchor, and
 // `PopoverContent` forwards it to the Positioner.
 type AnchorValue = Element | { current: Element | null | undefined } | null;

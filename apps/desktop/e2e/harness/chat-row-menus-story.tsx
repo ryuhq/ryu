@@ -9,7 +9,7 @@ import proofStyles from "./chat-row-menus-story.module.css";
 // A chat row carries the same verbs on two surfaces: the ⋯ dropdown revealed on
 // hover, and the right-click context menu. They are separate Base UI primitives
 // (`DropdownMenuItem` vs `ContextMenuItem`), so the rendered rows genuinely
-// cannot be one shared fragment — which is exactly how they drifted: the
+// cannot be one shared fragment, which is exactly how they drifted: the
 // dropdown grew an app-contributed section (`contributes.context_menu_items`
 // filtered to the `conversation` anchor) and the context menu never did. An app
 // that registered a row appeared, to anyone who reaches for right-click, to have
@@ -199,7 +199,7 @@ function recordApi(call: (typeof API_CALLS)[number]) {
 }
 
 /** Records the capability a menu row dispatched, so the spec can assert the row
- *  actually FIRES with the conversation id — not merely that it rendered. */
+ *  actually FIRES with the conversation id, not merely that it rendered. */
 function recordInvoke(
 	plugin: string,
 	capability: string,

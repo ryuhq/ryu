@@ -16,7 +16,7 @@
 //!   (`apps/core/src/sidecar/mcp/composio.rs`).
 //! - [`needs_connection`] queries the *vault* (this module).
 //!
-//! They do not compose — Composio does not call [`needs_connection`]. What is
+//! They do not compose, Composio does not call [`needs_connection`]. What is
 //! shared is only the envelope assembly, extracted here as [`to_envelope`], which
 //! Composio is refactored to reuse with **no behavior change** (the emitted JSON
 //! is byte-identical to its previous hand-rolled `json!`).
@@ -37,7 +37,7 @@ use crate::tool_exec::Elicitation;
 /// Build the `__ryu_elicitation__` envelope JSON from a typed [`Elicitation`].
 ///
 /// The shared builder both detectors funnel through. Emits exactly `kind` and
-/// `message`, plus `url` / `requested_schema` **only when present** — this keeps
+/// `message`, plus `url` / `requested_schema` **only when present**, this keeps
 /// the Composio envelope byte-identical to its previous hand-rolled shape (the
 /// Composio elicitation never carries `url=None`+`requested_schema`, so those
 /// keys stay omitted as before).
@@ -63,7 +63,7 @@ pub fn to_envelope(elicit: &Elicitation) -> Value {
 /// - no connection exists for `domain` (the domain is not vault-managed);
 /// - the connection is `AUTHENTICATED` (no login needed).
 ///
-/// **Non-mutating** — this is a read-only signal. Flow-state transitions belong
+/// **Non-mutating**: this is a read-only signal. Flow-state transitions belong
 /// to the login route, not here.
 ///
 /// ### v1 scoping
@@ -107,7 +107,7 @@ pub(crate) async fn needs_connection_with(
 
     // Resolve a login URL via the per-domain backend (nothing hardcoded). A
     // hosted backend hands back a URL; a manual one has none (the user imports
-    // out-of-band) — in both cases `kind` stays `"url"`, matching Composio's
+    // out-of-band), in both cases `kind` stays `"url"`, matching Composio's
     // no-URL case.
     let url = match registry.resolve(domain).begin_login(domain).await {
         Ok(flow) => match flow.kind {
@@ -115,7 +115,7 @@ pub(crate) async fn needs_connection_with(
             LoginKind::Manual => None,
         },
         // A backend that can't start a flow (e.g. a stubbed source) still yields
-        // a NEEDS_AUTH signal — just without a URL the user can click.
+        // a NEEDS_AUTH signal, just without a URL the user can click.
         Err(_) => None,
     };
 

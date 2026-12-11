@@ -36,14 +36,15 @@ import { chartConfigSchema, parseConfig } from "./schema.ts";
 // A vibrant, theme-agnostic palette. The app's global `--chart-*` tokens are
 // intentionally monochrome, so dashboard charts define their own colors here
 // (scoped to this widget, not the whole app). Mid-lightness oklch values read
-// well on both light and dark backgrounds.
+// well on both light and dark backgrounds. Ordered so the common one- to
+// three-series charts read blue, teal, amber rather than a purple-to-pink ramp.
 const PALETTE = [
 	"oklch(0.62 0.19 256)", // blue
+	"oklch(0.7 0.12 182)", // teal
+	"oklch(0.78 0.16 76)", // amber
+	"oklch(0.63 0.19 149)", // green
 	"oklch(0.56 0.18 306)", // purple
 	"oklch(0.64 0.21 1)", // pink
-	"oklch(0.78 0.16 76)", // amber
-	"oklch(0.7 0.12 182)", // teal
-	"oklch(0.63 0.19 149)", // green
 ];
 
 /** Rows of records from the widget value. */

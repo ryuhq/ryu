@@ -9,8 +9,8 @@ use crate::server::*;
 ///
 /// It is **deliberately the same literal** the ACP `request_permission` handler
 /// uses (`sidecar/adapters/acp.rs`, `acp_exec_scan_verdict`). The whole point of
-/// this endpoint is to give the flagship Pi agent — which never sends
-/// `request_permission`, so it never reaches that seam — the *identical* posture
+/// this endpoint is to give the flagship Pi agent, which never sends
+/// `request_permission`, so it never reaches that seam, the *identical* posture
 /// every other ACP agent already gets. Today the gateway scanner ignores the
 /// backend entirely (`crates/gateway/firewall/src/cmdscan.rs`: `_backend`), so
 /// this only matters the day it starts branching on it; on that day Pi must land
@@ -22,13 +22,13 @@ pub(in crate::server) const EXEC_SCAN_BACKEND: &str = "acp";
 pub(in crate::server) struct ExecScanBody {
     /// The shell command that is about to run, verbatim.
     pub(in crate::server) command: String,
-    /// Attribution only — it tags the gateway's audit row and nothing else.
+    /// Attribution only: it tags the gateway's audit row and nothing else.
     ///
     /// Unlike [`CallToolBody::agent_id`] this is **not** validated against the
     /// agent registry, and that asymmetry is load-bearing rather than an
     /// oversight. There, an unknown agent means "no allowlist" ⇒ every tool
     /// permitted, so a 4xx is the fail-*closed* answer. Here the field grants
-    /// nothing, and a 4xx would be read by the caller as a transport failure —
+    /// nothing, and a 4xx would be read by the caller as a transport failure,
     /// which makes it fall back to its own local denylist, i.e. it would fail
     /// **open**. Accepting any label (or none) is the safer behaviour.
     #[serde(default)]
@@ -54,12 +54,12 @@ pub(in crate::server) fn exec_scan_reply(
     }
 }
 
-/// `POST /api/exec/scan` — scan a command through gateway policy before it runs.
+/// `POST /api/exec/scan`: scan a command through gateway policy before it runs.
 ///
 /// ## Why this route exists
 ///
 /// Core's exec/write scan runs **only** inside the ACP `request_permission`
-/// handler (`sidecar/adapters/acp.rs`). Pi — the flagship `ryu` agent — never
+/// handler (`sidecar/adapters/acp.rs`). Pi (the flagship `ryu` agent) never
 /// sends `request_permission`, so its built-in `bash` reached the shell with no
 /// gateway governance at all while every other ACP agent was covered. This is
 /// the seam that closes that gap: `apps/core/assets/pi-extensions/ryu-plan.ts`
@@ -73,20 +73,20 @@ pub(in crate::server) fn exec_scan_reply(
 ///
 /// It is a thin proxy. The policy lives in
 /// [`crate::sidecar::gateway::check_exec_scan`] and is **not** reimplemented
-/// here — including its fail-closed semantics (an unreachable, non-2xx or
+/// here, including its fail-closed semantics (an unreachable, non-2xx or
 /// unparseable gateway is a `deny` unless `RYU_ALLOW_GATEWAY_FALLBACK=1`, and an
 /// explicit `RYU_EXEC_APPROVAL_MODE=off` short-circuits to `allow` without
 /// touching the network).
 ///
 /// ## EVERY verdict is HTTP 200, INCLUDING `deny`
 ///
-/// The verdict is the answer, not an error. The caller — a Pi extension that
-/// must never hang a turn on the scanner — treats any non-2xx as a transport
+/// The verdict is the answer, not an error. The caller, a Pi extension that
+/// must never hang a turn on the scanner, treats any non-2xx as a transport
 /// failure and blocks the command with a generic policy-unavailable reason.
 /// So answering `deny` with a 403 would hide the policy's own reason behind an
 /// outage message (and an older extension that fell back to its local denylist
 /// would run the command). Note that
-/// `widgets::widget_follow_up` deliberately DOES return 403 on `Deny` — it has
+/// `widgets::widget_follow_up` deliberately DOES return 403 on `Deny`, it has
 /// no fallback path, so there the status code is the enforcement. Do not
 /// "align" the two.
 ///

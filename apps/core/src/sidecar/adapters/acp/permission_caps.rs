@@ -15,7 +15,7 @@ pub(super) enum PermissionRoute {
 /// asked, and the workspace's trust. Headless turns have nobody to consent, so
 /// they only auto-approve what a positive scan covers: a shell request Ryu
 /// could not read a command from is not "scanned clean", and in an untrusted
-/// workspace no shell request is auto-approved at all — the scanner is
+/// workspace no shell request is auto-approved at all, the scanner is
 /// accident prevention, and a README can ask for a command that matches none
 /// of its patterns.
 pub(super) fn route_permission(
@@ -110,7 +110,7 @@ pub(super) fn ryu_initialize_request() -> InitializeRequest {
 }
 
 /// The agent's own capabilities, read from its `initialize` response
-/// (`agentCapabilities`). Ryu previously ignored these entirely — sending images
+/// (`agentCapabilities`). Ryu previously ignored these entirely, sending images
 /// unconditionally and never attempting `session/load`. Now they gate content
 /// (only send image/audio blocks the agent advertised support for) and features
 /// (`session/load` warm-resume, MCP transport selection).
@@ -118,26 +118,26 @@ pub(super) fn ryu_initialize_request() -> InitializeRequest {
 pub(super) struct AcpCaps {
     /// Agent can resume a prior session via `session/load` (`loadSession`).
     pub(super) load_session: bool,
-    /// `promptCapabilities.image` — agent accepts `ContentBlock::Image` prompts.
+    /// `promptCapabilities.image`: agent accepts `ContentBlock::Image` prompts.
     pub(super) prompt_image: bool,
-    /// `promptCapabilities.audio` — agent accepts `ContentBlock::Audio` prompts.
+    /// `promptCapabilities.audio`: agent accepts `ContentBlock::Audio` prompts.
     pub(super) prompt_audio: bool,
-    /// `promptCapabilities.embeddedContext` — agent accepts embedded resources.
+    /// `promptCapabilities.embeddedContext`: agent accepts embedded resources.
     pub(super) prompt_embedded_context: bool,
-    /// `mcpCapabilities.http` — agent can connect to HTTP MCP servers.
+    /// `mcpCapabilities.http`: agent can connect to HTTP MCP servers.
     pub(super) mcp_http: bool,
-    /// `mcpCapabilities.sse` — agent can connect to SSE MCP servers.
+    /// `mcpCapabilities.sse`: agent can connect to SSE MCP servers.
     pub(super) mcp_sse: bool,
-    /// `sessionCapabilities.list` — agent implements `session/list`.
+    /// `sessionCapabilities.list`: agent implements `session/list`.
     pub(super) session_list: bool,
-    /// `sessionCapabilities.resume` — agent implements `session/resume`.
+    /// `sessionCapabilities.resume`: agent implements `session/resume`.
     pub(super) session_resume: bool,
-    /// `sessionCapabilities.close` — agent implements `session/close`.
+    /// `sessionCapabilities.close`: agent implements `session/close`.
     ///
     /// Load-bearing rather than informational: [`close_acp_session`] used to fire
     /// `session/close` at every agent and surface the rejection as a 502. Real
-    /// agents disagree here — captured `initialize` responses show pi-acp,
-    /// qwen-code and factory-droid advertising NO `close` — so the button that
+    /// agents disagree here, captured `initialize` responses show pi-acp,
+    /// qwen-code and factory-droid advertising NO `close`, so the button that
     /// drives it has to be able to hide itself.
     pub(super) session_close: bool,
 }

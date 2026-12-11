@@ -1,4 +1,4 @@
-// `ryu secrets …` — the Secret Vault developer workflow over Core's
+// `ryu secrets …`: the Secret Vault developer workflow over Core's
 // `/api/vault/*` projection, built on the typed `@ryuhq/core-client/vault`
 // module. Every call goes through `ctx.target`, so a test injects a fake
 // `target.fetch` (plus `ctx.spawn` / `ctx.readStdin`) and never touches a node.

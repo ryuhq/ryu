@@ -6,7 +6,7 @@
 //   - fetches the plugin's bundled code over the TRUSTED Core API (the host holds
 //     the node token; the plugin never does),
 //   - builds the granted capability set from the plugin's `approved_grants`
-//     (Gateway-validated) — NEVER the manifest's `permission_grants` claim, and
+//     (Gateway-validated), NEVER the manifest's `permission_grants` claim, and
 //     DENY-SAFE (empty set) if anything is missing,
 //   - implements the privileged host services (`listAgents` projected to
 //     `{id,name}` only; `registerRoute` scoped to this plugin's own surface), and
@@ -57,6 +57,7 @@ import {
 } from "@/src/lib/api/plugins.ts";
 import { companionSandboxPage } from "@/src/lib/companion-sandbox-page.ts";
 import { useGatewayDialog } from "@/src/store/useGatewayDialog.ts";
+import { useWorkbenchItemReattachCount } from "@/src/workbench/item-reattach.tsx";
 import { usePluginAssistantBridge } from "./PluginHostPanel-assistant-bridge.ts";
 import { useOpenedFilePush } from "./PluginHostPanel-opened-file-push.ts";
 import { PanelPlaceholder } from "./PluginHostPanel-placeholder.tsx";
@@ -124,14 +125,14 @@ export function PluginHostPanel({
 	);
 
 	const { initialThemeTokens, themeTokens } = usePluginHostThemeTokens();
-	// The shell Settings dialog opener — the `@ryu/quests` companion's detection-
+	// The shell Settings dialog opener, the `@ryu/quests` companion's detection-
 	// settings gear opens Settings → Quests through the `questsOpenDetectionSettings`
 	// bridge verb (the QuestsSettings tab stays a shell surface; the extracted page's
 	// gear reaches it via this host-side navigation, preserving the old behavior).
 	// Quests is an app: its settings render under the Apps header in the node-scoped
 	// Gateway dialog, addressed by its `app:<id>` entity value.
 	const openGateway = useGatewayDialog((s) => s.openGateway);
-	// The shell tab opener — the `@ryu/activity` companion's clickable rows open the
+	// The shell tab opener, the `@ryu/activity` companion's clickable rows open the
 	// chat tab for an item's session through the `activityOpenSession` bridge verb (the
 	// extracted page used `useTabsContext().openTab` directly; the sandboxed frame reaches
 	// it here). PluginHostPanel renders as tab content, so it sits under TabsProvider.
@@ -140,7 +141,7 @@ export function PluginHostPanel({
 	const updateTabsIconWhere = useTabSelector(
 		(state) => state.updateTabsIconWhere
 	);
-	// The current tab id — the `@ryu/skill-editor` companion's `skills.setTitle` verb
+	// The current tab id, the `@ryu/skill-editor` companion's `skills.setTitle` verb
 	// renames its own owning tab (the desktop page's `updateTabTitle(currentTabId, …)`).
 	const currentTabId = useCurrentTabId();
 	// The signed-in user id, resolved HOST-SIDE for the `@ryu/approvals` companion's
@@ -187,6 +188,8 @@ export function PluginHostPanel({
 	// there). The nonce is also the ExtensionHost effect's key, so the bridge
 	// listener is rebuilt in step with the document it is waiting on.
 	const [attempt, setAttempt] = useState(0);
+	// A workbench move that reloaded the frame counts as a retry (item-reattach.tsx).
+	const reattach = useWorkbenchItemReattachCount();
 	const grantsKey = [...new Set(companion.approvedGrants)].sort().join(" ");
 	// The approved grants as a content-stable list (same set ⇒ same array), for
 	// host services that check a specific grant (the cross-app `app.request`).
@@ -210,7 +213,7 @@ export function PluginHostPanel({
 			globalThis.crypto?.randomUUID === undefined
 				? `nonce-${attempt}-${Date.now()}-${Math.round(Math.random() * 1e9)}`
 				: crypto.randomUUID(),
-		[attempt, grantsKey, code, documentScope]
+		[attempt, reattach, grantsKey, code, documentScope]
 	);
 	const connected = connectedNonce === nonce;
 	// document replacement owns realtime connection cleanup.
@@ -278,11 +281,11 @@ export function PluginHostPanel({
 	//
 	// Keyed by grant CONTENT, not by the array's identity. `granted` is one of the
 	// two ExtensionHost effect deps, and that effect's cleanup closes the live RPC
-	// port — while the iframe, whose `srcdoc` did not change, never re-announces to
+	// port, while the iframe, whose `srcdoc` did not change, never re-announces to
 	// get a new one (`handshakeAnnounceScript` clears its retry interval once the
 	// port lands, and again after HANDSHAKE_RETRY_WINDOW_MS). So an identity-only
-	// change — the contributions query refetching on window focus hands back an
-	// equal-but-new `approvedGrants` array — would silently kill the bridge of every
+	// change, the contributions query refetching on window focus hands back an
+	// equal-but-new `approvedGrants` array, would silently kill the bridge of every
 	// open app the first time the window is refocused. Same set ⇒ same Set ⇒ no
 	// teardown.
 	// grantsKey is the content hash of approvedGrants.
@@ -406,7 +409,7 @@ export function PluginHostPanel({
 
 	// The bundle fetch failed (`retry: false`, so this is terminal). Distinct from
 	// "no bundle": saying "does not provide a runnable UI" for a failed fetch is a
-	// lie about the app, and it hides the one thing that would fix it — retrying.
+	// lie about the app, and it hides the one thing that would fix it, retrying.
 	if (isError) {
 		return (
 			<PanelPlaceholder
@@ -441,7 +444,7 @@ export function PluginHostPanel({
 		// `data-plugin-*` rather than a header strip. The strip that used to sit here
 		// spent a whole row of every app's height restating what the tab already
 		// says (which plugin this is) plus a status that is only ever "connected" by
-		// the time you can read it — the not-connected case is the opaque
+		// the time you can read it, the not-connected case is the opaque
 		// PanelPlaceholder below, which covers the frame entirely. Attribution now
 		// rides the tab; these attributes are what a tab-strip status dot reads.
 		<div

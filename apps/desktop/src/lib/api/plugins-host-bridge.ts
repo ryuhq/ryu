@@ -86,7 +86,7 @@ function codeForStatus(status: number): PluginHostErrorCode {
 }
 
 /**
- * `POST /api/plugins/:id/host` — invoke ONE app host-bridge method (`model.complete`
+ * `POST /api/plugins/:id/host`: invoke ONE app host-bridge method (`model.complete`
  * / `agent.run` / `storage.*`) for an enabled, grant-approved app. The desktop host
  * calls this on the frame's behalf: it holds the node token; the null-origin iframe
  * (CSP `connect-src 'none'`) has NO network path and reaches here only via the
@@ -142,7 +142,7 @@ export async function pluginHostInvoke(
 }
 
 /**
- * `POST /api/plugins/:id/host/stream` — stream a tool-using `agent.run` for a
+ * `POST /api/plugins/:id/host/stream`: stream a tool-using `agent.run` for a
  * full-page app. The desktop host holds the token and reads the governance-filtered
  * SSE, delivering each reply token to `onChunk`. Resolves at the terminal `[DONE]`;
  * throws {@link PluginHostError} on an `error` frame or a non-2xx status. `signal`
@@ -241,7 +241,7 @@ export async function pluginHostInvokeStream(
 }
 
 /**
- * `GET /api/ext/<plugin id><path>` — read an SSE route on the calling companion's
+ * `GET /api/ext/<plugin id><path>`: read an SSE route on the calling companion's
  * OWN sidecar through the generic ext-proxy and forward each raw `data:` payload
  * VERBATIM to `onFrame`. The plugin id is host-owned; `path` is relative to the
  * sidecar's mount and validated against it before any credential is attached.
@@ -324,11 +324,11 @@ export async function ownAppEventStream(
 }
 
 /**
- * `POST /api/plugins/activation-event` — fire an `onCommand:<id>` activation
+ * `POST /api/plugins/activation-event`: fire an `onCommand:<id>` activation
  * event so command-gated plugins wake when the desktop command palette runs one
  * of their contributed commands. Best-effort: Core only validates the
  * `onCommand:` prefix, so an unknown id is a harmless no-op. Callers should not
- * block the command UX on this — swallow failures.
+ * block the command UX on this, swallow failures.
  */
 export async function fireActivationEvent(
 	target: ApiTarget,

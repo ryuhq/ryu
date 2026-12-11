@@ -38,7 +38,7 @@ export function AgentSettingsSearchBox({
 					if (e.key === "Escape") {
 						setSettingsQuery("");
 					}
-					// Enter takes the top hit — the shortest path when you already know
+					// Enter takes the top hit, the shortest path when you already know
 					// the name of the setting and just typed enough of it.
 					const firstHit = visibleHits[0];
 					if (e.key === "Enter" && firstHit) {

@@ -96,7 +96,7 @@ async fn persist_workflow_with_revision(
 }
 
 /// Ensure every `Webhook` trigger carries a signing secret so the endpoint can
-/// actually fire. A secret-less webhook trigger is a **dead endpoint** — the
+/// actually fire. A secret-less webhook trigger is a **dead endpoint**, the
 /// inbound dispatcher fail-closes on `NoSecret` (an unauthenticated public
 /// trigger is a forgery vector), so a workflow created without one (e.g. via the
 /// NL builder or the API) would never run.

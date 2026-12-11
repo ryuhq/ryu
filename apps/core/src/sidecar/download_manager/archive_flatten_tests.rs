@@ -165,7 +165,7 @@ fn write_flattened_writes_via_temp_rename() {
 #[test]
 fn write_symlink_flattened_creates_link_to_basename() {
     let tmp = tempfile::tempdir().unwrap();
-    // Target given with a path prefix — must be flattened to a bare basename.
+    // Target given with a path prefix, must be flattened to a bare basename.
     let dest = write_symlink_flattened(tmp.path(), "libfoo.dylib", "sub/libfoo.1.dylib").unwrap();
     let meta = std::fs::symlink_metadata(&dest).unwrap();
     assert!(meta.file_type().is_symlink());

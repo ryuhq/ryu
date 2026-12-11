@@ -43,7 +43,7 @@ pub struct PipelineOutput {
     pub prompt_cache: ryu_gw_providers::PromptCacheOutcome,
     /// Prompt tokens the provider served from its cache (`x-ryu-cache-read`) and
     /// wrote into it (`x-ryu-cache-write`). Together with `prompt_cache` these
-    /// are what let a caller *prove* markers reached the provider and hit —
+    /// are what let a caller *prove* markers reached the provider and hit,
     /// previously only an aggregate counter existed, so a single request could
     /// not be checked.
     pub cache_read_tokens: u64,
@@ -83,7 +83,7 @@ pub struct PipelineStreamOutput {
     /// [`PipelineOutput::policy_alert`]).
     pub policy_alert: Option<PolicyAlert>,
     /// What the prompt-cache stage did, surfaced as `x-ryu-prompt-cache`. The
-    /// read/write token counts are not available here — they arrive in the
+    /// read/write token counts are not available here, they arrive in the
     /// stream's terminal usage frame, so the observer records them into metrics
     /// at stream end rather than into a header.
     pub prompt_cache: ryu_gw_providers::PromptCacheOutcome,

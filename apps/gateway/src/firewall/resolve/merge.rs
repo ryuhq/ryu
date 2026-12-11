@@ -100,16 +100,16 @@ pub(super) fn stricter_optional_policy(
 /// Merge an overlay's evaluator bindings onto the accumulated base set, keyed by
 /// `id`, mirroring the firewall dials' union + lock semantics:
 ///
-/// * **Union** — a binding present only in `base` OR only in `overlay` is kept.
-/// * **Common id** — the overlay binding overrides the base UNLESS the base is
+/// * **Union**: a binding present only in `base` OR only in `overlay` is kept.
+/// * **Common id**: the overlay binding overrides the base UNLESS the base is
 ///   `locked`. A locked base binding may only be *tightened*:
 ///   - `enabled` takes `base || overlay` (ON is stricter, mirroring `apply_bool`);
 ///   - `inline_action` takes the stricter of base vs overlay
 ///     ([`stricter_optional_policy`]);
-///   - `offline` keeps the base's config (conservative — no narrowing of a locked
+///   - `offline` keeps the base's config (conservative, no narrowing of a locked
 ///     binding's threshold/judge model);
 ///   - `locked` stays `true`.
-/// * **Lock propagation** — `locked` unions upward (`base.locked || overlay.locked`),
+/// * **Lock propagation**: `locked` unions upward (`base.locked || overlay.locked`),
 ///   so once locked at a broader scope it stays locked for narrower scopes.
 ///
 /// Output order is deterministic: base bindings in base order (common ids replaced
@@ -222,7 +222,7 @@ pub(super) fn merge_one_binding(
     }
 }
 
-/// For a boolean field: if the incoming value is set, override it — but a locked
+/// For a boolean field: if the incoming value is set, override it, but a locked
 /// field can only be *tightened*, and `true` (protection ON) is the stricter
 /// value for every firewall toggle, so a locked field takes `current || incoming`.
 pub(super) fn apply_bool(
@@ -255,7 +255,7 @@ pub(super) fn policy_severity(p: &FirewallPolicy) -> u8 {
 
 /// The stricter of two alert tiers for a **locked** `alert` field: the louder one.
 ///
-/// Not a second resolution rule — the same one the other locked fields use, expressed
+/// Not a second resolution rule, the same one the other locked fields use, expressed
 /// in the type's own ordering. [`AlertTier`] derives `Ord` over variants declared in
 /// ascending severity (`Silent < Warn < Fanout < Email`), and that order is already
 /// load-bearing elsewhere (Core takes the `max` tier across all matched rules), so
@@ -280,7 +280,7 @@ pub(super) fn stricter_policy(
 
 /// The stricter of two inspector configs for a **locked** `inspector` field
 /// (FIX 1). A narrower scope may tighten every dial but never loosen one, so the
-/// result is merged per-field toward *more* inspection — not the incoming config
+/// result is merged per-field toward *more* inspection, not the incoming config
 /// cloned wholesale (which let a narrower scope raise `min_chars`, extend/shorten
 /// `timeout_ms`, disable it, or downgrade the action on a locked inspector):
 /// - `enabled` = `current || incoming` (turn on, never off)
@@ -289,7 +289,7 @@ pub(super) fn stricter_policy(
 /// - `action` = the stricter [`FirewallPolicy`] (Block > Sanitize > Warn)
 /// - `mode` = [`InspectorMode::Both`] if either is Both, else keep `current`
 ///   (never narrow Both → a single mode)
-/// - `model` = `incoming` — the model is a *selection*, not a protection dial, so
+/// - `model` = `incoming`, the model is a *selection*, not a protection dial, so
 ///   a narrower scope may swap it freely (this is a tighten, not a loosen).
 /// - `fail_mode` = closed if either side is effectively closed
 ///   ([`InspectorConfig::stricter_fail_mode`]): a narrower scope may close a

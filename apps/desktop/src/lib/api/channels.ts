@@ -4,7 +4,7 @@
 // and iMessage via a BlueBubbles Server on the operator's Mac).
 //
 // Unlike every other desktop client module, this targets the identity/control
-// plane server (:3000, BACKEND_URL) rather than a Core node — channel configs are
+// plane server (:3000, BACKEND_URL) rather than a Core node, channel configs are
 // a "what is allowed/configured" concern and live in the control plane
 // (packages/api `/api/channels`, MongoDB), authenticated with the Better-Auth
 // session bearer token. The gateway reads enabled configs at startup and runs the
@@ -34,7 +34,7 @@ export const GROUP_REPLY_MODES = ["mentions", "all"] as const;
 export type GroupReplyMode = (typeof GROUP_REPLY_MODES)[number];
 
 /** Who may DM the bot, and how a stranger enrols. See DM_POLICIES in
- *  packages/db/src/models/channel.model.ts — that is the enforcing copy. */
+ *  packages/db/src/models/channel.model.ts, that is the enforcing copy. */
 export const DM_POLICIES = [
 	"pairing",
 	"allowlist",
@@ -63,7 +63,7 @@ export interface ReactionLearningSettings {
 
 /**
  * Per-bot behaviour settings: who may talk to it, how it behaves while working,
- * and what its profile says. Flat across every platform — a channel that cannot
+ * and what its profile says. Flat across every platform, a channel that cannot
  * honour a setting ignores it (WhatsApp has no command menu, iMessage has no
  * threads), which is why the form gates which controls it renders rather than
  * the wire shape varying by type.
@@ -96,7 +96,7 @@ export interface ChannelBehavior {
 // The per-channel required-credential map and its field labels deliberately do
 // NOT live here. This module once carried its own copy, which silently drifted
 // from the gateway's real contract (it still demanded only 2 of WhatsApp's 4
-// keys) while having zero consumers. The form's copy — the one that renders —
+// keys) while having zero consumers. The form's copy, the one that renders,
 // is REQUIRED_SECRETS/SECRET_LABELS/channelSetup in
 // packages/blocks/src/desktop/channels.tsx, and the enforcing copy is
 // REQUIRED_SECRETS in packages/api/src/routers/channel-settings.ts (the server guard,
@@ -134,7 +134,7 @@ export interface ChannelConfig extends Partial<ChannelBehavior> {
 	secrets: Record<string, string>;
 	systemPrompt: string | null;
 	/** Team this bot routes to instead of a single agent. Mutually exclusive
-	 * with agentId — when set, the team's lead orchestrates its members. */
+	 * with agentId, when set, the team's lead orchestrates its members. */
 	teamId: string | null;
 	updatedAt: string;
 }
@@ -264,7 +264,7 @@ function authHeaders(): Headers {
 			headers.set("Authorization", `Bearer ${token}`);
 		}
 	} catch {
-		// No storage — request will 401 and the UI prompts to sign in.
+		// No storage: request will 401 and the UI prompts to sign in.
 	}
 	return headers;
 }

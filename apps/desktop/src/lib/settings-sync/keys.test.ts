@@ -42,8 +42,8 @@ function readAllSource(): string {
 }
 
 /**
- * Keys that must never be syncable. Not an exhaustive denylist — the allowlist
- * is what enforces the boundary — but a tripwire for the specific mistakes that
+ * Keys that must never be syncable. Not an exhaustive denylist, the allowlist
+ * is what enforces the boundary, but a tripwire for the specific mistakes that
  * would be worst: shipping a credential, or a value that is meaningless on
  * another machine.
  */
@@ -165,7 +165,7 @@ describe("per-OS shortcut slots", () => {
 	});
 
 	it("detects a platform from the user agent", () => {
-		// Whatever the test runner reports, it must be one of the three slots —
+		// Whatever the test runner reports, it must be one of the three slots,
 		// an unrecognized platform silently sharing another's shortcuts would be
 		// the bug this guards.
 		expect(["darwin", "win32", "linux"]).toContain(currentPlatform());

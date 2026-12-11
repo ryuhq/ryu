@@ -107,7 +107,7 @@ async fn reconcile_interrupted_runs_marks_the_truncated_trailing_turn() {
         crashed[1].interrupted && crashed[1].id == truncated,
         "the trailing assistant row carries the marker"
     );
-    // The text that was never written is gone — the marker is what makes the
+    // The text that was never written is gone, the marker is what makes the
     // truncation visible, it does not restore it.
     assert_eq!(crashed[1].content, "Sure — here is the fi");
 

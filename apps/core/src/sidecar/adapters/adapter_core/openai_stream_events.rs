@@ -171,7 +171,7 @@ where
     crate::sidecar::gen_ai_spans::record_agent_error(sink.turn_error_span, status.as_str());
     // Unlike the ACP plane, the Gateway names the reason in a typed
     // field (`apps/gateway/src/error.rs`), so classify on that and on
-    // the status — never on the human message, which is prose.
+    // the status, never on the human message, which is prose.
     sink.watch.record_failure(
         sink.watch_agent_id.unwrap_or_default(),
         Some(sink.watch_model),

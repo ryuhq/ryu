@@ -45,6 +45,39 @@ function notify(conversationId: string): void {
 	}
 }
 
+// Which chats are open at all. This changes when a chat opens or closes, not
+// each time an open chat publishes newer data, so the layout can follow it.
+let openChatsVersion = 0;
+const openChatsListeners = new Set<() => void>();
+
+function notifyOpenChats(): void {
+	openChatsVersion += 1;
+	for (const listener of openChatsListeners) {
+		listener();
+	}
+}
+
+function subscribeOpenChats(listener: () => void): () => void {
+	openChatsListeners.add(listener);
+	return () => openChatsListeners.delete(listener);
+}
+
+const readOpenChatsVersion = () => openChatsVersion;
+
+/** Whether a chat is open and publishing its panel data. */
+export function isConversationPanelSourceOpen(conversationId: string): boolean {
+	return sources.has(conversationId);
+}
+
+/** Re-renders the caller when a chat opens or closes. */
+export function useOpenConversationPanelsVersion(): number {
+	return useSyncExternalStore(
+		subscribeOpenChats,
+		readOpenChatsVersion,
+		readOpenChatsVersion
+	);
+}
+
 /**
  * Publish a chat's panel data. Returns an unregister function that removes the
  * entry only while it is still this registration's, so a second view of the
@@ -55,12 +88,17 @@ export function registerConversationPanelSource(
 	source: ConversationPanelSource,
 	token: symbol = Symbol(conversationId)
 ): () => void {
+	const opened = !sources.has(conversationId);
 	sources.set(conversationId, { source, token });
 	notify(conversationId);
+	if (opened) {
+		notifyOpenChats();
+	}
 	return () => {
 		if (sources.get(conversationId)?.token === token) {
 			sources.delete(conversationId);
 			notify(conversationId);
+			notifyOpenChats();
 		}
 	};
 }

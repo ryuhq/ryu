@@ -8,7 +8,7 @@
 //   * the picker's groups are only correct if `getGroupedVariants` never leaks a
 //     theme into the wrong pool;
 //   * the delete affordance is only safe if `variantSource` refuses to call a
-//     built-in or an installed theme "custom" — deleting either is a no-op that
+//     built-in or an installed theme "custom", deleting either is a no-op that
 //     looks like data loss;
 //   * a selected preset only survives a restart if `findVariant` resolves ids from
 //     all three pools, which is the whole reason plugin themes are cached locally.
@@ -22,8 +22,8 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator";
 // `isRegistered` is the registrator's OWN state, and it is the only thing
 // `register()` actually checks before throwing. The previous guard tested
 // `globalThis.window`, which is a different question: bun runs every file in this
-// package in ONE process, so the registrator module — and its private
-// `#registered` flag — is shared across files while `globalThis.window` is not a
+// package in ONE process, so the registrator module, and its private
+// `#registered` flag, is shared across files while `globalThis.window` is not a
 // reliable proxy for it. The result was "Happy DOM has already been globally
 // registered" thrown from whichever file happened to be evaluated second,
 // failing 25 tests across 9 files that all pass individually.
@@ -75,7 +75,7 @@ describe("provenance", () => {
 
 	test("an installed theme is 'plugin', NOT custom", () => {
 		// The delete button gates on "custom". If an installed theme reported as
-		// custom, deleting it would strip it from the custom store it was never in —
+		// custom, deleting it would strip it from the custom store it was never in,
 		// the theme stays in the picker and the click silently does nothing.
 		savePluginThemes([variant("@acme/x:midnight", "dark")]);
 		expect(variantSource("@acme/x:midnight")).toBe("plugin");
@@ -142,7 +142,7 @@ describe("resolution", () => {
 
 	test("a corrupt cache degrades to empty instead of throwing", () => {
 		// The cache is written by a newer/older build than the one reading it, and a
-		// parse failure here runs during boot — throwing would take the window down.
+		// parse failure here runs during boot, throwing would take the window down.
 		localStorage.setItem(STORAGE_KEYS.pluginThemes, "{not json");
 		expect(loadPluginThemes()).toEqual([]);
 		localStorage.setItem(STORAGE_KEYS.pluginThemes, '{"not":"an array"}');

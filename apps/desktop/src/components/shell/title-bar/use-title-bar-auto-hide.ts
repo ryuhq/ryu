@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAutoHideTitleBar } from "@/src/hooks/useAutoHideTitleBar.ts";
 import { setTitlebarHidden } from "@/src/lib/decorumTitlebar.ts";
 import { toggleFullscreen, useFullscreen } from "@/src/lib/fullscreen.ts";
+import { CAPTION_BUTTONS_SELECTOR } from "./window-caption-buttons.tsx";
 
 /**
  * Auto-hide for the title bar: slides the bar away until the cursor nears the
@@ -90,8 +91,8 @@ export function useTitleBarAutoHide(isMobile: boolean) {
 	const titleBarVisible =
 		!effectiveAutoHide || titleBarPeeked || titleBarMenuOpen;
 
-	// Mirror tuck onto Decorum's Windows/Linux caption buttons (separate DOM
-	// overlay). Cleared on unmount so a remount never leaves them stuck hidden.
+	// Mirror tuck onto the Windows/Linux caption buttons (a fixed group outside
+	// the bar, window-caption-buttons.tsx). Cleared on unmount so a remount never leaves them stuck hidden.
 	useEffect(() => {
 		setTitlebarHidden(effectiveAutoHide && !titleBarVisible);
 	}, [effectiveAutoHide, titleBarVisible]);
@@ -113,29 +114,32 @@ export function useTitleBarAutoHide(isMobile: boolean) {
 		if (!effectiveAutoHide) {
 			return;
 		}
-		const container = document.querySelector<HTMLElement>(
-			"[data-tauri-decorum-tb]"
-		);
-		if (!container) {
-			return;
-		}
-		// Container itself is pointer-events:none; listen for bubbled events from
-		// the caption buttons so moving onto min/max/close keeps the peek up.
-		const onOver = () => {
-			showTitleBarPeekRef.current();
+		// The caption buttons mount once the native bridge is ready, possibly
+		// after this effect, so delegate from the document instead of binding to
+		// the group: moving onto min/max/close keeps the peek up.
+		const captionGroup = (node: EventTarget | null) =>
+			node instanceof Element ? node.closest(CAPTION_BUTTONS_SELECTOR) : null;
+		const onOver = (e: MouseEvent) => {
+			if (captionGroup(e.target)) {
+				showTitleBarPeekRef.current();
+			}
 		};
 		const onOut = (e: MouseEvent) => {
+			const group = captionGroup(e.target);
+			if (!group) {
+				return;
+			}
 			const next = e.relatedTarget;
-			if (next instanceof Node && container.contains(next)) {
+			if (next instanceof Node && group.contains(next)) {
 				return;
 			}
 			scheduleTitleBarHideRef.current();
 		};
-		container.addEventListener("mouseover", onOver);
-		container.addEventListener("mouseout", onOut);
+		document.addEventListener("mouseover", onOver);
+		document.addEventListener("mouseout", onOut);
 		return () => {
-			container.removeEventListener("mouseover", onOver);
-			container.removeEventListener("mouseout", onOut);
+			document.removeEventListener("mouseover", onOver);
+			document.removeEventListener("mouseout", onOut);
 		};
 	}, [effectiveAutoHide]);
 

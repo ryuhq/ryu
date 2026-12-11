@@ -1,6 +1,6 @@
 use super::*;
 
-/// A stub backend answering with a fixed sentinel response — proof the registry
+/// A stub backend answering with a fixed sentinel response, proof the registry
 /// dispatches to a swapped-in impl.
 struct StubPassthrough;
 #[async_trait::async_trait]

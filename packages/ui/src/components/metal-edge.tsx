@@ -23,14 +23,14 @@ function drawingLength(value: CSSProperties["width"]): string | undefined {
 }
 
 /**
- * The metal edge — one tuning of `metal-fx` (metal.jakubantalik.com), shared by
+ * The metal edge: one tuning of `metal-fx` (metal.jakubantalik.com), shared by
  * every card-shaped surface that wears it.
  *
  * It exists so the ring is one decision rather than five: the waitlist pass, the
  * agent employee badge and the queue screen's own tiles all carry the same
  * chrome, and a per-call-site copy of `preset` / `ringCssPx` / `shaderScale`
  * would drift the moment one of them was retuned. The library ships only
- * `button` (134×40 baseline, 1px ring, shaderScale 1.6) and `circle` variants —
+ * `button` (134×40 baseline, 1px ring, shaderScale 1.6) and `circle` variants,
  * neither reads correctly stretched over a card, so the ring is widened and the
  * shader zoomed out here, once.
  *
@@ -45,7 +45,7 @@ function drawingLength(value: CSSProperties["width"]): string | undefined {
  */
 export const METAL_EDGE_RING_PX = 2;
 /**
- * Ring thickness for the smaller surfaces — tiles, the invite row, the handle
+ * Ring thickness for the smaller surfaces, tiles, the invite row, the handle
  * field. It briefly went to 3px while these rings were suspected of not
  * animating; they were in fact frozen for an unrelated reason (see the keep-alive
  * above), and once that was fixed the extra pixel was just a heavier border on a
@@ -53,11 +53,11 @@ export const METAL_EDGE_RING_PX = 2;
  * this size.
  */
 export const METAL_EDGE_TILE_RING_PX = 1;
-/** Zoomed out from the button baseline of 1.6 — pill-sized features look like noise on a card. */
+/** Zoomed out from the button baseline of 1.6, pill-sized features look like noise on a card. */
 const METAL_SHADER_SCALE = 0.9;
 /**
  * Zoomed IN for small hosts. The card scale puts roughly one pattern feature
- * across a 320px card, which is what makes its edge read as one moving sheet —
+ * across a 320px card, which is what makes its edge read as one moving sheet,
  * but on a 66px field that same feature covers the whole band, so the ring
  * changes as a single flat colour and looks static even though it is painting
  * every frame. More features across a short band means visible travel.
@@ -66,19 +66,19 @@ const METAL_SHADER_SCALE_SMALL = 2.6;
 const METAL_STRENGTH = 1;
 /**
  * How long a ring runs before a requested pause takes effect. Long enough for
- * the shader's field to develop — freezing sooner leaves a black band.
+ * the shader's field to develop, freezing sooner leaves a black band.
  */
 const METAL_WARMUP_MS = 1400;
 
 /**
  * A single hidden ring, mounted once per page and never unmounted.
  *
- * This is not decoration — it is a workaround for a teardown in `metal-fx` that
+ * This is not decoration, it is a workaround for a teardown in `metal-fx` that
  * is destructive and unrecoverable. When its instance set empties, the library
  * does not merely stop the shared render loop: it deletes the GL program and
  * buffer and calls `WEBGL_lose_context.loseContext()` on the shared canvas, then
- * drops the renderer entirely. React StrictMode — on by default in the Next dev
- * server, absent from the desktop's Vite harness — mounts every component twice
+ * drops the renderer entirely. React StrictMode, on by default in the Next dev
+ * server, absent from the desktop's Vite harness, mounts every component twice
  * (create, destroy, create), so a page whose only ring belongs to one component
  * empties that set mid-mount and kills the context before the second mount
  * arrives. The ring then paints at most one frame and never animates again.
@@ -137,7 +137,7 @@ export interface MetalEdgeProps {
 	paused?: boolean;
 	ringPx?: number;
 	/**
-	 * Treat this as a small surface — a tile, a field, a row — and zoom the
+	 * Treat this as a small surface (a tile, a field, a row) and zoom the
 	 * shader in so the ring visibly travels rather than drifting through one
 	 * colour. Defaults to the card tuning.
 	 */
@@ -164,7 +164,7 @@ export function MetalEdge({
 	// A requested pause is applied only after a warm-up, and that is a bug fix
 	// rather than a flourish. `metal-fx` freezes on whatever frame it last
 	// copied, and its FIRST frame is the shader before the plasma field has
-	// developed — very nearly black. An instance that mounted already paused
+	// developed, very nearly black. An instance that mounted already paused
 	// (which is every card under `prefers-reduced-motion`) therefore froze on a
 	// black band, i.e. no visible ring at all, which is exactly what a user with
 	// Reduce Motion turned on saw. Letting it run for a beat and then freezing
@@ -175,9 +175,9 @@ export function MetalEdge({
 	//
 	// `metal-fx` asks an IntersectionObserver ONCE whether an instance may paint
 	// and only revises that answer when the intersection state changes. An
-	// instance created against a box that is still being laid out — a tab panel
+	// instance created against a box that is still being laid out, a tab panel
 	// inserted by a data-driven re-render, a field that appears when `/me`
-	// resolves — can be told "not visible" on that single callback and never
+	// resolves, can be told "not visible" on that single callback and never
 	// asked again, leaving a ring that paints one frame and then never moves.
 	// Waiting two frames means the box exists, has a size, and is where it will
 	// stay before the observer ever looks at it.
@@ -205,7 +205,7 @@ export function MetalEdge({
 	}, [paused]);
 
 	// Before the ring exists the gutter is still drawn, so nothing shifts when it
-	// arrives — only the band goes from empty to chrome.
+	// arrives, only the band goes from empty to chrome.
 	if (!mounted) {
 		const edgeRingStyle: EdgeRingStyle = {
 			"--metal-edge-2-padding": drawingLength(`${ringPx}px`),
@@ -242,19 +242,19 @@ export function MetalEdge({
 			// visibility: hidden` (inline, hence the `!`) until the shader copies its
 			// FIRST frame, and it only ever copies for an instance its
 			// IntersectionObserver has called visible. The library's host is a button
-			// whose content is its own decoration, so hiding it costs nothing there —
+			// whose content is its own decoration, so hiding it costs nothing there,
 			// but every consumer here nests real content inside the ring, and on the
 			// pass card the host is the card FACE. An instance that mounts off-screen,
 			// or that is told "not visible" on the single callback the observer gives
 			// it, therefore takes the whole face down with it and leaves the card as a
 			// bare brushed-metal slab: the extrusion, with nothing in front of it.
 			// Forcing the host visible degrades that to what it should always have
-			// been — a card with no chrome on its edge yet.
+			// been, a card with no chrome on its edge yet.
 			//
 			// `inherit` rather than `visible`: `visibility` is an INHERITED property,
 			// so a hard `visible !important` here would also out-vote an ancestor that
-			// hides a whole subtree that way — a closed tab panel, an `invisible`
-			// wrapper, a popover on its way out — and every consumer of this wrapper
+			// hides a whole subtree that way, a closed tab panel, an `invisible`
+			// wrapper, a popover on its way out, and every consumer of this wrapper
 			// would start showing through them. Inheriting overrides only the
 			// library's own inline value and leaves the page's intent intact.
 			className={cn(
@@ -263,7 +263,7 @@ export function MetalEdge({
 			)}
 			// The wandering halo is tuned for a pill-sized button; over a card it
 			// stops reading as a glow around an edge and becomes a wash across the
-			// whole face. The shader ring — the part that IS the border — still
+			// whole face. The shader ring (the part that IS the border) still
 			// renders.
 			disableGlow
 			paused={paused && warm}
@@ -272,7 +272,7 @@ export function MetalEdge({
 			shaderScale={small ? METAL_SHADER_SCALE_SMALL : METAL_SHADER_SCALE}
 			strength={METAL_STRENGTH}
 			// PINNED to the dark tuning, whatever the page theme is. `metal-fx`
-			// ships a light tuning that is a near-white chrome — correct on a dark
+			// ships a light tuning that is a near-white chrome, correct on a dark
 			// page, invisible on a white one, which is exactly where every consumer
 			// of this wrapper renders. Pinning is also what makes the ring the SAME
 			// object everywhere: one edge, one look, in both schemes, rather than a
@@ -282,7 +282,7 @@ export function MetalEdge({
 		>
 			{/* The ring gutter, and the whole reason this wrapper exists rather than
 			    calling `MetalFx` directly. The library paints its ring at the EDGE of
-			    the host box, UNDER the host's content — which is how a bare button,
+			    the host box, UNDER the host's content, which is how a bare button,
 			    whose background it strips, shows the ring through itself. Anything
 			    with a fill of its own (a card face, a `bg-muted` tile, an input)
 			    covers the band completely and reads as having no ring at all. A
@@ -292,7 +292,7 @@ export function MetalEdge({
 			    `borderRadius - ringPx` so the two stay concentric. */}
 			{/* `text-foreground` re-establishes the app's own ink inside the ring.
 			    `metal-fx` sets a text colour on its host to match the preset's
-			    theme, and this wrapper pins that theme to dark for every consumer —
+			    theme, and this wrapper pins that theme to dark for every consumer,
 			    so without this the content inside a ring inherited near-white text.
 			    On the light waitlist screen that made the invite link and the handle
 			    field read as empty: the text was there, in white, on a pale fill.

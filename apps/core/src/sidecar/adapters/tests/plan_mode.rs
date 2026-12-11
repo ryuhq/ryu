@@ -18,11 +18,11 @@ fn plan_mode_sentinel_leads_the_user_message_on_both_roads() {
     let message = apply_plan_mode_sentinel("add a health endpoint".to_owned(), Some(&cfg));
     let sentinel = crate::pi_config::plan_mode_sentinel(true);
 
-    // Road 1 — turn 2+, where Core sends this string raw as the turn delta.
+    // Road 1: turn 2+, where Core sends this string raw as the turn delta.
     // The token must be the first line of the whole text, on its own.
     assert_eq!(message, format!("{sentinel}\nadd a health endpoint"));
 
-    // Road 2 — turn 1, where the same string is the tail of a composed prompt
+    // Road 2: turn 1, where the same string is the tail of a composed prompt
     // carrying a preamble and short-term context. The token must then be the
     // first line of the FINAL `\n\n` block. Building the real prompt is what
     // proves one edit covers both roads.
@@ -47,7 +47,7 @@ fn plan_mode_sentinel_leads_the_user_message_on_both_roads() {
 #[test]
 fn plan_mode_sentinel_absent_unless_the_pill_says_on() {
     let untouched = "just do it".to_owned();
-    // No config at all — the overwhelmingly common turn.
+    // No config at all, the overwhelmingly common turn.
     assert_eq!(apply_plan_mode_sentinel(untouched.clone(), None), untouched);
     // Config present but carrying other agent-reported options only.
     let others = std::collections::HashMap::from([
@@ -65,7 +65,7 @@ fn plan_mode_sentinel_absent_unless_the_pill_says_on() {
         apply_plan_mode_sentinel(untouched.clone(), Some(&plan_config("off"))),
         untouched
     );
-    // An unrecognised value is not "on" — fail towards the normal path.
+    // An unrecognised value is not "on", fail towards the normal path.
     assert_eq!(
         apply_plan_mode_sentinel(untouched.clone(), Some(&plan_config("ON"))),
         untouched,
@@ -78,8 +78,8 @@ fn plan_mode_sentinel_is_not_always_in_the_final_block() {
     // The case that says why the receiving hook has to search the `\n\n`
     // blocks FROM THE END rather than test only the last one: a first message
     // with a blank line of its own pushes the sentinel's block into the middle
-    // of the composed prompt. Nothing on this side can prevent that — the
-    // user's own text is what carries the blank line — so this test exists to
+    // of the composed prompt. Nothing on this side can prevent that, the
+    // user's own text is what carries the blank line, so this test exists to
     // pin the shape the extension must cope with, and to fail loudly if the
     // producer is ever changed to append the token instead of prepending it.
     let cfg = plan_config(acp::PLAN_MODE_ON);

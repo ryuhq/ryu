@@ -158,7 +158,6 @@ function TreeRow({
 							!row.expanded && "-rotate-90 rtl:rotate-90"
 						)}
 						icon={ArrowDown01Icon}
-						strokeWidth={2}
 					/>
 				</button>
 			) : (

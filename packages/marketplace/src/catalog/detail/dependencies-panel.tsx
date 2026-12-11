@@ -27,8 +27,8 @@ export function hasDependencies(
 /**
  * The Dependencies tab: what must be present for this plugin to work.
  *
- * Three different kinds of dependency live here on purpose — other plugins, the
- * permissions it needs granted, and the Core version it needs — because from the
+ * Three different kinds of dependency live here on purpose, other plugins, the
+ * permissions it needs granted, and the Core version it needs, because from the
  * reader's side they are the same question: what else does installing this drag
  * in?
  */
@@ -45,7 +45,7 @@ export function DependenciesPanel({
 	 *  The plain-English grant LABEL and DESCRIPTION are never gated by this.
 	 *  `grant-labels.ts` exists so a non-technical user understands what they are
 	 *  approving, and hiding that from the least-technical audience would be a
-	 *  security regression dressed as simplification — only the identifier goes. */
+	 *  security regression dressed as simplification, only the identifier goes. */
 	showTechnical?: boolean;
 }) {
 	const tl = useLiteralMessages();
@@ -61,7 +61,7 @@ export function DependenciesPanel({
 	return (
 		<div className="flex flex-col gap-6">
 			{/* Resolves the declared ids into the tree Core walks, with each entry's
-			    live install/enable state when the host can supply it — see
+			    live install/enable state when the host can supply it, see
 			    dependency-graph.tsx. Renders nothing when nothing is declared. */}
 			<RequiredPluginsSection
 				apps={apps}

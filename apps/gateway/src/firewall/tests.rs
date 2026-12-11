@@ -91,7 +91,7 @@ fn default_policy_is_block() {
 }
 
 /// A request carrying ONLY a bare secret (no PII, no injection) is detected by
-/// the inbound scan — the precondition for the `Sanitize` policy to
+/// the inbound scan, the precondition for the `Sanitize` policy to
 /// redact it before egress. Prior to this, `scan_inbound` scanned injection +
 /// PII only, so a secret-only prompt slipped through unredacted even under
 /// Sanitize (the leak this flip closes).

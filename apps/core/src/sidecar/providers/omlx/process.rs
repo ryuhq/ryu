@@ -3,8 +3,8 @@
 //! Spawns `omlx serve --model-dir <dir>` (the documented headless invocation)
 //! and forwards stdout/stderr to tracing. oMLX is a **multi-model** server: it
 //! discovers LLMs / VLMs / embedding models from subdirectories of `--model-dir`
-//! and the client selects one via the request `model` field (like Ollama), so —
-//! unlike mlx-lm / mlx-vlm / vLLM — there is no single `--model` to bind.
+//! and the client selects one via the request `model` field (like Ollama), so,
+//! unlike mlx-lm / mlx-vlm / vLLM, there is no single `--model` to bind.
 //!
 //! oMLX binds **port 8000 by default** (== vLLM's port). That collision is
 //! intentional and safe: oMLX and vLLM are both swappable *resident* chat engines
@@ -29,7 +29,7 @@ use crate::sidecar::providers::held_child::HeldChild;
 use crate::sidecar::providers::readiness::ReadinessChild;
 use crate::win_process::NoWindow;
 
-/// oMLX's default loopback port (documented). Shared with vLLM by design — the
+/// oMLX's default loopback port (documented). Shared with vLLM by design, the
 /// two are mutually-exclusive residents (see module docs).
 pub const DEFAULT_PORT: u16 = 8000;
 

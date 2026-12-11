@@ -99,8 +99,8 @@ export function appUpdateErrorSentence(
 
 /**
  * One translated sentence for an updater failure. A coded native rejection
- * (`update_error.rs`) maps to its own sentence; anything else — an older
- * build's English string, a plugin or JS error, JSON or socket text — is logged
+ * (`update_error.rs`) maps to its own sentence; anything else, an older
+ * build's English string, a plugin or JS error, JSON or socket text, is logged
  * and replaced by the localized `fallback`, so raw text never reaches a toast.
  */
 export function updateErrorSentence<TError>(

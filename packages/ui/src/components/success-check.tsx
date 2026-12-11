@@ -7,7 +7,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
  * transitions.dev "success check" (10) as a React primitive.
  *
  * The icon fades in, rotates upright, settles with a Y-bob and draws its stroke
- * — the confirmation beat on terminal success pages (device activated, email
+ * the confirmation beat on terminal success pages (device activated, email
  * verified, payment complete). Appear only: success states are persistent, so
  * there is no exit transition. Honors prefers-reduced-motion via the shared
  * guard in globals.css, which rests the icon visible and fully drawn.
@@ -21,7 +21,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 interface SuccessCheckProps {
 	/** Custom icon markup. Defaults to a stroked check mark in currentColor. */
 	children?: ReactNode;
-	/** Sizes the wrapper — the default icon fills it (e.g. `"size-10"`). */
+	/** Sizes the wrapper: the default icon fills it (e.g. `"size-10"`). */
 	className?: string;
 }
 

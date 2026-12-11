@@ -27,7 +27,7 @@ pub(crate) async fn build_widget_event(
     // routes through the single manifest-gated resolver. `contributes.widgets[]`
     // is the source of record for WHETHER a tool may render; the `_meta`/apps
     // discovery only supplies the binding DETAIL it returns on Allow. A tool whose
-    // owning (enabled) plugin lacks the `widget:render` grant is refused here —
+    // owning (enabled) plugin lacks the `widget:render` grant is refused here,
     // its result is still delivered as text, so refusal never breaks the turn.
     let binding = match mcp.widget_promotion_or_log(tool_id).await {
         Some(binding) => binding,
@@ -79,7 +79,7 @@ pub(crate) async fn build_widget_event(
     )?;
 
     // The WIDGET channel: `structuredContent` → `toolOutput`, `_meta` minus
-    // `ryu/widget` → `toolResponseMetadata`. Delivered RAW — see
+    // `ryu/widget` → `toolResponseMetadata`. Delivered RAW, see
     // [`widget_payload`] for why, and for the trace proving the model edge stays
     // neutralized.
     let (tool_output, meta) = widget_payload(typed);
@@ -109,7 +109,7 @@ pub(crate) async fn build_widget_event(
         // `_meta` the server-side asset proxy uses as its authoritative allowlist
         // (`server::widgets::parse_resource_domains`). Threading it here is what
         // lights the governed CSP-widen + asset-rewrite path on the client; empty
-        // ⇒ the CSP stays fully locked. One parse, reused — no forked allowlist.
+        // ⇒ the CSP stays fully locked. One parse, reused, no forked allowlist.
         resource_domains: resource
             .meta
             .as_ref()
@@ -123,7 +123,7 @@ pub(crate) async fn build_widget_event(
 /// Core-internal `ryu/widget` binding key). Missing `structuredContent` → `Null`;
 /// missing `_meta` → `{}`.
 ///
-/// # The widget payload is delivered RAW — and that is deliberate. Do not "fix" it.
+/// # The widget payload is delivered RAW, and that is deliberate. Do not "fix" it.
 ///
 /// This value is **presentation data**, not model context. It is handed to a
 /// widget rendering inside a null-origin, CSP-locked, sandboxed iframe and is
@@ -131,7 +131,7 @@ pub(crate) async fn build_widget_event(
 /// ([`untrusted::neutralize`]) is a *prompt-injection* defense: it exists so a
 /// poisoned tool result cannot impersonate the transcript once it re-enters the
 /// model. Applying it here bought nothing and corrupted every third-party widget
-/// — a title came through as
+/// a title came through as
 /// `<<<EXTERNAL_UNTRUSTED_CONTENT>>>Pizza Palace<<<END_EXTERNAL_UNTRUSTED_CONTENT>>>`
 /// and rendered the markers literally. (First-party in-process apps were exempt,
 /// which is why the corruption only ever showed on external servers.)
@@ -142,7 +142,7 @@ pub(crate) async fn build_widget_event(
 /// function:
 ///
 /// 1. **ACP model fold.** The bridge's `call_tool` stringifies the *original*
-///    `result` (not this payload — the two channels are separate values derived
+///    `result` (not this payload, the two channels are separate values derived
 ///    from the same result) and runs it through [`neutralize_external_result`]
 ///    before handing it to the agent. Still wrapped + template-token-stripped.
 /// 2. **Widget → `sendFollowUpMessage`.** Reaches the model as a user-looking
@@ -167,7 +167,7 @@ pub(crate) async fn build_widget_event(
 /// The OpenAI-compat chat tool loop (`adapters/mod.rs`, the
 /// `oai_messages.push({"role":"tool"…})` after `exec_chat_tool`) is the third
 /// model edge; it folds through [`neutralize_external_result`] too (gap closed
-/// 2026-07-23 — it used to re-enter raw).
+/// 2026-07-23, it used to re-enter raw).
 pub(super) fn widget_payload(typed: McpToolResult) -> (Value, Value) {
     let mut meta = typed
         .meta

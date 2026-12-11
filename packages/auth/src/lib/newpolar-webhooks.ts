@@ -174,13 +174,49 @@ function legacyRefundWithUnknownReason(
 }
 
 /**
+ * Standard Webhooks check of a `whsec_` secret: the HMAC key is the base64
+ * decoded suffix. Returns the verified payload, or null when the delivery
+ * does not verify with that key or the suffix is not base64 at all. In both
+ * cases the caller goes on to the legacy key. Any other error is thrown: it
+ * comes after the signature matched.
+ */
+function verifiedByStandardKey(
+	body: string | Buffer,
+	headers: PolarWebhookHeaders,
+	secret: string
+): { payload: unknown } | null {
+	let webhook: Webhook;
+	try {
+		webhook = new Webhook(secret);
+	} catch {
+		return null;
+	}
+	try {
+		return { payload: webhook.verify(body, headers) };
+	} catch (error) {
+		if (isVerificationError(error)) {
+			return null;
+		}
+		throw error;
+	}
+}
+
+/**
  * Verify and parse a Polar delivery.
  *
- * New Polar API webhook secrets are `whsec_` keys whose suffix is already the
- * Standard Webhooks base64 key. The SDK's `validateEvent` treats every secret as
- * UTF-8 text and base64-encodes it again, which invalidates non-UTF-8 Polar keys.
- * Keep that SDK path for legacy raw secrets and use the Standard Webhooks
- * verifier directly for the new format.
+ * Polar signs in one of two ways, and the secret's prefix does not say which.
+ * An endpoint whose secret was made on or after 8 September 2026 gets Standard
+ * Webhooks: the HMAC key is the base64 decoded suffix of the `whsec_` secret.
+ * An older endpoint keeps Polar's original scheme even when its secret starts
+ * with `whsec_`: the key is the UTF-8 bytes of the whole secret text, which is
+ * what the SDK's `validateEvent` builds.
+ *
+ * So a `whsec_` secret is tried as a Standard Webhooks key first, and when the
+ * delivery does not verify that way it is checked with the legacy key. A
+ * secret without the prefix only has the legacy key. Both keys come from the
+ * same secret, so a delivery passes only when its sender holds that secret,
+ * and both checks keep the five minute timestamp tolerance. The unified
+ * verification error is raised only when no key verifies the delivery.
  */
 export function validatePolarEvent(
 	body: string | Buffer,
@@ -188,14 +224,9 @@ export function validatePolarEvent(
 	secret: string
 ) {
 	if (secret.startsWith("whsec_")) {
-		try {
-			const payload = new Webhook(secret).verify(body, headers);
-			return parsePolarWebhookPayload(payload);
-		} catch (error) {
-			if (isVerificationError(error)) {
-				throw unifiedVerificationError(error);
-			}
-			throw error;
+		const verified = verifiedByStandardKey(body, headers, secret);
+		if (verified) {
+			return parsePolarWebhookPayload(verified.payload);
 		}
 	}
 

@@ -433,7 +433,7 @@ export function Village3dMinimap({
 				</g>
 			</g>
 			<circle
-				className="stroke-border"
+				className="stroke-track"
 				cx={center}
 				cy={center}
 				fill="none"
@@ -441,7 +441,7 @@ export function Village3dMinimap({
 				strokeWidth={2}
 			/>
 			<g transform={`translate(${center} 0)`}>
-				<circle className="fill-background stroke-border" r={7} />
+				<circle className="fill-background stroke-track" r={7} />
 				<text
 					className="fill-foreground font-sans font-semibold"
 					dominantBaseline="central"

@@ -16,7 +16,7 @@ export interface PassPalette {
  *
  * Read off a probe element rather than `getPropertyValue("--card")`, because
  * the raw custom property in this repo is an `oklch(...)` string that older
- * canvas implementations reject outright — and because the probe picks up
+ * canvas implementations reject outright, and because the probe picks up
  * whichever theme class is actually on the tree, so a card drawn while the app
  * is in dark mode comes out dark without being told.
  */
@@ -45,7 +45,7 @@ export function readPassPalette(host: HTMLElement): PassPalette {
 	return palette;
 }
 
-/** The face's own font stack — whatever the app actually loaded, not a guess. */
+/** The face's own font stack, whatever the app actually loaded, not a guess. */
 export function readPassFontFamily(host: HTMLElement): string {
 	return getComputedStyle(host).fontFamily || "system-ui, sans-serif";
 }
@@ -63,7 +63,7 @@ export const font = (
  *
  * Deliberately the same shape as the component: start at the ceiling, step down
  * by `FIT_STEP_PX` while the single line overruns, stop at the floor, and report
- * whether it still overruns there — which is the card's signal to wrap rather
+ * whether it still overruns there, which is the card's signal to wrap rather
  * than to shrink into the body copy.
  */
 export function fitFontSize(
@@ -108,7 +108,7 @@ export function fitFontSize(
 /**
  * `ctx.letterSpacing` is recent (Chrome 99, Safari 17.4). Where it is missing
  * the card loses `tracking-tight` on the name, which is a fraction of a pixel
- * per glyph — not worth a manual per-glyph draw to recover.
+ * per glyph, not worth a manual per-glyph draw to recover.
  */
 export function setTracking(ctx: CanvasRenderingContext2D, px: number): void {
 	if ("letterSpacing" in ctx) {
@@ -154,7 +154,7 @@ export function roundedRect(
 }
 
 /**
- * The body's box on the face, in DEVICE px — the ring gutter, then `p-7`.
+ * The body's box on the face, in DEVICE px, the ring gutter, then `p-7`.
  *
  * Every face on this shell is laid out against the same four edges, so they are
  * computed once here rather than re-derived per painter. `available` is the

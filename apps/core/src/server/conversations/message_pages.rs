@@ -21,7 +21,7 @@ impl ConversationStore {
     ) -> Result<Vec<StoredMessage>> {
         // Short-term-memory context assembly feeds the model plain text, so the
         // structured parts, metadata and the render-side interruption marker are
-        // intentionally not read here — only the reload paths decode them.
+        // intentionally not read here, only the reload paths decode them.
         fn recent_message_from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<StoredMessage> {
             Ok(StoredMessage {
                 id: row.get(0)?,

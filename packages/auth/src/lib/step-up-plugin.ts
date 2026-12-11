@@ -30,7 +30,7 @@ import {
  *
  * Deliberately NOT `getSessionFromCtx` alone. Better Auth's `runBeforeHooks`
  * collects each hook's returned context and applies it only AFTER the whole
- * before-phase, passing every hook the ORIGINAL context — so the `bearer`
+ * before-phase, passing every hook the ORIGINAL context, so the `bearer`
  * plugin's rewrite of `Authorization` into a session cookie is invisible to any
  * other before-hook, whatever the plugin order. A gate that relied on it would
  * resolve no session for the desktop, the CLI, Expo, or any token client, and
@@ -152,7 +152,7 @@ async function verifyHmac(
  * better-call's `getSignedCookie` on the cookie it writes.
  *
  * - `undefined`: the plugin leaves the request alone (no bearer scheme, empty
- *   token, or a dotted token whose signature does not verify — an unsigned
+ *   token, or a dotted token whose signature does not verify, an unsigned
  *   `<token>.x` or a JWT), so the endpoint runs as the request's own cookie.
  * - `null`: the plugin replaces the session cookie with a value no session can
  *   be read from, so the endpoint runs with no session.
@@ -324,11 +324,11 @@ async function resolveSessionId(ctx: HookContext): Promise<{
  * It is a PLUGIN rather than a `hooks.before` entry in the auth config, and that
  * is load-bearing. Better Auth composes the before-phase as
  * `[config.hooks.before, ...pluginBeforeHooks]` (`api/to-auth-endpoints.ts`), so
- * a config-level hook runs BEFORE every plugin — including `bearer`, whose whole
+ * a config-level hook runs BEFORE every plugin, including `bearer`, whose whole
  * job is to turn an `Authorization: Bearer …` header into the session cookie the
  * session lookup reads. From the config slot, `getSessionFromCtx` therefore
- * returns null for every non-browser caller — desktop, CLI, Expo, any
- * token-bearing client — and a gate that resolves no session has nothing to
+ * returns null for every non-browser caller, desktop, CLI, Expo, any
+ * token-bearing client, and a gate that resolves no session has nothing to
  * check and waves the request through. That failure is silent: the endpoint's
  * own error comes back and everything looks like it is working.
  *

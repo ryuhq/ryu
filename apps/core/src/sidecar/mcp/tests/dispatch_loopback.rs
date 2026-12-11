@@ -200,7 +200,7 @@ async fn derived_tool_dispatch_rejects_unknown_id() {
 }
 
 /// A registered derived id whose owner is not a live enabled manifest is refused
-/// too — fail-closed rather than dispatching with an empty grant set. An empty set
+/// too, fail-closed rather than dispatching with an empty grant set. An empty set
 /// is NOT "no grants" here: `ext_api::call_plan` unions the loopback egress grant
 /// in, so an empty set would still let the call through with no owner behind it.
 #[tokio::test]
@@ -222,7 +222,7 @@ async fn derived_tool_dispatch_refuses_when_the_owner_is_not_enabled() {
 
 /// The allowlist is enforced on the fully-qualified id, exactly as the self-API
 /// arm does it, so `allow:["ryu_ext"]` authorizes this plane the way
-/// `allow:["ryu_api"]` authorizes that one — and an unrelated allowlist denies
+/// `allow:["ryu_api"]` authorizes that one, and an unrelated allowlist denies
 /// BEFORE the route is even resolved.
 #[tokio::test]
 async fn derived_tool_dispatch_enforces_the_allowlist() {

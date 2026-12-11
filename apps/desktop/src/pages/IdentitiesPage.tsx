@@ -49,7 +49,7 @@ export default function IdentitiesPage({
 	const tl = useLiteralMessages();
 
 	// Detail pane: create form or a selected connection. The Identities sidebar
-	// section is the profile picker — this page no longer ships a left list.
+	// section is the profile picker, this page no longer ships a left list.
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 	const [showCreate, setShowCreate] = useState(initialNew);
 	const [profileFocusApplied, setProfileFocusApplied] = useState(false);

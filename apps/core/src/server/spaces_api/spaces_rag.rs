@@ -18,14 +18,14 @@ pub(in crate::server) struct CreateSpaceBody {
     #[serde(default)]
     pub(in crate::server) team_id: Option<String>,
     /// Which retrieval algorithm this Space uses: `"vector"` (default) or
-    /// `"graph"`. Optional — omitting it keeps every existing client on exactly the
+    /// `"graph"`. Optional, omitting it keeps every existing client on exactly the
     /// behaviour it had, falling through to the node-wide `rag_strategy` default,
     /// which itself defaults to `"vector"`.
     ///
     /// Typed as `Option<String>` rather than `Option<RetrievalMode>` on purpose: a
     /// serde enum would make an unknown spelling a 422 from the extractor with an
     /// opaque body. Parsing it by hand ([`spaces::RetrievalMode::parse`]) lets an
-    /// unknown value come back as a 400 that names the accepted spellings — the
+    /// unknown value come back as a 400 that names the accepted spellings, the
     /// alternative, a lenient parse, would create a *vector* Space for a caller who
     /// typed `"graphrag"` and report success.
     #[serde(default)]
@@ -127,15 +127,15 @@ pub(in crate::server) fn resolve_new_space_mode(
     requested: Option<&str>,
 ) -> Result<spaces::RetrievalMode, String> {
     // `load()`, not `from_env()`. `from_env` is `from_file_path(None)`, and
-    // `None.and_then(RegistryFile::load)` is `None` — it opens no file, ever. Built
+    // `None.and_then(RegistryFile::load)` is `None`, it opens no file, ever. Built
     // that way, `registry.json {"rag_strategy":"graph"}` was silently inert while
     // this function's own docstring, the resolver's, and the desktop client all
     // promised it worked; only `RYU_RAG_STRATEGY` did anything. `load()` is the
     // constructor the rest of Core's config-reading paths use
     // (`list_agents`, `list_agent_catalog`, `main.rs`, `sidecar::onboarding`).
     //
-    // Cost is one small file read per Space creation — a human-rate operation that
-    // already does a DB insert — and the upside is that an operator editing
+    // Cost is one small file read per Space creation, a human-rate operation that
+    // already does a DB insert, and the upside is that an operator editing
     // `registry.json` does not have to restart Core to be believed.
     let registry = crate::registry::ProviderRegistry::load();
     // `resolve_rag_strategy` treats `Some("")` as absent, so this flag matches its
@@ -152,8 +152,8 @@ pub(in crate::server) fn resolve_new_space_mode(
 /// `registry::tests`, which mutate the same vars under their own lock. That reason
 /// no longer applies: `registry::lock_registry_env` is `pub(crate)` under
 /// `cfg(test)` precisely so the test below can take *that* lock and drive the whole
-/// composition. Keep both levels of test — this one for the branch matrix, the
-/// env-driven one for the wiring — because a pure-function test cannot notice the
+/// composition. Keep both levels of test, this one for the branch matrix, the
+/// env-driven one for the wiring, because a pure-function test cannot notice the
 /// handler building its registry with a constructor that reads no file.
 ///
 /// `resolved` is whatever `resolve_rag_strategy` returned; `from_caller` says
@@ -241,7 +241,7 @@ pub(in crate::server) async fn create_space(
     }
 }
 
-/// `POST /api/spaces/:id/name` — rename a user-created Space. The retrieval index
+/// `POST /api/spaces/:id/name`: rename a user-created Space. The retrieval index
 /// and every document remain unchanged; only the display name and timestamp move.
 #[utoipa::path(
     post,

@@ -10,7 +10,7 @@ export const MIN_BACKUP_PASSPHRASE_CHARS = 12;
 /** Profiles a copy can target.
  *
  *  Mirrors the non-release rows of `PROFILE_PORT_OFFSETS`
- *  (apps/core/src/profile.rs) — the profiles that have their own port offset, data
+ *  (apps/core/src/profile.rs), the profiles that have their own port offset, data
  *  dir and keychain slot. `release` is deliberately absent: copying INTO your
  *  primary profile is a restore, which belongs to Backup & restore where it is
  *  guarded accordingly. */

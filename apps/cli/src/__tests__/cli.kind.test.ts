@@ -5,7 +5,7 @@ import { z } from "zod";
 //
 // Two invariants are load-bearing here and each has a test that fails loudly if it
 // regresses: (1) the DEFAULT is "all", because both commands have always printed
-// apps and plugins together — narrowing the default would silently drop rows from
+// apps and plugins together, narrowing the default would silently drop rows from
 // scripts that predate `--kind`; (2) the predicate matches Core's `is_app` and the
 // desktop's split (explicit `type`, else a Companion runnable/kind), so a row is
 // labelled the same in the terminal as it is in the Store.
@@ -114,7 +114,7 @@ const baseEntry: CatalogEntry = {
 
 /** Catalog APP with Core's explicit `type` discriminator (the modern wire). Core
  *  does not declare `type` on core-client's CatalogEntry yet, so it is attached
- *  the same way the wire delivers it — as an extra field on the JSON object. */
+ *  the same way the wire delivers it, as an extra field on the JSON object. */
 const catalogApp = {
 	...baseEntry,
 	id: "whiteboard",
@@ -145,7 +145,7 @@ const sampleRecord: AppRecord = {
 	version: "1.0.0",
 };
 
-/** A CoreApi whose every method rejects — override just the one under test. */
+/** A CoreApi whose every method rejects, override just the one under test. */
 function stubApi(overrides: Partial<CoreApi> = {}): CoreApi {
 	const notCalled = () => Promise.reject(new Error("unexpected CoreApi call"));
 	return {
@@ -170,7 +170,7 @@ const bothEntries = () => Promise.resolve([catalogApp, catalogPlugin]);
 test("catalogEntryKind prefers Core's explicit type discriminator", () => {
 	expect(catalogEntryKind(catalogApp)).toBe("app");
 	expect(catalogEntryKind(catalogPlugin)).toBe("plugin");
-	// An explicit "plugin" wins even when the legacy kinds say companion — the
+	// An explicit "plugin" wins even when the legacy kinds say companion, the
 	// same precedence the desktop/marketplace helper applies.
 	const conflicted = {
 		...baseEntry,
@@ -313,7 +313,7 @@ test("search <query> --kind: the query and the kind filter compose", async () =>
 		api: stubApi({ fetchAppsCatalog: bothEntries }),
 	});
 	expect(code).toBe(0);
-	// "draw" matches the whiteboard's tag, but it is an app — so nothing survives.
+	// "draw" matches the whiteboard's tag, but it is an app, so nothing survives.
 	expect(cap.out()).toContain("No matching plugins.");
 });
 

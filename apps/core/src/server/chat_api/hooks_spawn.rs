@@ -69,9 +69,9 @@ pub(in crate::server) fn spawn_action_hooks(
 /// another turn into the SAME response (the server-side goal loop), capped at
 /// [`crate::plugin_host::MAX_CONTINUE_TURNS`]. When no hook plugins are enabled
 /// (or the sandbox backend is absent, or this is a background / non-persisted /
-/// no-conversation turn) the inner stream is returned unwrapped — zero overhead
+/// no-conversation turn) the inner stream is returned unwrapped, zero overhead
 /// on the hot path.
-/// The conversation a turn should be driven durably for — see
+/// The conversation a turn should be driven durably for, see
 /// [`crate::sidecar::adapters::durable_turn`]. Only persisted turns qualify: an
 /// ephemeral turn has nothing to resume or recover, so it stays bound to the
 /// connection that asked for it.

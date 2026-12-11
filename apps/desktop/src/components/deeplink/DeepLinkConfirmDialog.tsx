@@ -51,7 +51,7 @@ import {
 // Confirmation surface for an inbound `ryu://` deep link. This dialog is the
 // security boundary: a link from any website can request an install/switch, but
 // nothing happens until the user confirms here. Installs go through Core's
-// verified, source-pinned download path — the link never picks the registry.
+// verified, source-pinned download path, the link never picks the registry.
 export function DeepLinkConfirmDialog() {
 	const { confirmSkillSetChange, installCatalogSkill } =
 		useSkillDistributionFlow();
@@ -90,7 +90,7 @@ export function DeepLinkConfirmDialog() {
 		token: installNode.token ?? null,
 		userJwt: installNode.userJwt ?? null,
 	};
-	// True when the link named a node we do not have — say so rather than
+	// True when the link named a node we do not have, say so rather than
 	// silently installing somewhere the user did not pick.
 	const hintUnresolved = Boolean(hintedUrl) && hintedNode === undefined;
 	const modelId = intent?.kind === "model" ? intent.id : undefined;
@@ -167,7 +167,7 @@ export function DeepLinkConfirmDialog() {
 					);
 				}
 				await installModelFile(target, intent.id, quant.filename);
-				// The user clicked a model link to *use* it — switch as well so the
+				// The user clicked a model link to *use* it, switch as well so the
 				// freshly installed weights become the served model. Best-effort:
 				// the install already succeeded, so a switch hiccup isn't fatal.
 				const res = await setActiveModel(target, intent.id).catch(() => null);

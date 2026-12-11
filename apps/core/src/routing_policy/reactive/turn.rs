@@ -9,7 +9,7 @@ pub enum FailureKind {
     RateLimited,
     /// Anything else. Still worth a look on the ACP plane, where the vendor CLI
     /// reports a cap as an ordinary error, but never on its own a reason to
-    /// reroute — [`super::decide`] confirms against the windows either way.
+    /// reroute, [`super::decide`] confirms against the windows either way.
     Other,
 }
 
@@ -28,7 +28,7 @@ pub struct TurnFailure {
     /// This is recorded as a flag at the emit sites, never inferred from the
     /// byte stream: `error_ui_lines` is three lines and there is preamble, so
     /// counting is unreliable in exactly the direction that double-renders a
-    /// half-written answer. A retry is only safe when this is false — which is
+    /// half-written answer. A retry is only safe when this is false, which is
     /// the case that matters, because a vendor cap arrives as a banner at
     /// session start, before any content.
     pub emitted_content: bool,
@@ -65,14 +65,14 @@ impl TurnWatch {
         ))))
     }
 
-    /// Whether anyone is listening — lets a hot path skip the work entirely.
+    /// Whether anyone is listening, lets a hot path skip the work entirely.
     pub fn is_armed(&self) -> bool {
         self.0.is_some()
     }
 
     /// Record that assistant content (a text delta or a tool row) has reached
     /// the client. Called at the emit sites rather than inferred from the byte
-    /// stream — see [`TurnFailure::emitted_content`].
+    /// stream, see [`TurnFailure::emitted_content`].
     pub fn mark_content(&self) {
         let Some(state) = &self.0 else { return };
         if let Ok(mut state) = state.lock() {
@@ -152,8 +152,8 @@ pub enum FrameAction {
 /// frames the client needed or double-renders a half-written answer, and neither
 /// shows up in a test of [`super::decide`].
 ///
-/// The gate is monotonic — once content has been seen it never goes back to
-/// holding — which is what bounds the buffer to the preamble rather than to the
+/// The gate is monotonic, once content has been seen it never goes back to
+/// holding, which is what bounds the buffer to the preamble rather than to the
 /// size of an answer.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct FrameGate {

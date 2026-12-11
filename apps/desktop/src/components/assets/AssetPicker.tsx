@@ -1,6 +1,6 @@
 // apps/desktop/src/components/assets/AssetPicker.tsx
 //
-// A shared asset-insertion dialog with three tabs — Icons (Iconify: Lucide +
+// A shared asset-insertion dialog with three tabs, Icons (Iconify: Lucide +
 // Hugeicons + 148 more sets), Logos (SVGL brand marks), and GIFs (Core proxy).
 // This legacy Desktop component currently has no production caller. The Canvas
 // satellite owns its own picker in apps-store/canvas/ui/src/AssetPicker.tsx.
@@ -68,7 +68,7 @@ function Tile({
 		<TitleTooltip content={label}>
 			<button
 				aria-label={label}
-				className="flex aspect-square items-center justify-center overflow-hidden rounded-lg border border-border bg-muted/30 p-2 transition-colors hover:border-primary hover:bg-muted"
+				className="flex aspect-square items-center justify-center overflow-hidden rounded-lg bg-muted/60 p-2 transition-colors hover:bg-muted"
 				onClick={onClick}
 				type="button"
 			>
@@ -302,7 +302,7 @@ export function AssetPicker({
 												{gifs.map((hit) => (
 													<button
 														aria-label={hit.title}
-														className="overflow-hidden rounded-lg border border-border transition-colors hover:border-primary"
+														className="overflow-hidden rounded-lg bg-muted transition-opacity hover:opacity-85"
 														key={hit.id}
 														onClick={() => pickGif(hit)}
 														type="button"

@@ -100,7 +100,7 @@ export const MEMORY_SCOPE_LABELS = {
  * The scope levels in everyday words.
  *
  * "Node" is the one that actually blocks a reader. It is Ryu's term for one
- * installation — this laptop, or a cloud machine you added — and it is the word
+ * installation (this laptop, or a cloud machine you added) and it is the word
  * used everywhere in the product's own plumbing, so it stays as the technical
  * label. But a person deciding where a remembered fact should live is choosing
  * "everywhere I go" versus "only here", and "Node" answers neither question. The
@@ -135,7 +135,7 @@ export const MEMORY_CATEGORY_LABELS = {
  * can remember, and three of them ("Domain knowledge", "Directive", "Procedure")
  * read as a taxonomy rather than as a choice. A user filing something they told
  * their assistant is picking between "a fact about me", "a rule to follow" and
- * "the steps for doing something" — so friendly mode says that. The technical
+ * "the steps for doing something", so friendly mode says that. The technical
  * names stay reachable for anyone matching them against the API's category values.
  */
 export const MEMORY_CATEGORY_FRIENDLY_LABELS = {
@@ -283,8 +283,8 @@ export interface MemorySettings {
  * memory would DOWNGRADE it to private user scope. Widening the union is now
  * enough to keep that from happening again.
  *
- * An unknown scope still falls back to `"user"` — the narrowest, most private
- * level — so a value from a newer node fails closed rather than being displayed
+ * An unknown scope still falls back to `"user"`, the narrowest, most private
+ * level, so a value from a newer node fails closed rather than being displayed
  * as more widely shared than it is.
  */
 function toScope(value: string | undefined): MemoryScope {

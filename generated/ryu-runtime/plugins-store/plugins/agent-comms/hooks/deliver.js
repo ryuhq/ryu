@@ -10,7 +10,7 @@
 // `ctx.agent_id` is server-derived, so "whose mail is this" is answered by Core,
 // not by a model. The tools can WRITE to any agent's inbox (a message names its
 // recipient, and a forged `from` is visible impersonation inside a message body)
-// but nothing lets one agent READ another's — a spoofable read is somebody else's
+// but nothing lets one agent READ another's, a spoofable read is somebody else's
 // mailbox, which is a different class of mistake.
 //
 // It runs on every turn with no `match` pre-gate, because there is no cheap
@@ -30,7 +30,7 @@ if (!AGENT_ID.test(me)) {
 // Hop context is scoped to the user turn that delivered the mail. A turn that
 // injects nothing is the user's own turn, so a send from it must start a fresh
 // chain at hop 1 rather than inherit the depth of mail answered earlier in the
-// same conversation. Clear only the hop key — never the inbox — and read first
+// same conversation. Clear only the hop key (never the inbox) and read first
 // so the common no-mail turn stays a single extra read, not a write.
 const hopKey = ctx.conversation_id
 	? `hops.conv:${encodeURIComponent(ctx.conversation_id)}`

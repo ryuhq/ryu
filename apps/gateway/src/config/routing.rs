@@ -62,7 +62,7 @@ pub struct RoutingConfig {
     /// chain is stably sorted by tier so a rate-limited/failed primary demotes
     /// down the cost ladder instead of round-robining at random. Absent entries
     /// default to tier 0. Empty map (the default) preserves the flat
-    /// `fallback_chain` order exactly — nothing hardcoded.
+    /// `fallback_chain` order exactly, nothing hardcoded.
     #[serde(default)]
     pub provider_tiers: HashMap<ProviderId, u8>,
 

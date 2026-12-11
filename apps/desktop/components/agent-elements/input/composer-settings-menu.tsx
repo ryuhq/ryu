@@ -100,6 +100,7 @@ function ComposerSettingsMenuContent({
 	// `composeTriggerSummary`, kept pure in @ryu/blocks so the rules are testable
 	// without a renderer. Everything here is the rendering of its verdict.
 	const summary = visibleSections
+		.filter((section) => section.inTrigger !== false)
 		.map((section) => {
 			const loading = isLoadingEmpty(section);
 			const name = loading ? tl("Detecting…") : activeItemName(section);
@@ -206,7 +207,7 @@ function ComposerSettingsMenuContent({
 						/>
 					}
 				>
-					<span className="composer-settings-trigger-content flex min-w-0 items-center gap-1 truncate font-medium">
+					<span className="composer-settings-trigger-content flex min-w-0 items-center gap-1.5 truncate">
 						{leading}
 						{compact ? (
 							// Compact mode keeps the agent identity plus the two settings that
@@ -232,21 +233,18 @@ function ComposerSettingsMenuContent({
 											{segment.loading ? (
 												<HugeiconsIcon
 													className={cn(
+														"size-4",
 														"shrink-0 text-muted-foreground",
 														animationsEnabled && "animate-spin"
 													)}
 													icon={Loading03Icon}
-													size={13}
-													strokeWidth={2}
 												/>
 											) : (
 												deco && (
 													<HugeiconsIcon
 														aria-hidden="true"
-														className={cn("shrink-0", deco.className)}
+														className={cn("size-4 shrink-0", deco.className)}
 														icon={deco.icon}
-														size={13}
-														strokeWidth={2}
 													/>
 												)
 											)}
@@ -303,22 +301,19 @@ function ComposerSettingsMenuContent({
 										{loading ? (
 											<HugeiconsIcon
 												className={cn(
+													"size-4",
 													"shrink-0 text-muted-foreground",
 													animationsEnabled && "animate-spin"
 												)}
 												icon={Loading03Icon}
-												size={13}
-												strokeWidth={2}
 											/>
 										) : (
 											deco && (
 												<HugeiconsIcon
 													aria-hidden="true"
-													className={cn("shrink-0", deco.className)}
+													className={cn("size-4 shrink-0", deco.className)}
 													data-composer-mode-icon="true"
 													icon={deco.icon}
-													size={13}
-													strokeWidth={2}
 												/>
 											)
 										)}
@@ -350,9 +345,8 @@ function ComposerSettingsMenuContent({
 						)}
 					</span>
 					<HugeiconsIcon
-						className="shrink-0 text-muted-foreground"
+						className="shrink-0 text-muted-foreground size-3.5"
 						icon={ArrowDown01Icon}
-						size={12}
 					/>
 				</DropdownMenuTrigger>
 			)}
@@ -382,12 +376,11 @@ function ComposerSettingsMenuContent({
 									<div className="text-(length:--text-detail) flex items-center gap-2 px-2.5 py-2 text-muted-foreground">
 										<HugeiconsIcon
 											className={cn(
+												"size-4",
 												"shrink-0",
 												animationsEnabled && "animate-spin"
 											)}
 											icon={Loading03Icon}
-											size={14}
-											strokeWidth={2}
 										/>
 										<span>Detecting available options…</span>
 									</div>
@@ -412,20 +405,17 @@ function ComposerSettingsMenuContent({
 											{loadingEmpty ? (
 												<HugeiconsIcon
 													className={cn(
+														"size-4",
 														"shrink-0",
 														animationsEnabled && "animate-spin"
 													)}
 													icon={Loading03Icon}
-													size={14}
-													strokeWidth={2}
 												/>
 											) : (
 												activeDeco && (
 													<HugeiconsIcon
-														className="shrink-0"
+														className="shrink-0 size-4"
 														icon={activeDeco.icon}
-														size={14}
-														strokeWidth={2}
 													/>
 												)
 											)}

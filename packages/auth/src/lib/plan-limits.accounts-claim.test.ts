@@ -23,7 +23,11 @@ describe("ryu_limits.accountsPerProvider", () => {
 		registerCoreLimitsPlanResolver(async () => ({ plan: null, seats: 0 }));
 		registerCoreLimitsUserPlanResolver(async () => null);
 		const claim = await resolveCoreLimitsClaim("org-1", 50, "user-1");
-		expect(claim).toEqual({ accountsPerProvider: FREE, boxConcurrency: 1 });
+		expect(claim).toEqual({
+			accountsPerProvider: FREE,
+			boxConcurrency: 1,
+			sites: 1,
+		});
 		expect(FREE).toBe(10);
 	});
 
@@ -38,6 +42,7 @@ describe("ryu_limits.accountsPerProvider", () => {
 		expect(claim).toEqual({
 			accountsPerProvider: LICENSED,
 			boxConcurrency: 1,
+			sites: 3,
 		});
 		expect(seen).toEqual(["user-1"]);
 		expect(LICENSED).toBe(50);
@@ -45,6 +50,7 @@ describe("ryu_limits.accountsPerProvider", () => {
 			[CORE_LIMITS_CLAIM]: {
 				accountsPerProvider: LICENSED,
 				boxConcurrency: 1,
+				sites: 3,
 			},
 			sub: "user-1",
 		});
@@ -68,9 +74,9 @@ describe("ryu_limits.accountsPerProvider", () => {
 		registerCoreLimitsPlanResolver(async () => ({ plan: "teams", seats: 3 }));
 		registerCoreLimitsUserPlanResolver(async () => "desktop-license");
 		const claim = await resolveCoreLimitsClaim(null, 50, "user-1");
-		expect(claim).toEqual({ accountsPerProvider: LICENSED });
+		expect(claim).toEqual({ accountsPerProvider: LICENSED, sites: 3 });
 		expect(withCoreLimitsClaim({ sub: "user-1" }, claim)).toEqual({
-			[CORE_LIMITS_CLAIM]: { accountsPerProvider: LICENSED },
+			[CORE_LIMITS_CLAIM]: { accountsPerProvider: LICENSED, sites: 3 },
 			sub: "user-1",
 		});
 	});
@@ -111,6 +117,7 @@ describe("ryu_limits.accountsPerProvider", () => {
 		expect(await resolveCoreLimitsClaim("org-1")).toEqual({
 			accountsPerProvider: LICENSED,
 			boxConcurrency: 4,
+			sites: 3,
 		});
 	});
 });

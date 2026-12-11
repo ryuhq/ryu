@@ -26,7 +26,7 @@ pub(super) fn tool_and_data_scopes() -> Vec<String> {
         // `ghost`, `shadow`). `mcp` is a RESERVED namespace (the MCP tool plane
         // is a host primitive, and `mcp:<name>` names someone else's server), so
         // the owner-scoped rule never covers these even for a plugin whose id IS
-        // the server name — each needs its own exact entry here. Without them a
+        // the server name, each needs its own exact entry here. Without them a
         // runtime disable→re-enable (which re-runs
         // `/v1/grants/validate` with the app's full declared grant set) is denied
         // with GrantsDenied. Swappable via the `RYU_MARKETPLACE_GRANT_ALLOWLIST`
@@ -38,18 +38,18 @@ pub(super) fn tool_and_data_scopes() -> Vec<String> {
         // `@ryu/news` and `@ryu/tuition` are apps rather than plugins, but they hit
         // the same rule for the same reason: each declares its OWN server in
         // `mcp_servers` (`news`, `tuition`) and grants itself `mcp:<that server>`.
-        // Owning the server does not help — `mcp` is reserved, so the owner-scoped
+        // Owning the server does not help, `mcp` is reserved, so the owner-scoped
         // rule skips it and the exact string has to be here or a disable→re-enable
         // is denied with GrantsDenied.
         "mcp:news",
         "mcp:tuition",
         // `@ryu/rlm` (the Automated Reasoning app) is the same case again: it declares
         // its own `rlm` server in `mcp_servers` and grants itself `mcp:rlm`. Reserved
-        // namespace, so owning the server buys nothing — the exact entry is what keeps
+        // namespace, so owning the server buys nothing, the exact entry is what keeps
         // its disable→re-enable from failing with GrantsDenied.
         "mcp:rlm",
         // `exa` is a declarative `http` plugin (fixtures/exa.manifest.json), so it
-        // declares an egress grant, not an `mcp:<name>` server grant — its enable
+        // declares an egress grant, not an `mcp:<name>` server grant, its enable
         // path validates this exact scope instead.
         "tool:http-egress:api.exa.ai",
         // Exa's PUBLIC MCP endpoint, which needs no API key. `exa` is the one search
@@ -59,7 +59,7 @@ pub(super) fn tool_and_data_scopes() -> Vec<String> {
         "tool:http-egress:mcp.exa.ai",
         // The other BYOK providers of the swappable web layers, same shape as `exa`:
         // declarative `http` plugins whose only grant is egress to one vendor host.
-        // Each needs its OWN exact entry — `tool:http-egress:<host>` names a remote
+        // Each needs its OWN exact entry, `tool:http-egress:<host>` names a remote
         // host, not the plugin's own namespace, so the owner-scoped rule never
         // covers it. Omitting one does not fail at install; it fails later, on the
         // disable→re-enable path that re-validates the full declared grant set, with
@@ -71,22 +71,27 @@ pub(super) fn tool_and_data_scopes() -> Vec<String> {
         "tool:http-egress:scrape.serper.dev",
         // DeepSeek serves search and fetch from one host, so one exact entry.
         "tool:http-egress:api.deepseek.com",
+        // `cloudflare-search` calls the Cloudflare Web Search API on the one host
+        // the whole Cloudflare API shares. The grant names the host only; what the
+        // request can do there is bounded by the manifest's fixed path and by the
+        // user's own API token, which the plugin asks to be read-only.
+        "tool:http-egress:api.cloudflare.com",
         // `parallel` serves `web.search` from two hosts, not one: the keyed Search
         // API (`api.parallel.ai`) and the keyless free endpoint its binding falls
         // back to when RYU_PARALLEL_API_KEY is unset (`search.parallel.ai`). Two
-        // hosts, so two exact entries — one covers neither the other nor the
+        // hosts, so two exact entries, one covers neither the other nor the
         // re-enable path that validates the whole declared set.
         "tool:http-egress:api.parallel.ai",
         "tool:http-egress:search.parallel.ai",
         // `spidercloud` is the hosted half of the same engine the `spider` CLI plugin
         // shells out to, and the second `web.crawl` provider. It is a declarative
         // `http` plugin, so it needs an egress entry here even though its CLI sibling
-        // is covered by the owner-exclusive `tool:command:spider` — the two grants name different
+        // is covered by the owner-exclusive `tool:command:spider`, the two grants name different
         // things and neither implies the other.
         "tool:http-egress:api.spider.cloud",
         // `mem0` is the same shape, for the swappable `memory` layer rather than a
         // web one: a declarative `http` plugin whose only grant is egress to Mem0's
-        // single API host (`https://api.mem0.ai/` — the `servers` entry in Mem0's own
+        // single API host (`https://api.mem0.ai/`, the `servers` entry in Mem0's own
         // OpenAPI, covering both `/v3/memories/search/` and `/v1/memories/{id}/`).
         "tool:http-egress:api.mem0.ai",
         // `honcho` is the same shape again, and the first `memory` provider that
@@ -100,8 +105,8 @@ pub(super) fn tool_and_data_scopes() -> Vec<String> {
         // exec. Each is owner-exclusive to its first-party plugin instead (see
         // `OWNER_EXCLUSIVE_GRANTS`).
         // Ship-code-in-a-manifest, for BOTH an `inline_js` tool and a capability
-        // ADAPTER (the JS a layer provider ships when its shape — an async job API,
-        // a token vocabulary — is beyond what the declarative binding fields can
+        // ADAPTER (the JS a layer provider ships when its shape, an async job API,
+        // a token vocabulary, is beyond what the declarative binding fields can
         // express). Deliberately allowlisted rather than owner-scoped: an adapter is
         // grant-gated precisely so shipping code stays a visible, approvable act,
         // and a plugin self-approving it would defeat that.
@@ -118,7 +123,7 @@ pub(super) fn tool_and_data_scopes() -> Vec<String> {
         // `mcp` namespace: an app's OWN capability (`blueprint:review`) is approved by
         // the owner-scoped rule on a name match, but `mcp:<name>` names a SERVER, and
         // the rule refuses reserved namespaces "even for a plugin whose id IS the
-        // server name" — which is exactly the case here. So without this line
+        // server name", which is exactly the case here. So without this line
         // `enable_app` fails the whole app with GrantsDenied (it requires
         // `all_approved`, not a filtered subset), and the four MCP tools an agent
         // needs to publish a plan at all never exist. Swappable via the
@@ -136,7 +141,7 @@ pub(super) fn tool_and_data_scopes() -> Vec<String> {
         // Same rule, same reason: `@ryu/reasoning` declares `mcp:reasoning` and shipped
         // without this row, so `every_builtin_fixture_grant_is_allowlisted` has been red
         // and a disable→re-enable of that app fails with GrantsDenied. Every sidecar app
-        // with an `mcp_servers` block needs a line here — the owner-scoped rule will
+        // with an `mcp_servers` block needs a line here, the owner-scoped rule will
         // never approve a reserved namespace, however well the names match.
         "mcp:reasoning",
         // Expenses, Family, Places, and Research own MCP servers; the reserved

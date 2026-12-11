@@ -199,7 +199,7 @@ describe("DitherBanner — an item-declared banner outranks the derived wash", (
 
 describe("DitherBanner — the animated gradient degrades to a static paint", () => {
 	/** The minimum an author writes: the style token and nothing else. No
-	 *  `background`, no `colors`, no `imageUrl` — which is exactly the shape that
+	 *  `background`, no `colors`, no `imageUrl`, which is exactly the shape that
 	 *  used to fall through to the derived wash. */
 	const ANIMATED = { style: "animated-gradient" } as const;
 
@@ -223,7 +223,7 @@ describe("DitherBanner — the animated gradient degrades to a static paint", ()
 
 	test("`live` still paints the static background under the shader", () => {
 		// The floor an evicted or refused context falls back to. It is on the
-		// wrapper, so it survives whether or not the canvas ever mounts — and SSR
+		// wrapper, so it survives whether or not the canvas ever mounts, and SSR
 		// mounts no canvas either way.
 		const html = renderToStaticMarkup(<DitherBanner banner={ANIMATED} live />);
 		expect(html).toContain("linear-gradient");

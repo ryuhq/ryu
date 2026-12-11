@@ -58,7 +58,7 @@ export function classifyEgressLayer(
 	//
 	//    No switch, and the copy has to say where the control IS: Core writes
 	//    `x-ryu-routing` only from `apply()`, as `is_managed_or_gateway(&provider)`
-	//    — so this is decided by which provider the managed Pi is set to, and
+	//    so this is decided by which provider the managed Pi is set to, and
 	//    "off" has no meaning until you name the provider to go direct to. A
 	//    switch here would be a control Core cannot honour; a bare status with no
 	//    pointer would be a dead end on the one family that is ON by default.
@@ -88,7 +88,7 @@ export function classifyEgressLayer(
 	//     same `ryu_agent_route_with_user_jwt` as the flagship, BEFORE any engine
 	//     lookup, and that route decides gateway routing only from
 	//     `pi_config::is_gateway_routing()`. The per-agent `agent-gateway-routing`
-	//     switch is never read for it, so offering one would be a dead control —
+	//     switch is never read for it, so offering one would be a dead control,
 	//     and defaulting it to "governed" would be false whenever the managed Pi is
 	//     set to a direct provider. A custom agent on the "Ryu" engine whose
 	//     model providers are limited takes the same route
@@ -118,7 +118,7 @@ export function classifyEgressLayer(
 	// Core: `let engine = engine.or(agent_id)?` then `route_id = agent_id`.
 	const engine = agent.engine?.trim() || agent.id;
 
-	// 2. BYO `acp-exec:<command>` — the one case the generic toggle was built for.
+	// 2. BYO `acp-exec:<command>`: the one case the generic toggle was built for.
 	const byoCommand = engine.startsWith("acp-exec:")
 		? engine.slice("acp-exec:".length).trim()
 		: "";
@@ -154,7 +154,7 @@ export function classifyEgressLayer(
 		};
 	}
 
-	// 4. Local inference engine — a loopback route, not provider egress.
+	// 4. Local inference engine: a loopback route, not provider egress.
 	if (LOCAL_ENGINES.has(engine)) {
 		return {
 			...base,
@@ -186,7 +186,7 @@ export function classifyEgressLayer(
 		};
 	}
 
-	// 5. Claude Code — its own Anthropic-format passthrough, governed by default;
+	// 5. Claude Code: its own Anthropic-format passthrough, governed by default;
 	// explicit false enables direct egress.
 	if (entry.id === CLAUDE_ID) {
 		return {
@@ -204,7 +204,7 @@ export function classifyEgressLayer(
 		};
 	}
 
-	// 6. Codex — its own ChatGPT-login passthrough, governed by default; explicit
+	// 6. Codex: its own ChatGPT-login passthrough, governed by default; explicit
 	// false enables direct egress.
 	if (entry.id === CODEX_ID) {
 		return {
@@ -222,7 +222,7 @@ export function classifyEgressLayer(
 		};
 	}
 
-	// 7. An OpenAI-compat registry agent — Core always forwards it via the
+	// 7. An OpenAI-compat registry agent, Core always forwards it via the
 	//    gateway (`via_gateway: true`), so there is nothing to opt into.
 	if (entry.transport === "openai_compat") {
 		return {

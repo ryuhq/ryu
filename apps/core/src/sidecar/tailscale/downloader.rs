@@ -1,8 +1,8 @@
-//! Mesh binary installer — the in-product way to get `tailscaled` + `tailscale`.
+//! Mesh binary installer: the in-product way to get `tailscaled` + `tailscale`.
 //!
 //! Until this module existed the mesh was PATH-adopt-or-nothing: `start()` failed
 //! with an actionable sentence and the user had to go install the official client
-//! themselves. PATH adoption still WINS (see [`super::resolve_mesh_pair`]) — this
+//! themselves. PATH adoption still WINS (see [`super::resolve_mesh_pair`]); this
 //! is strictly the fallback for a machine that has no client at all.
 //!
 //! ## Why this is per-platform rather than one uniform downloader
@@ -11,7 +11,7 @@
 //! pretending otherwise is how this repo earned its `.zip`-that-should-have-been-
 //! `.tar.gz` scar. What `pkgs.tailscale.com/stable/?mode=json` actually offers:
 //!
-//! - **Linux**: `tailscale_<ver>_<goarch>.tgz` — static Go binaries, containing
+//! - **Linux**: `tailscale_<ver>_<goarch>.tgz`, static Go binaries, containing
 //!   BOTH `tailscale` and `tailscaled` (plus `systemd/` units we skip), with a
 //!   sibling `.sha256`. This is a real archive and is the leg implemented here.
 //! - **macOS**: `Tailscale-<ver>-macos.zip` is the `macsys` GUI **app bundle** with
@@ -63,8 +63,8 @@ pub use install::TailscaleDownloader;
 /// sibling are both derived from this ONE constant, and a unit test asserts it.
 ///
 /// Cost of pinning, stated plainly: a Tailscale security release does not reach
-/// users until the next Ryu release. The alternative — resolving version, filename
-/// and digest together from `?mode=json` in a single fetch — is the only other
+/// users until the next Ryu release. The alternative (resolving version, filename
+/// and digest together from `?mode=json` in a single fetch) is the only other
 /// safe shape; a floating version against a pinned digest is not.
 pub const TAILSCALE_TARGET_VERSION: &str = "1.104.4";
 
@@ -109,7 +109,7 @@ pub(crate) fn managed_pair_present() -> bool {
 
 /// The operator's archive URL override, trimmed; `None` when unset or blank.
 ///
-/// Blank is treated as unset — otherwise `RYU_TAILSCALE_RELEASE_URL=` in an env
+/// Blank is treated as unset; otherwise `RYU_TAILSCALE_RELEASE_URL=` in an env
 /// file would make the mesh uninstallable rather than default.
 fn url_override() -> Option<String> {
     std::env::var(RELEASE_URL_ENV)
@@ -122,14 +122,14 @@ fn url_override() -> Option<String> {
 /// index lists no static build for it.
 ///
 /// These are the `GOARCH` values in the published filenames, not Rust's
-/// `target_arch` spellings — `x86_64` is `amd64` upstream, and getting that
+/// `target_arch` spellings. `x86_64` is `amd64` upstream, and getting that
 /// mapping wrong yields a 404 that looks like an outage.
 fn goarch() -> Option<&'static str> {
     goarch_of(std::env::consts::ARCH)
 }
 
 /// The table behind [`goarch`], split out so it is testable for architectures
-/// this build is not running on — a mapping asserted only against the host arch
+/// this build is not running on, because a mapping asserted only against the host arch
 /// is a mapping asserted against one row.
 fn goarch_of(rust_arch: &str) -> Option<&'static str> {
     match rust_arch {
@@ -153,7 +153,7 @@ fn artifact_name(goarch: &str) -> String {
 /// otherwise the pinned upstream static build for this architecture.
 ///
 /// Returns the URL and whether it came from the override, because the two differ
-/// in exactly one security-relevant way — see the fail-closed rule in
+/// in exactly one security-relevant way; see the fail-closed rule in
 /// [`TailscaleDownloader::install_from_archive`].
 fn archive_url() -> Result<(String, bool)> {
     if let Some(url) = url_override() {
@@ -177,7 +177,7 @@ fn archive_url() -> Result<(String, bool)> {
 ///
 /// Surfaced to the desktop as `can_install` on `POST /api/mesh/config` so the
 /// failure is either an offer ("install it") or advice ("here is how to install it
-/// yourself") — never a dead-end toast. It must be honest in the negative
+/// yourself"), never a dead-end toast. It must be honest in the negative
 /// direction: offering an install that is guaranteed to bail is worse than not
 /// offering one.
 ///

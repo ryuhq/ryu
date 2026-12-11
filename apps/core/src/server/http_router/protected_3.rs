@@ -177,7 +177,7 @@ pub(in crate::server) fn protected_routes_3(state: &ServerState) -> Router<Serve
         // `/proof` in Telegram does what `/proof` in the app does.
         .route("/api/channels/commands", get(channel_commands))
         // Retrieval (index/search over memory+space chunks) is the RAG capability's
-        // HTTP surface — gated on the (pre-installed) RAG app, in its own sub-router so a
+        // HTTP surface, gated on the (pre-installed) RAG app, in its own sub-router so a
         // single `route_layer` carries the gate. See `retrieval_routes`.
         .merge(retrieval_routes(&state.app_store))
         // Long-term memory CRUD, gated on the (pre-installed) Memory app. See

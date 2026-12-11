@@ -51,7 +51,7 @@ import { SubSection } from "./sidebar-subsection.tsx";
  * exclusive chat slot and it arrives via `useEngines`, which filters to it.
  *
  * Same pair as the Engines page's own `RUN_ALONGSIDE_CATEGORIES`
- * (`store/EnginesCatalogSection.tsx`), and for the same reason — every row here
+ * (`store/EnginesCatalogSection.tsx`), and for the same reason, every row here
  * opens that page, so the two must list the same engines.
  */
 const SIDEBAR_RUN_ALONGSIDE_CATEGORIES = ["media", "voice"] as const;
@@ -60,17 +60,17 @@ const ENGINE_SHELF_ORDER_KEY = "ryu:sidebar-engine-shelf-order";
 const ENGINE_SHELF_COLLAPSED_KEY = "ryu:sidebar-engine-shelf-collapsed";
 
 /**
- * The shelves this section groups its rows into, in display order — the Engines
+ * The shelves this section groups its rows into, in display order, the Engines
  * page's own groups, by the page's own labels, because every row here opens that
  * page. `shelf` matches the catalog category for the run-alongside kinds; `text`
  * is the chat-provider slot, which the page also calls "Text and Embedding".
  *
  * That label is the destination page's heading, NOT a promise that an embedding
- * engine can appear under it — none can. No embedding engine is a catalog entry
+ * engine can appear under it, none can. No embedding engine is a catalog entry
  * (Core's registry is test-locked at `embedding.len() == 0`), and the two
  * llama.cpp-derived retrieval engines the node dropdown does show come off
- * `/api/sidecar/status`, not the catalog, so this section — which is catalog-fed
- * and whose rows all open the Engines page — has nothing to put there. Renaming
+ * `/api/sidecar/status`, not the catalog, so this section, which is catalog-fed
+ * and whose rows all open the Engines page, has nothing to put there. Renaming
  * it to "Text" would only make the sidebar and the page it opens disagree.
  */
 const ENGINE_SHELVES: { icon: IconSvgElement; key: string; label: string }[] = [
@@ -82,7 +82,7 @@ const ENGINE_SHELVES: { icon: IconSvgElement; key: string; label: string }[] = [
 /** One engine row in the sidebar, flattened out of whichever hook produced it. */
 interface SidebarEngineRow {
 	displayName: string;
-	/** Resident (chat) or running (image/speech) — both mean "live" to a reader. */
+	/** Resident (chat) or running (image/speech), both mean "live" to a reader. */
 	live: boolean;
 	name: string;
 	/** Which {@link ENGINE_SHELVES} entry this row belongs under. */
@@ -90,7 +90,7 @@ interface SidebarEngineRow {
 }
 
 /**
- * Engines list in the sidebar — every chat, image and speech engine installed on
+ * Engines list in the sidebar, every chat, image and speech engine installed on
  * this node. Rows and the "+" open the Engines store page; the resident chat
  * engine and any running speech/image sidecar show a live dot. Hidden by
  * default.
@@ -101,7 +101,7 @@ interface SidebarEngineRow {
  *
  * TWO data sources, not one. `useEngines` is the Engines *page*'s chat-slot hook
  * and filters the catalog to `category === "provider"`, so on a normal install it
- * yields llama.cpp and nothing else — which is why this section used to read as a
+ * yields llama.cpp and nothing else, which is why this section used to read as a
  * pointless one-row list no matter how much was installed. The rest of what the
  * node dropdown calls an engine (Whisper, Kokoro, an image model) lives in the
  * catalog's `voice` and `media` categories, which `useVoiceEngines` serves with a
@@ -113,7 +113,7 @@ interface SidebarEngineRow {
  * there would put a TTS voice in the Chat picker.
  *
  * Shelved rather than listed flat once more than one kind is installed, and
- * paged BEFORE it is shelved — the shape the Chats/Spaces date buckets already
+ * paged BEFORE it is shelved, the shape the Chats/Spaces date buckets already
  * use (`DateGroupedRows` takes `paged.visible`, and one `SectionPagingControls`
  * sits outside it). Paging each shelf on its own would let three shelves render
  * 3 × `pageSize` rows in a section whose page size exists to keep it short.
@@ -172,11 +172,11 @@ export function EnginesSection({
 	);
 
 	// Shelves are derived from the VISIBLE slice, so "Show 3 more" can reveal a
-	// whole new shelf — same as a date bucket appearing on page two.
+	// whole new shelf, same as a date bucket appearing on page two.
 	//
 	// `count` is deliberately taken from ALL rows, not the page. Unlike the date
 	// buckets this shape borrows from, the sort key (displayName) is orthogonal to
-	// the shelf, so one page boundary cuts through every shelf at once — a
+	// the shelf, so one page boundary cuts through every shelf at once, a
 	// page-local count would tell someone with 3 speech engines installed that
 	// they have 2. Headers therefore report what is installed and the rows under
 	// them are the page; "Show N more" fills them in.
@@ -335,7 +335,7 @@ export function EnginesSection({
 	);
 }
 
-/** Pinned chats — floats above the chat history. Hidden when empty. */
+/** Pinned chats: floats above the chat history. Hidden when empty. */
 export function PinnedSection({
 	chatView,
 	collapsed,

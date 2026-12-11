@@ -1,10 +1,10 @@
 //! Core's implementation of the extracted [`ryu_model_catalog::ModelCatalogHost`]
 //! seam.
 //!
-//! The `ryu-model-catalog` crate owns the model catalog + device-fit primitive —
+//! The `ryu-model-catalog` crate owns the model catalog + device-fit primitive,
 //! Hugging Face search/detail, GGUF tree inspection, per-node device detection and
 //! fit estimation, installed-model tracking, and capability overrides. What it
-//! cannot own — because they are process-global kernel concepts — are five
+//! cannot own (because they are process-global kernel concepts) are five
 //! cross-cutting couplings this shim implements:
 //!
 //! - the active `~/.ryu` **data dir** ([`crate::paths::ryu_dir`], profile /
@@ -35,7 +35,7 @@ pub fn install() {
     ryu_model_catalog::set_global_host(Arc::new(CoreModelCatalogHost));
 }
 
-/// Core's `ModelCatalogHost` — the kernel side of the model-catalog seam.
+/// Core's `ModelCatalogHost`: the kernel side of the model-catalog seam.
 pub struct CoreModelCatalogHost;
 
 #[async_trait::async_trait]
@@ -57,7 +57,7 @@ impl ModelCatalogHost for CoreModelCatalogHost {
         // `local_chat_model` / `local_embed_model` / `local_speech_model`, none of which has a
         // `registry.json` key, so `load()` would return identical values while
         // implying a file layer that does not exist. Both are swapped with
-        // `RYU_LOCAL_{CHAT,EMBED,SPEECH}_MODEL_{ID,URL}` — and must resolve to the same id
+        // `RYU_LOCAL_{CHAT,EMBED,SPEECH}_MODEL_{ID,URL}`, and must resolve to the same id
         // the onboarding downloader fetched and llama.cpp serves, which is exactly
         // what freezing them per process buys (see `registry::LocalModelEntry`).
         let reg = crate::registry::ModelRegistry::from_env();

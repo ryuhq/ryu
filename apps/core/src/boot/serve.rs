@@ -34,7 +34,7 @@ pub(super) async fn build_router_and_listener(
     let listener = match tokio::net::TcpListener::bind(&bind_addr).await {
         Ok(l) => l,
         Err(e) if e.kind() == std::io::ErrorKind::AddrInUse => {
-            // Another Core instance is already running on this address — treat as success.
+            // Another Core instance is already running on this address, treat as success.
             tracing::info!("ryu-core already running on {bind_addr}, exiting");
             crate::telemetry::shutdown();
             std::process::exit(0);
@@ -61,7 +61,7 @@ pub(super) async fn serve_until_shutdown(
     // `SocketAddr` so `/api/realtime/ws` can distinguish a genuine loopback peer
     // (the local single user) from a remote holder of the shared `RYU_TOKEN` when
     // deciding access to unpersisted rooms. Handlers that don't extract
-    // `ConnectInfo` are unaffected — it is a superset of the plain make-service.
+    // `ConnectInfo` are unaffected, it is a superset of the plain make-service.
     // Each connection also records its local address so `/api/health/identity`
     // binds its proof to the address the client dialed (`core_identity.rs`);
     // `expose_connection_addrs` republishes the peer as `ConnectInfo<SocketAddr>`.

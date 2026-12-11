@@ -6,7 +6,7 @@ import type { Message } from "@/types/chat.ts";
  *
  * Lives on its own (rather than inside ChatPage) because it is the ONE place the
  * "this turn was cut off" rule is applied, and because ChatPage has four separate
- * hydration paths that must not drift apart again — mount, tab re-activation,
+ * hydration paths that must not drift apart again, mount, tab re-activation,
  * end-of-resumed-stream, and version select. When two of them disagreed, the
  * interruption marker was dropped every time a tab was reopened.
  */
@@ -16,7 +16,7 @@ import type { Message } from "@/types/chat.ts";
 const STALE_THRESHOLD_MS = 30_000;
 
 // There is no INTERRUPTED_NOTE any more. A turn the node died in the middle of
-// used to get "⚠️ Interrupted — this reply was cut off before it finished."
+// used to get "⚠️ Interrupted, this reply was cut off before it finished."
 // APPENDED as a trailing text part, i.e. an emoji sentence spliced into the
 // model's own prose. It is now the `_interrupted` flag below, which the
 // transcript renders as a `Marker` under the turn (message-list.tsx). Same
@@ -46,13 +46,13 @@ export interface HydratedMessage extends UIMessage {
  * Structured `parts` win when Core has them (tool rows, reasoning, media survive
  * a reload); otherwise a single text part is built from `content`.
  *
- * Interruption is server-stamped. The old client-side heuristic — assistant, no
- * parts, blank content, older than `STALE_THRESHOLD_MS` — is kept ONLY as the
+ * Interruption is server-stamped. The old client-side heuristic, assistant, no
+ * parts, blank content, older than `STALE_THRESHOLD_MS`, is kept ONLY as the
  * fallback for rows written before that column existed: it can only ever see a
  * turn that saved NOTHING, which is why a truncated-but-non-empty reply used to
  * render as a perfectly ordinary finished message.
  *
- * The flag DECORATES, never substitutes — whatever text did survive is still
+ * The flag DECORATES, never substitutes, whatever text did survive is still
  * worth reading, and the transcript draws the marker below it.
  */
 export function hydrateHistoryMessage(

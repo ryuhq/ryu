@@ -3,7 +3,7 @@
 import styles from "./glyph-picker.module.css";
 
 /**
- * Shared glyph picker — the single primitive for picking an entity icon /
+ * Shared glyph picker: the single primitive for picking an entity icon /
  * avatar across the product (agents, project folders, spaces, pages, meetings).
  *
  * Allowed kinds are decided here via {@link GLYPH_PRESETS} (or an explicit
@@ -57,7 +57,7 @@ import { GlyphPickerUploadTab } from "./glyph-picker-upload-tab.tsx";
 export interface GlyphPickerProps {
 	/**
 	 * Allowed kinds, or a {@link GlyphPresetName} (`"entity"` | `"agent"`).
-	 * Defaults to `"entity"` — avatar, icon, emoji, dicebear.
+	 * Defaults to `"entity"`: avatar, icon, emoji, dicebear.
 	 */
 	allowed?: readonly GlyphKind[] | GlyphPresetName;
 	className?: string;

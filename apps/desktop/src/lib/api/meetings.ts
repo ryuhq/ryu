@@ -4,7 +4,7 @@ import { gatewayJsonValueSchema } from "@/src/lib/api/gateway-json-contracts.ts"
 //
 // Typed client for the Core meeting-notes API (`/api/meetings/*`). Field names are
 // snake_case to match Core's serde shapes exactly. The event SSE stream uses
-// fetch + ReadableStream (not EventSource) so the bearer token can be attached —
+// fetch + ReadableStream (not EventSource) so the bearer token can be attached,
 // same approach as the monitors alert stream.
 
 import type {
@@ -319,7 +319,7 @@ export async function importMeeting(
 				message = parsed.error;
 			}
 		} catch {
-			// non-JSON body — keep the status message
+			// non-JSON body: keep the status message
 		}
 		throw new Error(message);
 	}
@@ -415,7 +415,7 @@ export async function streamMeetingEvents(
 						// SAFETY: The native Meetings stream serializes its typed broadcast MeetingEvent enum with serde type/snake_case tags and native Meeting/Segment payloads; the public mount streams those bytes, and this reader skips comment/empty frames. Foreign forged JSON is not validated here.
 						onEvent(JSON.parse(payload) as MeetingEvent);
 					} catch {
-						// Non-JSON keep-alive or partial frame — ignore; the feed self-heals.
+						// Non-JSON keep-alive or partial frame, ignore; the feed self-heals.
 					}
 				}
 			}

@@ -15,14 +15,14 @@ export function useAssistantImageGeneration(
 	tlRef.current = tl;
 	// Multimodal (image): generate from the composer text and surface the result
 	// inline, mirroring ChatPage's handler exactly so the Ask Ryu dock reads the
-	// same. Client-only — `/api/images/generate` is one-shot and not written to the
+	// same. Client-only, `/api/images/generate` is one-shot and not written to the
 	// conversation store, so it isn't re-hydrated on reload. A backing engine that
 	// isn't available surfaces as an inline error on the same surface (graceful
 	// degradation).
 	//
 	// The generation itself runs against an assistant message that ALREADY
 	// exists, so a failed one can be re-run in place (see `handleRetryGeneration`)
-	// rather than echoing the prompt a second time — same split as ChatPage.
+	// rather than echoing the prompt a second time, same split as ChatPage.
 	const runImageGeneration = useCallback(
 		async (assistantId: string, prompt: string) => {
 			const settle = (parts: UIMessage["parts"]) => {
@@ -87,7 +87,7 @@ export function useAssistantImageGeneration(
 			const userId = `img-user-${Date.now()}`;
 			const assistantId = `img-${Date.now()}`;
 			// Echo the prompt as a user bubble, and reserve the image frame in the
-			// same tick — the `data-image-generation` part MessageList renders through
+			// same tick, the `data-image-generation` part MessageList renders through
 			// the ImageGeneration surface. Status goes straight from `generating` to
 			// `complete`/`error`: this path has no progress events to report.
 			setMessages((prev) => [

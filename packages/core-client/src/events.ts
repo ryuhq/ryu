@@ -4,7 +4,7 @@
 // Built-in agent actions (e.g. `notify.desktop`) publish desktop notifications
 // in Core; this reads them so the desktop can render a native OS notification.
 // Uses a fetch-based SSE reader (not EventSource) so the node's bearer token can
-// be sent as a header — mirrors `streamMonitorAlerts`.
+// be sent as a header, mirrors `streamMonitorAlerts`.
 
 import { z } from "zod";
 import {

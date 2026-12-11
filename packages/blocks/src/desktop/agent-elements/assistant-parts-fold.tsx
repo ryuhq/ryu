@@ -10,7 +10,7 @@ export function foldAssistantProse(
 	// tool row between them, which is what actually happened, rather than one
 	// bubble swallowing the tool row or three unrelated boxes.
 	//
-	// `ghost` — no fill, no padding, no radius. The agent's reply is plain prose
+	// `ghost`: no fill, no padding, no radius. The agent's reply is plain prose
 	// on the page; only the user's own turn is a (muted) bubble, see
 	// `user-message.tsx`. `max-w-full` overrides the primitive's `max-w-[80%]`,
 	// which would squeeze code, tables and diffs.

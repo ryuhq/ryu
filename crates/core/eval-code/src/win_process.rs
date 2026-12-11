@@ -4,7 +4,7 @@
 //! subsystem child would otherwise pop its own black command-prompt window.
 //! `CREATE_NO_WINDOW` suppresses it; on non-Windows it is a no-op.
 //!
-//! This is a byte-for-byte copy of `apps/core/src/win_process.rs` — a generic,
+//! This is a byte-for-byte copy of `apps/core/src/win_process.rs`, a generic,
 //! zero-drift OS-flag helper (a Windows constant, not business logic). It is
 //! duplicated rather than shared so the crate keeps ZERO dependency on
 //! `apps/core` (the extracted-crate standard); Core keeps its own copy for its

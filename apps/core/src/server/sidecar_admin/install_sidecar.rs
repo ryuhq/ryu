@@ -30,7 +30,7 @@ pub(in crate::server) async fn install_sidecar(
     let sidecar_name = name.clone();
 
     // Node-gate platform-locked engines (e.g. MLX = Apple Silicon only). The check
-    // is on THIS Core node's OS/arch — authoritative, since the client may be a
+    // is on THIS Core node's OS/arch, authoritative, since the client may be a
     // remote desktop on a different platform. Refuse before marking installing so
     // an unsupported node never shows a phantom install.
     if !crate::catalog::registry::supported_on_node(&sidecar_name) {
@@ -70,7 +70,7 @@ pub(in crate::server) async fn install_sidecar(
     }
 
     // A forced install is how an UPDATE is applied. Every downloader's
-    // `ensure_installed` opens with an already-installed fast path — keyed on the
+    // `ensure_installed` opens with an already-installed fast path, keyed on the
     // recorded version for pinned engines, on the recorded checksum for the
     // archive downloaders, on mere presence for the subprocess installers. All
     // three read `versions.json`, so dropping this entry's record (version AND
@@ -180,7 +180,7 @@ pub(in crate::server) async fn install_sidecar(
         match result {
             Ok(version) => {
                 // The mesh daemon is the ONE sidecar whose "installed" flag is owned
-                // by the mesh pref rather than by having the binaries — the same
+                // by the mesh pref rather than by having the binaries, the same
                 // invariant `seed_installed_from_disk` and `main()` keep at boot.
                 // Marking it here would let `POST /api/sidecar/start-all` try to
                 // start a daemon for someone who installed the client but never

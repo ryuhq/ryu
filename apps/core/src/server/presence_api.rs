@@ -1,4 +1,4 @@
-//! `/api/presence` — the desktop's availability heartbeat and gaming-mode settings.
+//! `/api/presence`: the desktop's availability heartbeat and gaming-mode settings.
 //!
 //! The desktop reports its resolved availability so Core can make agent
 //! questions non-blocking while nobody is there to answer, and reads back the
@@ -48,7 +48,7 @@ fn refuse_on_bound_node() -> Option<Response> {
     })
 }
 
-/// `GET /api/presence` — effective presence, question policy, and gaming state.
+/// `GET /api/presence`: effective presence, question policy, and gaming state.
 #[utoipa::path(
     get,
     path = "/api/presence",
@@ -60,7 +60,7 @@ pub async fn get_presence() -> Json<PresenceSnapshot> {
     Json(crate::presence::snapshot())
 }
 
-/// `PUT /api/presence` — heartbeat the desktop's resolved availability.
+/// `PUT /api/presence`: heartbeat the desktop's resolved availability.
 #[utoipa::path(
     put,
     path = "/api/presence",
@@ -91,7 +91,7 @@ pub async fn put_presence(Json(body): Json<PresenceReport>) -> Response {
     .into_response()
 }
 
-/// `GET /api/presence/gaming` — persisted gaming-mode preferences.
+/// `GET /api/presence/gaming`: persisted gaming-mode preferences.
 #[utoipa::path(
     get,
     path = "/api/presence/gaming",
@@ -103,7 +103,7 @@ pub async fn get_gaming_settings() -> Json<GamingSettings> {
     Json(crate::gaming::settings())
 }
 
-/// `PUT /api/presence/gaming` — update gaming-mode preferences.
+/// `PUT /api/presence/gaming`: update gaming-mode preferences.
 #[utoipa::path(
     put,
     path = "/api/presence/gaming",
@@ -133,7 +133,7 @@ pub async fn put_gaming_settings(Json(body): Json<GamingSettings>) -> Response {
     }
 }
 
-/// `GET /api/presence/streaming` — persisted Streaming detection preferences.
+/// `GET /api/presence/streaming`: persisted Streaming detection preferences.
 #[utoipa::path(
     get,
     path = "/api/presence/streaming",
@@ -151,7 +151,7 @@ pub async fn get_streaming_settings() -> Response {
     Json(crate::presence::streaming::settings()).into_response()
 }
 
-/// `PUT /api/presence/streaming` — update Streaming detection preferences.
+/// `PUT /api/presence/streaming`: update Streaming detection preferences.
 #[utoipa::path(
     put,
     path = "/api/presence/streaming",

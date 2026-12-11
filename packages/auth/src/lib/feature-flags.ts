@@ -68,12 +68,12 @@ export {
  * `v0.1.4` tag carries neither `managed_fleet` in `apps/core/src/sidecar/gateway.rs`
  * nor `ManagedInferenceSettings` in the desktop, so nothing here retro-enables
  * anything on that build. What this mechanism buys is that the NEXT release is
- * the LAST one required for the capabilities it covers — after that a switch is
+ * the LAST one required for the capabilities it covers, after that a switch is
  * a control-plane change, not a client ship.
  *
  * WHY THIS IS NOT A `FEATURES` ENTRY (`features.ts`), and why the two must
  * never be merged: `hasFeature()` answers "has this USER earned or bought it"
- * — a per-user db read against `UserUnlocks`, with `requiresPlan` as the money
+ * a per-user db read against `UserUnlocks`, with `requiresPlan` as the money
  * fast-path. This file answers a different question: "is this capability
  * switched ON for this org right now", which is a rollout/discovery decision
  * with no per-user dimension at all. Conflating them makes dark-launching to a
@@ -87,7 +87,7 @@ export {
  * imports `@ryu/db/models/user-unlocks.model`. The DESKTOP imports this module
  * (via `useFeatureFlag` → `featureFlagFallback`), so a db import here would
  * pull Mongoose into the renderer bundle. This file must stay pure: no db, no
- * env, no I/O — just the catalog and a total function over it. The env override
+ * env, no I/O, just the catalog and a total function over it. The env override
  * reader lives server-side in `packages/api/src/lib/feature-flags.ts`.
  */
 
@@ -97,7 +97,7 @@ export {
  *
  * Deliberately per-flag rather than a blanket "money fails closed": the desktop
  * billing client (`apps/desktop/src/lib/api/billing.ts`) opens by rejecting
- * exactly that blanket rule — resolving an OUTAGE to `false` would falsely lock
+ * exactly that blanket rule, resolving an OUTAGE to `false` would falsely lock
  * out a real paying user. The rule that survives contact with that file:
  *
  *  - never known at all  → the compiled-in `defaultValue` below;
@@ -165,7 +165,7 @@ export const RESERVED_FEATURE_FLAG_TRAITS = [
 /** Rule id of the synthesized catalog audience rule; admins cannot save it. */
 export const CATALOG_AUDIENCE_RULE_ID = "catalog_audience" as const;
 
-/** One rollout switch. `key` is a wire identifier — never rename one in flight. */
+/** One rollout switch. `key` is a wire identifier, never rename one in flight. */
 export interface FeatureFlagDef {
 	/**
 	 * Audiences the flag is ON for by code declaration. Evaluated as one rule
@@ -419,8 +419,8 @@ export interface ResolveFeatureFlagsInput {
 	 * The org the flags are resolved FOR, or null for a lone individual.
 	 *
 	 * Load-bearing that null is a first-class case, not an error: `resolvePrincipal`
-	 * yields `scope: "user" | "org"`, and the self-hosted individual — precisely the
-	 * population these flags target — has no organization. Global overrides MUST
+	 * yields `scope: "user" | "org"`, and the self-hosted individual, precisely the
+	 * population these flags target, has no organization. Global overrides MUST
 	 * still apply to them. Unused by the pure resolver today (v1 overrides are
 	 * global); it is on the signature so the per-org seam lands here rather than
 	 * changing every call site.

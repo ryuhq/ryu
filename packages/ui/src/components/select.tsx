@@ -4,6 +4,7 @@ import { Select as SelectPrimitive } from "@base-ui/react/select";
 import {
 	ArrowDown01Icon,
 	ArrowUp01Icon,
+	Search01Icon,
 	Tick02Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -12,7 +13,6 @@ import { useLocalizedString, useLocalizedText } from "@ryu/i18n/react";
 import { useDirection } from "@ryu/ui/components/direction.tsx";
 import { Input } from "@ryu/ui/components/input.tsx";
 import { cn } from "@ryu/ui/lib/utils.ts";
-import { ChevronDown, Search } from "lucide-react";
 import * as React from "react";
 import { z } from "zod";
 
@@ -100,17 +100,17 @@ function SelectTrigger({
 	return (
 		<SelectPrimitive.Trigger
 			className={cn(
-				"flex w-fit items-center justify-between gap-1.5 whitespace-nowrap rounded-3xl border border-transparent px-3 py-2 text-sm outline-none transition-[color,box-shadow,background-color] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=default]:h-9 data-[size=sm]:h-8 data-placeholder:text-muted-foreground *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+				"flex w-fit items-center justify-between gap-1.5 whitespace-nowrap rounded-lg border border-transparent px-3 py-2 text-sm outline-none transition-[color,box-shadow,background-color] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=default]:h-9 data-[size=sm]:h-8 data-placeholder:text-muted-foreground *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
 				variant === "ghost"
 					? "bg-transparent duration-150 ease-out hover:bg-muted aria-expanded:bg-muted"
-					: "bg-input/50",
+					: "bg-input/50 duration-150 ease-out hover:bg-input/80 hover:duration-0 aria-expanded:bg-input/80",
 				size === "compact" && "h-7 text-xs",
-				appearance === "filter" && "border-border/50 bg-muted/50",
+				appearance === "filter" && "bg-muted/50 hover:bg-muted aria-expanded:bg-muted",
 				appearance === "muted" && "border-0 bg-muted shadow-none",
 				appearance === "gateway-action" && "h-8 text-xs",
 				appearance === "editor-row" && "h-8",
 				appearance === "glass-panel" &&
-					"border border-border/70 bg-background/70",
+					"bg-background/70 hover:bg-background aria-expanded:bg-background",
 				className
 			)}
 			data-cuelume-toggle=""
@@ -125,7 +125,10 @@ function SelectTrigger({
 			</FadeOverflowTextChildren>
 			<SelectPrimitive.Icon
 				render={
-					<ChevronDown className="pointer-events-none size-4 text-muted-foreground" />
+					<HugeiconsIcon
+						className="pointer-events-none size-4 text-muted-foreground"
+						icon={ArrowDown01Icon}
+					/>
 				}
 			/>
 		</SelectPrimitive.Trigger>
@@ -226,7 +229,10 @@ function SelectSearch({
 	return (
 		<div className="sticky top-0 z-10">
 			<div className="relative">
-				<Search className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+				<HugeiconsIcon
+					className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
+					icon={Search01Icon}
+				/>
 				<Input
 					className="h-8 rounded-lg border-transparent bg-transparent ps-8 text-sm"
 					onChange={(e) => onQueryChange(e.target.value)}
@@ -310,11 +316,7 @@ function SelectItem({
 					<span className="pointer-events-none absolute end-2 flex size-4 items-center justify-center" />
 				}
 			>
-				<HugeiconsIcon
-					className="pointer-events-none"
-					icon={Tick02Icon}
-					strokeWidth={2}
-				/>
+				<HugeiconsIcon className="pointer-events-none" icon={Tick02Icon} />
 			</SelectPrimitive.ItemIndicator>
 		</SelectPrimitive.Item>
 	);
@@ -346,7 +348,7 @@ function SelectScrollUpButton({
 			data-slot="select-scroll-up-button"
 			{...props}
 		>
-			<HugeiconsIcon icon={ArrowUp01Icon} strokeWidth={2} />
+			<HugeiconsIcon icon={ArrowUp01Icon} />
 		</SelectPrimitive.ScrollUpArrow>
 	);
 }
@@ -364,7 +366,7 @@ function SelectScrollDownButton({
 			data-slot="select-scroll-down-button"
 			{...props}
 		>
-			<HugeiconsIcon icon={ArrowDown01Icon} strokeWidth={2} />
+			<HugeiconsIcon icon={ArrowDown01Icon} />
 		</SelectPrimitive.ScrollDownArrow>
 	);
 }

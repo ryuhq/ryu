@@ -5,11 +5,11 @@
 // This file is a FRAGMENT, not an ES module: Core splices it into an async IIFE
 // (apps/core/src/plugin_host/mod.rs `build_hook_program`) and it `return`s a hook
 // directive. That is why a top-level `return` is correct here, and why
-// apps-store/*/hooks is excluded from Biome — a module parser rejects it.
+// apps-store/*/hooks is excluded from Biome, a module parser rejects it.
 //
 // WHAT THIS IS FOR
 //
-// The assistant has just answered. That answer came out of the model — from the
+// The assistant has just answered. That answer came out of the model, from the
 // conversation, from whatever fragments were pasted in, and from what the model
 // already believes. This hook asks the SAME question of the loaded corpus and
 // appends what the documents actually say, with `path:line` citations. The two
@@ -19,21 +19,21 @@
 // WHY THIS GOES THROUGH runAgent, AND WHY IT INSISTS ON A MARKER
 //
 // The engine lives in the `ryu-rlm` sidecar, and the sandbox this fragment runs in
-// has no HTTP and no capability call — by design, it is deny-by-default. The
+// has no HTTP and no capability call, by design, it is deny-by-default. The
 // supported way out is `host.runAgent`, which is also what `@ryu/reasoning` and
 // `@ryu/proof` use. The sub-agent is not asked to ANSWER the question; it is asked
 // only to call `rlm.query` and report what came back.
 //
 // That transport is CONDITIONAL, which is the whole reason for the marker protocol
-// below. `delegation::call_sub_agent` only runs the real chat path — the sub-agent's
-// own engine, tools and MCP servers, so `rlm.query` exists — when an `agent_id` is
+// below. `delegation::call_sub_agent` only runs the real chat path, the sub-agent's
+// own engine, tools and MCP servers, so `rlm.query` exists, when an `agent_id` is
 // given AND a live agent runner is present. With no runner it falls back to a single
 // clean-context completion whose "tools" are a sentence in a system prompt, so the
 // sub-agent has NOTHING to call and can only answer from its own opinion.
 //
 // For this app that degradation is worse than for most. An opinion printed under the
 // heading "what your documents say" is precisely the failure the whole app exists to
-// prevent, and it is unfalsifiable by eye — the citations would be plausible file
+// prevent, and it is unfalsifiable by eye, the citations would be plausible file
 // names and plausible line numbers. So a reply without the marker is reported as
 // "could not run", never as a reading. The marker is copied out of the tool's own
 // JSON result and is checked for shape: a status from the engine's closed set, and a
@@ -42,7 +42,7 @@
 //
 // Being honest about the limit: a determined model COULD invent a uuid. This is the
 // same posture `@ryu/reasoning` takes, and it is a transport check, not a proof. The
-// real guarantee is one layer down — the run id names a trace stored on the node,
+// real guarantee is one layer down, the run id names a trace stored on the node,
 // and the companion shows every operator and every sub-call behind an answer. If a
 // reading looks wrong, the trace is where it is settled.
 
@@ -147,7 +147,7 @@ if (status === "error") {
 	};
 }
 
-// A run that hit its budget still read something real, so it is worth showing — but
+// A run that hit its budget still read something real, so it is worth showing, but
 // labelled, because "what the documents say" and "what the documents say as far as
 // it got" are different claims and only one of them is safe to act on.
 const header =

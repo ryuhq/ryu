@@ -62,8 +62,8 @@ pub(super) fn version_dir(plugin_dir: &Path, bin: &BinarySpec) -> anyhow::Result
 }
 
 /// Require every existing component of `path` below `base` to be a real
-/// directory (not a symlink, not a file). Missing components are fine — Core
-/// creates them — but a planted link would redirect Core's writes.
+/// directory (not a symlink, not a file). Missing components are fine, Core
+/// creates them, but a planted link would redirect Core's writes.
 pub(super) fn ensure_real_dirs_below(base: &Path, path: &Path) -> anyhow::Result<()> {
     let rel = path
         .strip_prefix(base)
@@ -129,16 +129,16 @@ fn is_regular_install(plugin_dir: &Path, exe: &Path) -> bool {
     parent_ok && std::fs::symlink_metadata(exe).is_ok_and(|meta| meta.file_type().is_file())
 }
 
-/// Download (checksum-verified, idempotent) the binary — raw executable or archive
-/// — into its versioned install dir, extract if archived, make the executable
+/// Download (checksum-verified, idempotent) the binary, raw executable or archive
+/// into its versioned install dir, extract if archived, make the executable
 /// runnable, and return the path to run.
 ///
 /// **Integrity gate (fail-closed):** a Community-tier plugin's binary sidecar MUST
-/// declare a non-empty `sha256` — an arbitrary https URL with no checksum is
+/// declare a non-empty `sha256`, an arbitrary https URL with no checksum is
 /// unverifiable native code, so the spawn is refused, mirroring how
 /// [`super::prepare_node_backend`] refuses a `backend_sha256` mismatch. Core-tier
 /// (first-party built-in) manifests keep the historical optional-checksum
-/// behavior — they are compiled into this binary and reviewed in-repo.
+/// behavior, they are compiled into this binary and reviewed in-repo.
 pub(super) async fn ensure_binary(
     plugin_id: &str,
     bin: &BinarySpec,
@@ -193,7 +193,7 @@ pub(super) async fn ensure_binary(
                 .as_deref()
                 .ok_or_else(|| anyhow::anyhow!("archive sidecar is missing 'binary_name'"))?;
             let exe = root.join(binary_name);
-            // Idempotency: once extracted, reuse it — re-reading a multi-hundred-MB
+            // Idempotency: once extracted, reuse it, re-reading a multi-hundred-MB
             // archive on every start is not worth it. The checksum guarantee is
             // enforced at install time (below), not on every boot. A tree with a
             // planted symlink on the way to the exe is re-extracted from scratch.

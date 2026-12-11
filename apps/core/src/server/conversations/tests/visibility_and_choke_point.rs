@@ -210,7 +210,7 @@ async fn team_visibility_requires_verified_team_membership_for_list_preview_and_
 /// **The choke-point acceptance test** (task item 1).
 ///
 /// Reads every production source of the store and asserts there is exactly ONE
-/// `INSERT INTO conversations` — [`upsert_conversation_row`],
+/// `INSERT INTO conversations`, [`upsert_conversation_row`],
 /// which always emits the tenancy clause. A future creation path that hand-rolls
 /// its own INSERT (and therefore could forget to stamp an owner, locking that
 /// owner out of their own chat on an org-bound node) fails HERE, in CI, rather
@@ -248,8 +248,8 @@ fn exactly_one_insert_into_conversations_in_the_whole_store() {
 
 /// The choke point's tenancy clause must be preserve-not-clobber AND
 /// first-writer-wins. Asserted on the SQL text so a future edit that flips a
-/// COALESCE direction (which would either wipe a claimed owner — re-opening the
-/// leak — or let a row be re-tenanted — enabling theft) fails loudly.
+/// COALESCE direction (which would either wipe a claimed owner, re-opening the
+/// leak (or let a row be re-tenanted) enabling theft) fails loudly.
 #[test]
 fn the_choke_point_always_coalesces_tenancy() {
     let src = production_sources()
@@ -266,13 +266,13 @@ fn the_choke_point_always_coalesces_tenancy() {
 ///
 /// The `ResourceKey` composition layer must lower to a `Tenancy` whose `parts()`
 /// are byte-identical to the pre-ResourceKey construction, for every case the
-/// choke point can see — including the load-bearing collapse (an unattributed
+/// choke point can see, including the load-bearing collapse (an unattributed
 /// key yields `(None, None)`, the row an UNBOUND node writes, so no offline
 /// lockout regresses). The compound `node`/`project`/`session` address composes
 /// but never alters the emitted pair.
 #[test]
 fn resource_key_lowers_to_identical_tenancy_parts() {
-    // Every (user, org) shape a caller can hand in — the derived Tenancy's
+    // Every (user, org) shape a caller can hand in, the derived Tenancy's
     // parts must equal the direct `owned_by` construction exactly.
     for (user, org) in [
         (Some("u1"), Some("acme")),
@@ -292,7 +292,7 @@ fn resource_key_lowers_to_identical_tenancy_parts() {
     }
 
     // The UNBOUND-node row: an unattributed key is byte-identical to
-    // `Tenancy::Unattributed` and writes `(None, None)` — the invariant that
+    // `Tenancy::Unattributed` and writes `(None, None)`, the invariant that
     // keeps an offline/personal node from ever locking its owner out.
     let unbound = Tenancy::from_resource_key(&ResourceKey::unattributed());
     assert_eq!(unbound, Tenancy::Unattributed);
@@ -320,7 +320,7 @@ fn resource_key_lowers_to_identical_tenancy_parts() {
 /// deliverable #2).** Locks the headline behavior the gateway-exec threading
 /// rests on: an org-bound node resolves `Owned` from a tenanted host
 /// conversation (the id the Gateway now forwards), fails closed to `Unresolved`
-/// without one, and — the load-bearing no-lockout invariant — resolves
+/// without one, and (the load-bearing no-lockout invariant) resolves
 /// `Unrestricted` on an UNBOUND node regardless. `resolve_at` was previously
 /// untested; this is the first assertion over it.
 #[tokio::test]
@@ -365,7 +365,7 @@ async fn tool_principal_resolves_from_host_conversation() {
         ToolPrincipal::Unresolved
     );
 
-    // UNBOUND node ⇒ Unrestricted regardless of the id — the invariant that
+    // UNBOUND node ⇒ Unrestricted regardless of the id, the invariant that
     // keeps a personal/offline node from ever locking its owner out.
     assert_eq!(
         ToolPrincipal::resolve_at(&store, Some("c1"), None).await,
@@ -423,7 +423,7 @@ async fn append_message_publishes_live_event_to_room() {
 
 #[tokio::test]
 async fn append_message_without_realtime_is_silent() {
-    // Unwired store (tests/CLI) must persist exactly as before — no panic, no
+    // Unwired store (tests/CLI) must persist exactly as before, no panic, no
     // dependency on a registry.
     let store = ConversationStore::open_in_memory().unwrap();
     let id = store

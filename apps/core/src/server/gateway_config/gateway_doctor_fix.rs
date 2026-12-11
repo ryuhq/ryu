@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/gateway/doctor/fix` — proxy the Gateway's explicit safe-fix
+/// `POST /api/gateway/doctor/fix`: proxy the Gateway's explicit safe-fix
 /// operation. Core requires the same gateway.configure permission as other
 /// writes, keeps the admin key server-side, and refreshes the returned report
 /// with Core-owned findings before it reaches the client.

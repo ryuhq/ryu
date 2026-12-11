@@ -5,7 +5,7 @@ use super::*;
 /// Which declarative backend an `app.` tool resolved to, tagged onto its
 /// [`RegistryTool`] at registration so the catalog can surface a `command` tool as
 /// its own [`catalog::ToolKind`]. `None` on a row means "not an app tool, or
-/// untagged" — the http/inline_js/alias app backends stay classified as
+/// untagged", the http/inline_js/alias app backends stay classified as
 /// [`catalog::ToolKind::App`]; only `Command` is surfaced distinctly (a
 /// deliberate, task-mandated asymmetry, not an oversight).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -19,7 +19,7 @@ pub enum AppToolBackendTag {
 /// A tool exposed through the registry, tagged with its owning server.
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct RegistryTool {
-    /// Fully-qualified id: `<server>.<tool>` — unique across servers.
+    /// Fully-qualified id: `<server>.<tool>`: unique across servers.
     pub id: String,
     /// The server this tool belongs to.
     pub server: String,
@@ -33,7 +33,7 @@ pub struct RegistryTool {
     /// `annotations`, verbatim.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub annotations: Option<Value>,
-    /// `_meta`, verbatim — carries the widget keys (`ryu/*` primary + `openai/*`).
+    /// `_meta`, verbatim: carries the widget keys (`ryu/*` primary + `openai/*`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub meta: Option<Value>,
     /// Resolved widget binding when this tool declares an `outputTemplate`.
@@ -56,7 +56,7 @@ pub struct RegistryTool {
 
 impl RegistryTool {
     /// A bare tool descriptor used for allowlist checks and app-tool aliasing.
-    /// New widget/metadata fields default to empty — call sites that need them
+    /// New widget/metadata fields default to empty, call sites that need them
     /// (`tools_for_server`, the in-process apps provider) set them explicitly.
     pub fn candidate(id: &str, server: &str, name: &str) -> Self {
         Self {
@@ -95,7 +95,7 @@ pub struct ServerSummary {
     pub url: Option<String>,
     /// Whether the server's command is present on disk. For a built-in like
     /// Ghost whose binary is installed on demand, this is `false` until the
-    /// sidecar is installed — the UI uses it to show a "not yet available"
+    /// sidecar is installed, the UI uses it to show a "not yet available"
     /// state instead of a hard error. `None` when availability can't be
     /// determined cheaply (e.g. a bare command resolved via `PATH`).
     pub available: Option<bool>,

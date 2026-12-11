@@ -6,7 +6,7 @@ use crate::sidecar::mcp::tests::present_command;
 
 /// The probe's Windows half: it counts a `.cmd`/`.bat` `PATH` hit as present, and
 /// that is only true because the spawn seam rewrites such a command to its full
-/// resolved path — `Command::new("npx")` looks for `npx.exe` and nothing else
+/// resolved path, `Command::new("npx")` looks for `npx.exe` and nothing else
 /// (`std`'s `resolve_exe` appends only `.exe`; `PATHEXT` is a `cmd.exe` rule). The
 /// platform bit and the `PATH` lookup are injected so the Windows behaviour is
 /// asserted on the unix box this suite actually runs on. (The other unspawnable-hit
@@ -61,7 +61,7 @@ fn the_spawn_seam_rewrites_windows_batch_shims_to_their_resolved_path() {
     // Blank stays blank (the probe already refuses to register it).
     assert_eq!(spawn_program_with("", true, never), "");
 
-    // Non-Windows: the configured program, untouched, whatever PATH holds —
+    // Non-Windows: the configured program, untouched, whatever PATH holds,
     // including a unix file that merely happens to be named `*.cmd` (executable
     // there, not a shim).
     assert_eq!(spawn_program_with("npx", false, shim), "npx");
@@ -81,7 +81,7 @@ fn the_spawn_seam_rewrites_windows_batch_shims_to_their_resolved_path() {
 /// The extensionless Windows `PATH` hit: the probe counts it (`which_on_path` tries
 /// the bare `dir\program` first) but `Command::new("ghost")` looks only for
 /// `ghost.exe`, so the bare name cannot spawn it. Handing over the resolved path can
-/// — `resolve_exe` strips the `.exe` it appended to a path-ish program string and
+/// `resolve_exe` strips the `.exe` it appended to a path-ish program string and
 /// passes it verbatim. The rewrite is conditional: it must not shadow a real
 /// `<name>.exe` that the bare name still resolves.
 #[test]
@@ -115,7 +115,7 @@ fn the_spawn_seam_rewrites_an_unspawnable_extensionless_path_hit() {
         "a resolvable bare name must not be pinned to an extensionless shadow"
     );
 
-    // A batch shim still wins on its own terms — the .exe probe is never reached for
+    // A batch shim still wins on its own terms, the .exe probe is never reached for
     // it, so first-PATH-directory-wins (cmd.exe's own rule) is preserved.
     let cmd_then_exe = |program: &str| -> Lookup {
         match program {
@@ -139,7 +139,7 @@ fn the_spawn_seam_rewrites_an_unspawnable_extensionless_path_hit() {
 }
 
 /// `to_target`'s stdio branch is the only seam between a registry config and
-/// `Command::new`, and on unix it must hand over exactly the configured program —
+/// `Command::new`, and on unix it must hand over exactly the configured program,
 /// present, absent, or path-ish. Whitespace-padded commands are covered separately
 /// (they normalize to what the probe validated, on every platform).
 #[cfg(not(windows))]

@@ -13,6 +13,7 @@ import {
 	findDockPanel,
 	nativeDockPanelKey,
 } from "@/src/components/panels/dock-panels.ts";
+import { PanelEmpty } from "@/src/components/panels/panel-empty.tsx";
 import { pluginDockSpec } from "@/src/lib/api/plugin-contribution-specs.ts";
 import type { PluginDockPanel } from "@/src/lib/api/plugins.ts";
 import PluginCompanionPage from "@/src/pages/PluginCompanionPage.tsx";
@@ -58,7 +59,7 @@ export interface SubagentView {
 
 // ── App-contributed dock panels ───────────────────────────────────────────────
 
-/** A shell component registered for a `panel: "native"` contribution — the
+/** A shell component registered for a `panel: "native"` contribution, the
  *  migration seam for a first-party app whose panel is hand-written React
  *  driving its sidecar over the ext-proxy. The COMPONENT stays here (it is shell
  *  code, not plugin code), while the tab's existence, title, icon and placement
@@ -116,11 +117,7 @@ export const NATIVE_DOCK_PANELS = new Map<string, NativeDockPanelDef>([
 ]);
 
 export function DockPanelPlaceholder({ text }: { text: string }) {
-	return (
-		<div className="flex h-full items-center justify-center p-4 text-center text-muted-foreground text-xs">
-			{text}
-		</div>
-	);
+	return <PanelEmpty>{text}</PanelEmpty>;
 }
 
 /**
@@ -175,7 +172,7 @@ export function PluginDockTabContent({
 	}
 	if (panel.panel === "view" && spec?.view) {
 		// One of the plugin's own declarative views, rendered with the host's
-		// components by the same page the view route uses — the app returned DATA.
+		// components by the same page the view route uses, the app returned DATA.
 		return (
 			<div className="h-full overflow-auto">
 				<PluginViewPage pluginId={panel.plugin} viewId={spec.view} />

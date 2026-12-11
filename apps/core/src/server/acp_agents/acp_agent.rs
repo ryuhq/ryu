@@ -76,17 +76,17 @@ pub(in crate::server) async fn resolve_acp_spawn_cmd_authorized(
     .await
 }
 
-/// `GET /api/agents/:id/acp-config` — the agent's advertised ACP session config.
+/// `GET /api/agents/:id/acp-config`: the agent's advertised ACP session config.
 ///
 /// Opens a throwaway ACP session (no prompt) and returns `{ modes, models,
 /// configOptions }` exactly as the agent reports them at `session/new` (each
 /// `null` when unsupported). This is the data the desktop's per-agent permission
-/// mode / reasoning effort / model pickers are built from — fully agent-driven,
+/// mode / reasoning effort / model pickers are built from, fully agent-driven,
 /// nothing hardcoded. Non-ACP agents return all-null. Cached per spawn command.
 ///
 /// `?selections={"model":"…"}` applies those picks to the probe session first, so
 /// the answer includes options the agent only offers for that selection (an
-/// agent's option set can depend on its model — see `probe_acp_config_with`).
+/// agent's option set can depend on its model, see `probe_acp_config_with`).
 #[utoipa::path(
     get,
     path = "/api/agents/{id}/acp-config",
@@ -218,7 +218,7 @@ pub(in crate::server) fn not_an_acp_agent(agent_id: &str) -> axum::response::Res
     )
 }
 
-/// `GET /api/agents/:id/acp-settings` — the agent's effective ACP launch and
+/// `GET /api/agents/:id/acp-settings`: the agent's effective ACP launch and
 /// session settings. Requires `agent.edit`: the environment map can hold
 /// credentials, and the values become the agent's launch command.
 #[utoipa::path(
@@ -254,7 +254,7 @@ pub(in crate::server) async fn get_acp_agent_settings(
     }
 }
 
-/// `PUT /api/agents/:id/acp-settings` — replace this agent's own ACP launch and
+/// `PUT /api/agents/:id/acp-settings`: replace this agent's own ACP launch and
 /// session settings (an empty object clears them). Requires `agent.edit`,
 /// validates the target is an external ACP agent and that the settings apply to
 /// its launcher, then updates only this agent's entry atomically.
@@ -333,7 +333,7 @@ pub(in crate::server) struct AcpAuthRequest {
     /// Optional subscription provider this login is meant to connect
     /// ("openai-codex" / "claude-pro-max" / "github-copilot"). When present the
     /// route VERIFIES the outcome against Pi's stored credentials instead of
-    /// trusting the RPC result — see [`acp_authenticate`].
+    /// trusting the RPC result, see [`acp_authenticate`].
     #[serde(default)]
     pub(in crate::server) provider_id: Option<String>,
 }

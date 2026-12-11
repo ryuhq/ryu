@@ -1,10 +1,10 @@
 // Playwright config for the plugin-runtime security certificate
 // (`e2e/plugin-runtime.spec.ts`). Runs the cert page (`e2e/harness/`) in a real
-// Chromium — the ONLY environment that enforces the load-bearing sandbox
+// Chromium, the ONLY environment that enforces the load-bearing sandbox
 // invariants (CSP `connect-src 'none'` egress blocking + null-origin
 // `window.parent.document` isolation) that happy-dom/jsdom cannot.
 //
-// NOTE: headless Chromium cannot launch in the authoring sandbox; this config is
+// Headless Chromium cannot launch in the authoring sandbox; this config is
 // authored + typechecked here (`bunx playwright test --list` parses it) and RUN in
 // CI by the `plugin-runtime-cert` job in the public hub's ci.yml
 // (`mirror/overlay/.github/workflows/ci.yml`).

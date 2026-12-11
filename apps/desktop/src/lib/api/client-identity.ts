@@ -60,7 +60,7 @@ export function identityHeaders() {
 			}
 		}
 	} catch {
-		// Not signed in / no storage — presence still works, just shows as anonymous.
+		// Not signed in / no storage, presence still works, just shows as anonymous.
 	}
 	return headers;
 }

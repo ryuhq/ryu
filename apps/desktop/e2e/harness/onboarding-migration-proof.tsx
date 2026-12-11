@@ -106,24 +106,24 @@ const chatgptScan = {
 	],
 };
 
-const mastraScan = {
-	root: `${HOME}/Projects/mastra-app`,
-	source: "mastra",
+// A Dots folder: the dot's instructions saved as SOUL.md (named in
+// IDENTITY.md) and its notes as MEMORY.md, picked through "Choose a folder".
+const dotsScan = {
+	root: `${HOME}/Projects/my-dot`,
+	source: "persona",
 	items: [
 		{
 			kind: "agent",
-			id: "agent/src/mastra/agents/index.ts#0",
-			title: "Mastra agent 'Weather Agent'",
+			id: "agent/SOUL.md",
+			title: "Agent 'Sage' from Persona",
 		},
 		{
-			kind: "agent",
-			id: "agent/src/mastra/agents/index.ts#1",
-			title: "Mastra agent 'support'",
+			kind: "memory",
+			id: "memory/MEMORY.md",
+			title: "Memory MEMORY.md from Persona (3 entries)",
 		},
 	],
-	warnings: [
-		"Mastra tools, workflows, and graphs are code and are not converted.",
-	],
+	warnings: [],
 };
 
 function installFixture(): MigrationFixture {
@@ -161,7 +161,7 @@ function installFixture(): MigrationFixture {
 			if (path === `${HOME}/Projects`) {
 				return json({
 					entries: [
-						{ name: "mastra-app", path: `${HOME}/Projects/mastra-app` },
+						{ name: "my-dot", path: `${HOME}/Projects/my-dot` },
 						{
 							name: "chatgpt-export",
 							path: `${HOME}/Downloads/chatgpt-export`,
@@ -178,8 +178,8 @@ function installFixture(): MigrationFixture {
 			if (requestedPath === openclawScan.root) {
 				return json(openclawScan);
 			}
-			if (requestedPath === mastraScan.root) {
-				return json(mastraScan);
+			if (requestedPath === dotsScan.root) {
+				return json(dotsScan);
 			}
 			if (requestedPath === chatgptScan.root) {
 				return json(chatgptScan);

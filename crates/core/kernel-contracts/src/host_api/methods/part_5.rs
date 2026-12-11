@@ -108,8 +108,8 @@ pub(in crate::host_api) const ROWS: &[HostApiMethod] = &[
     // Outpost (`@ryu/social`). THREE rows, not one per endpoint: `social.request` is a
     // generic forwarder the host re-issues against Core's `/api/social<path>` public
     // mount, so the sidecar's 33 routes cost one row here instead of 33 six-file
-    // changes. It grants no authority that did not exist — that mount already answers
-    // any client holding the node token, which is exactly what the host holds — and the
+    // changes. It grants no authority that did not exist, that mount already answers
+    // any client holding the node token, which is exactly what the host holds, and the
     // real gates stay put: `social:crud` on the verb, and Core's ext-proxy route
     // allowlist on the paths. The two navigation verbs cannot be forwarded (opening a
     // shell tab is the one thing a sandboxed frame genuinely cannot do), so they stay
@@ -138,8 +138,8 @@ pub(in crate::host_api) const ROWS: &[HostApiMethod] = &[
     // Subtitles (`@ryu/subtitles`). ONE row, the Outpost shape without the navigation
     // verbs: every call the companion makes arrives as `subtitles.request` and the host
     // re-issues it against Core's `/api/subtitles<path>` public mount. It grants no
-    // authority that did not exist — that mount already answers any client holding the
-    // node token, which is what the host holds — and the gates stay `subtitles:crud` on
+    // authority that did not exist, that mount already answers any client holding the
+    // node token, which is what the host holds, and the gates stay `subtitles:crud` on
     // the verb plus Core's ext-proxy route allowlist on the paths. The companion is the
     // whole surface, so it never needs to open a shell tab.
     m(
@@ -153,8 +153,8 @@ pub(in crate::host_api) const ROWS: &[HostApiMethod] = &[
     // companion's calls all arrive as `reasoning.request` and the host re-issues them
     // against Core's `/api/reasoning<path>` public mount. A verb per endpoint would
     // cost seven rows for a surface that is CRUD plus two verbs, and every future
-    // route would be a six-file change. It grants nothing new — that mount already
-    // answers any client holding the node token, which is what the host holds — and
+    // route would be a six-file change. It grants nothing new, that mount already
+    // answers any client holding the node token, which is what the host holds, and
     // the gates stay `reasoning:check` on the verb plus Core's ext-proxy route
     // allowlist on the paths. There is no navigation verb: the companion is the whole
     // surface, so it never needs to open a shell tab.
@@ -181,8 +181,8 @@ pub(in crate::host_api) const ROWS: &[HostApiMethod] = &[
     // Deep Read (`@ryu/rlm`). The same ONE-row forwarder as Reasoning directly above:
     // the companion's calls all arrive as `rlm.request` and the host re-issues them
     // against Core's `/api/rlm<path>` public mount. Ten sidecar routes for one verb,
-    // and a route added later costs none. It grants nothing new — that mount already
-    // answers any client holding the node token, which is what the host holds — and
+    // and a route added later costs none. It grants nothing new, that mount already
+    // answers any client holding the node token, which is what the host holds, and
     // the gates stay `rlm:query` on the verb plus Core's ext-proxy route allowlist on
     // the paths. No navigation verb: the companion is the whole surface.
     m("rlm.request", "rlm.query", Some("rlm:query"), false, true),
@@ -208,14 +208,14 @@ pub(in crate::host_api) const ROWS: &[HostApiMethod] = &[
     // Blueprint (`@ryu/blueprint`). Same ONE-row forwarder as Reasoning directly
     // above and Outpost above that: every call the plan-review companion makes
     // arrives as `blueprint.request` and the host re-issues it against Core's
-    // `/api/blueprint<path>` public mount. Eleven sidecar routes — plans, revisions,
+    // `/api/blueprint<path>` public mount. Eleven sidecar routes, plans, revisions,
     // the revision diff, annotations, the verdict, per-step status, the rendered
-    // feedback — would otherwise be eleven rows across six files, and the surface is
+    // feedback, would otherwise be eleven rows across six files, and the surface is
     // still growing (revision diff and artifact review are round-two).
     //
     // It grants nothing new: that mount already answers any client holding the node
     // token, which is what the host holds. The gates stay `blueprint:review` on the
-    // verb plus Core's ext-proxy route allowlist on the paths — which is the reason
+    // verb plus Core's ext-proxy route allowlist on the paths, which is the reason
     // the manifest must enumerate every route it wants reachable, not a wildcard.
     // No navigation verb: the companion IS the whole review surface, so it never
     // opens a shell tab.
@@ -303,7 +303,7 @@ pub(in crate::host_api) const ROWS: &[HostApiMethod] = &[
         false,
         true,
     ),
-    // Shell primitives (grant `shell:integrate`) — the generic `window.ryu.shell.*`
+    // Shell primitives (grant `shell:integrate`), the generic `window.ryu.shell.*`
     // lane that gives a DECOUPLED companion the shell-integration privileges a
     // compiled-in first-party panel has: open an allowlisted shell tab, subscribe to
     // the live theme, contribute Cmd+K palette commands, and subscribe to the node
@@ -311,7 +311,7 @@ pub(in crate::host_api) const ROWS: &[HostApiMethod] = &[
     // three subscribe/register verbs are STREAMING (host→frame push over the existing
     // chunk path), `openTab` is unary. Host-direct: the desktop host owns the tabs /
     // theme / palette / tab-icon / event-stream seams, so there is no Core bridge fetch (the
-    // shell verbs are `ts_host = true` but have no `plugin_bridge_api.rs` branch — like
+    // shell verbs are `ts_host = true` but have no `plugin_bridge_api.rs` branch, like
     // the existing `activity.openSession`/`meetings.open` nav verbs they resolve
     // entirely in the trusted webview). See `docs/renderer-host-slice-1.md`.
     m(
@@ -329,7 +329,7 @@ pub(in crate::host_api) const ROWS: &[HostApiMethod] = &[
         true,
     ),
     // The host's DISPLAY PREFERENCES, streamed the same way and under the same
-    // grant as the theme. Today it carries one field, `friendly` — the app-wide
+    // grant as the theme. Today it carries one field, `friendly`, the app-wide
     // "Friendly names" toggle (Settings → Appearance) that decides whether a
     // surface shows plain language ("Connected search") or the technical term
     // ("Graph"). A sandboxed frame is null-origin and so cannot read the host's
@@ -370,7 +370,7 @@ pub(in crate::host_api) const ROWS: &[HostApiMethod] = &[
     ),
     // Rust-bridge-only: a declarative-view action relayed to the owning app (the
     // shell's `view.action` intent). Grant-gated (`views:actions`) but NOT a TS
-    // app-host method — `ts_host = false` keeps it out of the derived TS tables.
+    // app-host method, `ts_host = false` keeps it out of the derived TS tables.
     m(
         "view.action",
         "view.action",

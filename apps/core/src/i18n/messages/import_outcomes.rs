@@ -127,6 +127,8 @@ pub const IMPORT_OUTCOME_INVALID_CONVERSATIONS_MESSAGE: Template =
     |_| format!("The selected conversations are not part of this export.");
 pub const IMPORT_OUTCOME_MEMBER_REQUIRED_MESSAGE: Template =
     |_| format!("Importing chat history requires a signed-in member of this node.");
+pub const IMPORT_OUTCOME_OPENBOT_NOT_FOUND_MESSAGE: Template =
+    |_| format!("This item was not found in the OpenBot database.");
 pub const IMPORT_OUTCOME_UNKNOWN_KIND_MESSAGE: Template = |arg| {
     format!(
         "Items of kind “{kind}” cannot be imported.",
@@ -159,6 +161,7 @@ pub(super) const ALL: &[Template] = &[
     IMPORT_OUTCOME_NOT_CHAT_EXPORT_MESSAGE,
     IMPORT_OUTCOME_INVALID_CONVERSATIONS_MESSAGE,
     IMPORT_OUTCOME_MEMBER_REQUIRED_MESSAGE,
+    IMPORT_OUTCOME_OPENBOT_NOT_FOUND_MESSAGE,
     IMPORT_OUTCOME_UNKNOWN_KIND_MESSAGE,
 ];
 
@@ -196,7 +199,7 @@ mod tests {
 
     #[test]
     fn every_template_is_registered_and_renders_text() {
-        assert_eq!(ALL.len(), 25);
+        assert_eq!(ALL.len(), 26);
         for template in ALL {
             assert!(!template(&arg).trim().is_empty());
         }

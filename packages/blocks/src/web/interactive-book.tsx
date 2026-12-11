@@ -190,7 +190,7 @@ export function InteractiveBook({
 					type="button"
 				>
 					<div className={cn("absolute inset-0", styles.coverSheen)} />
-					<div className="type-micro relative flex items-center justify-between font-mono text-muted-foreground uppercase tracking-(--tracking-section)">
+					<div className="type-mock-9 relative flex items-center justify-between font-mono text-muted-foreground uppercase tracking-(--tracking-section)">
 						<span>{coverKicker}</span>
 						<BookOpen aria-hidden="true" className="size-4" />
 					</div>
@@ -205,7 +205,7 @@ export function InteractiveBook({
 							{bookAuthor}
 						</p>
 					</div>
-					<span className="type-micro relative mt-6 hidden font-mono text-muted-foreground uppercase tracking-(--tracking-section) md:inline">
+					<span className="type-mock-9 relative mt-6 hidden font-mono text-muted-foreground uppercase tracking-(--tracking-section) md:inline">
 						Click to open
 					</span>
 					<span
@@ -222,7 +222,7 @@ export function InteractiveBook({
 						<span className="mt-5 font-heading font-medium text-2xl tracking-tight">
 							{bookTitle}
 						</span>
-						<span className="type-micro mt-2 font-mono text-muted-foreground uppercase tracking-(--tracking-section)">
+						<span className="type-mock-9 mt-2 font-mono text-muted-foreground uppercase tracking-(--tracking-section)">
 							Interactive edition
 						</span>
 					</span>
@@ -234,7 +234,7 @@ export function InteractiveBook({
 						const isCurrentFront = isOpen && index === currentPageIndex + 1;
 						const frontFaceContent = (
 							<>
-								<span className="type-micro font-mono text-muted-foreground uppercase tracking-(--tracking-section)">
+								<span className="type-mock-9 font-mono text-muted-foreground uppercase tracking-(--tracking-section)">
 									{String(page.pageNumber * 2 - 1).padStart(2, "0")}
 								</span>
 								{page.title ? (
@@ -245,7 +245,7 @@ export function InteractiveBook({
 								<div className="mt-5 font-mono text-muted-foreground text-xs leading-6">
 									{page.content}
 								</div>
-								<span className="type-micro mt-auto border-border border-t pt-3 font-mono text-muted-foreground uppercase tracking-(--tracking-table-label)">
+								<span className="type-mock-9 mt-auto border-border border-t pt-3 font-mono text-muted-foreground uppercase tracking-(--tracking-table-label)">
 									{index === pages.length - 1
 										? "Last page"
 										: "Tap the page or press →"}
@@ -304,7 +304,7 @@ export function InteractiveBook({
 									}
 									type="button"
 								>
-									<span className="type-micro font-mono text-muted-foreground uppercase tracking-(--tracking-section)">
+									<span className="type-mock-9 font-mono text-muted-foreground uppercase tracking-(--tracking-section)">
 										{String(page.pageNumber * 2).padStart(2, "0")}
 									</span>
 									<div className="mt-8 font-mono text-muted-foreground text-xs leading-6">
@@ -314,7 +314,7 @@ export function InteractiveBook({
 											</span>
 										)}
 									</div>
-									<span className="type-micro mt-auto border-border border-t pt-3 font-mono text-muted-foreground uppercase tracking-(--tracking-table-label)">
+									<span className="type-mock-9 mt-auto border-border border-t pt-3 font-mono text-muted-foreground uppercase tracking-(--tracking-table-label)">
 										Tap to turn back · press ←
 									</span>
 								</button>

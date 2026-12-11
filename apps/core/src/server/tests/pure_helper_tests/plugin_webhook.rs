@@ -197,7 +197,7 @@ fn npx_package_of_skips_flags_env_and_separator() {
 
 // ── npx_row_label ────────────────────────────────────────────────────────
 // The download row for an npx warm is named after the package, without the
-// `@latest` the warm appends or the npm scope — otherwise every agent row in
+// `@latest` the warm appends or the npm scope, otherwise every agent row in
 // the Downloads page reads as "@zed-industries/…@latest".
 #[test]
 fn npx_row_label_drops_the_tag_and_the_scope() {
@@ -237,7 +237,7 @@ fn agent_install_channel_classifies_by_resolved_path() {
     // A vendor installer: a plain file with no node_modules anywhere above it.
     std::fs::write(vendor_bin.join("vendorcli"), "#!/bin/sh\n").unwrap();
     // A homebrew formula shipping a Node CLI: node_modules IS above it, but
-    // under Cellar — brew owns it, so `npm install -g` must not touch it.
+    // under Cellar, brew owns it, so `npm install -g` must not touch it.
     let brew_real = brew_pkg.join("cli.js");
     std::fs::write(&brew_real, "#!/usr/bin/env node\n").unwrap();
     #[cfg(unix)]

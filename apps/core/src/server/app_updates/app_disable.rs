@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/apps/:id/disable` — disable the app and clear its approved grants.
+/// `POST /api/apps/:id/disable`: disable the app and clear its approved grants.
 #[utoipa::path(
     post,
     path = "/api/plugins/{id}/disable",
@@ -84,7 +84,7 @@ pub(in crate::server) async fn disable_app_handler(
                 .into_response();
             }
             // Deactivate every plugin this call disabled, in disable order
-            // (dependents first, the target last) — so a dependent is never left
+            // (dependents first, the target last), so a dependent is never left
             // running for even an instant against a torn-down dependency.
             let mut disabled_ids: Vec<String> = Vec::new();
             let mut policy_outcome = PolicyApplyOutcome::default();
@@ -95,7 +95,7 @@ pub(in crate::server) async fn disable_app_handler(
                 }
                 disabled_ids.push(record.id.clone());
             }
-            // Live contributions refresh — same lossy `system:plugins` nudge as
+            // Live contributions refresh: same lossy `system:plugins` nudge as
             // the enable handler, so a disabled plugin's contributions disappear
             // from subscribed shells immediately.
             state.realtime.broadcast_event(
@@ -111,7 +111,7 @@ pub(in crate::server) async fn disable_app_handler(
                 "disabled": disabled_ids,
             });
             // If disabling flipped a gateway policy OFF but the gateway is externally
-            // managed, the running gateway was NOT reconfigured — say so.
+            // managed, the running gateway was NOT reconfigured, say so.
             attach_gateway_policy_notice(&mut body, policy_outcome);
             Json(body).into_response()
         }
@@ -121,7 +121,7 @@ pub(in crate::server) async fn disable_app_handler(
         ),
         // Mandatory plugin: required for Core, refused with no override. 403 rather
         // than the 409 below because 409 is the "retry differently" status the
-        // desktop's force/cascade prompts key off, and there is no retry here — the
+        // desktop's force/cascade prompts key off, and there is no retry here, the
         // client should never have offered the control in the first place (the
         // catalog entry carries `mandatory: true` for exactly that reason).
         Err(DisableError::Mandatory { id }) => (
@@ -151,7 +151,7 @@ pub(in crate::server) async fn disable_app_handler(
             .into_response(),
         // Other ENABLED plugins depend on this one. Refuse (the default) with the
         // typed blast radius so the desktop can render "Disable Meetings,
-        // Whiteboard, Canvas first" — or re-issue with `?cascade=true`.
+        // Whiteboard, Canvas first", or re-issue with `?cascade=true`.
         Err(DisableError::Dependency(e)) => (
             StatusCode::CONFLICT,
             Json(json!({
@@ -300,7 +300,7 @@ pub(in crate::server) struct UninstallAppParams {
     /// When `true`, disable every ENABLED plugin that depends on this one before
     /// removing the target (reverse-topological order). Defaults to `false`: an
     /// uninstall blocked by an enabled dependent is REFUSED (409) with the blockers
-    /// named — the same posture as the disable cascade.
+    /// named, the same posture as the disable cascade.
     #[serde(default)]
     pub(in crate::server) cascade: bool,
     /// When `true`, resolve the uninstall blast radius without removing the

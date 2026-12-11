@@ -345,7 +345,7 @@ fn folder_paths_normalize_to_one_spelling() {
     // Roots survive: stripping these would leave a string that names nothing.
     assert_eq!(normalize_folder_path("/"), "/");
     assert_eq!(normalize_folder_path("C:\\"), "C:\\");
-    // Case is preserved — the leaf is the project's display name.
+    // Case is preserved: the leaf is the project's display name.
     assert_eq!(normalize_folder_path("/Users/J/Code"), "/Users/J/Code");
     // Windows separators survive as backslashes.
     assert_eq!(
@@ -402,7 +402,7 @@ async fn run_metadata_null_fields_preserved_when_unset() {
         .await
         .unwrap();
 
-    // No metadata set — all new fields must be None.
+    // No metadata set: all new fields must be None.
     let list = store.list_conversations().await.unwrap();
     assert_eq!(list[0].folder_path, None);
     assert_eq!(list[0].branch, None);

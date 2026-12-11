@@ -8,8 +8,8 @@ use crate::server::*;
 /// Layer state for [`require_app_enabled`]: the app-lifecycle store plus the App
 /// that owns the routes being gated.
 ///
-/// Deliberately holds ONLY the [`PluginStore`], not the whole [`ServerState`] —
-/// the gate needs nothing else, and a narrow state makes it testable against an
+/// Deliberately holds ONLY the [`PluginStore`], not the whole [`ServerState`].
+/// The gate needs nothing else, and a narrow state makes it testable against an
 /// in-memory store without standing up a Core. This mirrors the
 /// `from_fn_with_state(connections, track_connection)` precedent: the layer owns
 /// its own state, independent of the router's.
@@ -55,7 +55,7 @@ pub(in crate::server) fn app_disabled_response(gate: &AppGate) -> axum::response
 /// This is the extension point that makes a feature *pluginizable without moving
 /// it*. The implementation stays in-crate (`meetings_api.rs` keeps calling
 /// `state.spaces` directly); what changes is that the App record now **governs**
-/// it — install / enable / disable / dependency-resolve — and this gate is where
+/// it (install / enable / disable / dependency-resolve) and this gate is where
 /// "disabled" acquires teeth. Any future feature becomes an App by declaring a
 /// manifest and wrapping its existing routes in one `route_layer`:
 ///
@@ -70,7 +70,7 @@ pub(in crate::server) fn app_disabled_response(gate: &AppGate) -> axum::response
 /// )
 /// ```
 ///
-/// Generic over the app id, so there is exactly one of these — never a per-feature
+/// Generic over the app id, so there is exactly one of these, never a per-feature
 /// copy. It is a `route_layer`, so it runs only on *matched* routes: an unknown
 /// path still 404s normally rather than reporting "app disabled".
 ///
@@ -85,9 +85,9 @@ pub(in crate::server) fn app_disabled_response(gate: &AppGate) -> axum::response
 /// resource plainly exists; it is temporarily unavailable because its App is off.
 /// 404 would be actively harmful here: a client could not distinguish "this Core is
 /// too old to have Meetings" (a genuine 404) from "Meetings is installed but
-/// disabled" (actionable — show an Enable button). 503 states exactly that: the
+/// disabled" (actionable: show an Enable button). 503 states exactly that: the
 /// route is real, the capability is off, and the fix is a config change the caller
-/// can make. It is also honestly retryable — enable the App and the same request
+/// can make. It is also honestly retryable: enable the App and the same request
 /// succeeds.
 pub(in crate::server) async fn require_app_enabled(
     State(gate): State<AppGate>,
@@ -96,7 +96,7 @@ pub(in crate::server) async fn require_app_enabled(
 ) -> axum::response::Response {
     let enabled = match gate.store.get(gate.app_id).await {
         Ok(Some(rec)) => rec.enabled,
-        // No record at all — the App is not installed, so its routes are not live.
+        // No record at all means the App is not installed, so its routes are not live.
         // Fail closed, exactly as a disabled record does.
         Ok(None) => false,
         Err(e) => {
@@ -113,14 +113,14 @@ pub(in crate::server) async fn require_app_enabled(
 /// Header carrying the Better Auth **user** JWT (Phase 0 of the multi-user
 /// epic). This is distinct from `authorization` (the shared `RYU_TOKEN`
 /// node-admittance bearer enforced by [`require_auth`]): a remote client presents
-/// BOTH — the bearer admits the node, this JWT carries the verified human
+/// BOTH: the bearer admits the node, this JWT carries the verified human
 /// identity. Lower-case per the HTTP header-name convention.
 pub(in crate::server) const USER_JWT_HEADER: &str = "x-ryu-user-jwt";
 
 /// Resolve the verified caller from the optional user JWT on the request.
 ///
 /// Returns `None` (anonymous) when the header is absent OR the token fails
-/// verification — failure is NEVER an error to the request, because node or
+/// verification. Failure is NEVER an error to the request, because node or
 /// managed admission is a separate gate and a missing/invalid user identity
 /// must simply be absent, never
 /// spoofable-as-privileged. Managed direct requests carry the JWT in
@@ -151,7 +151,7 @@ pub(crate) async fn verified_caller_with_expiry_from_headers(
 }
 
 /// Verify a raw user-JWT string and narrow it to THIS node's org, returning the
-/// anonymous case (`None`) on any failure — never an error. Factored out of
+/// anonymous case (`None`) on any failure, never an error. Factored out of
 /// [`verified_caller_from_headers`] so non-REST transports can reuse the exact
 /// same Phase 0 verification and org-narrowing path after an HTTP ticket
 /// exchange.
@@ -176,7 +176,7 @@ pub(crate) async fn verified_caller_with_expiry_from_token(
             );
             // This node's org binding (managed-node registration result). When the
             // node is unbound (local/dev), fall back to the user's sole membership
-            // if they have exactly one — a single-org user has no ambiguity. With
+            // if they have exactly one, since a single-org user has no ambiguity. With
             // zero or many memberships and no node binding, the caller has no org
             // context (org_id = None), which fails closed for org-scoped checks.
             // TODO: resolve node org binding for unmanaged nodes more precisely
@@ -202,8 +202,8 @@ pub(crate) async fn verified_caller_with_expiry_from_token(
 /// Middleware that attaches the OPTIONAL verified user identity to the request.
 ///
 /// Layered INSIDE [`require_auth`] (so only node-admitted requests do JWT work)
-/// and ALWAYS inserts an `Option<VerifiedCaller>` extension — `Some` when a valid
-/// user JWT is present, `None` otherwise. It never rejects: a missing/invalid JWT
+/// and ALWAYS inserts an `Option<VerifiedCaller>` extension (`Some` when a valid
+/// user JWT is present, `None` otherwise). It never rejects: a missing/invalid JWT
 /// yields the anonymous (single-tenant/loopback) flow unchanged. Requests without
 /// the `x-ryu-user-jwt` header short-circuit before any verification, so this is
 /// zero-overhead on the common single-tenant path.
@@ -237,13 +237,13 @@ pub(in crate::server) async fn attach_verified_caller(
 
 /// Org/team RBAC gate for a REST handler. Enforcement is keyed on whether THIS
 /// node is bound to an org (a managed / shared "company brain" node) or is a
-/// truly unbound local/dev node — because per-user RBAC only makes sense on a
+/// truly unbound local/dev node, because per-user RBAC only makes sense on a
 /// node many people share, and the local-first single-user flow must never be
 /// degraded on someone's own machine.
 ///
 /// GATING RULE (fail-closed on shared/managed nodes, full-trust only when unbound):
 ///   - Node UNBOUND (`registered_org() == None`): the shared `RYU_TOKEN` already
-///     implies a single trusted operator. ALWAYS ALLOW — for both an anonymous
+///     implies a single trusted operator. ALWAYS ALLOW, for both an anonymous
 ///     caller and any signed-in user (including a multi-org user with no single
 ///     resolvable org, who must NOT be forced read-only on their own machine).
 ///     A node flagged managed is not considered unbound while registration is

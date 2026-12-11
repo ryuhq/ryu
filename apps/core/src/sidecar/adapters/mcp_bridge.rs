@@ -15,7 +15,7 @@
 //!
 //! The bridge surfaces the **same meta-tools** the gateway / openai-compat plane
 //! offers so a model behaves identically on either plane: `tool_search` and
-//! `describe` (always on — discovery is open), plus `execute` and `resume`
+//! `describe` (always on, because discovery is open), plus `execute` and `resume`
 //! (programmatic tool calling, gated on `tool_exec::is_available()`). It also
 //! threads the per-agent **Composio** action allowlist (`composio_actions`) so
 //! Composio actions selected for an ACP-bound agent are both offered (as shallow
@@ -23,7 +23,7 @@
 //! merged into the effective allowlist `call_tool` enforces). The function
 //! definitions use the legal `composio__<slug>` aliases; dispatch normalizes
 //! them back to the canonical ids. Composio reaches the ACP plane
-//! through this bridge — the ACP subprocess carries no `x-ryu-tools` header, so
+//! through this bridge. The ACP subprocess carries no `x-ryu-tools` header, so
 //! there is no second, gateway-side tool loop and no double execution.
 //!
 //! Discovery is open while **execution stays allowlist-gated**: `tool_search` /
@@ -43,7 +43,7 @@
 //! fresh [`RyuMcpServer::serve_connection`], and each tool call routes through
 //! `call_tool` here before the result is returned to the agent.
 //!
-//! # The NETWORK transport (`POST /mcp/:agent_id`) — Goal C
+//! # The NETWORK transport (`POST /mcp/:agent_id`), Goal C
 //!
 //! [`serve_http_jsonrpc`] serves the *same* handler over a stateless JSON-RPC
 //! POST, so an external MCP client (Claude Desktop, Cursor, another Ryu node)
@@ -51,8 +51,8 @@
 //! `server::mod` mounts it; this module owns the protocol.
 //!
 //! **Hand-rolled rather than rmcp's `transport-streamable-http-server`.** Nothing
-//! in the dispatch path touches rmcp's request plumbing — both `list_tools` and
-//! `call_tool` take `_context: RequestContext<..>` and ignore it — so the meta-tool
+//! in the dispatch path touches rmcp's request plumbing (both `list_tools` and
+//! `call_tool` take `_context: RequestContext<..>` and ignore it), so the meta-tool
 //! logic lifts out cleanly and the protocol surface needs only stateless discovery,
 //! `tools/list`, `tools/call`, and authenticated Events. Legacy `initialize` and
 //! `ping` remain available only to older clients. Modelled on
@@ -65,7 +65,7 @@
 //! ## An external client's `tools/list` is SHORT, and that is the design
 //!
 //! It shows the offered registry tools plus `tool_search` / `describe` (and
-//! `execute` / `resume` when code mode is available) — **not** hundreds of tools.
+//! `execute` / `resume` when code mode is available), **not** hundreds of tools.
 //! Two whole planes are deliberately *searchable but not listed*: Composio actions
 //! and the ext-API tools derived from an installed app's OpenAPI document
 //! ([`crate::ext_api`]). They are reachable through `tool_search` → `describe` →
@@ -73,15 +73,15 @@
 //! way through. This is progressive disclosure, not a missing feature: a node with
 //! a dozen apps installed derives hundreds of operations, and pushing all of them
 //! into every client's context window is precisely what the meta-tools exist to
-//! avoid. If you are here because "my derived tools don't show up in tools/list" —
+//! avoid. If you are here because "my derived tools don't show up in tools/list",
 //! they are not supposed to; search for them.
 //!
 //! ## Canonical surface
 //!
 //! `POST /mcp/:agent_id` is the canonical MCP surface for external clients. The
 //! separate `apps/mcp` stdio server is ~24 hand-written REST wrappers that bypass
-//! [`McpRegistry`] entirely, so nothing registered at runtime — every app tool,
-//! every derived ext-API operation — can ever appear in its `tools/list`. Treat it
+//! [`McpRegistry`] entirely, so nothing registered at runtime (every app tool,
+//! every derived ext-API operation) can ever appear in its `tools/list`. Treat it
 //! as legacy: new tools belong in the registry, and the registry is served here.
 
 use std::borrow::Cow;
@@ -121,8 +121,8 @@ static AGENT_BUILDER_CONFIGURE_APPROVALS: LazyLock<Mutex<HashSet<String>>> =
 /// - `execute` / `resume` when `tool_exec::is_available()` (a JS backend is built
 ///   and runnable).
 ///
-/// Unlike the pre-#477 behaviour, this **always** returns `Some` — even for an
-/// empty static allowlist — because tool *discovery* is open while *execution*
+/// Unlike the pre-#477 behaviour, this **always** returns `Some`, even for an
+/// empty static allowlist, because tool *discovery* is open while *execution*
 /// stays allowlist-gated in `call_tool`. (`mcp = None` legacy callers simply do
 /// not call this.)
 ///
@@ -146,7 +146,7 @@ pub async fn build_ryu_mcp_server(
     // and the agent-creation tool when `can_create_agents` is off. Resolved from
     // the agent's config record (defaults: delegation on, creation off).
     //
-    // NOTE: the TOOL LIST is deliberately *not* resolved here — see
+    // The TOOL LIST is deliberately *not* resolved here; see
     // [`RyuMcpHandler::build_tool_list`] for why a build-time snapshot was a bug.
     // `caps` stays a build-time value: it is one agent-config field that does not
     // change mid-session, and re-reading it per request would add an agent-store

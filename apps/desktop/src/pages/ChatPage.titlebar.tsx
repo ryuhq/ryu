@@ -120,7 +120,7 @@ export function useChatTitlebar({
 	);
 
 	// The Pinned summary sidebar shows only on a history page. It stacks with
-	// the right panel (both docked columns can be open at once) — visibility is
+	// the right panel (both docked columns can be open at once), visibility is
 	// just the user's titlebar toggle (`pinnedSummaryOpen`).
 	const pinnedSummaryVisible = hasMessages && pinnedSummaryOpen;
 	const pinnedSummaryFolder = convId

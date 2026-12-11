@@ -2,7 +2,7 @@
 // (`e2e/plugin-runtime.spec.ts`). Served by Vite, loaded into real Chromium by
 // Playwright. It mounts the ACTUAL `<ExtensionHost>` React component with the
 // ACTUAL `thirdPartyPluginSrcdoc` bootstrap and the ACTUAL capability-gated
-// `dispatchRpc` host services — nothing here is a reimplementation of the security
+// `dispatchRpc` host services, nothing here is a reimplementation of the security
 // boundary. The Playwright spec injects benign/malicious plugin bundles through
 // `window.__ryuCert.mount(...)` and reads back both the host-side log and the
 // in-iframe error surface.
@@ -12,7 +12,7 @@
 // page. Driving it here keeps the cert hermetic (no Core node, no Tauri) while
 // still exercising the real host code path end to end.
 //
-// The host code it certifies lives in `packages/app-host` (`@ryu/app-host/*`) —
+// The host code it certifies lives in `packages/app-host` (`@ryu/app-host/*`),
 // the same modules the desktop itself imports (PluginHostPanel, AppWidget). Import
 // them from the package, never from a copy: a harness that certifies a fork of the
 // boundary certifies nothing.

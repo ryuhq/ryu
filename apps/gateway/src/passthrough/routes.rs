@@ -17,7 +17,7 @@ use super::{
 };
 use crate::state::SharedState;
 
-/// `ANY /passthrough/anthropic/{*path}` — transparent reverse proxy to Anthropic.
+/// `ANY /passthrough/anthropic/{*path}`: transparent reverse proxy to Anthropic.
 ///
 /// Pointed at by Claude Code via `ANTHROPIC_BASE_URL=<gateway>/passthrough/anthropic`;
 /// the CLI appends `/v1/messages` (and `/v1/messages/count_tokens`, etc.), which
@@ -48,7 +48,7 @@ pub async fn anthropic(
         .await
 }
 
-/// `ANY /passthrough/openai-responses/{*path}` — transparent reverse proxy to the
+/// `ANY /passthrough/openai-responses/{*path}`: transparent reverse proxy to the
 /// OpenAI Codex backend for ChatGPT-login (subscription) accounts.
 ///
 /// Pointed at by Codex via an isolated `CODEX_HOME` whose `config.toml` sets a

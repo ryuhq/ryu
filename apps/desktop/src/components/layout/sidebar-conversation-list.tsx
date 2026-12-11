@@ -165,7 +165,7 @@ function GroupChatRow({
 				) : null}
 			</div>
 			{expanded ? (
-				<div className="relative ms-7 border-border border-s ps-2">
+				<div className="relative ms-7 ps-2">
 					<SidebarMenu>
 						{paged.visible.map((conversation) => (
 							<ChatRow

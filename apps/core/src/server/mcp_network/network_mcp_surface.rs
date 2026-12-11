@@ -7,20 +7,20 @@ use crate::server::*;
 //
 // Core's live `McpRegistry`, spoken as MCP over a stateless JSON-RPC POST, so an
 // external MCP client (Claude Desktop, Cursor, another node) reaches the SAME
-// tools an in-process ACP agent does — app tools registered at runtime and the
+// tools an in-process ACP agent does, app tools registered at runtime and the
 // operations derived from installed apps' OpenAPI documents included. The
 // protocol lives in `sidecar::adapters::mcp_bridge::serve_http_jsonrpc`; this is
 // the mount, the principal, and the one auth rule that differs from every other
 // route.
 //
-// Note the tool listing an external client sees is SHORT on purpose — the agent's
+// Note the tool listing an external client sees is SHORT on purpose, the agent's
 // granted tools plus `tool_search`/`describe`. Composio and the derived ext-API
 // plane are searchable-not-listed. See the `mcp_bridge` module docs; it is the
 // design, and it is filed as a bug about once per reader.
 
 /// Wire ceiling on a `POST /mcp*` body.
 ///
-/// 2 MiB — the same figure axum applies implicitly when a route declares nothing.
+/// 2 MiB: the same figure axum applies implicitly when a route declares nothing.
 /// Stated rather than inherited: an implicit limit is invisible to a reader and to
 /// a future edit of the layer stack, and this is the one route on the protected
 /// chain whose body is a general-purpose tool-call envelope arriving from the
@@ -36,14 +36,14 @@ pub(in crate::server) const MCP_MAX_BODY_BYTES: usize = 2 * 1024 * 1024;
 /// # 1. No node token ⇒ 401, and this route is the ONLY one that says so
 ///
 /// [`require_auth`] short-circuits to `next.run(req)` when the auth-token
-/// extension is `None` — i.e. on a node with no `RYU_TOKEN` configured, every
+/// extension is `None`, i.e. on a node with no `RYU_TOKEN` configured, every
 /// protected route is open. That is a deliberate, long-standing posture for a
 /// loopback dev node: the surfaces behind it are the desktop's own, and requiring
 /// a token nobody minted would brick a fresh checkout.
 ///
 /// It is the wrong posture for *this* route. `/mcp` is a general-purpose tool
-/// dispatcher: it executes registry tools — shell-adjacent app tools, credentialed
-/// ext-API calls, the Identity Vault consult — for whoever can POST to it. Core
+/// dispatcher: it executes registry tools, shell-adjacent app tools, credentialed
+/// ext-API calls, the Identity Vault consult, for whoever can POST to it. Core
 /// binds beyond loopback (`RYU_BIND`, the mesh), and the process CORS layer
 /// deliberately admits `https://app.ryuhq.com` and the Tauri origins with
 /// `allow_private_network(true)` so a hosted page can talk to a local Core. An
@@ -56,7 +56,7 @@ pub(in crate::server) const MCP_MAX_BODY_BYTES: usize = 2 * 1024 * 1024;
 ///
 /// The bearer authenticates the NODE. It does not say which agent is asking, and
 /// this route has no conversation to infer one from. Requiring a resolvable id is
-/// not primarily about narrowing the tool set — on a stock node
+/// not primarily about narrowing the tool set, on a stock node
 /// [`crate::sidecar::adapters::acp::AcpAgentRegistry::allowlist_for`] returns
 /// `None` (no `RYU_MCP_ALLOWLIST*` is set), so a known agent is unrestricted too.
 /// It is about pinning the call to ONE agent's posture: its tool allowlist, its
@@ -66,13 +66,13 @@ pub(in crate::server) const MCP_MAX_BODY_BYTES: usize = 2 * 1024 * 1024;
 /// *unrestricted* on the paths downstream.
 ///
 /// "Resolvable" here means **exactly equal** to a registry entry id or to a stored
-/// agent record's id — see [`mcp_principal_resolves`]. It deliberately does NOT
+/// agent record's id, see [`mcp_principal_resolves`]. It deliberately does NOT
 /// use [`crate::sidecar::adapters::acp::AcpAgentRegistry::find_by_prefix`], whose
 /// rule is `agent_id == e.id || agent_id.starts_with(&e.id)`: prefix matching is a
 /// convenience for humans typing an id at a CLI, and it cannot be an authorization
 /// primitive. Under it a caller who POSTs `ryu-anything` is admitted by the `ryu`
 /// entry, i.e. the caller picks which principal it is scored against by choosing a
-/// string — which is the *forgeable* principal this section claims is impossible.
+/// string, which is the *forgeable* principal this section claims is impossible.
 /// The exact rule is why the claim above is true.
 ///
 /// This is deliberately **stricter than [`call_mcp_tool`]**, which still admits on
@@ -103,7 +103,7 @@ pub(in crate::server) fn mcp_admission(
     if !agent_known {
         return Some((
             StatusCode::FORBIDDEN,
-            // Echoed back so a misconfigured client sees WHICH id it sent — but
+            // Echoed back so a misconfigured client sees WHICH id it sent, but
             // bounded and stripped first: this is unauthenticated-caller input on
             // its way into the log line and the response body, and a megabyte of
             // control characters is not a diagnostic.
@@ -144,8 +144,8 @@ pub(in crate::server) fn echoable_principal(agent_id: &str) -> String {
 /// heard of any agent can send `r` and be admitted as `ryu`.
 ///
 /// Two sources, both exact, because an agent may exist in either:
-/// - `registry_ids` — the built-in/ACP registry entries (`AcpAgentRegistry::entries`);
-/// - `record_exists` — a row in the agent store (user-created agents).
+/// - `registry_ids`: the built-in/ACP registry entries (`AcpAgentRegistry::entries`);
+/// - `record_exists`, a row in the agent store (user-created agents).
 ///
 /// Pure so the rule itself is testable; `ServerState` is not constructible in a
 /// unit test (~40 fields of live stores and sidecar managers).
@@ -167,7 +167,7 @@ pub(in crate::server) fn mcp_principal_resolves<'a>(
 /// is spec-conformant rather than a limitation. It also closes an amplification
 /// lever: a batch is one authenticated request that fans out into N registry tool
 /// dispatches, and bounding that would need an element cap *and* a whole-batch
-/// deadline *and* a per-handler timeout — three knobs to maintain for a feature the
+/// deadline *and* a per-handler timeout, three knobs to maintain for a feature the
 /// current revision does not have. One request, one message, one dispatch.
 ///
 /// The refusal is a JSON-RPC error object (not an HTTP 4xx) because a JSON-RPC

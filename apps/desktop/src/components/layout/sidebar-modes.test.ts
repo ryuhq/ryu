@@ -57,7 +57,7 @@ describe("contributedSidebarModes", () => {
 			["plugin:@acme/bots:roster"]
 		);
 		// A section belonging to an app the user has not installed costs a TAB, not
-		// the mode — the arrangement is still usable without it.
+		// the mode, the arrangement is still usable without it.
 		expect(resolved?.sections).toEqual(["agents", "plugin:@acme/bots:roster"]);
 	});
 

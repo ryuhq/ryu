@@ -2,7 +2,7 @@
 //
 // A managed node's quiet-hour time zone, read and written on the CONTROL PLANE.
 //
-// Unlike `lib/api/update.ts` — which talks to a node's own Core — this targets
+// Unlike `lib/api/update.ts` (which talks to a node's own Core) this targets
 // the identity/control-plane server (BACKEND_URL) with the Better-Auth session
 // bearer, the same idiom as `org.ts` / `managed-nodes.ts`. "Which zone this
 // node's night is in" is a registry fact about a server row the control plane
@@ -15,7 +15,7 @@
 //
 // THE ROUTE NEEDS TWO IDS THE DESKTOP USED TO THROW AWAY. `orgId` and
 // `serverId` are carried on `Node` (see `useNodeStore.ts`), because `serverId`
-// is a `ProvisionedServer._id` — a different id space from the
+// is a `ProvisionedServer._id`, a different id space from the
 // `GatewayCredential._id` the node list calls `id`, and not derivable from it.
 // Adopted and resumed nodes have no server row at all; `serverId` is null for
 // them and the surface must hide itself rather than guess a row by URL, which
@@ -160,7 +160,7 @@ async function request<S extends z.ZodType>(
 }
 
 /**
- * Read a managed node's zone. Member-readable — knowing when the node restarts
+ * Read a managed node's zone. Member-readable, knowing when the node restarts
  * is exactly what everyone whose agents run on it needs to see, not just the
  * admin who can change it.
  */
@@ -179,7 +179,7 @@ export function getNodeTimeZone(
  * message says so.
  *
  * Passing `null` CLEARS the override and returns the node to whatever it reports
- * for itself, which is the sane default — a machine in Frankfurt already knows
+ * for itself, which is the sane default, a machine in Frankfurt already knows
  * it is in Frankfurt. Clearing is a first-class action rather than something you
  * approximate by picking the zone you believe the node is in.
  */
@@ -204,7 +204,7 @@ export function setNodeTimeZone(
  * `Intl.supportedValuesOf` is the full IANA set the runtime already ships;
  * the short list is a fallback for a runtime that does not expose it, chosen to
  * cover the regions nodes are actually provisioned in rather than to be
- * complete — a partial list beats an empty picker.
+ * complete, a partial list beats an empty picker.
  */
 export const NODE_TIME_ZONES: string[] = (() => {
 	try {
@@ -213,7 +213,7 @@ export const NODE_TIME_ZONES: string[] = (() => {
 			return [...values];
 		}
 	} catch {
-		// Older runtime — fall through to the short list.
+		// Older runtime: fall through to the short list.
 	}
 	return [
 		"UTC",

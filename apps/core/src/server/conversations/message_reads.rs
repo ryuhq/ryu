@@ -52,7 +52,7 @@ impl ConversationStore {
     /// Decrypt + parse an optional stored `parts` column into a JSON value (the AI
     /// SDK `parts` array). A row that fails to decrypt or parse (corrupt / wrong
     /// key / legacy garbage) degrades to `None` so the client falls back to a text
-    /// part from `content` — never failing the whole conversation load.
+    /// part from `content`, never failing the whole conversation load.
     pub(super) fn open_parts(&self, stored: Option<String>) -> Option<serde_json::Value> {
         let sealed = stored?;
         let plaintext = self.cipher.open(&sealed).ok()?;
@@ -299,7 +299,7 @@ impl ConversationStore {
     ///
     /// Note the pairing walks back to the nearest user message regardless of any
     /// intervening assistant rows, so it resolves correctly for a regenerated /
-    /// edited sibling (`[user, asstV1, asstV2]` — voting `asstV2` still maps to
+    /// edited sibling (`[user, asstV1, asstV2]`, voting `asstV2` still maps to
     /// `user`) and for council/team turns with several consecutive assistant
     /// replies (each maps to the same preceding user turn).
     pub async fn get_turn_for_assistant_message(
@@ -333,7 +333,7 @@ impl ConversationStore {
     /// reached the DB (Core assigns its own uuid at persist time), so a thumbs vote
     /// on the just-produced reply can't match by id until the thread is reloaded.
     /// The feedback handler falls back to this newest assistant row when the client
-    /// flags the vote as the latest turn — resolving that common live case.
+    /// flags the vote as the latest turn, resolving that common live case.
     pub async fn latest_assistant_message_id(
         &self,
         conversation_id: &str,

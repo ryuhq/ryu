@@ -89,7 +89,7 @@ export function PrivatePackagePreview({
 				) : null}
 			</div>
 			{preview.capabilities.length > 0 ? (
-				<div className="border-border border-y py-3">
+				<div className="py-1">
 					<p className="mb-2 font-medium text-sm">Included capabilities</p>
 					<div className="flex flex-wrap gap-1.5">
 						{preview.capabilities.map((capability) => (

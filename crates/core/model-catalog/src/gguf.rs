@@ -6,12 +6,12 @@
 //! tool-calling (the chat template renders a `tools` section) the same way Jan
 //! does (`isToolSupported` reads `tokenizer.chat_template` and checks for
 //! `tools`). We only need a handful of string-valued keys, and the weights can be
-//! many gigabytes, so this reader parses *only* the leading metadata block — it
+//! many gigabytes, so this reader parses *only* the leading metadata block, it
 //! reads string values into a map and skips every other value via `seek` without
 //! ever touching the tensor data.
 //!
 //! Placement (Core vs Gateway): this is read-only metadata inspection of an
-//! on-disk file to drive UI affordances — pure orchestration-side capability
+//! on-disk file to drive UI affordances, pure orchestration-side capability
 //! discovery. It is not policy, so it lives in Core's model catalog.
 
 use std::collections::HashMap;
@@ -19,7 +19,7 @@ use std::fs::File;
 use std::io::{self, BufReader, Read, Seek};
 use std::path::Path;
 
-/// GGUF magic — the ASCII bytes `GGUF` in little-endian file order.
+/// GGUF magic: the ASCII bytes `GGUF` in little-endian file order.
 const GGUF_MAGIC: u32 = 0x4655_4747;
 /// Defensive cap on the metadata KV count (a real model has < ~1k entries).
 const MAX_KV_COUNT: u64 = 1_000_000;
@@ -39,7 +39,7 @@ pub struct GgufMetadata {
 /// GGUF `general.architecture` values that identify a diffusion image/video
 /// model served by stable-diffusion.cpp. Sourced from the sd.cpp ggml model
 /// registry and community GGUF converter repos (city96 FLUX, SDXL, SD3).
-/// Conservative by design — unknown architectures default to `false` so a
+/// Conservative by design: unknown architectures default to `false` so a
 /// chat model is never mis-classified as diffusion.
 const DIFFUSION_ARCHITECTURES: &[&str] = &[
     "flux",  // FLUX.1 dev / schnell / pro (city96 et al.)
@@ -88,7 +88,7 @@ impl GgufMetadata {
 
 /// Read the leading metadata block of a GGUF file. Returns every string-valued
 /// key; all other value types are skipped without being materialised. Stops at
-/// the end of the metadata block — the tensor table and weights are never read.
+/// the end of the metadata block, the tensor table and weights are never read.
 pub fn read_metadata(path: &Path) -> io::Result<GgufMetadata> {
     let file = File::open(path)?;
     let mut r = BufReader::new(file);
@@ -109,7 +109,7 @@ pub fn read_metadata(path: &Path) -> io::Result<GgufMetadata> {
             format!("unsupported GGUF version {version}"),
         ));
     }
-    // tensor_count (unused — we never read the tensor table).
+    // tensor_count (unused: we never read the tensor table).
     let _tensor_count = read_u64(&mut r)?;
     let kv_count = read_u64(&mut r)?;
     if kv_count > MAX_KV_COUNT {

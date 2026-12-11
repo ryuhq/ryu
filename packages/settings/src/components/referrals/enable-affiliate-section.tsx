@@ -12,7 +12,7 @@ import {
 /**
  * The cash program's opt-in. It is a SECTION, not a gate: credit rewards are
  * attributed from the share code at sign-up and pay whether or not this is ever
- * enabled, so an early return here would hide credits the user already earned —
+ * enabled, so an early return here would hide credits the user already earned,
  * and would make the two rewards look like two unrelated programs.
  */
 export function EnableAffiliateSection({

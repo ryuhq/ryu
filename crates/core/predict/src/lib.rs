@@ -1,10 +1,10 @@
-//! Predictive typing — the "brain" behind system-wide inline autocomplete.
+//! Predictive typing: the "brain" behind system-wide inline autocomplete.
 //!
 //! This crate owns the completion **engine**: the config (model / per-app
 //! allowlist / debounce), the privacy denylist for password & secure controls,
 //! the prompt assembly, the cleanup of the raw model reply, and the
 //! `/api/predict/*` HTTP surface ([`api`]). The native overlay (`apps-store/predict`)
-//! stays deliberately dumb — it reads the caret context, POSTs it here, and
+//! stays deliberately dumb, it reads the caret context, POSTs it here, and
 //! renders whatever string comes back. No Gateway URL, key, or model id ever
 //! lives in the overlay process.
 //!
@@ -12,15 +12,15 @@
 //! prompt, enforce the app allowlist, refuse secure fields) is **Core**. The
 //! actual model call is handed to the **Gateway** via the host's
 //! [`PredictHost::call_side_model`] (the same path `/btw`, goal, and double-check
-//! use), so model routing / firewall / budgets / audit all apply — nothing
+//! use), so model routing / firewall / budgets / audit all apply, nothing
 //! hardcoded.
 //!
 //! ## What stayed in the kernel
 //!
-//! The process-global "predictive typing is on" flag — `predict::set_enabled` /
+//! The process-global "predictive typing is on" flag, `predict::set_enabled` /
 //! `predict::is_enabled`, seeded at boot from the built-in **Predict** plugin's
 //! persisted state and flipped live from the plugin enable/disable path
-//! (`apply_policy`) — stays in `apps/core`: it is the plugin's on/off switch, part
+//! (`apply_policy`), stays in `apps/core`: it is the plugin's on/off switch, part
 //! of the AppGate/plugin wiring, not the completion engine. This crate reads it
 //! through [`PredictHost::is_enabled`]. The plugin id const + the `predict.manifest.json`
 //! fixture likewise stay in Core.
@@ -59,7 +59,7 @@ pub trait PredictHost: Send + Sync {
     async fn pref_set(&self, key: &str, value: &str) -> Result<(), String>;
 
     /// The bound chat model of an agent, if that agent exists and has one. Lets an
-    /// explicit `agent_id` make the prediction agent a real, swappable card — its
+    /// explicit `agent_id` make the prediction agent a real, swappable card, its
     /// bound model wins over the config's `model`.
     async fn agent_bound_model(&self, agent_id: &str) -> Option<String>;
 
@@ -145,7 +145,7 @@ impl PredictConfig {
 /// field, where we must NOT read context or suggest. UIA reports a localized
 /// control type (e.g. "edit", "password"); some apps expose "password" directly,
 /// and browsers surface secure inputs whose name/type carries these markers. We
-/// match loosely (substring, case-insensitive) and fail *closed* — if in doubt,
+/// match loosely (substring, case-insensitive) and fail *closed*, if in doubt,
 /// refuse. This is the privacy floor the Gateway exists to enforce: never
 /// exfiltrate a secret to a model just because the user was typing one.
 const SECURE_CONTROL_MARKERS: &[&str] = &[
@@ -161,7 +161,7 @@ pub fn is_secure_control(control: &str) -> bool {
 
 /// True when `app` is permitted by `allowlist`. An **empty** allowlist permits
 /// every app; otherwise the process name must match an entry (case-insensitive,
-/// trimmed). `app` may be a full path or a bare exe name — we compare on the
+/// trimmed). `app` may be a full path or a bare exe name, we compare on the
 /// file name component so `C:\\…\\chrome.exe` matches `chrome.exe`.
 pub fn app_allowed(allowlist: &[String], app: &str) -> bool {
     if allowlist.is_empty() {

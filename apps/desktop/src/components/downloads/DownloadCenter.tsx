@@ -3,13 +3,13 @@
 // App-wide download tray (#456). A 28px icon button in the sidebar footer with
 // a badge for active/failed downloads; click it for a panel with three parts:
 // promoted "Available updates" (agents/engines/tools/plugins/app on a newer
-// version — see AvailableUpdates), the downloads themselves split into Active
+// version, see AvailableUpdates), the downloads themselves split into Active
 // and Finished, and an "Open downloads" action that pops out to the full
 // DownloadsPage. Reads the downloads store (fed by the SSE stream) and the
 // update aggregate, and drives Core's control endpoints on the active node.
 //
 // The live aggregate is the header's status line plus one full-bleed activity
-// line under it — not a strip of its own. It used to be a third progress bar
+// line under it, not a strip of its own. It used to be a third progress bar
 // stacked above the per-row bars, which made a two-item download look like a
 // loading screen.
 //
@@ -38,6 +38,7 @@ import {
 import { useTabSelector } from "@/src/contexts/TabsContext.tsx";
 import { useAvailableUpdates } from "@/src/hooks/useAvailableUpdates.ts";
 import { useDownloadBulkActions } from "@/src/hooks/useDownloadBulkActions.ts";
+import { useFleetUpdates } from "@/src/hooks/useFleetUpdates.ts";
 import { useFriendlyMode } from "@/src/hooks/useFriendlyMode.ts";
 import { isInFlight } from "@/src/lib/api/downloads.ts";
 import {
@@ -46,6 +47,7 @@ import {
 	useDownloadsStore,
 } from "@/src/store/useDownloadsStore.ts";
 import { AvailableUpdates } from "./AvailableUpdates.tsx";
+import { ComputerUpdates } from "./ComputerUpdates.tsx";
 import { DownloadRow, formatBytes } from "./DownloadRow.tsx";
 
 const PERCENT: Intl.NumberFormatOptions = {
@@ -74,7 +76,16 @@ export function DownloadCenter({
 	// Available updates (newer versions of installed agents/engines/tools/plugins)
 	// feed the badge too, so the count shows even when nothing is actively
 	// downloading — matching the "Updates" section in the panel body.
-	const { refresh, updates } = useAvailableUpdates();
+	const { refresh: refreshUpdates, updates } = useAvailableUpdates();
+	// The other computers this app is connected to. This computer's own update
+	// is already one of `updates` (the app row), so only remote ones add to the
+	// count.
+	const fleet = useFleetUpdates();
+	const updateCount = updates.length + fleet.remoteUpdatable;
+	const refresh = () => {
+		refreshUpdates();
+		fleet.refresh();
+	};
 	const [friendly] = useFriendlyMode();
 	const openTab = useTabSelector((state) => state.openTab);
 	const [open, setOpen] = useState(false);
@@ -99,12 +110,14 @@ export function DownloadCenter({
 		0
 	);
 	const isEmpty =
-		!aggregate.hasAny && updates.length === 0 && tasks.length === 0;
+		!(aggregate.hasAny || fleet.visible) &&
+		updates.length === 0 &&
+		tasks.length === 0;
 
 	// Badge priority: active downloads → failed downloads → available updates.
 	// It surfaces the count that most needs attention, so a plain "3 newer
 	// versions" still shows when nothing is downloading.
-	let badgeCount = updates.length;
+	let badgeCount = updateCount;
 	let badgeLabel = tl("updates available");
 	if (aggregate.inFlight > 0) {
 		badgeCount = aggregate.inFlight;
@@ -128,10 +141,10 @@ export function DownloadCenter({
 		);
 	} else if (aggregate.failed > 0) {
 		status = tl("{count} failed", { count: aggregate.failed });
-	} else if (updates.length > 0) {
+	} else if (updateCount > 0) {
 		status = tl(
 			"{count, plural, one {# update available} other {# updates available}}",
-			{ count: updates.length }
+			{ count: updateCount }
 		);
 	}
 
@@ -201,6 +214,7 @@ export function DownloadCenter({
 				/>
 			) : (
 				<TrayScroll onRefresh={refresh}>
+					<ComputerUpdates fleet={fleet} />
 					<AvailableUpdates compact />
 					{active.length > 0 && (
 						<>

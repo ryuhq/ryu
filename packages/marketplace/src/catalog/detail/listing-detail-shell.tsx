@@ -5,13 +5,13 @@
 // The shape is the one every app store converged on, top to bottom:
 //
 //   ┌──────────────────────────────────────────────────────────────┐
-//   │ HERO — full-bleed wash, icon tile, name + CTA (one row ≥ sm) │
+//   │ HERO, full-bleed wash, icon tile, name + CTA (one row ≥ sm) │
 //   ├──────────────────────────────────────────────────────────────┤
-//   │ STAT STRIP — cells: rating · version · category · …          │
+//   │ STAT STRIP, cells: rating · version · category · …          │
 //   ├──────────────────────────────────────────────────────────────┤
-//   │ GALLERY — screenshot rail (only when the listing ships one)  │
+//   │ GALLERY, screenshot rail (only when the listing ships one)  │
 //   ├───────────────────────────────┬──────────────────────────────┤
-//   │ MAIN — description, tabs      │ ASIDE — Information, links   │
+//   │ MAIN (description, tabs      │ ASIDE) Information, links   │
 //   └───────────────────────────────┴──────────────────────────────┘
 //
 // THE CTA LIVES IN THE HERO. It used to sit on its own solid band below, on the
@@ -21,7 +21,7 @@
 // same baseline as the title inside it, and a real Button keeps its own fill on
 // top of both. What the separate band actually cost was a whole strip of chrome
 // between the listing's identity and the one thing the user opened the dialog to
-// do — and, on a short listing, it was the widest empty row on the page.
+// do, and, on a short listing, it was the widest empty row on the page.
 //
 // NO BORDERS INSIDE. Every panel below the hero is a `bg-muted` plate on the
 // dialog's background, never an outlined box: at this density a dialog of
@@ -30,7 +30,7 @@
 //
 // WHY A SHELL AND NOT TEN PANELS. Every realm grew its own detail body, and each
 // one was authored for the 26rem side pane that `StoreCatalogLayout` used to open
-// (`previewMode: "auto"`). That pane is unreachable — no caller passes the prop —
+// (`previewMode: "auto"`). That pane is unreachable, no caller passes the prop,
 // so all ten now render as a centred modal, and a single 416px-wide column of
 // stacked sections in a 1200px dialog is what "it feels so narrow" describes: the
 // dialog was wide, the content never widened with it. Ten panels each inventing a
@@ -42,7 +42,7 @@
 // `min(80rem,94vw)`, so it is only ever wide enough for two columns when the
 // viewport itself is, and the two thresholds move together.
 //
-// NO HORIZONTAL SCROLL. A wide dialog must never scroll the page sideways — the
+// NO HORIZONTAL SCROLL. A wide dialog must never scroll the page sideways, the
 // gallery rail and the stat strip carry their own `overflow-x-auto` so a long
 // screenshot set or a nine-cell strip scrolls INSIDE its band.
 
@@ -84,7 +84,7 @@ export function ListingDetailShell({
 	/** Secondary controls that did not fit the hero's CTA row.
 	 *
 	 *  The PRIMARY install/enable/open control belongs in the hero itself
-	 *  ({@link ListingHero.actions}) — it is the reason the dialog is open, so it
+	 *  ({@link ListingHero.actions}), it is the reason the dialog is open, so it
 	 *  sits with the listing's name, not on a strip below it. This slot is the
 	 *  overflow: a channel picker, a long grant summary, anything that would turn
 	 *  the title row into a toolbar. It renders on a solid band and, when a
@@ -94,7 +94,7 @@ export function ListingDetailShell({
 	stats?: ReactNode;
 	/** {@link ListingGalleryRail}. */
 	gallery?: ReactNode;
-	/** Full-width callout ahead of the fold — the community-trust notice. Placed
+	/** Full-width callout ahead of the fold, the community-trust notice. Placed
 	 *  above the action bar so it is unavoidable BEFORE any install control. */
 	notice?: ReactNode;
 	/** The right rail: Information, external links, anything reference-shaped. */

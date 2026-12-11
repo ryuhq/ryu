@@ -7,8 +7,8 @@
 // (cloned from the snap-zone overlay's `ensureOverlay`) that covers the active
 // display and draws a small monochrome cursor with a tinted intent dot which eases
 // to each target,
-// ripples on a click, fades after a short idle, and — with a distinct hue per agent
-// pid — visually separates concurrent agents.
+// ripples on a click, fades after a short idle, and, with a distinct hue per agent
+// pid, visually separates concurrent agents.
 //
 // Lifecycle: lazily created on the first event and destroyed after 30s of silence,
 // so it costs nothing (no window, no compositor overlay) whenever no agent is active.
@@ -191,7 +191,7 @@ function resetIdleDestroy(): void {
 
 /**
  * Handle one Ghost action event: lazily build the overlay on the display the event
- * targets, then ease the tinted cursor there (ripple on `down`). Best-effort — any
+ * targets, then ease the tinted cursor there (ripple on `down`). Best-effort, any
  * failure is swallowed so a narrated action never disturbs the agent.
  */
 export function pushGhostCursorEvent(event: GhostCursorEvent): void {

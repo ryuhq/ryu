@@ -1,5 +1,5 @@
 import type { WorkflowRunRecord } from "@ryu/app-host/rpc";
-// Renders the `data-ryu-workflow` part a workflow-as-chat-turn produces — a
+// Renders the `data-ryu-workflow` part a workflow-as-chat-turn produces: a
 // live per-node checklist of the DAG as it executes (planner → implementer →
 // verifier …). Core emits repeated frames sharing `"id":"workflow-run"` so the
 // AI SDK reconciles them into one part carrying the LATEST snapshot; the card
@@ -31,13 +31,9 @@ export type WorkflowResumeHandler = (
 	payload: string
 ) => Promise<WorkflowRunRecord> | Promise<void>;
 
-/** The latest `data-ryu-workflow` snapshot on a message, or null. A repeated
- *  frame of the same type can arrive as a single object (in-place reconcile) or
- *  an array of frames (older merge behaviour); both are handled by taking the
- *  newest. */
 /** Map a workflow node status onto the TodoList vocabulary. "running" and
  *  "failed" have no TodoList twin, so they borrow "in-progress" / "cancelled"
- *  (the red X surface) — the animated ring of in-progress reads as "doing this
+ *  (the red X surface); the animated ring of in-progress reads as "doing this
  *  step now", which is exactly what a running node means. */
 const NODE_STATUS_TO_TODO = {
 	pending: "pending",

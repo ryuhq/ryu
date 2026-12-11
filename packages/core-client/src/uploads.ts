@@ -36,7 +36,7 @@ export async function uploadUserFile(
 	}
 ): Promise<UploadObject> {
 	const headers = makeHeaders(target.token, target.userJwt);
-	// Raw body — override JSON content-type from makeHeaders.
+	// Raw body: override JSON content-type from makeHeaders.
 	headers["Content-Type"] = opts.contentType || "application/octet-stream";
 	headers["x-filename"] = opts.fileName;
 

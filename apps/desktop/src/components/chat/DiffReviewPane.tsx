@@ -72,7 +72,7 @@ interface FullDiffFiles {
 export function DiffReviewPane({ target, runId, trace }: DiffReviewPaneProps) {
 	// The shared query, not a one-shot fetch on mount: this pane used to show
 	// whatever the diff was the first time it rendered, for as long as it stayed
-	// mounted — including after the change had been committed outside the app.
+	// mounted, including after the change had been committed outside the app.
 	const diff = useWorktreeDiff(target, runId);
 	const worktreeStatus = useWorktreeStatus(target, runId);
 	const diffPrefs = useDiffViewPrefs();

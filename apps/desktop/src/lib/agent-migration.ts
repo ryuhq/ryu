@@ -1,6 +1,6 @@
 // apps/desktop/src/lib/agent-migration.ts
 //
-// The agent frameworks Ryu can migrate from, shared by the onboarding migration
+// The agent products Ryu can migrate from, shared by the onboarding migration
 // step, the Import agent setup dialog, and Gateway → Import agents. Detection
 // and every write stay in Core (`/api/import/scan` → `/api/import/run`); this
 // module only knows where each product keeps its home folder and how to label
@@ -24,8 +24,6 @@ export type MigrationSourceId =
 	| "openclaw"
 	| "hermes"
 	| "muse"
-	| "mastra"
-	| "langchain"
 	| "persona"
 	| "chatgpt"
 	| "claude-ai";
@@ -34,7 +32,7 @@ export interface MigrationSource {
 	/** One line on where to find the folder to pick. */
 	hint: string;
 	/** Home folders under `~`, tried in order. Absent when the source has no
-	    fixed home (an export download or a code project). */
+	    fixed home (an export download or a picked folder). */
 	homes?: readonly string[];
 	id: MigrationSourceId;
 	label: string;
@@ -103,18 +101,6 @@ export const MIGRATION_SOURCES: readonly MigrationSource[] = [
 		logo: { light: "openai", dark: "openai_dark" },
 		hint: "A folder with your dot's instructions saved as SOUL.md and notes as MEMORY.md",
 	},
-	{
-		id: "mastra",
-		label: "Mastra",
-		logo: { light: "mastra_light", dark: "mastra_dark" },
-		hint: "Your Mastra project folder",
-	},
-	{
-		id: "langchain",
-		label: "LangChain",
-		logo: "langchain",
-		hint: "Your LangChain or LangGraph project folder",
-	},
 ];
 
 /** Brand mark for a `source` reported by Core's scan, when known. */
@@ -124,13 +110,11 @@ export function migrationSourceLogo(
 	return MIGRATION_SOURCES.find((entry) => entry.id === source)?.logo ?? null;
 }
 
-/** Display name for a `source` reported by Core's scan. */
+/** Display name for a `source` reported by Core's scan. A source this build
+    does not offer (from an older or newer Core) reads as a plain folder. */
 export function migrationSourceLabel(source: string | undefined): string {
-	if (!source) {
-		return "Folder";
-	}
 	return (
-		MIGRATION_SOURCES.find((entry) => entry.id === source)?.label ?? source
+		MIGRATION_SOURCES.find((entry) => entry.id === source)?.label ?? "Folder"
 	);
 }
 

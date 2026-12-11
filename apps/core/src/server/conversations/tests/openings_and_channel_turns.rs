@@ -3,7 +3,7 @@
 use super::*;
 
 /// UNBOUND PARITY: on a personal node nothing changes. Rows stay NULL-tenanted and
-/// every one of them stays visible — no offline lockout, byte-identical to the
+/// every one of them stays visible, no offline lockout, byte-identical to the
 /// pre-ACL build.
 #[tokio::test]
 async fn an_unbound_personal_node_is_unchanged_on_every_creation_path() {

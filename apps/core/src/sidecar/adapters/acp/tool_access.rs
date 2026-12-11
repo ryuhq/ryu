@@ -4,7 +4,7 @@ use crate::i18n::{messages as m, Message};
 /// Whether this ACP transport can be handed an MCP server at all.
 ///
 /// pi-acp advertises NO MCP-server support in its `initialize` response, so a
-/// server passed to its `session/new` is simply not honored — skip it for pi (the
+/// server passed to its `session/new` is simply not honored, skip it for pi (the
 /// flagship `ryu` engine and bare `acp:pi`). Every other ACP agent supports it.
 ///
 /// A transport fact, deliberately kept separate from the user's preference: no
@@ -22,7 +22,7 @@ use crate::i18n::{messages as m, Message};
 ///   `session/new` assigns `params.mcpServers` onto a `PiAcpSession` field that
 ///   **nothing else in the bundle reads** (the whole `dist/index.js` contains 8
 ///   occurrences of the substring `mcp`, all of them that one plumbing path).
-///   So the servers are accepted, stored, and dropped — silently, with no error
+///   So the servers are accepted, stored, and dropped, silently, with no error
 ///   the client could react to.
 /// * By contrast `@zed-industries/claude-code-acp@0.16.2` advertises
 ///   `{ http: true, sse: true }` and forwards `params.mcpServers` into the
@@ -46,8 +46,8 @@ use crate::i18n::{messages as m, Message};
 /// bool`, so **an agent that omits `agentCapabilities` (or omits
 /// `mcpCapabilities` within it) is indistinguishable from one that answered
 /// `false`**. Gating on it would silently drop the bridge for every agent that
-/// under-advertises — Gemini's experimental ACP mode, OpenClaw, any
-/// `acp-exec:` BYO agent, any older build — converting "your tools work" into
+/// under-advertises, Gemini's experimental ACP mode, OpenClaw, any
+/// `acp-exec:` BYO agent, any older build, converting "your tools work" into
 /// "your tools quietly vanished", which is the same class of failure this whole
 /// round exists to remove. The string match only ever *withholds* the bridge from
 /// the one transport we have positively verified cannot use it.
@@ -68,31 +68,31 @@ pub(super) fn acp_bridge_supported(spawn_cmd: &str) -> bool {
     !spawn_cmd.contains("pi-acp")
 }
 
-/// How — if at all — Ryu's registered tools can reach a given ACP agent.
+/// How (if at all) Ryu's registered tools can reach a given ACP agent.
 ///
 /// Ryu has **two** unrelated mechanisms for this, and until now nothing named
 /// them together, so the bridge code read as "pi has no tools" when the truth is
 /// "pi has tools by another road entirely":
 ///
-/// * [`RyuToolAccess::Bridge`] — the in-process MCP server injected into
+/// * [`RyuToolAccess::Bridge`]: the in-process MCP server injected into
 ///   `session/new` ([`super::mcp_bridge::build_ryu_mcp_server`]). Every ACP agent
 ///   except pi-acp.
-/// * [`RyuToolAccess::PiExtension`] — the `ryu-mcp.ts` **Pi extension**
+/// * [`RyuToolAccess::PiExtension`]: the `ryu-mcp.ts` **Pi extension**
 ///   (`crate::pi_config::ensure_pi_mcp_extension`), which registers
 ///   `ryu_call_tool` / `ryu_list_tools` inside Pi and POSTs to Core's
 ///   `/api/mcp/tools/call`. Reaches the same allowlist-gated registry as the
 ///   bridge, over HTTP instead of in-process. Only the **managed** Pi has it:
 ///   the extension is written into Ryu's isolated config dir and only a Pi
 ///   spawned with `PI_CODING_AGENT_DIR` pointed there will load it.
-/// * [`RyuToolAccess::None`] — a pi-acp spawn that is *not* the managed Pi, i.e.
+/// * [`RyuToolAccess::None`]: a pi-acp spawn that is *not* the managed Pi, i.e.
 ///   bare `acp:pi` (the user's own `~/.pi`) and any custom agent bound to the
 ///   `acp:pi` engine. No bridge (unsupported transport) and no extension (Ryu
-///   never writes into the user's own Pi config dir — see
+///   never writes into the user's own Pi config dir, see
 ///   `pi_config::ensure_pi_mcp_extension` for why that restraint is deliberate
 ///   rather than an oversight). Such an agent cannot call a single Ryu tool.
 ///
-/// Derived from the spawn command alone: pure, unit-testable, and — unlike the
-/// agent's `initialize` response — knowable *before* the subprocess is started,
+/// Derived from the spawn command alone: pure, unit-testable, and, unlike the
+/// agent's `initialize` response, knowable *before* the subprocess is started,
 /// which is what lets [`probe_acp_config`] report it for the picker.
 ///
 /// This answers "which road exists", never "is it switched on". Whether a
@@ -108,7 +108,7 @@ pub enum RyuToolAccess {
     Bridge,
     /// The managed Pi's `ryu-mcp` extension calling Core's HTTP tool API.
     PiExtension,
-    /// Neither mechanism applies — this agent cannot reach Ryu's tools.
+    /// Neither mechanism applies: this agent cannot reach Ryu's tools.
     None,
 }
 
@@ -128,7 +128,7 @@ impl RyuToolAccess {
 ///
 /// The managed-Pi test is the same pair of substrings `run_acp_instance` uses to
 /// recognise the flagship (`pi-acp` + `PI_CODING_AGENT_DIR`, present on both
-/// platforms — POSIX inline `VAR=…`, Windows `set VAR=…`; see
+/// platforms, POSIX inline `VAR=…`, Windows `set VAR=…`; see
 /// [`ryu_pi_acp_cmd`]). `is_managed_pi` is derived from this function rather than
 /// re-spelled, so the two predicates cannot drift into disagreeing about which
 /// process is the flagship.
@@ -220,13 +220,13 @@ pub(super) fn direct_managed_pi_account_spawn(
 /// Both halves live in one named function so a call site cannot take the
 /// preference and forget the transport guard. The transport term is FIRST and
 /// short-circuits, so pi-acp is answered without ever consulting the preference
-/// map — the `is_tool_bridge_enabled` default is ON, and an agent that cannot
+/// map, the `is_tool_bridge_enabled` default is ON, and an agent that cannot
 /// accept a bridge must not be given one just because nobody configured it.
 ///
 /// Note the two gates read different things about "this agent": the transport
 /// half looks at the spawn command, the preference half at the client-selected
 /// agent id (`AcpTurn::agent_id`, the same id the pool keys sessions on). An
-/// empty agent id — a turn that named no agent — hits the ON default, matching the
+/// empty agent id (a turn that named no agent) hits the ON default, matching the
 /// pre-split behaviour for such turns as far as the user can tell (they had no
 /// agent record to toggle either way).
 pub(super) fn acp_tool_bridge_enabled(spawn_cmd: &str, agent_id: &str) -> bool {
@@ -238,7 +238,7 @@ pub(super) fn acp_tool_bridge_enabled(spawn_cmd: &str, agent_id: &str) -> bool {
 /// turn on that same session until the chat goes idle (the Gateway ACP idle timeout) or the pool
 /// drops the queue. Because the live session retains the conversation, the FIRST
 /// turn sends the full prompt (with history) and every subsequent turn sends only
-/// its delta message — re-sending the full prompt would double-count the transcript.
+/// its delta message, re-sending the full prompt would double-count the transcript.
 /// The subprocess spawn, `initialize`, user-MCP load, and session build are all
 /// amortized across a chat's turns.
 ///

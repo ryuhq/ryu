@@ -12,16 +12,16 @@ use crate::firewall::DetectionKind;
 
 /// What an enabled inline evaluator does once it has (or has not) flagged the
 /// target text. Derived purely from `(flagged, action)`; the caller maps it to the
-/// EXISTING firewall block/sanitize/warn branches — no new enforcement path.
+/// EXISTING firewall block/sanitize/warn branches, no new enforcement path.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum InlineOutcome {
-    /// Not flagged (or an unenforceable impl) — let the turn proceed untouched.
+    /// Not flagged (or an unenforceable impl), let the turn proceed untouched.
     Allow,
-    /// Flagged + `Block` — reject the turn (403) via `GatewayError::FirewallBlocked`.
+    /// Flagged + `Block`: reject the turn (403) via `GatewayError::FirewallBlocked`.
     Block,
-    /// Flagged + `Sanitize` — redact the target text in place.
+    /// Flagged + `Sanitize`: redact the target text in place.
     Sanitize,
-    /// Flagged + `WarnAndContinue` — log + emit a policy alert, allow the turn.
+    /// Flagged + `WarnAndContinue`: log + emit a policy alert, allow the turn.
     Warn,
 }
 
@@ -72,7 +72,7 @@ pub(crate) fn llm_judge_backstop_kind(id: &str) -> Option<DetectionKind> {
 /// Combine an LLM-judge verdict with its deterministic lexical-seed backstop.
 ///
 /// The seed only counts when the judge did NOT answer for the whole text
-/// (`!available` — no provider / timeout / refusal / unparseable, the common
+/// (`!available`, no provider / timeout / refusal / unparseable, the common
 /// local-only deploy, or text past the inspector's window budget): then it is the
 /// sole floor,
 /// closing the "enforced=true but silently no-op" honesty gap. When the judge DID
@@ -113,7 +113,7 @@ pub(crate) fn judge_gap_flags(
 }
 
 /// The image [`DetectionKind`] for an image-target evaluator id. These kinds are
-/// **labels only** this phase (image judging is not wired — see the multimodal
+/// **labels only** this phase (image judging is not wired, see the multimodal
 /// hook), used for the honest not-enforced log so the two variants are neither
 /// dead nor faked.
 pub(crate) fn image_detection_kind(id: &str) -> Option<DetectionKind> {

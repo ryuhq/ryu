@@ -205,7 +205,7 @@ pub(super) fn resume_account_matches(
 }
 
 /// The probe itself: spawn the agent, `initialize` + `session/new`, read what it
-/// advertises, drop the session. Always hits the subprocess — every caller goes
+/// advertises, drop the session. Always hits the subprocess, every caller goes
 /// through [`probe_acp_config`], which is what owns the caching.
 pub(super) fn acp_agent_from_spawn(
     spawn_cmd: &str,
@@ -245,7 +245,7 @@ pub(super) fn acp_spawn_from_spawn(spawn_cmd: &str) -> anyhow::Result<AcpSpawn> 
             }
             let codex = crate::agent_sandbox::is_codex_stdio(&stdio);
             // Preserve the original authority while wrapping the resolved command.
-            let mut stdio = super::super::acp_direct_spawn::resolve_direct_stdio(stdio);
+            let mut stdio = super::super::acp_direct_spawn::resolve_direct_stdio(stdio)?;
             // Every managed-Pi spawn (turns, config probe, authenticate, logout,
             // session load/list/close) reads the same `${RYU_PI_…}` references.
             apply_managed_pi_secret_env(&mut stdio.env);

@@ -16,7 +16,7 @@ import {
  *  minus any an app replaces with its own source-backed section, plus every
  *  app-registered collection. */
 export function useLibraryVisibleSections() {
-	// Only show a collection tab when its owning app is enabled — an uninstalled
+	// Only show a collection tab when its owning app is enabled, an uninstalled
 	// Workflows/Teams/Meetings app should leave no empty tab. Host surfaces
 	// (recents/favorites/chat/channel/identity) have no owner and always show.
 	const { apps, loading: appsLoading } = useApps();
@@ -24,7 +24,7 @@ export function useLibraryVisibleSections() {
 		() => new Set(apps.filter((a) => a.enabled).map((a) => a.id)),
 		[apps]
 	);
-	// While the app list is still loading, show every tab — gating on an empty set
+	// While the app list is still loading, show every tab, gating on an empty set
 	// would flash the pre-installed collections (Agents/Spaces/Teams) off then on.
 	const appVisibleSections = useMemo(
 		() =>

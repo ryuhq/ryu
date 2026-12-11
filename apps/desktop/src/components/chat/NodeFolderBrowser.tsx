@@ -202,7 +202,7 @@ export function NodeFolderBrowser({
 
 	// Re-root the tree at a typed path so the tree reflects what the user typed.
 	// Guarded by the same request id so out-of-order responses can't win, and
-	// confirms on Core's canonical path — not the raw input string.
+	// confirms on Core's canonical path, not the raw input string.
 	const focusPath = useCallback(
 		async (rawPath: string) => {
 			const reqId = ++listReqId.current;

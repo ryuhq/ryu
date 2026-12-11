@@ -23,7 +23,7 @@ export function IslandSettings() {
 	// The dialog's scoped computer, or the active node outside one. Effects keep
 	// `[]` deps: the node settings dialog remounts its content per computer.
 	const getTarget = useActiveTargetGetter();
-	// Shadow capture controls — the island surfaces Shadow's screen context, so
+	// Shadow capture controls: the island surfaces Shadow's screen context, so
 	// the most relevant toggles are mirrored here as well as in the Shadow tab.
 	const shadow = useShadowCapture();
 	const [preferenceWriteError, setPreferenceWriteError] = useState(false);

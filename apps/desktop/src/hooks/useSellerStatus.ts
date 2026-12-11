@@ -7,7 +7,7 @@
 //
 // Onboarding opens a Stripe-hosted Express URL externally (KYC). Payout state is
 // materialized from the `account.updated` webhook, so the hook refetches on
-// window focus — landing back after Stripe onboarding flips payoutsEnabled
+// window focus, landing back after Stripe onboarding flips payoutsEnabled
 // without a manual reload.
 
 import { useCallback, useEffect, useState } from "react";

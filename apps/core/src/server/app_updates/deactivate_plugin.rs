@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// Tear down every runtime contribution of one plugin — the symmetric
+/// Tear down every runtime contribution of one plugin, the symmetric
 /// counterpart of [`activate_plugin`] (#444).
 ///
 /// The single definition of "what disabling a plugin *does*" beyond flipping its
@@ -45,7 +45,7 @@ pub(in crate::server) async fn deactivate_plugin_keeping_agents(
     );
 
     // Derived ext-API tools, dropped OUTSIDE the per-kind loop below because that loop
-    // iterates `manifest.runnables` and a derived tool has no runnable entry — it was
+    // iterates `manifest.runnables` and a derived tool has no runnable entry, it was
     // lowered from the sidecar's OpenAPI document, not declared. Without this line a
     // disabled app's tools stay searchable and callable; the ext-proxy would refuse
     // them at the hop (the enabled-gate), but the model would keep being offered tools
@@ -120,7 +120,7 @@ pub(in crate::server) async fn deactivate_plugin_keeping_agents(
     // bridge teardown). Stop is ungated.
     apply_sidecars(state, manifest, &[], false, None).await;
     // Symmetric to enable: disabling a synth MCP-server record clears the mcp.json
-    // `enabled` flag so the server stops being spawned/listed — the toggle is no
+    // `enabled` flag so the server stops being spawned/listed, the toggle is no
     // longer a no-op against the running server. Best-effort + a no-op for every
     // non-MCP-server manifest.
     sync_mcp_entry_for_record(state, manifest, McpEntryMutation::SetEnabled(false)).await;
@@ -146,12 +146,12 @@ pub(in crate::server) async fn deactivate_plugin_keeping_agents(
             crate::skills_catalog::plugin_skills::deactivate_plugin_skills(&plugin_id);
         });
     }
-    // Symmetric to enable, and unlike the skills above NOT files-preserving —
+    // Symmetric to enable, and unlike the skills above NOT files-preserving,
     // there are no files. The contributed styles leave the registry outright, which
     // is the whole enforcement mechanism behind serving `/api/output-styles`
     // ungated: a disabled plugin cannot style a turn because its styles are gone,
     // not because a route refused the caller. A user who forked one into their own
-    // root still has their copy — that fork is a disk style and was never in this
+    // root still has their copy, that fork is a disk style and was never in this
     // bag.
     sync_plugin_output_styles(manifest, false);
     policy_outcome

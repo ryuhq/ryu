@@ -118,7 +118,7 @@ pub(crate) async fn route_acp_stream(
     let acp_rx = acp::spawn_acp_task(
         spawn_cmd,
         prompt,
-        // New user message plus this turn's query context (no preamble/history) —
+        // New user message plus this turn's query context (no preamble/history),
         // sent as the turn delta on every turn after a reused session's first, so
         // history is not re-sent.
         delta_prompt,
@@ -153,7 +153,7 @@ pub(crate) async fn route_acp_stream(
         account_confinement,
     );
 
-    // UI frame channel — the SSE generator is the sole consumer.  The
+    // UI frame channel: the SSE generator is the sole consumer.  The
     // completion task pushes pre-rendered frames here; a dropped receiver
     // (client disconnect) is ignored via `let _ = ui_tx.send(…)` so the
     // completion task continues to run and finishes persistence/cleanup.
@@ -168,7 +168,7 @@ pub(crate) async fn route_acp_stream(
         .filter(|cid| !live_turn::in_durable_scope(cid))
         .map(|cid| live_turn::register(cid, false));
 
-    // Detached completion task — owns the worktree guard, persist closure,
+    // Detached completion task: owns the worktree guard, persist closure,
     // and diff store reference.  Runs to completion even when the SSE client
     // disconnects.  Frame sequence on the happy path is unchanged:
     //   start → text-start/delta/end (interleaved with tool frames) → finish → [DONE]
@@ -207,7 +207,7 @@ pub(crate) async fn route_acp_stream(
         device_offer,
     }));
 
-    // SSE generator — forwards pre-rendered frames from the completion task.
+    // SSE generator: forwards pre-rendered frames from the completion task.
     // Dropping this (client disconnect) does not affect the completion task.
     let transformed = async_stream::stream! {
         while let Some(frame) = ui_rx.recv().await {

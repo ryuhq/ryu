@@ -22,8 +22,9 @@ function nodeStyle(kind: string, pending: boolean): React.CSSProperties {
 	if (pending) {
 		return {
 			background: "var(--muted)",
-			border: "1px dashed var(--muted-foreground)",
+			border: "none",
 			color: "var(--muted-foreground)",
+			opacity: 0.7,
 			borderRadius: 8,
 			fontSize: 12,
 			padding: "6px 10px",
@@ -31,8 +32,8 @@ function nodeStyle(kind: string, pending: boolean): React.CSSProperties {
 	}
 	const isDatabase = kind === "database";
 	return {
-		background: isDatabase ? "var(--accent)" : "var(--card)",
-		border: "1px solid var(--border)",
+		background: isDatabase ? "var(--accent)" : "var(--muted)",
+		border: "none",
 		color: "var(--foreground)",
 		borderRadius: 8,
 		fontSize: 12,

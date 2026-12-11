@@ -24,7 +24,7 @@ describe("channelLabel", () => {
 	});
 
 	test("renders an author's own train name rather than dropping it", () => {
-		// The channel set is deliberately open — a closed one would mean a client
+		// The channel set is deliberately open, a closed one would mean a client
 		// release before anyone could ship an `edge` train.
 		expect(channelLabel("edge")).toBe("Edge");
 	});
@@ -45,7 +45,7 @@ describe("ChannelPicker", () => {
 	});
 
 	test("renders nothing when the channels could not be resolved", () => {
-		// An empty list means "unknown", NOT "stable only" — a failed read must not
+		// An empty list means "unknown", NOT "stable only", a failed read must not
 		// materialise into a picker that claims the listing ships one train.
 		expect(
 			renderToStaticMarkup(
@@ -125,7 +125,7 @@ describe("ChannelSwitchSummary", () => {
 	];
 
 	test("warns when the target train is BEHIND what is installed", () => {
-		// `1.4.0-rc.2` sorts below `1.4.0` — the case the confirmation exists for.
+		// `1.4.0-rc.2` sorts below `1.4.0`, the case the confirmation exists for.
 		const markup = renderToStaticMarkup(
 			<ChannelSwitchSummary
 				channels={trains}
@@ -150,8 +150,8 @@ describe("ChannelSwitchSummary", () => {
 	});
 
 	test("says nothing will move for a train with no build yet", () => {
-		// Following an empty train is a real choice — it is how you subscribe before
-		// the first build — but it must not read as "you will be updated".
+		// Following an empty train is a real choice, it is how you subscribe before
+		// the first build, but it must not read as "you will be updated".
 		const markup = renderToStaticMarkup(
 			<ChannelSwitchSummary
 				channels={trains}
@@ -173,7 +173,7 @@ describe("ChannelSwitchSummary", () => {
 		);
 		expect(markup).toContain("Stable");
 		expect(markup).toContain("1.4.0");
-		// Stable 1.4.0 IS older than the 1.5.0-beta.1 they are on — the warning is
+		// Stable 1.4.0 IS older than the 1.5.0-beta.1 they are on, the warning is
 		// about precedence, not about which train is "better".
 		expect(markup).toContain("OLDER");
 	});

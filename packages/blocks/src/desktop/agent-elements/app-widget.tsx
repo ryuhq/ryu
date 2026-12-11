@@ -29,7 +29,7 @@ import type { AgentGeometryStyle } from "./elements-one-style.ts";
 // renders the message list renders widgets: the desktop chat and the island
 // mini-chat both mount THIS component. The two shell-specific facts (how to open
 // a browser, which node origin proxies assets) arrive as `WidgetHostEnv` on the
-// context — see widget-host-context.tsx.
+// context, see widget-host-context.tsx.
 
 import { COMPANION_THEME_MUTATION_ATTRIBUTES } from "@ryu/app-host/companion-theme";
 import { ExtensionHost } from "@ryu/app-host/ExtensionHost";
@@ -143,7 +143,7 @@ export function AppWidget({
 	const [theme, setTheme] = useState<"light" | "dark">(() => detectTheme());
 	const [themeTokens, setThemeTokens] = useState(readHostThemeTokens);
 	// The app-wide "Friendly names" toggle, read here so it can be baked into the
-	// widget's initial globals and pushed on change — see the effects below.
+	// widget's initial globals and pushed on change, see the effects below.
 	const [friendly] = useFriendlyMode();
 
 	// Keep the injected theme in sync with the app root so the widget re-themes.
@@ -200,7 +200,7 @@ export function AppWidget({
 	// The Core asset-proxy plan, captured ONCE on first mount (like the globals) so
 	// the srcdoc stays stable and the iframe never remounts. `proxyOrigin` is the
 	// active node origin; `resourceDomains` is the widget's declared remote-asset
-	// allowlist (empty today until the emit path populates it — then this lights up).
+	// allowlist (empty today until the emit path populates it, then this lights up).
 	const assetProxyRef = useRef<WidgetAssetProxy | null>(null);
 	if (assetProxyRef.current === null && data) {
 		assetProxyRef.current = {
@@ -361,7 +361,7 @@ export function AppWidget({
 
 	// Key the srcdoc on STABLE primitives only (the widget HTML + server), not the
 	// whole `data` object: a streaming update recreates `part.data` (new toolOutput)
-	// and must NOT rebuild the srcdoc — that would remount the iframe and reset the
+	// and must NOT rebuild the srcdoc, that would remount the iframe and reset the
 	// widget. Live prop changes flow through `pushGlobals` instead.
 	const widgetHtml = data?.widget.html;
 	const widgetServer = data?.serverId;
@@ -382,7 +382,7 @@ export function AppWidget({
 	}, [nonce, widgetHtml, widgetServer]);
 
 	// The host context is missing, the part is malformed, or the widget asked to
-	// close: render a benign inert placeholder — never fetch or run widget code.
+	// close: render a benign inert placeholder, never fetch or run widget code.
 	if (!(host && data && srcdoc) || closed) {
 		return (
 			<div className="rounded-md border bg-muted/30 p-3 text-muted-foreground text-xs">

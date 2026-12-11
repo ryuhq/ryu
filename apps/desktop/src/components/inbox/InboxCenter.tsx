@@ -1,10 +1,10 @@
 // apps/desktop/src/components/inbox/InboxCenter.tsx
 //
-// The Inbox tray — a preview of everything awaiting a decision (pending HITL
+// The Inbox tray: a preview of everything awaiting a decision (pending HITL
 // approvals plus the quest engine's check-off suggestions) hung off the sidebar
 // footer, with an "Open inbox" action that jumps to the full Inbox tab.
 //
-// It ALSO previews the per-user notification feed (`useNotifications`) — the
+// It ALSO previews the per-user notification feed (`useNotifications`), the
 // notification rows that apps and workflows push to the user. The tray defaults
 // to unread rows, and the pills can switch it to all, archived, or a level.
 // Row behaviour (app icons, archive, approve/reject) is documented in

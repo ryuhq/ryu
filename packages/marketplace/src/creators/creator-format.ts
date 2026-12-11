@@ -23,7 +23,7 @@ export function creatorRouteHandle(
 	return creator.slug?.trim() || creator.id;
 }
 
-/** "Skills, Agent Templates +2" — the kinds a creator publishes, capped. */
+/** "Skills, Agent Templates +2", the kinds a creator publishes, capped. */
 export function creatorKindSummary(kinds: string[], max = 2): string {
 	const labels = kinds.map(marketplaceBrowseKindLabel);
 	if (labels.length <= max) {

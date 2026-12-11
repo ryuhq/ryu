@@ -1,4 +1,4 @@
-//! OpenClaw installer — resolves the openclaw binary at `<data dir>/bin/openclaw`
+//! OpenClaw installer: resolves the openclaw binary at `<data dir>/bin/openclaw`
 //! without running onboarding.
 
 use std::path::PathBuf;
@@ -22,9 +22,9 @@ pub fn binary_path() -> PathBuf {
     bin_path()
 }
 
-/// Serializes concurrent installs. Two surfaces can ask for OpenClaw at once —
+/// Serializes concurrent installs. Two surfaces can ask for OpenClaw at once,
 /// the Agents tab (`POST /api/agents/catalog/install`) and the Engines tab
-/// (`POST /api/setup/openclaw/install`) — and both register the SAME download-center
+/// (`POST /api/setup/openclaw/install`), and both register the SAME download-center
 /// id, which shares the row but does NOT dedup the work: `register_indeterminate`
 /// cannot hand a second caller the first one's result, so both futures run. Two
 /// simultaneous `npm install --prefix <npm prefix> openclaw@latest` into one prefix is a
@@ -60,7 +60,7 @@ mod tests {
     fn binary_path_uses_npm_wrapper_under_ryu_bin() {
         let p = binary_path();
         assert_eq!(p, bin_path());
-        // npm drops a `.cmd` wrapper on Windows, a plain shim elsewhere — both in bin/.
+        // npm drops a `.cmd` wrapper on Windows, a plain shim elsewhere, both in bin/.
         assert!(p.ends_with(if cfg!(target_os = "windows") {
             "openclaw.cmd"
         } else {

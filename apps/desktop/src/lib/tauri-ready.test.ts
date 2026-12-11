@@ -6,7 +6,7 @@
 // recorded 88 times. A vite build cannot prove that; only this can.
 //
 // `window` does not exist under `bun test`, so each case installs a fake one and
-// drives `__TAURI_INTERNALS__` by hand — which is exactly the object the real
+// drives `__TAURI_INTERNALS__` by hand, which is exactly the object the real
 // `@tauri-apps/api` reaches into (`invoke()` is
 // `window.__TAURI_INTERNALS__.invoke(...)`), so the module under test is
 // exercised against the REAL Tauri client, not a stand-in for it.
@@ -147,7 +147,7 @@ describe("invokeWhenReady", () => {
 			Promise.resolve({ nodes: [], default: "local" })
 		);
 
-		// Issued with no bridge at all — this is the boot race the gate exists for.
+		// Issued with no bridge at all, this is the boot race the gate exists for.
 		const pending = invokeWhenReady<{
 			default: string;
 			nodes: AppResponseValue[];
@@ -191,7 +191,7 @@ describe("listenWhenReady", () => {
 	test("degrades to a no-op unlisten outside Tauri instead of rejecting", async () => {
 		const unlisten = await listenWhenReady("nodes-changed", () => undefined);
 		expect(z.function().safeParse(unlisten).success).toBe(true);
-		// Calling it must be safe — App.tsx tears these down on unmount.
+		// Calling it must be safe, App.tsx tears these down on unmount.
 		expect(() => unlisten()).not.toThrow();
 	});
 

@@ -37,7 +37,7 @@ import type {
  * Who can do what on ONE resource.
  *
  * The node already answers "may this role do X anywhere in the org" from the
- * caller's role. This panel edits the EXCEPTIONS to that answer — the Discord
+ * caller's role. This panel edits the EXCEPTIONS to that answer, the Discord
  * model, where a channel can allow or deny a permission for a specific role,
  * team, or person regardless of what their role says globally.
  *
@@ -48,7 +48,7 @@ import type {
  * ## Three things this panel refuses to leave invisible
  *
  * 1. WHO a rule applies to is chosen from the node's own directory, never typed.
- *    A mistyped id is not an error anywhere — it saves cleanly and matches
+ *    A mistyped id is not an error anywhere, it saves cleanly and matches
  *    nobody, so the rule looks set and grants nothing. The one case where a text
  *    box is still the honest answer is a node with no directory to offer (see
  *    {@link TargetPicker}).
@@ -232,7 +232,7 @@ export function ResourcePermissions({
 			{
 				target_type: targetType,
 				// An `org` row carries the node's org id. It used to be left empty,
-				// which stored `Org("")` — a target that matches no principal, so
+				// which stored `Org("")`, a target that matches no principal, so
 				// every org-wide rule the editor produced was silently dead.
 				target_id: targetType === "org" ? (directory?.org_id ?? "") : "",
 				allow: [],

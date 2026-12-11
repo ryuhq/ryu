@@ -264,7 +264,7 @@ pub(in crate::server) async fn catalog_sources_add(
             Json(json!({ "error": "`id` must not be empty" })),
         );
     }
-    // A custom source's base_url becomes an outbound fetch target — validate it
+    // A custom source's base_url becomes an outbound fetch target, validate it
     // against the SSRF guard before persisting (authenticated, but still a
     // metadata/internal-host read primitive otherwise). Marketplace kinds
     // (Skill/Plugin) additionally accept local paths and git@/ssh clone URLs

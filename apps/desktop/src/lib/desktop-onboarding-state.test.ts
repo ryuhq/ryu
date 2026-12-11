@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import {
 	DESKTOP_ONBOARDING_PHASE_KEY,
+	DESKTOP_ONBOARDING_PHASES,
 	getDesktopOnboardingPhase,
 	isDesktopOnboardingComplete,
 	markDesktopOnboardingComplete,
+	migrateStoredPhase,
 	persistDesktopOnboardingPhase,
 	phaseAfterIntro,
 	rememberNodeSetupComplete,
@@ -106,6 +108,67 @@ describe("desktop onboarding state", () => {
 				nodePending: true,
 			})
 		).toBe("intro");
+	});
+
+	test("a checkpoint on the removed agent picker resumes at the migrate step", () => {
+		expect(migrateStoredPhase("agents")).toBe("migrate");
+		globalThis.localStorage.setItem(DESKTOP_ONBOARDING_PHASE_KEY, "agents");
+		expect(getDesktopOnboardingPhase()).toBe("migrate");
+		for (const nodePending of [true, false]) {
+			for (const desktopPending of [true, false]) {
+				expect(
+					resolveDesktopOnboardingPhase({ desktopPending, nodePending })
+				).toBe("migrate");
+			}
+		}
+		// The first step the resumed flow persists replaces the old checkpoint.
+		persistDesktopOnboardingPhase("migrate");
+		expect(globalThis.localStorage.getItem(DESKTOP_ONBOARDING_PHASE_KEY)).toBe(
+			"migrate"
+		);
+	});
+
+	test("a checkpoint on the organization picker resumes where the list is loaded again", () => {
+		expect(migrateStoredPhase("organization")).toBe("local-default");
+		globalThis.localStorage.setItem(
+			DESKTOP_ONBOARDING_PHASE_KEY,
+			"organization"
+		);
+		for (const nodePending of [true, false]) {
+			for (const desktopPending of [true, false]) {
+				expect(
+					resolveDesktopOnboardingPhase({ desktopPending, nodePending })
+				).toBe("local-default");
+			}
+		}
+	});
+
+	test("the agent picker is not a phase, and no stored checkpoint resolves to it", () => {
+		const phases = DESKTOP_ONBOARDING_PHASES.map(String);
+		expect(phases).not.toContain("agents");
+		// Every checkpoint a build has ever written, plus one no build wrote.
+		for (const stored of [
+			...phases,
+			"agents",
+			"welcome",
+			"starting",
+			"not-a-step",
+		]) {
+			globalThis.localStorage.setItem(DESKTOP_ONBOARDING_PHASE_KEY, stored);
+			const resumed = resolveDesktopOnboardingPhase({
+				desktopPending: true,
+				nodePending: true,
+			});
+			expect(phases).toContain(resumed);
+			expect(resumed).not.toBe("agents");
+		}
+	});
+
+	test("checkpoints of steps that still exist are left as they are", () => {
+		for (const stored of ["migrate", "first-project", "local-default"]) {
+			expect(migrateStoredPhase(stored)).toBe(stored);
+		}
+		expect(migrateStoredPhase(null)).toBeNull();
 	});
 
 	test("hands the welcome intro off to updates in the native shell and the setup fork in a browser", () => {

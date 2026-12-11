@@ -2,7 +2,7 @@ import { z } from "zod";
 // The context monitor + local-model proactive suggestion engine (Island U3).
 //
 // Lifecycle: `start()` begins two loops and `stop()` tears them down cleanly
-// (no orphan timers) — the consent gate for U6 lives upstream of `start()`.
+// (no orphan timers), the consent gate for U6 lives upstream of `start()`.
 //
 //   1. Context loop (~4s): poll Shadow `GET /context/current`, detect a
 //      significant change (app/title/large-OCR-delta), debounce ~8s so the

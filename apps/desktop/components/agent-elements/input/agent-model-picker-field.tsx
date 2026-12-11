@@ -19,7 +19,7 @@ import { useProviderCatalog } from "@/src/hooks/provider-query-scope.ts";
 //     approval submenus (picks persist as that agent's defaults, exactly like
 //     the composer), and custom agents. Emits the agent id.
 //
-// The trigger mimics the surrounding settings inputs (a full-width bordered
+// The trigger matches the surrounding settings inputs (a full-width filled
 // button) rather than the composer's ghost pill, so it blends into settings cards.
 
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
@@ -133,7 +133,7 @@ function CustomModelRow({
 					onClick={commit}
 					type="button"
 				>
-					<HugeiconsIcon icon={ArrowDown01Icon} size={14} />
+					<HugeiconsIcon className="size-4" icon={ArrowDown01Icon} />
 				</button>
 			</div>
 		</div>
@@ -394,7 +394,7 @@ export function AgentModelPickerField({
 				<button
 					aria-label={ariaLabel}
 					className={cn(
-						"flex h-8 w-full items-center gap-2 rounded-md border border-input bg-transparent px-2.5 text-sm shadow-xs transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+						"flex h-9 w-full items-center gap-2 rounded-lg bg-input/50 px-3 text-sm outline-none transition-colors duration-150 ease-out hover:bg-input/80 hover:duration-0 focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-expanded:bg-input/80",
 						className
 					)}
 					disabled={disabled}
@@ -415,9 +415,8 @@ export function AgentModelPickerField({
 						{label}
 					</span>
 					<HugeiconsIcon
-						className="shrink-0 text-muted-foreground"
+						className="shrink-0 text-muted-foreground size-4"
 						icon={ArrowDown01Icon}
-						size={14}
 					/>
 				</button>
 			}

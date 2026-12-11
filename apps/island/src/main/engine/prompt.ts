@@ -18,7 +18,7 @@ export const SELECTION_TRUNCATE_CHARS = 500;
  * Max browser-page characters embedded in the prompt. Larger than the OCR
  * budget: the browser extension bridges the *full* page text (including content
  * scrolled off-screen that screen capture/OCR can never see), which is the whole
- * point of the bridge — so it gets more room.
+ * point of the bridge, so it gets more room.
  */
 export const BROWSER_TRUNCATE_CHARS = 3000;
 

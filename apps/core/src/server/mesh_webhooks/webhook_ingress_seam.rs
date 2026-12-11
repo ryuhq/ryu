@@ -5,7 +5,7 @@ use crate::server::*;
 
 // ── Webhook ingress seam (#479, P6a) ──────────────────────────────────────────
 
-/// `GET /api/webhook-ingress/status` — the active ingress backend, its public URL
+/// `GET /api/webhook-ingress/status`: the active ingress backend, its public URL
 /// (if resolved), and whether ingress is up. Consumed by P7's desktop status
 /// surface (the `webhook_ingress_mode` line). `up` is true once a public URL has
 /// been resolved (the tunnel/relay can receive Composio webhooks).
@@ -23,10 +23,10 @@ pub(in crate::server) async fn webhook_ingress_status(
     Json(app_webhooks::ingress_status(&state).await)
 }
 
-/// `GET /api/webhooks` — the unified webhook endpoint registry (webhook-unify #3).
+/// `GET /api/webhooks`: the unified webhook endpoint registry (webhook-unify #3).
 ///
-/// One list/inspect surface over every inbound webhook receiver on this node —
-/// the composio webhook and every workflow that declares a `Webhook` trigger —
+/// One list/inspect surface over every inbound webhook receiver on this node,
+/// the composio webhook and every workflow that declares a `Webhook` trigger,
 /// each carrying its **resolved public URL** (the fix for the desktop showing a
 /// `localhost` URL), whether a secret is configured, and its last-delivery time.
 ///
@@ -98,7 +98,7 @@ pub(in crate::server) fn workflow_webhook_secret(id: &str) -> Result<Option<Stri
     }))
 }
 
-/// `GET /api/webhooks/:id/secret` — return one endpoint's secret only on an
+/// `GET /api/webhooks/:id/secret`: return one endpoint's secret only on an
 /// explicit protected request. The registry itself remains metadata-only, so a
 /// normal list refresh cannot leak signing material.
 #[utoipa::path(
@@ -190,7 +190,7 @@ pub(crate) async fn webhook_secret_set_authorized(
     webhook_secret_set(Path(id), Json(body)).await
 }
 
-/// `POST /api/webhooks/:id/secret` — set or mint a workflow webhook secret.
+/// `POST /api/webhooks/:id/secret`: set or mint a workflow webhook secret.
 /// Composio owns its project-subscription secret, so manual Composio writes are
 /// rejected. Trigger reconciliation stores that provider value automatically.
 #[utoipa::path(
@@ -249,7 +249,7 @@ pub(in crate::server) async fn webhook_secret_set(
     Json(json!({ "secret": secret })).into_response()
 }
 
-/// `GET /api/webhook-ingress/backend` — the configured backend selector + the
+/// `GET /api/webhook-ingress/backend`: the configured backend selector + the
 /// full list of available backends (for a picker). The configured kind resolves
 /// from the env override → the `webhook.ingress.backend` pref → the default.
 #[utoipa::path(

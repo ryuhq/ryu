@@ -282,7 +282,7 @@ async fn preflight_credit_gate_rejects_exhausted_managed_tenant() {
 
 /// The streaming outbound firewall (Block policy) buffers the upstream SSE,
 /// scans the assembled text, and emits a blocked frame instead of the leaked
-/// secret — so a secret never streams to the client.
+/// secret, so a secret never streams to the client.
 #[tokio::test]
 async fn run_stream_outbound_firewall_block_redacts_leaked_secret() {
     use super::super::run_stream;

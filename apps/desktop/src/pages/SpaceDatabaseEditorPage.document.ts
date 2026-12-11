@@ -113,7 +113,7 @@ export function useSpaceDatabaseDocument({
 		};
 		// `reloadNonce` is load-bearing: the "Try again" button only bumps it, so
 		// without it the retry can never clear the error screen. Mirror of the same
-		// restore in SpaceDocEditorPage — the two must move together.
+		// restore in SpaceDocEditorPage, the two must move together.
 	}, [getDocument, spaceId, databaseId, reloadNonce]);
 	// Adopt a snapshot (first sync + every CRDT change) into refs + render state.
 	const onSnapshot = useCallback((snapshot: DatabaseSnapshot) => {
@@ -163,7 +163,7 @@ export function useSpaceDatabaseDocument({
 		},
 	});
 	// A read-only collaborator's edits are dropped server-side (Core's write-ACL),
-	// so the grid must refuse them locally too — otherwise an edit would appear to
+	// so the grid must refuse them locally too, otherwise an edit would appear to
 	// apply, broadcast, get dropped, and vanish on reload (silent data loss).
 	const readOnly = access === "read";
 	const flush = useCallback(async () => {
@@ -216,7 +216,7 @@ export function useSpaceDatabaseDocument({
 			if (timerRef.current) {
 				clearTimeout(timerRef.current);
 				flush().catch(() => {
-					// Same as above — surfaced inside `flush`.
+					// Same as above: surfaced inside `flush`.
 				});
 			}
 		},

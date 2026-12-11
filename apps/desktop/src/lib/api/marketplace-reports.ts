@@ -49,7 +49,7 @@ export interface SubmitReportResult {
 	suggestIssuesUrl?: string | null;
 }
 
-/** POST /api/marketplace/report — file a report against a listing or installed item. */
+/** POST /api/marketplace/report: file a report against a listing or installed item. */
 export async function submitReport(
 	input: SubmitReportInput
 ): Promise<SubmitReportResult> {
@@ -102,7 +102,7 @@ export interface MarketplaceReportView {
 	status: ReportStatus;
 }
 
-/** GET /api/marketplace/reports/seller — org admin inbox for seller-visible reports. */
+/** GET /api/marketplace/reports/seller: org admin inbox for seller-visible reports. */
 export async function fetchSellerReports(input?: {
 	status?: ReportStatus;
 }): Promise<MarketplaceReportView[]> {
@@ -124,7 +124,7 @@ export async function fetchSellerReports(input?: {
 	return json.reports ?? [];
 }
 
-/** POST /api/marketplace/reports/resolve — seller or platform admin status update. */
+/** POST /api/marketplace/reports/resolve: seller or platform admin status update. */
 export async function resolveReport(input: {
 	id: string;
 	note?: string | null;

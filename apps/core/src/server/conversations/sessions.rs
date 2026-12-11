@@ -22,7 +22,7 @@ impl ConversationStore {
         let conversation_id = format!("conv_{}", uuid::Uuid::new_v4().simple());
         let now = now_millis();
 
-        // Reuse the existing conversation create path — no duplicate message store.
+        // Reuse the existing conversation create path, no duplicate message store.
         let title = self.seal_opt(title)?;
         {
             let conn = self.conn.lock().await;

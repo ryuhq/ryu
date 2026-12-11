@@ -77,7 +77,7 @@ describe("compact editor controls", () => {
 		).toBe(
 			normalizeClasses(
 				renderComparableMarkup(
-					<Input className="type-compact h-7 font-mono" dir="ltr" />
+					<Input className="type-caption h-7 font-mono" dir="ltr" />
 				)
 			)
 		);
@@ -85,7 +85,7 @@ describe("compact editor controls", () => {
 			normalizeClasses(renderComparableMarkup(<Input size="micro" />))
 		).toBe(
 			normalizeClasses(
-				renderComparableMarkup(<Input className="type-compact h-6" />)
+				renderComparableMarkup(<Input className="type-caption h-6" />)
 			)
 		);
 	});
@@ -105,7 +105,7 @@ describe("compact editor controls", () => {
 			)
 		).toBe(
 			normalizeClasses(
-				renderComparableMarkup(<NativeSelect className="type-compact h-7" />)
+				renderComparableMarkup(<NativeSelect className="type-caption h-7" />)
 			)
 		);
 	});
@@ -117,7 +117,11 @@ describe("compact editor controls", () => {
 		).toBe(
 			normalizeClasses(
 				renderComparableMarkup(
-					<Button className="type-caption h-7" size="sm" variant="ghost" />
+					<Button
+						className="text-(length:--text-detail) h-7 leading-(--text-detail--line-height)"
+						size="sm"
+						variant="ghost"
+					/>
 				)
 			)
 		);
@@ -129,7 +133,7 @@ describe("compact editor controls", () => {
 			normalizeClasses(
 				renderComparableMarkup(
 					<Button
-						className="type-compact h-7 px-1.5"
+						className="text-(length:--text-detail) h-7 px-1.5 leading-(--text-detail--line-height)"
 						size="sm"
 						variant="outline"
 					/>
@@ -144,7 +148,7 @@ describe("compact editor controls", () => {
 			normalizeClasses(
 				renderComparableMarkup(
 					<Button
-						className="type-compact h-6 px-1.5"
+						className="text-(length:--text-detail) h-7 px-1.5 leading-(--text-detail--line-height)"
 						size="sm"
 						variant="ghost"
 					/>
@@ -173,7 +177,7 @@ describe("compact editor controls", () => {
 		).toBe(
 			normalizeClasses(
 				renderComparableMarkup(
-					<Badge className="type-compact" variant="secondary" />
+					<Badge className="type-caption" variant="secondary" />
 				)
 			)
 		);
@@ -198,7 +202,7 @@ describe("compact editor controls", () => {
 			normalizeClasses(
 				renderComparableMarkup(
 					<Badge
-						className="type-compact border-destructive text-status-destructive"
+						className="type-caption border-destructive text-status-destructive"
 						variant="outline"
 					/>
 				)

@@ -5,7 +5,7 @@ import type { WidgetRendererComponent } from "./types.ts";
 /**
  * Privileged host operations a mounted app widget can invoke. Implemented by
  * apps/desktop (which holds the Core node token); the sandboxed iframe never
- * calls these directly — the host bridges its postMessage RPC to them. All three
+ * calls these directly, the host bridges its postMessage RPC to them. All three
  * are governed server-side (provenance gate -> Gateway), so `serverId`/`instanceId`
  * are host-pinned, never frame-supplied.
  */
@@ -31,7 +31,7 @@ export interface WidgetHostServices {
 		owner: string
 	): import("@ryu/app-host/model-context").ModelContextState | null;
 	/** Inject a follow-up user turn on the owning conversation ->
-	 *  `POST /api/widgets/follow-up` (governed, R4) — not the raw chat transport. */
+	 *  `POST /api/widgets/follow-up` (governed, R4), not the raw chat transport. */
 	sendFollowUpMessage(args: {
 		instanceId: string;
 		toolCallId: string;
@@ -51,7 +51,7 @@ export interface WidgetHostServices {
 
 /**
  * The two host-environment facts {@link AppWidget} cannot derive itself. Both
- * differ per shell — Tauri vs Electron — which is why the renderer takes them
+ * differ per shell (Tauri vs Electron) which is why the renderer takes them
  * through the context instead of importing an app module.
  */
 export interface WidgetHostEnv {

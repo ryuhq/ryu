@@ -42,7 +42,7 @@ export interface CreditBalanceBreakdownProps {
 	/**
 	 * `settings`: the flat muted surface of the web settings pages (no outlines
 	 * or tinted frame). `default` keeps the bordered card used on desktop.
-	 * `grouped`: iOS-style grouped rows for a desktop Settings pane — one card
+	 * `grouped`: iOS-style grouped rows for a desktop Settings pane, one card
 	 * level, buckets as hairline-separated rows instead of tiles in a panel.
 	 */
 	appearance?: "default" | "grouped" | "settings";

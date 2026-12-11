@@ -39,7 +39,7 @@ export const DEFAULT_PAGE_SIZE = 10;
 // saying only which containers exist, before showing a single thing inside one. The
 // picker inverts that: one row of chrome names the scope, and the whole section body
 // is content. The default scope is deliberately "all" rather than the first
-// container — the aggregate view is the one that answers "what did I touch
+// container, the aggregate view is the one that answers "what did I touch
 // recently", which is what a sidebar is scanned for.
 
 /** The picker's default option: every container's contents at once. */
@@ -61,7 +61,7 @@ interface ScopeOption {
  * The picker's current selection, persisted per surface.
  *
  * Falls back to {@link ALL_SELECTION} whenever the stored value names a container
- * that no longer exists — a removed project or a deleted space. Without that the
+ * that no longer exists, a removed project or a deleted space. Without that the
  * section would render a correctly-empty list for something the user cannot see or
  * change, which reads as the sidebar being broken. The fallback is computed rather
  * than written back, so a container that reappears (a node reconnecting, a slow
@@ -133,7 +133,7 @@ export function SidebarScopePicker({
 			<Select
 				items={items}
 				// Base UI's change handler can hand back `null` (a cleared select). This
-				// picker is never empty — clearing it means the aggregate view.
+				// picker is never empty, clearing it means the aggregate view.
 				onValueChange={(next) => onValueChange(next ?? ALL_SELECTION)}
 				value={value}
 			>

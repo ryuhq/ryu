@@ -50,6 +50,7 @@ mod confinement;
 mod failure_usage;
 mod gateway_cmds;
 mod gateway_probe;
+mod handshake;
 mod launch_policy;
 mod managed_pi;
 mod managed_pi_install_wait;
@@ -100,6 +101,7 @@ use confinement::*;
 pub use failure_usage::*;
 pub use gateway_cmds::*;
 use gateway_probe::*;
+pub(crate) use handshake::*;
 use launch_policy::*;
 pub use managed_pi::*;
 pub use managed_pi_install_wait::wait_for_managed_pi_install;
@@ -168,7 +170,7 @@ mod claude_code_session_meta_tests {
     #[test]
     fn claude_code_spawns_are_recognized_across_bridge_package_names() {
         assert!(is_claude_code_spawn(
-            "cmd /c npx -y @agentclientprotocol/claude-agent-acp@latest"
+            "cmd /c npx -y @agentclientprotocol/claude-agent-acp@0.108.0"
         ));
         assert!(is_claude_code_spawn(
             "npx -y @zed-industries/claude-code-acp"
@@ -262,6 +264,10 @@ rl.on("line", (line) => {
 #[cfg(test)]
 #[path = "acp_turn_config_protocol_tests.rs"]
 mod turn_config_protocol_tests;
+
+#[cfg(test)]
+#[path = "acp_untrusted_config_option_tests.rs"]
+mod untrusted_config_option_tests;
 
 #[cfg(test)]
 mod close_conversation_instances_tests {

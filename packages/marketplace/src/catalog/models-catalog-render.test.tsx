@@ -1,4 +1,4 @@
-// Render-through-the-host tests for the shared Models catalog section — the
+// Render-through-the-host tests for the shared Models catalog section, the
 // package's single largest untested surface. The section is exercised by
 // injecting a fake CatalogHost and rendering to static markup (no DOM, no
 // network), the same idiom as apps-catalog-render.test.tsx. A populated `models`
@@ -411,11 +411,11 @@ describe("ModelsCatalogSection — quant download picker", () => {
 	test("collapses the quants into one dropdown preselected to the best fit", () => {
 		const html = renderDetail(THREE_QUANTS);
 		expect(html).toContain("Download options");
-		// The best-fitting quant (great) is preselected — the hidden input carries
+		// The best-fitting quant (great) is preselected, the hidden input carries
 		// its filename; the trigger shows its friendly label.
 		expect(html).toContain('value="gemma-4b-Q4_K_M.gguf"');
 		expect(html).toContain("Balanced (recommended)");
-		// No per-quant Add rows — one select + one Add button instead.
+		// No per-quant Add rows, one select + one Add button instead.
 		expect(html.match(/Download options/g)).toHaveLength(1);
 		expect(html.match(/data-testid="install-button"/g)).toHaveLength(1);
 	});

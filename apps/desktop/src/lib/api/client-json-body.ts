@@ -9,7 +9,7 @@ export interface JsonBody<T> {
 	/**
 	 * A human-readable failure message, or `null` when the response was a 2xx
 	 * carrying a JSON (or empty) body. Set for every non-2xx, and for a 2xx whose
-	 * body is not JSON at all — a caller can treat a non-null `error` as "failed"
+	 * body is not JSON at all, so a caller can treat a non-null `error` as "failed"
 	 * without ever calling `JSON.parse` itself.
 	 */
 	error: string | null;
@@ -31,7 +31,7 @@ function snippet(text: string): string {
  * rejection is `text/plain`, a proxy error page is HTML) surfaced in the UI as
  * `Unexpected token 'E', "Expected r"... is not valid JSON` instead of the real
  * reason. Status is inspected first here, the body is read as text, and JSON is
- * only attempted — never required.
+ * only attempted, never required.
  *
  * `label` names the operation for the fallback message (`"<label> failed: 415"`).
  * When the failing body is not JSON its first line is appended, so the server's
@@ -63,7 +63,7 @@ export async function readJsonBody<T>(
 				validContract = true;
 			}
 		} catch {
-			// Not JSON — `data` stays null and the raw text becomes the message.
+			// Not JSON: `data` stays null and the raw text becomes the message.
 			data = null;
 		}
 	}

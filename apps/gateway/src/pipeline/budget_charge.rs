@@ -169,7 +169,7 @@ pub(super) fn response_cost_micro_usd(
         .and_then(cost_usd_to_micro)
         .unwrap_or_else(|| {
             // A published own-supply row is billed at its own price (what the
-            // pick costs on OpenRouter, or the admin override) — never the flat
+            // pick costs on OpenRouter, or the admin override), never the flat
             // rate, whether or not the control-plane price table knows the id.
             // Prompt-cache reads and writes (inside `input_tokens`) are priced
             // at the row's cache rates, as OpenRouter's reported cost does.

@@ -5,6 +5,11 @@ import { isAgentMessageSdkPart } from "./message-list-helpers.ts";
 import type { ToolPartBase } from "./message-list-types.ts";
 import { isHiddenAtNoDetail } from "./tool-detail-visibility.ts";
 import { AgentMessagesMarker } from "./tools/agent-messages-marker.tsx";
+import { SubagentGroup } from "./tools/subagent-group.tsx";
+import {
+	collectSubagentRun,
+	isSubagentCallPart,
+} from "./tools/subagent-group-model.ts";
 import { ToolGroup } from "./tools/tool-group.tsx";
 import { isToolActivityGroupCandidate } from "./tools/tool-grouping.ts";
 import { ToolRenderer as DefaultToolRenderer } from "./tools/tool-renderer.tsx";
@@ -77,7 +82,7 @@ export function pushAssistantToolPart(
 		return i + 1;
 	}
 	// Detail level "None": no tool rows, no file edits, no thinking
-	// traces — only the calls that FAILED, because a turn that died
+	// traces, only the calls that FAILED, because a turn that died
 	// silently is worse than a turn that shows one row.
 	if (hideToolDetail && isHiddenAtNoDetail(part)) {
 		return i + 1;
@@ -115,6 +120,28 @@ export function pushAssistantToolPart(
 			/>
 		);
 		return nextIndex;
+	}
+	// A run of subagent calls draws as ONE group: a row per subagent that opens
+	// to its final reply and steps. Only where the calls' steps are folded into
+	// their parent (grouping on, detail shown); every other path keeps the
+	// single SubagentTool row.
+	if (
+		groupToolUses &&
+		!hideToolDetail &&
+		ToolRendererComponent === DefaultToolRenderer &&
+		!toolRenderers?.[part.type] &&
+		isSubagentCallPart(part)
+	) {
+		const run = collectSubagentRun(parts, i);
+		pushPart(
+			<SubagentGroup
+				calls={run.calls}
+				chatStatus={chatStreamingStatus}
+				key={part.toolCallId ?? `${msg.id}-subagents-${i}`}
+				parts={parts}
+			/>
+		);
+		return run.nextIndex;
 	}
 	const groupOptions = { expandCommands, expandFileEdits };
 	if (

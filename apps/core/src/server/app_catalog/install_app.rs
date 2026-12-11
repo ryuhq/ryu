@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/apps/install` — install an app by fetching its `ryu.json` from an
+/// `POST /api/apps/install`: install an app by fetching its `ryu.json` from an
 /// `https://` URL, validating it, writing it under the apps dir, and hot-reloading.
 ///
 /// ## Security (SSRF guard)
@@ -198,7 +198,7 @@ pub(in crate::server) async fn install_app_from_url(
         };
 
     // Sandboxed JS must arrive INLINE here. Only the manifest is persisted by this
-    // path — never the sibling `hooks/*.js` / `adapters/*.js` a `code_file` names —
+    // path, never the sibling `hooks/*.js` / `adapters/*.js` a `code_file` names,
     // so accepting one would install a hook whose body can never be resolved, and an
     // empty body is indistinguishable from a hook that chose to do nothing.
     //

@@ -14,13 +14,13 @@ pub(super) struct JudgeOutcome {
 }
 
 /// Run a single LLM-judge assertion as a second `pipeline::run` (same provider/
-/// router/firewall path — nothing hardcoded). Defensive: a judge error is a
+/// router/firewall path, nothing hardcoded). Defensive: a judge error is a
 /// FAIL, never a panic.
 ///
 /// NOTE (timeout): multi-model × llm_judge fans out `models × cases ×
 /// (1 + judge_calls)` SEQUENTIAL provider calls, all under Core's 120s reqwest
 /// proxy timeout. Large matrices can time out at the Core proxy even though no
-/// field is dropped here — the desktop warns when the matrix is large.
+/// field is dropped here, the desktop warns when the matrix is large.
 pub(super) async fn run_llm_judge(
     kind: &str,
     rubric: &str,

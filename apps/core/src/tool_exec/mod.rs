@@ -1,9 +1,9 @@
-//! **Programmatic tool calling (PTC)** — Core host shim for the extracted
+//! **Programmatic tool calling (PTC)**, Core host shim for the extracted
 //! [`ryu_tool_exec`] sandbox primitive.
 //!
-//! The sandbox itself (#476, P4) — the in-process QuickJS-on-Wasmtime runtime,
+//! The sandbox itself (#476, P4), the in-process QuickJS-on-Wasmtime runtime,
 //! the parked-execution store, the `CodeExecutor` backend enum, the
-//! `SandboxToolInvoker`/`SandboxBridge` bridge, the Contract-4 schema defs — now
+//! `SandboxToolInvoker`/`SandboxBridge` bridge, the Contract-4 schema defs, now
 //! lives in the `ryu-tool-exec` crate (in-process, function-call hot path). This
 //! module keeps only what belongs to a *different plane*, re-exports the crate's
 //! surface so every `crate::tool_exec::*` consumer is unchanged, and installs the
@@ -15,7 +15,7 @@
 //!   `resume_parked` with the fail-closed budget/scan/audit calls
 //!   (`/v1/exec/*`). This is Gateway-plane, so it stays in Core.
 //! - **Core registry coupling**: [`resolve_agent_allowlist`] (the `AcpAgentRegistry`
-//!   lookup) and the [`ToolCaller`] impl for `McpRegistry` below — the crate's
+//!   lookup) and the [`ToolCaller`] impl for `McpRegistry` below, the crate's
 //!   narrow MCP seam (the `ToolEmbedder`/`tool_registry_host` precedent).
 //! - **Security-scrubber seam**: `install_tool_exec_host_hooks` (called from
 //!   `main.rs`) hands the crate Core's single-source `strip_template_tokens` +
@@ -38,7 +38,7 @@ pub use ryu_tool_exec::{
 pub use ryu_tool_exec::BACKEND_JS;
 
 // The pure JS eval-evaluator runner (`run_eval_js`/`EvalJsOutcome`) is consumed
-// directly from `ryu_tool_exec` by the `ryu-eval-code` crate — Core no longer
+// directly from `ryu_tool_exec` by the `ryu-eval-code` crate, Core no longer
 // re-exports it here.
 
 use async_trait::async_trait;
@@ -96,7 +96,7 @@ pub fn warm_up_sandbox() {
 /// Core's implementation of the crate's narrow [`ToolCaller`] seam: routes a PTC
 /// program's `tools.*` call through the same [`McpRegistry::call_tool_with_identity`]
 /// path (and the same resolved allowlist) the chat tool loop uses. Keeping this
-/// impl Core-side is what frees `ryu-tool-exec` of any `apps/core` dependency —
+/// impl Core-side is what frees `ryu-tool-exec` of any `apps/core` dependency,
 /// the `tool_registry_host`/`ToolEmbedder` precedent. `Arc<McpRegistry>` coerces
 /// to `Arc<dyn ToolCaller>` at the invoker construction sites unchanged.
 ///
@@ -140,7 +140,7 @@ impl ToolCaller for McpRegistry {
 
 /// Resolve an agent's tool allowlist, rejecting an absent or unknown agent
 /// (fail-closed, mirrors `call_mcp_tool`). `Ok(None)` means "no restriction"
-/// (the flagship `ryu` default — policy (a)); `Ok(Some(list))` restricts; `Err`
+/// (the flagship `ryu` default, policy (a)); `Ok(Some(list))` restricts; `Err`
 /// means the agent itself is invalid and the call must be refused.
 pub fn resolve_agent_allowlist(
     agents: &crate::sidecar::adapters::acp::AcpAgentRegistry,
@@ -236,7 +236,7 @@ pub async fn execute_code(
         ExecOutcome::Completed {
             is_error, error, ..
         } => (if *is_error { 1 } else { 0 }, error.clone()),
-        // A pause is not a failure — it is a successful partial run awaiting input.
+        // A pause is not a failure, it is a successful partial run awaiting input.
         ExecOutcome::Paused { .. } => (0, None),
     };
     report_exec_audit_with_attribution(
@@ -262,7 +262,7 @@ pub const GRANT_COMMAND_PREFIX: &str = "tool:command:";
 
 /// Env var naming the command-tool bin allowlist: a comma/semicolon-separated
 /// list of `name=/abs/path` entries. Empty/unset ⇒ every command tool is refused
-/// (fail-closed — the allowlist IS the control).
+/// (fail-closed, the allowlist IS the control).
 pub const ENV_COMMAND_TOOL_ALLOWLIST: &str = "RYU_COMMAND_TOOL_ALLOWLIST";
 
 /// Hard cap on bytes read from a command tool's stdout (bounded read; the rest is
@@ -302,7 +302,7 @@ pub async fn resume_execution(
 ///
 /// The resumed compute segment runs further `tools.*` calls, so it is metered
 /// the same way as the initial run (security M1): a fail-closed gateway budget
-/// gate (pre) and an audit report (post) bracket the resume — without this a
+/// gate (pre) and an audit report (post) bracket the resume, without this a
 /// program could pause then resume to run an unmetered, unaudited second
 /// segment.
 pub async fn resume_execution_opt(
@@ -330,7 +330,7 @@ pub async fn resume_execution_opt(
 
     // Pre-resume command-approval scan gate (opt-in). LIMITATION: the resumed
     // program's source is parked inside the backend and not available at this
-    // layer, so the scan can only carry the "tool_exec" label — the gateway
+    // layer, so the scan can only carry the "tool_exec" label, the gateway
     // cannot inspect the actual resumed code here (unlike `execute_code`, which
     // passes the full program). The gate still enforces mode + fail-closed
     // reachability semantics on resume.
@@ -380,7 +380,7 @@ pub async fn resume_execution_opt(
 
     // Audit the resumed segment (post) when it actually ran. An unknown id /
     // ownership mismatch (`None`) never resumed anything, so there is nothing to
-    // meter — skip the audit so a 404 is not recorded as an execution.
+    // meter, skip the audit so a 404 is not recorded as an execution.
     if let Some(ref oc) = outcome {
         let (exit_code, err) = match oc {
             ExecOutcome::Completed {

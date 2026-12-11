@@ -5,7 +5,7 @@
 // page). Detection already lives per-type in Core; this hook is the single
 // client-side join that surfaces them uniformly:
 //   - app        : the release-train binary (core/gateway/cli/desktop) via
-//                  /api/update/check — installed by the native updater, NOT the
+//                  /api/update/check, installed by the native updater, NOT the
 //                  download center, so its apply hands off to `installUpdate`.
 //   - agent      : /api/agents/catalog `version_status === "behind_latest"`.
 //   - engine/tool/voice/media : /api/catalog installed_version != latest_version.
@@ -14,7 +14,7 @@
 //                  UI already renders whatever this hook returns.
 //
 // Every source reuses the same react-query key the owning Store section uses, so
-// opening the popup does not trigger a fresh upstream (npm/GitHub) fan-out —
+// opening the popup does not trigger a fresh upstream (npm/GitHub) fan-out,
 // Core additionally caches the upstream versions (VersionCache).
 //
 // Per the Core-vs-Gateway rule this is a Core-facing concern (it decides *what
@@ -164,7 +164,7 @@ export function useAvailableUpdates(): UseAvailableUpdatesResult {
 	//
 	// Gated on the APP's own version, not on `verdict.current`. Core answers about
 	// ITSELF, and on macOS `ryu-core` is a separately-downloaded binary under
-	// `~/.ryu/bin` — one left behind at an older version made this row a permanent
+	// `~/.ryu/bin`, one left behind at an older version made this row a permanent
 	// "Ryu app 0.0.14 → 0.1.3" that could never clear: its apply reaches
 	// `installUpdate`, the Tauri updater correctly finds nothing newer than the
 	// running 0.1.3 bundle, and the user gets a manual-download toast instead.
@@ -189,13 +189,13 @@ export function useAvailableUpdates(): UseAvailableUpdatesResult {
 		});
 	}
 
-	// Agents (npm/npx registry agents) — behind_latest on the agent CLI.
+	// Agents (npm/npx registry agents), behind_latest on the agent CLI.
 	//
 	// Deliberately NOT on the bridge. An ACP bridge is spawned as `npx -y <pkg>@latest`,
 	// so npx re-resolves it on every launch: it is never a thing the user can be
 	// behind on, and there is no action that would clear such a row. Its "installed"
 	// side is itself a `@latest` probe, so the pair measures nothing but the skew
-	// between that live resolve and Core's cached npm latest — which produced a row
+	// between that live resolve and Core's cached npm latest, which produced a row
 	// with no version text (the text comes from the CLI pair, null here) that no
 	// press of Update could ever remove.
 	for (const entry of agentQ.data ?? []) {
@@ -211,11 +211,11 @@ export function useAvailableUpdates(): UseAvailableUpdatesResult {
 		}
 	}
 
-	// Engines / tools / voice / media — installed and trailing the catalog latest.
+	// Engines / tools / voice / media, installed and trailing the catalog latest.
 	for (const item of catalogQ.data ?? []) {
 		// Agent-category sidecars (e.g. zeroclaw/openclaw) are updated through the
 		// agents catalog source above (runAgentUpdate), not the sidecar reinstall
-		// path — skip them here so their apply hits the right endpoint and they
+		// path, skip them here so their apply hits the right endpoint and they
 		// don't collide keys with the agents source.
 		if (item.category === "agent") {
 			continue;
@@ -238,11 +238,11 @@ export function useAvailableUpdates(): UseAvailableUpdatesResult {
 		}
 	}
 
-	// Plugins — join installed apps (installedVersion) with the catalog (version).
+	// Plugins: join installed apps (installedVersion) with the catalog (version).
 	//
 	// Semver, within the installed build's channel. A plain `!==` offered
-	// downgrades (a stale catalog) and cross-channel "updates" — a plugin on a
-	// beta train against the stable catalog version — that Core's channel-scoped
+	// downgrades (a stale catalog) and cross-channel "updates", a plugin on a
+	// beta train against the stable catalog version, that Core's channel-scoped
 	// apply resolves to a no-op, so the row could never clear.
 	const installedById = new Map((appsQ.data ?? []).map((a) => [a.id, a]));
 	for (const entry of pluginCatalogQ.data ?? []) {
@@ -262,7 +262,7 @@ export function useAvailableUpdates(): UseAvailableUpdatesResult {
 		}
 	}
 
-	// Models — an installed GGUF whose on-disk file size trails the Hub's current
+	// Models: an installed GGUF whose on-disk file size trails the Hub's current
 	// upload (Core computes this; see /api/models/updates). Apply re-downloads the
 	// file through the download center.
 	for (const entry of modelQ.data ?? []) {
@@ -277,7 +277,7 @@ export function useAvailableUpdates(): UseAvailableUpdatesResult {
 		});
 	}
 
-	// Skills — installed skill whose local SKILL.md differs from upstream. Apply
+	// Skills: installed skill whose local SKILL.md differs from upstream. Apply
 	// re-installs the package (overwrites SKILL.md).
 	for (const entry of skillQ.data ?? []) {
 		updates.push({
@@ -292,7 +292,7 @@ export function useAvailableUpdates(): UseAvailableUpdatesResult {
 		});
 	}
 
-	// MCP — installed catalog server whose recorded version trails the registry.
+	// MCP: installed catalog server whose recorded version trails the registry.
 	// Apply force-reinstalls the server (preserving enabled state + env).
 	for (const entry of mcpQ.data ?? []) {
 		updates.push({
@@ -315,7 +315,7 @@ export function useAvailableUpdates(): UseAvailableUpdatesResult {
 						return { detail: "Already on the latest release.", silent: false };
 					}
 					// Which updater is correct depends on whether this node is the one
-					// the app is bundled with — `applyReleaseUpdate` owns that call.
+					// the app is bundled with, `applyReleaseUpdate` owns that call.
 					// A null message means the native updater took over and is already
 					// reporting its own progress.
 					const message = await applyReleaseUpdate(

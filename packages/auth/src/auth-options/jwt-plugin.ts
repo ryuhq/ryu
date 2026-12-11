@@ -54,8 +54,8 @@ export const jwtPlugins = [
 			// `ryu_limits` (`CORE_LIMITS_CLAIM` in lib/plans.ts) carries the same
 			// org's Box concurrency cap, `{ boxConcurrency }`, and is omitted on
 			// any failure, so Core falls back to the Box service's own limits. It
-			// also carries `accountsPerProvider`, from the org's plan and the
-			// user's own plan or desktop license.
+			// also carries `accountsPerProvider` and `sites` (published sites),
+			// from the org's plan and the user's own plan or desktop license.
 			// Each org's access policy (IP allowlist, required two-factor, session
 			// max age; lib/jwt-org-access.ts) is applied to this mint first: an org
 			// that refuses this session is left out of `orgs`, `teams` and the

@@ -6,7 +6,7 @@ import { openExternal } from "@/lib/tauri-bridge.ts";
 import { toastActionError } from "@/src/lib/action-error.ts";
 import { toTarget } from "@/src/lib/api/client.ts";
 import { useNodeStore } from "@/src/store/useNodeStore.ts";
-import { loadOnboardingAgents } from "./OnboardingPage.agents.tsx";
+import { detectOnboardingAgents } from "./OnboardingPage.agents.tsx";
 import type { useOnboardingAgentsStep } from "./OnboardingPage.agents-step.ts";
 import {
 	ROTATE_INTERVAL_MS,
@@ -32,7 +32,7 @@ type OnboardingNodeChoiceInput = Pick<
 > &
 	Pick<
 		ReturnType<typeof useOnboardingAgentsStep>,
-		"beginLocalSetup" | "showAgentsStep"
+		"beginLocalSetup" | "continueAfterDetection"
 	> &
 	Pick<
 		ReturnType<typeof useOnboardingFlowState>,
@@ -60,16 +60,17 @@ type OnboardingNodeChoiceInput = Pick<
 		| "setPhase"
 		| "updateNodeToken"
 	> &
-	Pick<ReturnType<typeof useOnboardingNodeSetup>, "goToFeatures">;
+	Pick<ReturnType<typeof useOnboardingNodeSetup>, "goToNodeDefaults">;
 
 /** The local, remote, and managed node picks, and the rotating status line. */
 export function useOnboardingNodeChoice({
 	activateOnboardingNode,
 	beginLocalSetup,
 	cancelledRef,
+	continueAfterDetection,
 	doneStatusRef,
 	entitlement,
-	goToFeatures,
+	goToNodeDefaults,
 	hydrateCloudNodes,
 	liveStatusRef,
 	localChecking,
@@ -87,7 +88,6 @@ export function useOnboardingNodeChoice({
 	setPhase,
 	setRemoteChecking,
 	setRemoteError,
-	showAgentsStep,
 	updateNodeToken,
 }: OnboardingNodeChoiceInput) {
 	const tl = useLiteralMessages();
@@ -96,11 +96,11 @@ export function useOnboardingNodeChoice({
 	// Local pick. Three things it owns:
 	//
 	// 1. Bring Core up. The app no longer requires (or auto-installs) a local Core
-	//    to open, so this pick is where one is installed and started —
+	//    to open, so this pick is where one is installed and started,
 	//    `startLocalCore` is a no-op when it is already running, which is the
 	//    common case in dev and for a returning user.
 	// 2. Resolve the LOCAL node explicitly instead of `getActiveNode()`, whose
-	//    default may already be a cloud node — the button labelled "local" was
+	//    default may already be a cloud node, the button labelled "local" was
 	//    otherwise able to run local setup against the CLOUD node.
 	// 3. Confirm it answers before committing. `waitForLocalStack` swallows every
 	//    error and proceeds anyway after 45s, so an unreachable node used to end
@@ -108,7 +108,7 @@ export function useOnboardingNodeChoice({
 	//    Instead fall BACK to `choose`, where the other two paths are still offered.
 	//
 	// The pick leaves the fork immediately for the `installing` phase. Everything
-	// after the press — the 160 MB download, Core's boot, the local-stack wait — is
+	// after the press (the 160 MB download, Core's boot, the local-stack wait) is
 	// one continuous wait with one progress bar and one status line, rather than a
 	// second progress surface bolted onto the choice card. The card only has to
 	// render the FAILURE, which is the one outcome that returns here.
@@ -126,7 +126,7 @@ export function useOnboardingNodeChoice({
 		setPhase("installing");
 		(async () => {
 			// `startLocalCore` resolves only once `/api/health` on the local Core
-			// answered, so this IS the reachability proof — no second probe, and no
+			// answered, so this IS the reachability proof, no second probe, and no
 			// dependency on `nodes.json` existing yet (on a fresh install the file is
 			// written a few lines below, by `setDefault`).
 			const started = await startLocalCore(
@@ -176,7 +176,7 @@ export function useOnboardingNodeChoice({
 			);
 		});
 	}, []);
-	// Open the connect form. Nothing is committed here — the address is probed on
+	// Open the connect form. Nothing is committed here, the address is probed on
 	// submit, and only a node that answers is written to nodes.json.
 	const handleChooseRemote = useCallback(() => {
 		setRemoteError(null);
@@ -194,9 +194,10 @@ export function useOnboardingNodeChoice({
 	// Adopt a node the user already runs (their team's server, another machine on
 	// the LAN or mesh). Probe first, persist second: a node that never answered
 	// would otherwise sit in the picker forever. Once adopted we run the SAME
-	// agent detection the local path does — a company node is a full Core with a
-	// real catalog, unlike a managed node, which runs its own inference — but skip
-	// `waitForLocalStack`, which polls a local install this device does not have.
+	// silent agent detection the local path does (a company node is a full Core
+	// with a real catalog, unlike a managed node, which runs its own inference),
+	// but skip `waitForLocalStack`, which polls a local install this device does
+	// not have. Nothing is asked about agents and nothing is added.
 	const handleConnectRemote = useCallback(
 		(rawUrl: string, token: string) => {
 			if (remoteChecking) {
@@ -271,7 +272,7 @@ export function useOnboardingNodeChoice({
 				if (cancelledRef.current) {
 					return;
 				}
-				// Route the rest of onboarding — and the app — at the node we just
+				// Route the rest of onboarding (and the app) at the node we just
 				// verified. A cloud-shaped node isn't in nodes.json, so the shared
 				// activation helper falls back to an in-memory default when needed.
 				const activeNode = await activateOnboardingNode({
@@ -285,11 +286,11 @@ export function useOnboardingNodeChoice({
 					useNodeStore
 						.getState()
 						.nodes.find((n) => n.name === activeNode.name) ?? activeNode;
-				const result = await loadOnboardingAgents(toTarget(node));
+				await detectOnboardingAgents(toTarget(node));
 				if (cancelledRef.current) {
 					return;
 				}
-				showAgentsStep(node, result);
+				continueAfterDetection(node);
 			})().catch(() => {
 				if (!cancelledRef.current) {
 					setRemoteChecking(false);
@@ -297,7 +298,12 @@ export function useOnboardingNodeChoice({
 				}
 			});
 		},
-		[activateOnboardingNode, remoteChecking, showAgentsStep, updateNodeToken]
+		[
+			activateOnboardingNode,
+			continueAfterDetection,
+			remoteChecking,
+			updateNodeToken,
+		]
 	);
 	// Managed (Ryu Cloud) pick. Gated on the plan entitlement: if not entitled
 	// (or the plan is still resolving to not-entitled) this is an upsell that
@@ -338,8 +344,8 @@ export function useOnboardingNodeChoice({
 			// adopted node this session.
 			await activateOnboardingNode(adopted);
 			// A managed node runs its own inference; skip local CLI-agent detection
-			// and go straight to the feature wizard.
-			goToFeatures([]);
+			// and go straight to the node defaults.
+			goToNodeDefaults();
 			return;
 		}
 
@@ -364,8 +370,8 @@ export function useOnboardingNodeChoice({
 		// `getActiveNode()` here could be the cloud node we just failed to adopt.
 		setMode("local");
 		// Same `localChecking` bookkeeping the direct local pick does. Without it
-		// this path showed no download progress at all, and — because `coreFailed`
-		// is `coreStatus === "stopped" && mode === "local" && !localChecking` —
+		// this path showed no download progress at all, and, because `coreFailed`
+		// is `coreStatus === "stopped" && mode === "local" && !localChecking`,
 		// flipping `mode` to "local" after App.tsx's startup grace had elapsed
 		// replaced the running 160 MB download with the "Couldn't start Ryu"
 		// restart screen.
@@ -402,12 +408,12 @@ export function useOnboardingNodeChoice({
 		managedBusy,
 		hydrateCloudNodes,
 		activateOnboardingNode,
-		goToFeatures,
+		goToNodeDefaults,
 		beginLocalSetup,
 		localReport,
 	]);
 	// Cycle the header line while a long auto-advancing phase is on screen, so the
-	// view never looks frozen — but alternate the flavour copy with the REAL state
+	// view never looks frozen, but alternate the flavour copy with the REAL state
 	// of the work: what is downloading right now, or the last thing that finished.
 	// A pure flavour loop is indistinguishable from a hang, and it was hiding two
 	// entire install legs (gateway, local engine) behind "Teaching Ryu to think".
@@ -423,7 +429,7 @@ export function useOnboardingNodeChoice({
 			const real =
 				liveStatusRef.current ?? doneStatusRef.current.at(-1) ?? null;
 			// Every other tick is the real line, when there is one. The flavour index
-			// advances only on flavour turns, so nothing is skipped — and on a phase
+			// advances only on flavour turns, so nothing is skipped, and on a phase
 			// with no real state to report (the cloud paths) every tick is flavour and
 			// the loop behaves exactly as it did before.
 			if (tick % 2 === 1 && real) {

@@ -35,7 +35,7 @@ export const PLATFORM_LABELS = new Map<string, string>([
 export type EngineListKind = "text" | "media" | "voice" | "sandbox";
 
 export interface EngineListItem {
-	/** False when this node's OS can't run the engine — no Install is offered. */
+	/** False when this node's OS can't run the engine, no Install is offered. */
 	available: boolean;
 	/** Uninstall is withheld while the engine is the resident/running one. */
 	canUninstall: boolean;
@@ -59,7 +59,7 @@ export interface EngineListItem {
 	 *
 	 *  `label` overrides the kind's default word, which is what lets an image or
 	 *  speech engine say "Running" while wearing the same green check a text
-	 *  engine's "Active" does — they are the same state under two vocabularies. */
+	 *  engine's "Active" does, they are the same state under two vocabularies. */
 	status: { kind: StatusKind; label?: string } | null;
 	/** Current toggle position: active (text) / running (image, speech) /
 	 *  default (sandbox). */
@@ -122,7 +122,7 @@ export function unsupportedReason(
 }
 
 /**
- * Whether to offer an update for this engine — the NODE's verdict, not a version
+ * Whether to offer an update for this engine, the NODE's verdict, not a version
  * comparison made here.
  *
  * Comparing `installedVersion` to `latestVersion` client-side is what made this
@@ -139,7 +139,7 @@ export function hasEngineUpdate(engine: { updateAvailable: boolean }): boolean {
  *
  *  Ryu deliberately never installs Docker: `crates/core/sandbox/src/docker.rs`
  *  carries a LOCKED DECISION (issue #191) to stay detection-only, enforced by a
- *  committed `detect_does_not_install_docker` test. That is not squeamishness —
+ *  committed `detect_does_not_install_docker` test. That is not squeamishness,
  *  on macOS the cask still ends in a EULA modal and a privileged-helper prompt,
  *  on Linux the package needs root and `docker` group membership is
  *  root-equivalent, and on Windows it needs admin plus WSL2 plus a reboot. An
@@ -148,7 +148,7 @@ export function hasEngineUpdate(engine: { updateAvailable: boolean }): boolean {
  *
  *  What was NOT defensible is what the row said about it. A non-interactive
  *  "Not detected" chip and a sentence reading "install its CLI on the node" named
- *  nothing, linked nowhere, and offered no action — so the honest answer ("Ryu
+ *  nothing, linked nowhere, and offered no action, so the honest answer ("Ryu
  *  will not install this one, here is where to get it") was indistinguishable
  *  from a broken feature.
  *
@@ -220,7 +220,7 @@ export interface EngineToggleLabel {
 }
 
 /** Per-kind wording for the engine toggle, so the menu says what the toggle
- *  actually does: a text engine is SWAPPED to (it can never be switched off — the
+ *  actually does: a text engine is SWAPPED to (it can never be switched off, the
  *  node always has a resident engine), image/speech engines start and stop, and a
  *  sandbox backend is picked as the default. */
 export const TOGGLE_LABELS = {

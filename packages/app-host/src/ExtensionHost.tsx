@@ -20,25 +20,25 @@ import { resolveRpcStream } from "./streaming-rpc.ts";
 //     sidestep the `targetOrigin: "*"` ambiguity a null-origin frame would force.
 //
 // ! THE FRAME'S CSP IS NOT THE ONLY CSP IT OBEYS. A document loaded from
-// `about:srcdoc` gets NO fresh policy container — it INHERITS the embedder's CSP,
+// `about:srcdoc` gets NO fresh policy container, it INHERITS the embedder's CSP,
 // and the inherited policy and the frame's own `<meta>` policy then apply as a
 // conjunction. So the bootstrap that posts `ryu-plugin-ready` runs only if the
 // EMBEDDING SHELL's `script-src` also permits inline script. It does not degrade:
 // the frame goes silent, no handshake ever lands, and every app sits on
 // "the sandboxed interface hasn't connected yet" forever.
 //
-// That is not hypothetical — setting `app.security.csp` to `script-src 'self'` in
+// That is not hypothetical, setting `app.security.csp` to `script-src 'self'` in
 // `apps/desktop/src-tauri/tauri.conf.json` killed every companion, widget and
 // artifact frame in packaged builds (dev builds load from the vite devUrl, which
 // serves no CSP, so it looked fine right up to the installer). `apps/extension`
 // hit the same wall under MV3, where the page CSP cannot be loosened at all, and
-// had to move to a real sandbox page with `iframe src` — see
+// had to move to a real sandbox page with `iframe src`, see
 // `apps/extension/entrypoints/sandbox/main.ts`. Such a host passes `sandboxPage`:
 // the frame loads that page, which receives this same document once and writes
 // it over itself, so everything below (nonce, source identity, grant gate) holds.
 //
 // Before tightening a host surface's CSP, run `apps/desktop/e2e/companion-host.spec.ts`
-// — it mounts real app bundles under the shell policy read out of the Tauri config.
+// it mounts real app bundles under the shell policy read out of the Tauri config.
 // The full rationale for the shipped `script-src` / `script-src-elem` /
 // `script-src-attr` split lives in `docs/desktop-extension-host-spec.md` §3.1.
 
@@ -83,7 +83,7 @@ import {
  * Attach the handshake listener during the COMMIT, not from a passive effect.
  *
  * React flushes `useEffect` in a scheduler task, which the iframe's own load task
- * can beat — and a `ryu-plugin-ready` posted before the listener exists is dropped
+ * can beat, and a `ryu-plugin-ready` posted before the listener exists is dropped
  * with nothing to re-deliver it. The frame now re-announces until the port lands
  * (`handshakeAnnounceScript`), so this is no longer load-bearing; it just closes
  * the window instead of paying a retry tick for it. `useLayoutEffect` warns under
@@ -238,7 +238,7 @@ export function ExtensionHost({
 			}
 
 			// Cancel an in-flight stream. Aborting a stream the frame ITSELF started
-			// (present in `activeStreams`) needs no extra grant — the grant was already
+			// (present in `activeStreams`) needs no extra grant, the grant was already
 			// enforced when the stream was created, and the frame can only reach its own
 			// AbortControllers here. This lets any streaming family (agent.run.stream OR
 			// finetune.stream) be cancelled by the app that owns it, without forcing the
@@ -389,7 +389,7 @@ export function ExtensionHost({
 				return;
 			}
 			// Annotate the host-API version the frame was built against (or "legacy"
-			// when the envelope carries none). Inspectable in devtools; NOT a gate —
+			// when the envelope carries none). Inspectable in devtools; NOT a gate,
 			// the handshake is already accepted (no rejection this major).
 			iframe.dataset.pluginHostApiVersion =
 				handshakeHostApiVersion(event.data) ?? "legacy";

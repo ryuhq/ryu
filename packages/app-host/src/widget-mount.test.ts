@@ -3,15 +3,15 @@ import type { RouteClaim } from "./rpc.ts";
 //
 // Two halves, both the pieces that are LOGIC rather than webview rendering:
 //
-//   (A) Mount seam — the hard-pinned CSP the host injects when it mounts a widget
+//   (A) Mount seam: the hard-pinned CSP the host injects when it mounts a widget
 //       (`buildWidgetCsp`). The full document assembly (`widgetBootstrapSrcdoc`)
 //       uses `new DOMParser()`, a webview API that is `undefined` in Bun and is
-//       deliberately NOT polyfilled here (the suite is DOM-free — bridge.ts needs
+//       deliberately NOT polyfilled here (the suite is DOM-free, bridge.ts needs
 //       `window`), so this covers the CSP CONTRACT the mount enforces, not the DOM
 //       surgery. The AppWidget component itself lives in apps/desktop (off-boundary
 //       for this package) and is exercised in the desktop integration harness.
 //
-//   (B) Companion callTool round-trip — the `window.openai.callTool` /
+//   (B) Companion callTool round-trip, the `window.openai.callTool` /
 //       `sendFollowUpMessage` / `setWidgetState` bridge, driven over a REAL
 //       `MessageChannel` (Bun provides it) through the SAME `dispatchRpc` gate +
 //       `toRpcError` serialization the live `ExtensionHost` runs (ExtensionHost.tsx
@@ -109,7 +109,7 @@ const portReplySchema = z.object({
 });
 type PortResult = z.infer<typeof portReplySchema>["result"];
 
-/** Attach the host's port handler — the SAME shape ExtensionHost runs: validate
+/** Attach the host's port handler, the SAME shape ExtensionHost runs: validate
  *  the envelope, gate-dispatch with `dispatchRpc`, and serialize errors with
  *  `toRpcError` so a coded error keeps its `{ code, message }` shape. */
 function attachHost(
@@ -409,19 +409,19 @@ describe("window.openai parity methods", () => {
 //
 // The host's app-wide Friendly-names toggle travels to a widget exactly like
 // `theme`: baked into the initial globals for first paint, then pushed as a
-// `WidgetGlobalsPatch` on every flip. Nothing allowlists it away en route —
-// `applyGlobals` copies every own key of the pushed patch onto the bridge object —
+// `WidgetGlobalsPatch` on every flip. Nothing allowlists it away en route,
+// `applyGlobals` copies every own key of the pushed patch onto the bridge object,
 // so what is worth pinning is not that it arrives but the DIRECTION of its default.
 //
 // The preference is default-ON (`DEFAULT_FRIENDLY_MODE`), so a widget mounted by a
 // host that says nothing must read `true`. Seeding it with a plain truthiness check
 // would make an ABSENT value read as `false` and silently turn friendly names off
-// inside every widget — while the app around them kept saying "Connected search".
+// inside every widget, while the app around them kept saying "Connected search".
 // That failure is invisible: no error, no type change, just a widget quietly
 // speaking the developer vocabulary. Hence `!== false` in the bootstrap.
 //
 // Asserted against the bootstrap SOURCE rather than by calling
-// `widgetBootstrapSrcdoc`, which needs `DOMParser` — a webview API that is
+// `widgetBootstrapSrcdoc`, which needs `DOMParser`, a webview API that is
 // undefined in Bun and deliberately not polyfilled here (see this file's header).
 describe("friendly-names global (widget bootstrap)", () => {
 	const BOOTSTRAP = readFileSync(

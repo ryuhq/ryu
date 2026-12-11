@@ -113,7 +113,7 @@ function StoreCardLogo({
 		return (
 			<img
 				alt={tl("{name} logo", { name })}
-				className="size-9 shrink-0 rounded-lg border border-border object-cover"
+				className="size-9 shrink-0 rounded-lg bg-muted object-cover"
 				loading="lazy"
 				src={safeIconUrl}
 			/>
@@ -122,7 +122,7 @@ function StoreCardLogo({
 	return (
 		<span
 			aria-hidden="true"
-			className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted font-medium text-muted-foreground text-sm uppercase"
+			className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background font-medium text-muted-foreground text-sm uppercase"
 		>
 			{name.trim().charAt(0) || "?"}
 		</span>
@@ -168,7 +168,7 @@ export function StoreCatalogCard({
 	onRetry?: () => void;
 }) {
 	return (
-		<div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
+		<div className="flex flex-col gap-2 rounded-xl bg-muted/70 p-4">
 			<div className="flex items-start justify-between gap-2">
 				<div className="flex min-w-0 items-center gap-2.5">
 					<StoreCardLogo iconUrl={item.iconUrl} name={item.name} />
@@ -206,10 +206,7 @@ export function StoreLoadingGrid({ count = 4 }: { count?: number }) {
 	return (
 		<div className="scroll-fade grid flex-1 grid-cols-2 gap-3 overflow-auto p-4">
 			{Array.from({ length: count }, (_, i) => i).map((i) => (
-				<div
-					className="space-y-3 rounded-xl border border-border bg-card p-4"
-					key={i}
-				>
+				<div className="space-y-3 rounded-xl bg-muted/50 p-4" key={i}>
 					<div className="h-4 w-1/2 rounded-lg bg-muted motion-safe:animate-pulse" />
 					<div className="h-3 w-3/4 rounded-lg bg-muted/60 motion-safe:animate-pulse" />
 					<div className="h-7 w-20 rounded-lg bg-muted/60 motion-safe:animate-pulse" />

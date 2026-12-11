@@ -54,7 +54,7 @@ export const PinnedUserMessageBar = memo(function PinnedUserMessageBar({
 			    ⇒ the first opaque pixel lands at 60 − 20 = 40px, exactly the top of
 			    line THREE. Lines one and two stay fully legible. With the previous
 			    `max-h-10` box under the default `h-12` fade, the opaque edge landed
-			    at 16px — inside line one — so the bar showed a single line and the
+			    at 16px (inside line one) so the bar showed a single line and the
 			    fade was pointless. Change the two classes together. */}
 			<CollapsibleText
 				collapsedMaxHeightClass="max-h-15"

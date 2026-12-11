@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `GET /api/models/context-window?model=<id>` — best-effort context window for
+/// `GET /api/models/context-window?model=<id>`: best-effort context window for
 /// a model string via models.dev (cached in Core). Fills the denominator gap for
 /// ACP / cloud models that don't have a local launch `ctx_size`. Fail-open:
 /// returns `{ "contextLength": null }` when unknown or unreachable.
@@ -27,7 +27,7 @@ pub(in crate::server) struct ModelsContextWindowQuery {
     pub(in crate::server) model: String,
 }
 
-/// `GET /api/models/insight?model=<id>&provider=<optional>` — unified hover-card
+/// `GET /api/models/insight?model=<id>&provider=<optional>`: unified hover-card
 /// metadata (cost, context, modalities, AA benchmarks, 1–5 bar scores). Cascade:
 /// models.dev → OpenRouter → Artificial Analysis. Fail-open: `{ "insight": null }`.
 #[utoipa::path(
@@ -96,7 +96,7 @@ pub(in crate::server) async fn preferences_stream(
     Sse::new(stream).keep_alive(KeepAlive::default())
 }
 
-/// `GET /api/events/notifications/stream` — SSE: desktop notifications pushed by
+/// `GET /api/events/notifications/stream`: SSE: desktop notifications pushed by
 /// built-in agent actions (e.g. `notify.desktop`). The desktop subscribes and
 /// renders each as a native OS notification (#456).
 #[utoipa::path(
@@ -119,7 +119,7 @@ pub(in crate::server) async fn notifications_stream() -> axum::response::sse::Ss
                 Ok(ev) => {
                     // This legacy stream is unauthenticated (no viewer identity), so
                     // it carries only BROADCAST notifications. A user-targeted ping
-                    // (`target_user_id` set) must not fan out here — it would toast
+                    // (`target_user_id` set) must not fan out here, it would toast
                     // on every connected desktop on a shared team node. Those are
                     // delivered exclusively via the per-user, filtered
                     // `/api/notifications/stream`.
@@ -137,7 +137,7 @@ pub(in crate::server) async fn notifications_stream() -> axum::response::sse::Ss
     Sse::new(stream).keep_alive(KeepAlive::default())
 }
 
-/// `GET /api/events/navigation/stream` — SSE: navigation requests emitted by a
+/// `GET /api/events/navigation/stream`: SSE: navigation requests emitted by a
 /// sandboxed app via the `host.navigate` bridge primitive. The connected shell
 /// subscribes and drives its router to the requested target.
 pub(in crate::server) fn navigation_visible_to_caller(

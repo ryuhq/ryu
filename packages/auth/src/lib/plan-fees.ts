@@ -9,18 +9,18 @@ import {
 
 /**
  * One-time deposit fee (markup) on credit top-ups. Ryu's PREPAID model: a
- * customer buys credits up front, then spends them — models are metered AT COST
+ * customer buys credits up front, then spends them, models are metered AT COST
  * (no per-token markup) and tool calls use the configured provider rate; the
  * platform's inference margin is captured once here, at deposit. Lives ONLY here.
  *
- * The fee is `max(plan % of the top-up, $5 floor)` — a MINIMUM, not an
+ * The fee is `max(plan % of the top-up, $5 floor)`, a MINIMUM, not an
  * add-on. The safe schedule is 27% for the unqualified/base rate, 26.5% for
  * Pro, and 26% for Max and organization plans. It covers the current
  * OpenRouter funding fee, the Singapore GST reserve that starts 2026-09-18,
  * and the highest listed Polar card-processing path, including the
  * international-card surcharge, without adding a usage markup.
  *
- * The floor is NOT a free parameter — see {@link DEPOSIT_FEE_FIXED_MICRO_USD} for
+ * The floor is NOT a free parameter, see {@link DEPOSIT_FEE_FIXED_MICRO_USD} for
  * why $5 specifically, and why lowering a managed-plan rate below 26% reopens
  * a band of deposits that lose money.
  */
@@ -104,7 +104,7 @@ export const depositFeeCapMicroUsd = (amountMicroUsd: number): number => {
 };
 
 /**
- * WHY 27% / 26% — the arithmetic that sets the floor under every rate below.
+ * WHY 27% / 26%, the arithmetic that sets the floor under every rate below.
  *
  * Two costs sit under every top-up, and the fee has to clear BOTH:
  *
@@ -128,18 +128,18 @@ export const depositFeeCapMicroUsd = (amountMicroUsd: number): number => {
  *
  * The 26% managed-plan rate clears it with room for the international-card
  * surcharge (+1.5%) and leaves the "models are metered AT COST, no per-token
- * markup" promise intact — the fee is what covers the two costs above, and it
+ * markup" promise intact, the fee is what covers the two costs above, and it
  * is the only place Ryu takes a spread on inference.
  */
 
 /**
  * The smallest top-up that is profitable at a given rate, in whole USD under
- * the conservative processor case — the size at which the percentage finally
+ * the conservative processor case, the size at which the percentage finally
  * covers the variable and fixed provider costs. A non-viable rate returns
  * `Infinity`.
  *
  * {@link DEPOSIT_FEE_FIXED_MICRO_USD} exists to cover everything below those
- * points — but only up to the face where the FLOOR itself stops paying, which is
+ * points, but only up to the face where the FLOOR itself stops paying, which is
  * why the two numbers are coupled and why the floor is derived from the worst
  * rate on the ladder rather than picked. **Raise the floor if a rate drops**, and
  * check the no-gap assertion in `plan-economics.test.ts`: the floor must stay
@@ -237,7 +237,7 @@ export const depositFee = (
 
 /**
  * The Polar product credits top-ups check out against (epic #496, Unit B2).
- * Credits are NOT a `Plan` (no entitlement, no interval) — they are a single
+ * Credits are NOT a `Plan` (no entitlement, no interval), they are a single
  * pay-what-you-want product whose `amount` is set per-checkout. Like the plan
  * bindings, the id reads from env with a clearly-fake placeholder default so a
  * misconfigured deploy fails loudly (the checkout layer refuses a placeholder).
@@ -261,7 +261,7 @@ export const GIFTS_BINDING: PolarBinding = {
 
 /**
  * The ONE rule for a plan's included credit pool: a fixed FRACTION of its
- * recurring price, documented once, here. The default is 30% — a $40/mo plan
+ * recurring price, documented once, here. The default is 30%, a $40/mo plan
  * grants $12/mo of credits. Teams' current version instead grants one $50
  * organization pool for each five billed seats, applied by
  * {@link resolveEntitlement}. A plan
@@ -276,7 +276,7 @@ export const GIFTS_BINDING: PolarBinding = {
 export const INCLUDED_CREDIT_FRACTION_DEFAULT = 0.3;
 
 /**
- * THE CAP, and the real invariant — no plan's included pool may exceed 40% of
+ * THE CAP, and the real invariant, no plan's included pool may exceed 40% of
  * its price.
  *
  * This replaces a "one rule, 30%" claim that every plan had already overridden,

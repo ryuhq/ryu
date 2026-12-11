@@ -15992,6 +15992,52 @@
         }
       }
     },
+    "/api/pi-config/providers/{id}/accounts/{account_id}/limit-recheck": {
+      "post": {
+        "tags": [
+          "Agents"
+        ],
+        "summary": "Check a Claude subscription account again after a limit reset",
+        "description": "Reads the saved account's usage from the vendor once, never from the cache. When that reading succeeds and shows no used-up window, Core forgets that the account was at a limit (`state` is `usable`, `cleared` is true). A used-up window reads `limited` with `limitedUntil`; a failed or empty reading reads `unknown`. Neither changes anything. Core cannot use a limit reset itself and cannot see whether an account has one. The credential never leaves Core.",
+        "operationId": "recheck_account_limit",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Ryu provider id; only `claude-pro-max`",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "description": "Saved account id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What the vendor reports now, and whether the limit was cleared",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid account id"
+          },
+          "404": {
+            "description": "Not a provider with a limit reset"
+          }
+        }
+      }
+    },
     "/api/pi-config/providers/{id}/accounts/{account_id}/usage": {
       "get": {
         "tags": [

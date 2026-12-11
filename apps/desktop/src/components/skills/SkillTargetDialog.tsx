@@ -127,7 +127,7 @@ export function SkillTargetList({
 							</span>
 							{path ? (
 								<span
-									className="block truncate font-mono text-muted-foreground text-xs"
+									className="block truncate text-muted-foreground text-xs"
 									title={path}
 								>
 									{path}
@@ -256,7 +256,7 @@ export function SkillTargetDialog({
 				</Collapsible>
 
 				<label
-					className="flex items-center gap-3 rounded-2xl px-3 py-2 font-medium text-sm"
+					className="flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-sm"
 					htmlFor="remember-skill-targets"
 				>
 					<Checkbox

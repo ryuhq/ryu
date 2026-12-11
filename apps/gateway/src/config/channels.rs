@@ -13,12 +13,12 @@ pub use ryu_gw_channels::GroupReplyMode;
 /// When the bot answers with synthesized speech as well as text.
 ///
 /// A config-FILE mirror of `ryu_gw_channels::media::VoiceReplyMode`, which is a
-/// plain domain enum with no serde derives — the same split as every other
+/// plain domain enum with no serde derives, the same split as every other
 /// channel type here (config shapes are serde-aware, the crate's are not).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum VoiceReplyMode {
-    /// Never synthesize. The default — TTS costs time and most chats want text.
+    /// Never synthesize. The default, because TTS costs time and most chats want text.
     #[default]
     Never,
     /// Speak only when the user's own message was a voice note.
@@ -31,7 +31,7 @@ pub enum VoiceReplyMode {
 ///
 /// `#[serde(flatten)]`-ed into each per-channel table, so the keys sit exactly
 /// where they always did (`[channels.telegram] model = "..."`) and an existing
-/// `gateway.toml` parses byte-identically — while a new knob is added once, here,
+/// `gateway.toml` parses byte-identically, while a new knob is added once, here,
 /// instead of five times across five near-identical structs. Mirrors
 /// [`ryu_gw_channels::CommonChannelConfig`], which `channels_host.rs` maps this
 /// into at the spawn boundary.
@@ -85,12 +85,12 @@ pub struct CommonChannelFileConfig {
     // (`RYU_CHANNEL_ALLOWED_USERS[_<PLATFORM>]`, `RYU_CHANNEL_ALLOW_ALL`) that
     // deployments already depend on. Setting either key here overrides that env
     // for this channel; leaving it unset keeps today's behaviour exactly.
-    /// How a DM from an unknown sender is treated: `pairing` (default — issue a
+    /// How a DM from an unknown sender is treated: `pairing` (default: issue a
     /// one-time code an operator approves), `allowlist`, `open`, or `disabled`.
     #[serde(default)]
     pub dm_policy: Option<DmPolicy>,
     /// How a group/multi-user chat is treated: `allowlist` (default), `open`, or
-    /// `disabled`. There is no pairing flow for groups — a room is admitted by
+    /// `disabled`. There is no pairing flow for groups; a room is admitted by
     /// the operator or not at all.
     #[serde(default)]
     pub group_policy: Option<GroupPolicy>,
@@ -121,12 +121,13 @@ pub struct CommonChannelFileConfig {
     #[serde(default = "default_true")]
     pub rich_text: bool,
     /// Stream partial output where the platform supports editable drafts. Off by
-    /// default — it multiplies outbound API calls and every platform rate-limits
+    /// default, because it multiplies outbound API calls and every platform rate-limits
     /// edits.
     #[serde(default)]
     pub streaming: bool,
-    /// Show 👀 while a turn runs and ❌ when it fails, where the platform supports
-    /// reactions. The agent's own `agents.react` reaction is mirrored either way.
+    /// Show the eyes reaction while a turn runs and the cross mark when it
+    /// fails, where the platform supports reactions. The agent's own
+    /// `agents.react` reaction is mirrored either way.
     #[serde(default = "default_true")]
     pub lifecycle_reactions: bool,
     /// When to answer with synthesized speech alongside the text reply.

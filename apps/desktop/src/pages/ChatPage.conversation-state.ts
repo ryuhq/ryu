@@ -141,14 +141,14 @@ export function useChatConversationState({
 	// Restore state for THIS tab's thread. Seeded `true` whenever the tab is
 	// restored onto an existing conversation: the first paint happens before the
 	// hydration effect below has even fired, and a tab that reports "not loading,
-	// no messages" in that window renders the new-chat greeting — the "all my
+	// no messages" in that window renders the new-chat greeting, the "all my
 	// chats are gone" screen the boot bug is actually about. A fresh chat has no
 	// conversation id and therefore never enters this state.
 	const [historyLoading, setHistoryLoading] = useState(
 		Boolean(tabConversationId)
 	);
 	// The fetch came back as a transport/HTTP failure. Distinct from "loaded and
-	// empty" — the thread exists, this node just could not be reached.
+	// empty", the thread exists, this node just could not be reached.
 	const [historyFailed, setHistoryFailed] = useState(false);
 	// Reload nonce: bumping it re-runs the hydration effect for the Try-again
 	// button without touching the auto-refresh paths.
@@ -172,13 +172,13 @@ export function useChatConversationState({
 		enabled: Boolean(mergedAgentId),
 		liveConversationId: convId,
 	});
-	// Opening the view lands on the newest thread — the messaging-app default of
+	// Opening the view lands on the newest thread, the messaging-app default of
 	// "continue where we left off".
 	//
 	// The latch trips the first time a thread list EXISTS, not the first time a
 	// thread is selected. The conversation list is empty until Core's first fetch
 	// resolves, so a latch that only trips on success would still be armed if the
-	// user hit "New thread" in that window (or on a later reconnect refresh) — and
+	// user hit "New thread" in that window (or on a later reconnect refresh), and
 	// would then yank them out of their empty thread into the newest one.
 	const mergedSeeded = useRef(false);
 	useEffect(() => {

@@ -13,7 +13,7 @@ export function blobToDataUrl(blob: Blob): Promise<string> {
 
 /** Open the OS file dialog for a WAV audio file on behalf of the sandboxed meetings
  *  companion (its frame carries no picker + cannot POST multipart under the CSP, so
- *  the host owns the import — the timeline host-owns-the-privileged-op pattern). The
+ *  the host owns the import, the timeline host-owns-the-privileged-op pattern). The
  *  `accept` filter mirrors the desktop page's hidden `<input>`. Resolves to the chosen
  *  `File`, or `null` if the user cancels the dialog. */
 export function pickAudioFile(): Promise<File | null> {
@@ -98,11 +98,11 @@ export function pickFiles(opts?: {
 /** Fetch the Shadow keyframe at `tsMicros` and return it as a `data:` URL (the
  *  timeline companion's frame, blocked from a direct `<img src>` by the frame CSP
  *  `img-src data: blob:`). The shell (unsandboxed) reaches device-local Shadow
- *  through the LOCAL Core's `/api/shadow` proxy (`getShadowFrame` — Shadow's own HTTP
+ *  through the LOCAL Core's `/api/shadow` proxy (`getShadowFrame`, Shadow's own HTTP
  *  surface is bearer-gated and 403s browser requests; the `shadow.ts` INVARIANT
  *  still holds: never the per-tab node).
  *  Resolves to `null` when no keyframe exists near that moment (Shadow 404s), so the
- *  companion renders its "No frame recorded" placeholder — parity with the desktop
+ *  companion renders its "No frame recorded" placeholder, parity with the desktop
  *  page's `<img onError>` fallback. */
 export async function fetchFrameDataUrl(
 	tsMicros: number

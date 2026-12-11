@@ -3,7 +3,7 @@ import type { FileContents } from "@pierre/diffs";
 // ── Code review panel (@pierre/diffs) ────────────────────────────────────────
 
 // What the diff is computed against. The git command for each lives in
-// `buildDiffCommand` below — nothing about the source is hardcoded into render.
+// `buildDiffCommand` below, nothing about the source is hardcoded into render.
 export type DiffMode = "working" | "staged" | "commit" | "branch";
 
 export interface CommitInfo {
@@ -56,7 +56,7 @@ export function buildDiffCommand(
 }
 
 // Files beyond this index are rendered collapsed once a patch touches more than
-// LARGE_PATCH_FILE_COUNT files — collapsed diffs skip syntax highlighting until
+// LARGE_PATCH_FILE_COUNT files, collapsed diffs skip syntax highlighting until
 // the user expands them, which keeps a 50-file review from tokenizing everything
 // up front. Small diffs (the common case) are unaffected.
 export const EAGER_DIFF_FILE_COUNT = 15;

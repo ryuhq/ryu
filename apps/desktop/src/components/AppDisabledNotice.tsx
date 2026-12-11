@@ -6,19 +6,10 @@
 // one-click Enable using the same lifecycle toggle the store uses. Shared by
 // every gated page (MeetingsPage, SpacesPage) so the recovery UX is identical.
 
-import { PackageIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { Button } from "@ryu/ui/components/button.tsx";
-import {
-	Empty,
-	EmptyContent,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-	EmptyTitle,
-} from "@ryu/ui/components/empty.tsx";
 import { toast } from "@ryu/ui/components/sileo.tsx";
 import { useState } from "react";
+import { PageUnavailable } from "@/src/components/PageUnavailable.tsx";
 import { useApps } from "@/src/hooks/useApps.ts";
 
 export function AppDisabledNotice({
@@ -61,31 +52,21 @@ export function AppDisabledNotice({
 	};
 
 	return (
-		<div className="flex h-full items-center justify-center p-6">
-			<Empty>
-				<EmptyHeader>
-					<EmptyMedia variant="icon">
-						<HugeiconsIcon icon={PackageIcon} />
-					</EmptyMedia>
-					<EmptyTitle>{message}</EmptyTitle>
-					<EmptyDescription>
-						This feature is part of an app that is currently turned off. Enable
-						it to continue — your existing data is untouched.
-					</EmptyDescription>
-				</EmptyHeader>
-				<EmptyContent>
-					<Button
-						disabled={busy}
-						onClick={() => {
-							enable().catch(() => {
-								// Errors surfaced via toast in `enable`.
-							});
-						}}
-					>
-						{busy ? "Enabling…" : "Enable"}
-					</Button>
-				</EmptyContent>
-			</Empty>
-		</div>
+		<PageUnavailable
+			action={
+				<Button
+					disabled={busy}
+					onClick={() => {
+						enable().catch(() => {
+							// Errors surfaced via toast in `enable`.
+						});
+					}}
+				>
+					{busy ? "Enabling…" : "Enable"}
+				</Button>
+			}
+			description="This page belongs to an app that is turned off. Your data is untouched."
+			title={message}
+		/>
 	);
 }

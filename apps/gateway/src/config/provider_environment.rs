@@ -163,24 +163,24 @@ impl ProviderEnvironment {
 
         // Classify-tier LLM. Core publishes `RYU_CLASSIFY_LLM_URL` into the gateway
         // spawn env pointing at its lazy llama.cpp classify sidecar (profile-offset
-        // [`DEFAULT_CLASSIFY_PORT`]) — unconditionally, so on a Core-spawned gateway
+        // [`DEFAULT_CLASSIFY_PORT`]), unconditionally, so on a Core-spawned gateway
         // this slot is always `Some`. Absent (a STANDALONE gateway) ⇒ the slot stays
         // `None` and the `classify` provider is never registered, which the
-        // inspector/judge handle by failing open — see
+        // inspector/judge handle by failing open, see
         // [`crate::providers::ProviderRegistry::new`].
         //
         // THE ENV WINS over the file here, exactly like `local`/`LOCAL_LLM_URL` above.
         // A previous round inverted this (file-wins) so that a `[providers.classify]
         // base_url` in `gateway.toml` would stop being inert on a Core-spawned node.
         // That is a real improvement in isolation and it is deliberately given up,
-        // because the precedence is not a local decision — it is half of a
+        // because the precedence is not a local decision, it is half of a
         // cross-process contract, and file-wins made the other half unsatisfiable:
         //
         //   Core lazily starts a ~300-400 MB `llamacpp-classify` sidecar whenever a
         //   config push selects the classify tier (`apps/core/src/sidecar/gateway.rs`
         //   ::`maybe_start_classify_tier`). Read, not assumed: its only locality check
-        //   is `url_targets_this_machine(gateway_url())` — "is the gateway on this
-        //   box" — and there is nothing else it *could* check under file-wins, because
+        //   is `url_targets_this_machine(gateway_url())`, "is the gateway on this
+        //   box", and there is nothing else it *could* check under file-wins, because
         //   the deciding value then lives in a file in the gateway's own config
         //   directory, which Core neither reads nor is notified about. So on a node
         //   whose operator pointed `[providers.classify]` at an external small model,
@@ -189,7 +189,7 @@ impl ProviderEnvironment {
         //   of the process.
         //
         // Under env-wins the URL the gateway will dial for `classify` on a Core-spawned
-        // node is EXACTLY the value Core published, i.e. `classify_gateway_url()` — a
+        // node is EXACTLY the value Core published, i.e. `classify_gateway_url()`, a
         // fact Core can evaluate from its own process with no file access and no new
         // channel. That is what lets the lazy start be gated on the classify *target's*
         // locality (it now is), which removes the wasted-RAM class instead of trading
@@ -204,13 +204,13 @@ impl ProviderEnvironment {
         // for both slots instead of two.
         //
         // A blank env value reads as "not published" (Core never sends one, but a shell
-        // could): the file table — or `None` — survives, so the tier fails open rather
+        // could): the file table (or `None`) survives, so the tier fails open rather
         // than registering an unusable "" URL.
         //
         // The slot the env fills is DERIVED and is stripped again before anything is
         // written ([`GatewayConfig::without_derived_values`]). It must be: every
         // provider slot serializes back out on `save()`, and Core's URL is a computed,
-        // profile-scoped loopback address — persisting it would record a value that is
+        // profile-scoped loopback address, persisting it would record a value that is
         // wrong on the next profile/port change and that goes live the moment Core is
         // not the spawner. The operator's own table is CAPTURED here
         // ([`Self::file_classify_provider`]) so the strip restores it instead of
@@ -227,11 +227,11 @@ impl ProviderEnvironment {
         // …and make the classifier id ROUTABLE, not just readable. The built-in
         // `"gemma-3-270m"` prefix cannot follow a registry override (it is a
         // compile-time table), and `route`'s two user-`model_map` steps run BEFORE
-        // it — so both an overridden id and a stray user `gemma` prefix mapping
+        // it, so both an overridden id and a stray user `gemma` prefix mapping
         // would send the guardrail classifier somewhere other than the classify
         // tier. Seeding an exact entry fixes both at once because exact-match is
         // step 1. The seeded key is remembered so the row can be stripped again from
-        // everything that leaves the process — it is derived, not operator config.
+        // everything that leaves the process, it is derived, not operator config.
         // See [`seed_classify_route`] and [`GatewayConfig::without_derived_values`].
         config.seeded_classify_model = seed_classify_route(
             &mut config.routing,
@@ -293,7 +293,7 @@ impl ProviderEnvironment {
         }
 
         // Replicate (cloud image/video). Key presence alone activates the
-        // provider — mirrors the OpenRouter block. base_url overridable for
+        // provider, mirrors the OpenRouter block. base_url overridable for
         // proxies / self-host.
         if let Ok(key) = self.var("REPLICATE_API_KEY") {
             if !key.trim().is_empty() {

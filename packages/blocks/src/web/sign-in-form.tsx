@@ -131,7 +131,7 @@ export default function SignInForm({
 	const [password, setPassword] = useState("");
 	const [rememberDevice, setRememberDevice] = useState(false);
 	// A field that has been edited since its error arrived is back in its
-	// default state — the error described the *previous* value, and leaving it
+	// default state, the error described the *previous* value, and leaving it
 	// lit while the user retypes reads as "still wrong". Reset on each new
 	// error so a second failed submit re-surfaces it.
 	const [emailEdited, setEmailEdited] = useState(false);
@@ -151,7 +151,7 @@ export default function SignInForm({
 	return (
 		<div className="mx-auto flex w-full max-w-md flex-col gap-6">
 			{/* One reveal for the whole column, so the heading, the fields and each
-			    button below them settle in sequence off a single clock — hence
+			    button below them settle in sequence off a single clock, hence
 			    `stagger={false}` on the header, which would otherwise run its own
 			    two-line cascade on a second, unsynchronised clock.
 
@@ -159,7 +159,7 @@ export default function SignInForm({
 			    bare grouping div; they are direct children here so each becomes its
 			    own line of the cascade rather than revealing together as one block.
 			    That also makes them children of this `gap-6` column, so the `mt-4`
-			    the latter two carried is dropped — the gap owns that spacing now. */}
+			    the latter two carried is dropped, the gap owns that spacing now. */}
 			<StaggerReveal>
 				<PageHeader
 					stagger={false}
@@ -181,7 +181,7 @@ export default function SignInForm({
 				>
 					<FieldGroup>
 						{/* The oversized fields carry their name in the placeholder by
-						    design, so the label is visually hidden rather than dropped —
+						    design, so the label is visually hidden rather than dropped,
 						    a placeholder is not an accessible name and disappears the
 						    moment the user types. */}
 						<Field data-invalid={Boolean(visibleEmailError)}>

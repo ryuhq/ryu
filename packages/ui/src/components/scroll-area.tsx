@@ -52,7 +52,7 @@ function ScrollBar({
 			{...props}
 		>
 			<ScrollAreaPrimitive.Thumb
-				className="relative flex-1 rounded-full bg-border"
+				className="relative flex-1 rounded-full bg-track"
 				data-slot="scroll-area-thumb"
 			/>
 		</ScrollAreaPrimitive.Scrollbar>

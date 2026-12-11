@@ -156,11 +156,11 @@ export function useChatTransport({
 				},
 				api: chatStreamUrl(chatTarget),
 				// Developer-mode turn timing (time-to-first-token, stream duration,
-				// bytes). A plain `fetch` when metrics are off — see lib/dev-metrics.ts.
+				// bytes). A plain `fetch` when metrics are off, see lib/dev-metrics.ts.
 				fetch: instrumentedFetch,
 				// Forward the user-identity JWT alongside the node token so Core can
 				// verify WHO sent this turn and stamp `author_user_id` on the persisted
-				// message — the value the realtime fan-out uses to attribute it to a
+				// message, the value the realtime fan-out uses to attribute it to a
 				// human for other viewers. `null` when signed out, when the node has
 				// no token or managed delegation, or when it is reached over plain
 				// HTTP on another host: no header, anonymous turn (author stays NULL),
@@ -297,7 +297,7 @@ export function useChatTransport({
 								? referencedConversationIds
 								: undefined,
 						// A temporary chat must leave no durable trace, so it never
-						// records the turn into long-term cross-session memory — regardless of
+						// records the turn into long-term cross-session memory, regardless of
 						// the user's standing long-term-memory preference.
 						enable_long_term: ghostModeRef.current
 							? false

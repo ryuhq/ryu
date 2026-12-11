@@ -70,7 +70,7 @@ export function HalloweenPassCompanion({
 				<GhostCostumeArt costume={preset.costume} framing="avatar" size={84} />
 			</span>
 			<button
-				className="pointer-events-auto absolute right-3 -bottom-11 rounded-full border border-border bg-card/90 px-2.5 py-1 text-[11px] text-muted-foreground shadow-sm backdrop-blur transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+				className="pointer-events-auto absolute right-3 -bottom-11 rounded-full border border-border bg-card/90 px-2.5 py-1 type-caption text-muted-foreground shadow-sm backdrop-blur transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
 				onClick={next}
 				type="button"
 			>

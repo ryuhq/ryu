@@ -50,7 +50,7 @@ pub struct AgentInfo {
     pub locked: Option<bool>,
     /// `true` for the agent that is auto-installed + set as the default on
     /// first Core start (derived from `ProviderRegistry::default_agent_id`,
-    /// NOT persisted as a DB column — config is authoritative for AC4).
+    /// NOT persisted as a DB column, config is authoritative for AC4).
     /// Omitted from the response when not the default agent.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub enabled: Option<bool>,
@@ -111,7 +111,7 @@ fn engine_model(id: &str, name: &str) -> EngineModel {
     }
 }
 
-/// The Core-owned catalog of per-engine chat-model options — the single source of
+/// The Core-owned catalog of per-engine chat-model options, the single source of
 /// truth that desktop/CLI/mobile used to each hardcode. These are swappable
 /// defaults (a default table Core owns, not a lock): a later config/registry can
 /// override them without touching any client. Clients fetch this via

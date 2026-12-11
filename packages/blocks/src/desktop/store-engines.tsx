@@ -145,7 +145,7 @@ export function EngineCardShell({
 }) {
 	if (view === "list") {
 		return (
-			<div className="flex items-center gap-3 rounded-lg border bg-card px-3 py-2">
+			<div className="flex min-h-12 items-center gap-3 rounded-lg bg-muted/70 px-3 py-2">
 				<HugeiconsIcon
 					className="size-4 shrink-0 opacity-70"
 					icon={LayerIcon}
@@ -171,7 +171,7 @@ export function EngineCardShell({
 		);
 	}
 	return (
-		<Card>
+		<Card className="h-full bg-muted/70">
 			<CardHeader>
 				<CardTitle className="justify-between" layout="badge-row">
 					<span className="flex items-center gap-2">
@@ -198,7 +198,7 @@ export function EngineCardShell({
 
 /** Add / Remove button shared by both card variants. When an installed
  *  engine is behind the registry's latest version, an "Update" button appears
- *  next to Remove — updating is just a re-install to latest (idempotent),
+ *  next to Remove, updating is just a re-install to latest (idempotent),
  *  mirroring the Fleet service-row pattern (`SidecarActions` in `fleet.tsx`). */
 export function EngineInstallButton({
 	installState,
@@ -216,7 +216,7 @@ export function EngineInstallButton({
 	disabledUninstall: boolean;
 	/** Live download progress 0–100 while installing, or null when unknown. */
 	percent?: number | null;
-	/** Installed version is behind latest — offer an Update (re-install to latest). */
+	/** Installed version is behind latest, offer an Update (re-install to latest). */
 	hasUpdate?: boolean;
 	onInstall?: () => void;
 	onUninstall?: () => void;

@@ -67,7 +67,7 @@ export function UsageHistoryAccountImport({
 			title="Authorized provider reports"
 		>
 			<SettingsCard>
-				<details>
+				<details className="motion-details">
 					<summary className="cursor-pointer text-sm">
 						Connect a usage report
 					</summary>

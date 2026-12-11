@@ -1,4 +1,4 @@
-//! HTTP API for output styles — list, read, and author (plus a legacy selector).
+//! HTTP API for output styles, list, read, and author (plus a legacy selector).
 //!
 //! **Routing shape (why this differs from `ryu_skills::api`).** The skills router
 //! registers *absolute* paths (`/api/skills/...`) because Core owns some leaves under
@@ -58,7 +58,7 @@ fn registry() -> &'static OutputStyleRegistry {
 }
 
 /// Build the output-styles router, publishing `ctx`'s registry as the process-global
-/// handle the handlers read. Paths are **relative** — Core mounts them with
+/// handle the handlers read. Paths are **relative**, Core mounts them with
 /// `nest("/api/output-styles", …)`.
 ///
 /// `/select` is registered before the `:id` routes so matchit resolves the literal
@@ -114,10 +114,10 @@ fn effective_selection() -> (Option<String>, Option<String>) {
     (active, forced)
 }
 
-/// `GET /api/output-styles` — every available style, with the active one flagged.
+/// `GET /api/output-styles`: every available style, with the active one flagged.
 ///
 /// Each row carries `active`, which is what lets the styles plugin's `store_tabs`
-/// entry map `installed: "active"` and render the selected style as installed — the
+/// entry map `installed: "active"` and render the selected style as installed, the
 /// same declarative shape the Meetings note-templates tab uses.
 #[utoipa::path(
     get,
@@ -140,7 +140,7 @@ pub async fn list_styles() -> Json<serde_json::Value> {
     }))
 }
 
-/// `GET /api/output-styles/:id` — one parsed style record.
+/// `GET /api/output-styles/:id`: one parsed style record.
 #[utoipa::path(
     get,
     path = "/api/output-styles/{id}",
@@ -156,7 +156,7 @@ pub async fn get_style(Path(id): Path<String>) -> (StatusCode, Json<serde_json::
     }
 }
 
-/// `GET /api/output-styles/:id/source` — the full editable file plus its decomposed
+/// `GET /api/output-styles/:id/source`: the full editable file plus its decomposed
 /// fields, so the editor opens in one round trip.
 ///
 /// `raw` is the file text (a plugin style has no path, so it is the contributed text);
@@ -190,7 +190,7 @@ pub async fn get_style_source(Path(id): Path<String>) -> (StatusCode, Json<serde
     )
 }
 
-/// `POST /api/output-styles` — create a new user style from the editor.
+/// `POST /api/output-styles`: create a new user style from the editor.
 #[utoipa::path(
     post,
     path = "/api/output-styles",
@@ -218,11 +218,11 @@ pub async fn create_style_handler(
     }
 }
 
-/// `PUT /api/output-styles/:id` — save an edited style.
+/// `PUT /api/output-styles/:id`: save an edited style.
 ///
 /// Writes to the user root either way. When `id` names a plugin / project / managed
 /// style this is the **fork** design §6 describes, and the response says so with
-/// `forked: true` — the caller needs to be able to tell the user their edit created
+/// `forked: true`, the caller needs to be able to tell the user their edit created
 /// their own copy rather than changing the shipped one. The original's unmanaged
 /// frontmatter keys are carried into the fork.
 #[utoipa::path(
@@ -263,7 +263,7 @@ pub async fn update_style_handler(
     }
 }
 
-/// `DELETE /api/output-styles/:id` — delete a user style.
+/// `DELETE /api/output-styles/:id`: delete a user style.
 ///
 /// Only the user root is touched. Deleting a fork un-shadows the plugin original, so
 /// `deleted: false` genuinely means "there was no file of mine to remove", not
@@ -280,7 +280,7 @@ pub async fn delete_style_handler(Path(id): Path<String>) -> (StatusCode, Json<s
     match store::delete_style(&id) {
         Ok(deleted) => {
             if deleted {
-                // A deleted style must not stay selected — the node would resolve a
+                // A deleted style must not stay selected, the node would resolve a
                 // dangling id on every turn.
                 if crate::load_selection().as_deref() == Some(id.as_str()) {
                     crate::set_selection(None);
@@ -304,7 +304,7 @@ pub struct SelectStyleBody {
     pub style_id: Option<String>,
 }
 
-/// `POST /api/output-styles/select { style_id }` — set the legacy node-default style.
+/// `POST /api/output-styles/select { style_id }`, set the legacy node-default style.
 ///
 /// This is the store tab's install action, and it is deliberately the whole of it: a
 /// style is a prompt preset. This endpoint remains for older clients and upgrade

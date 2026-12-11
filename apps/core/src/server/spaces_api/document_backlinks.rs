@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/spaces/:id/documents/:doc_id/versions/:version_id/restore` —
+/// `POST /api/spaces/:id/documents/:doc_id/versions/:version_id/restore`,
 /// restore a version as the document's current content. The current content is
 /// checkpointed first as a named undo point, so a restore is itself undoable.
 #[utoipa::path(
@@ -31,7 +31,7 @@ pub(in crate::server) async fn restore_document_version(
             "operation_id must contain between 1 and 128 bytes".to_owned(),
         );
     }
-    // Restoring overwrites the document's current content — a write.
+    // Restoring overwrites the document's current content, a write.
     if let Err(resp) = require_resource_write(
         spaces::doc_access_meta(&state.spaces, &doc_id).await,
         caller.as_ref(),
@@ -82,7 +82,7 @@ pub(in crate::server) async fn restore_document_version(
     }
 }
 
-/// `GET /api/spaces/:id/documents/:doc_id/backlinks` — documents linking to this
+/// `GET /api/spaces/:id/documents/:doc_id/backlinks`: documents linking to this
 /// document (Obsidian/Notion "linked references"), each with a context snippet.
 #[utoipa::path(
     get,
@@ -98,7 +98,7 @@ pub(in crate::server) async fn get_document_backlinks(
     axum::extract::Path((_id, doc_id)): axum::extract::Path<(String, String)>,
 ) -> axum::response::Response {
     // Backlinks carry titles + context snippets of the linking documents, so this
-    // is document content — gated like a read of the document itself
+    // is document content, gated like a read of the document itself
     // (`get_document`): `space.read` on its TRUE parent, then the row ACL.
     let Some(owning_space) = document_parent_space(&state, &doc_id).await else {
         return json_error(StatusCode::NOT_FOUND, "document not found".to_owned());
@@ -192,7 +192,7 @@ pub(in crate::server) async fn backlinks_readable_by(
     readable
 }
 
-/// `GET /api/spaces/:id/documents/:doc_id/links` — outgoing links from this
+/// `GET /api/spaces/:id/documents/:doc_id/links`: outgoing links from this
 /// document (resolved doc references and pending, not-yet-created targets).
 #[utoipa::path(
     get,
@@ -207,7 +207,7 @@ pub(in crate::server) async fn get_document_links(
     axum::Extension(caller): axum::Extension<Option<crate::identity_verify::VerifiedCaller>>,
     axum::extract::Path((_id, doc_id)): axum::extract::Path<(String, String)>,
 ) -> axum::response::Response {
-    // Outgoing links are extracted from the document's body — reading them is
+    // Outgoing links are extracted from the document's body, reading them is
     // reading (part of) the document.
     if let Err(resp) = require_resource_read(
         spaces::doc_access_meta(&state.spaces, &doc_id).await,
@@ -222,7 +222,7 @@ pub(in crate::server) async fn get_document_links(
     }
 }
 
-/// `GET /api/spaces/:id/graph` — the document-link graph for one space.
+/// `GET /api/spaces/:id/graph`: the document-link graph for one space.
 #[utoipa::path(
     get,
     path = "/api/spaces/{id}/graph",
@@ -272,7 +272,7 @@ pub(in crate::server) async fn get_space_graph(
     }
 }
 
-/// `GET /api/graph` — the global document-link graph across every space.
+/// `GET /api/graph`: the global document-link graph across every space.
 #[utoipa::path(
     get,
     path = "/api/graph",
@@ -306,7 +306,7 @@ pub(in crate::server) async fn get_global_graph(
     }
 }
 
-/// `GET /api/embeddings/model` — the active default embedding model + dims.
+/// `GET /api/embeddings/model`: the active default embedding model + dims.
 #[utoipa::path(
     get,
     path = "/api/embeddings/model",

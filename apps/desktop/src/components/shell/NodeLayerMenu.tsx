@@ -1,5 +1,3 @@
-// apps/desktop/src/components/shell/NodeLayerMenu.tsx
-//
 // The presentational shell for one swappable "layer" of a node in the node
 // selector dropdown: services (Core / Gateway / Shadow / Island), the resident
 // Chat, the run-alongside engines (Audio / image / embeddings), the
@@ -24,7 +22,7 @@
 //                                               │ ⤓ vLLM                │ install
 //                                               └───────────────────────┘
 //
-// This component is deliberately dumb — it owns layout, pending labels and the
+// It is deliberately dumb: it owns layout, pending labels and the
 // "don't close the menu while mutating" behaviour, nothing else. Each call site
 // decides the SEMANTICS of its layer and passes only the slots that apply:
 //
@@ -97,7 +95,7 @@ function dotState(running: LayerRunState): "on" | "off" | "unknown" {
 }
 
 /** Version badge text. Build stamps that already carry their own letter prefix
- *  (llama.cpp's `b9670`) must not be re-prefixed into "vb9670" — only a bare
+ *  (llama.cpp's `b9670`) must not be re-prefixed into "vb9670"; only a bare
  *  numeric version gets the `v`. */
 function versionLabel(version: string): string {
 	return /^\d/.test(version) ? `v${version}` : version;
@@ -296,7 +294,7 @@ export function NodeLayerMenu({
 				<span className="shrink-0 text-muted-foreground">{label}</span>
 				{/* Right-aligned cluster. The dot reports the state of the CURRENT
 				    SELECTION named in this group ("kokoro 82m", "v0.1.4"), not of the
-				    layer slot on the left — so it leads the group instead of the row.
+				    layer slot on the left, so it leads the group instead of the row.
 				    Docked at the row's left edge it read as a status for "Speech" the
 				    label, a whole column away from the thing it actually describes. */}
 				<span className="flex min-w-0 flex-1 items-center justify-end gap-1.5">

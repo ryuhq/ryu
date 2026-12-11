@@ -1,20 +1,20 @@
 // Real-browser spec for the sidebar scope-picker story (`e2e/harness/
 // sidebar-picker-story.{html,tsx}`), which mounts the REAL `SidebarScopePicker`,
-// `SidebarChatList` and `SpacesPickerBody` — the primitives behind "Projects &
+// `SidebarChatList` and `SpacesPickerBody`, the primitives behind "Projects &
 // Spaces as pickers" and behind date grouping applying to lists other than Chats.
 //
 // What it certifies, none of which a type-check or the pure bucketing unit test
 // (`src/lib/sidebar/date-buckets.test.ts`) can see:
 //   • the picker's default option is the AGGREGATE ("All projects"), and every
-//     project's chats are listed under it — the decluttered default;
+//     project's chats are listed under it, the decluttered default;
 //   • picking one project narrows the list to that project's chats, which is a
 //     fact about a Base UI `Select` rendering its popup in a portal;
 //   • with "Group lists by date" ON, the chats sit under real date-bucket
 //     headers (Today / Yesterday / Last week) rather than in one flat run;
 //   • a bucket header collapses its own chats and leaves the others alone;
-//   • collapse state stays with the scope it was set in — the regression the
+//   • collapse state stays with the scope it was set in, the regression the
 //     per-scope storage keys could not prevent on their own (see that case);
-//   • with the preference OFF the headers are gone entirely — the setting is a
+//   • with the preference OFF the headers are gone entirely, the setting is a
 //     render decision, not decoration;
 //   • "All spaces" really is a per-space fan-out, and space documents bucket by
 //     `createdAt` (the only stamp on the wire) rather than landing in "Undated".
@@ -29,7 +29,7 @@ const GROUPED_URL = "/sidebar-picker-story.html";
 const FLAT_URL = "/sidebar-picker-story.html?group=off";
 const SPACES_URL = "/sidebar-picker-story.html?view=spaces";
 
-/** A date-bucket header — a `SubSection` header button carrying the label. */
+/** A date-bucket header: a `SubSection` header button carrying the label. */
 function bucket(page: import("@playwright/test").Page, label: string) {
 	return page.locator("button", { hasText: label }).first();
 }
@@ -75,7 +75,7 @@ test.describe("sidebar scope picker — real components in isolation", () => {
 		await expect(
 			page.getByText("Alpha yesterday", { exact: true })
 		).toBeVisible();
-		// Beta's chats are gone — the picker is a filter, not a label.
+		// Beta's chats are gone, the picker is a filter, not a label.
 		await expect(page.getByText("Beta today", { exact: true })).toHaveCount(0);
 		await expect(page.getByText("Beta last week", { exact: true })).toHaveCount(
 			0
@@ -104,7 +104,7 @@ test.describe("sidebar scope picker — real components in isolation", () => {
 		await expect(
 			page.getByText("Alpha yesterday", { exact: true })
 		).toHaveCount(0);
-		// Today's chats are untouched — collapse state is per bucket.
+		// Today's chats are untouched, collapse state is per bucket.
 		await expect(page.getByText("Alpha today", { exact: true })).toBeVisible();
 		await expect(page.getByText("Beta today", { exact: true })).toBeVisible();
 	});
@@ -141,7 +141,7 @@ test.describe("sidebar scope picker — real components in isolation", () => {
 			page.getByText("Alpha yesterday", { exact: true })
 		).toHaveCount(0);
 
-		// Beta's Yesterday must be untouched — it is a different scope.
+		// Beta's Yesterday must be untouched, it is a different scope.
 		await selectOption(page, "beta");
 		await expect(
 			page.getByText("Beta yesterday", { exact: true })
@@ -162,7 +162,7 @@ test.describe("spaces picker body — real component in isolation", () => {
 		page,
 	}) => {
 		await page.goto(SPACES_URL);
-		// Documents from BOTH spaces, which is the whole claim of "All spaces" —
+		// Documents from BOTH spaces, which is the whole claim of "All spaces",
 		// Core has no cross-space endpoint, so this is a per-space fan-out.
 		await expect(
 			page.getByText("Note from today", { exact: true })

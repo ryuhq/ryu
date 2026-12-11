@@ -1,5 +1,5 @@
 /* @jsxImportSource @opentui/react */
-// The TERMINAL renderer for the declarative view tier — the third renderer of the
+// The TERMINAL renderer for the declarative view tier: the third renderer of the
 // same `ViewSpec` the desktop draws with @ryu/ui (apps/desktop DeclarativeView) and
 // the island draws as a Raycast panel (@ryu/blocks island/declarative-view). The
 // app returns DATA; this module owns the pixels, in the terminal's own idiom:
@@ -7,8 +7,8 @@
 //   - one windowed, keyboard-driven list (the shape every TUI surface already has:
 //     `›` selection caret, j/k + arrows, r to reload) for BOTH list-detail and
 //     data-table, because a wide table with a caret IS the terminal's list;
-//   - a numbered COMMAND ROW at the foot instead of buttons — `1 Complete ·
-//     2 Delete` — with 1..9 firing the nth action and Enter firing the primary one.
+//   - a numbered COMMAND ROW at the foot instead of buttons (`1 Complete ·
+//     2 Delete`), with 1..9 firing the nth action and Enter firing the primary one.
 //     That is how the rest of the TUI does interaction (single-key verbs, a hint
 //     line spelling them out), so a contributed view is indistinguishable from a
 //     built-in surface;
@@ -16,12 +16,12 @@
 //     modal dialog in this shell.
 //
 // Keyboard is OWNED here in ONE handler gated on `focused` (the surface passes
-// `active && focusedPaneId === paneId`), matching the shell's ownership model — an
+// `active && focusedPaneId === paneId`), matching the shell's ownership model, so an
 // unfocused pane's view never reacts. Unknown view kinds and missing fields degrade
 // to a readable line; a newer app must never be able to crash an older shell.
 //
-// This component is PURE: it fetches nothing and knows no transport. Source rows
-// arrive resolved via `sourceItems` and fired actions leave through `onAction` —
+// It is pure: it fetches nothing and knows no transport. Source rows arrive
+// resolved via `sourceItems` and fired actions leave through `onAction`;
 // src/ui/ContributedView.tsx is the Core-backed shell around it.
 
 import type { KeyEvent } from "@opentui/core";

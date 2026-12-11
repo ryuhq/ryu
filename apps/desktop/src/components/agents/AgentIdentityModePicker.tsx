@@ -6,7 +6,7 @@ import type { LiteralMessage } from "@ryu/i18n/react";
 import { isAgentOwnedKey } from "@/src/components/agents/agent-account-keys.ts";
 import type { AgentIdentityMode } from "@/src/lib/api/agents.ts";
 
-// "How should this agent work?" — the three-way identity choice.
+// "How should this agent work?", the three-way identity choice.
 //
 // The cards themselves are presentational and live in
 // `@ryu/blocks/desktop/agent-identity-mode.tsx`, so the storyboard renders the

@@ -173,7 +173,7 @@ export function useChatAcpNotices({
 	}, [latestStreamedAcpConfigOptions]);
 	// An option list belongs to the agent that published it. Switching agent (or
 	// thread) must drop it, or the new agent's pickers would keep rendering the
-	// previous agent's options — the memo above only ever SETS, so a stale value
+	// previous agent's options, the memo above only ever SETS, so a stale value
 	// would otherwise survive until something else published.
 	// agentId/convId are the reset triggers, not read in the body.
 	useEffect(() => {
@@ -183,14 +183,14 @@ export function useChatAcpNotices({
 	// Agent-requested session-config write-backs, the exact same shape one level up
 	// from the mode sync. Core streams `data-ryu-acp-config` (`{ config }`) when a
 	// tool result asked the client to change values it holds and re-sends every
-	// turn — an approved `ExitPlanMode` clearing the Plan mode pill is the shipped
+	// turn, an approved `ExitPlanMode` clearing the Plan mode pill is the shipped
 	// case. Most recent part wins; the composer hook adopts and persists it.
 	//
 	// Carries the EMISSION key (`messageId:partIndex`), exactly like the config
 	// warning below, because the identity that must be deduped is "this part", not
 	// "this value": a second plan cycle in one conversation re-emits the byte-identical
 	// `{"ryu.plan":"off"}`, and a value-keyed guard would swallow it and leave the
-	// pill armed — the very bug this channel exists to fix. The key also preserves
+	// pill armed, the very bug this channel exists to fix. The key also preserves
 	// what a value-keyed guard gave us: this memo re-runs on every stream chunk and
 	// hands back a fresh object, but a later chunk re-derives the SAME key, so the
 	// effect no-ops and a manual pick made mid-stream is never stomped.

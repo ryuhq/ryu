@@ -5,7 +5,7 @@ import { createFetchFixture } from "./test-support/http-fixture.ts";
 // Tests for the website-monitoring client. The interesting logic is the
 // error-envelope handling: get/create/update/run all read `{ monitor?, error? }`
 // and throw the server's `error` string (with a sensible fallback) when the
-// success field is absent — so a validation failure reaches the UI verbatim
+// success field is absent, so a validation failure reaches the UI verbatim
 // instead of a bare status code. The list helpers default a missing array to [].
 // `streamMonitorAlerts` is a fetch+ReadableStream SSE reader with the same
 // frame-splitting / self-heal contract as the other streams.

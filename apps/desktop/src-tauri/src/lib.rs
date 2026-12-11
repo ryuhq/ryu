@@ -175,7 +175,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         // Launch at login. The registration carries `--autostart` so a
-        // login-launched instance is distinguishable from a user-opened one —
+        // login-launched instance is distinguishable from a user-opened one,
         // that is what gates the "start hidden" preference (see `startup.rs`).
         .plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,

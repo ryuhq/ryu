@@ -1,7 +1,7 @@
 declare const window: Window;
 
 import { isNativeText } from "@ryu/ui/lib/native-primitive-observation.ts";
-// Standalone browser story for the REAL `TabEntityMenuSection` — the entity half
+// Standalone browser story for the REAL `TabEntityMenuSection`, the entity half
 // of a tab's right-click menu, rendered inside a real `ContextMenu` exactly the
 // way `TitleBar`'s tab pills and the sidebar's vertical tab rows render it.
 //
@@ -11,12 +11,12 @@ import { isNativeText } from "@ryu/ui/lib/native-primitive-observation.ts";
 //     reverse for a space tab. Both rows come from one contributions payload, so
 //     an anchor filter that silently passed everything would look identical in
 //     the source and obvious here;
-//   • nothing app-specific is hardcoded — both rows arrive over
+//   • nothing app-specific is hardcoded, both rows arrive over
 //     `GET /api/plugins/contributions` and are rendered by label alone;
 //   • the shell built-ins are LIVE, not labels: clicking "Pin chat" flips it to
 //     "Unpin chat" through the shared conversation-flags store;
 //   • a contributed row dispatches through the plugin host seam with the id keyed
-//     BY ANCHOR (`conversation_id` vs `space_id`) — the failure mode that made
+//     BY ANCHOR (`conversation_id` vs `space_id`), the failure mode that made
 //     this worth a browser test, since handing a space capability a
 //     `conversation_id` is a silent no-op, not an error.
 //
@@ -39,7 +39,7 @@ import { ChatHistoryProvider } from "../../src/contexts/ChatHistoryContext.tsx";
 import type { Tab } from "../../src/contexts/TabsContext.tsx";
 import "../../src/index.css";
 
-/** Two apps, two anchors, one payload — the whole point of the anchor filter. */
+/** Two apps, two anchors, one payload, the whole point of the anchor filter. */
 const CONTRIBUTIONS = {
 	context_menu_items: [
 		{
@@ -130,7 +130,7 @@ const queryClient = new QueryClient({
 });
 
 /** One tab pill carrying the same menu shape a real pill has: tab verbs, then
-    the entity section, then the rest. The leading "Pin tab" is deliberate — it
+    the entity section, then the rest. The leading "Pin tab" is deliberate, it
     is what "Pin chat" must stay distinguishable from. */
 function TabPill({ label, tab }: { label: string; tab: Tab }) {
 	return (
@@ -163,7 +163,7 @@ function Story() {
 				<div className="flex min-h-screen flex-col items-start gap-6 bg-background p-10">
 					<TabPill label="Chat tab" tab={CHAT_TAB} />
 					<TabPill label="Space tab" tab={SPACE_TAB} />
-					{/* No entity — the section must render NOTHING, not a stray
+					{/* No entity: the section must render NOTHING, not a stray
 					    separator between "Pin tab" and "Close tab". */}
 					<TabPill label="Settings tab" tab={SETTINGS_TAB} />
 					<pre data-testid="dispatched" id="dispatched" />

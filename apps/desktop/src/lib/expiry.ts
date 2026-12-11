@@ -19,7 +19,7 @@ const SECONDS_PER_HOUR = 3600;
 const HOURS_IN_WEEK = HOURS_PER_DAY * 7;
 const URGENT_EXPIRY_HOURS = 48;
 
-/** "Jul 31 at 5:30 PM" — the exact moment something lapses. */
+/** "Jul 31 at 5:30 PM", the exact moment something lapses. */
 export function formatExpiryDate(iso: string): string {
 	const ms = Date.parse(iso);
 	if (Number.isNaN(ms)) {
@@ -75,7 +75,7 @@ export function formatDurationSpan(
 export const COUNTDOWN_EXPIRED = "expired";
 
 /**
- * "12d 18h" / "4h" / "23m" (in the active locale's units) — the countdown to
+ * "12d 18h" / "4h" / "23m" (in the active locale's units), the countdown to
  * `iso`, {@link COUNTDOWN_EXPIRED} once it has passed, or "" when unparseable.
  */
 export function formatCountdown(

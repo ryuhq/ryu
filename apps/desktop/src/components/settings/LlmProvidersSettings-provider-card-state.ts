@@ -84,7 +84,7 @@ export function useProviderCardState({
 	// The subscription login dialog owns the OAuth flow end to end.
 	const [loginOpen, setLoginOpen] = useState(false);
 
-	// Collapsed by default — the catalog can carry ~18 providers, so an open list
+	// Collapsed by default: the catalog can carry ~18 providers, so an open list
 	// would be overwhelming; the header row alone conveys status at a glance.
 	const [open, setOpen] = useState(false);
 	const [apiKey, setApiKey] = useState("");

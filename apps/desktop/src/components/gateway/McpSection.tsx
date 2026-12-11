@@ -1,10 +1,10 @@
 // apps/desktop/src/components/gateway/McpSection.tsx
 //
-// The Gateway "MCP" surface — the Ryu MCP server layer. Two blocks:
+// The Gateway "MCP" surface, the Ryu MCP server layer. Two blocks:
 //
-//  1. Servers — every MCP server Core has registered (`/api/mcp/servers`), with
+//  1. Servers: every MCP server Core has registered (`/api/mcp/servers`), with
 //     its transport and command/endpoint, enabled state, and availability.
-//  2. Tools — every tool the registered servers advertise (`/api/mcp/tools`),
+//  2. Tools: every tool the registered servers advertise (`/api/mcp/tools`),
 //     grouped by server, so you can see what a host (Claude Desktop, Cursor)
 //     can reach through this node.
 //

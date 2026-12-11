@@ -3,18 +3,18 @@
 //!
 //! Teams are persisted by whichever enabled app `provides` these capabilities (today
 //! the Groups satellite, whose sidecar is the single owner of its store). Core keeps
-//! only the parts welded to its own runtime — the `@team` chat orchestration that
+//! only the parts welded to its own runtime, the `@team` chat orchestration that
 //! interprets a team's coordination strategy, and `agent_builder.create_agent_team`,
-//! which mints member agents in Core's agent store — and reaches the record through
+//! which mints member agents in Core's agent store, and reaches the record through
 //! the generic Core-as-consumer broker helper
 //! ([`crate::sidecar::capability_consumer::CapabilityConsumer::call_capability`]).
 //! No app id, sidecar name, port or route appears here.
 //!
 //! The wire shapes are the shared serde-only contract in [`ryu_teams_contracts`]:
 //!
-//! - `teams.resolve` — request `{ "id": "<team id>" }`; reply `200 { "team": TeamRecord }`
+//! - `teams.resolve`: request `{ "id": "<team id>" }`; reply `200 { "team": TeamRecord }`
 //!   or `404` for an unknown id.
-//! - `teams.create` — request is [`CreateTeam`] verbatim; reply `2xx { "team": TeamRecord }`.
+//! - `teams.create`: request is [`CreateTeam`] verbatim; reply `2xx { "team": TeamRecord }`.
 
 use anyhow::{anyhow, bail, Context, Result};
 use async_trait::async_trait;
@@ -79,7 +79,7 @@ pub trait TeamSink: Send + Sync {
 
 #[async_trait]
 impl TeamSink for CapabilityConsumer {
-    /// The contract struct is posted verbatim — it derives `Serialize` with no
+    /// The contract struct is posted verbatim, it derives `Serialize` with no
     /// `skip_serializing_if`, so a field added to the contract reaches the provider
     /// without anyone widening a hand-built body here.
     async fn create_team(&self, input: CreateTeam) -> Result<TeamRecord> {

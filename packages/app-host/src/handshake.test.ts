@@ -118,7 +118,7 @@ describe("handshakeHostApiVersion (versioned envelope, legacy-tolerant)", () => 
 // "starting…" forever and a Path-A bundle never even evaluates, because it is only
 // run once the port lands. Every builder must therefore re-announce until
 // connected, and must stop as soon as it holds a port (the host also refuses every
-// announce after the first — `alreadyConnected` above — so a duplicate can never
+// announce after the first (`alreadyConnected` above) so a duplicate can never
 // mint a second channel).
 describe("every sandboxed frame re-announces until the port arrives", () => {
 	const builders: [string, string][] = [

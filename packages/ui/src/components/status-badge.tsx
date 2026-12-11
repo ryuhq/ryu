@@ -5,7 +5,7 @@
 // The ONE status attribute chip: Active · Unavailable · Built-in · Default.
 //
 // Those four words were rendered as TEXT in seventeen places across four
-// packages, in three different visual treatments — a `<Badge variant="secondary">`
+// packages, in three different visual treatments, a `<Badge variant="secondary">`
 // here, a bare string inside a disabled `<Button>` there, a `string[]` entry in a
 // hero's badge row somewhere else. On a two-column grid of listing rows that is a
 // wall of grey words repeating what the row's own controls already say, and it is
@@ -18,7 +18,7 @@
 //
 // WHY IT LIVES IN @ryu/ui. The call sites span packages/marketplace,
 // packages/blocks, apps/desktop and apps/web. `@ryu/ui/components/tooltip.tsx` is
-// the only module all four already import — marketplace explicitly refuses to
+// the only module all four already import, marketplace explicitly refuses to
 // import blocks source (see `skill-list-row.tsx`'s header), so neither of those
 // packages could have owned it.
 //
@@ -26,7 +26,7 @@
 // reasons, both live:
 //   • `StoreCatalogCard` wraps every row in a stretched `absolute inset-0`
 //     <button>, and `SkillListRow` IS a <button>. A nested button is invalid HTML
-//     that browsers "repair" by dropping the inner one — the control vanishes with
+//     that browsers "repair" by dropping the inner one, the control vanishes with
 //     no type error and no failing build.
 //   • `TooltipContent` is portaled, so `renderToStaticMarkup` never emits it. The
 //     `aria-label` is therefore the ONLY thing a static-markup test (or a screen
@@ -69,10 +69,10 @@ export type StatusKind = "active" | "builtin" | "default" | "unavailable";
  *   • `CheckmarkCircle02Icon` is ALREADY the repo's green check (the Add button's
  *     "Added" state paints it `text-status-success`), so Active inherits a mark the user
  *     has already learned.
- *   • `ChipIcon` — not `CpuIcon`, which is the Engines section's own glyph in 35
+ *   • `ChipIcon`: not `CpuIcon`, which is the Engines section's own glyph in 35
  *     places, and not `LockedIcon`, which the agent editor already uses for a
  *     DIFFERENT badge ("Locked") on the very same line as its "Built-in" one.
- *   • `StarCircleIcon` — not `StarIcon`, which is the Library's favourite star and
+ *   • `StarCircleIcon`: not `StarIcon`, which is the Library's favourite star and
  *     the Store's rating mark.
  *   • `UnavailableIcon` is already the "signature invalid" mark on two surfaces,
  *     which is the same "you cannot have this" reading.
@@ -111,7 +111,7 @@ export function statusLabel(kind: StatusKind): string {
 /**
  * One status attribute as an icon with its word on hover.
  *
- * `label` overrides the default — use it whenever the surface knows something
+ * `label` overrides the default, use it whenever the surface knows something
  * more specific than the bare attribute, which for "unavailable" is almost
  * always ("Unavailable on this platform", "Needs macOS 14 or newer"). A glyph
  * whose tooltip only repeats the glyph's own generic meaning is a downgrade from
@@ -129,7 +129,7 @@ export function StatusBadge({
 	label?: string;
 	/** `"card"` sits on the page background and gets the themed tint. `"hero"`
 	 *  sits on a listing hero's author-supplied dither wash under a black scrim,
-	 *  where every foreground is fixed white and a themed tint is illegible — it
+	 *  where every foreground is fixed white and a themed tint is illegible, it
 	 *  gets the hero's own translucent chip treatment instead. */
 	tone?: "card" | "hero";
 }) {
@@ -164,7 +164,7 @@ export function StatusBadge({
 /**
  * The class an UNAVAILABLE row wears.
  *
- * A listing you cannot install is not hidden — hiding it answers "why is X
+ * A listing you cannot install is not hidden, hiding it answers "why is X
  * missing?" with silence, and the platform-support answer is exactly what the
  * user needs. It is dimmed instead, with the reason on the row's status glyph.
  *

@@ -10,7 +10,7 @@ impl ConversationStore {
     /// subsequent generation turn attaches its reply beneath the edit. Returns the
     /// new sibling's id, or `None` if the message is absent / not a user turn.
     ///
-    /// Fires `session_tree` hooks (detached) once the branch is committed — this is
+    /// Fires `session_tree` hooks (detached) once the branch is committed, this is
     /// the primary site where the tree actually gains a fork.
     pub async fn edit_user_message(
         &self,

@@ -1,13 +1,14 @@
 // apps/desktop/src/components/chat/RunTracePanel.tsx
 //
-// Per-run trace waterfall (M4 / issue #178, hierarchical traces).
+// Run trace waterfall (M4 / issue #178, hierarchical traces).
 //
-// Shows the selected conversation's spans as a tree — agent runs, model and
-// tool calls, retrieval, memory, workflow steps, guardrails — positioned on the
-// run's timeline. Spans come from Core (`GET /api/runs/:id/trace?format=tree`);
-// tokens and cost come from Gateway audit (joined on the model-call span's
-// session id). When the Gateway is unreachable the waterfall still renders,
-// without usage.
+// Shows one reply's spans as a tree (agent runs, model and tool calls,
+// retrieval, memory, workflow steps, guardrails), positioned on that reply's
+// own timeline. `TurnRunTrace.tsx` loads the conversation's trace and mounts a
+// waterfall under each reply; `run-trace-turns.ts` cuts the run into replies.
+// Spans come from Core (`GET /api/runs/:id/trace?format=tree`); tokens and cost
+// come from Gateway audit (joined on the model-call span's session id). When
+// the Gateway is unreachable the waterfall still renders, without usage.
 
 import {
 	AiBrain01Icon,
@@ -15,7 +16,6 @@ import {
 	ArrowDown01Icon,
 	ComputerTerminal01Icon,
 	DatabaseIcon,
-	Loading01Icon,
 	RoboticIcon,
 	Search01Icon,
 	Shield01Icon,
@@ -26,24 +26,15 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { useLiteralMessages } from "@ryu/i18n/react";
 import { Button } from "@ryu/ui/components/button.tsx";
 import { cn } from "@ryu/ui/lib/utils.ts";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import type { ApiTarget } from "@/src/lib/api/client.ts";
-import { fetchGatewayAudit } from "@/src/lib/api/gateway.ts";
+import { useMemo, useState } from "react";
 import { formatMicroUsd } from "@/src/lib/api/optimizer.ts";
 import {
-	fetchRunTraceTree,
 	flattenTraceTree,
-	joinTraceUsage,
-	type RunTraceTree,
 	type TraceNode,
 	usageTotals,
 } from "@/src/lib/api/runs.ts";
 import { formatDuration, formatTokens } from "./RunTracePanel-format.ts";
-
-interface RunTracePanelProps {
-	runId: string;
-	target: ApiTarget;
-}
+import type { TurnTraceSlice } from "./run-trace-turns.ts";
 
 interface KindStyle {
 	bar: string;
@@ -117,26 +108,22 @@ function kindStyle(node: TraceNode): KindStyle {
 
 export { formatDuration } from "./RunTracePanel-format.ts";
 
-/** Bar geometry as percentages of the run's total duration. */
+/**
+ * Bar geometry as percentages of the timeline's total duration. `originMs` is
+ * where that timeline starts on the run's clock: a reply's first span, so its
+ * bars fill its own track instead of a sliver of the whole conversation's.
+ */
 export function barGeometry(
 	node: TraceNode,
-	totalMs: number
+	totalMs: number,
+	originMs = 0
 ): { left: number; width: number } {
 	const total = Math.max(totalMs, 1);
-	const left = Math.min(100, Math.max(0, (node.offsetMs / total) * 100));
-	const duration = node.durationMs ?? total - node.offsetMs;
+	const offset = Math.max(0, node.offsetMs - originMs);
+	const left = Math.min(100, Math.max(0, (offset / total) * 100));
+	const duration = node.durationMs ?? total - offset;
 	const width = Math.max(0.5, Math.min(100 - left, (duration / total) * 100));
 	return { left, width };
-}
-
-function runTotalMs(tree: RunTraceTree): number {
-	if (tree.durationMs !== null) {
-		return tree.durationMs;
-	}
-	if (tree.startedAt === null) {
-		return 1;
-	}
-	return Math.max(1, Date.now() - tree.startedAt);
 }
 
 function payloadText(value: unknown): string {
@@ -162,13 +149,13 @@ function SpanDetail({ node }: { node: TraceNode }) {
 				{span.agentId ? (
 					<>
 						<dt className="text-muted-foreground">Agent</dt>
-						<dd className="font-mono">{span.agentId}</dd>
+						<dd className="tabular-nums">{span.agentId}</dd>
 					</>
 				) : null}
 				{span.argsHash ? (
 					<>
 						<dt className="text-muted-foreground">Input fingerprint</dt>
-						<dd className="font-mono">{span.argsHash.slice(0, 16)}…</dd>
+						<dd className="tabular-nums">{span.argsHash.slice(0, 16)}…</dd>
 					</>
 				) : null}
 				{usage ? (
@@ -189,7 +176,7 @@ function SpanDetail({ node }: { node: TraceNode }) {
 				{attributes.map(([key, value]) => (
 					<div className="contents" key={key}>
 						<dt className="text-muted-foreground">{key}</dt>
-						<dd className="break-all font-mono">
+						<dd className="break-all tabular-nums">
 							{typeof value === "string" ? value : JSON.stringify(value)}
 						</dd>
 					</div>
@@ -199,12 +186,12 @@ function SpanDetail({ node }: { node: TraceNode }) {
 				<p className="text-status-destructive">{span.error}</p>
 			) : null}
 			{span.input === undefined ? null : (
-				<pre className="max-h-40 overflow-auto whitespace-pre-wrap break-all rounded-lg bg-background p-2 font-mono">
+				<pre className="max-h-40 overflow-auto whitespace-pre-wrap break-all rounded-lg bg-background p-2 font-sans">
 					{payloadText(span.input)}
 				</pre>
 			)}
 			{span.output === undefined ? null : (
-				<pre className="max-h-40 overflow-auto whitespace-pre-wrap break-all rounded-lg bg-background p-2 font-mono">
+				<pre className="max-h-40 overflow-auto whitespace-pre-wrap break-all rounded-lg bg-background p-2 font-sans">
 					{payloadText(span.output)}
 				</pre>
 			)}
@@ -213,27 +200,35 @@ function SpanDetail({ node }: { node: TraceNode }) {
 }
 
 interface WaterfallRowProps {
+	/** The depth drawn at the edge; rows indent from there. */
+	baseDepth: number;
 	collapsed: boolean;
 	hasChildren: boolean;
 	node: TraceNode;
 	onSelect: () => void;
 	onToggle: () => void;
+	originMs: number;
+	/** Leave room for the collapse arrow, so nested and flat rows line up. */
+	reserveToggle: boolean;
 	selected: boolean;
 	totalMs: number;
 }
 
 function WaterfallRow({
+	baseDepth,
 	collapsed,
 	hasChildren,
 	node,
 	onSelect,
 	onToggle,
+	originMs,
+	reserveToggle,
 	selected,
 	totalMs,
 }: WaterfallRowProps) {
 	const style = kindStyle(node);
 	const failed = node.span.status === "error";
-	const { left, width } = barGeometry(node, totalMs);
+	const { left, width } = barGeometry(node, totalMs, originMs);
 	const totals = node.children.length > 0 ? usageTotals(node) : null;
 	const tokens = node.usage
 		? (node.usage.inputTokens ?? 0) + (node.usage.outputTokens ?? 0)
@@ -248,7 +243,9 @@ function WaterfallRow({
 		>
 			<div
 				className="flex min-w-0 items-center gap-1"
-				style={{ paddingInlineStart: `${node.depth * 12}px` }}
+				style={{
+					paddingInlineStart: `${Math.max(0, node.depth - baseDepth) * 12}px`,
+				}}
 			>
 				{hasChildren ? (
 					<Button
@@ -268,11 +265,11 @@ function WaterfallRow({
 						/>
 					</Button>
 				) : (
-					<span className="w-8 shrink-0" />
+					<span className={cn("shrink-0", reserveToggle ? "w-8" : "w-1.5")} />
 				)}
 				<button
 					aria-pressed={selected}
-					className="flex min-w-0 flex-1 items-center gap-1.5 text-start"
+					className="flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-md text-start outline-none focus-visible:ring-2 focus-visible:ring-ring"
 					onClick={onSelect}
 					type="button"
 				>
@@ -312,57 +309,19 @@ function WaterfallRow({
 	);
 }
 
-// ── Main panel ────────────────────────────────────────────────────────────────
+// ── One reply's waterfall ─────────────────────────────────────────────────────
 
-export function RunTracePanel({ runId, target }: RunTracePanelProps) {
+/** The steps of one reply: usage totals, then a row per span. */
+export function TraceWaterfall({ slice }: { slice: TurnTraceSlice }) {
 	const tl = useLiteralMessages();
-	const [tree, setTree] = useState<RunTraceTree | null>(null);
-	const [loading, setLoading] = useState(false);
-	const [error, setError] = useState<string | null>(null);
-	const [expanded, setExpanded] = useState(false);
 	const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
 	const [selectedId, setSelectedId] = useState<string | null>(null);
-
-	const load = useCallback(async () => {
-		setLoading(true);
-		setError(null);
-		try {
-			const [spans, audit] = await Promise.all([
-				fetchRunTraceTree(target, runId),
-				// Usage is optional: a stopped Gateway still leaves the waterfall.
-				fetchGatewayAudit(target, { sessionId: runId, limit: 500 }).catch(
-					() => null
-				),
-			]);
-			setTree(audit?.reachable ? joinTraceUsage(spans, audit.entries) : spans);
-		} catch (err) {
-			setError(err instanceof Error ? err.message : "Failed to load trace");
-		} finally {
-			setLoading(false);
-		}
-	}, [target, runId]);
-
-	useEffect(() => {
-		load();
-	}, [load]);
-
 	const rows = useMemo(
-		() => (tree ? flattenTraceTree(tree.roots, collapsed) : []),
-		[tree, collapsed]
+		() => flattenTraceTree(slice.steps, collapsed),
+		[slice.steps, collapsed]
 	);
-	const totals = useMemo(() => {
-		const sum = { costMicroUsd: 0, modelCalls: 0, tokens: 0 };
-		for (const root of tree?.roots ?? []) {
-			const next = usageTotals(root);
-			sum.costMicroUsd += next.costMicroUsd;
-			sum.modelCalls += next.modelCalls;
-			sum.tokens += next.inputTokens + next.outputTokens;
-		}
-		return sum;
-	}, [tree]);
-	const totalMs = tree ? runTotalMs(tree) : 1;
-	const spanCount = tree?.spanCount ?? 0;
-	const errorCount = tree?.errorCount ?? 0;
+	const nested = rows.some((row) => row.hasChildren);
+	const totalMs = Math.max(slice.durationMs, 1);
 
 	const toggle = (id: string) =>
 		setCollapsed((current) => {
@@ -376,104 +335,40 @@ export function RunTracePanel({ runId, target }: RunTracePanelProps) {
 		});
 
 	return (
-		<div className="text-foreground">
-			<button
-				aria-expanded={expanded}
-				className="flex h-8 w-full items-center gap-2 rounded-lg px-2 text-start text-xs transition-colors duration-150 hover:bg-muted hover:duration-0"
-				onClick={() => {
-					if (!expanded) {
-						load();
-					}
-					setExpanded((v) => !v);
-				}}
-				type="button"
-			>
-				<HugeiconsIcon
-					className={cn(
-						"size-3.5 shrink-0 text-muted-foreground transition-transform duration-(--duration-base) ease-move",
-						!expanded && "-rotate-90 rtl:rotate-90"
-					)}
-					icon={ArrowDown01Icon}
-				/>
-				<span className="font-medium text-foreground">Run trace</span>
-				{loading && (
-					<HugeiconsIcon
-						className="ms-1 size-3.5 shrink-0 animate-spin text-muted-foreground"
-						icon={Loading01Icon}
-					/>
-				)}
-				{!loading && spanCount > 0 && (
-					<span className="ms-auto shrink-0 text-muted-foreground tabular-nums">
-						{errorCount > 0
-							? tl(
-									"{spanCount, plural, one {{spanLabel} span} other {{spanLabel} spans}} · {errorCount} failed",
-									{
-										errorCount: String(errorCount),
-										spanCount,
-										spanLabel: String(spanCount),
-									}
-								)
-							: tl(
-									"{spanCount, plural, one {{spanLabel} span} other {{spanLabel} spans}}",
-									{ spanCount, spanLabel: String(spanCount) }
-								)}
+		<div data-testid="run-trace-waterfall">
+			{slice.modelCalls > 0 ? (
+				<div className="mb-1 flex flex-wrap gap-x-4 gap-y-1 px-1.5 text-muted-foreground text-xs tabular-nums">
+					<span>
+						{tl("{tokenCount} tokens", {
+							tokenCount: formatTokens(slice.tokens),
+						})}
 					</span>
-				)}
-			</button>
-
-			{expanded && (
-				<div className="px-2 py-1" data-testid="run-trace-waterfall">
-					{error && <p className="text-status-destructive text-xs">{error}</p>}
-					{!error && spanCount === 0 && !loading && (
-						<p className="text-muted-foreground text-xs">
-							No spans recorded for this run.
-						</p>
-					)}
-					{tree && spanCount > 0 && (
-						<>
-							<div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground text-xs tabular-nums">
-								<span>
-									{tl("Duration {duration}", {
-										duration: formatDuration(tree.durationMs),
-									})}
-								</span>
-								{totals.modelCalls > 0 ? (
-									<>
-										<span>
-											{tl("{tokenCount} tokens", {
-												tokenCount: formatTokens(totals.tokens),
-											})}
-										</span>
-										<span>{formatMicroUsd(totals.costMicroUsd)}</span>
-									</>
-								) : null}
-							</div>
-							<div className="flex flex-col">
-								{rows.map(({ node, hasChildren }) => (
-									<div key={node.span.id}>
-										<WaterfallRow
-											collapsed={collapsed.has(node.span.id)}
-											hasChildren={hasChildren}
-											node={node}
-											onSelect={() =>
-												setSelectedId((current) =>
-													current === node.span.id ? null : node.span.id
-												)
-											}
-											onToggle={() => toggle(node.span.id)}
-											selected={selectedId === node.span.id}
-											totalMs={totalMs}
-										/>
-										{selectedId === node.span.id ? (
-											<SpanDetail node={node} />
-										) : null}
-									</div>
-								))}
-							</div>
-						</>
-					)}
+					<span>{formatMicroUsd(slice.costMicroUsd)}</span>
 				</div>
-			)}
+			) : null}
+			<div className="flex flex-col">
+				{rows.map(({ node, hasChildren }) => (
+					<div key={node.span.id}>
+						<WaterfallRow
+							baseDepth={slice.baseDepth}
+							collapsed={collapsed.has(node.span.id)}
+							hasChildren={hasChildren}
+							node={node}
+							onSelect={() =>
+								setSelectedId((current) =>
+									current === node.span.id ? null : node.span.id
+								)
+							}
+							onToggle={() => toggle(node.span.id)}
+							originMs={slice.originOffsetMs}
+							reserveToggle={nested}
+							selected={selectedId === node.span.id}
+							totalMs={totalMs}
+						/>
+						{selectedId === node.span.id ? <SpanDetail node={node} /> : null}
+					</div>
+				))}
+			</div>
 		</div>
 	);
 }

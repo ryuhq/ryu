@@ -1,7 +1,7 @@
 import { isNativeNumber } from "@ryu/ui/lib/native-primitive-observation.ts";
 // packages/marketplace/src/catalog/chrome/store-catalog-layout.tsx
 //
-// The shared body layout for every Store catalog section — the App Store shape:
+// The shared body layout for every Store catalog section, the App Store shape:
 //
 //   ┌ Library-style toolbar: search + filter popover ┐
 //   │ 2-column card grid (centered, max-width)       │  ← preview closed
@@ -130,12 +130,12 @@ export default function StoreCatalogLayout({
 	detailOnly?: boolean;
 	/** How the preview is presented. "dialog" (default) always opens the preview
 	 *  as a centered modal, so every tab reads the same. "auto" keeps the wide
-	 *  side-pane / narrow-dialog split — used only where a persistent side pane
+	 *  side-pane / narrow-dialog split, used only where a persistent side pane
 	 *  earns its space (Models, whose preview is a long per-file list). */
 	previewMode?: "auto" | "dialog";
 }) {
 	const [ref, width] = useContainerWidth();
-	// Before the first measure width is 0 — treat that as wide so the side pane is
+	// Before the first measure width is 0, treat that as wide so the side pane is
 	// the default and we never flash a dialog on mount.
 	const narrow = width > 0 && width < NARROW_PX;
 	// "dialog" mode forces the modal at every width; "auto" shows the side pane
@@ -154,13 +154,13 @@ export default function StoreCatalogLayout({
 		>
 			{detailOnly ? null : (
 				<div className="flex min-h-0 flex-1 overflow-hidden">
-					{/* Left region — the section's controls and its centered card grid share
+					{/* Left region: the section's controls and its centered card grid share
 				    one column at the same max-width, so they stay aligned in both
 				    states; when the preview aside opens, the whole column narrows and
 				    every row recenters together. The section TITLE is not here: the
 				    Store's page chrome renders one title for every tab, carded or not. */}
 					<div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-						{/* Card grid — the same centered max-width so selecting an item
+						{/* Card grid: the same centered max-width so selecting an item
 					    never reflows it; the preview is a FIXED-width pane beside.
 					    The section's own controls sit in one compact row above it:
 					    a search BUTTON that expands in place plus whatever the
@@ -252,7 +252,7 @@ export default function StoreCatalogLayout({
 					    box it lives in agree; a small window still keeps a margin, and
 					    there the dialog is the ONLY presentation.
 
-					    THE `sm:` COPY IS LOAD-BEARING — do not drop it as a duplicate.
+					    THE `sm:` COPY IS LOAD-BEARING, do not drop it as a duplicate.
 					    `DialogContent` ships `sm:max-w-md` in its base classes, and
 					    `twMerge` only drops a class when the override shares its modifier
 					    AND its group. An unprefixed `max-w-[…]` is a DIFFERENT group, so
@@ -261,7 +261,7 @@ export default function StoreCatalogLayout({
 					    preview on this layout was clamped to 28rem on any window ≥640px
 					    while `w-[…]` promised 64rem. Inside that 448px box the shell still
 					    matched `lg:` (a VIEWPORT breakpoint) and handed the aside
-					    `lg:w-72`, leaving the main column ~130px — the squashed preview.
+					    `lg:w-72`, leaving the main column ~130px, the squashed preview.
 					    Matching `sm:` here removes `sm:max-w-md` from the output entirely. */}
 					<DialogContent
 						className="max-h-[85vh] w-[min(80rem,94vw)] max-w-[min(80rem,94vw)] overflow-hidden bg-background sm:max-w-[min(80rem,94vw)]"
@@ -278,7 +278,7 @@ export default function StoreCatalogLayout({
 	);
 }
 
-/** Responsive card grid/list — mirrors the Library geometry
+/** Responsive card grid/list: mirrors the Library geometry
  * (`grid-cols-1 sm:grid-cols-2`) so the Store reads the same. Arbitrary
  * `repeat(auto-fill,…)` values are NOT used: Tailwind doesn't always emit them,
  * and a missing class silently collapses the grid to one full-width column. */

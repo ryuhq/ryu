@@ -44,7 +44,7 @@ const ALERT_RECIPIENT_OPTIONS: {
 /**
  * What an org with NO saved low-balance alert reads as. Named rather than
  * inlined twice because it is used for the initial mount AND for the reset that
- * every workspace switch performs — the two must not drift, or a switch would
+ * every workspace switch performs, the two must not drift, or a switch would
  * land somewhere the first paint never does.
  */
 const ALERT_DEFAULTS = {
@@ -78,13 +78,13 @@ export function LowBalanceAlertCard() {
 		// the alert config is stored per org and `/api/credits/alert` resolves that
 		// org from the session, so switching workspace changes the answer without
 		// changing the request. This card is plain state rather than a query, so
-		// the switcher's cache invalidation cannot reach it — the dependency is
+		// the switcher's cache invalidation cannot reach it, the dependency is
 		// what reloads it.
 		//
 		// The reset is the load-bearing half. Every path out of the fetch below can
-		// decline to set state — `fetchCreditAlert` resolves to NULL when the org
+		// decline to set state, `fetchCreditAlert` resolves to NULL when the org
 		// has no alert row, and the `.catch` covers a 403 in an org where the user
-		// is not an admin — and without this the card would keep rendering the
+		// is not an admin, and without this the card would keep rendering the
 		// PREVIOUS org's recipients and threshold as if they were this org's. Worse
 		// than a stale read: `handleThresholdBlur` would then commit that mixture,
 		// writing the old org's threshold onto the new org's alert.
@@ -102,7 +102,7 @@ export function LowBalanceAlertCard() {
 					return;
 				}
 				setRecipients(s.recipients);
-				// A stored 0 means "never configured", so the DEFAULT above stands —
+				// A stored 0 means "never configured", so the DEFAULT above stands,
 				// deliberately not the value that was on screen a moment ago.
 				if (s.thresholdCents > 0) {
 					setThresholdText(centsToDollarText(s.thresholdCents));

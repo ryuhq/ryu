@@ -186,7 +186,7 @@ describe("the upload ceiling this client reports", () => {
 			"async fn a_route_without_an_explicit_limit_caps_at_axums_default()"
 		);
 		// Both upload routes now DECLARE their limit through a `BodyLimit`, which
-		// carries the wire ceiling and the sentence a rejection prints together — so
+		// carries the wire ceiling and the sentence a rejection prints together, so
 		// the enforced number and the explanation cannot drift apart. A bare
 		// `DefaultBodyLimit::max(...)` enforced the right number and answered with an
 		// unexplained 413; anchoring on that older form is what this pins against.
@@ -199,7 +199,7 @@ describe("the upload ceiling this client reports", () => {
 			)
 		).toBe(ANCHOR_PRESENT);
 		// `/api/spaces/:id/files` is registered in `spaces_routes()`, not
-		// `create_router()` — the Spaces surface is a sub-router mounted behind its
+		// `create_router()`, the Spaces surface is a sub-router mounted behind its
 		// own AppGate. Anchoring it to the wrong function would pass vacuously the day
 		// someone moved it, which is the failure mode these mirrors exist to catch.
 		expect(

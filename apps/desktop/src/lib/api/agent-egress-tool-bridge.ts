@@ -27,19 +27,19 @@ import { DEFAULT_AGENT_TOOL_BRIDGE } from "./preferences.ts";
 // ── Why this mirrors rather than reads Core's own answer ─────────────────────
 // Core DOES classify this itself: `acp::RyuToolAccess` (`bridge` | `pi-extension`
 // | `none`) is served as `ryuToolAccess`. The three cases are the same three
-// {@link ToolBridgeMechanism} names an ACP agent can take here, deliberately —
+// {@link ToolBridgeMechanism} names an ACP agent can take here, deliberately,
 // they were derived from the same two spawn-command substrings.
 //
 // It is not consumed here because of WHERE it is served: `GET /api/agents/:id/
 // acp-config`, whose handler calls `probe_acp_config`, which SPAWNS the agent and
 // opens a throwaway ACP session to read its advertisement. That is a subprocess
-// per agent — acceptable for one agent's editor, not for a settings list that
+// per agent, acceptable for one agent's editor, not for a settings list that
 // renders every installed agent at once. So this file reconstructs the pure part
 // (`ryu_tool_access` is explicitly "derived from the spawn command alone") from
 // catalog data already in hand, and the four mirror tests below pin it to Core.
 //
 // If Core ever puts `ryuToolAccess` on the cheap `GET /api/agents/catalog`, delete
-// `runsPiAcp` and read the field — a mirror living next to a served answer is the
+// `runsPiAcp` and read the field, a mirror living next to a served answer is the
 // same drift trap this module's header records about the deleted
 // `src/lib/agent-gateway.ts`.
 
@@ -49,14 +49,14 @@ import { DEFAULT_AGENT_TOOL_BRIDGE } from "./preferences.ts";
  * The desktop never sees a spawn command, so this reconstructs the same set from
  * catalog data it already fetches. Three ways an agent ends up running `pi-acp`:
  *
- *   1. the flagship `ryu` — `AcpAgentEntry { id: "ryu", transport: Acp { spawn_cmd:
+ *   1. the flagship `ryu`: `AcpAgentEntry { id: "ryu", transport: Acp { spawn_cmd:
  *      pi_acp_cmd() } }`, wrapped by `ryu_pi_acp_cmd` at routing time;
- *   2. `acp:pi` — the same `pi_acp_cmd()`, and the only registry entry carrying
+ *   2. `acp:pi`, the same `pi_acp_cmd()`, and the only registry entry carrying
  *      `registry_id: Some("pi-acp")`;
  *   3. a BYO `acp-exec:<command>` whose command literally runs pi-acp, which Core
  *      matches by the same substring test.
  *
- * **This is NOT `gatewayBypass`, and the two sets genuinely differ** — mixing them
+ * **This is NOT `gatewayBypass`, and the two sets genuinely differ**, mixing them
  * up is the single easiest way to get this wrong. `acp:gemini` is
  * `gateway_bypass: true` (Core cannot redirect its model calls) yet takes the tool
  * bridge fine; `acp:pi` is `gateway_bypass: false` (its egress IS settable) yet can
@@ -80,13 +80,13 @@ function runsPiAcp(
 	// `entry.id === "ryu"` matters and is NOT covered by the flagship check above:
 	// the agent editor offers every installed agent as an engine, so a CUSTOM agent
 	// can be bound to `engine: "ryu"`. Its id is not `"ryu"` and Core sets
-	// `recommended` only on the registry entry, so `flagship` is false — yet
+	// `recommended` only on the registry entry, so `flagship` is false, yet
 	// `agent_route` matches `agent_id == "ryu"` on the AGENT id, which a custom
 	// agent fails, dropping it to the registry entry whose transport is the bare
 	// `pi_acp_cmd()`. That command carries `pi-acp` and no `PI_CODING_AGENT_DIR`,
 	// which is Core's `RyuToolAccess::None`: no bridge and no extension either.
 	// Without this clause the row would offer a switch Core's transport guard can
-	// never honour — the dead control this module refuses everywhere else.
+	// never honour, the dead control this module refuses everywhere else.
 	return (
 		entry?.registryId === "pi-acp" ||
 		entry?.id === "acp:pi" ||
@@ -110,7 +110,7 @@ function storedToolBridge(
 }
 
 /**
- * Classify how Ryu's tools reach one agent — the layer-3 half of a row.
+ * Classify how Ryu's tools reach one agent, the layer-3 half of a row.
  *
  * Pure, and takes the already-resolved catalog `entry` so it cannot disagree with
  * {@link classifyAgentEgress} about which registry entry an engine resolved to.
@@ -130,7 +130,7 @@ export function classifyToolBridge(
 
 	if (runsPiAcp(agent.id, engine, flagship, entry)) {
 		// A built-in bot on Ryu's engine runs the same managed Pi, so it gets
-		// Ryu's tools through the same extension — but only the ones its own
+		// Ryu's tools through the same extension, but only the ones its own
 		// allowlist names, and none of Pi's built-in shell or file tools (Core
 		// starts that Pi with only the brokered Ryu tools active).
 		if (!flagship && runsOnManagedPiAsItself(agent)) {
@@ -143,7 +143,7 @@ export function classifyToolBridge(
 					"Runs on the Ryu agent's engine and gets Ryu's tools from the same Pi extension, limited to the tools this agent allows. There is nothing to turn on here.",
 			};
 		}
-		// The flagship still HAS Ryu's tools — via a different mechanism entirely.
+		// The flagship still HAS Ryu's tools, via a different mechanism entirely.
 		// `pi_config::ensure_pi_mcp_extension` ships `ryu-mcp.ts` into the MANAGED
 		// config dir (`~/.ryu/runtimes/pi-agent/extensions/`), and that extension POSTs to
 		// Core's HTTP tool API. Saying "no tools" here would be false in the most
@@ -160,7 +160,7 @@ export function classifyToolBridge(
 		}
 		// Bare `acp:pi` (and a BYO command running pi-acp) get NEITHER: pi-acp
 		// advertises no MCP-server support so Core skips the bridge, and
-		// `ensure_pi_mcp_extension` writes only into Ryu's managed folder — its
+		// `ensure_pi_mcp_extension` writes only into Ryu's managed folder, its
 		// doc comment is explicit that it "never touches the user's `~/.pi`".
 		// This is the answer to "why does my Pi agent ignore every Ryu tool", and
 		// it has to be readable HERE, not discovered when a tool call never happens.
@@ -177,7 +177,7 @@ export function classifyToolBridge(
 	// Everything that is not an ACP session: a local engine, an SDK app, an
 	// `openai_compat` registry agent Core forwards itself, or an engine Core
 	// cannot resolve. None of them build an ACP session, so this preference has
-	// nothing to act on — and claiming either answer would be inventing one.
+	// nothing to act on, and claiming either answer would be inventing one.
 	if (
 		egressMechanism === "local-engine" ||
 		egressMechanism === "gateway-forward" ||

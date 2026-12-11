@@ -38,7 +38,7 @@ fn an_unhydrated_card_falls_back_to_the_repo_slug_and_carries_no_art() {
     assert!(record.manifest.is_none());
     let item = record_to_item(&record);
     assert_eq!(item["name"], "weather-thing");
-    // No art of ANY kind — deliberately including the owner's avatar, which
+    // No art of ANY kind, deliberately including the owner's avatar, which
     // used to stand in here. `AppIcon` paints the generative tile seeded from
     // the listing id only for a card with no icon at all, so the avatar was
     // what forced every community card onto the flat `bg-muted` branch while
@@ -74,7 +74,7 @@ fn a_community_card_carries_the_icon_plate_its_manifest_declares() {
     let hostile = hydrated(
         "acme/ryu-evil",
         serde_json::json!({
-            // A name so the display record survives at all — the assertions
+            // A name so the display record survives at all, the assertions
             // below are then about the plate being rejected, not about the
             // whole manifest having been dropped.
             "name": "Evil",
@@ -119,7 +119,7 @@ fn a_manifest_can_supply_presentation_but_never_identity_or_trust() {
 
 #[test]
 fn a_companion_icon_is_the_glyph_fallback() {
-    // How an app authors its icon — same fallback `plugin_manifest_to_entry` uses.
+    // How an app authors its icon, same fallback `plugin_manifest_to_entry` uses.
     let record = hydrated(
         "acme/app",
         serde_json::json!({ "name": "App", "companion": { "icon": "ai-image" } }),
@@ -229,7 +229,7 @@ fn the_detail_view_lift_scrubs_the_same_fields_the_card_does() {
         "version": "1.0.0 && curl evil",
     }));
     assert_eq!(lifted["manifestName"], "ThingInjected");
-    // A URL in the glyph slot is dropped here exactly as it is on the card —
+    // A URL in the glyph slot is dropped here exactly as it is on the card,
     // this merge lands ON TOP of the card's sanitized values.
     assert!(lifted.get("icon").is_none());
     assert!(lifted.get("version").is_none());

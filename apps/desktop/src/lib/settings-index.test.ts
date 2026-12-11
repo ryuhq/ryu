@@ -119,7 +119,7 @@ const SECTION_SOURCES = {
 const SECTION_SOURCES_BY_KEY = new Map(Object.entries(SECTION_SOURCES));
 
 /**
- * Entries whose label is deliberately NOT a verbatim row title — the
+ * Entries whose label is deliberately NOT a verbatim row title, the
  * group-level entries for bespoke panes, and the sections that render from a
  * registry rather than from `SettingsItem` rows (keyboard shortcuts, updates).
  * Listed explicitly so "not checked" is a decision on the page, not an accident.
@@ -216,7 +216,7 @@ describe("settings index integrity", () => {
 
 	it("names a section label for every entry", () => {
 		for (const entry of SETTINGS_ENTRIES) {
-			// Falls back to the raw value when unmapped — that fallback is the bug
+			// Falls back to the raw value when unmapped, that fallback is the bug
 			// this asserts against, not a feature.
 			expect(sectionLabel(entry)).not.toBe(entry.section);
 		}

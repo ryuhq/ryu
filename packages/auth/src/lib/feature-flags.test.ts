@@ -158,10 +158,10 @@ describe("FEATURE_FLAGS catalog invariants", () => {
 		).toBe(true);
 	});
 
-	it("ships the Compute and Share tabs dark except for platform admins", () => {
+	it("ships the Compute and Share tabs dark for everyone, admins included", () => {
 		expect(COMPUTE_SHARE_FLAG).toBe("ui.compute_share");
+		expect(featureFlagByKey(COMPUTE_SHARE_FLAG)?.audiences).toBeUndefined();
 		expect(featureFlagByKey(COMPUTE_SHARE_FLAG)).toMatchObject({
-			audiences: ["platform_admin"],
 			defaultValue: false,
 			exposure: "client",
 			failMode: "closed",

@@ -1,23 +1,23 @@
-// DOM WIRING test for <ExtensionHost> — NOT a security certificate.
+// DOM WIRING test for <ExtensionHost>, NOT a security certificate.
 //
 // ⚠️  READ THIS BEFORE TREATING ANY ASSERTION HERE AS A SECURITY GUARANTEE ⚠️
 //
 // This file runs under happy-dom (a JS DOM shim), which enforces **no** Content
 // Security Policy and **no** real cross-origin/null-origin isolation. It therefore
-// CANNOT prove the load-bearing sandbox invariants — CSP `connect-src 'none'`
+// CANNOT prove the load-bearing sandbox invariants, CSP `connect-src 'none'`
 // egress blocking and null-origin `window.parent.document` isolation. Asserting
 // those here would be security theatre. The REAL browser certificate for those
 // lives in `e2e/plugin-runtime.spec.ts` (Playwright + real Chromium), which is the
 // gate CI runs.
 //
-// What this DOES prove — the DOM WIRING that the pure predicates
+// What this DOES prove, the DOM WIRING that the pure predicates
 // (`shouldTransferPort`, `IFRAME_SANDBOX`) can't observe on their own, by mounting
 // the REAL `<ExtensionHost>` React component:
 //   1. it renders an <iframe> whose `sandbox` attribute is EXACTLY `IFRAME_SANDBOX`
 //      (`"allow-scripts"`, never `allow-same-origin`);
 //   2. it drives the frame via `srcDoc` and NEVER sets `src` (no navigable origin);
 //   3. its handshake transfers the RPC port ONLY to a "ready" whose
-//      `event.source === iframe.contentWindow` and whose nonce matches — a spoofed
+//      `event.source === iframe.contentWindow` and whose nonce matches, a spoofed
 //      `event.source` gets nothing (the `shouldTransferPort` gate, live in the
 //      mounted component, not a reimplementation).
 //
@@ -48,7 +48,7 @@ reactActEnvironment.IS_REACT_ACT_ENVIRONMENT = true;
 
 const NONCE = "wiring-nonce-abc";
 
-/** Minimal host services — never exercised here (no real handshake completes in a
+/** Minimal host services: never exercised here (no real handshake completes in a
  *  shim), only supplied to satisfy the component contract. */
 function stubServices(): HostServices {
 	return {

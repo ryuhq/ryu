@@ -95,7 +95,7 @@ export function renderContributedSectionRows(
 								>
 									{(() => {
 										// `row.item.icon` is the MAPPED glyph, which defaults to the
-										// raw row's `icon` key — the field this read directly before
+										// raw row's `icon` key, the field this read directly before
 										// the map could name it. Unmapped feeds are unaffected.
 										const glyph = asGlyphValue(row.item.icon) ?? null;
 										const sectionGlyph = contribution.icon ? (
@@ -182,7 +182,7 @@ export function renderContributedSectionRows(
 									>
 										<span className="flex min-w-0 flex-1 items-center gap-2">
 											<span className="min-w-0 flex-1 truncate">{title}</span>
-											{/* The mapped `accessory` is the stamp on a messaging row —
+											{/* The mapped `accessory` is the stamp on a messaging row,
 											    the slot the shell's agent row gives the time of the
 											    last message. */}
 											{messagingRows && row.item.accessory ? (

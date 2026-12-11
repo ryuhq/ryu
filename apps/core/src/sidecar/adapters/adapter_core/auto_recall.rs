@@ -6,7 +6,7 @@ use super::*;
 // fold it into `long_term_system` (the SAME seam skills use), so BOTH the
 // openai-compat and ACP planes inherit it with no per-adapter duplication. The
 // recall source is durable long-term MEMORY + PAST CHAT MESSAGES (document
-// Spaces are deliberately excluded — those are explicit-RAG, not auto-injected).
+// Spaces are deliberately excluded, since those are explicit-RAG, not auto-injected).
 // This is orthogonal to `enable_long_term` (the memory *record* toggle): a single
 // `auto-recall-enabled` preference gates it, encoded as `Some`/`None` here.
 //
@@ -55,13 +55,13 @@ pub struct AutoRecallConfig {
     /// prior behaviour, and still the default agent's).
     ///
     /// This used to claim it "finally wires the agent→Spaces allowlist into
-    /// retrieval". It did wire it into `RetrievalOptions::space_ids` — but that
+    /// retrieval". It did wire it into `RetrievalOptions::space_ids`, but that
     /// option selected rows in `retrieval.db`, and a Space's documents are never
     /// indexed there (its `space_id` column holds OKF *bundle* ids). So the
     /// allowlist matched nothing on this path until `RetrievalStore` gained the
     /// [`ryu_rag::SpaceRecall`] delegate, which answers these ids out of the Spaces
-    /// store under each Space's own `retrieval_mode` — vector KNN or graph
-    /// traversal. Non-empty here now means real Space content (and real
+    /// store under each Space's own `retrieval_mode` (vector KNN or graph
+    /// traversal). Non-empty here now means real Space content (and real
     /// `spaces.db` work) on the turn; empty still means none of either.
     pub space_ids: Vec<String>,
     /// Verified human caller for the interactive turn. Shared conversations
@@ -153,7 +153,7 @@ pub(crate) fn assemble_recall_context(
             // Label by the chunk's OWN source, not by the list it arrived in. This
             // list is the retrieval store's answer, which carries memory facts AND
             // Space document text (an agent's Space allowlist is delegated to the
-            // Spaces store — `ryu_rag::SpaceRecall` — so a Space genuinely reaches
+            // Spaces store via `ryu_rag::SpaceRecall`, so a Space genuinely reaches
             // this block now, whereas before it could not). Calling a document
             // chunk "[memory]" would tell the model the user had told it that, which
             // is a provenance claim the retrieval layer never made.

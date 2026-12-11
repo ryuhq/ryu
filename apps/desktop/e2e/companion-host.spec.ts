@@ -1,5 +1,5 @@
 import { isNativeText } from "@ryu/ui/lib/native-primitive-observation.ts";
-// PATH-B COMPANION CERTIFICATE — the handshake every shipped app depends on,
+// PATH-B COMPANION CERTIFICATE: the handshake every shipped app depends on,
 // run under the SHELL CSP the desktop actually ships.
 //
 // A companion app (`ui_format: "html"`) ships a `vite-plugin-singlefile` bundle
@@ -17,11 +17,11 @@ import { isNativeText } from "@ryu/ui/lib/native-primitive-observation.ts";
 //     below runs the ACTUAL fixture bytes through the ACTUAL wrapper and the
 //     ACTUAL `<ExtensionHost>` in real Chromium.
 //
-//  2. **CSP INHERITANCE — the bug this spec was written for.** A document loaded
+//  2. **CSP INHERITANCE: the bug this spec was written for.** A document loaded
 //     from `about:srcdoc` does not get a fresh policy container: it INHERITS the
 //     embedder's CSP, and the two policies then apply as a conjunction. The frame's
 //     own `<meta>` CSP (`script-src 'unsafe-inline' 'unsafe-eval'`) is therefore
-//     not enough on its own — if the SHELL's `script-src` forbids inline script,
+//     not enough on its own, if the SHELL's `script-src` forbids inline script,
 //     the injected bridge never executes, `ryu-plugin-ready` is never posted, and
 //     every companion in the product hangs on "taking a while" forever. That is
 //     exactly what happened when `app.security.csp` went from `null` to
@@ -49,7 +49,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIXTURES = path.resolve(HERE, "../../core/src/plugin_manifest/fixtures");
 const TAURI_CONF = path.resolve(HERE, "../src-tauri/tauri.conf.json");
 
-/** The CSP the shipped desktop shell applies to its own document — and therefore,
+/** The CSP the shipped desktop shell applies to its own document, and therefore,
  *  by policy-container inheritance, to every `srcdoc` app frame inside it. Read
  *  from the config so this certificate tracks what ships, never a copy of it. */
 function shippedShellCsp(): string {
@@ -67,7 +67,7 @@ function shippedShellCsp(): string {
 
 /** The three the user reported dead, plus two more on the same path. If one
  *  connects and another does not, the difference is the app; if none do, the
- *  difference is the host — which is what it turned out to be. */
+ *  difference is the host, which is what it turned out to be. */
 const APPS: { file: string; grants: string[]; id: string }[] = [
 	{ file: "calendar.ui.html", grants: ["calendar:crud"], id: "@ryu/calendar" },
 	{ file: "learning.ui.html", grants: ["learning:crud"], id: "@ryu/learning" },
@@ -203,7 +203,7 @@ test("a companion frame still announces under the shipped shell CSP", async ({
 
 	// A page carrying the SHELL's policy, then the real composed srcdoc inside a
 	// real sandboxed frame. `page.evaluate` is exempt from page CSP, but the frame
-	// it creates inherits the policy exactly as one created by app code would —
+	// it creates inherits the policy exactly as one created by app code would,
 	// which is the whole point.
 	await page.setContent(
 		`<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${csp.replaceAll('"', "&quot;")}"></head><body></body></html>`
@@ -289,7 +289,7 @@ test("the shipped shell CSP keeps its narrowing while permitting the bootstraps"
 	);
 
 	// Inline SCRIPT ELEMENTS: what the frame bootstraps are. `script-src-elem` is
-	// the narrow grant — it does NOT also license inline event handlers.
+	// the narrow grant, it does NOT also license inline event handlers.
 	expect(directives.get("script-src-elem")).toContain("'unsafe-inline'");
 	// Inline EVENT HANDLERS (`onclick=`, `javascript:`): nothing in the shell or in
 	// any frame bootstrap uses one, so they stay denied. This is the whole reason
@@ -306,7 +306,7 @@ test("the shipped shell CSP keeps its narrowing while permitting the bootstraps"
 	// Eval: Path A (`thirdPartyPluginSrcdoc`) runs a plugin bundle through
 	// `new Function`, and `ArtifactRenderer` ships the same allowance for
 	// model-generated documents. Both live in frames pinned to `connect-src 'none'`,
-	// so there is nothing remote to fetch and eval — but the inherited shell policy
+	// so there is nothing remote to fetch and eval, but the inherited shell policy
 	// still has to permit it, or those two surfaces break exactly the way the
 	// companions did.
 	expect(directives.get("script-src")).toContain("'unsafe-eval'");

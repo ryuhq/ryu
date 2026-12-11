@@ -11,11 +11,11 @@ import {
 } from "@ryu/ui/components/sidebar.tsx";
 import { memo, useMemo, useRef, useState } from "react";
 import { CreateAgentDialog } from "@/src/components/agents/LazyCreateAgentDialog.tsx";
-import { NewAutomationDialog } from "@/src/components/calendar/NewAutomationDialog.tsx";
 import { ImportSetupDialog } from "@/src/components/chat/ImportSetupDialog.tsx";
 import { ImportThreadsDialog } from "@/src/components/chat/ImportThreadsDialog.tsx";
 import { ResourceVisibilityConfirmationDialog } from "@/src/components/layout/ResourceVisibilityConfirmationDialog.tsx";
 import { LiveActivitiesSection } from "@/src/components/live/LiveActivitiesSection.tsx";
+import { useRoutineEditor } from "@/src/components/routines/use-routine-editor.tsx";
 import {
 	SidebarUsageFooterRing,
 	SidebarUsageRow,
@@ -39,6 +39,7 @@ import {
 	SIDE_CHATS_PLUGIN_ID,
 } from "@/src/lib/plugin-chat-features.ts";
 import { useProductMode } from "@/src/lib/product-mode.ts";
+import { BotConnectionBadge } from "../bot/BotConnectionBadge.tsx";
 import { AllComputersSidebar } from "./AllComputersSidebar.tsx";
 import { AnnouncementsSection } from "./AnnouncementsSection.tsx";
 import { useSidebarChatRows } from "./AppSidebar-chat-rows.ts";
@@ -46,7 +47,10 @@ import { SidebarRootContextMenuContent } from "./AppSidebar-context-menu.tsx";
 import { useSidebarAutoImport } from "./AppSidebar-conversation-sync.ts";
 import { useConversationVisibilityRequest } from "./AppSidebar-conversation-visibility.ts";
 import { SidebarCustomizeDialog } from "./AppSidebar-customize-dialog.tsx";
-import { SidebarPanelHeader } from "./AppSidebar-header.tsx";
+import {
+	SidebarPanelHeader,
+	SidebarSecondaryNav,
+} from "./AppSidebar-header.tsx";
 import { useSidebarLayout } from "./AppSidebar-layout.ts";
 import { useSidebarPanelMode } from "./AppSidebar-mode.ts";
 import { renderSidebarSection } from "./AppSidebar-render-section.tsx";
@@ -139,9 +143,23 @@ export const SidebarPanelContent = memo(function SidebarPanelContent({
 		canMakePrivate,
 		setConversationVisibility
 	);
-	const [scheduledConversationId, setScheduledConversationId] = useState<
-		string | null
-	>(null);
+	// "Add routine…" on a chat row opens the one routine editor on that chat.
+	const routineAgents = useMemo(
+		() => agents.filter((agent) => agent.lifecycleStatus === "active"),
+		[agents]
+	);
+	const routineEditor = useRoutineEditor({ agents: routineAgents });
+	const setScheduledConversationId = (conversationId: string | null) => {
+		if (conversationId === null) {
+			return;
+		}
+		routineEditor.openNew({
+			agentId:
+				conversations.find((item) => item.id === conversationId)?.agentId ??
+				undefined,
+			conversationId,
+		});
+	};
 	const importTarget = useSidebarAutoImport({ activeNode, agents, refresh });
 	// Drives whether the "Tabs" section renders (vertical layout) or is skipped
 	// (horizontal layout, where the title-bar strip owns the tabs).
@@ -366,6 +384,23 @@ export const SidebarPanelContent = memo(function SidebarPanelContent({
 
 				<SidebarUsageRow rail={usageRail} />
 
+				{/* Bot: the managed workspace's connection status, a quiet line above
+				    the account footer rather than over the window's nav cluster. */}
+				{botProduct ? (
+					<div className="px-2">
+						<BotConnectionBadge />
+					</div>
+				) : null}
+
+				{/* Library, Compute, Share, Customize and app buttons: one quiet row
+				    of icons, so the top of the panel is New chat, Search and chats. */}
+				<SidebarSecondaryNav
+					chromeMenu={chromeMenu}
+					contributedButtons={contributedButtons}
+					handleNewConversation={handleNewConversation}
+					renderChromeOrder={renderChromeOrder}
+				/>
+
 				<SidebarFooter>
 					<div className="flex min-w-0 items-center gap-1">
 						<div className="min-w-0 flex-1">
@@ -387,21 +422,7 @@ export const SidebarPanelContent = memo(function SidebarPanelContent({
 					sectionLabels={sectionLabels}
 				/>
 			)}
-			<NewAutomationDialog
-				defaultAgentId={
-					conversations.find((item) => item.id === scheduledConversationId)
-						?.agentId ?? undefined
-				}
-				defaultConversationId={scheduledConversationId ?? undefined}
-				key={scheduledConversationId ?? "closed-scheduled-chat"}
-				onCreated={() => setScheduledConversationId(null)}
-				onOpenChange={(open) => {
-					if (!open) {
-						setScheduledConversationId(null);
-					}
-				}}
-				open={scheduledConversationId !== null}
-			/>
+			{routineEditor.editor}
 			<SidebarChatBulkDeleteDialog onDelete={chatBulkActions.deleteMany} />
 			<ImportThreadsDialog
 				agents={agents}

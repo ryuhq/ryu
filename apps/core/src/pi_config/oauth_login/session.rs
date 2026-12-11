@@ -7,13 +7,13 @@ pub struct LoginSession {
     /// Live events for subscribers attached now.
     pub(super) tx: broadcast::Sender<Value>,
     /// Everything emitted so far. A client subscribes AFTER `start` returns, by
-    /// which point the flow has usually already emitted its URL or first prompt —
+    /// which point the flow has usually already emitted its URL or first prompt,
     /// replaying the history is what stops that opening event from being lost.
     pub(super) history: Mutex<Vec<Value>>,
     /// Write half of the bridge's stdin, for answering prompts.
     pub(super) stdin: tokio::sync::Mutex<Option<ChildStdin>>,
     /// Kept so the flow can be killed. Dropping a `tokio` `Child` does NOT reap
-    /// it by default, and an orphaned flow keeps its OAuth callback port bound —
+    /// it by default, and an orphaned flow keeps its OAuth callback port bound,
     /// `openai-codex` in particular listens on a fixed `localhost:1455` that its
     /// registered redirect URI depends on, so one leaked child makes every later
     /// ChatGPT login fail with `EADDRINUSE`. Every exit path kills.
@@ -107,7 +107,7 @@ impl LoginSession {
     /// the killed child's stdout EOF while `finished` was still `false` and
     /// reported "the login flow exited before completing" for a flow the app had
     /// deliberately cancelled. That made the message ambiguous between "the
-    /// bridge died" and "we killed it" — the two cases with opposite fixes.
+    /// bridge died" and "we killed it", the two cases with opposite fixes.
     pub fn cancel(&self) {
         self.finished.store(true, Ordering::SeqCst);
         if let Ok(mut guard) = self.native_abort.lock() {
@@ -156,8 +156,8 @@ pub(super) fn exit_message(status: Option<std::process::ExitStatus>, stderr: &st
 /// The kill is load-bearing, not belt-and-braces. By the time this runs the
 /// child has been taken out of [`LoginSession::child`], so `cancel()` and the
 /// 15-minute backstop can no longer reach it, and `tokio` does not kill a
-/// `Child` on drop unless `kill_on_drop` is set. Both non-status paths —
-/// the `wait` elapsing, and `wait()` itself returning `Err` — would otherwise
+/// `Child` on drop unless `kill_on_drop` is set. Both non-status paths,
+/// the `wait` elapsing, and `wait()` itself returning `Err`, would otherwise
 /// drop a live child, which is precisely the leak [`LoginSession::child`]
 /// documents: an orphan holding the fixed OAuth callback port, so every later
 /// login for that provider fails with `EADDRINUSE`.

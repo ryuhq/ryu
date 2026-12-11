@@ -21,7 +21,7 @@ pub struct WidgetCallBody {
     args: Value,
 }
 
-/// `POST /api/widgets/tools/call` — provenance gate then forward to the Gateway.
+/// `POST /api/widgets/tools/call`: provenance gate then forward to the Gateway.
 #[utoipa::path(
     post,
     path = "/api/widgets/tools/call",
@@ -125,11 +125,11 @@ async fn forward_exec_tool(
 /// Governance status (D5): the call routes through the gateway front, and Core's
 /// `call_mcp_tool` applies the per-agent allowlist + Identity Vault. However the
 /// gateway's `exec_kind_tool` (`apps/gateway/src/tools/exec.rs`) is today a bare
-/// forward — firewall/DLP scan, exec-budget, and exec-audit run ONLY on the
+/// forward, firewall/DLP scan, exec-budget, and exec-audit run ONLY on the
 /// widget-envelope branch (`exec_widget_tool`). Fully closing D5 for the chat
 /// plane requires `exec_kind_tool` to scan/budget/audit `feature="chat"` calls
 /// (mirroring `exec_widget_tool`). That is a gateway-side change in a Wave-0-owned
-/// file, not Unit A's — flagged for the Integrate phase. Core must NOT scan/audit
+/// file, not Unit A's, flagged for the Integrate phase. Core must NOT scan/audit
 /// inline here (that would violate the no-double-scan, policy-in-Gateway rule).
 pub async fn exec_chat_tool(
     client: &reqwest::Client,

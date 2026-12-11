@@ -141,7 +141,7 @@ function VerticalTabRow({ tab, isActive }: { tab: Tab; isActive: boolean }) {
 								className="absolute inset-y-1.5 start-0 w-0.5 rounded-full bg-primary/60"
 							/>
 						)}
-						{/* Icon zone — page icon morphs to close X on row hover */}
+						{/* Icon zone: page icon morphs to close X on row hover */}
 						<button
 							aria-label={tl("Close {title}", { title: tab.title })}
 							className={`relative flex size-4 shrink-0 items-center justify-center rounded-full ${textState}`}
@@ -219,7 +219,7 @@ function VerticalTabRow({ tab, isActive }: { tab: Tab; isActive: boolean }) {
 							Split with new chat
 						</ContextMenuItem>
 					)}
-					{/* Verbs for the thing the tab is SHOWING — the same section the
+					{/* Verbs for the thing the tab is SHOWING, the same section the
 					    horizontal strip's pills get, so a vertical tab is not a
 					    second-class surface. Renders nothing for a tab with no entity. */}
 					<TabEntityMenuSection tab={tab} />
@@ -290,7 +290,7 @@ function VerticalSplitBlock({
 			style={bracketShift.style}
 		>
 			{/* The header row carries the split's own verbs, mirroring the strip's
-			    split bracket — orientation, layout presets, equalize, unsplit —
+			    split bracket, orientation, layout presets, equalize, unsplit,
 			    so the vertical layout is not a second-class surface. */}
 			<ContextMenu>
 				<ContextMenuTrigger>

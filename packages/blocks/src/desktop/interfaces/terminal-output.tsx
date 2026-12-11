@@ -78,7 +78,7 @@ const SWATCHES = [
 	"bg-primary",
 	"bg-success",
 	"bg-destructive",
-	"bg-border",
+	"bg-track",
 ] as const;
 
 function SectionLabel({ children }: { children: string }) {

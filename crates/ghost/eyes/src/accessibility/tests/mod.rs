@@ -333,7 +333,7 @@ fn macos_axtree_new_ok() {
 #[cfg(target_os = "macos")]
 #[test]
 fn macos_list_apps_shape() {
-    // Reads NSWorkspace.runningApplications — not TCC-gated, no prompt.
+    // Reads NSWorkspace.runningApplications: not TCC-gated, no prompt.
     let tree = MacOSAXTree::new().unwrap();
     let apps = rt().block_on(async { tree.list_apps().await });
     // May be empty in a headless session; when populated every entry must
@@ -349,7 +349,7 @@ fn macos_list_apps_shape() {
 #[cfg(target_os = "macos")]
 #[test]
 fn macos_element_at_does_not_panic() {
-    // `element_at` runs `walk_element`/`walk_ax_element` at depth 0..1 only —
+    // `element_at` runs `walk_element`/`walk_ax_element` at depth 0..1 only,
     // bounded, and a plain AX query returns an error (never a TCC prompt)
     // when Accessibility is not granted. Some or None are both valid.
     let tree = MacOSAXTree::new().unwrap();
@@ -362,6 +362,6 @@ fn macos_element_at_does_not_panic() {
 #[cfg(target_os = "macos")]
 #[test]
 fn accessibility_granted_returns_without_prompt() {
-    // Pure checker (no kAXTrustedCheckOptionPrompt) — safe to call.
+    // Pure checker (no kAXTrustedCheckOptionPrompt), safe to call.
     let _granted: bool = accessibility_granted();
 }

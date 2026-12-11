@@ -223,14 +223,14 @@ function AllPlansTable({
 	const locale = useOptionalI18n()?.locale;
 	return (
 		<details
-			className="group mt-4 rounded-2xl bg-card px-5 py-2"
+			className="group motion-details mt-4 rounded-2xl bg-card px-5 py-2"
 			data-testid="pricing-credit-estimates-all-plans"
 		>
 			<summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-4 rounded-sm font-medium text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
 				Compare all plans
 				<ChevronDown
 					aria-hidden="true"
-					className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+					className="size-4 shrink-0 text-muted-foreground transition-transform duration-(--spring-chevron-dur) ease-(--spring-chevron) group-open:rotate-180 motion-reduce:transition-none"
 				/>
 			</summary>
 			<div className="overflow-x-auto pb-3">

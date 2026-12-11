@@ -5,8 +5,8 @@
 //! serialized `traceparent`/`tracestate` pairs down through a task-local
 //! ([`scope`]) and the provider send helpers stamp them onto the upstream request
 //! ([`apply`], and `ChatOptions::extra_headers` for the GenAI SDK path). The same
-//! scope records what the span cannot otherwise know — the upstream host/port and
-//! HTTP status — so `server.address`, `server.port` and
+//! scope records what the span cannot otherwise know, the upstream host/port and
+//! HTTP status, so `server.address`, `server.port` and
 //! `http.response.status_code` describe the request that actually went out.
 //!
 //! Outside a scope, or with an empty header set (export consent off → the

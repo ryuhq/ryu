@@ -1,7 +1,7 @@
 //! Apple Foundation Models via [apfel](https://github.com/Arthur-Ficial/apfel).
 //!
 //! apfel is a Swift CLI that exposes Apple's on-device `SystemLanguageModel`
-//! (Apple Intelligence) as an **OpenAI-compatible HTTP server** — `apfel --serve`
+//! (Apple Intelligence) as an **OpenAI-compatible HTTP server**, `apfel --serve`
 //! serves `http://127.0.0.1:<port>/v1` and reports a single model,
 //! `apple-foundationmodel`. That makes it a drop-in *local engine* for Ryu: the
 //! gateway's `local` provider forwards to it exactly like llama.cpp/Ollama, so
@@ -12,14 +12,14 @@
 //! adopt it; otherwise we PATH-resolve/`brew install` apfel and spawn
 //! `apfel --serve --port <port>`.
 //! Apple FM is a built-in OS model, so there is never a weight file to fetch or a
-//! per-model launch flag to pass — one process serves the one model.
+//! per-model launch flag to pass, one process serves the one model.
 //!
-//! Placement (CLAUDE.md §1 Core-vs-Gateway): this is **Core** — it decides *what
+//! Placement (CLAUDE.md §1 Core-vs-Gateway): this is **Core**, it decides *what
 //! runs* (which local engine renders a turn). Governance of the resulting model
 //! call stays in the Gateway.
 //!
 //! Port note: apfel's default `:11434` is Ollama's port, and an adopted external
-//! Ollama daemon keeps running while apfel is resident — apfel's bind would fail
+//! Ollama daemon keeps running while apfel is resident, apfel's bind would fail
 //! while a TCP check passed, sending "Apple FM" chat to Ollama. Ryu therefore
 //! launches apfel on its own profile-aware port ([`apfel_port`], via the
 //! documented `--port`/`--host` flags in apfel's `docs/cli-reference.md`) and only
@@ -29,7 +29,7 @@ pub mod installer;
 
 /// The single model id apfel serves (Apple's on-device Foundation Model). apfel
 /// validates the request's `model` field against this exact id, so Ryu must send
-/// it verbatim — unlike llama.cpp/Ollama, which ignore the field. The gateway
+/// it verbatim, unlike llama.cpp/Ollama, which ignore the field. The gateway
 /// router maps this id to the `local` provider; Pi advertises + sends it.
 pub const APPLE_FM_MODEL_ID: &str = "apple-foundationmodel";
 
@@ -191,7 +191,7 @@ impl Sidecar for ApfelManager {
             // `--serve` starts the OpenAI-compat server; `--permissive` relaxes
             // Apple's guardrails so benign agent prompts aren't refused as
             // false-positives. apfel binds loopback only, so no auth token is
-            // needed — same posture as llama.cpp/Ollama.
+            // needed, same posture as llama.cpp/Ollama.
             let launch = super::engine_launch_config("apfel").await;
             let args = serve_args(port, &launch);
             readiness::ensure_port_free("apfel", port).await?;
@@ -202,7 +202,7 @@ impl Sidecar for ApfelManager {
 
             // Wait up to 60 s for the spawned apfel to answer `/health` and list
             // the Apple FM model. Apple FM is resident on the device, so startup
-            // is model warmup, not a download — 60 s is generous headroom.
+            // is model warmup, not a download, 60 s is generous headroom.
             let probe = readiness::ReadyProbe {
                 engine: "apfel",
                 port,

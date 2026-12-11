@@ -1,6 +1,6 @@
 // Ambient declarations so this app's tsc can type-check the Lanyard source it
 // imports from @ryu/ui. Bun symlinks workspace packages as source, so those
-// .tsx files enter this program — but their colocated .d.ts siblings do not, so
+// .tsx files enter this program, but their colocated .d.ts siblings do not, so
 // the asset imports and the meshline JSX intrinsics are unknown here without
 // this file.
 //

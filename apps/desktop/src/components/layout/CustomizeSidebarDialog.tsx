@@ -199,9 +199,9 @@ function reorder<T extends string>(order: T[], dragging: T, target: T): T[] {
 /**
  * "Customize sidebar" dialog: the one place that lists every section and button,
  * including the ones currently hidden from the sidebar. The list reads in the same
- * top-to-bottom order as the sidebar itself — the fixed top chrome (logo, node
+ * top-to-bottom order as the sidebar itself, the fixed top chrome (logo, node
  * selector), then the reorderable top buttons, then the reorderable content
- * sections, then the fixed bottom buttons (account, downloads, settings) — so a
+ * sections, then the fixed bottom buttons (account, downloads, settings), so a
  * row's position here maps to where it sits on screen. Top buttons and sections
  * each reorder by drag (mirroring the sidebar's own drag-to-reorder); every row
  * toggles show/hide. A single `onReorder`/`onReorderChrome` is the only writer for

@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/spaces/:id/retrieval-mode` — change an existing Space's retrieval mode.
+/// `POST /api/spaces/:id/retrieval-mode`: change an existing Space's retrieval mode.
 ///
 /// **The switch is not a metadata edit, and this route does not pretend it is.**
 /// Graph extraction is gated on the mode at ingest, so a Space built in vector mode
@@ -15,7 +15,7 @@ use crate::server::*;
 /// the committed `change` (`chunks_scanned`, `graph_nodes`, `graph_edges`) rather
 /// than treating acceptance as completion.
 ///
-/// A rebuild is *possible* at all — without re-embedding — because entity
+/// A rebuild is *possible* at all (without re-embedding) because entity
 /// extraction is deterministic offline co-occurrence: no embedder, no model call,
 /// no network, so the graph is a pure function of the chunk text already on disk.
 /// Chunk *vectors* are never touched, which is why toggling back and forth is safe.
@@ -25,8 +25,8 @@ use crate::server::*;
 /// # This is a long operation with bounded staging and cooperative cancellation.
 ///
 /// The doc here used to call the rebuild "affordable inline". Both halves were
-/// wrong. It is not inline — the store runs the work on a blocking worker because
-/// it is not affordable on a runtime worker — and "affordable" was asserted, never
+/// wrong. It is not inline, the store runs the work on a blocking worker because
+/// it is not affordable on a runtime worker, and "affordable" was asserted, never
 /// measured. The HTTP path stages 32 chunks per transaction and atomically swaps
 /// the completed graph after validating the source snapshot.
 /// What the measurement found:
@@ -35,7 +35,7 @@ use crate::server::*;
 ///   `O(chunks × entities²)`. Ordinary English prose yields ≈57 distinct entities
 ///   per ~1,000-character chunk, and each chunk emits `n·(n−1)` directed edge rows.
 /// - Entities per chunk are bounded by the chunk size; **chunk count is not
-///   bounded** — it is whatever the Space happens to hold, and this route hands
+///   bounded**, it is whatever the Space happens to hold, and this route hands
 ///   over every chunk in it from one click.
 /// - On an on-disk db (what a real Space is) that lands at tens of seconds to
 ///   minutes for a Space in the low thousands of chunks, and per-chunk cost *rises*
@@ -50,7 +50,7 @@ use crate::server::*;
 ///
 /// - **A no-op re-assert is not a no-op.** Posting `"graph"` to a Space that is
 ///   already `"graph"` returns `changed: false` and still performs a *full*
-///   rebuild — that is the only graph-repair path there is. It is frequently the
+///   rebuild, that is the only graph-repair path there is. It is frequently the
 ///   most expensive call this endpoint makes, so rendering `changed: false` as
 ///   "nothing happened" misinforms the user.
 /// - **The connection is unavailable only during each bounded batch and final swap.**
@@ -61,8 +61,8 @@ use crate::server::*;
 ///
 /// Switching to `"vector"` drops the graph rows instead (nothing maintains them in
 /// vector mode, so keeping them would leave a graph that rots as documents change).
-/// That direction skips the chunk scan and the fan-out entirely — it is two
-/// `DELETE`s — but it is not instant either, and nobody has measured it: the rows it
+/// That direction skips the chunk scan and the fan-out entirely, it is two
+/// `DELETE`s, but it is not instant either, and nobody has measured it: the rows it
 /// deletes are the millions the rebuild wrote, plus their two indexes. Assume the
 /// same "long operation" contract above; it is merely the cheaper of the two
 /// directions, not a cheap one.
@@ -97,7 +97,7 @@ pub(in crate::server) async fn set_retrieval_mode(
         );
     }
     // Per-resource ACL: changing retrieval mode rewrites THIS space's graph, so it
-    // is a write on this resource — not merely a caller who holds `space.write`
+    // is a write on this resource, not merely a caller who holds `space.write`
     // somewhere. Same gate as `set_space_icon`/`delete_space`; without it a member
     // of a bound node could re-mode a colleague's private Space.
     if let Err(resp) = require_resource_write(
@@ -114,7 +114,7 @@ pub(in crate::server) async fn set_retrieval_mode(
         );
     };
     // Strict parse: unlike creation there is no node-wide default to fall back to
-    // here — the Space already has a mode, and quietly leaving it alone (or quietly
+    // here, the Space already has a mode, and quietly leaving it alone (or quietly
     // resetting it to vector) on a typo is exactly the silent-no-op this route was
     // added to eliminate.
     let Some(mode) = spaces::RetrievalMode::parse(requested) else {
@@ -153,7 +153,7 @@ pub(in crate::server) struct RetrievalModeStatusQuery {
     pub(in crate::server) job_id: String,
 }
 
-/// `GET /api/spaces/:id/retrieval-mode/status` — progress and terminal outcome
+/// `GET /api/spaces/:id/retrieval-mode/status`: progress and terminal outcome
 /// for the requested mode rebuild. A cancelled job leaves the old mode and graph in
 /// place because the worker rolls back its single transaction.
 #[utoipa::path(
@@ -206,7 +206,7 @@ pub(in crate::server) struct CancelRetrievalModeBody {
     pub(in crate::server) job_id: String,
 }
 
-/// `POST /api/spaces/:id/retrieval-mode/cancel` — request cooperative
+/// `POST /api/spaces/:id/retrieval-mode/cancel`: request cooperative
 /// cancellation. The worker stops at a chunk boundary and rolls back.
 #[utoipa::path(
     post,
@@ -251,18 +251,18 @@ pub(in crate::server) async fn cancel_retrieval_mode(
     Json(json!({ "cancelled": cancelled })).into_response()
 }
 
-/// `GET /api/spaces/:id/documents` — the Space's documents, each **file** row
+/// `GET /api/spaces/:id/documents`: the Space's documents, each **file** row
 /// carrying its content-extraction state under `index`.
 ///
-/// The `index` object is `FileIndexRecord::to_json` — byte-identical to what the
+/// The `index` object is `FileIndexRecord::to_json`, byte-identical to what the
 /// create responses and `…/documents/:doc_id/index` return, so a client needs one
 /// reader for all three. It is attached **only** to `kind = 'file'` rows: a page,
 /// database or whiteboard is re-chunked from its own source on every save, so the
 /// question does not apply to it and answering anyway would be a fresh overclaim.
 ///
 /// Joined in one pass ([`crate::space_file_index::attach_index_states`]) rather than
-/// left to the client. It is a two-store join — the rows come from `ryu-spaces`, the
-/// state from Core's own `space-file-index.db` — and the desktop was paying one HTTP
+/// left to the client. It is a two-store join, the rows come from `ryu-spaces`, the
+/// state from Core's own `space-file-index.db`, and the desktop was paying one HTTP
 /// request per file row to render a searchability badge, against a Space (Uploads)
 /// whose length is bounded by nothing.
 ///
@@ -307,7 +307,7 @@ pub(in crate::server) async fn list_documents(
             // and must not grow one (the crate has zero dependency on `apps/core`,
             // which is what keeps parser provenance out of its schema). A failure to
             // serialize the rows is not survivable, but it is also not a reason to
-            // lose the list — fall back to the undecorated payload.
+            // lose the list, fall back to the undecorated payload.
             let mut rows = match serde_json::to_value(&documents) {
                 Ok(serde_json::Value::Array(rows)) => rows,
                 other => {

@@ -50,7 +50,7 @@ export function useUniversalPickerGrants() {
 		return index;
 	}, [grantPools]);
 
-	// The user's FREE CREDIT — every grant summed, nearest expiry, and the
+	// The user's FREE CREDIT, every grant summed, nearest expiry, and the
 	// models those grants' pools pay for (separate pools). It is spent
 	// automatically (first) on the Ryu Router models its pool serves, so it is
 	// one figure on the Ryu Router row; only the Free tag follows the pools.

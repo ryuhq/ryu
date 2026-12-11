@@ -14,7 +14,7 @@ impl Channel for TelegramChannel {
     }
 
     /// Telegram does all of it. `streaming` declares that the platform has a
-    /// draft surface — see [`Channel::send_draft`] for what Ryu can currently
+    /// draft surface, see [`Channel::send_draft`] for what Ryu can currently
     /// put in it.
     fn caps(&self) -> ChannelCaps {
         ChannelCaps {
@@ -36,7 +36,7 @@ impl Channel for TelegramChannel {
     }
 
     /// Plain-text reply. A guest key is answered through `answerGuestQuery`
-    /// instead — that is a different outbound path, not a different chat.
+    /// instead, that is a different outbound path, not a different chat.
     ///
     /// Telegram caps `sendMessage` at 4096 characters. Split on line boundaries
     /// first, then hard-split a single oversized line so a long agent answer is
@@ -98,8 +98,8 @@ impl Channel for TelegramChannel {
     /// Rich-text reply: `sendRichMessage` with `rich_message = { markdown }`.
     ///
     /// Agent replies are already markdown, so this is the cheap correct mapping.
-    /// Any rejection — an older Bot API server that has no such method, a chat
-    /// that refuses rich messages — falls back to plain text for the chunk that
+    /// Any rejection: an older Bot API server that has no such method, a chat
+    /// that refuses rich messages, falls back to plain text for the chunk that
     /// failed and every chunk after it: the reply matters more than its
     /// formatting, and chunks already delivered are never resent.
     async fn send_rich(&self, chat_id: &str, markdown: &str) -> anyhow::Result<()> {
@@ -114,8 +114,8 @@ impl Channel for TelegramChannel {
     ///
     /// **What this is not:** token streaming. Core's `/api/channels/run` is a
     /// single non-streaming request, so there is no partial output to animate.
-    /// What the caller gets is the documented empty-text draft — Telegram renders
-    /// it as "Thinking…" — held while the agent works, and then replaced by the
+    /// What the caller gets is the documented empty-text draft, Telegram renders
+    /// it as "Thinking…", held while the agent works, and then replaced by the
     /// real reply from [`handle_turn`]. The `partial` argument is honoured for
     /// the day the Core seam grows a streaming variant; until then it is empty.
     async fn send_draft(&self, chat_id: &str, draft_id: i64, partial: &str) -> anyhow::Result<()> {
@@ -139,7 +139,7 @@ impl Channel for TelegramChannel {
         Ok(())
     }
 
-    /// `sendChatAction` — the status lasts at most 5 seconds and is cleared the
+    /// `sendChatAction`: the status lasts at most 5 seconds and is cleared the
     /// moment the bot's message lands, so [`crate::keep_typing`] re-asserts it on
     /// [`Self::typing_interval`]. Channel chats do not support it; the resulting
     /// `ok: false` stops the keepalive for that turn rather than looping.
@@ -156,7 +156,7 @@ impl Channel for TelegramChannel {
     /// Send Core's synthesized WAV.
     ///
     /// `sendVoice` accepts only OGG/OPUS, MP3 or M4A, so a WAV must go out as an
-    /// audio attachment — which is why [`media::wav_delivery`] returns
+    /// audio attachment, which is why [`media::wav_delivery`] returns
     /// [`VoiceDelivery::AudioFile`] for this platform. The `VoiceNote` arm is
     /// kept for the day an encoder makes a real voice bubble possible.
     async fn send_voice(
@@ -260,8 +260,8 @@ impl Channel for TelegramChannel {
     /// per catalog language (`language_code`). An EMPTY list leaves the
     /// published menu untouched rather than clearing it with `deleteMyCommands`.
     ///
-    /// The instinct is the other way round — a stale menu advertises commands that
-    /// no longer exist — but an empty list here is ambiguous: [`commands::fetch`]
+    /// The instinct is the other way round, a stale menu advertises commands that
+    /// no longer exist, but an empty list here is ambiguous: [`commands::fetch`]
     /// returns an empty vec both when Core genuinely publishes nothing AND when it
     /// could not be reached, answered non-2xx, or returned a body that did not
     /// parse. The gateway refreshes the menu once at connect, which is exactly when
@@ -313,7 +313,7 @@ impl Channel for TelegramChannel {
             }
         }
         // Every field is attempted before reporting, so one rejection does not
-        // cost the other two — but the caller is still told, rather than being
+        // cost the other two, but the caller is still told, rather than being
         // handed an Ok that means "check the logs".
         if !failed.is_empty() {
             anyhow::bail!("telegram profile fields rejected: {}", failed.join(", "));
@@ -321,7 +321,7 @@ impl Channel for TelegramChannel {
         Ok(())
     }
 
-    /// The topic is already packed into the conversation key by the run loop —
+    /// The topic is already packed into the conversation key by the run loop,
     /// Telegram topics are created by users, not by bots, so there is nothing to
     /// open here.
     async fn open_thread(&self, chat_id: &str, _message: &InboundMessage) -> String {
@@ -385,7 +385,7 @@ impl Channel for TelegramChannel {
         loop {
             match self.get_updates(offset).await {
                 Ok(updates) => {
-                    // A successful poll means the bot is live — heartbeat online.
+                    // A successful poll means the bot is live, heartbeat online.
                     if let Some(reporter) = &self.runtime.status {
                         reporter.online().await;
                     }
@@ -397,7 +397,7 @@ impl Channel for TelegramChannel {
                 // A rejected token is terminal for THIS adapter: the token is
                 // baked into `api_base`, so recovery means a new adapter built
                 // from a new token. Return so the host's supervisor can refresh
-                // and respawn — backing off here would poll 401 forever while
+                // and respawn, backing off here would poll 401 forever while
                 // the bot sits deaf.
                 Err(err) if is_token_rejected(&err) => {
                     warn!("telegram token rejected (401); stopping this adapter so the host can refresh it");

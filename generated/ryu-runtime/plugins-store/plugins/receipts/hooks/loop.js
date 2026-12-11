@@ -5,16 +5,16 @@
 // This file is a FRAGMENT, not an ES module: Core splices it into an async IIFE
 // (apps/core/src/plugin_host/hook_program.rs `build_hook_program`) and it `return`s a hook
 // directive. That is why a top-level `return` is correct here, and why
-// plugins-store/*/*/hooks is excluded from Biome — a module parser rejects it.
+// plugins-store/*/*/hooks is excluded from Biome, a module parser rejects it.
 //
 // The loop is `proof`'s visual sibling. `proof` re-reads the workspace; this one
-// demands a durable artifact — a screenshot or a screen recording written to disk —
+// demands a durable artifact, a screenshot or a screen recording written to disk,
 // and hands it to an INDEPENDENT verifier agent that judges what it can SEE.
 //
 // Two facts about the sandbox shape the whole design:
 //   1. The hook has no HTTP and no callTool. It cannot capture anything itself, so
 //      the capture is instructed and the artifact must arrive as an absolute PATH
-//      printed in the turn text — `ctx.transcript` carries text only, so an inline
+//      printed in the turn text, `ctx.transcript` carries text only, so an inline
 //      image part returned by a screenshot tool would be invisible here.
 //   2. `host.runAgent` with an `agent_id` runs the REAL chat path (see
 //      workflow/delegation.rs `call_sub_agent`: the preset is metadata on that
@@ -103,7 +103,7 @@ if (rounds >= maxRounds) {
 	};
 }
 
-// ── evidence extraction (model-authored text — bound it) ─────────────────────
+// ── evidence extraction (model-authored text, bound it) ─────────────────────
 const kind = await evidenceKind();
 const lastAssistant = rev.find((m) => m.role === "assistant");
 const claim = (lastAssistant && lastAssistant.content) || "";
@@ -336,7 +336,7 @@ function captureBrief(kind) {
 		"- End your reply with one line per artifact, as the last lines of the message, " +
 		"each of the form `EVIDENCE:` followed by the path:\n" +
 		// Deliberately extension-less. This brief is injected back into the turn as a
-		// `continue` directive, and models echo their instructions — a placeholder that
+		// `continue` directive, and models echo their instructions, a placeholder that
 		// looked like a real media path would be re-extracted next turn as a phantom
 		// artifact, burning a verifier round on a file that never existed.
 		"  EVIDENCE: <absolute path to the captured file>\n" +

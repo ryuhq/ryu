@@ -23,8 +23,8 @@ describe("the modality editor is wired into the routing card", () => {
 		// `config` is null while the fetch is in flight AND whenever the gateway is
 		// unreachable (the fetch effect returns early on `!reachable`). Folding
 		// either into `served === false` would render the "this gateway does not
-		// report its modality map" warning — an accusation that a healthy, current
-		// node is about to drop a hand-written `[routing.modality_map]` — on every
+		// report its modality map" warning, an accusation that a healthy, current
+		// node is about to drop a hand-written `[routing.modality_map]`, on every
 		// dialog open. The ternary keeps the three states apart and the render site
 		// drops the whole block for the null one.
 		expect(gatewayDialogTsx).toContain(
@@ -38,7 +38,7 @@ describe("the modality editor is wired into the routing card", () => {
 	it("offers the node's UNFILTERED provider list, not the ProviderKind subset", () => {
 		// The crossed-unit defect this row set had to avoid. `RoutingCard` derives
 		// `providers` as `configuredProviders.filter((p) => p in PROVIDER_LABELS)`,
-		// and `PROVIDER_LABELS` is `Record<ProviderKind, string>` — a union that has
+		// and `PROVIDER_LABELS` is `Record<ProviderKind, string>`, a union that has
 		// no `modal` / `replicate` / `fal`. Passing that filtered list here would
 		// have shipped an editor that cannot select the providers it exists to
 		// select. It must receive `configuredProviders` itself.

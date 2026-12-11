@@ -1,7 +1,7 @@
 // Applies a ThemeVariant to the DOM by writing CSS custom properties on
 // <html>. Shared by every Ryu surface so a preset renders identically wherever
 // it is applied. Browser-only (touches `document`), but free of any storage
-// concern — callers pass contrast/radius in.
+// concern, callers pass contrast/radius in.
 
 import type { ThemeVariant } from "./presets.ts";
 

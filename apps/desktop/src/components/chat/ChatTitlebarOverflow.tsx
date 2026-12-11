@@ -21,7 +21,6 @@ import {
 	DropdownMenuTrigger,
 } from "@ryu/ui/components/dropdown-menu.tsx";
 import { formatCount } from "@ryu/ui/lib/number-format.ts";
-import { notePinnedSummaryToggle } from "@/src/components/panels/pinned-summary/pinned-summary-open-request.ts";
 
 export interface ChatTitlebarOverflowProps {
 	/** Tools the thread's agent can call; listed in a submenu when non-empty. */
@@ -67,7 +66,7 @@ export function ChatTitlebarOverflow({
 				render={
 					<Button
 						aria-label="More chat actions"
-						size="icon-sm"
+						size="icon"
 						title="More"
 						type="button"
 						variant="ghost-muted"
@@ -115,12 +114,7 @@ export function ChatTitlebarOverflow({
 				{hasViewItems ? (
 					<DropdownMenuGroup>
 						{onTogglePinnedSummary ? (
-							<DropdownMenuItem
-								onClick={() => {
-									notePinnedSummaryToggle(pinnedSummaryOpen);
-									onTogglePinnedSummary();
-								}}
-							>
+							<DropdownMenuItem onClick={onTogglePinnedSummary}>
 								<HugeiconsIcon className="size-4" icon={PinIcon} />
 								{pinnedSummaryOpen
 									? "Hide pinned summary"

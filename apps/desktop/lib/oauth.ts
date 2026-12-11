@@ -10,7 +10,7 @@ import {
 } from "./device-limit-error.ts";
 import { localizeDevVerificationUrl } from "./device-verification-url.ts";
 
-// Device Authorization Grant (RFC 8628) run DIRECTLY against Better Auth — no
+// Device Authorization Grant (RFC 8628) run DIRECTLY against Better Auth, no
 // Core broker. Sign-in must work with no local node running (desktop dev) and
 // with no hosted "shell Core" (webapp), so the browser/webview talks to the
 // auth backend itself, exactly like apps/extension/lib/oauth.ts. Core is only
@@ -182,7 +182,7 @@ export function pollAuthStatus(
 				body = await res.json();
 				data = deviceTokenResponseSchema.parse(body);
 			} catch {
-				// Transient network error — keep polling until the deadline.
+				// Transient network error: keep polling until the deadline.
 				continue;
 			}
 

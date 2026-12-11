@@ -55,6 +55,32 @@ function withLogicalEdges(markup: string) {
 	);
 }
 
+// The archive predates the shared controls' move from the pill corner to the
+// 8px corner; the corner is the only radius that changed.
+function withCurrentCorner(markup: string) {
+	return markup.replace(
+		/class="([^"]*)"/g,
+		(_attribute, classes: string) =>
+			`class="${classes
+				.split(" ")
+				.map((value) => (value === "rounded-3xl" ? "rounded-lg" : value))
+				.join(" ")}"`
+	);
+}
+
+// The archive predates the move from Lucide to Hugeicons glyphs: the chevron
+// is drawn differently, so only its sizing and tone classes are compared.
+function withGlyphClassesOnly(markup: string) {
+	return markup.replace(
+		/<svg\b[^>]*?\bclass="([^"]*)"[^>]*>.*?<\/svg>/gs,
+		(_glyph, classes: string) =>
+			`<svg class="${classes
+				.split(" ")
+				.filter((value) => !value.startsWith("lucide"))
+				.join(" ")}"></svg>`
+	);
+}
+
 // Archived native markup records the pre-migration caller treatment; fixtures
 // never restyle current primitives to manufacture their expected appearance.
 it("preserves the native segmented group's exact default-size and pressed-state markup", () => {
@@ -78,10 +104,9 @@ it("preserves the native segmented group's exact default-size and pressed-state 
 		);
 		expect(normalizeUtilityOrder(current)).toBe(
 			normalizeUtilityOrder(
-				withLogicalEdges(withoutRetiredCorners(markup)).replaceAll(
-					"focus-visible:ring-[3px]",
-					"focus-visible:ring-3"
-				)
+				withLogicalEdges(
+					withCurrentCorner(withoutRetiredCorners(markup))
+				).replaceAll("focus-visible:ring-[3px]", "focus-visible:ring-3")
 			)
 		);
 	}
@@ -117,7 +142,9 @@ it("preserves select native sizing and font treatment when replacing its real sh
 				{triggers[index]}
 			</Select>
 		);
-		expect(normalizeUtilityOrder(current)).toBe(normalizeUtilityOrder(markup));
+		expect(normalizeUtilityOrder(withGlyphClassesOnly(current))).toBe(
+			normalizeUtilityOrder(withGlyphClassesOnly(withCurrentCorner(markup)))
+		);
 		expect(current).toContain('data-size="default"');
 	}
 });

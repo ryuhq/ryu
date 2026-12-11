@@ -263,7 +263,7 @@ pub async fn ensure_unified_installed(app: &AppHandle) -> Result<PathBuf, String
 }
 
 /// Ensure `ryu-gateway` is installed, downloading it if absent. Skips the download
-/// when it already resolves. **Required** sidecar — the caller awaits this *before*
+/// when it already resolves. **Required** sidecar, the caller awaits this *before*
 /// starting Core (Core spawns the gateway at boot) and logs a loud warning on
 /// failure, but the app still opens (degraded chat beats no app).
 pub async fn ensure_gateway_installed(app: &AppHandle) -> Result<PathBuf, String> {

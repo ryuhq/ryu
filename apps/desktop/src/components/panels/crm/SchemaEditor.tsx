@@ -1,4 +1,4 @@
-// The schema editor — the thing that makes Harbor a CRM you shape rather than a
+// The schema editor: the thing that makes Harbor a CRM you shape rather than a
 // CRM you accept.
 //
 // Everything else in this panel READS the schema; this is the one surface that
@@ -9,7 +9,7 @@
 // Two guards are deliberate and visible rather than silent:
 //
 //   * System fields and standard objects cannot be deleted or retyped. The store
-//     enforces this too — this UI just does not offer the affordance, so the user
+//     enforces this too, this UI just does not offer the affordance, so the user
 //     never discovers the rule by hitting an error.
 //   * Changing a select field's options is an edit to data other rows point AT.
 //     Removing an option that records still hold is the destructive case, so the
@@ -43,7 +43,7 @@ export function SchemaEditor({
 	client: CrmClient;
 	/** Every object, so a relation field can pick its target. */
 	objects: ObjectWithFields[];
-	/** Refetch the schema — the whole panel reads it, so a write here invalidates
+	/** Refetch the schema: the whole panel reads it, so a write here invalidates
 	 *  the rail, the grid's columns and the board's groups all at once. */
 	onChanged: () => void;
 	subject: ObjectWithFields;

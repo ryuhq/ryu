@@ -83,7 +83,7 @@ async fn list_visible_scopes_user_facts_per_owner_on_bound_node() {
         "node-scope memory is shared"
     );
 
-    // Alice (bound node): her own + shared, not Bob's — no lockout on her data.
+    // Alice (bound node): her own + shared, not Bob's, no lockout on her data.
     let alice = store
         .list_visible(&filter, MemoryVisibility::for_caller(Some("alice"), true))
         .await
@@ -93,7 +93,7 @@ async fn list_visible_scopes_user_facts_per_owner_on_bound_node() {
     assert!(alice_contents.contains(&"shared org policy"));
     assert!(!alice_contents.contains(&"bob private secret"));
 
-    // UNBOUND node: byte-identical — every fact visible regardless of owner.
+    // UNBOUND node: byte-identical: every fact visible regardless of owner.
     let unbound = store
         .list_visible(&filter, MemoryVisibility::unrestricted())
         .await

@@ -146,7 +146,7 @@ export function RowList({
 	const theme = useTheme();
 	// Window the rows to the measured space so the selection stays visible
 	// without a focus-capturing scrollbox (which would fight the shell for arrow
-	// keys) — the same windowing the built-in list surfaces use.
+	// keys), the same windowing the built-in list surfaces use.
 	const linesPerRow = rows.some((row) => row.subtitle && !row.cells) ? 2 : 1;
 	const { start, end, onSizeChange } = useListWindow({
 		count: rows.length,
@@ -291,7 +291,7 @@ export function CommandRow({
 	);
 }
 
-/** Body of a kind that has no rows and no fields — rendered inline so the outer
+/** Body of a kind that has no rows and no fields, rendered inline so the outer
  *  component stays a single switch over the discriminant. */
 export function StaticBody({ spec }: { spec: ViewSpec }) {
 	const theme = useTheme();
@@ -354,7 +354,7 @@ export function StaticBody({ spec }: { spec: ViewSpec }) {
 
 /**
  * The readable degrade for a spec this shell cannot draw. Two ways in, one line out:
- *  - an UNKNOWN `view` kind — Core forwards new kinds verbatim so a newer app can
+ *  - an UNKNOWN `view` kind, Core forwards new kinds verbatim so a newer app can
  *    target an older shell, and saying so plainly beats rendering nothing;
  *  - a KNOWN kind missing the collection it is made of (`list-detail` with no
  *    `items`, `data-table` with no `columns`, …). The `spec` is opaque to Core, so

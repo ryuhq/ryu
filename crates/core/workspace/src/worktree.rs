@@ -220,7 +220,7 @@ impl WorktreeGuard {
 /// Remove a worktree directory and its branch; called from `Drop`.
 ///
 /// Uses synchronous `std::process::Command` so it is usable inside `Drop`.
-/// Logs warnings on failure — errors here are non-fatal since the git
+/// Logs warnings on failure, errors here are non-fatal since the git
 /// repository is still valid; the caller can run `git worktree prune` manually.
 fn remove_worktree_sync(repo_root: &Path, worktree_path: &Path, branch: &str) {
     let rm = git_command(&["worktree", "remove", "--force"])
@@ -311,7 +311,7 @@ fn run_environment_script(
 }
 
 /// Detect whether `path` is inside a git repository. Used to gate worktree
-/// isolation — non-repo directories fall back to the plain cwd path.
+/// isolation, non-repo directories fall back to the plain cwd path.
 pub fn is_git_repo(path: &Path) -> bool {
     git_command(&["-C"])
         .arg(path)

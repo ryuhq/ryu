@@ -13,5 +13,9 @@
 	> div
 	> [data-chat-transcript]
 	> output[data-chat-loading] {
-	padding-top: var(--ryu-titlebar-inset, 3rem);
+	/* The pinned summary card (pinned-summary-slot.tsx) sits over the top of
+	   the chat column; its height joins the inset so it never covers a message. */
+	padding-top: calc(
+		var(--ryu-titlebar-inset, 3rem) + var(--ryu-pinned-summary-inset, 0px)
+	);
 }

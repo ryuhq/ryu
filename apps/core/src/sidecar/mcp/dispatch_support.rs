@@ -143,7 +143,7 @@ pub(super) fn gate_manifest_run_names(
 ///
 /// The env layers, in order: the shim-prepended `PATH` + `RYU_CORE_PORT`
 /// (`cli_shims::inject_shim_env`) and the per-plugin `RYU_EXT_TOKEN` +
-/// `RYU_EXT_PLUGIN_ID` (`ext_proxy::ext_token`) — the same three vars a native
+/// `RYU_EXT_PLUGIN_ID` (`ext_proxy::ext_token`), the same three vars a native
 /// sidecar receives at spawn. These are handed to the backend as `extra_env` and
 /// applied AFTER the secret-key scrub, so the freshly-minted token is delivered
 /// rather than stripped (the scrubber blocks LEAKING Core's inherited secrets, not

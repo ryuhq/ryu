@@ -7,7 +7,7 @@
 // A fourth failure this file now guards, and the one that shipped: reporting an
 // agent's TOOL access from its EGRESS setting. The two gates were one preference
 // until `agent_routing`'s split, and their sets of "inert" agents are not merely
-// different — they are close to inverted (`acp:gemini` cannot be egress-routed
+// different, they are close to inverted (`acp:gemini` cannot be egress-routed
 // but takes the bridge; `acp:pi` can be egress-routed but can never take the
 // bridge). Any mirror that derives one from the other is wrong for both.
 
@@ -28,7 +28,7 @@ describe("the tool bridge's two terms, mirrored from Core", () => {
 	it("the transport term is the pi-acp substring test this file reproduces", () => {
 		// `runsPiAcp` in agent-egress.ts reconstructs this set from catalog data.
 		// If Core stops keying on the spawn command, the reconstruction is wrong
-		// in a way nothing else would catch — the desktop never sees a spawn cmd.
+		// in a way nothing else would catch, the desktop never sees a spawn cmd.
 		expect(
 			anchor(
 				ACP_TOOL_ACCESS_RS,
@@ -43,7 +43,7 @@ describe("the tool bridge's two terms, mirrored from Core", () => {
 	it("the preference term is ANDed with the transport term, transport first", () => {
 		// Order matters to the mirror: because the transport guard short-circuits,
 		// a pi-acp agent is answered WITHOUT consulting the preference at all. That
-		// is why this view shows those agents a state rather than a switch — the
+		// is why this view shows those agents a state rather than a switch, the
 		// switch would be settable and permanently inert.
 		expect(
 			anchor(
@@ -68,8 +68,8 @@ describe("the tool bridge's two terms, mirrored from Core", () => {
 
 	it("the flagship's tools come from a Pi extension, not from this switch", () => {
 		// The single most damaging thing this view could say is "the Ryu agent has
-		// no tools". It has them — via `ryu-mcp.ts` shipped into the MANAGED config
-		// dir — it just does not get them from the bridge.
+		// no tools". It has them, via `ryu-mcp.ts` shipped into the MANAGED config
+		// dir, it just does not get them from the bridge.
 		expect(anchor(PI_CONFIG_RS, "fn ensure_pi_mcp_extension")).toBe(PRESENT);
 		expect(anchor(PI_CONFIG_RS, "fn pi_mcp_extension_path() -> PathBuf")).toBe(
 			PRESENT
@@ -86,14 +86,14 @@ describe("the tool bridge's two terms, mirrored from Core", () => {
 		//
 		// Anchored on CODE, not on the doc comment that states it: `squeeze` strips
 		// `//` lines before matching, so a comment anchor would be matched against
-		// text that is never there — a test that passes on an empty haystack is the
+		// text that is never there, a test that passes on an empty haystack is the
 		// failure mode this file's helper exists to avoid.
 		//
 		// Two facts, together sufficient. (a) the extension is written under
 		// `config_dir()`, whose runtime admission helper defaults to Ryu's own
 		// `~/.ryu/runtimes/pi-agent` (an explicit managed-root override can change it);
 		// (b) the function that ships it runs only from the flagship
-		// spawn paths — both `ensure_managed_defaults()` call sites in the adapters
+		// spawn paths, both `ensure_managed_defaults()` call sites in the adapters
 		// are `ryu`-prefixed, and bare `acp:pi` (`pi_acp_cmd_gated`) is not among
 		// them.
 		expect(anchor(PI_CONFIG_RS, "ensure_pi_mcp_extension()?;")).toBe(PRESENT);
@@ -195,7 +195,7 @@ describe("the two gates are independent, in both directions", () => {
 
 describe("who has a tool control, which is NOT who has an egress control", () => {
 	it("an agent Core cannot egress-route still takes the bridge", () => {
-		// `acp:gemini` is `gateway_bypass: true` — no egress switch — yet its spawn
+		// `acp:gemini` is `gateway_bypass: true` (no egress switch) yet its spawn
 		// command is not pi-acp, so the bridge works fine. Deriving the tool column
 		// from `gatewayBypass` would strip tools from this agent for no reason.
 		const row = classify({ id: "acp:gemini", engine: "acp:gemini" });
@@ -241,7 +241,7 @@ describe("who has a tool control, which is NOT who has an egress control", () =>
 		// engine, so `engine: "ryu"` on a custom record is a thing a user can save.
 		// Core's flagship branch keys on the AGENT id (`agent_id == "ryu"`), which
 		// this record fails, so it resolves to the `ryu` registry entry's bare
-		// `pi_acp_cmd()` — pi-acp with no `PI_CODING_AGENT_DIR`, which is Core's
+		// `pi_acp_cmd()`, pi-acp with no `PI_CODING_AGENT_DIR`, which is Core's
 		// `RyuToolAccess::None`. Not `pi-extension`: the managed extension is only
 		// loaded by a Pi spawned against Ryu's own config dir.
 		const row = classify({ id: "agt_custom", engine: "ryu" });
@@ -258,7 +258,7 @@ describe("who has a tool control, which is NOT who has an egress control", () =>
 		// Core classifies this itself (`acp::RyuToolAccess`), served as
 		// `ryuToolAccess` on `GET /api/agents/:id/acp-config`. That endpoint SPAWNS
 		// the agent to probe it, so a list of every installed agent cannot call it
-		// — this file reconstructs the pure spawn-command part instead. These
+		// this file reconstructs the pure spawn-command part instead. These
 		// anchors are what keep the reconstruction honest: if Core's taxonomy
 		// changes, the mirror has to be revisited rather than quietly diverging.
 		expect(anchor(ACP_TOOL_ACCESS_RS, "pub enum RyuToolAccess")).toBe(PRESENT);

@@ -118,10 +118,10 @@ export function useChatAutoActions({
 
 	// Queued messages belong to the conversation they were typed in. Switching
 	// THIS TAB's conversation resets its useChat (status → "ready"), which would
-	// otherwise drain stale items into the new thread — clear on every switch
+	// otherwise drain stale items into the new thread, clear on every switch
 	// (mirrors the blockedMessages reset below).
 	// The tab-local `convId` is load-bearing. `clearQueue` is
-	// `useCallback(() => setQueue([]), [])` — a permanently stable identity — so
+	// `useCallback(() => setQueue([]), [])` (a permanently stable identity) so
 	// on its own this effect runs once at mount and NEVER on a thread switch.
 	// Never key this on the shared focused-tab `activeConversationId`: every chat
 	// tab stays mounted, so focusing another tab would discard this background
@@ -154,7 +154,7 @@ export function useChatAutoActions({
 
 	// Launchpad auto-send: when this tab was opened from the home composer with a
 	// user-typed prompt (`initialSubmit`), send it as soon as the composer would
-	// accept it — rather than only pre-filling the draft. The prompt + any staged
+	// accept it, rather than only pre-filling the draft. The prompt + any staged
 	// images (already seeded into `attachedImages`) go through the normal submit
 	// path, so they stream just as if typed here. Fires once; gated on the same
 	// `!composerBlocked && status === "ready"` a manual send needs, so a message
@@ -182,14 +182,14 @@ export function useChatAutoActions({
 		}
 		autoSubmitFired.current = true;
 		// Hand the seeded message to the SAME entry point a manual send uses.
-		// `submitNow` already routes every state safely — it sends when
+		// `submitNow` already routes every state safely, it sends when
 		// ready, ENQUEUES when the turn isn't ready yet (the queue drains on ready),
 		// and records into `blockedMessages` (visible error state) when the
 		// gateway/Core is down. The previous `if (composerBlocked || status !==
 		// "ready") return` guard dropped the message in exactly those two cases:
 		// the launchpad text is never placed in the composer (`seedDraft` is
 		// suppressed for `initialSubmit`), so a bailed effect made the message
-		// silently vanish after the redirect from the empty-tabs shell — the user
+		// silently vanish after the redirect from the empty-tabs shell, the user
 		// landed on an empty new chat with nothing sent.
 		submitNow({ role: "user", content });
 	}, [
@@ -305,13 +305,13 @@ export function useChatAutoActions({
 		setMessages,
 	]);
 
-	// Adopt the composer target from the conversation THIS TAB is on — once per
+	// Adopt the composer target from the conversation THIS TAB is on, once per
 	// conversation. Keyed on the tab-local `convId`, never on the shared
 	// focused-tab `activeConversationId`: every chat tab stays mounted, so the
 	// shared id made every background tab re-target itself onto the focused tab's
 	// agent. That is the "set opencode in one pane and Claude in another and both
-	// collapse onto whichever tab is active" bug, and — because the effect also
-	// listed `agentId` as a dependency — the reason picking a different agent
+	// collapse onto whichever tab is active" bug, and, because the effect also
+	// listed `agentId` as a dependency, the reason picking a different agent
 	// inside an existing thread snapped straight back to the thread's stored one.
 	// The pick is the user's; the conversation only seeds it.
 	const hydratedTargetConvRef = useRef<string | null>(null);
@@ -329,7 +329,7 @@ export function useChatAutoActions({
 		}
 		hydratedTargetConvRef.current = convId;
 		// An existing thread is agent-pinned (conversations carry an agentId, never
-		// a team) — drop any persistent team pick so the composer target matches
+		// a team), drop any persistent team pick so the composer target matches
 		// the thread instead of silently fanning out to a group.
 		setTeamId(null);
 		if (pinnedAgentId !== agentIdRef.current) {
@@ -343,8 +343,8 @@ export function useChatAutoActions({
 
 	// Last link in the seed chain: the node-wide default agent
 	// (`default-agent-selection`), which arrives asynchronously and so cannot sit
-	// in the `agentId` initializer. It only ever FILLS A HOLE — a composer that
-	// still has no agent at all — so a merged-view pin, a tab seed, the last-used
+	// in the `agentId` initializer. It only ever FILLS A HOLE, a composer that
+	// still has no agent at all, so a merged-view pin, a tab seed, the last-used
 	// hint, a conversation's pinned agent, or the user picking one while the
 	// preference was in flight all win over it.
 	const nodeDefaultAgentId = useNodeDefaultAgentId();

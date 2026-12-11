@@ -1,6 +1,6 @@
 // packages/marketplace/src/catalog/stability.ts
 //
-// How finished a listing is — "alpha", "beta", "rc", … — as the store renders it.
+// How finished a listing is ("alpha", "beta", "rc", …) as the store renders it.
 //
 // Shared because the card and the detail header both show it, and a listing that
 // reads "Beta" in one place and "beta" in the other looks like a bug.
@@ -24,7 +24,7 @@ const KNOWN = new Map(
 	})
 );
 
-/** `null` when the listing is finished — absent, empty, or explicitly stable.
+/** `null` when the listing is finished, absent, empty, or explicitly stable.
  *  Callers render nothing for `null`, so a stable listing never sprouts a badge. */
 export function stabilityLabel(
 	stability: string | null | undefined

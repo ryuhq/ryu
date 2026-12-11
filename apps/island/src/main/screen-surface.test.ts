@@ -1,4 +1,4 @@
-// The on-screen generative UI window: sandboxed, and kept with the Island — it
+// The on-screen generative UI window: sandboxed, and kept with the Island, it
 // hides while the Island is hidden, comes back with it, and follows it when the
 // Island moves.
 //

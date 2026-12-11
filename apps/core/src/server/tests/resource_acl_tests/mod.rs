@@ -2,7 +2,7 @@ use crate::identity_verify::{Access, OrgRole, ResourceTenancy, TeamMembership, V
 use crate::server::{require_resource_read_at, require_resource_write_at, resource_access};
 use axum::http::StatusCode;
 
-/// This node is bound to `org1` — a SHARED "company brain" node. This is the
+/// This node is bound to `org1`, a SHARED "company brain" node. This is the
 /// mode the per-resource ACL exists for, and every denial case below is stated
 /// in it. (`None` = an unbound personal node, where the node token is the
 /// boundary by design; see the `resource_access` preamble.)

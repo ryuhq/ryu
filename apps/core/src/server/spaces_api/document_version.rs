@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/spaces/:id/documents/:doc_id/icon` — set/clear glyph without re-embed.
+/// `POST /api/spaces/:id/documents/:doc_id/icon`: set/clear glyph without re-embed.
 #[utoipa::path(
     post,
     path = "/api/spaces/{id}/documents/{doc_id}/icon",
@@ -58,7 +58,7 @@ pub(in crate::server) async fn set_document_icon(
     }
 }
 
-/// `DELETE /api/spaces/:id/documents/:doc_id` — delete a single document.
+/// `DELETE /api/spaces/:id/documents/:doc_id`: delete a single document.
 #[utoipa::path(
     delete,
     path = "/api/spaces/{id}/documents/{doc_id}",
@@ -119,7 +119,7 @@ pub(in crate::server) async fn delete_document(
     }
 }
 
-/// `GET /api/spaces/:id/documents/:doc_id/index` — did this file's CONTENTS get
+/// `GET /api/spaces/:id/documents/:doc_id/index`: did this file's CONTENTS get
 /// indexed, and if not, why?
 ///
 /// The client-visible half of the failure posture in [`crate::space_file_index`].
@@ -130,7 +130,7 @@ pub(in crate::server) async fn delete_document(
 /// every other read of a document's substance.
 ///
 /// `state` is one of `pending` / `indexed` / `skipped` / `failed`, plus
-/// `unattempted` for a document stored before extraction existed — deliberately
+/// `unattempted` for a document stored before extraction existed, deliberately
 /// distinct from `skipped`: nobody looked, as opposed to nobody could read it.
 #[utoipa::path(
     get,
@@ -176,7 +176,7 @@ pub(in crate::server) async fn get_document_index_status(
     Json(crate::space_file_index::status_json(&doc_id).await).into_response()
 }
 
-/// `GET /api/spaces/:id/documents/:doc_id/versions` — list saved versions
+/// `GET /api/spaces/:id/documents/:doc_id/versions`: list saved versions
 /// (newest first, metadata only).
 #[utoipa::path(
     get,
@@ -212,7 +212,7 @@ pub(in crate::server) struct CreateDocumentVersionBody {
     pub(in crate::server) label: Option<String>,
 }
 
-/// `POST /api/spaces/:id/documents/:doc_id/versions` — checkpoint the document's
+/// `POST /api/spaces/:id/documents/:doc_id/versions`: checkpoint the document's
 /// current source in the local Git history. An explicit label is retained as a
 /// named checkpoint even when the bytes are unchanged.
 #[utoipa::path(
@@ -230,7 +230,7 @@ pub(in crate::server) async fn create_document_version(
     axum::extract::Path((_id, doc_id)): axum::extract::Path<(String, String)>,
     body: Option<Json<CreateDocumentVersionBody>>,
 ) -> axum::response::Response {
-    // Snapshotting appends a row to the document's history — a write.
+    // Snapshotting appends a row to the document's history, a write.
     if let Err(resp) = require_resource_write(
         spaces::doc_access_meta(&state.spaces, &doc_id).await,
         caller.as_ref(),
@@ -264,7 +264,7 @@ pub(in crate::server) async fn create_document_version(
     }
 }
 
-/// `GET /api/spaces/:id/documents/:doc_id/versions/:version_id` — fetch one
+/// `GET /api/spaces/:id/documents/:doc_id/versions/:version_id`: fetch one
 /// version in full (including its captured source).
 #[utoipa::path(
     get,

@@ -95,7 +95,7 @@ export function ProviderSubBody({
 	// component only mounts on open). OpenRouter exposes hundreds of models Core's
 	// static `suggestedModels` can't carry, so a discovery-capable provider gets the
 	// real list; others fall back to the suggestions. A row that borrows another
-	// registry id's catalog says so explicitly via `discoveryProviderId` — see the
+	// registry id's catalog says so explicitly via `discoveryProviderId`, see the
 	// note on that field for why "managed" alone must never imply OpenRouter.
 	const discoveryId = provider.discoveryProviderId ?? provider.id;
 	const discoverable =
@@ -103,8 +103,8 @@ export function ProviderSubBody({
 		provider.configured &&
 		(provider.supportsDiscovery ||
 			provider.discoveryProviderId !== undefined ||
-			// A login (subscription) provider — ChatGPT Plus/Pro, Claude Pro/Max,
-			// GitHub Copilot — advertises no OpenAI-style `/models` endpoint, so Core
+			// A login (subscription) provider, ChatGPT Plus/Pro, Claude Pro/Max,
+			// GitHub Copilot, advertises no OpenAI-style `/models` endpoint, so Core
 			// reports `supportsDiscovery: false` and ships an EMPTY `suggestedModels`.
 			// Gating on that alone left every signed-in subscription row with a model
 			// submenu containing nothing at all, even though Core's discovery falls
@@ -126,7 +126,7 @@ export function ProviderSubBody({
 			if (!id || seen.has(id)) {
 				return;
 			}
-			// A model the user turned off is hidden — EXCEPT the one this row is
+			// A model the user turned off is hidden, EXCEPT the one this row is
 			// currently set to, which stays visible so the picker never renders a
 			// selection it can't show. Turning it back on is a Settings action.
 			if (

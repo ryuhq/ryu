@@ -82,7 +82,7 @@ function DiscoveredHosts({
 			caption="Hosts agents asked for that no service matches. Create a service to broker them."
 			title="Discovered hosts"
 		>
-			<SettingsCard className="divide-y p-0">
+			<SettingsCard className="p-0">
 				{hostsQuery.isLoading ? (
 					<SkeletonRows inset="panel" rows={2} />
 				) : hostsQuery.error ? (
@@ -98,7 +98,7 @@ function DiscoveredHosts({
 						No unmatched hosts.
 					</p>
 				) : (
-					<ul className="divide-y">
+					<ul className="flex flex-col py-1.5">
 						{hosts.map((host) => (
 							<li
 								className="flex items-center justify-between gap-4 px-4 py-3"
@@ -106,7 +106,7 @@ function DiscoveredHosts({
 							>
 								<div className="min-w-0">
 									<p className="flex flex-wrap items-center gap-2 text-sm">
-										<code className="font-medium font-mono">
+										<code className="font-medium font-sans">
 											{host.port === 443
 												? host.host
 												: `${host.host}:${host.port}`}
@@ -216,7 +216,7 @@ function RequestLog({
 			}
 			title="Request log"
 		>
-			<SettingsCard className="divide-y p-0">
+			<SettingsCard className="p-0">
 				{logsQuery.isLoading ? (
 					<SkeletonRows inset="panel" rows={3} />
 				) : logsQuery.error ? (
@@ -232,15 +232,17 @@ function RequestLog({
 						No brokered requests yet.
 					</p>
 				) : (
-					<ul className="divide-y">
+					<ul className="flex flex-col py-1.5">
 						{rows.map((row) => (
 							<li className="flex items-start gap-3 px-4 py-2" key={row.id}>
-								<Badge variant={row.status >= 400 ? "destructive" : "outline"}>
+								<Badge
+									variant={row.status >= 400 ? "destructive" : "secondary"}
+								>
 									{row.status || "—"}
 								</Badge>
 								<div className="min-w-0">
 									<p
-										className="truncate font-mono text-xs"
+										className="truncate text-xs tabular-nums"
 										title={logLine(row)}
 									>
 										{logLine(row)}

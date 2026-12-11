@@ -1,3 +1,4 @@
+import { cloudRouteHref } from "../cloud-route.ts";
 import {
 	PRODUCT_REALMS,
 	type ProductRealmId,
@@ -277,18 +278,29 @@ export function productNavGroupsFor(
  * while `services.mail` is off) does not render as an empty column.
  */
 export function productMenuGroupsFor(
-	hiddenIds: readonly string[] = []
+	hiddenIds: readonly string[] = [],
+	/** Cloud links to /cloud instead of its product page (`cloud-route.ts`). */
+	cloudPageLive = false
 ): ProductNavGroup[] {
-	return productNavGroupsFor(hiddenIds).filter(
-		(group) => group.items.length > 0
-	);
+	return productNavGroupsFor(hiddenIds)
+		.filter((group) => group.items.length > 0)
+		.map((group) => ({
+			...group,
+			items: group.items.map((item) => ({
+				...item,
+				href: cloudRouteHref(item.href, cloudPageLive),
+			})),
+		}));
 }
 
 /** The available products the header menu lists, flattened in menu order. */
 export function productMenuItemsFor(
-	hiddenIds: readonly string[] = []
+	hiddenIds: readonly string[] = [],
+	cloudPageLive = false
 ): ProductNavItem[] {
-	return productMenuGroupsFor(hiddenIds).flatMap((group) => [...group.items]);
+	return productMenuGroupsFor(hiddenIds, cloudPageLive).flatMap((group) => [
+		...group.items,
+	]);
 }
 
 /**

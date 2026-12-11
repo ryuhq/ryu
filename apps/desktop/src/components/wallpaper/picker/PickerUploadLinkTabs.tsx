@@ -52,8 +52,8 @@ export function UploadTab({
 	return (
 		<label
 			className={cn(
-				"flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center transition-colors",
-				dragging ? "border-foreground bg-muted" : "border-border hover:bg-muted"
+				"flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl px-6 py-12 text-center transition-colors",
+				dragging ? "bg-primary/10" : "bg-muted/60 hover:bg-muted"
 			)}
 			htmlFor={inputId}
 			onDragLeave={() => setDragging(false)}

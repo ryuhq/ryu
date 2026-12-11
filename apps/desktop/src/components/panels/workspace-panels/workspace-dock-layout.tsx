@@ -11,6 +11,7 @@ import {
 	type DockHideTransform,
 	dockHideTransform,
 } from "./workspace-dock-direction.ts";
+import { PinnedSummarySlot } from "./pinned-summary-slot.tsx";
 import type { WorkspacePanelsProps } from "./workspace-panels-types.ts";
 
 export interface WorkspaceDockStyle extends CSSProperties {
@@ -26,13 +27,8 @@ export interface WorkspaceDockStyle extends CSSProperties {
 // How long the hover-peek stays after the pointer leaves (matches the left sidebar).
 export const PEEK_HIDE_DELAY = 200;
 
-// The Pinned summary column: the panel's fixed w-72 plus the same 12px gutter
-// the right dock uses.
-export const PINNED_PANEL_WIDTH = 288;
+// The gutter beside the right dock.
 export const PANEL_GUTTER = 12;
-// When docking the pinned column would leave the chat narrower than this, the
-// panel auto-demotes to a floating overlay instead (stops pushing content).
-export const MIN_CHAT_WIDTH = 520;
 
 // Slide/ease used when docking or undocking a panel. Suppressed mid-drag so
 // the resize stays 1:1 with the pointer.
@@ -51,12 +47,8 @@ export interface WorkspaceDockLayoutInput
 	containerRef: RefObject<HTMLDivElement | null>;
 	dockTop: string;
 	effectiveBottomHeight: number;
-	floatingChrome: boolean;
 	hideRightPeek: () => void;
 	isMobile: boolean;
-	pinnedColumnWidth: number;
-	pinnedDocked: boolean;
-	pinnedFloating: boolean;
 	rightCard: (onClosePanel: () => void) => ReactNode;
 	rightDockWidth: number;
 	rightPanelWidth: number;
@@ -64,13 +56,12 @@ export interface WorkspaceDockLayoutInput
 	rightResizing: boolean;
 	rightVisible: boolean;
 	showRightPeek: () => void;
-	titleBarClearsContent: boolean;
 }
 
 /**
- * The dock frame: the chat column with the bottom dock, the in-flow spacers
- * that push the chat, the pinned-summary column (docked or floating) and the
- * right dock with its hover-peek edge.
+ * The dock frame: the chat column (with the pinned summary card over its top
+ * and the bottom dock under it), the in-flow spacer that pushes the chat, and
+ * the right dock with its hover-peek edge.
  */
 export function renderWorkspaceDockLayout({
 	bottomCard,
@@ -83,12 +74,8 @@ export function renderWorkspaceDockLayout({
 	containerRef,
 	dockTop,
 	effectiveBottomHeight,
-	floatingChrome,
 	hideRightPeek,
 	isMobile,
-	pinnedColumnWidth,
-	pinnedDocked,
-	pinnedFloating,
 	renderPinnedSummary,
 	rightCard,
 	rightDockWidth,
@@ -98,15 +85,16 @@ export function renderWorkspaceDockLayout({
 	rightResizing,
 	rightVisible,
 	showRightPeek,
-	titleBarClearsContent,
 }: WorkspaceDockLayoutInput) {
 	return (
-		// Outer row: [ chat column (+ bottom panel) ] [ pinned spacer ] [ right
-		// spacer ] · the pinned-summary and right panels are edge-pinned absolutes
+		// Outer row: [ chat column (+ pinned summary card, bottom panel) ] [ right
+		// spacer ] · the right panel is an edge-pinned absolute
 		<div className="relative flex h-full overflow-hidden" ref={containerRef}>
 			{/* Chat column — shrinks when the bottom/right panels are docked */}
 			<div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
-				<div className="min-h-0 flex-1 overflow-hidden">{children}</div>
+				<PinnedSummarySlot renderPinnedSummary={renderPinnedSummary}>
+					{children}
+				</PinnedSummarySlot>
 
 				{/* In-flow spacer: animates the chat's height when the bottom panel docks */}
 				<div
@@ -146,21 +134,6 @@ export function renderWorkspaceDockLayout({
 				</div>
 			</div>
 
-			{/* In-flow spacer: animates the chat's width when the pinned summary
-			    column docks (stacked left of the right panel's spacer) */}
-			<div
-				className={cn("shrink-0", panelStyles.widthSpacer)}
-				style={
-					// SAFETY: satisfies validates full React CSSProperties and the finite workspace CSS variable slots; this checked-owner cast only removes fresh-literal metadata.
-					{
-						"--workspace-width": `${pinnedDocked ? pinnedColumnWidth : 0}px`,
-						"--workspace-transition": rightResizing
-							? "none"
-							: `width 300ms ${DOCK_EASE}`,
-					} satisfies WorkspaceDockStyle as WorkspaceDockStyle
-				}
-			/>
-
 			{/* In-flow spacer: animates the chat's width when the right panel docks.
 			    Stays at zero while the panel is an overlay (mobile) — there is
 			    nothing to push the chat out of the way of. */}
@@ -176,61 +149,6 @@ export function renderWorkspaceDockLayout({
 					} satisfies WorkspaceDockStyle as WorkspaceDockStyle
 				}
 			/>
-
-			{/* The docked pinned-summary column — edge-pinned like the right panel
-			    but offset by the right dock's width so the two stack. It sits under
-			    the right panel (z-10 < z-20) so the right panel's slide-out passes
-			    over it. display:none when hidden, same as the bottom panel, so it
-			    never flashes on first mount. */}
-			<div
-				className={cn(
-					"absolute bottom-0 z-10",
-					dockTop,
-					panelStyles.pinnedPanel
-				)}
-				style={
-					// SAFETY: satisfies validates full React CSSProperties and the finite workspace CSS variable slots; this checked-owner cast only removes fresh-literal metadata.
-					{
-						"--workspace-right": `${rightDockWidth}px`,
-						"--workspace-width": `${pinnedColumnWidth}px`,
-						"--workspace-display": pinnedDocked ? "block" : "none",
-						"--workspace-transition": rightResizing
-							? "none"
-							: `inset-inline-end 300ms ${DOCK_EASE}`,
-					} satisfies WorkspaceDockStyle as WorkspaceDockStyle
-				}
-			>
-				<div
-					className={cn(
-						"h-full overflow-y-auto border-border border-s px-3 pt-6",
-						floatingChrome && "pb-2"
-					)}
-				>
-					{pinnedDocked && renderPinnedSummary?.({ floating: false })}
-				</div>
-			</div>
-
-			{/* Floating pinned summary — the auto-demoted overlay used when docking
-			    would leave the chat too narrow. Overlays the message column (no
-			    spacer), so it dismisses on press-away; the titlebar toggle brings
-			    it back. */}
-			{pinnedFloating && (
-				<div
-					className={cn(
-						"pointer-events-none absolute z-20",
-						panelStyles.floatingPinned,
-						titleBarClearsContent ? "top-[64px]" : "top-0"
-					)}
-					style={
-						// SAFETY: satisfies validates full React CSSProperties and the finite workspace CSS variable slots; this checked-owner cast only removes fresh-literal metadata.
-						{
-							"--workspace-right": `${rightDockWidth + PANEL_GUTTER}px`,
-						} satisfies WorkspaceDockStyle as WorkspaceDockStyle
-					}
-				>
-					{renderPinnedSummary?.({ floating: true })}
-				</div>
-			)}
 
 			{/* The one right-panel instance — pinned to the inline-end edge, slides via
 			    transform for both docking and hover-peek. It starts BELOW the frosted

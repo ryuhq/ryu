@@ -3,18 +3,18 @@
 //! The original gate ([`crate::channel_chat_allowed`]) was a flat, env-configured
 //! chat allowlist: a chat id was either listed or the channel was closed. That is
 //! safe but unusable for a bot the operator wants strangers to be able to start a
-//! DM with — the operator had to read the chat id out of a log and edit an env
+//! DM with, the operator had to read the chat id out of a log and edit an env
 //! var before the bot would say a single word.
 //!
 //! Pairing replaces that dance. An unknown DM sender is answered with a one-time
 //! **pairing code**; the operator approves the code from Ryu, and from then on
 //! that sender is paired and talks to the bot normally. Nothing is admitted until
-//! a human approves, so the default stays closed — the security property the flat
-//! allowlist had — while the enrolment step moves out of the config file.
+//! a human approves, so the default stays closed, the security property the flat
+//! allowlist had, while the enrolment step moves out of the config file.
 //!
 //! Groups are gated separately ([`GroupPolicy`]): a group is a shared room, so
 //! "someone in it typed at the bot" is not consent for the whole room. There is
-//! no pairing flow for groups — a group is allowlisted or it is not.
+//! no pairing flow for groups, a group is allowlisted or it is not.
 //!
 //! The store is a small JSON file so a paired sender survives a gateway restart.
 //! It is deliberately NOT the control-plane database: pairing state is per-node
@@ -53,7 +53,7 @@ use delivery::*;
 use store_file::*;
 
 /// How long an unapproved pairing code stays valid. After this the sender must
-/// message again to get a fresh code — a code left lying around in a chat log
+/// message again to get a fresh code, a code left lying around in a chat log
 /// should not be approvable a month later.
 pub const CODE_TTL: Duration = Duration::from_secs(60 * 60 * 24);
 const REPLY_LINK_TTL: Duration = Duration::from_secs(60 * 60 * 24 * 90);

@@ -55,7 +55,7 @@ pub(in crate::server) async fn list_engines(
     Json(json!({ "engines": engines }))
 }
 
-/// `GET /api/engines/{engine}/launch-options` — the engine's native launch
+/// `GET /api/engines/{engine}/launch-options`: the engine's native launch
 /// option catalog (flags and server environment beyond the typed launch
 /// fields). Clients render settings from it and store values under the launch
 /// config's `native` map. Engines without a verified catalog return an empty
@@ -78,8 +78,8 @@ pub(in crate::server) async fn engine_launch_options(
 }
 
 /// Per-engine chat-model options, keyed by engine id (e.g. `claude` →
-/// Opus/Sonnet/Haiku). Core owns this catalog so every client — desktop, CLI,
-/// mobile — shows the same swappable defaults instead of each hardcoding its own
+/// Opus/Sonnet/Haiku). Core owns this catalog so every client, desktop, CLI,
+/// mobile, shows the same swappable defaults instead of each hardcoding its own
 /// list. Clients fall back to a local copy only when offline.
 #[utoipa::path(
     get,

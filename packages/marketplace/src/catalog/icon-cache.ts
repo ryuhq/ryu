@@ -10,7 +10,7 @@
 //
 // The fix is the one a phone's app grid uses: an app's icon is part of the INSTALL,
 // not part of the render. Each entry is keyed by `<id>@<version>`, so the bytes are
-// re-fetched exactly when the app's installed version moves and at no other time —
+// re-fetched exactly when the app's installed version moves and at no other time,
 // no TTL to tune and no revalidation request whose whole purpose is to be told
 // "unchanged". A publisher who swaps art without cutting a version keeps showing the
 // old icon until the next update, which is the deliberate trade: predictable and
@@ -18,12 +18,12 @@
 //
 // Bytes are stored as `data:` URIs so a cached icon needs no network at paint time
 // and survives a restart. `localStorage` is the store because the cache must be
-// readable SYNCHRONOUSLY during the first render — an async store (IndexedDB, the
+// readable SYNCHRONOUSLY during the first render, an async store (IndexedDB, the
 // Cache API) would still flash the placeholder on every launch, which is the exact
 // symptom this exists to remove.
 //
 // What is deliberately NOT cached: an already-inline `data:` URI (nothing to fetch)
-// and anything that fails to fetch (a failure must never be sticky — the next launch
+// and anything that fails to fetch (a failure must never be sticky, the next launch
 // retries).
 
 import {
@@ -37,7 +37,7 @@ import { z } from "zod";
 const PREFIX = "ryu:icon-cache:";
 
 /** Hard cap on entries. At ~4 KB of base64 per glyph this keeps the whole cache
- *  around 500 KB — well inside the ~5 MB localStorage budget it SHARES with
+ *  around 500 KB, well inside the ~5 MB localStorage budget it SHARES with
  *  everything else the shell persists. Overflow evicts oldest-written first. */
 const MAX_ENTRIES = 120;
 
@@ -153,7 +153,7 @@ function writeEntry(key: string, entry: CacheEntry): void {
 	}
 }
 
-/** A cached `data:` URI for this key, or null. Synchronous by design — the first
+/** A cached `data:` URI for this key, or null. Synchronous by design, the first
  *  render must be able to paint real art with no network and no placeholder flash. */
 export function readCachedIcon(
 	key: string | null,
@@ -181,7 +181,7 @@ function toDataUri(blob: Blob): Promise<string | null> {
 
 /**
  * Fetch `url` once and persist it under `key`. Resolves with the `data:` URI, or
- * null when it could not be cached — in which case the caller simply keeps
+ * null when it could not be cached, in which case the caller simply keeps
  * rendering the remote URL, so a failure costs nothing beyond staying uncached.
  *
  * A failed fetch is never written: the point of the cache is to survive being
@@ -229,8 +229,8 @@ export async function cacheIcon(
 /**
  * Resolve one remote icon URL through the persistent, version-keyed cache.
  *
- * Returns the cached `data:` URI when there is one — read SYNCHRONOUSLY on every
- * render, so a warm icon paints with no network and no placeholder flash — and
+ * Returns the cached `data:` URI when there is one, read SYNCHRONOUSLY on every
+ * render, so a warm icon paints with no network and no placeholder flash, and
  * otherwise the original URL, warming the cache in the background. Passing no
  * `cacheKey` disables caching entirely and hands the URL straight back, which is
  * what every catalog-browse surface wants: those listings are not installed, have
@@ -241,8 +241,8 @@ export async function cacheIcon(
  * background result is stamped with the `(key, url)` it was fetched for. Both
  * exist for the same reason: this hook's inputs change on a component that does
  * NOT remount. The Installed tab's detail panel is one `AppIcon` whose props swap
- * as you click from app A to app B, so a `useState` initializer — which runs only
- * on mount — would keep returning A's bytes until an effect flushed, painting the
+ * as you click from app A to app B, so a `useState` initializer, which runs only
+ * on mount, would keep returning A's bytes until an effect flushed, painting the
  * wrong app's icon in B's hero. Deriving from the current props each render makes
  * that frame impossible.
  */
@@ -274,7 +274,7 @@ export function useCachedIconUrl(
 				}
 			})
 			.catch(() => {
-				// Uncached is not an error — the remote URL still renders.
+				// Uncached is not an error, the remote URL still renders.
 			});
 		return () => {
 			live = false;

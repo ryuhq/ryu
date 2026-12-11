@@ -32,7 +32,7 @@ fn parses_all_fields_and_url_decodes_user() {
 
 #[test]
 fn decodes_non_ascii_display_name() {
-    // "山田太郎" — a non-Latin1 name would be an invalid raw header value, so
+    // "山田太郎": a non-Latin1 name would be an invalid raw header value, so
     // clients send it URL-encoded and Core decodes it back here.
     let id = identity_from_headers(&headers(&[
         ("x-ryu-client-id", "c1"),

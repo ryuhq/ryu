@@ -4,13 +4,13 @@
 //! and there is no expression language or type system. The resolver scans for
 //! `{{ token }}` spans (whitespace around the token is trimmed) and substitutes:
 //!
-//!   - `{{input}}`            — the current incoming value for the node.
-//!   - `{{nodes.<id>}}`       — the output string of an upstream node.
-//!   - `{{state.<key>}}`      — a value from the run's `state` map.
-//!   - `{{trigger.<field>}}`  — a dotted JSON path into the trigger payload
+//!   - `{{input}}`: the current incoming value for the node.
+//!   - `{{nodes.<id>}}`: the output string of an upstream node.
+//!   - `{{state.<key>}}`: a value from the run's `state` map.
+//!   - `{{trigger.<field>}}`: a dotted JSON path into the trigger payload
 //!                              (the run state's reserved `trigger` key, parsed
 //!                              as JSON; e.g. `{{trigger.body.email}}`).
-//!   - `{{loop.<name>}}`      — inside a step with a `repeat` policy: `iteration`
+//!   - `{{loop.<name>}}`: inside a step with a `repeat` policy: `iteration`
 //!                              (1-based), `previous` (the prior iteration's
 //!                              output), or `original` (the step's first input).
 //!

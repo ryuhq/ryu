@@ -1,6 +1,6 @@
 import proofStyles from "./effort-slider-story.module.css";
-// Standalone browser story for the REAL `EffortSliderRow` — the composer picker's
-// reasoning-effort control — mounted INSIDE a real `DropdownMenuContent`.
+// Standalone browser story for the REAL `EffortSliderRow`, the composer picker's
+// reasoning-effort control, mounted INSIDE a real `DropdownMenuContent`.
 //
 // The nesting is the whole point. A slider is a drag-and-arrow-key control living
 // inside a menu that owns arrow keys for row navigation and closes on outward
@@ -10,8 +10,8 @@ import proofStyles from "./effort-slider-story.module.css";
 // user can adjust again without re-opening.
 //
 // The second story row carries a THREE-level scale, because the detent count is
-// supposed to follow whatever the source advertises — Pi ships `off … max`, other
-// agents ship fewer — and a hardcoded ladder would pass a five-level test while
+// supposed to follow whatever the source advertises, Pi ships `off … max`, other
+// agents ship fewer, and a hardcoded ladder would pass a five-level test while
 // being wrong for everyone else.
 //
 // HARNESS LIMIT: this asserts structure and interaction. The bounce/spring motion
@@ -33,7 +33,7 @@ const SHORT_LEVELS = ["low", "medium", "high"];
 // A count the four-stop fill ramp does NOT divide evenly, so its middle detents
 // land between stops and take the interpolating branch of `effortFillColor`.
 // Pi's five and the three above both land on whole stops and would never reach
-// it — an invalid mix there drops the fill's colour entirely.
+// it, an invalid mix there drops the fill's colour entirely.
 const OFF_RAMP_LEVELS = ["off", "low", "medium", "high"];
 
 function titled(level: string) {
@@ -64,7 +64,7 @@ function Scale({
 	return (
 		<div data-testid={testId}>
 			<EffortSliderRow onSelect={setValue} section={section} />
-			{/* The committed value, read back by the spec — the visible caption is a
+			{/* The committed value, read back by the spec, the visible caption is a
 			    rendering of it, this is the state that actually changed. */}
 			<span data-testid={`${testId}-value`}>{value}</span>
 		</div>

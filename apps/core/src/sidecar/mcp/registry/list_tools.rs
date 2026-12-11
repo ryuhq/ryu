@@ -109,7 +109,7 @@ impl McpRegistry {
                 .into_iter()
                 .filter(|tool| access_mode.allows_tool_id(&tool.id)),
         );
-        // Built-in wasmtime sandbox tools (M6 / issue #190) — always listed;
+        // Built-in wasmtime sandbox tools (M6 / issue #190), always listed;
         // dispatch returns `available: false` when disabled or feature absent.
         all.extend(sandbox::tools());
         all.extend(cloud::tools());
@@ -131,53 +131,56 @@ impl McpRegistry {
         // Ryu Cloud. Always listed; dispatch reports unavailable on a node that
         // is not org-bound.
         all.extend(agent_inbox_tool::tools());
-        // Built-in semantic search over past chat messages — always listed;
+        // Built-in semantic search over past chat messages, always listed;
         // dispatch returns `available: false` when the conversation store / index
         // is not wired (test / CLI contexts).
         all.extend(search_conversations::tools());
-        // Built-in agent-level control — an active governed agent can request a
+        // Built-in agent-level control: an active governed agent can request a
         // target agent/model/effort for the next turn. Core validates and stores
         // the patch against the host conversation before dispatch returns.
         all.extend(crate::agent_control::tools());
-        // Built-in coordinator-threads tools — always listed; dispatch reports
+        // Built-in coordinator-threads tools: always listed; dispatch reports
         // unavailable when the conversation store / agent runner is not wired.
         all.extend(threads::tools());
-        // Built-in delegation tool — ephemeral parallel sub-agent fan-out. Always
+        // Built-in delegation tool: ephemeral parallel sub-agent fan-out. Always
         // listed; per-delegate failures surface in the results envelope.
         all.extend(delegate::tools());
         all.extend(orchestrator::tools());
-        // Built-in skills tools — progressive disclosure (search + load Agent
+        // Built-in skills tools: progressive disclosure (search + load Agent
         // Skills on demand). Always listed; dispatch reports unavailable when the
         // skill registry is not wired (test / CLI contexts).
         all.extend(skills_tool::tools());
-        // Built-in generative-UI tool — render a rich UI inline in chat from a
+        // Built-in generative-UI tool: render a rich UI inline in chat from a
         // json-render spec. Always listed; client-rendered (Core dispatch is a no-op).
         all.extend(ui_tool::tools());
-        // Built-in consent requests — ask the user to connect an app or install a
+        // Built-in consent requests: ask the user to connect an app or install a
         // plugin through an inline card. Client-rendered (Core dispatch is a no-op).
         all.extend(consent_tool::tools());
         // Built-in feedback draft: an idea or bug report about Ryu shown as an
         // inline card the user reviews. Client-rendered (Core dispatch is a no-op).
         all.extend(feedback_tool::tools());
+        // Built-in shopping shortlist: products the agent found, shown as one card
+        // the user compares. Client-rendered (Core dispatch is a no-op, no money moves).
+        all.extend(shopping_tool::tools());
         // Built-in suggested next task — an optional card above the composer whose
         // Start button opens a new chat. Client-rendered (Core dispatch is a no-op).
         all.extend(tasks_tool::tools());
-        // Built-in workspace shell actions — safe page-key navigation and the
+        // Built-in workspace shell actions, safe page-key navigation and the
         // embedded Browser panel bridge. The desktop consumes their event bus.
         all.extend(workspace_tool::tools());
-        // Built-in routines — persisted cron/interval CRUD and run-now. The
+        // Built-in routines: persisted cron/interval CRUD and run-now. The
         // normal MCP approval/lifecycle gate surrounds their mutations.
         all.extend(routines_tool::tools());
-        // Include self-build tools (U57) — always listed, dispatch fails gracefully
+        // Include self-build tools (U57), always listed, dispatch fails gracefully
         // if the self_build context was not wired (test / CLI contexts).
         all.extend(crate::runnable::self_build::tools());
-        // Agent-builder tools — chat edits an agent record. Dispatch fails
+        // Agent-builder tools: chat edits an agent record. Dispatch fails
         // gracefully when the agent_store was not wired (test / CLI contexts).
         all.extend(crate::runnable::agent_builder::tools());
-        // Workflow-builder tools — chat authors/edits a workflow definition.
+        // Workflow-builder tools: chat authors/edits a workflow definition.
         // Backed by the global file-backed workflow store (no handle to wire).
         all.extend(crate::runnable::workflow_builder::tools());
-        // Dashboard-builder tools — chat authors/arranges a Home dashboard's
+        // Dashboard-builder tools: chat authors/arranges a Home dashboard's
         // widget grid. Backed by the process-global dashboard engine (no handle
         // to wire); dispatch reports unavailable in test/CLI contexts.
         all.extend(crate::runnable::dashboard_builder::tools());

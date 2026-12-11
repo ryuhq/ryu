@@ -35,7 +35,7 @@ describe("routingViewIncludesSmartRouting", () => {
 	});
 
 	it("matches the presence test the modality editor already relies on", () => {
-		// One rule for the whole routing section, not two — the two predicates
+		// One rule for the whole routing section, not two, the two predicates
 		// disagreeing is how "which fields are safe to round-trip?" becomes a
 		// per-field guess.
 		const served = {
@@ -47,8 +47,8 @@ describe("routingViewIncludesSmartRouting", () => {
 		);
 	});
 
-	// The predecessor of this block asserted the OPPOSITE — that the dialog did
-	// *not* consult this predicate — as a deliberate record of an unfinished fix,
+	// The predecessor of this block asserted the OPPOSITE, that the dialog did
+	// *not* consult this predicate, as a deliberate record of an unfinished fix,
 	// with an instruction to replace it once the card grew a `served` state. The
 	// card now has one, so the record is replaced by the guarantees it was standing
 	// in for. Textual, because the `.tsx` cannot be imported here (same technique
@@ -58,7 +58,7 @@ describe("routingViewIncludesSmartRouting", () => {
 		// Two call sites, not one, and the second is the one that matters. Checking
 		// only at mount would leave the save writing a fabricated section whenever
 		// the gateway restarts (or is swapped for an older build) between mount and
-		// Save — the card re-fetches the config there anyway, so the fresh object is
+		// Save, the card re-fetches the config there anyway, so the fresh object is
 		// what has to be tested.
 		expect(gatewayDialogTsx).toContain("routingViewIncludesModalityMap(");
 		const calls = gatewayDialogTsx.match(/routingViewIncludesSmartRouting\(/g);
@@ -76,7 +76,7 @@ describe("routingViewIncludesSmartRouting", () => {
 		// gateway mid-first-fetch is not accused of being about to lose data; the
 		// flip side is that `null` must not be treated as permission to write. A
 		// `!draft || served === false` guard would let a save fire before the first
-		// fetch resolved, writing DEFAULT_SMART_ROUTING over live config — the exact
+		// fetch resolved, writing DEFAULT_SMART_ROUTING over live config, the exact
 		// destruction the predicate was introduced to prevent.
 		expect(gatewayDialogTsx).toContain("if (!draft || served !== true) {");
 		// And the controls are inert in that state, so the refusal is not a dead end
@@ -100,7 +100,7 @@ describe("routingViewIncludesSmartRouting", () => {
 	it("is exact on a gateway that serves the section switched off", () => {
 		// `SmartRoutingConfig` is a plain struct on `RoutingView` (not an `Option`,
 		// no `skip_serializing_if`), so a gateway that has the field ALWAYS emits
-		// it — presence is a decision, not a heuristic.
+		// it, presence is a decision, not a heuristic.
 		const view = rustBlock(
 			gatewayApiConfigRs,
 			GATEWAY_API_CONFIG_RS,
@@ -145,7 +145,7 @@ describe("fetchGatewayConfig preserves what the gateway did and did not serve", 
 		expect(routingViewIncludesSmartRouting(cfg.routing)).toBe(false);
 		// Spelled out separately: `in` would still be true for an explicit
 		// `smart_routing: undefined`, and that value spreads into a PUT body as an
-		// omitted key — indistinguishable on the wire from the fabricated default
+		// omitted key, indistinguishable on the wire from the fabricated default
 		// this test exists to keep out.
 		expect(Object.keys(cfg.routing)).not.toContain("smart_routing");
 	});

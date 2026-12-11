@@ -179,7 +179,7 @@ function waitForRetrievalModePoll(signal?: AbortSignal): Promise<void> {
  *   completed status includes the committed change; running and cancelled states
  *   never make an optimistic mode update.
  *
- * The mode this writes governs every search of the Space — {@link searchSpace} and
+ * The mode this writes governs every search of the Space, {@link searchSpace} and
  * the automatic recall an agent does on a chat turn, which delegates to the same
  * Core function. See {@link Space.retrievalMode} for the two paths and where they
  * meet.

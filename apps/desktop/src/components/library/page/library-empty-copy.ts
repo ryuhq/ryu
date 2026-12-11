@@ -15,7 +15,7 @@ export const LIBRARY_EMPTY_COPY = {
 	meeting: "Record a meeting to get AI-written notes.",
 	channel: "Connect a Telegram, Slack, WhatsApp, or Discord bot.",
 	identity: "Save a login profile agents can reuse on the web.",
-	// Never rendered — the Tools tab owns its own empty states — but the record is
+	// Never rendered (the Tools tab owns its own empty states) but the record is
 	// exhaustive over LibrarySection so a new tab cannot be added without deciding
 	// what its empty state says.
 	tools: "Add an MCP server to give your agents new tools.",

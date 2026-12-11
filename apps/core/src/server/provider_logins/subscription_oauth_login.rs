@@ -6,12 +6,12 @@ use crate::server::*;
 // ── Subscription OAuth login (ChatGPT / Claude / Copilot) ────────────────────
 //
 // The provider cards' "Login" used to run the agent-advertised ACP method, which
-// for pi-acp is a hint that logs nobody in — and the app had no channel to carry
+// for pi-acp is a hint that logs nobody in, and the app had no channel to carry
 // an authorization URL, device code, or prompt back to the user, so no
 // interactive login could be completed at all. These four routes are that
 // channel: start a flow, stream its events, answer its prompts, cancel it.
 
-/// `POST /api/pi-config/providers/:id/login` — begin a subscription OAuth login
+/// `POST /api/pi-config/providers/:id/login`: begin a subscription OAuth login
 /// for a provider ("claude-pro-max" / "openai-codex" / "github-copilot").
 /// Returns the session id to stream from. The credential lands in the managed
 /// Pi's `auth.json`, which is what flips the card to Connected.
@@ -92,10 +92,10 @@ pub(in crate::server) struct PiLoginOptions {
     pub(in crate::server) enable_plan_use: bool,
 }
 
-/// `GET /api/pi-config/login/:session/events` — SSE for one login flow:
+/// `GET /api/pi-config/login/:session/events`: SSE for one login flow:
 /// `auth_url`, `device_code`, `prompt`, `progress`, and finally `success` or
 /// `error`. Events already emitted are replayed first, because the client
-/// subscribes after `start` returns — by which point the flow has usually
+/// subscribes after `start` returns, by which point the flow has usually
 /// already produced the URL or its first prompt.
 #[utoipa::path(
     get,
@@ -147,12 +147,12 @@ pub(in crate::server) async fn pi_provider_login_events(
 pub(in crate::server) struct PiLoginAnswer {
     /// The `id` from the `prompt` event being answered.
     pub(in crate::server) prompt_id: String,
-    /// For a `select` prompt this must be the chosen option's **id** — the flow
+    /// For a `select` prompt this must be the chosen option's **id**, the flow
     /// matches on the id, not on a label or an index.
     pub(in crate::server) value: String,
 }
 
-/// `POST /api/pi-config/login/:session/answer` — answer a prompt the flow is
+/// `POST /api/pi-config/login/:session/answer`: answer a prompt the flow is
 /// waiting on (a pasted authorization code, an enterprise domain, a choice).
 #[utoipa::path(
     post,
@@ -184,7 +184,7 @@ pub(in crate::server) async fn answer_pi_provider_login(
     }
 }
 
-/// `POST /api/pi-config/login/:session/cancel` — abandon a login and kill its
+/// `POST /api/pi-config/login/:session/cancel`: abandon a login and kill its
 /// flow. Not optional politeness: `openai-codex` listens on a fixed
 /// `localhost:1455` that its registered redirect URI depends on, so a flow left
 /// running would make every later ChatGPT login fail to bind.

@@ -2,7 +2,7 @@
 // bar-placed `select` entries of `contributes.composer_controls[]`.
 //
 // This is the renderer for the half of the vocabulary that does NOT belong in a
-// menu — a live pill, a one-shot button, an inline mode picker. It exists so an
+// menu, a live pill, a one-shot button, an inline mode picker. It exists so an
 // app can put a real control in the composer declaratively instead of the shell
 // hand-writing one per app (the thing `dock_panels` did for the workspace docks).
 //
@@ -12,7 +12,7 @@
 //
 // Two host rules are load-bearing here:
 //   - a `chip` polls its declared `source` through the host's authenticated Core
-//     seam (`/api/…` only, exactly like a declarative view) — the manifest never
+//     seam (`/api/…` only, exactly like a declarative view), the manifest never
 //     names a host, and no plugin code runs;
 //   - an `action` dispatches through `POST /api/plugins/:id/host`, which is
 //     grant-gated Core-side, so a capability the owning app was not granted is
@@ -162,7 +162,7 @@ function PluginComposerSelect({
 	const [open, setOpen] = useState(false);
 	const options = composerSelectOptions(control);
 	const value = composerSelectValue(control, values);
-	// Nothing pickable (an options-less or malformed `select`) — render nothing
+	// Nothing pickable (an options-less or malformed `select`), render nothing
 	// rather than a dead trigger.
 	if (options.length === 0) {
 		return null;
@@ -218,7 +218,7 @@ function PluginComposerSelect({
  * A live pill. The declared `source` is polled through the host's authenticated
  * Core seam and the FIRST row is the current value: its title is displayed, its
  * id is exposed through `flag`. An empty result (or a failing source) clears the
- * flag and the pill falls back to the control's own label — so a chip whose app
+ * flag and the pill falls back to the control's own label, so a chip whose app
  * has nothing to report reads as idle instead of stale.
  */
 function PluginComposerChip({
@@ -290,7 +290,7 @@ function PluginComposerChip({
 
 /**
  * A one-shot button. Dispatches the declared `capability` (+ `args`) through the
- * plugin host bridge — grant-gated in Core — and marks its `flag` on success so
+ * plugin host bridge (grant-gated in Core) and marks its `flag` on success so
  * the turn hook can see that it fired.
  */
 function PluginComposerAction({
@@ -325,7 +325,7 @@ function PluginComposerAction({
 		}
 	}, [capability, control.args, control.plugin, flag, node, onFired]);
 
-	// An `action` with no capability has nothing to dispatch — skip it rather
+	// An `action` with no capability has nothing to dispatch, skip it rather
 	// than render a button that cannot do anything.
 	if (!capability) {
 		return null;

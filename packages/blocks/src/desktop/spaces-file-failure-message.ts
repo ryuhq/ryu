@@ -5,7 +5,7 @@
 // `apps/core/src/document_parse/parse_failure.rs` plus the `REASON_*` codes in
 // `apps/core/src/space_file_index.rs`) next to an English `message`. For a
 // provider failure that message is the document converter's own text
-// ("parse exceeded the 600s limit …", "libreoffice is not installed — …"),
+// ("parse exceeded the 600s limit …", "libreoffice is not installed, …"),
 // which no catalog covers. So the row leads with one whole translated sentence
 // per code, and the raw converter text stays only as a secondary, left-to-right
 // isolated detail line, the same way Plugin Doctor findings render from codes.

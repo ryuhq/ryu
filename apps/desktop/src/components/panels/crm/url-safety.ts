@@ -1,7 +1,7 @@
 // Scheme safety for user-supplied URLs in Harbor (`@ryu/crm`).
 //
 // A `url` field's value is USER DATA that reaches an `href`, and the widest path
-// into it is CSV import — which means the author of a spreadsheet somebody else
+// into it is CSV import, which means the author of a spreadsheet somebody else
 // imports gets to choose the scheme. `javascript:` in an href executes in the
 // desktop app's own origin on click, so this decides what may be linked at all.
 //
@@ -12,8 +12,8 @@
 /** Schemes safe to put in an `href`.
  *
  *  An ALLOWLIST, not a `javascript:` blocklist. A blocklist has to anticipate every
- *  spelling the URL parser accepts — `JaVaScript:`, an embedded tab or NUL,
- *  leading whitespace, `data:text/html`, `vbscript:` — and the PARSER, not the
+ *  spelling the URL parser accepts, `JaVaScript:`, an embedded tab or NUL,
+ *  leading whitespace, `data:text/html`, `vbscript:`, and the PARSER, not the
  *  string, decides what the scheme is. Comparing a parsed `protocol` asks the same
  *  component the browser will ask. */
 const NAVIGABLE_SCHEMES = new Set(["http:", "https:", "mailto:", "tel:"]);
@@ -24,7 +24,7 @@ const NAVIGABLE_SCHEMES = new Set(["http:", "https:", "mailto:", "tel:"]);
  * Returns the RESOLVED href rather than a yes/no, because a bare domain
  * (`acme.com/pricing`) is both extremely common in a CRM and not a URL: handing it
  * to an `href` unchanged makes a relative link against the app's own origin, which
- * goes nowhere. It gets an explicit `https://` instead — and that upgrade happens
+ * goes nowhere. It gets an explicit `https://` instead, and that upgrade happens
  * only for values that fail to parse as absolute at all, so it can never turn a
  * rejected scheme into an accepted one.
  *

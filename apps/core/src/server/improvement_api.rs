@@ -73,7 +73,7 @@ pub fn routes() -> Router<ServerState> {
         )
 }
 
-/// `GET /api/improvements` — bounded newest-first improvement history.
+/// `GET /api/improvements`: bounded newest-first improvement history.
 #[utoipa::path(
     get,
     path = "/api/improvements",
@@ -94,7 +94,7 @@ pub async fn list_improvements(
     }
 }
 
-/// `POST /api/improvements` — create a draft improvement record.
+/// `POST /api/improvements`: create a draft improvement record.
 #[utoipa::path(
     post,
     path = "/api/improvements",
@@ -126,7 +126,7 @@ pub async fn create_improvement(
     }
 }
 
-/// `GET /api/improvements/:id` — read one durable improvement record.
+/// `GET /api/improvements/:id`: read one durable improvement record.
 #[utoipa::path(
     get,
     path = "/api/improvements/{id}",
@@ -144,7 +144,7 @@ pub async fn get_improvement(State(state): State<ServerState>, Path(id): Path<St
     }
 }
 
-/// `POST /api/improvements/:id/transition` — atomically apply one contract
+/// `POST /api/improvements/:id/transition`: atomically apply one contract
 /// transition plus any candidate/evidence/decision fields needed by it.
 #[utoipa::path(
     post,

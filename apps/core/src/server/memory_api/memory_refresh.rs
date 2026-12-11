@@ -295,7 +295,7 @@ pub(in crate::server) async fn update_memory(
             );
         }
     }
-    // The gate above checks the row's CURRENT scope, but a patch may CHANGE it —
+    // The gate above checks the row's CURRENT scope, but a patch may CHANGE it,
     // so re-scoping needs its own gate, or any member could promote a personal fact
     // to organization-wide (or pull an org fact down into their own private set).
     // Server-derive the org id on a re-scope to `org` for the same reason

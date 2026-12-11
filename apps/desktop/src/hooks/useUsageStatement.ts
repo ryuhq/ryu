@@ -2,7 +2,7 @@
 //
 // The org's credit usage statement, from the control plane (lib/api/credits.ts).
 //
-// Plain state + manual refresh, NOT TanStack Query — the same reasoning as
+// Plain state + manual refresh, NOT TanStack Query, the same reasoning as
 // `useCreditsWallet`: this targets :3000 (session-authed) rather than the active
 // Core node, so it sits outside the node-scoped query cache every other hook in
 // this app shares. Using `useQuery` here would key a control-plane read against a

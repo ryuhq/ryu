@@ -69,7 +69,7 @@ function formatBytes(bytes: number): string {
 function InfoRow({ label, value }: { label: string; value: ReactNode }) {
 	return (
 		<SettingsItem
-			actions={<span className="text-end font-mono text-xs">{value}</span>}
+			actions={<span className="text-end text-detail tabular-nums">{value}</span>}
 			title={<span className="font-normal text-muted-foreground">{label}</span>}
 		/>
 	);

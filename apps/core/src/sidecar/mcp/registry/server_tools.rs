@@ -7,7 +7,7 @@ impl McpRegistry {
     /// List tools for one enabled server, using the cache when warm.
     ///
     /// The config is extracted under a short read lock, then the lock is dropped
-    /// before any `.await` — never hold an `RwLock` guard across an await point.
+    /// before any `.await`, never hold an `RwLock` guard across an await point.
     pub(crate) async fn tools_for_server(&self, name: &str) -> Result<Vec<RegistryTool>> {
         self.tools_for_server_bound(name, None).await
     }

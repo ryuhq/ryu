@@ -19,7 +19,7 @@ impl GatewayConfig {
     /// Why the seeded row must not be served or saved: `GET /v1/config` renders
     /// `routing.model_map` as the desktop's hand-authored "Model mappings" list
     /// (`GatewayDialog.tsx`), each row with a delete button. A seeded row there reads
-    /// as operator-authored, and deleting it *cannot work* — the delete is a
+    /// as operator-authored, and deleting it *cannot work*, the delete is a
     /// read-modify-write `PUT` of the whole `routing`, so the row does leave the file,
     /// and then the next [`Self::load`] seeds it straight back. The operator sees a
     /// mapping they never wrote, deletes it successfully, and watches it return. Same
@@ -27,13 +27,13 @@ impl GatewayConfig {
     /// forever and outlives the id it was seeded for.
     ///
     /// Routing is unaffected because the seed is re-applied on every `load()`, which
-    /// is upstream of every production router — see [`seed_classify_route`].
+    /// is upstream of every production router, see [`seed_classify_route`].
     ///
     /// The shape re-check guards the one case the marker cannot: something replaced
     /// the mapping in memory after the seed ran, in which case the current value is
-    /// somebody's choice and not ours to delete. (The converse — `routing` replaced
+    /// somebody's choice and not ours to delete. (The converse, `routing` replaced
     /// wholesale by a `PUT` body that happens to contain a byte-identical
-    /// `<id> → classify` row while the marker is still set — is unreachable:
+    /// `<id> → classify` row while the marker is still set, is unreachable:
     /// `api::config::persisted_config` consumes the marker before `put_config`
     /// assigns `routing`, so the value the strip sees is always the one it seeded.)
     pub fn strip_seeded_classify_route(&mut self) {
@@ -54,7 +54,7 @@ impl GatewayConfig {
     }
 
     /// Undo the env overlay on `providers.classify`: restore whatever
-    /// `gateway.toml` said ([`Self::file_classify_provider`] — `None` when it said
+    /// `gateway.toml` said ([`Self::file_classify_provider`], `None` when it said
     /// nothing) if and only if [`Self::load`] overwrote the slot from Core's
     /// `RYU_CLASSIFY_LLM_URL`.
     ///
@@ -62,14 +62,14 @@ impl GatewayConfig {
     /// *did* author `[providers.classify]` the in-memory value is Core's; clearing
     /// would delete the operator's table from their own file on the next
     /// `PUT`-triggered save (`api::config::put_config` re-serializes this shape).
-    /// A marker-less config — no env, or a standalone gateway — is untouched.
+    /// A marker-less config (no env, or a standalone gateway) is untouched.
     ///
     /// Why `classify` is stripped when `openai` / `anthropic` / `local` are not,
     /// stated honestly: for all four the env wins the next `load()`, so a persisted
     /// copy is shadowed rather than obeyed while Core is the spawner. The difference
     /// is what gets frozen. The others persist an operator's own credential or an
     /// engine URL; `classify` would persist a **computed, profile-scoped loopback
-    /// port** (`:8083` release, `:9083` dev) that Core recomputes on every spawn — so
+    /// port** (`:8083` release, `:9083` dev) that Core recomputes on every spawn, so
     /// the copy is stale on the next profile or port change and becomes *live* as soon
     /// as something other than Core starts the gateway. The same argument does apply
     /// to `local` (also computed by Core, from the active-engine store) and simply is
@@ -84,7 +84,7 @@ impl GatewayConfig {
     /// `self` minus every DERIVED value that [`Self::load`] adds on top of the file:
     /// the seeded classify route is removed, and an env-overwritten
     /// `[providers.classify]` is reverted to what the file said. This is the shape
-    /// that may leave the process — written to `gateway.toml`, or read by
+    /// that may leave the process, written to `gateway.toml`, or read by
     /// `api::config::persisted_config`.
     ///
     /// Applied in exactly two places, which between them cover both directions:
@@ -92,7 +92,7 @@ impl GatewayConfig {
     /// `api::config::persisted_config` (whose `routing` half genuinely reaches
     /// `GET /v1/config` and the read-modify-write clients that PUT it back).
     ///
-    /// The two halves are NOT equally load-bearing at the `persisted_config` call —
+    /// The two halves are NOT equally load-bearing at the `persisted_config` call,
     /// see that function's doc for which is which; they are applied together because
     /// this is the single "may leave the process" gate and splitting it would create a
     /// second rule to keep in sync. See [`Self::strip_seeded_classify_route`] and

@@ -1,20 +1,20 @@
 import { z } from "zod";
 
-// @ryuhq/protocol — the canonical, surface-agnostic parser/builder for `ryu://`
+// @ryuhq/protocol: the canonical, surface-agnostic parser/builder for `ryu://`
 // deep links: the scheme that lets a link on any website (or another Ryu surface)
 // open the app and jump straight to a destination or action. This is the SINGLE
-// source of truth shared by desktop, web, and mobile — previously each surface
+// source of truth shared by desktop, web, and mobile, previously each surface
 // kept its own copy of this grammar and they drifted.
 //
 // The grammar uses a dedicated authority (host) per intent kind so navigation is
 // never ambiguous with an action (cf. Codex's `codex://` scheme):
 //
-//   NAVIGATION (no confirm — just opens a page/tab):
+//   NAVIGATION (no confirm: just opens a page/tab):
 //     ryu://open/<page>                       e.g. ryu://open/agents, ryu://open/settings
 //     ryu://chat/new?prompt=…&agent=…&project=…   new chat, composer pre-seeded
 //     ryu://chat/<conversation-id>            open an existing conversation
 //
-//   ACTIONS (confirm-gated — they install/connect, i.e. have a side effect):
+//   ACTIONS (confirm-gated: they install/connect, i.e. have a side effect):
 //     ryu://models/<source>/<id…>?node=…      install/switch a model
 //     ryu://skills/<source>/<id…>?node=…      install a skill
 //     ryu://apps/<id…>?node=…                 install an app (plugin id)
@@ -58,30 +58,30 @@ export function ryuDeepLinkProfile(raw: string): RyuDeepLinkProfile | null {
 //
 // For models/skills, `<source>` names the catalog (huggingface, skills.sh, …) and
 // everything after it is the verbatim catalog id (joined by "/", so a Hugging Face
-// `author/repo` — INCLUDING a trailing `-GGUF` — survives intact).
+// `author/repo` (INCLUDING a trailing `-GGUF`) survives intact).
 //
 // The optional `node` on an install link names WHICH Core node to install onto,
 // by its base URL. The URL is the only node identity that means the same thing on
 // every surface: web sees a `GatewayCredential.reachableUrl`, desktop stores
-// `Node.url`, the CLI stores `nodes.json[].url` — while ids and names live in
+// `Node.url`, the CLI stores `nodes.json[].url`, while ids and names live in
 // three unrelated namespaces. Omitting `node` means "whichever node the app is
 // already on", which is what a signed-out visitor's link always says.
 //
 // SECURITY: a deep link is untrusted input (a malicious page can fire one). This
 // module only PARSES; it never installs, connects, or sends a message. Actions go
 // through each surface's confirm dialog (the security boundary) and installs are
-// pinned to the user's configured catalog source — `<source>` is advisory, not an
+// pinned to the user's configured catalog source, `<source>` is advisory, not an
 // instruction to switch registries. `node` is advisory in exactly the same way:
 // a surface MUST resolve it against nodes the user ALREADY has and fall back to
-// the active node when it matches none — never auto-connect to a URL a link
+// the active node when it matches none, never auto-connect to a URL a link
 // supplied. Navigation has no side effect; a `chat` prompt only PRE-SEEDS the
-// composer — it is NEVER auto-sent, since the prompt is attacker-controllable.
+// composer, it is NEVER auto-sent, since the prompt is attacker-controllable.
 // A `chat` link's `project` is NOT navigation: a surface uses it only when it
 // names a folder the user already has, and otherwise asks first.
 //
 // The parser is intentionally written with plain string operations (no `URL`,
 // `URLSearchParams`, or `expo-linking`) so it behaves IDENTICALLY across Node,
-// browsers, the Tauri webview, and React Native/Hermes — environments whose
+// browsers, the Tauri webview, and React Native/Hermes, environments whose
 // custom-scheme `URL` support historically differs.
 
 export {
@@ -317,7 +317,7 @@ export function parseRyuDeepLink(raw: string): DeepLinkIntent | null {
 		return parseCatalog(category, pathSegments, params);
 	}
 	if (category === "apps") {
-		// No `<source>` — everything after `apps/` is the plugin id itself
+		// No `<source>`: everything after `apps/` is the plugin id itself
 		// (a scoped `@ryu/clips` is two segments, a reverse-DNS `com.ryu.x` is one).
 		const id = pathSegments.join("/");
 		if (!id) {
@@ -391,14 +391,14 @@ function buildStableDeepLink(intent: DeepLinkBuildInput): string {
 		.split("/")
 		.map((s) => encodeURIComponent(s))
 		.join("/");
-	// An app has no catalog `<source>` — its id IS the plugin id.
+	// An app has no catalog `<source>`, its id IS the plugin id.
 	const base =
 		intent.kind === "app"
 			? `ryu://apps/${idPath}`
 			: intent.kind === "bundle"
 				? `ryu://bundles/${idPath}`
 				: `ryu://${intent.kind === "model" ? "models" : "skills"}/${encodeURIComponent(intent.source)}/${idPath}`;
-	// Only an http(s) node url is emitted, matching what the parser will accept —
+	// Only an http(s) node url is emitted, matching what the parser will accept,
 	// a builder that emitted more than the parser reads would drift immediately.
 	const node = intent.node?.trim();
 	return node && HTTP_PREFIX.test(node)

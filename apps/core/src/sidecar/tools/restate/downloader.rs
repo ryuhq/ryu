@@ -1,4 +1,4 @@
-//! Restate server downloader — fetches the official pre-built binary from
+//! Restate server downloader: fetches the official pre-built binary from
 //! the Restate GitHub releases (restatedev/restate).
 
 use std::path::PathBuf;

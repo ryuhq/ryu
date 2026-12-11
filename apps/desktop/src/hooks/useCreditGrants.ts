@@ -15,7 +15,7 @@
 // feature: most accounts hold none, and a control plane that predates the route
 // answers 404. `fetchMyCampaigns` already turns both into `null`, and `retry:
 // false` keeps a genuine transport failure from re-hammering a route that may
-// simply not exist. The hook therefore has no error channel at all — callers get
+// simply not exist. The hook therefore has no error channel at all, callers get
 // an empty list and render exactly what they rendered before grants existed.
 
 import {
@@ -48,7 +48,7 @@ export interface GrantPoolBalance {
 	 *
 	 * The wire carries the pool's LABEL and its free-provider classification (see
 	 * `CampaignPoolBalance`), but no pool id, so the id is recovered from the local
-	 * catalog — a newer control plane may serve a pool this build has never heard
+	 * catalog, a newer control plane may serve a pool this build has never heard
 	 * of. Consumers that key behaviour off the id (the composer picker's "already
 	 * granted, do not upsell" rule) must skip a null; consumers that only render
 	 * label + amount + expiry must NOT, because the money is real either way.
@@ -63,7 +63,7 @@ export interface GrantPoolBalance {
  * WHY a label lookup at all: `/api/campaigns/mine` aggregates a wallet's grants
  * BY LABEL and emits no pool id, so this is the only bridge back to the catalog.
  * The labels are unique across the three catalog entries, but a future duplicate
- * would make attribution ambiguous — and a wrong id here silently suppresses the
+ * would make attribution ambiguous, and a wrong id here silently suppresses the
  * subscription upsell for the wrong pool. So a contested label resolves to
  * `null` (unknown) rather than to a guess. No throw: this runs inside the UI
  * bundle, and a catalog nit must not blank the app.
@@ -81,7 +81,7 @@ export interface UseCreditGrantsResult {
 	loading: boolean;
 	/**
 	 * Pools with a positive remaining balance, newest server ordering preserved.
-	 * Empty whenever there is nothing to show — signed out, no grants, route
+	 * Empty whenever there is nothing to show, signed out, no grants, route
 	 * absent, or the request failed. Consumers must not distinguish those cases.
 	 */
 	pools: GrantPoolBalance[];
@@ -108,10 +108,10 @@ const selectGrantPools = (
 		// A DRAINED pool is not a pool the user holds. `/api/campaigns/mine`
 		// aggregates every grant whose status is still `active`, and a grant drawn
 		// to zero is only flipped to `exhausted` by a SECOND write that follows the
-		// draw — so a row can legitimately arrive summing to 0, and does so
+		// draw, so a row can legitimately arrive summing to 0, and does so
 		// permanently if the process died between those two writes. Filtering here
 		// rather than trusting the server keeps both consumers honest for the price
-		// of one predicate: the Credits page would otherwise print "Ryu Fast —
+		// of one predicate: the Credits page would otherwise print "Ryu Fast,
 		// $0.00" where the whole point of the section is that an account with
 		// nothing granted sees the pre-grant card, and the composer picker would
 		// read the row as "already granted" and suppress the subscription upsell

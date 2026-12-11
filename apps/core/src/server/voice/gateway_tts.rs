@@ -91,7 +91,7 @@ pub(super) async fn synth_via_audio_cpp_at(
 
 /// The voice sent to the Gateway when the caller supplies none. OpenAI's
 /// `/v1/audio/speech` **requires** `voice`, and the stored preference is empty
-/// for anyone who picked the cloud engine before a voice list existed — so a
+/// for anyone who picked the cloud engine before a voice list existed, so a
 /// default here is what keeps read-aloud from 400ing into the OuteTTS fallback.
 pub(crate) const DEFAULT_GATEWAY_TTS_VOICE: &str = "alloy";
 
@@ -103,7 +103,7 @@ pub(crate) const DEFAULT_GATEWAY_TTS_MODEL: &str = "tts-1";
 
 /// The operator's explicit Audio slot pins, if any.
 ///
-/// Empty means "do not send the slot headers at all" — and that is the point.
+/// Empty means "do not send the slot headers at all", and that is the point.
 /// The Gateway resolves slot override → `modality_map` → model routing, so a
 /// header sent unconditionally would win over the Audio provider the user chose
 /// in Settings → Providers and make that setting permanently inert.
@@ -252,7 +252,7 @@ pub(super) fn build_gateway_tts_request(
     request.json(payload)
 }
 
-/// The synthetic `gateway` row in the Audio engine list — the one thing that makes
+/// The synthetic `gateway` row in the Audio engine list, the one thing that makes
 /// the cloud engine selectable from every picker without a client-side list edit.
 pub(super) fn gateway_tts_engine_row() -> Value {
     let (slot_provider, slot_model) = gateway_tts_slot_overrides();
@@ -290,7 +290,7 @@ pub(super) fn gateway_tts_engine_row() -> Value {
     })
 }
 
-/// Synthesize one utterance through the Gateway's `/v1/audio/speech` — the
+/// Synthesize one utterance through the Gateway's `/v1/audio/speech`, the
 /// swappable cloud Audio slot. Returns the audio bytes and the content type to
 /// serve them under. Mirrors `transcribe_via_gateway` (the Voice Recognition leg) in
 /// `crates/core/stt`, with two deliberate differences:
@@ -306,7 +306,7 @@ pub(super) fn gateway_tts_engine_row() -> Value {
 ///   silently skip the scan.
 ///
 /// Takes a bare `reqwest::Client` rather than the `ServerState` so the realtime
-/// voice session (`crate::voice::session`) can reuse it — shipping read-aloud
+/// voice session (`crate::voice::session`) can reuse it, shipping read-aloud
 /// with a cloud voice while voice mode silently stayed local would be exactly
 /// the half-landed pattern this repo keeps getting burned by.
 pub(super) const MAX_TTS_RESPONSE_BYTES: usize = 8 * 1024 * 1024;

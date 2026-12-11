@@ -20,7 +20,7 @@
 // UPDATER. It governs only which builds are OFFERED. A desktop licence is
 // perpetual, so the window never enters `decideDesktopAccess`, never reaches
 // `DesktopGateVerdict` or the cached entitlement, and never touches the Core
-// entitlement flag — see the perpetual-licence note above `licenseView` in
+// entitlement flag, see the perpetual-licence note above `licenseView` in
 // `packages/api/src/routers/billing.ts`.
 //
 // Local persistence (offline fallback) is the Tauri store (entitlement.bin):
@@ -293,8 +293,8 @@ export function useEntitlement(): UseEntitlement {
 		const liveEntitlement = snapshot?.entitlement ?? null;
 
 		// 1b) Publish the lifetime updates window for the UPDATER (never for the
-		//     gate). Written whenever the check SUCCEEDED — including while the
-		//     window is still OPEN — because deciding at write time would race the
+		//     gate). Written whenever the check SUCCEEDED, including while the
+		//     window is still OPEN, because deciding at write time would race the
 		//     launch-time updater on the first post-lapse launch. `getUpdatesCutoff`
 		//     applies the lapse test at READ time instead. Published BEFORE the
 		//     store round-trips below for the same reason: every await here widens
@@ -314,13 +314,13 @@ export function useEntitlement(): UseEntitlement {
 			setUpdatesWindow(applies && lifetime ? lifetime.updatesExpiresAt : null);
 			// 1c) Same free ride, same firewall: publish the server-driven ROLLOUT
 			//     flags for surfaces that gate on them. A different axis from
-			//     entitlement — what has been switched ON for this account, not what
-			//     they paid for — so like the updates window it must never reach
+			//     entitlement, what has been switched ON for this account, not what
+			//     they paid for, so like the updates window it must never reach
 			//     `decideDesktopAccess`, the verdict, or the cached entitlement.
 			//
 			//     Inside `if (snapshot)` on purpose: a FAILED check must leave the
 			//     stored map alone so last-good keeps riding, exactly as the window
-			//     above does. This is an OPTIMIZATION, not the mechanism — this
+			//     above does. This is an OPTIMIZATION, not the mechanism, this
 			//     effect runs on mount and is not on a timer, so `useFeatureFlag`'s
 			//     own TTL refresh is what makes a central flip land without a
 			//     restart.

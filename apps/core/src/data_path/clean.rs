@@ -23,13 +23,13 @@ pub fn auxiliary_roots(config_dir: Option<&Path>, suffix: &str) -> Vec<(String, 
 /// How much of a profile's DATA dir a clean removes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CleanDepth {
-    /// Leave the data dir alone entirely — only the auxiliary roots go. This is
+    /// Leave the data dir alone entirely, only the auxiliary roots go. This is
     /// what "deep clean" meant before it grew a profile axis.
     None,
     /// Clear the data dir but KEEP the multi-GB downloads (`bin/`, `models/`), so
     /// the next start does not re-fetch engines and models.
     State,
-    /// Remove the data dir outright — the fresh-install path.
+    /// Remove the data dir outright, the fresh-install path.
     Full,
 }
 
@@ -70,7 +70,7 @@ pub fn clean_profile_data(home: &Path, suffix: &str, depth: CleanDepth) -> Vec<S
             for entry in entries.flatten() {
                 let name = entry.file_name();
                 let name = name.to_string_lossy();
-                // The multi-GB downloads survive a `state` clean — re-fetching an
+                // The multi-GB downloads survive a `state` clean, re-fetching an
                 // engine is the slowest possible way to get back to a clean node.
                 if name == layout::top::BIN
                     || name == layout::top::MODELS

@@ -4,7 +4,7 @@
 //! limits; the module docs there explain the tables and their bijection tests.
 
 /// `(plugin id, plugin-root-relative path, file contents)` for every
-/// `contributes.output_styles[].file` a packaged manifest references — **both**
+/// `contributes.output_styles[].file` a packaged manifest references, **both**
 /// roots, `apps-store` as well as `plugins-store`. An App contributes a style by
 /// exactly the same three-field row as a plugin (`packaged_output_style_refs`
 /// walks both roots), and the first one to do so is `@ryu/blueprint`, whose style
@@ -12,8 +12,8 @@
 ///
 /// # Why a THIRD table
 ///
-/// Same embedding problem again — a built-in ships only its `manifest.json`, so a
-/// style whose body is not compiled in resolves to nothing — but the contents sit at
+/// Same embedding problem again, a built-in ships only its `manifest.json`, so a
+/// style whose body is not compiled in resolves to nothing, but the contents sit at
 /// the OPPOSITE end of the privilege scale from the other two tables, and that is
 /// exactly why they stay apart:
 ///
@@ -23,27 +23,27 @@
 /// - An `output_styles[].file` is **inert prose**. Nothing in the pipeline evaluates
 ///   it; it is appended to (or replaces) the agent's base instructions for a turn and
 ///   is otherwise plain text, which is why a style contribution needs no capability
-///   grant at all — the argument `ThemeContribution` already makes for themes, and
+///   grant at all, the argument `ThemeContribution` already makes for themes, and
 ///   the reason `@ryu/output-styles` ships with an empty `permission_grants`.
 ///
 /// Merging any two of these is one edit away from letting a file wear another's
 /// clothes: a single parameterised table would have one path allowlist, and
 /// `validate_output_style_path` exists precisely so a style cannot name a
 /// `hooks/*.js` and a `code_file` cannot name a `.md`. The bijection tests would
-/// fall over too — see the module doc.
+/// fall over too, see the module doc.
 ///
 /// Rows are sorted by path within the plugin, matching [`super::BUILTIN_CODE_FILES`].
 #[cfg(test)]
 pub(crate) const BUILTIN_OUTPUT_STYLES: &[(&str, &str, &str)] = &[
     // ── apps-store ───────────────────────────────────────────────────────────
-    // blueprint — the "Visual planning" style. This row is what makes the app
+    // blueprint, the "Visual planning" style. This row is what makes the app
     // work rather than merely load: Blueprint ships no turn hooks, so nothing in
     // the runtime ever forces a plan to be published. The style is the whole
-    // mechanism — it tells the agent to publish before it edits and to wait for a
+    // mechanism, it tells the agent to publish before it edits and to wait for a
     // verdict. Without this embedded body a built-in install resolves the
     // manifest's `output-styles/visual-planning.md` against a package directory
     // that is not on the user's machine, which `hydrate_output_style_files` treats
-    // as a HARD load error (deliberately — an empty style is indistinguishable
+    // as a HARD load error (deliberately, an empty style is indistinguishable
     // from the user choosing none).
     (
         "@ryu/blueprint",

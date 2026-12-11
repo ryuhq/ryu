@@ -229,7 +229,7 @@ async fn ensure_oauth_grants(
     Ok(())
 }
 
-/// `GET /api/plugins/:plugin_id/auth` — OAuth-capable MCP servers plus this
+/// `GET /api/plugins/:plugin_id/auth`: OAuth-capable MCP servers plus this
 /// caller's metadata-only connections.
 #[utoipa::path(
     get,

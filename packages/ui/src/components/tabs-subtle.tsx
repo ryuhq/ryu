@@ -365,7 +365,7 @@ const TabsSubtleItem = forwardRef<HTMLButtonElement, TabsSubtleItemProps>(
 		const labelContent = (
 			// Both stacked spans carry the text-box trim so the invisible bold
 			// sizer and the visible label keep identical boxes.
-			<span className="type-detail inline-grid whitespace-nowrap">
+			<span className="text-detail inline-grid whitespace-nowrap">
 				<span
 					aria-hidden="true"
 					className="invisible col-start-1 row-start-1 [font-variation-settings:var(--label-weight)] [text-box:trim-both_cap_alphabetic]"

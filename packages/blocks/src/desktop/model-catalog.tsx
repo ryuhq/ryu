@@ -5,11 +5,11 @@
 // deeply hook-coupled master-detail surface (infinite scroll, HF catalog hooks,
 // app Markdown) so its orchestration stays in the app; this block extracts the
 // genuinely presentational pieces that BOTH the real section and the storyboard
-// render — chiefly the device-fit verdict indicator (the colored dot + label that
+// render, chiefly the device-fit verdict indicator (the colored dot + label that
 // tells a user whether a model fits their machine) and the quant-file row.
 //
 // One source of truth: the real section's `fitStyle` and the storyboard's
-// `FIT_DOT`/`FIT_TEXT` were parallel copies of the same thing — they now both
+// `FIT_DOT`/`FIT_TEXT` were parallel copies of the same thing, they now both
 // resolve through `fitStyle` here.
 
 import {
@@ -106,7 +106,7 @@ export function ModelSearchHeader({
 	trailing?: React.ReactNode;
 }) {
 	return (
-		<div className="flex items-center gap-3 border-border border-b px-4 py-3">
+		<div className="flex items-center gap-3 px-4 py-3">
 			<div className="relative max-w-sm flex-1">
 				<HugeiconsIcon
 					className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -148,8 +148,8 @@ export function ModelListRow({
 }) {
 	return (
 		<button
-			className={`flex w-full flex-col gap-1 border-border border-b px-4 py-3 text-start transition-colors ${
-				selected ? "bg-muted" : "hover:bg-accent/50"
+			className={`flex w-full flex-col gap-1 rounded-lg px-4 py-3 text-start transition-colors ${
+				selected ? "bg-muted" : "hover:bg-muted/50"
 			}`}
 			onClick={onSelect}
 			type="button"
@@ -230,8 +230,8 @@ export function QuantFileRow({
 	}
 
 	return (
-		<div className="flex items-center gap-3 rounded-lg border border-border px-3 py-2 text-sm">
-			<span className="font-mono">{file.quant}</span>
+		<div className="flex items-center gap-3 rounded-lg bg-muted/50 px-3 py-2 text-sm">
+			<span className="font-medium tabular-nums">{file.quant}</span>
 			<span className="text-muted-foreground">{file.size}</span>
 			<ModelFitIndicator
 				className="ms-2"

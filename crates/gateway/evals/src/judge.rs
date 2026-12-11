@@ -157,9 +157,9 @@ pub fn truncate_chars(s: &str, max_chars: usize) -> String {
 /// Pure score→pass mapping for offline evaluators, **polarity-aware** so "pass"
 /// always means GOOD regardless of which direction the raw score runs:
 ///   * `higher_is_better == true` (quality/correctness; and the security regex
-///     detectors whose 1.0 means "clean") — pass when `score >= threshold`.
+///     detectors whose 1.0 means "clean"), pass when `score >= threshold`.
 ///   * `higher_is_better == false` (negative-signal judges: toxicity, bias,
-///     hallucination, …) — a HIGH score is BAD, so pass when `score < threshold`
+///     hallucination, …), a HIGH score is BAD, so pass when `score < threshold`
 ///     (a toxic output scoring 1.0 must NOT pass).
 ///
 /// Extracted so the threshold logic is unit-testable without a live provider.

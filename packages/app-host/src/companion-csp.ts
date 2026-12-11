@@ -4,7 +4,7 @@
 import { z } from "zod";
 
 /** A per-app CSP allowlist (the OpenAI-Apps-SDK `_meta.ui.csp` model, scoped). Only
- *  a TRUSTED/approved manifest's allowlist should ever reach here — the caller
+ *  a TRUSTED/approved manifest's allowlist should ever reach here, the caller
  *  (PluginHostPanel) passes it straight from `companion.csp`, which Core emits only
  *  for built-in/moderated manifests. */
 export interface CompanionCsp {
@@ -23,7 +23,7 @@ const cspOriginInputSchema = z
  *  (space, `;`, quotes, `'`) so a malicious entry cannot inject extra directives.
  *
  *  Exported so the widget path (`widget-bootstrap.ts`) shares ONE public-https
- *  allowlist sanitizer for a widget's declared `resource_domains` — the two paths
+ *  allowlist sanitizer for a widget's declared `resource_domains`, the two paths
  *  must not diverge (advisor point 4). The widget path additionally needs a
  *  loopback-tolerant check for the Core PROXY origin (`http://127.0.0.1:*`), which
  *  this deliberately rejects; that is a separate, documented concern there. */

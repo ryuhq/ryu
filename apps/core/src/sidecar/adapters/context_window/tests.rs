@@ -283,7 +283,7 @@ async fn budgeted_short_term_none_without_prior_turns() {
     assert!(budgeted_short_term(&store, "empty-conv", 0, &cfg(1000, 0))
         .await
         .is_none());
-    // A single message is JUST the current turn — no prior context to replay.
+    // A single message is JUST the current turn, no prior context to replay.
     store
         .append_message("one-conv", "user", "only turn", None, None, None)
         .await
@@ -299,7 +299,7 @@ async fn budgeted_short_term_replays_prefix_excluding_current_turn() {
     for (role, text) in [
         ("user", "remember 42"),
         ("assistant", "noted"),
-        ("user", "what number?"), // current turn — must be excluded
+        ("user", "what number?"), // current turn: must be excluded
     ] {
         store
             .append_message("c", role, text, None, None, None)
@@ -433,7 +433,7 @@ async fn cold_cache_recut_uses_the_memoized_summary() {
 
 #[test]
 fn hook_messages_mirror_the_flattened_summarizer_view() {
-    // The hook must see the same rows the side model was handed, in order —
+    // The hook must see the same rows the side model was handed, in order,
     // deriving a second view would let a hook act on turns that were not the
     // ones actually dropped.
     let convo = vec![

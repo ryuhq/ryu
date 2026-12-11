@@ -79,7 +79,7 @@ export function payableFreeModels(
 
 /**
  * Tag the models free credit pays for. `freeModelIds` is Core's
- * `freeModels` for the Ryu Router row — the Gateway router's equivalence
+ * `freeModels` for the Ryu Router row, the Gateway router's equivalence
  * table, so the tag and the routing share one source of truth. Absent ⇒ the
  * items are returned unchanged (no free credit, or not the Ryu Router row).
  */

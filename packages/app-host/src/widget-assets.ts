@@ -10,7 +10,7 @@ import { sanitizeCspOrigin } from "./companion-csp.ts";
  *  declared `resourceDomains`), the mount widens the passive-asset CSP to the
  *  proxy origin and rewrites matching asset URLs to `/api/widgets/asset`. */
 export interface WidgetAssetProxy {
-	/** Minted widget instance id — the proxy's capability + provenance handle. */
+	/** Minted widget instance id, the proxy's capability + provenance handle. */
 	instanceId: string;
 	/** The Core node origin (e.g. `http://127.0.0.1:7980`), loopback http. */
 	proxyOrigin: string;
@@ -42,7 +42,7 @@ const CSS_URL_RE = /url\(\s*(['"]?)([^'")]+)\1\s*\)/gi;
 
 /** Build the `/api/widgets/asset` URL for one declared remote asset, or null if the
  *  raw value is not an absolute http(s) URL whose host is in the widget's allowlist.
- *  A non-match is left untouched (and then simply blocked by the CSP — fail-closed). */
+ *  A non-match is left untouched (and then simply blocked by the CSP, fail-closed). */
 export function proxiedAssetUrl(
 	raw: string,
 	origin: string,
@@ -107,7 +107,7 @@ export function rewriteCssUrls(
 
 /** Point a widget's DECLARED remote passive assets at the Core proxy so they render
  *  under the governed CSP. Covers `src`/`poster` attributes, `srcset` descriptors,
- *  and `url(...)` in inline `style` attributes and `<style>` bodies — the forms a
+ *  and `url(...)` in inline `style` attributes and `<style>` bodies, the forms a
  *  single-file widget bundle uses. Anything missed stays a raw remote URL and is
  *  blocked by the CSP (never a broken-open egress). */
 export function rewriteWidgetAssets(

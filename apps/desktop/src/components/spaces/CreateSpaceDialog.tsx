@@ -33,7 +33,7 @@ const DEFAULT_MODE: SpaceRetrievalMode = "vector";
 
 /**
  * The dialog's own copy is plain already ("A space is a named collection of
- * documents you can search"), so the only jargon it can leak is the mode name —
+ * documents you can search"), so the only jargon it can leak is the mode name,
  * and it leaks it through the toast below, not through the picker, which names
  * the modes itself. `retrievalModeLabel` is the same shared table the picker
  * reads, so a toast fired while friendly names are on says "Created with
@@ -101,7 +101,7 @@ export function CreateSpaceDialog({
 			);
 			// The picker showed `mode ?? DEFAULT_MODE`. On a node whose operator set
 			// `rag_strategy` to something else, an untouched picker produces a Space
-			// in a mode the dialog did not show — so say so instead of leaving the
+			// in a mode the dialog did not show, so say so instead of leaving the
 			// user with a wrong belief about the Space they just made.
 			const shown = mode ?? DEFAULT_MODE;
 			if (created !== null && created !== shown) {

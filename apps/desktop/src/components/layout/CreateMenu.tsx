@@ -13,7 +13,7 @@
 // submenu then renders nothing.
 //
 // The list is NOT hardcoded. The built-ins below are kernel-owned; everything
-// else comes from enabled apps through `useContributedCreateActions` — see that
+// else comes from enabled apps through `useContributedCreateActions`, see that
 // module for the contribution seam and its one gap.
 
 import { Add01Icon } from "@hugeicons/core-free-icons";
@@ -48,7 +48,7 @@ const CreateMenuItemsContext = createContext<CreateMenuAction[]>([]);
 export function CreateMenuHost({ children }: { children: ReactNode }) {
 	// The footer is always mounted in the sidebar, so calling the cap hook here
 	// keeps the non-React planCapBridge singleton in sync with the resolved
-	// entitlement — that is what lets the zustand `useNodeStore` enforce its remote-
+	// entitlement, that is what lets the zustand `useNodeStore` enforce its remote-
 	// node cap and open the same upgrade modal even when no other cap hook is up.
 	useEntityCap();
 	const openTab = useTabSelector((state) => state.openTab);
@@ -59,7 +59,7 @@ export function CreateMenuHost({ children }: { children: ReactNode }) {
 	const [teamOpen, setTeamOpen] = useState(false);
 	const [spaceOpen, setSpaceOpen] = useState(false);
 	// Opened with no target space, so the dialog shows its picker (defaulted to
-	// the Uploads system space) rather than a dead end — there is no row here to
+	// the Uploads system space) rather than a dead end, there is no row here to
 	// infer a Space from, unlike the sidebar's per-row "+".
 	const [uploadOpen, setUploadOpen] = useState(false);
 	const contributed = useContributedCreateActions();

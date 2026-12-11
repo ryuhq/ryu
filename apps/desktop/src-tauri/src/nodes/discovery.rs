@@ -8,7 +8,7 @@ use serde::Serialize;
 pub struct DiscoveredNode {
     pub url: String,
     pub latency_ms: u64,
-    /// Which profile's Core answered — derived from the PORT it was found on, not
+    /// Which profile's Core answered, derived from the PORT it was found on, not
     /// from anything the node reports. A stable desktop discovering a canary node
     /// needs to say so, or two entries differing only by port read as duplicates.
     pub profile: String,
@@ -33,7 +33,7 @@ pub(super) fn subnet_prefix(addr: &str) -> Option<String> {
 }
 
 /// Resolve the default outbound IPv4 address by connecting a UDP socket to a
-/// well-known external address (8.8.8.8:80). No packets are sent — the connect
+/// well-known external address (8.8.8.8:80). No packets are sent, the connect
 /// only picks the route's source address.
 pub(super) fn local_ipv4() -> Option<String> {
     use std::net::UdpSocket;
@@ -57,7 +57,7 @@ async fn probe(client: &reqwest::Client, host: &str, port: u16) -> Option<u64> {
 /// The LAN sweep behind [`super::discover_lan_nodes`].
 pub(super) async fn sweep() -> Result<Vec<DiscoveredNode>, String> {
     // Resolve our own address once (opens a single UDP socket), then derive the
-    // /24 prefix from it — avoids binding twice.
+    // /24 prefix from it, avoids binding twice.
     let own_ip = local_ipv4().unwrap_or_default();
     let prefix = match subnet_prefix(&own_ip) {
         Some(p) => p,
@@ -70,8 +70,8 @@ pub(super) async fn sweep() -> Result<Vec<DiscoveredNode>, String> {
         .map_err(|e| e.to_string())?;
 
     // EVERY profile's port, not just our own. Sweeping a single port meant a
-    // stable desktop (:7980) could never see a canary node (:9980) — not even on
-    // this machine — so "use a stable app against a canary node" was impossible to
+    // stable desktop (:7980) could never see a canary node (:9980), not even on
+    // this machine, so "use a stable app against a canary node" was impossible to
     // set up without hand-entering the URL.
     let mut tasks = tokio::task::JoinSet::new();
     for (profile, offset) in crate::profile::PROFILE_PORT_OFFSETS {

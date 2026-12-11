@@ -41,7 +41,7 @@ export function ListingHero({
 	titleAs = "h2",
 }: {
 	name: ReactNode;
-	/** The primary controls — Add/Remove, the like heart — right-aligned on the
+	/** The primary controls (Add/Remove, the like heart) right-aligned on the
 	 *  TITLE's row, inside the hero.
 	 *
 	 *  They used to sit on a separate solid band under the hero. Putting them here
@@ -53,7 +53,7 @@ export function ListingHero({
 	 *  They render over the hero's bottom-weighted scrim, so a real Button keeps
 	 *  its own fill and does not have to fake a surface. */
 	actions?: ReactNode;
-	/** A small marker rendered immediately after the title — today the publisher
+	/** A small marker rendered immediately after the title, today the publisher
 	 *  verification check.
 	 *
 	 *  It is a SEPARATE slot rather than something a caller composes into `name`
@@ -66,7 +66,7 @@ export function ListingHero({
 	 *  rendered among them would be read as a claim about the listing. */
 	nameBadge?: ReactNode;
 	tagline?: ReactNode;
-	/** Kind/tag pills — "Companion", "BETA", a category, a transport. Rendered on
+	/** Kind/tag pills: "Companion", "BETA", a category, a transport. Rendered on
 	 *  the wash, so they get a translucent chip treatment rather than the page's
 	 *  Badge variants, which assume a neutral surface.
 	 *
@@ -80,9 +80,9 @@ export function ListingHero({
 	 *  thirteen call sites pass legitimate prose chips through it. Widening it to
 	 *  `ReactNode[]` would make every one of those a candidate for accidental
 	 *  status treatment, and there would be nothing left to tell a status apart
-	 *  from a category at a glance — which was the original problem. */
+	 *  from a category at a glance, which was the original problem. */
 	statusIcons?: ReactNode;
-	/** Persist the icon bytes under `<id>@<version>` — set it for anything
+	/** Persist the icon bytes under `<id>@<version>`, set it for anything
 	 *  INSTALLED, leave it unset while browsing a catalog. Forwarded verbatim to
 	 *  {@link AppIcon}. */
 	cacheKey?: string | null;
@@ -92,7 +92,7 @@ export function ListingHero({
 	 * card. Kept as an escape hatch for the callers that hand-build a REAL mark (a
 	 * realm-specific logo component): a node given here renders INSIDE the hero
 	 * tile, as {@link AppIcon}'s `fallback`, and therefore suppresses the
-	 * generative tile the way an `iconId`/`iconUrl` does — the same role
+	 * generative tile the way an `iconId`/`iconUrl` does, the same role
 	 * `brandIcon` plays on `StoreCatalogCard`.
 	 *
 	 * So do NOT migrate a generic glyph into it. A stock `BotIcon` here is worse
@@ -101,12 +101,12 @@ export function ListingHero({
 	 * a listing as a stock symbol instead of as itself.
 	 *
 	 * It is also not a second tile. Passing an `<AppIcon>` here stacks two of them
-	 * — which is exactly what two Installed-tab heroes shipped before the `hero`
+	 * which is exactly what two Installed-tab heroes shipped before the `hero`
 	 * variant existed.
 	 */
 	icon?: ReactNode;
 	/** Icon-primitive id (Iconify `prefix:name`, bare Hugeicons name, `svgl:<slug>`)
-	 *  — the manifest's `icon`, straight through. */
+	 *  the manifest's `icon`, straight through. */
 	iconId?: string | null;
 	/** Display name for the icon's alt text and as its seed of last resort. A
 	 *  STRING, unlike `name`, which is a ReactNode the title row may decorate. */
@@ -114,7 +114,7 @@ export function ListingHero({
 	/** The listing's declared inset for its logo (manifest `iconPadding`). */
 	iconPadding?: string | null;
 	iconAppearance?: "bare" | "monochrome";
-	/** Raster logo URL — the manifest's `iconUrl`, straight through. */
+	/** Raster logo URL: the manifest's `iconUrl`, straight through. */
 	iconUrl?: string | null;
 	iconUrlDark?: string | null;
 	/** Stable seed for the generative tile: ALWAYS the item's unique id, so the
@@ -134,7 +134,7 @@ export function ListingHero({
 	 *  listing's name is that page's top-level heading. */
 	titleAs?: "h1" | "h2";
 	/** The public web's quiet hero: chips are solid outlines (no translucent
-	 *  wash, no blur), and with no `banner` the band paints nothing generated —
+	 *  wash, no blur), and with no `banner` the band paints nothing generated,
 	 *  the title sits on the page background in the foreground colour. Off by
 	 *  default, so the desktop hero renders exactly as before. */
 	plain?: boolean;
@@ -151,13 +151,13 @@ export function ListingHero({
 	// art as an opaque ReactNode meant every caller resolved its own icon, so 13 of
 	// 15 heroes never ran the resolution rules their own cards run, and the 2 that
 	// passed an `<AppIcon>` painted its tile INSIDE this one. The variant keeps the
-	// treatment that made this square different — the opaque wash, the fixed white
-	// glyph, the ring and the counter-direction ramp — while the resolution order,
+	// treatment that made this square different, the opaque wash, the fixed white
+	// glyph, the ring and the counter-direction ramp, while the resolution order,
 	// the dither validation and the icon cache come from the one component.
 	return (
 		// A MINIMUM height, with the copy in flow, rather than a fixed band with the
 		// copy absolutely pinned inside it: on a phone the title row wraps (below),
-		// and a fixed band would clip the top of a taller stack — the listing's name
+		// and a fixed band would clip the top of a taller stack, the listing's name
 		// first. At every width where the stack fits, the band is the same size.
 		<div
 			className={cn(
@@ -165,7 +165,7 @@ export function ListingHero({
 				bare ? null : "min-h-56 sm:min-h-64"
 			)}
 		>
-			{/* `live` — the ONE opt-in to a WebGL context in the catalog. A hero is a
+			{/* `live`: the ONE opt-in to a WebGL context in the catalog. A hero is a
 			    single band per open detail pane, which is the only place an
 			    `animated-gradient` banner can animate without instances evicting each
 			    other's contexts; see the tier + budget note in `dither-banner.tsx`.

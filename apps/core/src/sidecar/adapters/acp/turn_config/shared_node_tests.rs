@@ -62,6 +62,22 @@ fn a_bounded_turn_is_never_trusted_and_keeps_refusing_modes_that_skip_prompts() 
     assert!(autonomy.refuse_mode("bypassPermissions").is_some());
 }
 
+/// The same choice on its second carrier, a config option: refused for a
+/// bounded turn, whatever the trust list says.
+#[test]
+fn a_bounded_turn_keeps_refusing_a_config_option_that_skips_prompts() {
+    let folder = TrustedFolder::new();
+    let bounded = WorkspaceAutonomy::evaluate(folder.path(), &[], false, true);
+    assert!(bounded
+        .refuse_config_option("mode", "full-access", &[])
+        .is_some());
+    let personal = WorkspaceAutonomy::evaluate(folder.path(), &[], false, false);
+    assert_eq!(
+        personal.refuse_config_option("mode", "full-access", &[]),
+        None
+    );
+}
+
 /// The production wiring: an instance on a node that bounds its turns (here a
 /// managed node that is not registered yet) is never trusted.
 #[tokio::test]

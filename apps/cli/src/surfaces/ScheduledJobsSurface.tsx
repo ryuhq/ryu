@@ -51,7 +51,7 @@ export interface ScheduledJobsScreen {
 	Row: (props: ScheduledJobRowProps) => ReactNode;
 	/** Order applied to each loaded list; Core's order is kept when absent. */
 	sort?: JobOrder;
-	/** The surface id — and therefore the `views` id an app declares to claim
+	/** The surface id: and therefore the `views` id an app declares to claim
 	 * this screen, as the reserved `surface:<id>` token (see viewClaimingSurface
 	 * in src/core/contributions.ts). */
 	surfaceId: string;
@@ -122,7 +122,7 @@ export function scheduledJobsSurface(
 			useScheduledJobs(target, screen.sort);
 
 		// Lazy load on activation, and reload on node switch (url/token). Skipped
-		// while a contributed view owns the screen — the built-in list is not
+		// while a contributed view owns the screen, the built-in list is not
 		// rendered then, so fetching its data would be pure waste.
 		useEffect(() => {
 			if (active && !contributed) {

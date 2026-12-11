@@ -1,9 +1,9 @@
 // Real-browser spec for Detail level "None" (`e2e/harness/
 // tool-detail-none-story.{html,tsx}`), which renders the REAL `MessageList` over
-// one fixture twice — once with the pref off, once on.
+// one fixture twice, once with the pref off, once on.
 //
 // The contract under test, in the order it matters:
-//   1. no tool rows survive None — including the thinking traces and file edits
+//   1. no tool rows survive None, including the thinking traces and file edits
 //      that arrive as tool parts;
 //   2. a FAILED call still does, because a turn that died silently is worse than
 //      a turn that shows one row;
@@ -50,8 +50,8 @@ test("at None the tool rows are gone but the prose and the failure stay", async 
 
 	await expect(pane.getByText(PROSE)).toBeVisible();
 	// Turn status, not tool detail. That turn's ONLY part is a hidden tool call,
-	// so if the interrupted flag were treated as detail the whole crashed turn —
-	// notice included — would be gone.
+	// so if the interrupted flag were treated as detail the whole crashed turn,
+	// notice included, would be gone.
 	await expect(pane.getByText(INTERRUPTED)).toBeVisible();
 	// A failed call is the one tool row None keeps.
 	await expect(pane.getByText(FAILED_COMMAND).last()).toBeVisible();
@@ -73,7 +73,7 @@ test("a turn with nothing left to show is dropped, not left blank", async ({
 
 	// And not one of the survivors is an empty row. `content-visibility:auto`
 	// means an offscreen item still reports a placeholder height, so emptiness is
-	// judged on text, not on geometry — and asserted per item with a web-first
+	// judged on text, not on geometry, and asserted per item with a web-first
 	// matcher rather than one `allTextContents()` snapshot, so a dev-server
 	// reload mid-read retries instead of failing the run.
 	for (let i = 0; i < 4; i += 1) {

@@ -22,7 +22,7 @@ export interface AvailableUpdate {
 	currentVersion: string | null;
 	/** The id/name the apply endpoint expects (agent id, sidecar name, plugin id). */
 	id: string;
-	/** `${kind}:${id}` — stable across refetches, used as the React key + apply id. */
+	/** `${kind}:${id}`: stable across refetches, used as the React key + apply id. */
 	key: string;
 	kind: UpdateKind;
 	latestVersion: string | null;
@@ -40,7 +40,7 @@ export interface AvailableUpdate {
 /**
  * What an apply achieved, so the result can be reported rather than guessed at.
  *
- * `silent` marks the one path that owns its own user-facing progress — the
+ * `silent` marks the one path that owns its own user-facing progress, the
  * native desktop updater, which toasts download progress and then relaunches.
  * Everything else reports through this hook, so there is exactly one place that
  * decides what an update press says.

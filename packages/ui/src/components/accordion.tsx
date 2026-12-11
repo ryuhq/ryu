@@ -1,7 +1,7 @@
 "use client";
 
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
-import { ArrowDown01Icon, ArrowUp01Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useLocalizedText } from "@ryu/i18n/react";
 import { cn } from "@ryu/ui/lib/utils.ts";
@@ -67,16 +67,11 @@ function AccordionTrigger({
 				<FadeOverflowTextChildren className="flex-1">
 					{localizedChildren}
 				</FadeOverflowTextChildren>
+				{/* One chevron that turns over on a spring (fold-outs.css). */}
 				<HugeiconsIcon
-					className="pointer-events-none shrink-0 group-aria-expanded/accordion-trigger:hidden"
+					className="pointer-events-none shrink-0 group-aria-expanded/accordion-trigger:rotate-180"
 					data-slot="accordion-trigger-icon"
 					icon={ArrowDown01Icon}
-					strokeWidth={2}
-				/>
-				<HugeiconsIcon
-					className="pointer-events-none hidden shrink-0 group-aria-expanded/accordion-trigger:inline"
-					data-slot="accordion-trigger-icon"
-					icon={ArrowUp01Icon}
 					strokeWidth={2}
 				/>
 			</AccordionPrimitive.Trigger>
@@ -100,7 +95,7 @@ function AccordionContent({
 	return (
 		<AccordionPrimitive.Panel
 			className={cn(
-				"overflow-hidden px-4 text-sm data-closed:animate-accordion-up data-open:animate-accordion-down",
+				"overflow-hidden px-4 text-sm",
 				spacing === "flush" && "p-0",
 				panelClassName
 			)}

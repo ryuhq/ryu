@@ -97,12 +97,14 @@ export function ComposerSurface({
 		<motion.div
 			className={cn(
 				styles.composer,
-				seamless
-					? "bg-transparent"
-					: "rounded-4xl border border-border bg-background shadow-xs dark:bg-card",
-				expanded && !seamless && "rounded-2xl",
+				// A filled card: the surface fill (muted in light, card in dark), 24px
+				// corners whether compact or expanded, no outline and no shadow. The
+				// fill alone separates it from the page. The temporary-chat (ghost)
+				// card is not outlined either: it takes a stronger fill, one step
+				// away from the normal card, under its own "Temporary chat" strip.
+				seamless ? "bg-transparent" : "rounded-3xl bg-muted dark:bg-card",
 				isDragOver && "ring-2 ring-primary ring-inset",
-				ghost && "bg-muted dark:bg-muted"
+				ghost && "bg-foreground/8 dark:bg-muted"
 			)}
 			initial={false}
 			layout={!reduceMotion}
@@ -111,8 +113,9 @@ export function ComposerSurface({
 		>
 			{expanded && (
 				<Button
+					appearance="composer-icon"
 					aria-label="Collapse composer"
-					className="absolute end-2 top-2 z-10"
+					className="absolute end-3 top-3 z-10"
 					onClick={(event) => {
 						event.stopPropagation();
 						setIsExpanded(false);
@@ -161,7 +164,7 @@ export function ComposerSurface({
 							<div className="overflow-hidden">
 								{showContextItems && (
 									<div
-										className="flex flex-wrap items-center gap-2 px-2 pt-2"
+										className="flex flex-wrap items-center gap-2 px-3 pt-3"
 										data-slot="composer-attachments"
 									>
 										{attachedImages.map((img) => (

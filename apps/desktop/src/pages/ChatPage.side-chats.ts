@@ -92,13 +92,13 @@ export function useChatSideChats({
 
 	// Start a brand-new empty thread in THIS tab: rotate the draft id, clear the
 	// active conversation and the on-screen messages. Used when the ghost toggle
-	// flips so a temporary chat and a persisted chat never share a thread — a
+	// flips so a temporary chat and a persisted chat never share a thread, a
 	// persisted conversation must never receive a non-persisted turn, and a ghost
 	// thread must not inherit a persisted one.
 	const startFreshThread = useCallback(() => {
 		draftConvId.current = `conv-${Date.now()}`;
 		// An explicit "new thread" outranks the merged view's open-on-newest seed
-		// for the rest of this tab's life — see the latch above.
+		// for the rest of this tab's life, see the latch above.
 		mergedSeeded.current = true;
 		setConvId(null);
 		setActiveConversationId(null);

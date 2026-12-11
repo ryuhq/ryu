@@ -1,6 +1,6 @@
 // The context rail's sections: one flush list of disclosures. Each section is
 // an `h-8` title row (title, optional count, one chevron, optional trailing
-// action) over its body, separated from the next by a full-width hairline. The
+// action) over its body, separated from the next by spacing alone. The
 // body opens with a `grid-template-rows` 0fr → 1fr transition, so nothing reads
 // or animates `height` and there is no spring, card, radius or fill. Only one
 // section is open at a time, matching the accordion it replaces.
@@ -33,7 +33,6 @@ function ContextSection({
 	const triggerId = `${baseId}-trigger`;
 	return (
 		<div
-			className="border-border border-b last:border-b-0"
 			data-slot="context-section"
 			data-state={open ? "open" : "closed"}
 		>
@@ -102,7 +101,7 @@ export function ContextSections({
 }) {
 	const [openId, setOpenId] = useState<string | null>(defaultValue ?? null);
 	return (
-		<div className="flex w-full flex-col" data-slot="context-sections">
+		<div className="flex w-full flex-col gap-0.5" data-slot="context-sections">
 			{items.map((item) => (
 				<ContextSection
 					item={item}

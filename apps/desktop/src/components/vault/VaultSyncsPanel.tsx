@@ -200,7 +200,7 @@ export function VaultSyncsPanel({
 							No sync targets yet.
 						</p>
 					) : (
-						<ul className="divide-y">
+						<ul className="flex flex-col py-1.5">
 							{stores.map((store) => (
 								<Row
 									actions={
@@ -242,7 +242,7 @@ export function VaultSyncsPanel({
 									title={
 										<>
 											<span className="font-medium">{store.name}</span>
-											<Badge variant="outline">
+											<Badge variant="secondary">
 												{syncTargetLabel(store.kind)}
 											</Badge>
 										</>
@@ -277,7 +277,7 @@ export function VaultSyncsPanel({
 							No folders are synced.
 						</p>
 					) : (
-						<ul className="divide-y">
+						<ul className="flex flex-col py-1.5">
 							{syncs.map((sync) => {
 								const status = syncStatus(sync, tl);
 								const folder = `${sync.environment}:${sync.path}`;
@@ -339,7 +339,7 @@ export function VaultSyncsPanel({
 												/>
 												<span>{names.get(sync.storeId) ?? sync.storeId}</span>
 												{sync.remotePath ? (
-													<code className="font-mono text-xs">
+													<code className="font-sans text-muted-foreground text-xs">
 														{sync.remotePath}
 													</code>
 												) : null}
@@ -375,7 +375,7 @@ export function VaultSyncsPanel({
 								No folders read from a store.
 							</p>
 						) : null}
-						<ul className="divide-y">
+						<ul className="flex flex-col py-1.5 empty:hidden">
 							{sources.map((source) => {
 								const folder = `${source.environment}:${source.path}`;
 								return (

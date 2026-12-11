@@ -133,7 +133,7 @@ export const planVersionInputSchema = z
  * path: no unstamped subscription has ever existed (production was empty when
  * versioning shipped, and every checkout has stamped since). It matters only if
  * metadata is ever lost or a subscription arrives from a path that forgets to
- * stamp — and in that case the cheap answer is the safe one, because handing out
+ * stamp, and in that case the cheap answer is the safe one, because handing out
  * the NEWEST pool to a subscription of unknown vintage is how a grandfathered
  * customer silently starts losing money.
  */
@@ -240,7 +240,7 @@ export const monthlyPriceMicroUsdForSeats = (input: {
  * The set + predicate live in the client-safe sibling `./base-node.ts`
  * (`PLANS_INCLUDING_BASE_NODE` / `planIncludesBaseNode` / the copy label). They
  * are NOT here on purpose: the pricing page and org dashboard are client trees
- * and must not pull this catalog — every Polar product id and env-var name —
+ * and must not pull this catalog, every Polar product id and env-var name,
  * into the browser to read one predicate. This replaced a
  * `MAX_INCLUDES_BASE_CLOUD = true` constant that nothing ever imported, while
  * two separate call sites hardcoded the literal `"max"` and drifted apart.

@@ -11,10 +11,10 @@ export interface HomeCard {
 	description: string | null;
 	/** The listing's dithered icon wash (`icon_dither`), when it declares one.
 	 *  Carried so a Home card paints the SAME tile as the card in the realm's own
-	 *  tab — without it every Home row fell back to the generative placeholder and
+	 *  tab, without it every Home row fell back to the generative placeholder and
 	 *  Home, the first tab anyone sees, was the one place the icons were wrong. */
 	dither: CardDither | null;
-	/** ACP registry id and engine — AGENTS ROW ONLY, and null everywhere else.
+	/** ACP registry id and engine, AGENTS ROW ONLY, and null everywhere else.
 	 *
 	 *  They exist so Home can render the same themed brand mark the Agents cards
 	 *  use (`AgentCatalogLogo`). Home used to hand the agent's raw CDN `iconUrl`
@@ -28,7 +28,7 @@ export interface HomeCard {
 	/** Resolvable logo URL, or null to fall back to the item's initial. */
 	iconUrl: string | null;
 	id: string;
-	/** Already on this node — the row shows an "Added" pill instead of a button. */
+	/** Already on this node, the row shows an "Added" pill instead of a button. */
 	installed: boolean;
 	/** The listing is covered by the A Major Pass eligibility pool. */
 	membershipIncluded?: boolean;
@@ -42,7 +42,7 @@ export interface HomeCard {
 
 /** A realm's row: a header (that opens the realm's tab), its teaser cards, and
  *  the realm's own one-call add. The add lives on the ROW, not on the card,
- *  because it is a property of the realm — five realms, five endpoints — and
+ *  because it is a property of the realm (five realms, five endpoints) and
  *  hanging it off each card would be five hundred identical closures. */
 export interface HomeRow {
 	/** Add one card from this row. Rejects with the realm client's own error. */

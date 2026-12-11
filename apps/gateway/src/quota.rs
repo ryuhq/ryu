@@ -1,4 +1,4 @@
-//! Per-provider quota / rate-limit tracking — re-exported from the
+//! Per-provider quota / rate-limit tracking, re-exported from the
 //! `ryu-gw-providers` crate (decomposition W6). The `ProviderQuotas` sink and
 //! `RateLimitInfo` moved to the providers crate (providers write into the sink
 //! on every completion); this shim keeps existing `crate::quota::…` paths

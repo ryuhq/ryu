@@ -5,7 +5,7 @@
 //! a coarse file-size heuristic), llmfit gives a bandwidth-based tok/s estimate
 //! and a context/quant-aware fit. The trade-off is real: every `llmfit plan` call
 //! is ~15s and networked (not cached), and llmfit only knows its own curated
-//! model catalog (matched by name — arbitrary GGUF repos often miss). So this is
+//! model catalog (matched by name, arbitrary GGUF repos often miss). So this is
 //! invoked ONLY on an explicit user request (the Model tab "Estimate speed"
 //! button), never while listing models. All failures degrade to
 //! `matched: false` / `installed: false` so the UI can fall back to the native
@@ -287,7 +287,7 @@ mod tests {
         assert_eq!(rp.estimated_tps, Some(180.0));
         assert_eq!(rp.minimum.as_ref().and_then(|m| m.vram_gb), Some(8.0));
 
-        // Every field is optional — an empty object parses with defaults.
+        // Every field is optional, an empty object parses with defaults.
         let empty: PlanOut = serde_json::from_str("{}").unwrap();
         assert!(empty.model_name.is_none());
         assert!(empty.run_paths.is_empty());

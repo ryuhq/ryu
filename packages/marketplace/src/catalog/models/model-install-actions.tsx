@@ -82,7 +82,7 @@ export function formatRepoSize(bytes: number | null): string {
 }
 
 /**
- * Snapshot install block for safetensors / MLX models — a single "install the
+ * Snapshot install block for safetensors / MLX models, a single "install the
  * whole repo" action (no per-quant picker). Shows the repo size + a conservative
  * fit label, and gates the button when no engine for this format is runnable on
  * the node or when the repo would not fit its memory or free disk.
@@ -169,7 +169,7 @@ export function SnapshotInstall({
 								attempt(onInstall);
 							}
 						}}
-						// Snapshot downloads label as "<repo_id> (<file>)" — match on the id.
+						// Snapshot downloads label as "<repo_id> (<file>)", match on the id.
 						progress={{ kinds: ["model"], name: card.id }}
 					>
 						<HugeiconsIcon className="size-4" icon={Download01Icon} />
@@ -212,7 +212,7 @@ export function recommendedBadgeText(os: string): string {
  * fit, breaking ties toward the smaller file (more likely to actually run).
  * Blocked quants rank last (shared `FIT_RANK`), so one is picked only when none
  * fits. `null` only when there are no files at all. Mirrors the desktop deep-link
- * recommendation (`pickRecommendedQuant`) minus its installed-file preference —
+ * recommendation (`pickRecommendedQuant`) minus its installed-file preference,
  * the picker only ever lists not-installed downloads.
  */
 export function pickRecommendedFile(files: ModelFile[]): ModelFile | null {

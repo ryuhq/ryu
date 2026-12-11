@@ -88,17 +88,14 @@ function NodeSummary() {
 			data-testid="exchange-current-node"
 		>
 			<div>
-				<h2
-					className="font-semibold text-sm"
-					id="exchange-current-node-heading"
-				>
+				<h2 className="font-medium text-sm" id="exchange-current-node-heading">
 					Current node
 				</h2>
 				<p className="text-detail text-muted-foreground">
 					Your active node is never silently turned into a provider.
 				</p>
 			</div>
-			<div className="flex items-center gap-3 border-border border-y py-3">
+			<div className="flex items-center gap-3 rounded-xl bg-muted/40 px-4 py-3">
 				<HugeiconsIcon
 					className="size-5 shrink-0 text-muted-foreground"
 					icon={CloudServerIcon}
@@ -129,7 +126,7 @@ function ExchangeHero({ mode }: { mode: ComputeShareMode }) {
 	const compute = mode === "compute";
 	return (
 		<section className="flex flex-col gap-1" data-testid={`${mode}-hero`}>
-			<h2 className="text-balance font-semibold text-lg tracking-tight">
+			<h2 className="text-balance font-medium text-lg tracking-tight">
 				{compute
 					? "Borrow a lane. Keep your node."
 					: "Put an idle node to work."}
@@ -162,7 +159,7 @@ function FactGrid({
 	return (
 		<section aria-labelledby={headingId} className="flex flex-col gap-3">
 			<div className="flex items-baseline justify-between gap-4">
-				<h2 className="font-semibold text-sm" id={headingId}>
+				<h2 className="font-medium text-sm" id={headingId}>
 					{title}
 				</h2>
 				{trailing ? (

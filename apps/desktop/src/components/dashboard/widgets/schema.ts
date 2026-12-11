@@ -1,11 +1,11 @@
-// The dashboard widget contract, expressed as Zod schemas — the single source of
+// The dashboard widget contract, expressed as Zod schemas, the single source of
 // truth for the client. Widget *kinds*, *sources*, *layout*, and per-kind display
 // *config* all live here; the wire types the API client uses are inferred from
 // these schemas (see lib/api/dashboard.ts) so the client can't drift from what it
 // actually validates and renders. Field shapes mirror Core's serde types.
 //
 // Two things stay deliberately loose. A widget's resolved `value` (the live JSON a
-// source returns) is NOT modelled here — it is genuinely arbitrary and handled by
+// source returns) is NOT modelled here, it is genuinely arbitrary and handled by
 // the defensive coercion in ./data.ts. And every config field is tolerant: a bad
 // field falls back to `undefined` (via `.catch`) rather than failing the whole
 // object, so a malformed config never blanks a widget.

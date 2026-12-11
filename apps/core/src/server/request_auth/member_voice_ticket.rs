@@ -119,7 +119,7 @@ pub(in crate::server) fn header_str(headers: &axum::http::HeaderMap, key: &str) 
         .filter(|s| !s.is_empty())
 }
 
-/// Same, but percent-decoded — for fields that may carry non-ASCII (display
+/// Same, but percent-decoded: for fields that may carry non-ASCII (display
 /// names, emails). Clients URL-encode these so the value is always a valid HTTP
 /// header value regardless of the user's locale.
 pub(in crate::server) fn header_decoded(
@@ -142,7 +142,7 @@ pub(in crate::server) fn header_decoded(
 /// the header does).
 ///
 /// This header is self-declared and therefore spoofable. That is acceptable here
-/// because `targets` is a **presentation** concern — it decides what a surface
+/// because `targets` is a **presentation** concern, it decides what a surface
 /// *shows*, not what a caller is *allowed* to do. Authorization stays with the
 /// Gateway (grants) and the node token; a client that lies about its surface only
 /// changes which plugins it lists for itself.
@@ -171,7 +171,7 @@ pub(in crate::server) fn identity_from_headers(
 
 /// Middleware that records connected-client presence. Layered INSIDE
 /// `require_auth` so only authenticated requests touch the registry (public
-/// routes — health, version, auth — never pollute the "who's connected" view).
+/// routes (health, version, auth) never pollute the "who's connected" view).
 /// A request with no `x-ryu-client-id` is a no-op, so older clients that don't
 /// send identity headers simply don't appear (they still work).
 pub(in crate::server) async fn track_connection(

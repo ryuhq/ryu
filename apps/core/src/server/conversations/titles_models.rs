@@ -11,7 +11,7 @@ impl ConversationStore {
     /// manual-rename endpoint.
     ///
     /// This is an explicit, human-driven rename, so it marks the title
-    /// `title_custom = 1` — the background auto-namer ([`auto_set_title`]) checks
+    /// `title_custom = 1`, the background auto-namer ([`auto_set_title`]) checks
     /// that flag and never overwrites a title a user (or coordinator) chose.
     pub async fn set_title(&self, conversation_id: &str, title: &str) -> Result<()> {
         let now = now_millis();
@@ -43,7 +43,7 @@ impl ConversationStore {
     /// a manual rename raced ahead, so an LLM title can never clobber a deliberate
     /// one.
     ///
-    /// Unlike [`set_title`] this does NOT set `title_custom` — an auto title stays
+    /// Unlike [`set_title`] this does NOT set `title_custom`, an auto title stays
     /// replaceable, and a later manual rename still locks it. Returns whether a
     /// row was actually updated.
     pub async fn auto_set_title(&self, conversation_id: &str, title: &str) -> Result<bool> {

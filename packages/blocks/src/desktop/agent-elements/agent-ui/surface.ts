@@ -147,8 +147,8 @@ export function deriveLiveAgentUiSurface(
 			return { surface, updating: false };
 		}
 	}
-	// The current turn has rendered nothing (yet). While it runs — or if it
-	// failed — keep the previous screen so a refinement reshapes it instead of
+	// The current turn has rendered nothing (yet). While it runs, or if it
+	// failed, keep the previous screen so a refinement reshapes it instead of
 	// flashing it away; once the turn finishes without UI, the screen is gone.
 	if (status === "ready") {
 		return NO_SURFACE;

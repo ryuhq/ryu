@@ -5,7 +5,7 @@ use crate::server::*;
 
 // ── ACL permission vocabulary ────────────────────────────────────────────────
 
-/// `GET /api/acl/vocabulary` — every permission a grant may name on this node.
+/// `GET /api/acl/vocabulary`: every permission a grant may name on this node.
 ///
 /// This is what makes an app's `permission_levels` declaration REACHABLE. Without
 /// it the declaration would be inert: a surface building a grant picker has no
@@ -15,7 +15,7 @@ use crate::server::*;
 /// Two sources, one flat namespace (see [`crate::acl::vocabulary`]): the kernel's
 /// canonical keys, which are shared byte-for-byte with the control plane, and the
 /// levels each installed app declares. Collisions are REPORTED rather than
-/// silently resolved — an app that tried to redefine a kernel key, re-declare
+/// silently resolved, an app that tried to redefine a kernel key, re-declare
 /// another app's level, or imply a kernel key or another app's level had those
 /// edges ignored, and the admin granting permissions needs to know that.
 pub(in crate::server) async fn acl_vocabulary() -> Json<serde_json::Value> {
@@ -62,7 +62,7 @@ pub(in crate::server) fn resource_permission_admission(
 ///
 /// The per-resource sibling of [`enforce_permission`]. That one answers "may this
 /// caller do X anywhere in the org"; this one lets a resource carve an exception
-/// out of that answer in EITHER direction — a deny overwrite removes a permission
+/// out of that answer in EITHER direction, a deny overwrite removes a permission
 /// the caller's role grants org-wide, and an allow overwrite hands it to someone
 /// whose role does not grant it at all. Neither is expressible without reading
 /// the resource, which is why this cannot be folded into `enforce_permission`.
@@ -148,7 +148,7 @@ pub(in crate::server) fn resource_permission_candidate(
     // UNBOUND node: there is no org to scope roles against, so `to_caller_for_org`
     // narrows a caller with zero or several memberships to `org_id = None` and the
     // LEAST privilege. Falling through with that would resolve a Viewer base and
-    // lock the single local user out of their own spaces — the exact trap
+    // lock the single local user out of their own spaces, the exact trap
     // `resource_access` documents. `enforce_permission` returns Ok here for the
     // same reason; the two gates must not disagree about who is a candidate.
     // A node flagged managed but not yet registered is not an unbound personal
@@ -266,7 +266,7 @@ pub(in crate::server) async fn enforce_node_acl_management(
 /// document. Resolving a per-resource ACL against that URL id would let someone
 /// bypass a deny on the document's REAL space by naming a different space they
 /// can read, so every document gate resolves the parent from the store instead.
-/// A missing document yields `None`, which callers surface as 404 — never as
+/// A missing document yields `None`, which callers surface as 404, never as
 /// permitted.
 pub(crate) async fn document_parent_space(state: &ServerState, doc_id: &str) -> Option<String> {
     state.spaces.document_space_id(doc_id).await.ok().flatten()

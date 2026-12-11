@@ -53,7 +53,7 @@ export function useLibraryCta({
 				// `/meetings` is owned by the not-pre-installed `@ryu/meetings` app and
 				// resolves through the companion-alias catch-all, so with no enabled
 				// app claiming it this button's only outcome was an "App not enabled"
-				// tab. No CTA at all is the honest answer — same AFFORDANCE gate the
+				// tab. No CTA at all is the honest answer, same AFFORDANCE gate the
 				// `nav.timeline` hotkey uses in `Layout.tsx`.
 				return meetingsCompanion
 					? {

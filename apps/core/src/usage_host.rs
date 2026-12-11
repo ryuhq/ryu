@@ -21,7 +21,7 @@ pub fn install() {
     ryu_usage::set_global_host(std::sync::Arc::new(CoreUsageHost));
 }
 
-/// Core's `UsageHost` — the kernel side of the usage seam.
+/// Core's `UsageHost`: the kernel side of the usage seam.
 pub struct CoreUsageHost;
 
 const MAX_CURSOR_TOKEN_BYTES: usize = 16 * 1024;

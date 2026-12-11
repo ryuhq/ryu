@@ -1,17 +1,17 @@
 /**
- * Feature catalog — the single source of truth for which product features
+ * Feature catalog: the single source of truth for which product features
  * exist, how they are unlocked (default / earned with points / paid), and the
  * authoritative `hasFeature` gate every surface reads (spec
  * `docs/profiles-usage-points-spec.md` §4.5, §6.3, §7.3).
  *
  * Same discipline as `plans.ts`: ONE `FEATURES` const, imported everywhere, so
  * the catalog can never drift from the code that gates on it. Three tiers:
- *  - `default`     — always on. Essential / first-run-critical function. NEVER
+ *  - `default`: always on. Essential / first-run-critical function. NEVER
  *                    point-gated (spec §9 guardrail).
- *  - `progressive` — discretionary/advanced; earned by spending `pointsCost`
+ *  - `progressive`: discretionary/advanced; earned by spending `pointsCost`
  *                    points (progressive disclosure to reduce first-run
  *                    overwhelm). The free-tier path to power features.
- *  - `paid`        — unlocked immediately for anyone whose plan lists the
+ *  - `paid`: unlocked immediately for anyone whose plan lists the
  *                    feature in `requiresPlan` (the money fast-path), resolved
  *                    live via `resolveEntitlement`. Also backfilled into
  *                    `UserUnlocks` on the subscription webhook.
@@ -27,7 +27,7 @@ import {
 
 /**
  * A catalog feature. `key` is the stable identifier consumed by the gating
- * checks — never rename one in flight (it is persisted in `UserUnlocks`).
+ * checks, never rename one in flight (it is persisted in `UserUnlocks`).
  */
 export interface FeatureDef {
 	/** Optional level at which a `progressive` feature auto-reveals. */
@@ -132,7 +132,7 @@ export const featureByKey = (key: string): FeatureDef | undefined =>
  * Optional live billing context for the paid fast-path. When a caller in the
  * API layer has the user's Polar subscription/license mapped to the views
  * `resolveEntitlement` understands, pass them so a paid feature unlocks the
- * instant the plan is active — even before the webhook backfills `UserUnlocks`.
+ * instant the plan is active, even before the webhook backfills `UserUnlocks`.
  * Omit to rely solely on the `UserUnlocks` backfill.
  */
 export interface FeatureContext {
@@ -143,7 +143,7 @@ export interface FeatureContext {
 /**
  * Whether a user currently has `key`. The ONE authoritative gate (spec §7.3),
  * read by both surfaces and the server. Grants when ANY holds:
- *  1. the feature is `default` (essential — always on);
+ *  1. the feature is `default` (essential, always on);
  *  2. it is in the user's `UserUnlocks.unlocked` (earned, milestone, or a
  *     previously-backfilled paid unlock);
  *  3. it is `paid` and the user's live entitlement plan lists it in

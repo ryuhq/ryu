@@ -138,11 +138,9 @@ export function TitleBar({
 	const activeTab = tabs.find((t) => t.id === activeTabId);
 	const activeTabIndex = tabs.findIndex((t) => t.id === activeTabId);
 
-	// The Tauri decorum titlebar fix lives in App.tsx now — it runs permanently
-	// (a MutationObserver + window focus/resize) from the always-mounted root, so
-	// decorum can never re-assert a full-width bar over this titlebar. The old
-	// copy here was a 5s interval that left the titlebar dead after any later
-	// revert; it was removed to keep a single source of truth.
+	// The Windows/Linux caption buttons are not part of this bar: App.tsx mounts
+	// them once, fixed at the window's top-right, above every screen. The bar
+	// only keeps room for them (`pageActionsMargin`, `navClusterReserve`).
 
 	// Scroll newly-activated tab into view
 	useEffect(() => {

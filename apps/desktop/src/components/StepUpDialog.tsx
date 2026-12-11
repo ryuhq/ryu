@@ -8,7 +8,7 @@ import { useSettingsDialog } from "@/src/store/useSettingsDialog.ts";
  * Differs from the website in exactly two ways, both injected: the client is
  * bearer-token authenticated (the desktop has no session cookie), and enrolling
  * a second factor opens the Account section of App Settings rather than
- * navigating to a page — the desktop's 2FA setup is a dialog, not a route.
+ * navigating to a page, the desktop's 2FA setup is a dialog, not a route.
  *
  * Usage mirrors the web:
  *

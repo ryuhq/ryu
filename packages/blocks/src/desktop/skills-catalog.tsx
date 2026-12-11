@@ -5,7 +5,7 @@
 // deeply hook-coupled master-detail surface (infinite scroll, @pierre/trees file
 // browser, app Markdown) so its orchestration stays in the app; this block
 // extracts the genuinely presentational pieces that BOTH the real section and the
-// storyboard render — the skill master-list row and the install/active status
+// storyboard render, the skill master-list row and the install/active status
 // affordance.
 
 import {

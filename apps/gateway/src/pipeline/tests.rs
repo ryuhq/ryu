@@ -334,7 +334,7 @@ const E2E_ALLOW_WAT: &str = r#"
           (i64.const 0x0000_0800_0000_0001)))
     "#;
 
-/// Infinite-loop guest — trapped by fuel/epoch, must fail closed.
+/// Infinite-loop guest: trapped by fuel/epoch, must fail closed.
 const E2E_LOOP_WAT: &str = r#"
       (module
         (memory (export "memory") 1)

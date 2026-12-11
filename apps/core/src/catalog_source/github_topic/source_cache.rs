@@ -56,7 +56,7 @@ impl GithubTopicSource {
     /// Cached records with **graceful degradation**: inside the TTL the warm copy is
     /// returned; on a refresh failure the last-good copy is served past its TTL
     /// (flagged `stale`, with a human note) rather than blanking the section. Only a
-    /// process that has never fetched successfully — and has no disk copy — errors.
+    /// process that has never fetched successfully (and has no disk copy) errors.
     pub(super) async fn records(&self) -> Result<GithubTopicCache> {
         let lock = GITHUB_TOPIC_CACHE.get_or_init(|| tokio::sync::Mutex::new(None));
         let mut guard = lock.lock().await;
@@ -119,7 +119,7 @@ impl GithubTopicSource {
         Value::Object(obj)
     }
 
-    /// Best-effort manifest enrichment over `raw.githubusercontent.com` (a CDN — not
+    /// Best-effort manifest enrichment over `raw.githubusercontent.com` (a CDN, not
     /// on the Search API's rate-limit budget). Returns `(manifest_value, raw_url)`.
     pub(super) async fn fetch_repo_manifest(
         &self,

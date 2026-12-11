@@ -108,7 +108,7 @@ const PII_PATTERNS: [(&str, &str); 7] = [
         "phone_us",
         r"(?:\b|(?-u:\b))(?:\+?1[-.\s]?)?(?:\(\d{3}\)\s?|\d{3}[-.\s])\d{3}[-.\s]\d{4}(?:\b|(?-u:\b))",
     ),
-    // US Social Security Numbers — dash OR space separated (both are common
+    // US Social Security Numbers, dash OR space separated (both are common
     // presentations). Bare 9-digit contiguous is intentionally NOT matched
     // (high false-positive risk without a keyword anchor).
     (
@@ -131,14 +131,14 @@ const PII_PATTERNS: [(&str, &str); 7] = [
         "ipv4",
         r"(?:\b|(?-u:\b))(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(?:\b|(?-u:\b))",
     ),
-    // Passport numbers — keyword-anchored to the word "passport" so the
+    // Passport numbers: keyword-anchored to the word "passport" so the
     // generic letter+digits shape stops false-positiving on order/SKU/invoice
     // codes (`AB1234567`), the red-team's biggest PII FP source.
     (
         "passport",
         r"(?i)(?:\b|(?-u:\b))passport(?:\b|(?-u:\b))[\s:#-]*(?:(?:no|num|number)\.?[\s:#-]*)?[A-Z]{1,2}[0-9]{6,9}(?:\b|(?-u:\b))",
     ),
-    // IBAN — 2 letters + 2 check digits + up to 30 alphanumerics, printed in
+    // IBAN: 2 letters + 2 check digits + up to 30 alphanumerics, printed in
     // optional space-separated groups of 4 (the conventional form), so
     // `GB29 NWBK 6016 1331 9268 19` is caught, not just the contiguous form.
     (

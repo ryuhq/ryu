@@ -4,15 +4,15 @@
 //! The storage, merge, and validation rules live in `ryu_memory::working`; this
 //! module is the Core host wiring:
 //!
-//! - `GET/PUT/DELETE /api/memory/working?scope=thread|resource&id=…` — the
+//! - `GET/PUT/DELETE /api/memory/working?scope=thread|resource&id=…`: the
 //!   caller's own scratchpad; `GET /api/memory/working/history` lists its
 //!   recent versions ([`history`]). The owner is derived server-side (verified user on
 //!   a bound node, the local principal on an unbound one), so a guessed id can
 //!   never reach another user's partition. A `thread` id that names an existing
 //!   conversation is additionally gated by that conversation's ACL.
-//! - [`turn_context_block`] — the block `route_chat_stream` appends to the turn
+//! - [`turn_context_block`]: the block `route_chat_stream` appends to the turn
 //!   context when the active agent's `MemorySlot.working_memory` is enabled.
-//! - [`apply_agent_update`] — the write behind the built-in
+//! - [`apply_agent_update`]: the write behind the built-in
 //!   `working_memory.update_working_memory` tool.
 
 use axum::{

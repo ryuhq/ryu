@@ -37,7 +37,7 @@ pub(in crate::server) struct ChannelRunRequest {
     /// The user's message text.
     pub(in crate::server) text: String,
     /// Optional sender display name for group/channel chats (Telegram first
-    /// name, Discord username, …). Connector-supplied and UNVERIFIED — recorded
+    /// name, Discord username, …). Connector-supplied and UNVERIFIED, recorded
     /// on the user message so a multi-participant thread knows who spoke; never
     /// used for auth. Absent for 1:1 chats.
     #[serde(default)]

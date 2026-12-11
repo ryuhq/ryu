@@ -149,7 +149,7 @@ export function PostLink({ url }: { url: string }) {
  *  The value comes out of an upstream response and lands in an `href`, so a
  *  scheme this panel cannot vouch for (`javascript:`, `data:`) must never become
  *  clickable. Refusing the link and leaving the sidecar's message on its own is
- *  the honest fallback — the operator can still connect the account from
+ *  the honest fallback, the operator can still connect the account from
  *  Composio, and a link that is not offered cannot run anything. */
 export function ConnectLink({ url }: { url: string | null | undefined }) {
 	const safeUrl = safeHttpUrl(url);

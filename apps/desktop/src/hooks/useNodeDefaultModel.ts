@@ -53,7 +53,7 @@ export async function resolveNodeDefaultModel(
 	if (isAgentSelectionEmpty(selection)) {
 		return { model: await builtinLocalModel(target) };
 	}
-	// A selection may name an agent, a bare model, or both. A named model wins —
+	// A selection may name an agent, a bare model, or both. A named model wins,
 	// it is the more specific of the two and needs no lookup.
 	const agentId = selection.agent_id.trim() || undefined;
 	if (selection.model.trim()) {

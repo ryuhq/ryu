@@ -253,7 +253,6 @@ export function NodeSelectorSettingsRoot({
 										aria-label="Active"
 										className="size-4 shrink-0 text-primary"
 										icon={Tick02Icon}
-										strokeWidth={2.5}
 									/>
 								) : null
 							}

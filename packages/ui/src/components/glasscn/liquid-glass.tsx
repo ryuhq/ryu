@@ -61,11 +61,11 @@ export function isLiquidGlassDisabled() {
 	);
 }
 
-// NOTE: Per-corner radii and percentage radii are NOT supported. The map
+// Per-corner radii and percentage radii are not supported. The map
 // reads only borderTopLeftRadius in px. If a future consumer needs
 // asymmetric corners, extend the corner SDF branch to accept four radii.
 //
-// NOTE: Map regeneration renders a ≤480 px texture and encodes a PNG for
+// Map regeneration renders a ≤480 px texture and encodes a PNG for
 // each unique (width, height, radius, bezel). Continuously animating the
 // element's SIZE will thrash the cache; animate transform: scale instead.
 function createDisplacementMap({ width, height, radius, bezel }: MapGeometry) {
@@ -192,7 +192,7 @@ export const LiquidGlass = forwardRef<HTMLDivElement, LiquidGlassProps>(
 		);
 
 		// -------------------------------------------------------------------------
-		// Ref merge — we need the DOM node to measure geometry while still
+		// Ref merge: we need the DOM node to measure geometry while still
 		// forwarding the ref to the consumer.
 		// -------------------------------------------------------------------------
 

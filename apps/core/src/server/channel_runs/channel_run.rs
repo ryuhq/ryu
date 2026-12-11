@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/channels/run` — non-streaming channel bot entry point (M11 / #226).
+/// `POST /api/channels/run`: non-streaming channel bot entry point (M11 / #226).
 ///
 /// Channel bots (Telegram, Slack, WhatsApp, Discord) call this endpoint with a
 /// `(conversation_id, agent_id, text)` turn and receive `reply`, durable assistant
@@ -59,7 +59,7 @@ pub(in crate::server) async fn channel_run(
     // Per-resource ACL (machine-ingress variant). `conversation_id` is caller-supplied
     // here too, so without this a node-token holder could pass a HUMAN's conversation
     // id and have that thread's history loaded as context and their turn appended
-    // into it — the `chat_stream` bypass through the bot door. Bot conversations
+    // into it, the `chat_stream` bypass through the bot door. Bot conversations
     // themselves carry no human owner and stay reachable; see
     // `require_conversation_write_if_owned`.
     if let Err(resp) =

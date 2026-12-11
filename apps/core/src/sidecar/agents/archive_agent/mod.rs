@@ -3,7 +3,7 @@
 //! Generalizes IronClaw's downloader (`ironclaw/downloader.rs`) into a spec the
 //! agents catalog can apply to ANY agent distributed as per-platform GitHub
 //! release archives (goose, opencode, cursor, …). The shape is:
-//!   1. resolve a release tag — pinned, or GitHub `releases/latest`,
+//!   1. resolve a release tag, pinned, or GitHub `releases/latest`,
 //!   2. build the direct asset URL from a template + the host platform tag,
 //!   3. download through the global [`DownloadCenter`] (#456) so it streams to
 //!      disk and shows in the overlay,
@@ -147,7 +147,7 @@ pub async fn ensure_installed(
 
     // Resolve the release: pinned, or GitHub releases/latest. Fetched even for
     // a pinned tag, because the release is also where the asset's published
-    // SHA-256 lives — an agent binary is executed, so DownloadCenter refuses it
+    // SHA-256 lives, an agent binary is executed, so DownloadCenter refuses it
     // unverified.
     let client = build_http_client();
     let repo = spec.repo.to_owned();

@@ -10,7 +10,7 @@
 //! - Capture is consent-gated and per-conversation excludable upstream; this
 //!   store only persists what the learning layer already decided to keep.
 //! - `reward` stays `NULL` until a PRM scores the row; training filters on it.
-//! - `base_model` records the model that produced the reply, for lineage — but a
+//! - `base_model` records the model that produced the reply, for lineage, but a
 //!   retrain always derives a *fresh* LoRA from the original base, never from a
 //!   previous merge (avoids model collapse).
 //!
@@ -58,7 +58,7 @@ pub struct Experience {
     pub user_text: String,
     /// The assistant reply for this turn.
     pub assistant_text: String,
-    /// `completed` | `failed` — coarse turn outcome.
+    /// `completed` | `failed`: coarse turn outcome.
     pub outcome: String,
     /// PRM score in `[0.0, 1.0]`. `None` until judged.
     pub reward: Option<f64>,

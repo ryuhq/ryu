@@ -33,7 +33,7 @@ import type { LibraryItemType } from "@/src/lib/library.ts";
  *  machinery. `"tools"` is not: the MCP servers on the node and the tools they
  *  advertise have their own hierarchy (a tool belongs to a server) and their own
  *  actions (test-call a tool), so it renders a bespoke surface inside the Library
- *  shell — the same escape hatch `"memory"` already uses. */
+ *  shell, the same escape hatch `"memory"` already uses. */
 export type SidebarOnlySection = Exclude<
 	BuiltinSectionKey,
 	"agents" | "teams" | "chats" | "spaces" | "channels" | "identities"
@@ -129,11 +129,11 @@ export const SECTIONS: {
 ];
 
 /** The app that owns each built-in collection. A tab shows only when its owning
- *  app is enabled — so an uninstalled Workflows/Teams/Meetings app leaves no empty
+ *  app is enabled, so an uninstalled Workflows/Teams/Meetings app leaves no empty
  *  tab. Sections absent here (recents/favorites/chat/channel/identity) are host
  *  surfaces, always shown.
  *
- *  The plugin ids come from `SURFACE_PLUGIN_OWNER` — the ONE table naming which
+ *  The plugin ids come from `SURFACE_PLUGIN_OWNER`, the ONE table naming which
  *  app owns each compiled-in surface, shared with the sidebar. This map only says
  *  which library TYPE maps onto which surface. */
 export const SECTION_PLUGIN = new Map<LibrarySection, string>([
@@ -172,7 +172,7 @@ export function mutationResult<TResult>(result: TResult): boolean | undefined {
 
 /** A collection item normalised from its data hook into one shared shape. */
 export interface LibraryItem {
-	/** Type-specific chip for typed tabs — a KIND or a type-specific label. On the
+	/** Type-specific chip for typed tabs, a KIND or a type-specific label. On the
 	 *  mixed tabs the item's TYPE takes this slot instead. */
 	badge: string | null;
 	icon: IconSvgElement;
@@ -184,14 +184,14 @@ export interface LibraryItem {
 	 *  where "in a new tab" has no meaning. */
 	openInNewTab?: () => void;
 	/** Optional richer card-body preview (grid view only). Local, cheap nodes
-	 * only — anything that fetches must be gated per-tab in `toCardData`. */
+	 * only, anything that fetches must be gated per-tab in `toCardData`. */
 	preview?: ReactNode;
 	/** Delete this item. Every collection's hook exposes one, so this is set for
 	 *  all of them; a per-ITEM refusal travels in `removeBlockedReason`. */
 	remove?: () => Promise<boolean | undefined> | boolean | undefined;
 	/** Why THIS item can't be deleted (a Ryu-owned system Space). */
 	removeBlockedReason?: string;
-	/** Persist a new name. Absent for the types whose hook exposes no rename —
+	/** Persist a new name. Absent for the types whose hook exposes no rename,
 	 *  the menu then omits the row rather than offering a dead one. */
 	rename?: (
 		title: string
@@ -232,11 +232,11 @@ export function contributedSectionValue(section: PluginSidebarSection): string {
 }
 
 /** The active tab: one of the shell's own collections, or an app-registered one
- *  (`plugin:<pluginId>:<sectionId>`). Deliberately open — the Library's tab list
+ *  (`plugin:<pluginId>:<sectionId>`). Deliberately open, the Library's tab list
  *  is no longer a closed union the shell can enumerate at compile time. */
 export type ActiveSection = LibrarySection | string;
 
-/** True for the sections that ARE a `LibraryItemType` — i.e. the ones backed by the
+/** True for the sections that ARE a `LibraryItemType`, i.e. the ones backed by the
  *  shared collection pipeline. Excludes the synthetic mixed tabs and any
  *  custom-surface section (which has no `LibraryItem` representation at all, so it
  *  must never be offered as a type filter chip). */

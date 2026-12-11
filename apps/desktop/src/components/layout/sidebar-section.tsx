@@ -331,8 +331,6 @@ export function SidebarSection({
 	children,
 	collapsed,
 	dnd,
-	icon,
-	iconNode,
 	label,
 	menu,
 	onToggleCollapsed,
@@ -380,7 +378,7 @@ export function SidebarSection({
 		dnd.order.indexOf(dnd.draggingKey) < dnd.order.indexOf(sectionKey);
 	const headerButton = (
 		<button
-			className="group/hdr flex h-7 min-w-0 flex-1 cursor-grab items-center gap-2 rounded-lg px-2 text-detail text-muted-foreground transition-colors duration-150 hover:text-foreground hover:duration-0 active:cursor-grabbing"
+			className="group/hdr flex h-7 min-w-0 flex-1 cursor-default items-center gap-1 rounded-lg px-2 font-medium text-muted-foreground text-xs transition-colors duration-150 hover:text-foreground hover:duration-0"
 			draggable
 			onClick={() => onToggleCollapsed(sectionKey)}
 			onDragEnd={() => dnd.onDragEnd()}
@@ -391,8 +389,8 @@ export function SidebarSection({
 			}}
 			type="button"
 		>
-			{iconNode ??
-				(icon && <HugeiconsIcon className="size-3.5 shrink-0" icon={icon} />)}
+			{/* Plain text, like a chat app's group label: the section glyph lives
+			    in the tab strip and the Customize dialog, not on the header. */}
 			<span className="min-w-0 truncate">{localizedLabel}</span>
 			{filterCount > 0 ? (
 				<HugeiconsIcon
@@ -405,7 +403,7 @@ export function SidebarSection({
 				/>
 			) : null}
 			<HugeiconsIcon
-				className={`-ms-1 size-3.5 shrink-0 opacity-0 transition duration-150 group-hover/hdr:opacity-100 group-hover/hdr:duration-0 ${collapsed ? "-rotate-90 rtl:rotate-90" : ""}`}
+				className={`size-3.5 shrink-0 opacity-0 transition duration-150 group-hover/hdr:opacity-100 group-hover/hdr:duration-0 ${collapsed ? "-rotate-90 rtl:rotate-90" : ""}`}
 				icon={ArrowDown01Icon}
 			/>
 		</button>

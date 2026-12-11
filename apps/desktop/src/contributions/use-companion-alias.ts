@@ -3,13 +3,13 @@
 //
 // Three different questions reduce to that one lookup, and they must not be answered
 // by three different mechanisms:
-//   1. ROUTING — `builtins.ts`'s CompanionAliasRoute mounts the resolved companion.
-//   2. AFFORDANCE — a shell surface deciding whether to render an entry point at all
+//   1. ROUTING: `builtins.ts`'s CompanionAliasRoute mounts the resolved companion.
+//   2. AFFORDANCE: a shell surface deciding whether to render an entry point at all
 //      (the sidebar footer's Inbox tray). This is the one that used to be missing:
 //      the route already blanked out for a disabled app, but the button that led
 //      there was hardcoded shell chrome, so a fresh install (most apps ship
 //      not pre-installed) showed an Inbox button whose only outcome was "App not enabled".
-//   3. DEEP LINK — an OS notification click choosing a target, which must do nothing
+//   3. DEEP LINK: an OS notification click choosing a target, which must do nothing
 //      rather than open a dead tab.
 //
 // Deriving visibility from the SAME feed the route mounts from is the whole point:

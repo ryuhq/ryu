@@ -40,6 +40,26 @@ const MOTION_TIMING_SINCE_ARCHIVE = new Set([
 	"hover:duration-0",
 ]);
 
+// The control scale the shared button moved to after the archive: 8px corners
+// in place of the pill, and 28px buttons at the 13px detail size (written as a
+// length so the variant's text colour survives class merging) in place of 12px.
+// Padding, SVG size and disabled markup are compared unchanged.
+const CONTROL_SCALE_SINCE_ARCHIVE: Readonly<Record<string, string>> = {
+	"rounded-4xl": "rounded-lg",
+	"text-xs": "text-(length:--text-detail) leading-(--text-detail--line-height)",
+};
+
+function withCurrentControlScale(markup: string) {
+	return markup.replace(
+		/class="([^"]*)"/g,
+		(_attribute, classes: string) =>
+			`class="${classes
+				.split(" ")
+				.map((value) => CONTROL_SCALE_SINCE_ARCHIVE[value] ?? value)
+				.join(" ")}"`
+	);
+}
+
 function normalizeUtilityOrder(markup: string) {
 	return markup.replace(
 		/class="([^"]*)"/g,
@@ -70,7 +90,9 @@ it("preserves original preset action typography, padding, native SVG size and di
 				Action
 			</Button>
 		);
-		expect(normalizeUtilityOrder(current)).toBe(normalizeUtilityOrder(markup));
+		expect(normalizeUtilityOrder(current)).toBe(
+			normalizeUtilityOrder(withCurrentControlScale(markup))
+		);
 	}
 });
 it("preserves native advanced-detail disclosure state and panel markup", () => {

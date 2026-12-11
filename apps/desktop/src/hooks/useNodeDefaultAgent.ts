@@ -1,4 +1,4 @@
-// The node-wide default agent — the last link in the composer's seed chain.
+// The node-wide default agent, the last link in the composer's seed chain.
 // Normal chats prefer the configured cloud lane and fall back to the local
 // lane. Core resolves the complete selection at request time; the composer
 // only needs the agent id to choose the right picker surface.
@@ -14,7 +14,7 @@ import { useActiveNode } from "./useActiveNode.ts";
  * case) or while the preference is still being fetched.
  *
  * Callers must treat a late `null → id` transition as "fill a hole", never as a
- * retarget — see `shouldAdoptNodeDefault` in `lib/composer-target.ts`.
+ * retarget, see `shouldAdoptNodeDefault` in `lib/composer-target.ts`.
  */
 export function useNodeDefaultAgentId(): string | null {
 	const node = useActiveNode();

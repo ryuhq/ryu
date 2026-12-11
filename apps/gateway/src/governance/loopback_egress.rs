@@ -53,6 +53,8 @@ pub(super) const LOOPBACK_EGRESS_OWNERS: &[&str] = &[
     "com.ryu.checks",
     "@ryu/mpp",
     "com.ryu.mpp",
+    "@ryu/visa-cli",
+    "com.ryu.visa-cli",
     // Core-only fixtures.
     "@ryu/memory",
     "com.ryu.memory",

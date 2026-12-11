@@ -58,7 +58,7 @@ export function IconSidebarClosed(props: IconProps) {
 					fill="currentColor"
 					fillRule="evenodd"
 				/>
-				{/* Left panel fill — full left-side block so it reads clearly at small sizes */}
+				{/* Left panel fill: full left-side block so it reads clearly at small sizes */}
 				<path d="M4 5H12V19H4V5Z" fill="currentColor" />
 			</g>
 		</svg>

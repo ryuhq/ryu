@@ -314,7 +314,7 @@ export function tabElement(): HTMLDivElement {
 }
 
 /**
- * Mount the tab without waiting for the Customize index — for a reveal that
+ * Mount the tab without waiting for the Customize index, for a reveal that
  * lands straight on a sub-page.
  */
 export async function mountTabBare() {

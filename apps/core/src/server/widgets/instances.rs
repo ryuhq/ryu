@@ -10,7 +10,7 @@ use serde_json::Value;
 const WIDGET_TTL: Duration = Duration::from_secs(60 * 60 * 6);
 
 /// Default per-session concurrency cap (mirrors the Gateway `[widget]`
-/// `max_concurrent_instances_per_session`, enforced here at mint time — D4).
+/// `max_concurrent_instances_per_session`, enforced here at mint time, D4).
 const DEFAULT_MAX_CONCURRENT: usize = 8;
 
 /// One minted widget instance: the round-trip identity a widget echoes on every
@@ -31,7 +31,7 @@ pub struct WidgetInstance {
     /// Mirrors the condition that mints the frame's `ui:send_message` grant at
     /// emit time, recorded here so the SERVER can re-decide it. The desktop host
     /// already refuses `ui.sendMessage` for a frame without the capability, but
-    /// that is a client-side check on a route that is reachable directly — and
+    /// that is a client-side check on a route that is reachable directly, and
     /// injecting text into the user's conversation is the one widget power that
     /// reaches the model, so it must not rest on the caller being well-behaved.
     pub may_send_follow_up: bool,
@@ -216,7 +216,7 @@ impl WidgetInstanceStore {
 fn gen_instance_id() -> String {
     // Crypto-random (v4). The instance id is now also the capability the public
     // asset proxy authenticates against (`GET /api/widgets/asset`), so it must be
-    // unguessable — a time+counter id was enumerable.
+    // unguessable, a time+counter id was enumerable.
     format!("wgt_{}", uuid::Uuid::new_v4().simple())
 }
 

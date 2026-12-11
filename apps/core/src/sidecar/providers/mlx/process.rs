@@ -11,7 +11,7 @@ use crate::sidecar::providers::python_server::{PythonServer, PythonServerProcess
 /// MLX's canonical (release) loopback port. 8086 is free in the 808x block
 /// (8080 = llama.cpp, 8081 = embeddings, 8082 = rerank, 8083 = classify,
 /// 8084 = mlx-vlm, 8085 = tts, 8087 = research, 8088 = speech processing,
-/// 8089 = apfel, 8090 = whisper, 8091 = audio.cpp) — moved off the
+/// 8089 = apfel, 8090 = whisper, 8091 = audio.cpp), moved off the
 /// old 8082 which collided with the reranker. The concrete port is profile-aware;
 /// see [`default_port`].
 pub const DEFAULT_PORT_BASE: u16 = 8086;

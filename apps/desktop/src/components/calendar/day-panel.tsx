@@ -21,8 +21,8 @@ export function DayPanel({
 }) {
 	const locale = useCalendarLocale();
 	return (
-		<aside className="flex w-72 shrink-0 flex-col border-s">
-			<div className="flex h-10 shrink-0 items-center justify-between gap-2 border-border border-b ps-3 pe-1">
+		<aside className="me-2 mb-2 flex w-72 shrink-0 flex-col rounded-xl bg-muted/40">
+			<div className="flex h-10 shrink-0 items-center justify-between gap-2 ps-3 pe-1">
 				<p className="min-w-0 truncate text-sm">
 					<span className="font-medium">
 						{formatCalendarDate(day, "weekday", locale)}
@@ -40,9 +40,9 @@ export function DayPanel({
 					<DirectionalIcon className="size-4" icon={ArrowLeft01Icon} />
 				</Button>
 			</div>
-			<div className="scroll-fade flex-1 overflow-auto px-3 py-1">
+			<div className="scroll-fade flex-1 overflow-auto px-1 py-1">
 				{events.length === 0 ? (
-					<QuietEmpty icon={CalendarCheckIn01Icon} title="No runs scheduled" />
+					<QuietEmpty icon={CalendarCheckIn01Icon} title="No runs on this day." />
 				) : (
 					<div className="flex flex-col">
 						{events.map((event) => (

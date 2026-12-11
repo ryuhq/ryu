@@ -23,7 +23,7 @@
 //!
 //! Gating mirrors [`crate::claude_config`]: a process-global [`AtomicBool`]
 //! flag, seeded from a preference at startup and on change, read synchronously
-//! on the tool-result path. Unlike `claude_config` this defaults to **ON** — it
+//! on the tool-result path. Unlike `claude_config` this defaults to **ON**, it
 //! only affects untrusted tool output (never user text), so it is safe to enable
 //! out of the box.
 

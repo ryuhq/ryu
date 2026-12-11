@@ -14,9 +14,20 @@
 # release's `channel-feeds` job so an overlay-built release does not 404 every
 # beta-channel desktop.
 #
+# Stable is an allowlist, as in promote-release.sh: only a tag of the exact form
+# vX.Y.Z gets a feed. Any other tag (v1.0.0-rc.1, v1.0.0-beta.2) is a release
+# candidate and gets no feed file at all: neither `latest.json` nor
+# `latest-beta.json` is uploaded to its release, so a later flip of that release
+# by hand cannot offer the candidate to a stable or a beta desktop. Both feeds
+# are only ever read from `releases/latest`, which a prerelease never is.
+#
 # Environment: GH_TOKEN, TAG and GITHUB_REPOSITORY.
 set -euo pipefail
 
+if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "::notice::$TAG is not of the form vX.Y.Z: its release gets no updater feed (no latest.json, no latest-beta.json)."
+  exit 0
+fi
 version="${TAG#v}"
 bash scripts/release/assemble-channel-feed.sh \
   stable "$version" "$GITHUB_REPOSITORY" "$TAG"

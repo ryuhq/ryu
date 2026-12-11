@@ -5,7 +5,7 @@ use crate::server::*;
 
 /// Push one live `PUT /v1/config` section to the RUNNING gateway through the single
 /// shared [`crate::sidecar::gateway::push_config`] transport, logging the outcome. A
-/// push failure (gateway unreachable / non-2xx) is logged, not fatal — the toggle's
+/// push failure (gateway unreachable / non-2xx) is logged, not fatal, the toggle's
 /// process-global flag is already set, so the change still lands on the next spawn.
 pub(in crate::server) async fn push_gateway_policy_section(
     client: &reqwest::Client,
@@ -75,13 +75,13 @@ pub(in crate::server) async fn apply_firewall_policy(
         crate::sidecar::gateway_policy::set_firewall_enabled(enabled);
     }
     // Read-modify-write the LIVE gateway firewall section (GET
-    // /v1/config), not Core's local toml — Core has no copy of a REMOTE
+    // /v1/config), not Core's local toml, Core has no copy of a REMOTE
     // gateway's config, and a full-replacement firewall PUT built from an
     // empty section would silently reset `policy` to warn-only and wipe
     // `locked_fields`/`inspector`/operator patterns (a firewall bypass).
     // Fail CLOSED: if the live config can't be read (or carries no
     // firewall object), we DO NOT push a reconstructed/defaulted section
-    // — the flag above still lands the change on the next spawn.
+    // the flag above still lands the change on the next spawn.
     match crate::sidecar::gateway::fetch_config(client).await {
         Ok(cfg) => match cfg.get("firewall") {
             Some(live_fw) if live_fw.is_object() => {
@@ -106,7 +106,7 @@ pub(in crate::server) async fn apply_firewall_policy(
 }
 
 /// Apply a manifest's **policy** runtime side effects (the async work the sync
-/// [`RunnableRegistry`] Policy handler cannot do — it stays validate-only per the
+/// [`RunnableRegistry`] Policy handler cannot do, it stays validate-only per the
 /// Core-vs-Gateway rule). Dispatches on each `Policy` runnable's `policy_type`.
 ///
 /// `enabled` selects direction (true on plugin-enable, false on plugin-disable).
@@ -117,7 +117,7 @@ pub(in crate::server) async fn apply_firewall_policy(
 ///   `PUT /v1/config` transport ([`crate::sidecar::gateway::push_config`]), which
 ///   hot-swaps with **no respawn** and works for a remote gateway too. Each arm
 ///   still flips the process-global flag ([`set_firewall_enabled`] etc.) so the
-///   INITIAL spawn env is correct across a Core restart — but the runtime toggle no
+///   INITIAL spawn env is correct across a Core restart, but the runtime toggle no
 ///   longer respawns.
 /// - **respawn** (`compression`): env-only config (`GATEWAY_COMPRESSION_*`, not in
 ///   the gateway's `ConfigPatch`), so it flips the flag + runs the local proxy
@@ -139,7 +139,7 @@ pub(in crate::server) async fn apply_policy(
     // accumulate here as (section-label, `PUT /v1/config` body) and are sent after
     // the loop, before any respawn. `firewall` is the exception: it fetches the LIVE
     // gateway config and pushes INLINE (per policy) so that two firewall policies in
-    // one manifest compose correctly — the second read-modify-write sees the first's
+    // one manifest compose correctly, the second read-modify-write sees the first's
     // patterns already applied, instead of both racing off one stale pre-loop
     // snapshot. `outcome` is declared here (not after the loop) so the inline
     // firewall push can record that the gateway was touched.
@@ -158,7 +158,7 @@ pub(in crate::server) async fn apply_policy(
                 // EXTERNAL HTTP SERVICE the gateway calls. A policy plugin declares
                 // its service endpoint in the policy `definition`
                 // (url/token/timeout_ms/min_messages/service); Core data-drives the
-                // gateway to call it, hardcoding no URL — so any compression plugin,
+                // gateway to call it, hardcoding no URL, so any compression plugin,
                 // not just the bundled `headroom`, works by pointing at its own
                 // `/v1/compress` service (an MCP-style host/service split). This is
                 // the defined extension point future provider/protocol plugins (and
@@ -202,19 +202,19 @@ pub(in crate::server) async fn apply_policy(
             }
             "sandbox" => {
                 // The wasmtime sandbox is a Core-local tool, not a gateway feature
-                // — toggling it needs no gateway respawn.
+                // toggling it needs no gateway respawn.
                 crate::sidecar::mcp::sandbox::set_enabled(enabled);
             }
             "predict" => {
                 // System-wide autocomplete (the `/api/predict/*` brain used by
-                // the `apps-store/predict` overlay and any predict client) — a Core-local
+                // the `apps-store/predict` overlay and any predict client), a Core-local
                 // feature, no gateway respawn. Enabling this plugin IS the on/off
                 // switch (there is no separate settings toggle); disabling makes
                 // `complete()` refuse every request, so the feature is fully inert.
                 crate::predict::set_enabled(enabled);
             }
             "dictation" => {
-                // System-wide dictation + agent-ask (Island companion surface) —
+                // System-wide dictation + agent-ask (Island companion surface),
                 // Core-local, no gateway respawn. Enabling this plugin IS the on/off
                 // switch; we also sync the `dictation` preference `enabled` field so
                 // Island's preference subscription rebinds shortcuts live.
@@ -231,7 +231,7 @@ pub(in crate::server) async fn apply_policy(
     }
 
     // 1. Live config-push for the deferred hot-swappable policies (routing). This
-    //    reconfigures the RUNNING gateway — local OR remote — with no respawn, so
+    //    reconfigures the RUNNING gateway (local OR remote) with no respawn, so
     //    in-flight requests, rate-limit windows, and caches survive. (Firewall was
     //    already pushed inline above, off a fresh live GET.) A push failure is logged
     //    by the shared helper; the flag is still set, so the change lands on the next
@@ -246,7 +246,7 @@ pub(in crate::server) async fn apply_policy(
     if gateway_dirty {
         outcome.gateway_touched = true;
         match state.gateway.refresh().await {
-            // Core-managed gateway respawned with the new policy env — reconfigured.
+            // Core-managed gateway respawned with the new policy env, reconfigured.
             Ok(true) => {}
             // Externally managed (RYU_GATEWAY_MANAGED=0): the compression flag
             // flipped in Core's memory, but the RUNNING gateway was NOT

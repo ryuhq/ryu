@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/composio/connections/initiate` — start an OAuth connection for a
+/// `POST /api/composio/connections/initiate`: start an OAuth connection for a
 /// toolkit. Returns `{ connection_id, redirect_url, status }`; the client opens
 /// `redirect_url` then polls `GET /api/composio/connections/:id`.
 #[utoipa::path(
@@ -224,7 +224,7 @@ pub(in crate::server) async fn decorate_composio_access_levels(
     Ok(())
 }
 
-/// `GET /api/composio/connections/:id` — poll one connection's status (the client
+/// `GET /api/composio/connections/:id`: poll one connection's status (the client
 /// calls this after the user returns from the Composio OAuth redirect).
 #[utoipa::path(
     get,

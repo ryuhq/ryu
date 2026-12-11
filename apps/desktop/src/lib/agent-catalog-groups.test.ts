@@ -3,8 +3,8 @@
 // Tests for the Store Agents tab's shelving. The property that matters most is
 // totality: `groupAgents` must place every catalog entry in exactly one group.
 // The tab has no filter of its own, so a gap here would look to a user exactly
-// like the bug this shelving shipped alongside — agents "disappearing" from the
-// Store — while the catalog endpoint was returning them all along.
+// like the bug this shelving shipped alongside, agents "disappearing" from the
+// Store, while the catalog endpoint was returning them all along.
 
 import { describe, expect, it } from "bun:test";
 import type { AgentCatalogEntry } from "@/src/lib/api/agents.ts";

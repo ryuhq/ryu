@@ -175,7 +175,6 @@ export function MessageReadReceipt({
 				isRead ? "text-status-info" : "text-muted-foreground/70"
 			)}
 			icon={isRead ? TickDouble02Icon : Tick02Icon}
-			strokeWidth={2}
 		/>
 	);
 

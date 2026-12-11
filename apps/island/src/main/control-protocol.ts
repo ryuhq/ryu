@@ -1,7 +1,7 @@
 // Pure request-validation + port-resolution logic for the island's loopback
 // control server (`control.ts`). Extracted here so the security-relevant guards
-// — the CSRF / DNS-rebinding gate, the JSON content-type gate, and the
-// `/ghost-cursor` body validator — can be unit-tested without pulling in
+// the CSRF / DNS-rebinding gate, the JSON content-type gate, and the
+// `/ghost-cursor` body validator, can be unit-tested without pulling in
 // Electron (the server wiring in `control.ts` imports `electron` + the
 // ghost-cursor overlay, neither of which loads outside an Electron process).
 // Mirrors the browser sidecar's `control.ts`, which split the same pure guards
@@ -263,8 +263,8 @@ export function parseGhostCursorEvent(
 /**
  * Guard the loopback server against drive-by browser requests (CSRF) and
  * DNS rebinding. Browsers attach an `Origin` header to every cross-origin
- * request they issue — including CORS-safelisted `text/plain` POSTs that skip
- * preflight, and no-JS `<form enctype="text/plain">` submissions — while the
+ * request they issue, including CORS-safelisted `text/plain` POSTs that skip
+ * preflight, and no-JS `<form enctype="text/plain">` submissions, while the
  * legitimate local callers (the desktop tray's reqwest client, the Ghost
  * sidecar's raw loopback POST) send none. Any non-empty `Origin` is therefore
  * hostile. The `Host` header must also name this exact loopback endpoint: a

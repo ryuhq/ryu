@@ -228,8 +228,8 @@ function conicGradientFromColors(colors: readonly string[]): string {
 }
 
 const SIZE_STYLES = {
-	sm: "h-[15px] px-1.5 type-micro",
-	md: "h-[18px] px-2 type-compact",
+	sm: "h-4 px-1.5 type-caption leading-none",
+	md: "h-[18px] px-2 type-caption",
 } as const;
 
 export interface PlanBadgeProps {

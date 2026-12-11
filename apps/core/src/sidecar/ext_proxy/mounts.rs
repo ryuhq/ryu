@@ -5,14 +5,14 @@ use super::*;
 /// The ext-proxy sub-router. Registered on the PUBLIC router; carries its OWN copy of
 /// the node-token `Extension<Option<String>>` (the identical value `require_auth`
 /// reads on the protected router) so [`ext_proxy`] replicates the exact node-bearer
-/// check — including the `None` (no token configured) ⇒ allow branch — without
+/// check, including the `None` (no token configured) ⇒ allow branch, without
 /// re-deriving the token by hand (which is how such a check silently drifts).
 pub fn ext_routes(auth_token: Option<String>) -> Router<ServerState> {
     Router::new()
         // The bare `/api/ext/:plugin_id` exact route is registered ALONGSIDE the
         // `/*rest` catch-all: axum's `*rest` cannot match an empty tail, so without it
         // the plugin ROOT (a third-party app whose list/create lives at "/") 404s. No
-        // trailing-slash form (`/api/ext/:plugin_id/`) — axum panics on it; the bare
+        // trailing-slash form (`/api/ext/:plugin_id/`), axum panics on it; the bare
         // route forwards sub_path "/", which `upstream_path_for` maps to the bare mount.
         .route("/api/ext/:plugin_id", any(ext_root_proxy))
         .route("/api/ext/:plugin_id/*rest", any(ext_proxy))
@@ -34,7 +34,7 @@ pub(super) struct PublicMountPlugin(pub(super) String);
 ///
 /// A built-in app may own a stable, externally-committed public URL prefix (e.g. mail
 /// serves `/api/mail/*`) that cannot live under the generic `/api/ext/<id>/*` catch-all
-/// — external callers (a mail forwarder) have the URL baked in. Such a sidecar declares
+/// external callers (a mail forwarder) have the URL baked in. Such a sidecar declares
 /// `http.public_mount`; Core registers `<public_mount>/*rest` at router-build time and
 /// dispatches it through the SAME [`proxy_for_plugin`] machinery (enabled-gate +
 /// per-route auth + declared-route-404 + provider-token hop) as `/api/ext`, keyed by
@@ -114,7 +114,7 @@ pub(super) async fn ext_proxy(
 
 /// Same as [`ext_proxy`] but for the bare `/api/ext/:plugin_id` root: a separate handler
 /// is required because that exact route has no `*rest` wildcard, so `Path<(String,String)>`
-/// would fail — only `plugin_id` is extracted and the sub-path is fixed to `/` (the
+/// would fail, only `plugin_id` is extracted and the sub-path is fixed to `/` (the
 /// plugin's declared root route).
 pub(super) async fn ext_root_proxy(
     State(state): State<ServerState>,
@@ -128,7 +128,7 @@ pub(super) async fn ext_root_proxy(
 /// Reunite a **scoped** plugin id that the router split across two path segments.
 ///
 /// A scoped id contains a slash (`@ryu/meetings`), and `/api/ext/:plugin_id/*rest`
-/// binds `:plugin_id` to ONE segment — so `/api/ext/@ryu/meetings/health` arrives as
+/// binds `:plugin_id` to ONE segment, so `/api/ext/@ryu/meetings/health` arrives as
 /// `plugin_id = "@ryu"`, `rest = "meetings/health"`. This takes the first segment of
 /// `rest` back as the name half.
 ///
@@ -174,7 +174,7 @@ pub(super) async fn public_mount_proxy(
 
 /// Same as [`public_mount_proxy`] but for the bare `<mount>` root: a separate handler
 /// is required because that exact route has no `*rest` wildcard, so a `Path` extractor
-/// would fail — the sub-path is fixed to `/` (the sidecar's declared root route).
+/// would fail, the sub-path is fixed to `/` (the sidecar's declared root route).
 pub(super) async fn public_mount_root_proxy(
     State(state): State<ServerState>,
     Extension(PublicMountPlugin(plugin_id)): Extension<PublicMountPlugin>,
@@ -186,7 +186,7 @@ pub(super) async fn public_mount_root_proxy(
 
 /// The upstream path a proxied request forwards to. Root special-case: sidecars
 /// nest their routers at the bare mount and axum does no trailing-slash redirect,
-/// so `{mount}/` would 404 upstream — the declared "/" route resolves as usual but
+/// so `{mount}/` would 404 upstream, the declared "/" route resolves as usual but
 /// forwards to the bare mount (both the public-mount root and `/api/ext/:id/` with
 /// an empty tail produce a "/" sub-path).
 pub(super) fn upstream_path_for(mount: &str, sub_path: &str) -> String {

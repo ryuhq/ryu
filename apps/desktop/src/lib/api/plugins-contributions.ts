@@ -133,7 +133,7 @@ export async function getPluginContributions(
 }
 
 /**
- * `GET /api/plugins/:id/ui-bundle` — fetch the bundled UI code of an ENABLED
+ * `GET /api/plugins/:id/ui-bundle`: fetch the bundled UI code of an ENABLED
  * plugin over the TRUSTED Core API (the host holds the node token; the plugin
  * never does). Returns the module source string, or `null` when the plugin has
  * no bundle / is not enabled (Core answers 404). The host base64-encodes this

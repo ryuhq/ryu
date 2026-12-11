@@ -1,20 +1,20 @@
-//! Telegram channel adapter — the reference implementation of [`Channel`].
+//! Telegram channel adapter: the reference implementation of [`Channel`].
 //!
 //! Registers a bot via its token and uses the Bot API `getUpdates` long-polling
-//! endpoint to receive messages — no public webhook URL required, which is what
+//! endpoint to receive messages, no public webhook URL required, which is what
 //! makes a bot on a laptop work at all.
 //!
 //! Telegram is the richest surface Ryu speaks to, so this adapter overrides most
 //! of the optional [`Channel`] verbs: forum topics, rich-text replies, ephemeral
 //! streaming drafts, a native command menu, a bot profile, voice round trips,
 //! reactions and guest queries. Everything *between* the transport and those
-//! verbs — the access gate, media ingest, the Core call, reply delivery — lives
+//! verbs (the access gate, media ingest, the Core call, reply delivery) lives
 //! in [`handle_turn`] and is deliberately not re-derived here.
 //!
 //! # Two ids, one conversation key
 //!
-//! A Telegram reply may need up to three ids: the chat, and — inside a forum
-//! supergroup or a direct-messages chat — the topic within it. Core takes one
+//! A Telegram reply may need up to three ids: the chat, and, inside a forum
+//! supergroup or a direct-messages chat, the topic within it. Core takes one
 //! opaque `conversation_id`, so the topic is packed into the chat id with
 //! [`pack_thread`] and a one-character tag (`t` = `message_thread_id`,
 //! `d` = `direct_messages_topic_id`). Every `send_*` therefore receives a PACKED
@@ -26,7 +26,7 @@
 //! `Update.guest_message` arrives from someone who is not in a chat with the bot.
 //! The reply goes out through `answerGuestQuery`, not `sendMessage`, and the
 //! docs warn the guest chat id "may not coincide with other existing bot chats
-//! sharing the same identifier" — so the conversation is keyed on the guest query
+//! sharing the same identifier", so the conversation is keyed on the guest query
 //! id (prefixed [`GUEST_KEY_PREFIX`]) and the chat id is never reused. The guest
 //! key is checked first in every verb that would otherwise parse a numeric chat.
 //!
@@ -109,9 +109,9 @@ const TOPIC_TAG: char = 't';
 const DM_TOPIC_TAG: char = 'd';
 
 pub struct TelegramChannel {
-    /// `https://api.telegram.org/bot<TOKEN>` — carries the token, never logged.
+    /// `https://api.telegram.org/bot<TOKEN>`: carries the token, never logged.
     api_base: String,
-    /// `https://api.telegram.org/file/bot<TOKEN>` — the download root that
+    /// `https://api.telegram.org/file/bot<TOKEN>`: the download root that
     /// `getFile`'s `file_path` is resolved against.
     file_base: String,
     options: crate::TelegramChannelOptions,
@@ -144,7 +144,7 @@ impl TelegramChannel {
     /// option with a default: the store is per-node shared state, so every
     /// adapter on a node must be handed the *same* one. Defaulting it here would
     /// let the wiring layer give each channel a private store, and approvals
-    /// would then neither persist nor be visible to the other channels — a bug
+    /// would then neither persist nor be visible to the other channels, a bug
     /// that is easy to write and hard to see. Making it explicit makes it
     /// unrepresentable; a caller that genuinely wants process-lifetime pairings
     /// (tests) says so by passing [`PairingStore::ephemeral`].
@@ -350,7 +350,7 @@ impl TelegramChannel {
     ///
     /// Transport errors are stripped of their URL first: reqwest's `Display`
     /// unconditionally appends the request URL, and this one is
-    /// `.../bot<TOKEN>/getUpdates` — so the string that the error arm logs and
+    /// `.../bot<TOKEN>/getUpdates`, so the string that the error arm logs and
     /// ships to the control plane would otherwise carry the bot token.
     async fn get_updates(&self, offset: i64) -> anyhow::Result<Vec<Update>> {
         let url = format!("{}/getUpdates", self.api_base);

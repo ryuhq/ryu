@@ -111,7 +111,7 @@ function ProjectRules({
 				<div className="flex flex-col gap-2">
 					{rules.map((rule) => (
 						<div
-							className="flex items-center gap-2 rounded-lg border px-3 py-2"
+							className="flex items-center gap-2 rounded-lg bg-muted/50 px-3 py-2"
 							key={`${rule.provider}:${rule.path}`}
 						>
 							<div className="min-w-0 flex-1">
@@ -314,7 +314,7 @@ export function RulesAgentEditPanel({
 						</p>
 					</div>
 				</div>
-				<div className="flex flex-col gap-2 border-t pt-4">
+				<div className="flex flex-col gap-2 pt-4">
 					<div className="flex items-center justify-between">
 						<div>
 							<p className="font-medium text-sm">Agent base rules</p>
@@ -341,7 +341,7 @@ export function RulesAgentEditPanel({
 					) : null}
 					{config.rules.map((rule) => (
 						<div
-							className="flex flex-col gap-2 rounded-lg border p-3"
+							className="flex flex-col gap-2 rounded-lg bg-muted/50 p-3"
 							key={rule.id}
 						>
 							<div className="flex items-center gap-2">
@@ -408,7 +408,7 @@ export function RulesAgentEditPanel({
 						</div>
 					))}
 				</div>
-				<div className="border-t pt-4">
+				<div className="pt-4">
 					<ProjectRules cwd={cwd} rules={projectRules} />
 				</div>
 				{loading ? (

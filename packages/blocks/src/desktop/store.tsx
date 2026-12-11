@@ -6,7 +6,7 @@
 // handlers. One source of truth, so editing this block changes the real desktop
 // too.
 //
-// Scope note: the Store is a multi-section shell — most sections (Plugins, Models,
+// Scope note: the Store is a multi-section shell, most sections (Plugins, Models,
 // Skills, MCP, Engines, Services) are deeply hook-coupled master-detail surfaces
 // kept in their own files. This block extracts the shared chrome: the section tab
 // nav, the generic catalog card + its install/lifecycle action button, the card
@@ -66,12 +66,12 @@ export interface StoreSectionTab {
 	/**
 	 * The pill glyph. A `IconSvgElement` for the shell's own sections (authored
 	 * against Hugeicons), or a STRING icon id for an app-registered tab, whose
-	 * manifest can only carry a name — resolved through the shared `<Icon>`
+	 * manifest can only carry a name, resolved through the shared `<Icon>`
 	 * primitive (Iconify `prefix:name`, a bare Hugeicons name, or a URL).
 	 */
 	icon: IconSvgElement | string;
 	/**
-	 * A rendered glyph that REPLACES `icon` for this tab — for a section whose
+	 * A rendered glyph that REPLACES `icon` for this tab, for a section whose
 	 * mark is a component rather than a path set (Agents wears the animated Ryu
 	 * logo). A separate slot rather than widening `icon`: `IconSvgElement` is an
 	 * array type and so is a `ReactNode` fragment, so a `typeof icon === "string"`
@@ -113,14 +113,14 @@ function SectionTabIcon({
  * `bg-muted/70` backdrop, with the search field and the filter panel folded into
  * it. That bar had to be discovered, it covered the last row of whatever was
  * behind it, its icon-only pills only revealed their labels on hover, and it grew
- * every time an app registered a section — which it now does, so the list is
+ * every time an app registered a section, which it now does, so the list is
  * open-ended by design. Tabs belong in the page flow, at the top, labelled: they
  * scroll with a long list instead of wrapping into a floating blob, and the
  * controls that used to hide inside them (search, source, filters) are ordinary
  * toolbar buttons beside the content they act on.
  *
  * The one thing that DID come back to the bottom of the page is the Store's
- * global search field (`StoreBottomSearch`) — a single bare input, not a bar of
+ * global search field (`StoreBottomSearch`), a single bare input, not a bar of
  * chrome, and the shell pads its content column by the bar's height so the last
  * row stays reachable. That was the old bar's actual sin; being at the bottom
  * was not.
@@ -170,7 +170,7 @@ export function StoreSectionTabs({
 			>
 				<TabsList
 					aria-label={localizedSectionsLabel}
-					className="max-w-full flex-nowrap"
+					className="scroll-fade-x max-w-full flex-nowrap"
 					data-slot="store-section-tabs-scroller"
 					manageLayout={false}
 					variant="muted-pills"

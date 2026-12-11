@@ -219,7 +219,7 @@ export default function PrivatePackageShareDialog({
 								/>
 								Code ready
 							</div>
-							<p className="break-all font-medium font-mono text-2xl tracking-(--tracking-section)">
+							<p className="break-all font-medium text-2xl tabular-nums tracking-wider">
 								{result.code}
 							</p>
 							<Button

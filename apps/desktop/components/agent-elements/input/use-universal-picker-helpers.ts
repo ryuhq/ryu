@@ -16,10 +16,10 @@ export const RYU_AGENT_ID = "ryu";
  * be: talking to weights on this machine is not a credential-bearing vendor, it
  * is the governed `gateway` route pointed at whichever model the local engine is
  * currently serving. So the row is assembled here from the two endpoints that
- * already own that state — `/api/models/installed` (what is on disk) and
- * `/api/models/active` (what is loaded) — and a pick writes BOTH halves: the
+ * already own that state, `/api/models/installed` (what is on disk) and
+ * `/api/models/active` (what is loaded), and a pick writes BOTH halves: the
  * served model (`setActiveModel`) and the Pi route (`provider: "gateway"`).
- * Writing only one is the failure mode `RyuPiConfig` already guards against —
+ * Writing only one is the failure mode `RyuPiConfig` already guards against,
  * a config naming a model the engine never loaded.
  */
 export const LOCAL_PROVIDER_ID = "local";
@@ -49,7 +49,7 @@ export function providerEngineKey(providerId: string): string {
  * straight from the pool catalog. Filtering on `visible` here is the whole point:
  * adding, hiding or renaming a pool is then a data change in
  * `@ryu/auth/lib/credit-pools`, never an edit to this picker. It also
- * deliberately excludes the pass-through `openrouter` pool, which is invisible —
+ * deliberately excludes the pass-through `openrouter` pool, which is invisible,
  * that supply is what the ORIGINAL managed Ryu row already sells, and offering it
  * twice under two names would be the same route pretending to be a choice.
  */

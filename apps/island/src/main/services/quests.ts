@@ -3,7 +3,7 @@
 // Core owns the quest brain (it watches Shadow context and judges whether a task
 // is done); the island is a thin surface. This module confirms/rejects a detected
 // completion and subscribes to Core's `GET /api/quests/events` SSE so the renderer
-// can prompt "looks done — mark it?" when Core detects a finished task. Like the
+// can prompt "looks done, mark it?" when Core detects a finished task. Like the
 // other Core clients here, every method degrades gracefully and never rejects.
 
 import { z } from "zod";
@@ -81,7 +81,7 @@ export function subscribeQuestEvents(
 			try {
 				await pumpEventStream(onEvent, signal);
 			} catch {
-				// Transient failure — fall through to the reconnect delay.
+				// Transient failure: fall through to the reconnect delay.
 			}
 			if (signal.aborted) {
 				return;

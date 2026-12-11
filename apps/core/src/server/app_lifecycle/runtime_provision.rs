@@ -1,7 +1,7 @@
 //! App lifecycle handlers: isolation, revocation, install, enable, activation, contributions and policies: `PolicyApplyOutcome` through `provision_external_runtime`.
 // test-exempt: moved verbatim out of server/mod.rs; tests in server/tests/.
 
-/// What [`apply_policy`] did with respect to the **gateway** — threaded up through
+/// What [`apply_policy`] did with respect to the **gateway**, threaded up through
 /// [`activate_plugin`]/[`deactivate_plugin`] so the enable/disable/uninstall
 /// handlers can tell the client the truth about whether a gateway-enforced policy
 /// (firewall/routing/compression) actually took effect.
@@ -43,12 +43,12 @@ pub(in crate::server) fn plugin_runtime_dir(plugin_id: &str) -> std::path::PathB
         .join("runtime")
 }
 
-/// Provision a plugin's declared external runtime (#449) — the live call path for
+/// Provision a plugin's declared external runtime (#449), the live call path for
 /// [`crate::sidecar::external_runtime::provision`].
 ///
 /// Gated by [`crate::sidecar::external_runtime::may_provision`]: a **Core-tier**
 /// (first-party) plugin is auto-allowed; a **Community-tier** plugin may provision
-/// IFF the Gateway approved the `runtime:external` grant — read from the plugin's
+/// IFF the Gateway approved the `runtime:external` grant, read from the plugin's
 /// *approved* grants (`approved_grants`, post-Gateway-validation at enable), never
 /// the manifest's declared, unvalidated `permission_grants`. Fail-closed: an
 /// un-granted Community plugin does not provision (and enable itself already fails
@@ -56,7 +56,7 @@ pub(in crate::server) fn plugin_runtime_dir(plugin_id: &str) -> std::path::PathB
 ///
 /// The work is **spawned** and **best-effort**: a rejected asset, missing Python
 /// interpreter, or a failed pip install is logged, never fatal, and never blocks
-/// the enable response — the graceful-degrade contract the `RyuTtsManager` venv
+/// the enable response, the graceful-degrade contract the `RyuTtsManager` venv
 /// path follows.
 pub(in crate::server) fn provision_external_runtime(
     manifest: &crate::plugin_manifest::PluginManifest,

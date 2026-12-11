@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/webhook-ingress/backend` — select the active ingress backend,
+/// `POST /api/webhook-ingress/backend`: select the active ingress backend,
 /// persisted to the `webhook.ingress.backend` pref. The change takes effect on
 /// the next Core start (the ingress is built once at startup). Rejects an unknown
 /// backend with 400.
@@ -51,7 +51,7 @@ pub(in crate::server) async fn webhook_ingress_set_backend(
 
     let env_url = crate::webhook_ingress::own_relay_url_env();
 
-    // Gate 1 — the environment pins the kind. 409 (not 400): the request is
+    // Gate 1: the environment pins the kind. 409 (not 400): the request is
     // well-formed and would be valid on this node tomorrow; it conflicts with the
     // node's current state. The message names the variable, because unsetting it
     // is the only way to make the requested kind reachable.
@@ -71,11 +71,11 @@ pub(in crate::server) async fn webhook_ingress_set_backend(
         }
     }
 
-    // Gate 2 — own-relay needs somewhere to publish. Read through the same
+    // Gate 2: own-relay needs somewhere to publish. Read through the same
     // env→pref precedence `OwnRelaySource::new` uses, so this cannot disagree with
     // what the backend will actually resolve at start.
     if kind == crate::webhook_ingress::IngressKind::OwnRelay {
-        // A pref-store read failure is treated as "no URL configured" — the same
+        // A pref-store read failure is treated as "no URL configured", the same
         // direction `from_prefs` already fails in (`prefs.get(..).ok().flatten()`),
         // and the safe one: refusing tells the operator to check the setting,
         // whereas accepting would persist the selection this gate exists to stop.

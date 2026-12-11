@@ -12,12 +12,12 @@ import type { HostAgentSummary } from "@ryu/app-host/rpc";
 //
 // The harness (`e2e/harness/`) mounts the REAL `<ExtensionHost>` with the REAL
 // `thirdPartyPluginSrcdoc` bootstrap and the REAL capability-gated `dispatchRpc`
-// services — no reimplementation of the boundary.
+// services, no reimplementation of the boundary.
 //
 // ⚠️ EXECUTION: headless Chromium cannot launch in the authoring sandbox, so this
 // spec is authored + typechecked here (`bunx playwright test --list`) and RUN GREEN
 // in CI by the `plugin-runtime-cert` job. The runtime it certifies is now
-// unconditional — there is no opt-in flag left in front of it — so this job is the
+// unconditional (there is no opt-in flag left in front of it) so this job is the
 // only thing standing between a boundary regression and every user.
 
 import { expect, test } from "@playwright/test";
@@ -122,7 +122,7 @@ async function mount(
 }
 
 test.describe("plugin runtime — REAL browser security certificate", () => {
-	// (a) EGRESS BLOCKED — the non-fakeable one.
+	// (a) EGRESS BLOCKED: the non-fakeable one.
 	test("(a) CSP blocks all network egress from the plugin frame", async ({
 		page,
 	}) => {
@@ -151,7 +151,7 @@ test.describe("plugin runtime — REAL browser security certificate", () => {
 		expect(evilRequests).toHaveLength(0);
 	});
 
-	// (b) PARENT DOM BLOCKED — the other non-fakeable one.
+	// (b) PARENT DOM BLOCKED, the other non-fakeable one.
 	test("(b) null origin blocks window.parent.document", async ({ page }) => {
 		await bootHarness(page);
 		await mount(page, {
@@ -192,7 +192,7 @@ test.describe("plugin runtime — REAL browser security certificate", () => {
 		]);
 
 		// Host side observed the registerRoute claim (accepted, own surface) and the
-		// listAgents projection — never the secret.
+		// listAgents projection, never the secret.
 		await expect
 			.poll(() => page.evaluate(() => window.__ryuCert.hostLog))
 			.toEqual(
@@ -230,7 +230,7 @@ test.describe("plugin runtime — REAL browser security certificate", () => {
 		await expect(errorBox).toContainText("Capability not granted");
 	});
 
-	// (e) SANDBOX ATTR — the iframe is exactly allow-scripts.
+	// (e) SANDBOX ATTR: the iframe is exactly allow-scripts.
 	test("(e) the iframe sandbox attribute is exactly 'allow-scripts'", async ({
 		page,
 	}) => {

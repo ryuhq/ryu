@@ -1,6 +1,6 @@
 // apps/desktop/src/lib/api/gateway.test.ts
 //
-// Three kinds of test, all about the same failure mode — the UI claiming
+// Three kinds of test, all about the same failure mode, the UI claiming
 // something the node does not do:
 //
 //  1. MIRROR tests. Several of this module's exports are copies of values whose
@@ -9,7 +9,7 @@
 //     (they are in this repo, reachable from the test's own directory) and compare
 //     the TS constants against what they read. An earlier version of this file
 //     compared the TS constants to TS literals and claimed to catch "someone
-//     changed the Rust side"; it could not — every assertion passed no matter what
+//     changed the Rust side"; it could not, every assertion passed no matter what
 //     Rust said. Every helper below THROWS when its anchor is missing rather than
 //     returning `undefined`, because an assertion of `undefined === undefined` is
 //     how a guard like this dies quietly.
@@ -18,7 +18,7 @@
 //     say "ready" or "will not run". Its five states are the reason the derivation
 //     lives in this module instead of inside the dialog component.
 //
-//  3. WIRE tests, over `withResolvedInspectorModels` — the save-path normalization
+//  3. WIRE tests, over `withResolvedInspectorModels`, the save-path normalization
 //     that keeps a blank `inspector.model` off the wire, because Core reads the
 //     proxied body to decide whether to start the local classifier and the
 //     gateway's blank-resolution happens a process too late to help. These assert
@@ -55,7 +55,7 @@ describe("local classify tier mirrors Rust", () => {
 	it("names the Core sidecar exactly as `Sidecar::name()` reports it", () => {
 		// The key `/api/sidecar/status` reports the sidecar under.
 		//
-		// `name()`'s body is a literal OR a const reference — Rust grew its own
+		// `name()`'s body is a literal OR a const reference, Rust grew its own
 		// `CLASSIFY_SIDECAR_NAME` after this mirror shipped, and this test went red on
 		// the parse (the VALUE never changed), which is the maintenance a real drift
 		// guard costs. Both forms are followed rather than pinning one, so neither
@@ -114,7 +114,7 @@ describe("deriveClassifyTierState", () => {
 		// Only an older Core reaches this: current Core registers the manager
 		// unconditionally and `statuses()` emits every non-startup_order sidecar.
 		// A status map that answered WITHOUT our key is the only thing that means
-		// "no such tier" — hence a map, not a pre-read boolean.
+		// "no such tier", hence a map, not a pre-read boolean.
 		for (const weightsPresent of [true, false, undefined]) {
 			expect(
 				deriveClassifyTierState({
@@ -191,7 +191,7 @@ describe("deriveClassifyTierState", () => {
 			expect(CLASSIFY_TIER_COPY[state].hint.length).toBeGreaterThan(0);
 		}
 		// The two cards compose their own consequence onto this clause, so a
-		// missing one would render "…, but  — so the call will fail".
+		// missing one would render "…, but, so the call will fail".
 		expect(CLASSIFY_TIER_COPY.absent.reason).toBeTruthy();
 		expect(CLASSIFY_TIER_COPY.unweighted.reason).toBeTruthy();
 		expect(CLASSIFY_TIER_COPY.idle.reason).toBeUndefined();
@@ -230,9 +230,9 @@ describe("CLASSIFY_TIER_COPY does not overstate a recoverable state", () => {
 	});
 
 	it("keeps `reason` a single mid-sentence clause", () => {
-		// Both cards splice it mid-sentence — GatewayDialog.tsx:1946 ("…, but {reason}
-		// — so the classification call will fail…") and :3948 ("…, but {reason}. The
-		// inspection call will fail…") — so sentence-terminating punctuation, or a
+		// Both cards splice it mid-sentence, GatewayDialog.tsx:1946 ("…, but {reason}
+		// so the classification call will fail…") and :3948 ("…, but {reason}. The
+		// inspection call will fail…"), so sentence-terminating punctuation, or a
 		// leading capital, renders as broken prose. That is what these two assertions
 		// forbid; nothing about the wording beyond it.
 		for (const state of ["absent", "unweighted"] as const) {
@@ -246,7 +246,7 @@ describe("CLASSIFY_TIER_COPY does not overstate a recoverable state", () => {
 describe("classifyTierCannotServeModel", () => {
 	it("warns for both unservable states, not just a missing sidecar", () => {
 		// The pre-existing gate only fired on `absent`, which no current Core
-		// reports — so the warning it guarded could never render.
+		// reports, so the warning it guarded could never render.
 		expect(classifyTierCannotServeModel("absent", CLASSIFY_MODEL_ID)).toBe(
 			true
 		);

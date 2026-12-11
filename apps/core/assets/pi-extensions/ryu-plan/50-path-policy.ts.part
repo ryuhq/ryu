@@ -1,0 +1,139 @@
+// Fragment of ryu-plan.ts, built by tools/build-ryu-plan.mjs; not a module on its own.
+/**
+ * Path fragments whose files carry credentials, repository history, or a
+ * dependency tree that is expensive to rebuild. Matched against the write/edit
+ * target, not against the command line.
+ */
+const CONFIRM_WRITE_PATHS: readonly string[] = [
+	".env",
+	".git/",
+	"id_rsa",
+	".ssh/",
+	"node_modules/",
+];
+
+/**
+ * Longest command head folded into a confirm title. Budgeted so that
+ * "run `" + head + "`" stays inside the ~60 chars the prompt template can show
+ * without wrapping, and so truncation never lands INSIDE the backticks.
+ */
+const COMMAND_HEAD_CHARS = 48;
+
+/** Tools whose input is a shell command, i.e. that the bash rules apply to. */
+const COMMAND_TOOLS: ReadonlySet<string> = new Set(["bash", "bash_background"]);
+
+/** Tools that write to a path, mapped to the verb the prompt should use. */
+const PATH_TOOL_VERBS = {
+	edit: "edit",
+	write: "overwrite",
+} satisfies Record<"edit" | "write", string>;
+
+/** The `pi-copy` tool: writes its destination, and its source too on a move. */
+const COPY_PASTE_TOOL = "copy_paste";
+
+/** Collapse a command to one line and cap it, for a legible prompt title. */
+function commandHead(command: string): string {
+	const oneLine = command.replaceAll(WHITESPACE_RUN_RE, " ").trim();
+	return oneLine.length <= COMMAND_HEAD_CHARS
+		? oneLine
+		: `${oneLine.slice(0, COMMAND_HEAD_CHARS - 1)}…`;
+}
+
+/** Final path segment, tolerating both separators. */
+function baseName(target: string): string {
+	const normalized = target.replaceAll("\\", "/").replace(/\/+$/, "");
+	return normalized.slice(normalized.lastIndexOf("/") + 1) || normalized;
+}
+
+/** Whether a write/edit target is one of the sensitive paths above. */
+function pathNeedsConfirm(target: string): boolean {
+	const normalized = target.replaceAll("\\", "/");
+	const base = baseName(normalized);
+	for (const needle of CONFIRM_WRITE_PATHS) {
+		if (
+			needle.endsWith("/") ? normalized.includes(needle) : base.includes(needle)
+		) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * A hard refusal for this call, or undefined. The returned string is the reason
+ * the MODEL sees, so it names the command and says why, rather than just "no".
+ */
+function hardDeny(toolName: string, input: GuardInput): string | undefined {
+	if (!COMMAND_TOOLS.has(toolName)) {
+		return undefined;
+	}
+	const command = input.command ?? "";
+	if (!command) {
+		return undefined;
+	}
+	for (const pattern of DENY_BASH_PATTERNS) {
+		if (pattern.test(command)) {
+			return `Refused by Ryu's local safety policy: \`${commandHead(command)}\` is irreversible. Ask the user to run it themselves if that is really what they want.`;
+		}
+	}
+	return undefined;
+}
+
+/**
+ * The confirmation to raise for this call, or undefined when none is needed.
+ *
+ * `title` is the WHOLE rendered message: Ryu wraps it as
+ * "allow the agent to {title}?". Hence lowercase, imperative, operand included,
+ * no trailing "?".
+ */
+function needsConfirm(
+	toolName: string,
+	input: GuardInput
+): { title: string } | undefined {
+	if (COMMAND_TOOLS.has(toolName)) {
+		const command = input.command ?? "";
+		if (!command) {
+			return undefined;
+		}
+		for (const pattern of CONFIRM_BASH_PATTERNS) {
+			if (pattern.test(command)) {
+				return { title: `run \`${commandHead(command)}\`` };
+			}
+		}
+		return undefined;
+	}
+	if (toolName === COPY_PASTE_TOOL) {
+		return copyPasteNeedsConfirm(input);
+	}
+	const verb =
+		toolName === "edit" || toolName === "write"
+			? PATH_TOOL_VERBS[toolName]
+			: undefined;
+	if (!verb) {
+		return undefined;
+	}
+	const target = input.path ?? "";
+	if (!(target && pathNeedsConfirm(target))) {
+		return undefined;
+	}
+	return { title: `${verb} ${baseName(target)}` };
+}
+
+/**
+ * `copy_paste` writes `to_path` (default `path`) and, with `move`, cuts from
+ * `path` as well — so both are written targets and either can need a confirm.
+ */
+function copyPasteNeedsConfirm(
+	input: GuardInput
+): { title: string } | undefined {
+	const source = input.path ?? "";
+	const dest = input.to_path || source;
+	if (dest && pathNeedsConfirm(dest)) {
+		return { title: `paste into ${baseName(dest)}` };
+	}
+	if (input.move && source && pathNeedsConfirm(source)) {
+		return { title: `cut from ${baseName(source)}` };
+	}
+	return undefined;
+}
+

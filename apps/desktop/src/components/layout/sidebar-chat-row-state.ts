@@ -133,14 +133,14 @@ export function useChatRowState(conv: Conversation, handlers: ChatRowHandlers) {
 	// since those sessions are not rows of their own.
 	const sessionRunning = useRunningMainThreadIds().has(conv.id);
 	const isRunning = runStatus?.isRunning === true || sessionRunning;
-	// Who last took this thread. The row leads with that agent's mark — the same
-	// avatar the Messages sub-accordion puts on each turn — so a sidebar full of
+	// Who last took this thread. The row leads with that agent's mark, the same
+	// avatar the Messages sub-accordion puts on each turn, so a sidebar full of
 	// chats says WHO is on each one before it says anything else.
 	//
 	// A council thread (more than one participant) reads its LAST entry: Core
 	// appends on join and never sorts (`add_participant`), so that is the most
 	// recent joiner. Anything else prefers `agentId`, which tracks the agent the
-	// chat is bound to NOW — on a thread whose agent was swapped, a one-entry
+	// chat is bound to NOW, on a thread whose agent was swapped, a one-entry
 	// participants list still holds the original.
 	const participants = conv.participants ?? [];
 	const groupConversation = isGroupConversation(conv);
@@ -152,7 +152,7 @@ export function useChatRowState(conv: Conversation, handlers: ChatRowHandlers) {
 		? agents.find((a) => a.id === latestAgentId)
 		: undefined;
 	// Ring colour matches the surface the badge sits ON, which is the sidebar at
-	// rest and `muted` once the row is hovered or active — a fixed sidebar-coloured
+	// rest and `muted` once the row is hovered or active, a fixed sidebar-coloured
 	// ring would read as a mis-tinted halo on exactly the row being pointed at.
 	const dotRingClass = isActive
 		? "ring-2 ring-muted"

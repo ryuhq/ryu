@@ -1,18 +1,17 @@
 "use client";
 
 // Presentational layer of the desktop Onboarding wizard. The live app
-// (`apps/desktop/src/pages/OnboardingPage.tsx`) is a thin container that polls
-// Core's catalog, detects installable CLI agents, and drives the phase machine,
-// then renders this view with the resolved state + real handlers; the storyboard
-// renders the same component with mock data and no-op handlers. One source of
-// truth, so editing this block changes the real desktop too.
+// (`apps/desktop/src/pages/OnboardingPage.tsx`) is a thin container that drives
+// the phase machine, then renders this view with the resolved state + real
+// handlers; the storyboard renders the same component with mock data and no-op
+// handlers. One source of truth, so editing this block changes the real desktop
+// too. The wizard has no agent picker: a bot's provider is chosen in its editor.
 //
 // Like the `AgentsView` / login reference, the real page's bespoke
-// framer-motion mount transitions are intentionally dropped — `motion` is not
+// framer-motion mount transitions are intentionally dropped, `motion` is not
 // resolvable at the shared block boundary.
 
 import type { ReactNode } from "react";
-import { AgentPicker } from "./onboarding-agents.tsx";
 import { ChooseStep, ConnectStep } from "./onboarding-choose.tsx";
 import { OnboardingShell, ProgressBar } from "./onboarding-shell.tsx";
 import { SkillPackPicker } from "./onboarding-skills.tsx";
@@ -27,7 +26,6 @@ export {
 	type OnboardingShellWidth,
 } from "./onboarding-shell.tsx";
 export type {
-	OnboardingAgentOption,
 	OnboardingFeatureOption,
 	OnboardingSkillPackOption,
 	OnboardingStep,
@@ -37,20 +35,9 @@ export type {
 export function OnboardingView(props: OnboardingViewProps) {
 	const { agentAvatarGlyph, step, title, subtitle } = props;
 
-	// Agents step: when we detected installs, lead with that — otherwise a
-	// generic pick-your-agents prompt. Overrides the container's default copy.
+	// The skills step overrides the container's default copy.
 	let headerTitle = title;
 	let headerSubtitle = subtitle;
-	if (step === "agents") {
-		const detectedCount = props.agents?.length ?? 0;
-		if (detectedCount > 0) {
-			headerTitle = "We found agents on this device";
-			headerSubtitle = "Pick which ones to add, and install more later";
-		} else {
-			headerTitle = "Add your agents";
-			headerSubtitle = "Pick any you'd like to set up, and install more later";
-		}
-	}
 	if (step === "skills") {
 		headerTitle = "Choose recommended skills";
 		headerSubtitle =
@@ -63,8 +50,6 @@ export function OnboardingView(props: OnboardingViewProps) {
 		body = <ChooseStep {...props} />;
 	} else if (step === "connect") {
 		body = <ConnectStep {...props} />;
-	} else if (step === "agents") {
-		body = <AgentPicker {...props} />;
 	} else if (step === "skills") {
 		body = <SkillPackPicker {...props} />;
 	} else if (step === "features") {
@@ -84,8 +69,8 @@ export function OnboardingView(props: OnboardingViewProps) {
 	return (
 		<OnboardingShell
 			avatarGlyph={agentAvatarGlyph}
-			// The pickers are long lists; on a wide window they sit beside the header.
-			layout={step === "agents" || step === "skills" ? "split" : "stacked"}
+			// The picker is a long list; on a wide window it sits beside the header.
+			layout={step === "skills" ? "split" : "stacked"}
 			liveSubtitle={progressStep}
 			stepKey={stepKey}
 			subtitle={headerSubtitle}

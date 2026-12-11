@@ -46,7 +46,7 @@ export type CapabilityTier = "pro" | "subscription";
 
 /** Each gated capability and the entitlement tier it requires. */
 export const CAPABILITY_TIERS = {
-	// Band 3 — Ryu pays a recurring bill; an ACTIVE subscription only.
+	// Band 3: Ryu pays a recurring bill; an ACTIVE subscription only.
 	"managed-inference": "subscription",
 	"cloud-sync": "subscription",
 	"cloud-node": "subscription",

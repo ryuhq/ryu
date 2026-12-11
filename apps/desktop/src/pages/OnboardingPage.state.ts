@@ -1,6 +1,5 @@
 import type { OnboardingLocalError } from "@ryu/blocks/desktop/onboarding-types.ts";
 import { useRef, useState } from "react";
-import type { AgentCatalogEntry } from "@/src/lib/api/agents.ts";
 import type {
 	NodeOnboardingSnapshot,
 	NodeSetupKind,
@@ -20,7 +19,7 @@ type OnboardingFlowStateInput = Pick<
 	"nodeOnboardingState" | "phase"
 >;
 
-/** Local bring-up, agent picker, skills, and node setup state. */
+/** Local bring-up, skills, and node setup state. */
 export function useOnboardingFlowState({
 	nodeOnboardingState,
 	phase,
@@ -34,7 +33,7 @@ export function useOnboardingFlowState({
 	// Webapp-only: the local reachability probe behind the "local" pick. The
 	// desktop gates the whole `choose` step on its own Core already running, but
 	// the webapp's `get_ryu_status` reports the HOSTED core, so `choose` renders
-	// even with nothing on 127.0.0.1 — picking local there used to burn the 45s
+	// even with nothing on 127.0.0.1, picking local there used to burn the 45s
 	// waitForLocalStack budget and then drop the user into a broken app.
 	const [localChecking, setLocalChecking] = useState(false);
 	const [localUnreachable, setLocalUnreachable] = useState(false);
@@ -53,7 +52,7 @@ export function useOnboardingFlowState({
 	const [localPercent, setLocalPercent] = useState<number | null>(null);
 	// Which path the user picked on `choose`, or null while they are still on the
 	// fork. Only the local path cares whether this device's Core came up, so this
-	// is what gates the "Couldn't start Ryu" screen — a user on a remote or cloud
+	// is what gates the "Couldn't start Ryu" screen, a user on a remote or cloud
 	// node must never be blocked by a Core they deliberately did not install.
 	const [mode, setMode] = useState<"local" | "managed" | "remote" | null>(null);
 	// The connect-to-an-existing-node form: probe in flight, and why the last
@@ -63,20 +62,9 @@ export function useOnboardingFlowState({
 	// Guards the async local/managed setup against a late state update after the
 	// page unmounts (it unmounts when the first Ryu chat tab opens).
 	const cancelledRef = useRef(false);
-	// Agents found on the user's system (pre-selected) and the curated suggested
-	// set (opt-in). Only the flagship Ryu agent is installed by default.
-	const [foundAgents, setFoundAgents] = useState<AgentCatalogEntry[]>([]);
-	const [suggestedAgents, setSuggestedAgents] = useState<AgentCatalogEntry[]>(
-		[]
-	);
-	const [selected, setSelected] = useState<Set<string>>(new Set());
-	// The catalog call failed, so the rows on screen are the curated fallback and
-	// "Found on your system" could not be computed. Drives an inline notice with a
-	// Retry — the step is still shown, because a step is not a query result.
-	const [agentsUnavailable, setAgentsUnavailable] = useState(false);
-	// Which node the agents step is talking to, so Retry can re-ask the same one.
+	// The node agent detection ran against. The steps that follow it (migrate,
+	// the default agent, the first project) talk to the same one.
 	const [agentsNode, setAgentsNode] = useState<Node | null>(null);
-	const [agentsRetrying, setAgentsRetrying] = useState(false);
 	const [submitting, setSubmitting] = useState(false);
 	const [laneSaveError, setLaneSaveError] = useState<string | null>(null);
 	const [onboardingSkills, setOnboardingSkills] =
@@ -105,8 +93,6 @@ export function useOnboardingFlowState({
 	const lastExternalNodeState = useRef<
 		NodeOnboardingSnapshot | null | undefined
 	>(undefined);
-	// Agents chosen on the picker, held while the later steps are shown.
-	const [allowedAgentIds, setAllowedAgentIds] = useState<string[]>(["ryu"]);
 	const [localSelection, setLocalSelection] = useState<AgentSelection>(
 		EMPTY_AGENT_SELECTION
 	);
@@ -115,15 +101,11 @@ export function useOnboardingFlowState({
 	);
 	return {
 		agentsNode,
-		agentsRetrying,
-		agentsUnavailable,
-		allowedAgentIds,
 		cancelledRef,
 		cloudSelection,
 		companyContext,
 		companyKnowledgeEnabled,
 		doneStatusRef,
-		foundAgents,
 		laneSaveError,
 		lastExternalNodeState,
 		liveStatusRef,
@@ -140,16 +122,11 @@ export function useOnboardingFlowState({
 		onboardingSkills,
 		remoteChecking,
 		remoteError,
-		selected,
 		selectedSkillPackIds,
 		setAgentsNode,
-		setAgentsRetrying,
-		setAgentsUnavailable,
-		setAllowedAgentIds,
 		setCloudSelection,
 		setCompanyContext,
 		setCompanyKnowledgeEnabled,
-		setFoundAgents,
 		setLaneSaveError,
 		setLocalChecking,
 		setLocalError,
@@ -164,20 +141,17 @@ export function useOnboardingFlowState({
 		setOnboardingSkills,
 		setRemoteChecking,
 		setRemoteError,
-		setSelected,
 		setSelectedSkillPackIds,
 		setSkillsError,
 		setSkillsLoading,
 		setSkillsSubmitting,
 		setSubmitting,
-		setSuggestedAgents,
 		setUserPersonalization,
 		skillsError,
 		skillsLoadStartedRef,
 		skillsLoading,
 		skillsSubmitting,
 		submitting,
-		suggestedAgents,
 		userPersonalization,
 	};
 }

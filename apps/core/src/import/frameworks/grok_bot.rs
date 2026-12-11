@@ -1,16 +1,20 @@
-//! A staged bot export archive (see `crate::import::bot_archive`): the
-//! folder an uploaded Grok Bot export is unpacked into. Each `bots/<key>/` is
+//! A staged bot export archive (see `crate::import::bot_archive`): the folder
+//! an uploaded Grok Bot or OpenBot export is unpacked into. Each `bots/<key>/` is
 //! a persona workspace (`SOUL.md`, `MEMORY.md`, `skills/`), so the persona,
 //! memory and skill paths of the shared scan read it. This module names each
 //! bot from the checked manifest, lists a bot's files and conversations as
 //! one item, and reports what was not exported or is not imported.
 
 use super::*;
-use crate::import::bot_archive::{self, BotSummary};
+use crate::import::bot_archive::{self, BotSummary, SourceApp};
 
-/// True when `root` is a staging folder of a bot export archive.
-pub(super) fn is_bot_archive(root: &Path) -> bool {
-    bot_archive::is_staged_root(root)
+/// The source a staging folder of a bot export archive scans as: the product
+/// its checked manifest names. `None` when `root` is not a staging folder.
+pub(super) fn archive_framework(root: &Path) -> Option<Framework> {
+    Some(match bot_archive::staged_source(root)? {
+        SourceApp::GrokBot => Framework::GrokBot,
+        SourceApp::OpenBot => Framework::OpenBotArchive,
+    })
 }
 
 /// `bots/<key>/` of every bot the manifest lists, in manifest order.
@@ -39,10 +43,14 @@ fn bot_of_path(root: &Path, path: &Path) -> Option<BotSummary> {
 
 /// Name and description of the archive bot whose folder is `dir`. An archive
 /// names no model, so the agent takes the default one.
-pub(super) fn archive_bot_profile(root: &Path, dir: &Path) -> Option<PersonaProfile> {
+pub(super) fn archive_bot_profile(
+    root: &Path,
+    dir: &Path,
+    framework: Framework,
+) -> Option<PersonaProfile> {
     let bot = bot_of_path(root, dir)?;
     let description = if bot.description.is_empty() {
-        format!("Migrated from {}.", Framework::GrokBot.label())
+        format!("Migrated from {}.", framework.label())
     } else {
         bot.description
     };
@@ -65,7 +73,8 @@ pub(super) fn collect_bot_archive(root: &Path, c: &mut Collector) {
     let Some(summary) = bot_archive::read_staged_summary(root) else {
         return;
     };
-    let source = Framework::GrokBot.label();
+    // The product the checked manifest names.
+    let source = summary.source().label();
     for bot in &summary.bots {
         // The shared walk stops at a folder named `memory`, which a bot key
         // may be, so each bot's skills are walked as their own sub-root.

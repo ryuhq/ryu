@@ -48,7 +48,7 @@ type ScratchCardProps = ScratchCardDiscount & ScratchCardOptions;
 interface ScratchCardOptions {
 	ariaLabel?: string;
 	brushSize?: number;
-	/** Small print under the code, e.g. "Use at checkout — expires soon." */
+	/** Small print under the code, e.g. "Use at checkout, expires soon." */
 	caption?: string;
 	className?: string;
 	code: string;

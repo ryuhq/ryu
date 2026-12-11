@@ -80,7 +80,7 @@ export function AppList({
 	onSelect: (id: string) => void;
 	onInstall: (id: string) => void;
 	onDisable: (id: string) => void;
-	/** Shared "this listing has a call in flight" predicate — the same one the
+	/** Shared "this listing has a call in flight" predicate, the same one the
 	 *  detail panel reads, so a row and its preview can never disagree. */
 	isInstalling: (id: string) => boolean;
 	canInstall: boolean;
@@ -96,7 +96,7 @@ export function AppList({
 	fallbackIcon: IconSvgElement;
 	/** Unreviewed GitHub topic-discovered listings, already narrowed to this tab's
 	 *  apps/plugins slice. Rendered as a trailing shelf under their own heading and
-	 *  trust notice — see {@link CommunityShelf}. */
+	 *  trust notice, see {@link CommunityShelf}. */
 	communityItems: AppCatalogItem[];
 	/** Community rows loaded BEFORE this tab's filters (see `loadedCount`). */
 	communityLoadedCount: number;
@@ -110,11 +110,11 @@ export function AppList({
 	communityInstallingId: string | null;
 	communityInstallError: string | null;
 	onSelectCommunity: (id: string) => void;
-	/** Install a community row from its repository — see {@link communityInstallUrl}. */
+	/** Install a community row from its repository, see {@link communityInstallUrl}. */
 	onInstallCommunity: (item: AppCatalogItem) => void;
 	onClearSearch: () => void;
 	onRetry: () => void;
-	/** True while the user has a search query typed. Suppresses category shelves —
+	/** True while the user has a search query typed. Suppresses category shelves,
 	 *  a result list is ranked by relevance, and slicing it into headed sections
 	 *  fights that. */
 	searching?: boolean;
@@ -162,7 +162,7 @@ export function AppList({
 				it.entry.origin === "community" || it.entry.reviewed === false
 			}
 			contextMenu={
-				// Mirrors the card's OWN control, installed states included — the
+				// Mirrors the card's OWN control, installed states included, the
 				// right-click used to reach only listings you had not adopted yet,
 				// which is the half with the least to do to it.
 				//
@@ -196,8 +196,8 @@ export function AppList({
 			key={it.entry.id}
 			layers={it.entry.layers}
 			// The heart, keyed by the listing's NAMESPACE. `entry.id` IS that
-			// namespace (`@ryu/crm`) — the same string the install path and the
-			// settings join already key on — so a community listing discovered
+			// namespace (`@ryu/crm`), the same string the install path and the
+			// settings join already key on, so a community listing discovered
 			// from a GitHub topic, which has no marketplace document at all,
 			// carries the same count as a published one.
 			likeNamespace={it.entry.id}
@@ -230,7 +230,7 @@ export function AppList({
 
 	// The community shelf is rendered in EVERY state below, including the empty and
 	// error ones: the first-party feed failing or matching nothing is not a reason
-	// to hide the listings that DID match — that was the practical cost of the old
+	// to hide the listings that DID match, that was the practical cost of the old
 	// separate tab, where a miss here meant the user never learned the community
 	// feed had the thing.
 	const communityShelf = (
@@ -343,8 +343,8 @@ export function AppList({
 	// is fetched from. Category shelving still applies inside a single-source view.
 	//
 	// Same single-shelf rule as below, for the same reason: one heading reading "Ryu
-	// Marketplace" over the entire grid — which is what a machine with no custom
-	// marketplaces added produces — says nothing, so that case falls through to
+	// Marketplace" over the entire grid, which is what a machine with no custom
+	// marketplaces added produces, says nothing, so that case falls through to
 	// category shelving instead.
 	const sourceSections = searching ? [] : groupByCatalogSource(items);
 	const sourceShelved = groupBySource && sourceSections.length > 1;

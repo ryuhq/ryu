@@ -1,4 +1,4 @@
-//! mlx-serve installer — Apple Silicon, PATH-adopt + Homebrew fallback.
+//! mlx-serve installer: Apple Silicon, PATH-adopt + Homebrew fallback.
 //!
 //! mlx-serve is a native Zig server distributed as a Homebrew formula and
 //! release binary. Ryu does not build or vendor it, and it never downloads the

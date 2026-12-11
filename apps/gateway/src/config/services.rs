@@ -31,7 +31,7 @@ pub(super) fn default_reset_timeout() -> u64 {
     30
 }
 
-/// Concurrency admission control for a scarce resident resource — the **local**
+/// Concurrency admission control for a scarce resident resource, the **local**
 /// inference engine (one llama.cpp/ollama/… server, a fixed number of batch
 /// slots). Unlike the rate limiter (per-key cost/abuse) and circuit breaker
 /// (per-provider failure), this is per-provider *concurrency* with priority:

@@ -2,20 +2,20 @@
 //
 // THE one shared, persisted "Dim dialog backgrounds" toggle. OFF by default:
 // dialogs, alert dialogs, sheets and drawers get a flat transparent look with no
-// backdrop and no panel shadow. On — reachable only from the desktop Appearance
-// settings — lays a plain solid scrim behind them: 30% black in light mode, 50%
+// backdrop and no panel shadow. On, reachable only from the desktop Appearance
+// settings, lays a plain solid scrim behind them: 30% black in light mode, 50%
 // in dark. The scrim never blurs or saturates the app behind it.
 //
 // The module and storage key keep their historical `blur` names so imports and
 // every desktop user's saved preference carry over.
 //
 // `apps/web` exposes no toggle and deliberately never bootstraps this store
-// (see apps/web/src/components/providers.tsx), so the CSS base state below —
-// which IS dimmed — is what the web renders. This module's default therefore
+// (see apps/web/src/components/providers.tsx), so the CSS base state below,
+// which IS dimmed, is what the web renders. This module's default therefore
 // only ever decides what the desktop does.
 //
-// This lives in `@ryu/ui` — the leaf package `apps/web`, `apps/desktop`, and the
-// other surfaces all import — so there is exactly ONE module-level `listeners`
+// This lives in `@ryu/ui`, the leaf package `apps/web`, `apps/desktop`, and the
+// other surfaces all import, so there is exactly ONE module-level `listeners`
 // Set, exactly like `use-friendly-mode.ts`. Two stores over one storage key can
 // only ever be half-connected (the `storage` event never fires in the document
 // that performed the write), so a per-surface copy would leave the web toggle
@@ -30,17 +30,17 @@
 // panel shadows when the toggle is off. The CSS keeps dimmed as its BASE state
 // even though the desktop default is now off, because that is what `apps/web`
 // paints with no JS at all. The desktop reaches its own default by stamping the
-// attribute at boot — `initDialogOverlayBlur()` runs in `main.tsx` module scope,
+// attribute at boot, `initDialogOverlayBlur()` runs in `main.tsx` module scope,
 // before `createRoot(...).render(...)`, so the off state is on <html> before the
 // first paint rather than one effect later.
 
 import { useSyncExternalStore } from "react";
 import { THEME_APPEARANCE_CHANGE_EVENT } from "../theme/prefs.ts";
 
-/** Historical key — see the file header before renaming it. */
+/** Historical key: see the file header before renaming it. */
 export const DIALOG_OVERLAY_BLUR_STORAGE_KEY = "ryu_dialog_overlay_blur";
 
-/** Default OFF — only an explicit `"true"` in storage enables the overlay. */
+/** Default OFF: only an explicit `"true"` in storage enables the overlay. */
 export const DEFAULT_DIALOG_OVERLAY_BLUR = false;
 
 // Off pins the scrim colour transparent for consumers that paint it without
@@ -106,7 +106,7 @@ function subscribe(cb: () => void): () => void {
 /**
  * Write the overlay-blur preference and apply it to the document immediately.
  *
- * Exported separately from the hook because non-React callers need it too — the
+ * Exported separately from the hook because non-React callers need it too, the
  * desktop Appearance settings registry resets it, and app boot applies the
  * saved value via `initDialogOverlayBlur`.
  */
@@ -127,7 +127,7 @@ export function setDialogOverlayBlur(enabled: boolean): void {
 
 /**
  * Apply the saved preference to the document. Call once at app boot, as early as
- * possible — the desktop calls it in `main.tsx` module scope — so both the OFF
+ * possible (the desktop calls it in `main.tsx` module scope) so both the OFF
  * default and a returning user's ON choice are on <html> before the first paint.
  */
 export function initDialogOverlayBlur(): void {

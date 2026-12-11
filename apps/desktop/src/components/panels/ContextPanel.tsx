@@ -6,7 +6,7 @@
 // context ring (see `ChatPage` → `WorkspacePanels`).
 //
 // Attribution is computed per turn and cached in Core's memory, so this refetches
-// whenever the live usage changes — a completed turn moves the ring AND replaces
+// whenever the live usage changes, a completed turn moves the ring AND replaces
 // the breakdown, and those must not drift apart on screen.
 
 import type { ContextBreakdownData } from "@ryu/blocks/desktop/agent-elements/context-breakdown.tsx";
@@ -15,6 +15,7 @@ import type { ContextUsage } from "@ryu/blocks/desktop/agent-elements/context-us
 import { useEffect, useState } from "react";
 import type { ApiTarget } from "@/src/lib/api/client.ts";
 import { getContextBreakdown } from "@/src/lib/api/context-breakdown.ts";
+import { PanelEmpty } from "./panel-empty.tsx";
 
 /** Everything the tab needs to render the open chat's context, passed live (not
  *  snapshotted at open time) so the panel tracks the conversation it is in. */
@@ -50,11 +51,7 @@ export function ContextPanel({ view }: { view?: ContextPanelView | null }) {
 	}, [conversationId, target, used]);
 
 	if (!conversationId) {
-		return (
-			<div className="flex h-full items-center justify-center p-4 text-center text-muted-foreground text-xs">
-				Open a chat to see its context breakdown.
-			</div>
-		);
+		return <PanelEmpty>Open a chat to see its context breakdown.</PanelEmpty>;
 	}
 	return (
 		<ContextBreakdownPanel breakdown={breakdown} usage={view?.usage ?? null} />

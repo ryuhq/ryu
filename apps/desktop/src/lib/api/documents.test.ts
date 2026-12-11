@@ -11,8 +11,8 @@
 //     `/api/document-parse/backend` were documented here in prose and had never
 //     existed in Core at all, so the panel reported "no document parser is
 //     enabled" on a node where markitdown was installed, enabled and bound.
-//     These tests PARSE the Rust sources — they are in this repo, reachable from
-//     this file's own directory — and every helper THROWS when its anchor is
+//     These tests PARSE the Rust sources, they are in this repo, reachable from
+//     this file's own directory, and every helper THROWS when its anchor is
 //     missing, because an assertion over `undefined` is how a guard like this
 //     dies quietly.
 //
@@ -63,7 +63,7 @@ const DOCUMENTS_TS = repoSource("apps/desktop/src/lib/api/documents.ts");
  *
  * Matches `.route(` followed by the quoted path across any whitespace, because
  * rustfmt splits a registration onto its own lines the moment the handler list
- * gets long — an indentation-sensitive `includes()` would report a REGISTERED
+ * gets long, an indentation-sensitive `includes()` would report a REGISTERED
  * route as missing.
  * The quotes are what keep it off doc comments, which name paths unquoted.
  */
@@ -74,8 +74,8 @@ function isRegistered(path: string): boolean {
 
 describe("the routes this client calls exist in Core", () => {
 	it("registers the capability route the parsing panel depends on", () => {
-		// The panel's whole readout — bound parser, format count, missing native
-		// tools, byte ceiling — comes from this one response. While it was
+		// The panel's whole readout, bound parser, format count, missing native
+		// tools, byte ceiling, comes from this one response. While it was
 		// unregistered the fetch threw, `capability` stayed null, and both the
 		// readout and the limits row rendered nothing at all.
 		expect(isRegistered("/api/documents/parse/capability")).toBe(true);
@@ -89,7 +89,7 @@ describe("the routes this client calls exist in Core", () => {
 		// The inverse direction, and the one that actually bit: the client invented
 		// a pair of endpoints, documented them as Core's, and reported their 404 as
 		// "this node has no parser". The backend view now comes from the generic
-		// capability layer, so the literal must be gone from BOTH sides — a
+		// capability layer, so the literal must be gone from BOTH sides, a
 		// re-added client path would fail here before it could ship as a silent
 		// misreport again.
 		expect(SERVER_MOD_RS).not.toContain("/api/document-parse");
@@ -233,7 +233,7 @@ describe("fetchParseBackends", () => {
 	it("throws when the node does not answer, rather than reporting no parser", async () => {
 		// THE regression. `catch { setBackends(null) }` in the panel turns a throw
 		// into "no parser is enabled on this node", so this must stay a throw and
-		// never degrade into an empty-but-successful list — an unreachable node is
+		// never degrade into an empty-but-successful list, an unreachable node is
 		// not a node without a parser.
 		await expect(
 			withFetch(

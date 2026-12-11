@@ -88,7 +88,7 @@ export function useChatRealtimeRoom({
 	setMessages,
 }: UseChatRealtimeRoomInput) {
 	// ── Multi-user collaboration (Phase 2): live chat fan-out + presence ────────
-	// Join this conversation's realtime room (only once a real `convId` exists —
+	// Join this conversation's realtime room (only once a real `convId` exists,
 	// never the draft id) so another human's messages appear live and we can show
 	// who is present/typing. Anonymous (no node JWT) still works: with no verified
 	// author, nothing is attributed or live-inserted, leaving the single-user flow
@@ -99,7 +99,7 @@ export function useChatRealtimeRoom({
 
 	// This client's stable Core user id (the JWT subject Core stamps as a message's
 	// `author_user_id`). Resolved once; lets us tell our own echoed message from
-	// someone else's. Null when signed out (anonymous) — then own/other is
+	// someone else's. Null when signed out (anonymous), then own/other is
 	// indistinguishable, but an anonymous author is null too, so nothing inserts.
 	const myUserIdRef = useRef<string | null>(null);
 	const [myUserId, setMyUserId] = useState<string | null>(null);
@@ -134,7 +134,7 @@ export function useChatRealtimeRoom({
 	);
 
 	// Emoji reactions for this conversation. A temporary chat is never persisted, so
-	// there is nothing to react TO and no room to fan reactions out over — the
+	// there is nothing to react TO and no room to fan reactions out over, the
 	// null conversation id disables the query the same way it skips presence.
 	const {
 		byMessage: reactionsByMessage,
@@ -289,7 +289,7 @@ export function useChatRealtimeRoom({
 	// Live-insert a message authored by ANOTHER human. Assistant turns (null
 	// author) arrive through the local SSE stream, and our own message echoes back
 	// under our user id (its optimistic copy is already shown under a different,
-	// client-generated id) — both are skipped here. Dedupe by id guards against a
+	// client-generated id), both are skipped here. Dedupe by id guards against a
 	// frame being delivered twice. Appended last = created_at order for live
 	// arrival; the server timestamp is kept in metadata for later reconstruction.
 	const handleRealtimeEvent = useCallback(

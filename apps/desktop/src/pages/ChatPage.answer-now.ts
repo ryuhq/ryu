@@ -102,7 +102,7 @@ export function useChatAnswerNow({
 		};
 	}, [clearError, convId, tryResume]);
 
-	// Arm 1 — tab activation (and mount). The original, and the only one that
+	// Arm 1: tab activation (and mount). The original, and the only one that
 	// re-hydrates history.
 	useEffect(() => {
 		const isMountPass = !didMountPass.current;
@@ -115,7 +115,7 @@ export function useChatAnswerNow({
 		}
 	}, [isActiveTab, status, convId, tryResume]);
 
-	// Tear the reader down when the CONVERSATION changes (or the tab unmounts) —
+	// Tear the reader down when the CONVERSATION changes (or the tab unmounts),
 	// not on every re-run of the effects above. The old cleanup lived on the
 	// activation effect and fired on any dependency-identity churn, which aborted
 	// a genuinely live resumed reader mid-reply.
@@ -130,8 +130,8 @@ export function useChatAnswerNow({
 
 	// The turn state everything user-facing keys off. `status` alone reports
 	// "ready" through a whole resumed reply (that stream is ours, not useChat's),
-	// which showed the composer as idle — no Stop, voice mode in the trailing
-	// slot — and let a fresh send interleave with the running turn instead of
+	// which showed the composer as idle, no Stop, voice mode in the trailing
+	// slot, and let a fresh send interleave with the running turn instead of
 	// queueing behind it. Every consumer of "is a turn in flight" uses this;
 	// `status` stays the raw useChat value for the stream plumbing itself.
 	const effectiveStatus: typeof status =
@@ -306,7 +306,7 @@ export function useChatAnswerNow({
 		latestTurnControl,
 		turnIsBusy,
 	]);
-	// Arm 2 — a stream of OURS just ended or errored. This is the case that made
+	// Arm 2: a stream of OURS just ended or errored. This is the case that made
 	// a runaway turn unstoppable: a local SSE that drops mid-turn puts useChat
 	// back at "ready"/"error" while Core keeps the turn running, and the one-shot
 	// activation probe never fires again because the tab never lost focus. Edge-
@@ -324,11 +324,11 @@ export function useChatAnswerNow({
 		}
 	}, [effectiveStatus, convId, isActiveTab, tryResume]);
 
-	// Arm 3 — a slow poll for turns this tab never started: a queued/scheduled
+	// Arm 3: a slow poll for turns this tab never started: a queued/scheduled
 	// run, or the same conversation driven from another client. Only the focused
 	// workspace tab of a focused WINDOW polls, and only while it believes it is
 	// idle, so this is one cheap 404 every 15s for the chat the user is actually
-	// looking at — not one per open tab.
+	// looking at, not one per open tab.
 	//
 	// `document.hasFocus()`, not `visibilityState`: in the Tauri shell the page
 	// stays "visible" while the window sits behind another app, so a visibility

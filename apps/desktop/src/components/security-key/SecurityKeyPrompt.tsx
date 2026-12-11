@@ -129,7 +129,7 @@ function PhaseStatus({
 	if (phase === "touch" || phase === "sending") {
 		return (
 			<div
-				className="flex items-center gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-3 text-sm"
+				className="flex items-center gap-3 rounded-xl bg-primary/10 p-3 text-sm"
 				role="status"
 			>
 				<Spinner className="text-primary" />
@@ -251,7 +251,7 @@ export function SecurityKeyPrompt({
 					</DialogDescription>
 				</DialogHeader>
 
-				<dl className="divide-y divide-border/60 rounded-2xl border border-border/60 bg-muted/25 px-4 py-1.5 text-sm">
+				<dl className="rounded-xl bg-muted/50 px-4 py-2 text-sm">
 					<DetailRow label="Site" value={request.origin} />
 					<DetailRow label="Site ID" value={request.rp_id} />
 					<DetailRow

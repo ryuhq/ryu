@@ -204,23 +204,17 @@ export function useChatPageChrome({
 		filename: string;
 		url: string;
 	} | null>(null);
-	// User's intent for the "Pinned summary" sidebar (project ▸ branch ▸
-	// worktree + git changes + commit&push). It docks as its own column stacked
-	// with the right panel (both can be open at once); WorkspacePanels
-	// auto-demotes it to a floating overlay when the chat gets too narrow.
-	const [pinnedSummaryOpen, setPinnedSummaryOpen] = useState(true);
+	// User's intent for the "Pinned summary" card (project ▸ branch ▸ worktree
+	// + git changes + commit&push), shown over the top of the chat column. Off
+	// until the person pins it from the titlebar; the card's Unpin hides it.
+	const [pinnedSummaryOpen, setPinnedSummaryOpen] = useState(false);
 	const [pendingWorkspaceMessage, setPendingWorkspaceMessage] = useState<{
 		attachments?: AttachedImage[];
 		content: string;
 		role: "user";
 	} | null>(null);
-	// Only the floating (auto-demoted) overlay overlaps the message column, so
-	// only it dismisses on a press-away (the titlebar toggle brings it back).
-	// Stable so the panel's outside-press listener isn't re-bound each render.
-	const dismissPinnedSummary = useCallback(
-		() => setPinnedSummaryOpen(false),
-		[]
-	);
+	// The card's Unpin control; the titlebar toggle pins it again.
+	const unpinSummary = useCallback(() => setPinnedSummaryOpen(false), []);
 	return {
 		botProduct,
 		coreReachable,
@@ -277,6 +271,6 @@ export function useChatPageChrome({
 		setPinnedSummaryOpen,
 		pendingWorkspaceMessage,
 		setPendingWorkspaceMessage,
-		dismissPinnedSummary,
+		unpinSummary,
 	} as const;
 }

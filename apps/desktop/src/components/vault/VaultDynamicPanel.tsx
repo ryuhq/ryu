@@ -111,7 +111,7 @@ export function VaultDynamicPanel({ target }: { target: ApiTarget }) {
 							No dynamic roles yet.
 						</p>
 					) : (
-						<ul className="divide-y">
+						<ul className="flex flex-col py-1.5">
 							{roles.map((role) => (
 								<VaultListRow
 									actions={
@@ -166,7 +166,7 @@ export function VaultDynamicPanel({ target }: { target: ApiTarget }) {
 									title={
 										<>
 											<span className="font-medium">{role.name}</span>
-											<Badge variant="outline">
+											<Badge variant="secondary">
 												{dynamicProviderLabel(role.provider)}
 											</Badge>
 										</>

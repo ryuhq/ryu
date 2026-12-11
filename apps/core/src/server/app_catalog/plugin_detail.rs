@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `GET /api/plugins/catalog/detail?id=<entry-id>` — detail for the selected
+/// `GET /api/plugins/catalog/detail?id=<entry-id>`: detail for the selected
 /// entry from the active Plugin catalog source (integrations.sh descriptors, etc.).
 #[utoipa::path(
     get,
@@ -23,7 +23,7 @@ pub(in crate::server) async fn plugin_catalog_detail(
         );
     };
     // Mirror the browse route's per-request selectors, so opening a listing's
-    // detail resolves against the SAME source the list was browsed from — without
+    // detail resolves against the SAME source the list was browsed from, without
     // flipping the node-global active-source preference. `?origin=community` keeps
     // its dedicated shortcut; `?source=<id>` covers every other view.
     //
@@ -38,7 +38,7 @@ pub(in crate::server) async fn plugin_catalog_detail(
         let source_id = resolve_plugin_source_id(&state, &params).await;
         if source_id == PLUGIN_ALL_SOURCES_ID {
             // The all-marketplaces view browses N sources, so a listing opened from
-            // it may belong to any of them — and the client sends back the view's
+            // it may belong to any of them, and the client sends back the view's
             // id, not the row's. Resolving `all` to a single source would therefore
             // hand every card in the DEFAULT view an empty preview; it resolves to
             // the same ordered candidate list the browse used instead, and the walk
@@ -75,7 +75,7 @@ pub(in crate::server) async fn plugin_catalog_detail(
         }
     };
     // A locally loaded plugin (built-in or installed) answers from its own
-    // manifest — no source round-trip, and no dependence on whether the active
+    // manifest, no source round-trip, and no dependence on whether the active
     // remote source happens to carry it. This is what gives a first-party app the
     // same README / API-reference / dependency tabs a community listing gets.
     if let Some(mut local) = local_plugin_detail(id) {
@@ -128,7 +128,7 @@ pub(in crate::server) async fn plugin_catalog_detail(
 
 /// The detail keys a listing needs before the store's README / Versions / Health
 /// tabs can render. A payload missing all of them collapses to a single Overview
-/// tab — which is exactly what the first-party catalogs used to produce.
+/// tab, which is exactly what the first-party catalogs used to produce.
 pub(in crate::server) const PLUGIN_DETAIL_ENRICHABLE_KEYS: [&str; 2] = ["readme", "versions"];
 
 /// Keys the repo enrichment may contribute. Restricted deliberately: enrichment is
@@ -153,7 +153,7 @@ pub(in crate::server) const PLUGIN_ENRICHMENT_KEYS: [&str; 8] = [
 /// - **Opt-out by presence.** A payload that already carries a README or version
 ///   list is returned untouched, so a source that knows better always wins.
 /// - **Additive only.** Only [`PLUGIN_ENRICHMENT_KEYS`] are copied, and only into
-///   absent/null slots — enrichment can add a tab, never rewrite a claim.
+///   absent/null slots, enrichment can add a tab, never rewrite a claim.
 /// - **Best-effort.** A rate-limited or offline GitHub yields fewer tabs, not an
 ///   error (see [`crate::catalog_source::enrich_github_repo`], which also caches).
 pub(in crate::server) async fn enrich_plugin_detail(
@@ -205,8 +205,8 @@ pub(in crate::server) async fn marketplace_approved_versions(
 /// current builds plus every release its review approved. A Versions-tab row outside
 /// that list (a tag that was never submitted, a rejected or still-pending release)
 /// cannot be installed, so it is marked `installable: false` and the store offers
-/// no install for it. A detail without the list — another source, or an older
-/// control plane — is left exactly as it was.
+/// no install for it. A detail without the list, another source, or an older
+/// control plane, is left exactly as it was.
 pub(in crate::server) fn mark_unapproved_versions(
     mut detail: serde_json::Value,
 ) -> serde_json::Value {
@@ -305,7 +305,7 @@ pub(in crate::server) const PLUGIN_README_NAMES: [&str; 4] =
 pub(in crate::server) const MAX_PLUGIN_README_BYTES: usize = 256 * 1024;
 
 /// Read an installed plugin's README from its plugin directory. Built-ins have no
-/// directory, so this is simply absent for them — not an error.
+/// directory, so this is simply absent for them, not an error.
 pub(in crate::server) fn local_plugin_readme(id: &str) -> Option<String> {
     let dir = crate::plugin_manifest::PluginManifestLoader::plugins_dir()
         .join(crate::plugin_manifest::plugin_dir_name(id));

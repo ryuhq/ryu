@@ -135,7 +135,7 @@ export function RyuAppsTab() {
 				) : error ? (
 					<div className="flex flex-col gap-1 py-3">
 						<p className="text-sm">Couldn't load your Ryu apps.</p>
-						<details className="text-detail text-muted-foreground">
+						<details className="motion-details text-detail text-muted-foreground">
 							<summary className="w-fit cursor-pointer hover:text-foreground">
 								Details
 							</summary>

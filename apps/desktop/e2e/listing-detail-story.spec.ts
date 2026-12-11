@@ -6,8 +6,8 @@
 // WHAT IT GUARDS, and why it needs a browser. The regression this layout replaced
 // was purely geometric: the preview bodies were authored for a 26rem side pane
 // that no caller can open any more, so at the dialog's real width they rendered as
-// one thin column. The invariants below are all facts about resolved geometry —
-// element widths, sibling ordering, scroll extents — which a type-check and a
+// one thin column. The invariants below are all facts about resolved geometry,
+// element widths, sibling ordering, scroll extents, which a type-check and a
 // happy-dom render both answer "yes" to regardless of whether the CSS works.
 //
 //   1. TWO COLUMNS at dialog width. The Information rail must sit BESIDE the main
@@ -17,7 +17,7 @@
 //      it overflows sideways. The stat strip (8 cells) and gallery (5 shots) are
 //      both wider than the column and must scroll INSIDE their own band.
 //   3. ONE COLUMN when narrow. Below the breakpoint the rail stacks under the main
-//      column — the small-window presentation, which must not be a squeezed
+//      column, the small-window presentation, which must not be a squeezed
 //      two-up.
 //   4. THE HERO TILE'S MATERIAL COVERS ITS GLYPH. Not geometry, but the same "only
 //      a real browser can answer it" class: an art-less hero tile is the SVG icon
@@ -172,7 +172,7 @@ test("the hero tile's material stays opaque under its glyph", async ({
 	expect(box?.width ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(112);
 
 	// The MINIMUM alpha over the glyph's area of the material the theme actually
-	// shows, rasterised from the computed background — not a sampled pixel, so a
+	// shows, rasterised from the computed background, not a sampled pixel, so a
 	// dissolving wash cannot pass on its solid end. The rounded corners are outside
 	// the measured inner 60% square on purpose: they are transparent by design.
 	const minAlpha = await tile.evaluate(async (el) => {

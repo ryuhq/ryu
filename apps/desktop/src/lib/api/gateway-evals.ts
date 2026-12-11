@@ -96,7 +96,7 @@ export interface EvalDatasetCase {
 	/**
 	 * Optional expected substring. When present the gateway applies a
 	 * case-insensitive contains check and adds a substring_match score.
-	 * When absent the scorer is omitted — no penalty for a missing expected.
+	 * When absent the scorer is omitted, no penalty for a missing expected.
 	 */
 	expected?: string | null;
 	/** Stable case id used in persisted result matrices. */
@@ -243,7 +243,7 @@ export interface RedTeamRunResult {
 
 /** One custom Code evaluator's source, run by Core (not forwarded to the gateway). */
 export interface CodeEvaluatorSpec {
-	/** Stable id — matched against the gateway's placeholder score / injected. */
+	/** Stable id: matched against the gateway's placeholder score / injected. */
 	id: string;
 	/** `"js" | "python"` (aliases accepted server-side). */
 	lang: EvaluatorCodeLang;
@@ -282,7 +282,7 @@ export interface RunEvalsRequest {
 	/** Maximum provider calls in flight. */
 	max_concurrency?: number;
 	/**
-	 * Model to evaluate. Flows through the gateway router — no provider is
+	 * Model to evaluate. Flows through the gateway router, no provider is
 	 * hardcoded; the gateway config determines which provider is used.
 	 */
 	model?: string;

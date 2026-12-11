@@ -3,10 +3,10 @@
 // The Spaces retrieval copy, held to what Core actually does.
 //
 // This file exists because of one sentence, which has now been wrong twice in
-// OPPOSITE directions — which is the whole argument for pinning copy.
+// OPPOSITE directions, which is the whole argument for pinning copy.
 //
 //  1. The Retrieval card used to read "How this space finds answers when an agent
-//     searches it" — a claim over the whole agent surface, made at the exact moment
+//     searches it", a claim over the whole agent surface, made at the exact moment
 //     the user chooses between Vector and Graph. At the time `retrieval_mode`
 //     reached one endpoint (`POST /api/spaces/:id/search`, via
 //     `SpaceStore::search_ext` → `space_mode`), while the automatic recall on a chat
@@ -15,7 +15,7 @@
 //     agents search it, and get cosine on every chat turn forever.
 //  2. The correction said chat recall "does not use this setting". Core then gave
 //     `RetrievalStore` a `SpaceRecall` delegate that answers an agent's allowlisted
-//     spaces through `search_ext` — the function that reads the column — so the
+//     spaces through `search_ext` (the function that reads the column) so the
 //     carve-out became false and the copy started UNDERclaiming: a user who wanted
 //     graph recall in chat was told to stop looking.
 //
@@ -23,7 +23,7 @@
 // (which can read Core's sources) and now anchors the whole chain, not one endpoint.
 // Pinned HERE is the copy: that the scope sentence exists, names the surfaces, does
 // not reinstate the carve-out, and is rendered by the PICKER rather than by one of
-// its two call sites — a scope line living in a caller is a scope line the other
+// its two call sites, a scope line living in a caller is a scope line the other
 // caller can ship without.
 //
 // The source readers (and why these tests read the files instead of importing
@@ -43,8 +43,8 @@ const SCOPE = copyLiteral("RETRIEVAL_MODE_SCOPE");
 describe("RETRIEVAL_MODE_SCOPE", () => {
 	it("names each surface that reaches the one branch point in Core", () => {
 		// All three go through `SpaceStore::search_ext` → `space_mode()`: the search
-		// box, the `ryu_search_space` MCP tool, and — since `RetrievalStore` grew its
-		// `SpaceRecall` delegate — the automatic recall on a chat turn. The Rust half
+		// box, the `ryu_search_space` MCP tool, and, since `RetrievalStore` grew its
+		// `SpaceRecall` delegate, the automatic recall on a chat turn. The Rust half
 		// of this claim is pinned in apps/desktop/src/lib/api/spaces.test.ts, which
 		// can read Core's sources; pinned here is that the sentence still says it.
 		expect(SCOPE).toMatch(/searched/i);
@@ -84,7 +84,7 @@ describe("RETRIEVAL_MODE_SCOPE", () => {
 describe("the retrieval copy as a whole", () => {
 	it("no longer claims the mode decides how agents search this space", () => {
 		// The retired string, verbatim. A regression here is a copy edit, so nothing
-		// else in the build — types, lint, bundler — would catch it. (It is still
+		// else in the build (types, lint, bundler) would catch it. (It is still
 		// quoted in this file's comments and in spaces.tsx's; see RENDERED.)
 		expect(RENDERED).not.toContain(
 			"How this space finds answers when an agent searches it"
@@ -105,7 +105,7 @@ describe("the retrieval copy as a whole", () => {
 
 	it("keeps the card description about the ALGORITHM, not the reach", () => {
 		// A card description is read on its own, before the picker below it, so it
-		// must not make a reach claim the scope line owns — that is how this pair
+		// must not make a reach claim the scope line owns, that is how this pair
 		// drifted apart twice ("…when an agent searches it" overclaimed; "a DIRECT
 		// search of this space" underclaimed once chat recall started delegating).
 		// The description names what is being chosen; RETRIEVAL_MODE_SCOPE says
@@ -145,7 +145,7 @@ describe("the retrieval copy as a whole", () => {
 
 	it("renames the modes in friendly mode without renaming the wire values", () => {
 		// "Vector"/"Graph" name algorithms; the friendly labels name outcomes. The
-		// values Core stores must not move with the labels — a copy change that
+		// values Core stores must not move with the labels, a copy change that
 		// reached the wire would be a data bug wearing a vocabulary change's clothes.
 		const options = SOURCE.slice(
 			SOURCE.indexOf("export const RETRIEVAL_MODE_OPTIONS"),
@@ -156,7 +156,7 @@ describe("the retrieval copy as a whole", () => {
 		expect(options).toContain('label: "Vector"');
 		expect(options).toContain('label: "Graph"');
 		expect(options).toMatch(/friendlyLabel: "[^"]+"/);
-		// Neither friendly label may be the algorithm's name — that would make the
+		// Neither friendly label may be the algorithm's name, that would make the
 		// toggle look broken rather than absent.
 		expect(options).not.toMatch(/friendlyLabel: "(Vector|Graph)"/);
 	});
@@ -165,7 +165,7 @@ describe("the retrieval copy as a whole", () => {
 		// `RetrievalModeChoice` is used by the create dialog
 		// (apps/desktop/src/components/spaces/CreateSpaceDialog.tsx) and by the Space
 		// detail card below it. If the constant were rendered by the card instead, a
-		// user picking Graph at creation time would never see the qualification —
+		// user picking Graph at creation time would never see the qualification,
 		// and creation is when the choice is most often made.
 		const start = SOURCE.indexOf("export function RetrievalModeChoice(");
 		const end = SOURCE.indexOf("const RETRIEVAL_MODE_SWITCH_DISCLOSURE");
@@ -175,7 +175,7 @@ describe("the retrieval copy as a whole", () => {
 	});
 
 	it("still discloses what a mode switch does to the existing graph", () => {
-		// Unchanged and still correct — asserted here so a future copy sweep that
+		// Unchanged and still correct, asserted here so a future copy sweep that
 		// narrows the scope claim does not also delete the rebuild/discard warning,
 		// which is the other thing a user cannot recover from being surprised by.
 		const disclosure = copyLiteral("RETRIEVAL_MODE_SWITCH_DISCLOSURE");
@@ -185,7 +185,7 @@ describe("the retrieval copy as a whole", () => {
 	});
 
 	it("discloses the same switch consequences in friendly mode", () => {
-		// Same three facts as above — reversible, not free, and not a re-index —
+		// Same three facts as above, reversible, not free, and not a re-index,
 		// stated without "entity graph" or "re-embedded". The friendly disclosure is
 		// the one shown by default, so it is the one that has to be complete.
 		const friendly = copyLiteral("RETRIEVAL_MODE_SWITCH_DISCLOSURE_FRIENDLY");
@@ -204,13 +204,13 @@ describe("the retrieval copy, now that files are in the list", () => {
 	it("says a file is mapped by its name and type until its text is read", () => {
 		// The Graph blurb promised entity extraction over "each document" without
 		// qualification. For a file with no extracted text the entities ARE the
-		// filename and mime tokens — `create_file` builds its one chunk from
-		// `title` + `mime` — so a user picking Graph to connect facts across their
+		// filename and mime tokens, `create_file` builds its one chunk from
+		// `title` + `mime`, so a user picking Graph to connect facts across their
 		// PDFs was being promised something the mode could not deliver for them.
 		//
 		// Worded to hold in both worlds: true unconditionally before extraction
 		// shipped, and true of the skipped/failed/unattempted cases after. That is
-		// the point — this constant has been corrected twice and must not need a
+		// the point, this constant has been corrected twice and must not need a
 		// third.
 		expect(modeBlurb("graph")).toMatch(/name and file type/i);
 		expect(modeBlurb("graph")).toMatch(/unless its text has been extracted/i);
@@ -225,7 +225,7 @@ describe("the retrieval copy, now that files are in the list", () => {
 		// The wrong action this heads off: someone told a file's contents are not
 		// searchable goes looking for the nearest re-index button, and the Retrieval
 		// picker is it. `set_retrieval_mode` rebuilds from `SELECT id, content FROM
-		// chunks` — the text Core already has — and never re-opens a stored blob;
+		// chunks` (the text Core already has) and never re-opens a stored blob;
 		// only `replace_file_chunks`, reached solely from extraction, does that. So
 		// flipping the mode twice finds no more of a file's text than before.
 		const disclosure = copyLiteral("RETRIEVAL_MODE_SWITCH_DISCLOSURE");

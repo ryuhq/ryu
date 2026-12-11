@@ -44,7 +44,7 @@ function recommendedBadgeText(os: string): string {
  * fit, breaking ties toward the smaller file (more likely to actually run).
  * Blocked quants rank last (shared `FIT_RANK`), so one is picked only when none
  * fits. `null` only when there are no files at all. Mirrors the desktop deep-link
- * recommendation (`pickRecommendedQuant`) minus its installed-file preference —
+ * recommendation (`pickRecommendedQuant`) minus its installed-file preference,
  * the picker only ever lists not-installed downloads.
  */
 export function pickRecommendedFile(files: ModelFile[]): ModelFile | null {
@@ -55,7 +55,7 @@ export function pickRecommendedFile(files: ModelFile[]): ModelFile | null {
  * The "Download options" read, collapsed into one dropdown: every available
  * quantization is an option, defaulting to the best device fit for this machine
  * (badged "Recommended"). The selected quant's fit line renders under the select
- * and the Add button installs whatever is currently selected — no more scanning
+ * and the Add button installs whatever is currently selected, no more scanning
  * a full list of quants to find the one that runs.
  */
 export function QuantizationPicker({

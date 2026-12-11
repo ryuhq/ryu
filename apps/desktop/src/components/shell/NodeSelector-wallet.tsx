@@ -123,7 +123,7 @@ export function ManagedNodeWallet({ node }: { node: Node | undefined }) {
 						{organizationLabel}
 					</span>
 				</span>
-				<span className="shrink-0 font-heading font-medium tabular-nums">
+				<span className="shrink-0 font-medium tabular-nums">
 					{balanceLabel}
 				</span>
 			</button>

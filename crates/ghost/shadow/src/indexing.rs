@@ -55,7 +55,7 @@ pub fn index_recent_events() -> Result<u32, ShadowError> {
         return Ok(0);
     }
 
-    // Lock search index (while holding timeline — allowed by lock ordering)
+    // Lock search index (while holding timeline, allowed by lock ordering)
     let search = SEARCH.get().ok_or_else(|| ShadowError::StorageError {
         msg: "Search index not initialized".into(),
     })?;

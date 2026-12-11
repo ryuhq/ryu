@@ -53,7 +53,7 @@ pub(in crate::server) async fn activate_plugin(
 
     // Apply async runtime side effects the sync handlers can't (gateway I/O).
     // Dispatches per Policy runnable: headroom compression / firewall / routing /
-    // sandbox — turning each ON for this enable. The returned outcome tells the
+    // sandbox, turning each ON for this enable. The returned outcome tells the
     // handler whether a gateway policy actually reconfigured the running gateway.
     let policy_outcome = apply_policy(state, manifest, true).await;
 
@@ -128,7 +128,7 @@ pub(in crate::server) async fn activate_plugin(
     // Materialize + activate the plugin's bundled Agent Skills (folder convention:
     // `<plugin_dir>/skills/<slug>/SKILL.md`). Spawned + best-effort so a copy never
     // blocks the enable response; a no-op for a plugin with no on-disk `skills/`
-    // (including every built-in — those need the compile-time embed follow-up).
+    // (including every built-in, those need the compile-time embed follow-up).
     {
         let plugin_id = manifest.id.clone();
         tokio::task::spawn_blocking(move || {
@@ -183,7 +183,7 @@ pub(in crate::server) async fn activate_plugin(
 ///
 /// Only **Policy** has a validate-only handler: policy *enforcement* is a Gateway
 /// concern (the Core-vs-Gateway rule), so Core validates the declared policy but
-/// does no inline enforcement — the actual activation is done by the async
+/// does no inline enforcement, the actual activation is done by the async
 /// [`apply_policy`] pass. Every kind now has a handler, so a plugin declaring any
 /// Runnable kind is no longer inert.
 ///

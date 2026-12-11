@@ -68,7 +68,7 @@ export function SectionOverflowPopover<T>({
 	const windowed = filtered.slice(0, windowCount);
 	const hasMore = filtered.length > windowCount;
 
-	// Grow the window as the sentinel scrolls into view (in-memory windowing —
+	// Grow the window as the sentinel scrolls into view (in-memory windowing,
 	// the data is already client-side, so no fetch paging is needed).
 	useEffect(() => {
 		if (!(open && hasMore)) {

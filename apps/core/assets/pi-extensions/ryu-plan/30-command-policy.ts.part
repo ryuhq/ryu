@@ -1,0 +1,71 @@
+// Fragment of ryu-plan.ts, built by tools/build-ryu-plan.mjs; not a module on its own.
+// ── Permission policy ───────────────────────────────────────────────────────
+
+/**
+ * Commands refused outright, with no prompt, because no plausible answer to
+ * "are you sure?" makes them recoverable. Checked BEFORE the confirm list, so
+ * an overlap between the two lists is dead weight rather than a conflict.
+ *
+ * This list is deliberately short. It is a floor under the model's judgement,
+ * not a sandbox — the real containment story is Core's exec scan, which does
+ * not yet see Pi's bash at all (see the preamble).
+ */
+const DENY_BASH_PATTERNS: readonly RegExp[] = [
+	// Any rm invocation rooted at `/`, including split flags, `--`, and a
+	// `sudo` option. A root-targeted recursive delete is never a confirmation
+	// prompt: the process runner and the gateway scanner are defense in depth,
+	// but this local floor must also catch their outage/fallback path.
+	/(?:^|[|;&\n]\s*|\bsudo\s+(?:-[a-zA-Z-]+\s+)*)rm\s+(?:(?:-[a-zA-Z-]+)\s+)*\/+\.?\/*\s*(?:\*\s*)?(?:--[a-zA-Z-]+\s*)*$/,
+	// Formatting a filesystem destroys every file on it. Anchored to the head of
+	// a command segment, like the `sudo` rule below: a bare `\b` word match also
+	// fires on `grep mkfs .`, and a HARD deny (no prompt, no override) that
+	// refuses a read-only search is worse than the risk it is guarding.
+	/(?:^|[|;&\n]\s*|\bsudo\s+)mkfs(?:\.[a-z0-9]+)?\b/,
+	// `dd` onto a raw block device destroys the disk, partition table included.
+	/\bdd\b[^\n]*\bof\s*=\s*\/dev\/(?:disk|[hsv]d|nvme|mmcblk|xvd|vd)/,
+	// Other raw-disk tools are equally destructive even though they do not use
+	// `rm`. Keep them in the unconditional floor so approval mode/fallback cannot
+	// turn a storage wipe or partition rewrite into an executable plan.
+	/(?:^|[|;&\n]\s*|\bsudo\s+)(?:wipefs|blkdiscard|fdisk|sfdisk|parted|partprobe|gpart)\b[^\n]*\/dev\//,
+	/(?:^|[|;&\n]\s*|\bsudo\s+)diskutil\s+(?:eraseDisk|partitionDisk)\b/,
+	/\b(?:format\s+[a-z]:|(?:Clear-Disk|Initialize-Disk|Remove-Partition|Format-Volume)\b)/i,
+	// The classic fork bomb, which takes the machine down with it.
+	/:\s*\(\s*\)\s*\{\s*:\s*\|\s*:\s*&\s*\}\s*;\s*:/,
+	// Powering the machine down would kill this session, Core, and the desktop.
+	// Anchored for the same reason as `mkfs` above — unanchored, this refused
+	// `grep -rn reboot .`, `rg poweroff` and even `latexmk -halt-on-error`
+	// (a `-` is a word boundary), with a reason that was factually wrong about
+	// what the command did.
+	/(?:^|[|;&\n]\s*|\bsudo\s+)(?:shutdown|reboot|halt|poweroff)\b/,
+	// Making `/` world-writable is an unrecoverable system-wide change.
+	/\bchmod\s+(?:-[a-zA-Z]+\s+)*777\s+\/\s*$/,
+];
+
+/**
+ * Commands that are legitimate but destructive enough that a human should see
+ * them first. Every one of these is something a user would reasonably want to
+ * stop mid-turn; nothing here is merely "unusual".
+ */
+const CONFIRM_BASH_PATTERNS: readonly RegExp[] = [
+	// Any recursive delete, wherever it points.
+	/\brm\s+(?:-[a-zA-Z]+\s+)*-[a-zA-Z]*[rR]/,
+	// Privilege escalation, including behind a pipe or `&&`.
+	/(?:^|[\s|;&(])sudo\s/,
+	// World-writable permissions, and any ownership change.
+	/\bchmod\s+(?:-[a-zA-Z]+\s+)*777\b/,
+	/\bchown\b/,
+	// Piping a download straight into a shell — remote code execution by design.
+	/\b(?:curl|wget)\b[^\n]*\|\s*(?:sudo\s+)?(?:ba|z|k|d)?sh\b/,
+	// `dd` writing anywhere at all.
+	/\bdd\b[^\n]*\bof=/,
+	// Rewriting published history. `--force-with-lease` is excluded on purpose.
+	/\bgit\s+push\b[^\n]*(?:--force(?!-with-lease)|(?:^|\s)-f(?:\s|$))/,
+	// Throwing away uncommitted work.
+	/\bgit\s+reset\s+--hard\b/,
+	/\bgit\s+clean\b[^\n]*\s-[a-zA-Z]*[fdx]/,
+	// Publishing to a public registry is not undoable.
+	/\b(?:npm|pnpm|bun|yarn)\s+publish\b/,
+	// Killing processes by name can take out Core, the desktop, or the user's app.
+	/\b(?:pkill|killall)\b/,
+];
+

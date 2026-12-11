@@ -10,7 +10,7 @@ import {
 } from "./pricing-plan-prices.ts";
 
 /**
- * THE DEPLOYMENT SWITCH — platform vs self-hosted.
+ * THE DEPLOYMENT SWITCH: platform vs self-hosted.
  *
  * This is the page's large, label-only text switch. It sits above the two
  * pricing controls below it: audience uses `pills-lg`, while billing stays on

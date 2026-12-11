@@ -12,7 +12,7 @@ export const TEAM_PREFIX = "team:";
 
 /**
  * How the user supplies a Telegram bot. `managed` is the zero-token path (Ryu's
- * manager bot has Telegram create a bot the user owns — Bot API 9.6); `manual` is
+ * manager bot has Telegram create a bot the user owns, Bot API 9.6); `manual` is
  * the original paste-a-@BotFather-token form, kept as the fallback for every case
  * the managed path can't serve (support switched off server-side, an existing bot
  * the user wants to reuse).

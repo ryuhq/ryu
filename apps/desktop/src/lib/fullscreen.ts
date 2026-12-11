@@ -5,7 +5,7 @@
 // `toggle_fullscreen` / `is_fullscreen` Rust commands rather than
 // @tauri-apps/api's window API because `core:window:allow-set-fullscreen` is not
 // granted in `src-tauri/capabilities/default.json`, and the capabilities there
-// scope to fixed window labels — the `tab-{n}` windows `open_tab_window` spawns
+// scope to fixed window labels, the `tab-{n}` windows `open_tab_window` spawns
 // match none of them. App commands are not capability-gated, so one seam covers
 // every window.
 //
@@ -15,7 +15,7 @@
 //
 // State is a module singleton because fullscreen is per-window, not per-tree:
 // the titlebar, the global context menu and the command palette all read the
-// same value. It is deliberately NOT persisted — this is transient window state,
+// same value. It is deliberately NOT persisted, this is transient window state,
 // unlike the UI scale it sits next to in the menu (see
 // `lib/appearance-settings.ts`, which is for saved preferences with a reset).
 
@@ -56,7 +56,7 @@ export async function syncFullscreen(): Promise<boolean> {
 		publish(value);
 		return value;
 	} catch {
-		// Older shell without the command, or a window that refused the read —
+		// Older shell without the command, or a window that refused the read,
 		// keep the last known value rather than lying about it.
 		return cached;
 	}
@@ -71,7 +71,7 @@ function startWatching(): void {
 		return;
 	}
 	watching = true;
-	// Seed the cache once, when the watcher starts — not per subscriber, or every
+	// Seed the cache once, when the watcher starts, not per subscriber, or every
 	// mount costs an IPC round-trip.
 	void syncFullscreen();
 	if (!isTauriReady()) {
@@ -89,7 +89,7 @@ function startWatching(): void {
 			})
 		)
 		.catch(() => {
-			// non-Tauri context — the DOM path above already covers it
+			// non-Tauri context: the DOM path above already covers it
 		});
 }
 

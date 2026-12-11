@@ -6,7 +6,7 @@
 // Before this script, rolling builds carried NO version of their own. The
 // `canary`/`nightly` workflows (mirror/overlay/.github/workflows/) built straight
 // from `main` and published under a rolling tag, so the binaries reported whatever
-// `tauri.conf.json` happened to hold — the SAME version as the last stable release.
+// `tauri.conf.json` happened to hold, the SAME version as the last stable release.
 // A nightly built today and stable v0.0.12 were both "0.0.12", which made three
 // things impossible:
 //
@@ -59,7 +59,7 @@
 //   --json                 print { version, tag, base, channel } as JSON
 //
 // Release discovery uses `gh release list` when available and falls back to local
-// `git tag -l`. Both failing is NOT fatal — the base then comes from the in-tree
+// `git tag -l`. Both failing is NOT fatal, the base then comes from the in-tree
 // version alone, which keeps a build green on a runner without gh auth.
 
 import { execFileSync } from "node:child_process";
@@ -195,7 +195,7 @@ export function baseOf(version) {
  * Resolve the base `x.y.z` the next build should sit on: the in-tree version, with
  * the patch bumped past every published STABLE release at or above it.
  *
- * Prereleases in `published` are ignored — an unreleased `0.0.12-beta.3` must not
+ * Prereleases in `published` are ignored, an unreleased `0.0.12-beta.3` must not
  * push the base to 0.0.13, because beta.4 belongs on the SAME base.
  */
 export function resolveBase(inTreeVersion, published = []) {
@@ -303,7 +303,7 @@ function versionFromFile(path) {
 	try {
 		raw = readFileSync(path, "utf8");
 	} catch {
-		return null; // absent — try the next candidate
+		return null; // absent: try the next candidate
 	}
 	if (path.endsWith(".json")) {
 		return JSON.parse(raw).version ?? null;
@@ -332,7 +332,7 @@ function readInTreeVersion(override) {
 /**
  * Every published release tag, best-effort. `gh` first (it sees the real remote
  * state, including releases made by CI on other branches), local git tags as the
- * fallback. Neither working returns [] rather than throwing — base detection then
+ * fallback. Neither working returns [] rather than throwing, base detection then
  * rests on the in-tree version alone and the build stays green.
  */
 function publishedTags(repo) {
@@ -359,7 +359,7 @@ function publishedTags(repo) {
 			return tags;
 		}
 	} catch {
-		// gh missing / unauthenticated / no releases — fall through to git.
+		// gh missing / unauthenticated / no releases, fall through to git.
 	}
 	try {
 		const out = execFileSync("git", ["tag", "-l", "v*"], {

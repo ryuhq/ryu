@@ -29,7 +29,7 @@ function Textarea({
 	return (
 		<textarea
 			className={cn(
-				"field-sizing-content flex min-h-16 w-full resize-none rounded-2xl border border-transparent bg-input/50 px-3 py-3 text-base outline-none transition-[color,box-shadow,background-color] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
+				"field-sizing-content flex min-h-16 w-full resize-none rounded-xl border border-transparent bg-input/50 px-3 py-3 text-base outline-none transition-[color,box-shadow,background-color] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
 				size === "compact" && "min-h-20 text-xs",
 				size === "dense" && "min-h-16 text-xs",
 				size === "expanded" && "min-h-24 text-xs",
@@ -37,7 +37,7 @@ function Textarea({
 				size === "selection-preview" && "rounded-md p-1",
 				variant === "code" && "font-mono",
 				variant === "code-caption" && "font-mono text-xs",
-				variant === "read-only-preview" && "type-compact text-foreground",
+				variant === "read-only-preview" && "type-caption text-foreground",
 				variant === "muted" && "border-0 bg-muted shadow-none",
 				typography === "small" && "text-sm",
 				typography === "caption" && "text-xs",

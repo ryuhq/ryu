@@ -4,7 +4,7 @@ import type { CommissionRule } from "../../utils/api-client.ts";
 export const DASHBOARD_KEY = ["affiliate", "dashboard"] as const;
 /**
  * The SAME key `ReferralCreditsSection` reads under. React Query dedupes on it,
- * so the pass's two footer numbers cost no second request — and can never
+ * so the pass's two footer numbers cost no second request, and can never
  * disagree with the list of referees rendered a few hundred pixels below them.
  */
 export const CREDITS_KEY = ["referrals", "credits"] as const;

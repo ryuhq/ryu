@@ -463,7 +463,7 @@ export const subscriptionQueryKeys = {
 
 /**
  * Whether a reading carries at least one account-wide window and every such
- * window is a valid 0–100 percentage — i.e. the account's usage is readable.
+ * window is a valid 0–100 percentage, i.e. the account's usage is readable.
  */
 export function hasReadableAccountWindows(
 	reading: ProviderUsageReading

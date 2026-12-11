@@ -1,7 +1,7 @@
 "use client";
 
 // A small grid/list view switcher reused by the Store catalog sections
-// (Engines, Agents). It is purely controlled — the persisted preference lives
+// (Engines, Agents). It is purely controlled, the persisted preference lives
 // in the live app (`useStoreViewMode`) and the storyboard passes a fixed value.
 // Sharing it here keeps the toggle and the row/grid layouts in one place so the
 // real desktop and the storyboard stay in lockstep.
@@ -45,7 +45,7 @@ function ViewModeButtons<M extends LibraryViewMode>({
 }) {
 	return (
 		<div
-			className="inline-flex items-center gap-0.5 rounded-md border p-0.5"
+			className="inline-flex items-center gap-0.5 rounded-lg p-0.5"
 			data-slot="view-toggle"
 			data-view-mode={value}
 		>

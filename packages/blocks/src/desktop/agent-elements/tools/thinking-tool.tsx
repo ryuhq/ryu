@@ -124,7 +124,7 @@ export interface ThinkingToolProps {
 	 * The chat's own status, in `getToolStatus` terms: only `"streaming"` (or
 	 * `"submitted"`) means a thought derived from `part` may still be running.
 	 * Without it a thought whose closing frame never landed (crash, Stop, Core
-	 * restart) shimmers and counts up forever — including when the thread is
+	 * restart) shimmers and counts up forever, including when the thread is
 	 * reopened days later. Every other tool row gets this guard via
 	 * `getToolStatus`; this one was called without it.
 	 */
@@ -151,7 +151,7 @@ export const ThinkingTool = memo(function ThinkingTool({
 	let onComplete: () => void;
 	// Whether `stepState` was derived from the message part or handed down by a
 	// caller that drives this row itself. Only the payload-derived value is
-	// suspect — see the freeze below.
+	// suspect; see the freeze below.
 	let stateFromPart = false;
 
 	if (externalStep && externalState && externalOnComplete) {

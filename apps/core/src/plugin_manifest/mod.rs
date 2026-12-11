@@ -124,6 +124,7 @@ const BUILTIN_MANIFESTS: &[&str] = &[
     include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/serper/manifest.json"),
     include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/parallel/manifest.json"),
     include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/deepseek/manifest.json"),
+    include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/cloudflare-search/manifest.json"),
     include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/docs/manifest.json"),
     include_str!("../../../../generated/ryu-runtime/plugins-store/external_plugins/composio-connect/manifest.json"),
     include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/dynamic-workflows/manifest.json"),

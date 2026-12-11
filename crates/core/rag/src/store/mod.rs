@@ -36,11 +36,11 @@ pub struct RetrievalStore {
     pub(crate) conn: Arc<Mutex<Connection>>,
     pub(crate) embedder: Arc<RwLock<Embedder>>,
     pub(crate) reranker: Reranker,
-    /// Configured default reranker model id — the fallback reported for the local
+    /// Configured default reranker model id, the fallback reported for the local
     /// reranker (which has no model of its own). Resolved Core-side and passed in.
     pub(crate) reranker_model_id: String,
     /// Optional delegate to the Spaces store for `opts.space_ids` (see
-    /// [`SpaceRecall`]). `None` — the default and every test construction — leaves
+    /// [`SpaceRecall`]). `None` (the default and every test construction) leaves
     /// [`Self::retrieve`] byte-identical to the pure-`retrieval.db` behaviour.
     /// Wired ONCE, Core-side, in `rag_host::open_retrieval_store`'s caller
     /// (`apps/core/src/main.rs`), so every consumer of the process store gets it.

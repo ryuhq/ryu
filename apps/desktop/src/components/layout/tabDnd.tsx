@@ -153,7 +153,7 @@ export function TabDndProvider({ children }: { children: ReactNode }) {
 		const dragged = tabs.find((t) => t.id === dragId);
 		const target = tabs.find((t) => t.id === targetId);
 		// Keep pinned tabs reordering within the pinned block and unpinned within
-		// theirs — a cross-block drop would just be snapped back by normalize.
+		// theirs, a cross-block drop would just be snapped back by normalize.
 		return (
 			!!dragged &&
 			!!target &&

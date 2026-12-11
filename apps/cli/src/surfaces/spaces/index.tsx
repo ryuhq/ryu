@@ -136,7 +136,7 @@ function SpacesSurface({ active, paneId }: SurfaceProps) {
 			runLoad();
 		}
 		// `reloadKey` is load-bearing: 'r' only bumps it, so without it the reload
-		// is dead. Add ONLY that — `runLoad` already changes identity on a node
+		// is dead. Add ONLY that, `runLoad` already changes identity on a node
 		// switch, so re-adding `url, token` would double-load.
 	}, [active, runLoad, reloadKey]);
 

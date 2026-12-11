@@ -148,6 +148,9 @@ const dialogContentAppearance = {
 	// No overflow clip: a sent card flies up and off the table, past the popup edge.
 	"card-table":
 		"!w-[min(64rem,calc(100vw-2rem))] !max-w-none flex h-[min(44rem,calc(100dvh-2rem))] flex-col gap-0 p-0",
+	// Web /videos player: a tight frame around a 16:9 or 9:16 picture.
+	"video-player": "gap-3 p-3 sm:max-w-4xl sm:p-4",
+	"video-player-vertical": "gap-3 p-3 sm:max-w-sm sm:p-4",
 } as const;
 
 const dialogContentOverlayAppearance = {
@@ -174,6 +177,8 @@ const dialogContentOverlayAppearance = {
 	"auto-routing": "",
 	"agent-conversation": "",
 	"card-table": "",
+	"video-player": "",
+	"video-player-vertical": "",
 } as const;
 
 function DialogContent({
@@ -205,7 +210,7 @@ function DialogContent({
 				className={cn(
 					// `transition-none`: see DialogOverlay — the durations are for the
 					// enter/exit keyframes only.
-					"data-open:fade-in-0 data-open:zoom-in-95 data-closed:fade-out-0 data-closed:zoom-out-95 fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-4xl bg-popover/90 p-4 text-popover-foreground text-sm shadow-xl outline-none backdrop-blur-xl transition-none duration-(--modal-open-dur) ease-(--modal-ease) data-closed:animate-out data-open:animate-in data-closed:duration-(--modal-close-dur) sm:max-w-md",
+					"data-open:fade-in-0 data-open:zoom-in-95 data-closed:fade-out-0 data-closed:zoom-out-95 fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl bg-popover p-4 text-popover-foreground text-sm shadow-xl outline-none transition-none duration-(--modal-open-dur) ease-(--modal-ease) data-closed:animate-out data-open:animate-in data-closed:duration-(--modal-close-dur) sm:max-w-md",
 					dialogContentAppearance[appearance],
 					spacing === "flush" && "p-0",
 					className,
@@ -235,7 +240,7 @@ function DialogContent({
 							/>
 						}
 					>
-						<HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+						<HugeiconsIcon icon={Cancel01Icon} />
 						<span className="sr-only">Close</span>
 					</DialogPrimitive.Close>
 				)}
@@ -308,7 +313,7 @@ function DialogTitle({
 	return (
 		<DialogPrimitive.Title
 			className={cn(
-				"font-heading font-medium text-xl leading-none",
+				"font-heading font-medium text-lg leading-tight",
 				layout === "inline" && "flex items-center gap-2",
 				typography !== "default" && dialogTitleTypography[typography],
 				className

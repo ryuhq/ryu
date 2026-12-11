@@ -8,7 +8,7 @@
 ///
 /// # Why a SECOND table and not more rows in [`super::BUILTIN_CODE_FILES`]
 ///
-/// Same embedding problem, different privilege — and the separation is the point:
+/// Same embedding problem, different privilege, and the separation is the point:
 ///
 /// - A `code_file` is **sandboxed** JS. Core splices it into a deny-by-default JS
 ///   sandbox IIFE where every side effect goes through a capability-gated `host.*` call.
@@ -20,9 +20,9 @@
 /// One table would also break the other one's guard: `builtin_code_table_matches_package_manifests`
 /// asserts a bijection over [`super::super::PluginManifest::code_file_refs`], which by
 /// construction never yields a `.ts`. Each table therefore has its own bijection
-/// test. Everything else about the mechanism — hand-written `include_str!` so
+/// test. Everything else about the mechanism, hand-written `include_str!` so
 /// `tools/mirror-public.sh` step 3b can grep the literal paths, and a `None` lookup
-/// being a visible skip rather than an empty file — is identical.
+/// being a visible skip rather than an empty file, is identical.
 #[cfg(test)]
 pub(crate) const BUILTIN_PI_EXTENSIONS: &[(&str, &str, &str)] = &[
     // pi-shell

@@ -18,11 +18,11 @@ pub struct Span {
     /// Tool name (tool-call), model id (model-call), agent/workflow/step name.
     pub name: String,
     /// SHA-256 hex of the raw tool-input JSON (tool-call only).  Never the raw
-    /// payload — protects sensitive args from being stored in Core.
+    /// payload, protects sensitive args from being stored in Core.
     pub args_hash: Option<String>,
-    /// Unix milliseconds — when the span was opened.
+    /// Unix milliseconds: when the span was opened.
     pub started_at: i64,
-    /// Unix milliseconds — when the span was closed.  `None` while in-flight.
+    /// Unix milliseconds: when the span was closed.  `None` while in-flight.
     pub ended_at: Option<i64>,
     /// Error message if the span ended with a failure.
     pub error: Option<String>,
@@ -68,7 +68,7 @@ impl Span {
 /// The identity of a started span, passed to children as their parent.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SpanContext {
-    /// Row id (UUID) — the handle for [`TraceStore::end_span`](crate::TraceStore::end_span).
+    /// Row id (UUID): the handle for [`TraceStore::end_span`](crate::TraceStore::end_span).
     pub id: String,
     /// The run (conversation) id.
     pub run_id: String,
@@ -223,7 +223,7 @@ pub trait SpanSink: Send + Sync + 'static {
 #[derive(Debug, Clone, Default)]
 pub struct TraceQuery {
     /// Restrict to these runs (the caller's readable conversations). `None`
-    /// means unrestricted — only for trusted callers.
+    /// means unrestricted, only for trusted callers.
     pub run_ids: Option<Vec<String>>,
     pub agent_id: Option<String>,
     pub status: Option<SpanStatus>,

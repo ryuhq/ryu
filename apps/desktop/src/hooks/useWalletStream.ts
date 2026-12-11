@@ -28,7 +28,7 @@ const MAX_BACKOFF_MS = 10_000;
  * that does not repeat the same 409 every few seconds for the life of the
  * session. Recovery does not depend on this timer being short: `useCreditsWallet`
  * refetches the wallet on window focus, so the BALANCE is already current when
- * the user comes back from creating an org — this only decides how long the live
+ * the user comes back from creating an org, this only decides how long the live
  * stream stays down afterwards.
  */
 const TERMINAL_RETRY_MS = 300_000;

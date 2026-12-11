@@ -4,7 +4,7 @@ use super::*;
 pub(super) fn curated_acp_entries() -> Vec<AcpAgentEntry> {
     vec![
         // ── ACP agents on agentclientprotocol.com/get-started/agents with no ──
-        // CDN registry entry yet — curated so the Store catalog and spawn
+        // CDN registry entry yet, curated so the Store catalog and spawn
         // support them. Each ships its own ACP server over a documented CLI
         // command. All of them make their own provider calls (Ryu cannot inject
         // `OPENAI_BASE_URL`), so every entry carries `gateway_bypass: true`.
@@ -223,9 +223,12 @@ pub(super) fn curated_acp_entries_tail() -> Vec<AcpAgentEntry> {
             name: "AgentPool".into(),
             description: "AgentPool — orchestrator that serves ACP and bridges external ACP agents".into(),
             detect_binary: None,
-            install_hint: "Self-fetches via uvx (install `uv` from https://docs.astral.sh/uv/); ACP runs via `uvx agentpool@latest serve-acp <config>` (a config file or URL is required)".into(),
+            install_hint: "Self-fetches via uvx (install `uv` from https://docs.astral.sh/uv/); ACP runs via `uvx agentpool serve-acp <config>` (a config file or URL is required)".into(),
             transport: AgentTransport::Acp {
-                spawn_cmd: npx_cmd("uvx agentpool@latest serve-acp"),
+                spawn_cmd: npx_cmd(&format!(
+                    "uvx {} serve-acp",
+                    crate::sidecar::agents::acp_registry::pins::pinned_uvx_spec("agentpool")
+                )),
             },
             recommended: false,
             gateway_bypass: true,

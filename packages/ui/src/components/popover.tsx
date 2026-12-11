@@ -121,7 +121,7 @@ function PopoverTrigger({
 									variant === "marketplace-add" &&
 										"gap-1.5 rounded-md px-2 text-muted-foreground text-sm transition-colors hover:bg-accent hover:text-foreground",
 									variant === "date-range" &&
-										"inline-flex h-9 items-center gap-2 rounded-3xl border border-input bg-input/50 px-3 text-sm outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring",
+										"inline-flex h-9 items-center gap-2 rounded-lg bg-input/50 px-3 text-sm outline-none transition-colors duration-150 ease-out hover:bg-input/80 hover:duration-0 focus-visible:ring-3 focus-visible:ring-ring aria-expanded:bg-input/80",
 									className
 								)
 					: mergeNativeTriggerPurposeClasses(className, nativePurposeRecipe)

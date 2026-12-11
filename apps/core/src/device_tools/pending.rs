@@ -1,4 +1,4 @@
-//! Parked device calls (design §1.6, P4) — the Retry-card fallback.
+//! Parked device calls (design §1.6, P4), the Retry-card fallback.
 //!
 //! The P4 spike (see `pending_tests::spike_*`) found durable server-side
 //! resume infeasible without the hidden, Core-authored history the review

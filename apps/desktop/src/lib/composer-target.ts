@@ -3,7 +3,7 @@
 // 4k-line ChatPage.
 //
 // Why this exists as its own module: every chat tab stays mounted at once
-// (`Layout.tsx`), so "the composer's agent" is not one value — it is one value
+// (`Layout.tsx`), so "the composer's agent" is not one value, it is one value
 // PER TAB, and the thing that owns it durably is the conversation, not the
 // window. ChatPage used to hydrate its agent from the SHARED, focused-tab
 // `activeConversationId`, which meant every background tab silently adopted the
@@ -14,7 +14,7 @@
 // Three scopes, deliberately distinct:
 //
 //   - CONVERSATION (durable, server-side). `conversations.agent_id` in Core is
-//     the truth for an existing thread — the turn body's `agent_id` writes it
+//     the truth for an existing thread, the turn body's `agent_id` writes it
 //     NEW-wins on every send, so a thread reopened after a restart comes back
 //     on the agent it last ran. {@link conversationTargetDecision} is how a tab
 //     adopts it, exactly once per conversation.
@@ -27,7 +27,7 @@
  * localStorage key holding the agent the user picked LAST in any composer.
  *
  * It is a "resume where I left off" hint for a BRAND NEW chat, not a default in
- * the settings sense — the node-wide default is Core's `default-agent-selection`
+ * the settings sense, the node-wide default is Core's `default-agent-selection`
  * preference (`DEFAULT_AGENT_SELECTION_PREF_KEY`), which this key shadows once
  * the user has picked anything at all. Writing it must never retarget a tab that
  * is already on a conversation.
@@ -49,12 +49,12 @@ export function rememberLastUsedAgent(agentId: string): void {
 	try {
 		localStorage.setItem(LAST_USED_AGENT_KEY, agentId);
 	} catch {
-		/* storage denied — the seed is a convenience, never load-bearing */
+		/* storage denied: the seed is a convenience, never load-bearing */
 	}
 }
 
 export interface ComposerAgentSeed {
-	/** {@link readLastUsedAgentId} — the user's own most recent pick. */
+	/** {@link readLastUsedAgentId}: the user's own most recent pick. */
 	lastUsedAgentId?: string | null;
 	/** The agent a `/chat/agent/:id` merged view is ABOUT. Pins the target. */
 	pinnedAgentId?: string | null;
@@ -65,7 +65,7 @@ export interface ComposerAgentSeed {
 /**
  * What a chat with no conversation yet opens on. Synchronous sources only, in
  * precedence order: the merged view's pin, then the tab seed, then the last
- * agent the user picked. Returns null when the user has never picked one — the
+ * agent the user picked. Returns null when the user has never picked one, the
  * caller then adopts the node-wide default (see {@link shouldAdoptNodeDefault}),
  * which is async and therefore cannot participate in a `useState` initializer.
  */
@@ -82,9 +82,9 @@ export function seedComposerAgentId({
  * time it has been fetched.
  *
  * It is the LAST link in the chain, so it may only fill a hole: a tab whose
- * composer has no agent at all. Anything that resolved first — a merged-view
+ * composer has no agent at all. Anything that resolved first, a merged-view
  * pin, a tab seed, the last-used hint, a conversation's own pinned agent, or the
- * user picking one while the request was in flight — leaves `currentAgentId`
+ * user picking one while the request was in flight, leaves `currentAgentId`
  * non-null and wins. That is what keeps a late-arriving preference from
  * retargeting a tab the user has already aimed.
  */
@@ -117,7 +117,7 @@ export interface ConversationTargetDecision {
 
 /**
  * Whether this tab should take its composer target from the conversation it is
- * on — ONCE per conversation.
+ * on, ONCE per conversation.
  *
  * The once-per-conversation latch is the whole point. The previous rule re-ran
  * on every change of the composer's own agent, so picking a different agent

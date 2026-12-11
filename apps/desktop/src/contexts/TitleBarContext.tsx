@@ -63,7 +63,7 @@ export interface UseTitleBarOptions {
 
 /**
  * Hook for pages to declaratively push their title and optional right-side
- * actions into the shared titlebar. Only the active tab's instance runs —
+ * actions into the shared titlebar. Only the active tab's instance runs,
  * inactive tabs are silently suppressed. Also syncs string titles to the
  * tab strip label unless `options.syncTabLabel` is false.
  */
@@ -90,7 +90,7 @@ export function useTitleBar(
 		}
 		setTitle(title);
 		return () => setTitle(null);
-		// intentional — title is the dep
+		// intentional: title is the dep
 	}, [title, setTitle, isActive]);
 
 	useEffect(() => {
@@ -99,7 +99,7 @@ export function useTitleBar(
 		}
 		setActions(actions ?? null);
 		return () => setActions(null);
-		// intentional — actions is the dep
+		// intentional: actions is the dep
 	}, [actions, setActions, isActive]);
 
 	// Sync string titles to the tab strip label so the tab shows e.g. the

@@ -3,14 +3,14 @@
 // Turn a GitHub release body into something a TOAST can show.
 //
 // The update toasts used to pass `verdict.notes` straight into sileo's
-// `description`, which renders a string verbatim — so the user got the raw
+// `description`, which renders a string verbatim, so the user got the raw
 // markdown source of a release body: `### Install`, a `| macOS | Windows |`
 // table, two fenced `curl | sh` blocks, `**gateway**:` scopes and backticked
 // commit shas. Unreadable, and mostly not even about the update.
 //
 // Rendering that markdown properly would not fix it. Look at what a real body
 // contains (the v0.1.3 one is the fixture in the tests): the first ~60% is
-// install instructions for people who do NOT have the app — exactly the audience
+// install instructions for people who do NOT have the app, exactly the audience
 // a toast inside the running app does not have. The fix is SELECTION first,
 // formatting second:
 //
@@ -19,7 +19,7 @@
 //      images, raw HTML),
 //   3. keep the changelog bullets, clipped to a handful,
 //   4. parse the inline markdown that survives into typed segments so the
-//      renderer can emphasise a scope without shipping a markdown engine — and
+//      renderer can emphasise a scope without shipping a markdown engine, and
 //      without `dangerouslySetInnerHTML` on text that came off the network.
 //
 // Pure and framework-free so it can be unit-tested against real release bodies;
@@ -64,7 +64,7 @@ const BOILERPLATE_HEADINGS = new Set([
 // `e2e/harness/update-toast-story.tsx`): two headings and four bullets is the
 // point where the toast still reads as a toast. A third section on the v0.1.3
 // body is "Documentation: correct release_version's account of how rolling tags
-// are versioned" — true, and not why anyone installs an update.
+// are versioned", true, and not why anyone installs an update.
 const MAX_SECTIONS = 2;
 const MAX_ITEMS = 4;
 const MAX_ITEM_CHARS = 140;
@@ -87,8 +87,8 @@ const INLINE = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]*\))/g;
 /**
  * Split inline markdown into typed segments.
  *
- * Handles the three constructs a Ryu release body actually uses — `**scope**`,
- * `` `code` ``, and `[label](url)` — and leaves everything else as literal text.
+ * Handles the three constructs a Ryu release body actually uses, `**scope**`,
+ * `` `code` ``, and `[label](url)`, and leaves everything else as literal text.
  * A deliberately small parser: the alternative is pulling a markdown renderer
  * into a toast, and the input is untrusted network text, so the narrow surface is
  * the point.
@@ -101,7 +101,7 @@ export function parseInline(raw: string): NoteSegment[] {
 			segments.push({ text, ...mark });
 		}
 	};
-	// `matchAll` needs the global flag, which carries `lastIndex` state — build a
+	// `matchAll` needs the global flag, which carries `lastIndex` state, build a
 	// fresh regex per call rather than sharing one module-level object.
 	for (const match of raw.matchAll(new RegExp(INLINE.source, "g"))) {
 		const token = match[0];
@@ -113,7 +113,7 @@ export function parseInline(raw: string): NoteSegment[] {
 		} else if (token.startsWith("`")) {
 			push(token.slice(1, -1), { code: true });
 		} else {
-			// `[label](url)` — the label is the readable part; a toast has nowhere
+			// `[label](url)`: the label is the readable part; a toast has nowhere
 			// to put the href, and the "full release notes" link covers the escape.
 			push(token.slice(1, token.indexOf("]")));
 		}
@@ -152,7 +152,7 @@ function clip(segments: NoteSegment[]): NoteSegment[] {
 }
 
 /**
- * A trailing commit sha (`` (`386b482`) ``) is provenance, not a change — it is
+ * A trailing commit sha (`` (`386b482`) ``) is provenance, not a change, it is
  * pure noise in a toast and eats the character budget the actual sentence needs.
  */
 function stripTrailingSha(raw: string): string {
@@ -179,7 +179,7 @@ function isDroppableLine(line: string): boolean {
  * {@link MAX_SECTIONS} headings.
  *
  * Returns `null` when nothing readable survives, which callers treat as "no
- * notes" and replace with their own one-liner — a toast with an empty body reads
+ * notes" and replace with their own one-liner, a toast with an empty body reads
  * as a rendering bug.
  */
 export function summarizeReleaseNotes(
@@ -191,7 +191,7 @@ export function summarizeReleaseNotes(
 
 	const lines = body.split(/\r?\n/);
 	// A body that has real headings ("### Fixes") also has a lead paragraph of
-	// provenance above them — "Built from commit `386b482`." — which is not a
+	// provenance above them ("Built from commit `386b482`.") which is not a
 	// change and would eat one of the few item slots. When headings exist they ARE
 	// the changelog, so the untitled lead is skipped; when they do not, the prose
 	// is all there is and gets kept below.
@@ -243,7 +243,7 @@ export function summarizeReleaseNotes(
 		}
 
 		const bullet = BULLET.exec(line);
-		// Prose outside a bullet list is kept too — a small release ("Fixes a crash
+		// Prose outside a bullet list is kept too, a small release ("Fixes a crash
 		// on launch.") has no list at all, and dropping it would leave the toast
 		// with nothing to say.
 		const text = stripTrailingSha(bullet ? (bullet[1] ?? "") : line.trim());

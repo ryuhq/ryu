@@ -12,7 +12,7 @@ export function formatUsd(microUsd: number): string {
 /**
  * The one place a workspace is named, so the closed trigger and the open list
  * cannot disagree. Base UI resolves the trigger's text from the root's `items`
- * prop alone — it never reads the `<SelectItem>` children — so without feeding
+ * prop alone (it never reads the `<SelectItem>` children) so without feeding
  * it these labels the trigger would print the raw org id (a cuid).
  */
 export function orgLabel(org: OrgSummary): string {
@@ -35,7 +35,7 @@ export function formatExpiry(iso: string | null): string | null {
 }
 
 /**
- * Word boundaries inside a pool id — see `poolDisplayName`. Module scope
+ * Word boundaries inside a pool id, see `poolDisplayName`. Module scope
  * because a literal rebuilt per call is both wasteful and a lint error.
  */
 const POOL_ID_WORD_SEPARATOR = /[-_]+/;
@@ -43,16 +43,16 @@ const POOL_ID_WORD_SEPARATOR = /[-_]+/;
 /**
  * A grant's user-facing pool name.
  *
- * `GET /api/credits/transferable` sends the DURABLE pool id — "cloudflare",
- * "bedrock" — because that is what the grant document stores and what a debit
+ * `GET /api/credits/transferable` sends the DURABLE pool id, "cloudflare",
+ * "bedrock", because that is what the grant document stores and what a debit
  * is matched against. It is not a name to show anyone. `@ryu/auth/lib/credit-pools`
  * exists to enforce exactly that ("USERS NEVER SEE A PROVIDER"): a pool's
  * `label` names a TIER ("Ryu Fast"), never the vendor supplying it. This card
  * printed the id straight through, which made it the one surface in the app
- * that leaked a vendor name — the sibling grants list on the Credits page has
+ * that leaked a vendor name, the sibling grants list on the Credits page has
  * always shown the label.
  *
- * The fallback is NOT for a pool that lacks a name — every pool in
+ * The fallback is NOT for a pool that lacks a name, every pool in
  * `CREDIT_POOLS` has a `label`. It is for an id this BUILD has never heard of,
  * since the control plane can serve a pool that postdates the bundle. In that
  * case a title-cased id is the least-bad option available: inventing a tier

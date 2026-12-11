@@ -130,11 +130,11 @@ impl ConversationStore {
     ///
     /// Counts ROWS, not fields, keyed on the field that every row has: a message is
     /// sealed when its `content` envelope is present, a conversation when its
-    /// `title` is. `parts` needs no term of its own — it is sealed through the same
+    /// `title` is. `parts` needs no term of its own, it is sealed through the same
     /// [`FieldCipher`] in [`Self::update_message_parts`], and it only ever exists on
     /// a row already counted here, so adding it would double-count the same message.
     /// If a future field is sealed on a path of its own, it needs a term on BOTH
-    /// sides — one added to `total` alone would peg every node at partial coverage.
+    /// sides, one added to `total` alone would peg every node at partial coverage.
     pub async fn count_sealed_content(&self) -> Result<(u64, u64)> {
         let conn = self.conn.lock().await;
         let (sealed, total): (i64, i64) = conn.query_row(

@@ -72,11 +72,11 @@ export function TrustBadge({ status }: { status: MarketplaceVerification }) {
 
 /** Item logo, or an initial-letter placeholder when no icon URL is set.
  *
- *  This paints the SAME square the free catalog's `AppIcon` paints — it just cannot
+ *  This paints the SAME square the free catalog's `AppIcon` paints, it just cannot
  *  be that component: `@ryu/marketplace` (where `AppIcon` lives) depends on this
  *  package, so importing it here would invert the dependency. The tile classes come
  *  from the one file both sides read ({@link APP_ICON_TILE_CARD}) so the paid strip
- *  card and the catalog card beside it cannot drift again — this one used to carry
+ *  card and the catalog card beside it cannot drift again, this one used to carry
  *  a `border` that the catalog card never had, which is why the two read as
  *  different components in the same list. */
 export function MarketplaceCardLogo({
@@ -234,7 +234,7 @@ export function MarketplaceItemCard({
 	);
 
 	return (
-		<div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
+		<div className="flex flex-col gap-3 rounded-xl bg-muted/50 p-4">
 			<div className="flex items-start justify-between gap-2">
 				{heading}
 				<div className="flex shrink-0 flex-col items-end gap-1">

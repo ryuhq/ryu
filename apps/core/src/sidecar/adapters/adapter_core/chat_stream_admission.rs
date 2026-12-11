@@ -135,7 +135,7 @@ pub(super) async fn resolve_turn_agent(
 
     // Plane B agent-auto routing (spec §2): when the selected agent is the "auto"
     // sentinel, resolve a concrete agent id for this turn FIRST, then continue
-    // exactly as if the user had picked it — the binding, memory scope, route,
+    // exactly as if the user had picked it, the binding, memory scope, route,
     // session keying, and persistence below all read this resolved id. Runs before
     // `resolve_binding` so the resolved agent's engine/model binding is loaded.
     // Always yields a concrete id (fails open to `default_agent_id`, else "ryu").

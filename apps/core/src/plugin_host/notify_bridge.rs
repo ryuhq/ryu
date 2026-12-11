@@ -78,7 +78,7 @@ impl PluginHookBridge {
         }
     }
 
-    /// `host.notify({ title, body, i18n? })` — deliver one bounded,
+    /// `host.notify({ title, body, i18n? })`, deliver one bounded,
     /// informational notification for the active user through Core's shared
     /// inbox/toast/push fan-out. This is intentionally not an app-host RPC or an
     /// external-target alert primitive: a plugin cannot choose a recipient,
@@ -125,7 +125,7 @@ impl PluginHookBridge {
         }
     }
 
-    /// `host.notifications_send({ target_user_id, title, body, i18n? })` —
+    /// `host.notifications_send({ target_user_id, title, body, i18n? })`,
     /// deliver one bounded informational notification to a member in the
     /// node's resolved organization/team scope. This is the Inbox app's
     /// explicit-recipient bridge; the older `host.notify` path remains

@@ -48,7 +48,7 @@ describe("parseSettingsTabs — the app-enabled bit", () => {
 
 	test("a tab from a disabled plugin is kept, marked not enabled", () => {
 		// Core serves settings tabs for every INSTALLED plugin now, so the tab must
-		// survive parsing — dropping it would put the API-key field out of reach
+		// survive parsing, dropping it would put the API-key field out of reach
 		// exactly when the user is trying to set the plugin up.
 		const [tab] = parseSettingsTabs([raw({ app_enabled: false })]);
 		expect(tab?.enabled).toBe(false);
@@ -105,7 +105,7 @@ describe("resolveSettingsDestination", () => {
 	});
 
 	test("the section it returns is one the settings nav also builds", () => {
-		// The whole point: same tabs, same isApp — the nav's grouping must contain
+		// The whole point: same tabs, same isApp, the nav's grouping must contain
 		// the id under the same header the prefix names, or the dialog lookup misses.
 		const tabs = [tab(EXA, "node"), tab(COMPANION_APP, "node")];
 		const grouped = splitScopedTabs(tabs, "node", isApp);

@@ -112,7 +112,7 @@ export function VaultMachineSecretIds({
 			) : secretIds.length === 0 ? (
 				<p className="text-muted-foreground text-sm">No secret IDs.</p>
 			) : (
-				<ul className="divide-y rounded-md border">
+				<ul className="flex flex-col rounded-lg bg-muted/50 py-1">
 					{secretIds.map((secretId) => (
 						<VaultListRow
 							actions={
@@ -134,7 +134,9 @@ export function VaultMachineSecretIds({
 							detail={`${expiryText(secretId.expiresAt)} · ${usesText(secretId.usesRemaining)}`}
 							key={secretId.accessor}
 							title={
-								<span className="font-mono text-xs">{secretId.accessor}</span>
+								<span className="text-xs tabular-nums">
+									{secretId.accessor}
+								</span>
 							}
 						/>
 					))}

@@ -22,7 +22,9 @@ pub(super) fn spawn_managed_node_registration(
     // retry → re-provision, same as before); it recovers the common case where the
     // request never reached the server. Non-managed / no-key nodes return
     // `Ok(None)` on the first attempt and never loop.
-    if !offline_test_bootstrap {
+    //
+    // Sealed mode (`crate::network_mode`) never registers: it calls the control plane.
+    if !offline_test_bootstrap && !crate::network_mode::is_sealed() {
         let cp_client = reqwest::Client::new();
         let gateway_ref = Arc::clone(&gateway);
         tokio::spawn(async move {
@@ -56,7 +58,7 @@ pub(super) fn spawn_managed_node_registration(
                         break;
                     }
                     Err(e) if attempt < MAX_ATTEMPTS => {
-                        // 2,4,8,16,32s (capped) — ~1 min total across the boot window.
+                        // 2,4,8,16,32s (capped): ~1 min total across the boot window.
                         let backoff = std::time::Duration::from_secs(2u64.pow(attempt.min(5)));
                         tracing::warn!(
                             "control-plane: managed-node registration attempt {attempt} failed ({e}); retrying in {backoff:?}"
@@ -97,7 +99,16 @@ pub(super) fn spawn_first_run_installs(
              chat uses a configured provider until a local model is installed"
         );
     }
-    if !offline_test_bootstrap && !skip_local_stack {
+    // Sealed mode downloads nothing on first run and installs no default agent
+    // (an `npx` install from the npm registry). The operator brings the engine,
+    // the model and the agent.
+    let sealed = crate::network_mode::is_sealed();
+    if sealed {
+        tracing::warn!(
+            "sealed mode: first-run downloads and the default agent install are skipped"
+        );
+    }
+    if !offline_test_bootstrap && !skip_local_stack && !sealed {
         let setup_ref = Arc::clone(&setup);
         let install_status_ref = Arc::clone(&install_status);
         // The default chat + embedding GGUFs download through the global
@@ -106,7 +117,7 @@ pub(super) fn spawn_first_run_installs(
         // The voice engines this install just provisioned have to be started HERE.
         // `start_all` is spawned concurrently with this task and reads the installed
         // set from `seed_installed_from_disk`, which on a FIRST run is empty for
-        // anything onboarding is still downloading — so it skipped both voice
+        // anything onboarding is still downloading, so it skipped both voice
         // engines and they stayed down until the user restarted Core. That restart
         // requirement is invisible and nobody performs it, which is a large part of
         // why voice reads as broken on a fresh install.
@@ -135,10 +146,10 @@ pub(super) fn spawn_first_run_installs(
             // Surface the default-installed tool apps (agentbrowser,
             // shadow, ghost, llmfit) as "installed" in the catalog. The catalog's
             // install_state is read from InstallStatusStore, so onboarding's
-            // SetupManager mark alone is not enough — seed both. shadow + ghost
+            // SetupManager mark alone is not enough, seed both. shadow + ghost
             // are built into Core (MCP registry); the rest are managed sidecars.
-            // (Spider is a declarative `command` plugin, user-installed CLI — not
-            // a managed sidecar — so it is not seeded here.)
+            // (Spider is a declarative `command` plugin, user-installed CLI, not
+            // a managed sidecar, so it is not seeded here.)
             for tool in ["agentbrowser", "shadow", "ghost", "llmfit"] {
                 if !setup_ref.is_installed(tool).await {
                     setup_ref.mark_installed(tool).await;
@@ -152,7 +163,7 @@ pub(super) fn spawn_first_run_installs(
             // for a Core restart (see `voice_sidecars_ref`). Both are idempotent:
             // `start_sidecar` no-ops when already running (the common case on every
             // boot after the first, where `seed_installed_from_disk` let `start_all`
-            // handle them), and skips anything still not installed. Best-effort —
+            // handle them), and skips anything still not installed. Best-effort,
             // a voice engine that will not start is a warning, never a boot failure.
             for name in ["parakeet", "ryutts"] {
                 if !setup_ref.is_installed(name).await {
@@ -169,7 +180,7 @@ pub(super) fn spawn_first_run_installs(
     // RYU_DEFAULT_AGENT / registry.json) is installed on first run (U041 AC1).
     // Runs in the background so Core's HTTP API is not blocked by the npx
     // install. Non-fatal: failure is logged as a warning, not a panic.
-    if !offline_test_bootstrap {
+    if !offline_test_bootstrap && !sealed {
         let setup_ref = Arc::clone(&setup);
         tokio::spawn(async move {
             setup_ref.ensure_default_agent_installed().await;

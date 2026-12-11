@@ -59,7 +59,7 @@ pub fn parse_persona(root: &Path, anchor: &Path) -> Option<CodexSubagent> {
     // of an export archive by the archive's manifest.
     let profile = match framework {
         Framework::Hermes => hermes_profile(dir),
-        Framework::GrokBot => archive_bot_profile(root, dir),
+        Framework::GrokBot | Framework::OpenBotArchive => archive_bot_profile(root, dir, framework),
         _ => None,
     };
     let identity = read_bounded(&dir.join("IDENTITY.md"), MAX_FRAMEWORK_FILE_BYTES);

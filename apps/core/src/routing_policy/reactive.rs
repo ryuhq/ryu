@@ -1,4 +1,4 @@
-//! Reactive failover — "my agent just hit its cap; run this turn on whichever
+//! Reactive failover: "my agent just hit its cap; run this turn on whichever
 //! plan still has room, and if none does, tell me which window opens first."
 //!
 //! The sibling of this module's parent. [`super`] is **proactive**: the user
@@ -17,7 +17,7 @@
 //!   no-op.
 //! - The trade is genuinely different on this path: the turn **failed**, so
 //!   there is no answer to abandon. What is lost is the vendor's own session
-//!   continuity — the retry continues from the flattened replay Ryu assembles
+//!   continuity, the retry continues from the flattened replay Ryu assembles
 //!   (`build_acp_prompt`), not from the agent's server-side thread. That is a
 //!   real downgrade, which is why it is opt-in and always announced.
 //!
@@ -25,7 +25,7 @@
 //!
 //! A vendor CLI reports "you have hit your 5-hour limit" in prose that differs
 //! per vendor and changes without notice, so classifying on the message text
-//! would rot silently and — worse — would reroute turns that failed for some
+//! would rot silently and (worse) would reroute turns that failed for some
 //! unrelated reason. Instead any turn error makes us go *look*: re-read the
 //! agent's own windows and only call it a limit hit when a window that gates
 //! this turn is genuinely at its cap. The gateway plane has a typed signal
@@ -70,7 +70,7 @@ pub use windows::{AgentWindows, WindowReading};
 /// ([`RetryPolicy`]).
 ///
 /// Node-scoped and edited in the **Gateway (node) settings** dialog, right next
-/// to [`super::ROUTING_POLICY_PREF`] — and for the same reason spelled out
+/// to [`super::ROUTING_POLICY_PREF`], and for the same reason spelled out
 /// there: a settings tab registered by an App inherits that App's enablement, so
 /// disabling the App would leave turns still being rerouted with no UI left to
 /// explain why, or would silently stop a failover the user still believes is
@@ -79,11 +79,11 @@ pub use windows::{AgentWindows, WindowReading};
 pub const RETRY_POLICY_PREF: &str = "routing-retry-policy";
 
 /// How much of a window must be left for it to count as usable. A window under
-/// this is "spent" — both for judging that the failed agent really did hit its
+/// this is "spent", both for judging that the failed agent really did hit its
 /// cap, and for refusing to hand the turn to a candidate that is about to.
 ///
 /// Not zero: vendors round, and a plan reporting 0.4% left will not survive one
-/// more turn. Not large either — this is the "is it over" line, not a comfort
+/// more turn. Not large either, this is the "is it over" line, not a comfort
 /// margin, and the proactive rules in [`super`] are where a user expresses
 /// "start moving me at 20%".
 const DEFAULT_SPENT_BELOW_PERCENT: f64 = 2.0;
@@ -100,7 +100,7 @@ pub struct RetryPolicy {
     /// being handed a bare vendor error.
     ///
     /// This is the setting to reach for first, mirroring the empty-`fallback`
-    /// notify-only rule in [`super::FallbackRule`] — it lets someone watch the
+    /// notify-only rule in [`super::FallbackRule`], it lets someone watch the
     /// decision the feature *would* have made before letting it rewrite turns.
     #[serde(default)]
     pub notify_only: bool,
@@ -110,7 +110,7 @@ pub struct RetryPolicy {
     /// pays for without first enumerating them in a settings screen.
     ///
     /// A non-empty list is honoured as **priority order**, not merely as a
-    /// filter — someone who lists Codex before Copilot is stating a preference
+    /// filter, someone who lists Codex before Copilot is stating a preference
     /// that must beat a raw headroom comparison.
     #[serde(default)]
     pub candidates: Vec<String>,
@@ -137,7 +137,7 @@ impl Default for RetryPolicy {
 
 impl RetryPolicy {
     /// Parse a stored preference value. An unreadable value yields the DEFAULT
-    /// (disabled) policy, never an error — a corrupt setting must degrade to
+    /// (disabled) policy, never an error, a corrupt setting must degrade to
     /// today's behaviour rather than start rerouting turns on a guess.
     pub fn parse(raw: &str) -> Self {
         let trimmed = raw.trim();
@@ -183,7 +183,7 @@ pub async fn load(prefs: &crate::server::preferences::PreferencesStore) -> Retry
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Verdict {
     /// Not a limit failure, or nothing to say. The caller surfaces the original
-    /// error unchanged — this path adds nothing.
+    /// error unchanged, this path adds nothing.
     Stand,
     /// A plan with room was found. `note` is a finished sentence for the user.
     Reroute {
@@ -207,7 +207,7 @@ pub enum Verdict {
     /// configured [`RetryPolicy::notify_only`].
     ///
     /// Distinct from [`Verdict::NoCandidate`] on purpose: the two look alike in
-    /// that neither reroutes, but they mean opposite things to a reader — one
+    /// that neither reroutes, but they mean opposite things to a reader, one
     /// found somewhere to go and held back, the other found nowhere. Collapsing
     /// them makes a working notify-only setup render as a warning that nothing
     /// could be done.
@@ -247,19 +247,19 @@ impl Verdict {
 /// Decide what to do about a turn that failed on `failed_agent`.
 ///
 /// Pure: every vendor read has already happened and arrives in `readings`. That
-/// is what lets the interesting behaviour — min-over-windows, the notify-only
-/// downgrade, the ordering of a wait — be tested without a credential on disk.
+/// is what lets the interesting behaviour, min-over-windows, the notify-only
+/// downgrade, the ordering of a wait, be tested without a credential on disk.
 ///
 /// `readings` must include the failed agent itself when its windows are
 /// readable; its absence is treated as "we could not confirm a cap", which
-/// yields [`Verdict::Stand`] rather than a guess — UNLESS `kind` is already
+/// yields [`Verdict::Stand`] rather than a guess, UNLESS `kind` is already
 /// [`FailureKind::RateLimited`], which is the Gateway stating it outright.
 ///
 /// Those two confirmation paths exist because the planes carry different
 /// evidence. On the ACP plane the vendor CLI reports a cap as prose, so the
 /// windows are the only trustworthy witness and a turn that failed with room to
 /// spare must be left alone. On the gateway plane a 429 / `provider_rate_limited`
-/// IS the witness — and the turn may have been routed to a BYO-key provider that
+/// IS the witness, and the turn may have been routed to a BYO-key provider that
 /// has no subscription window to read at all, so demanding one would make the
 /// feature silently inert for exactly the failures it was told about.
 ///
@@ -338,7 +338,7 @@ pub fn decide_in(
     }
 
     // 3. Nobody has room. Report the window that reopens first, across every
-    //    readable agent INCLUDING the one that just failed — the ordinary
+    //    readable agent INCLUDING the one that just failed, the ordinary
     //    outcome for a single-plan user is "your own 5-hour window is back at
     //    18:40", which is the most useful thing we can say.
     let soonest = readings
@@ -371,7 +371,7 @@ pub fn decide_in(
     }
 }
 
-/// Whether `reading` is eligible to receive a rerouted turn at all — before any
+/// Whether `reading` is eligible to receive a rerouted turn at all, before any
 /// headroom comparison.
 fn is_candidate(policy: &RetryPolicy, failed_agent: &str, reading: &AgentWindows) -> bool {
     if reading.agent_id.eq_ignore_ascii_case(failed_agent) {

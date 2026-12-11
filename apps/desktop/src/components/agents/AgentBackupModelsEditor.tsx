@@ -82,7 +82,7 @@ export function AgentBackupModelsEditor({
 				<ol className="flex flex-col gap-2">
 					{backups.map((entry, index) => (
 						<li
-							className="flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2"
+							className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/50 px-3 py-2"
 							key={`${entry.providerId}\u0000${entry.model}`}
 						>
 							<span className="min-w-0 break-words text-sm">

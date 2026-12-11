@@ -49,7 +49,7 @@ export type SettingsSection =
 	| "memory";
 
 /**
- * The SHELL's own pages — the ones this desktop client compiles in and owns. A
+ * The SHELL's own pages, the ones this desktop client compiles in and owns. A
  * Ryu App is deliberately NOT in this list: an app reaches the palette through
  * the contributions feed instead (its `companion` surface, its `sidebar_buttons`,
  * or its `sidebar_sections`' live items), exactly like it reaches the sidebar.
@@ -57,7 +57,7 @@ export type SettingsSection =
  * Calendar / Timeline / Monitors / Tasks / Meetings / Learning used to sit here.
  * Each is an apps-store app (`com.ryu.{calendar,timeline,monitors,quests,
  * meetings,learning}`) that declares a `companion`, so it was already being
- * listed by the data-driven sidebar-section index — the hardcoded row was a second, dumber
+ * listed by the data-driven sidebar-section index, the hardcoded row was a second, dumber
  * copy that rendered whether or not the app was installed (all six are
  * not pre-installed) and pointed at a shell alias route rather than the seam route the
  * companion mints. Same reasoning, and the same fix, as the sidebar's
@@ -68,7 +68,7 @@ export type SettingsSection =
  * reachable on a fresh install. Neither needs a row here: an enabled approvals
  * app is listed by the data-driven sidebar-section index, and the enabled Memory
  * app contributes a `sidebar_buttons` entry targeting `/library/memory` that the
- * contributed-button loop lists. Note the dedupe below reads `navTargets` — while a target sat in
+ * contributed-button loop lists. Note the dedupe below reads `navTargets`, while a target sat in
  * NAV_ITEMS the shell's dumb copy actively SUPPRESSED the app's own declaration.
  */
 export const NAV_ITEMS = [
@@ -110,7 +110,7 @@ export const MAX_CHAT_RESULTS = 30;
 export const SNAKE_CASE = /_/g;
 
 /**
- * Human-readable label for a captured item when it has no title/snippet/app —
+ * Human-readable label for a captured item when it has no title/snippet/app,
  * turns a raw `event_type` like "clipboard_copy" into "Clipboard copy" so a
  * first-time user never sees developer jargon in a result row.
  */

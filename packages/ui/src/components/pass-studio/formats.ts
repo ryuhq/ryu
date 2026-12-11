@@ -1,7 +1,7 @@
 /**
  * The frames a pass can be exported into, and the card's geometry inside them.
  *
- * One list, two consumers — the still and the loop are the SAME scene rendered
+ * One list, two consumers, the still and the loop are the SAME scene rendered
  * at the same sizes, so a member who picks 9:16 gets a picture and a video that
  * crop identically. Splitting them would guarantee the two drift the first time
  * one gained a ratio.
@@ -17,7 +17,7 @@ export interface PassFormat {
 	 *
 	 * Height rather than the short edge, which is what this measured first: on
 	 * 9:16 the short edge is the WIDTH, so a card sized against it came out at 29%
-	 * of a story frame — a stamp floating in a tall empty field. Measuring the
+	 * of a story frame, a stamp floating in a tall empty field. Measuring the
 	 * card's height against the frame's height is the thing a reader actually
 	 * judges, and it is per-format because a tall frame wants proportionally less
 	 * of it than a wide one (the margins above and below have to stay clear of
@@ -25,7 +25,7 @@ export interface PassFormat {
 	 */
 	cardFill: number;
 	height: number;
-	/** Stable key — also the filename suffix, so `ryu-pass-9x16.mp4`. */
+	/** Stable key: also the filename suffix, so `ryu-pass-9x16.mp4`. */
 	id: PassFormatId;
 	/** What the ratio is FOR, in the picker. Not the ratio itself. */
 	label: string;

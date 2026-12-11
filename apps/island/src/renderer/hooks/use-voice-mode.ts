@@ -107,7 +107,7 @@ export function useVoiceMode(options: VoiceModeOptions = {}): VoiceMode {
 		window.island.voice
 			.target()
 			.then((target: ApiTarget) => {
-				// A `stop`/restart raced in before the target resolved — abandon this.
+				// A `stop`/restart raced in before the target resolved, abandon this.
 				if (genRef.current !== gen) {
 					return;
 				}
@@ -117,7 +117,7 @@ export function useVoiceMode(options: VoiceModeOptions = {}): VoiceMode {
 						onAudioLevel: pushAudioLevel,
 						onState: (s) => setPhase(s),
 						onSpeechStart: () => {
-							// A new user turn — clear the previous turn's text.
+							// A new user turn, clear the previous turn's text.
 							setTranscript("");
 							setCaption("");
 						},

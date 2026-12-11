@@ -187,4 +187,6 @@ pub fn is_staged_root(root: &Path) -> bool {
 #[cfg(test)]
 mod rejection_tests;
 #[cfg(test)]
+mod source_tests;
+#[cfg(test)]
 mod tests;

@@ -162,7 +162,7 @@ fn old_smart_routing_json_defaults_to_llm_classifier_and_unit_weights() {
 }
 
 /// REGRESSION: a per-agent smart-routing override saved with the classifier
-/// box left empty used to save as "on" and be inert — and worse than inert,
+/// box left empty used to save as "on" and be inert, and worse than inert,
 /// because `pipeline::apply_smart_routing` treats a per-agent override as
 /// present the moment the agent has one, takes its early return, and skips
 /// the GLOBAL smart router that would otherwise have run. Turning the feature
@@ -170,7 +170,7 @@ fn old_smart_routing_json_defaults_to_llm_classifier_and_unit_weights() {
 ///
 /// This must go through serde, not field assignment. The sibling test above
 /// sets `classifier_model` in Rust, which bypasses `de_classifier_model`
-/// entirely — it would keep passing after the fix while proving nothing about
+/// entirely, it would keep passing after the fix while proving nothing about
 /// any wire path, the same structural blindness the credits round-trip test
 /// has. The desktop editor and `PUT /v1/config` both send an explicit `""`.
 #[test]
@@ -193,7 +193,7 @@ fn smart_routing_saved_with_a_blank_classifier_deserializes_to_a_working_one() {
         "enabled + rules must mean routing actually runs"
     );
 
-    // An ABSENT key takes the same value — the `default = \"fn\"` half of the
+    // An ABSENT key takes the same value, the `default = \"fn\"` half of the
     // pair. One without the other leaves half the hole open.
     let absent: SmartRoutingConfig = serde_json::from_value(serde_json::json!({
         "enabled": true,

@@ -26,7 +26,7 @@ export function rustSource(relative: string): string {
  * Extract the body of one Rust item by its header line, brace-matched so a method
  * inside an `impl` yields the method and not the rest of the `impl`.
  *
- * Throws — never returns `""` — when the header is absent, because an anchor whose
+ * Throws (never returns `""`) when the header is absent, because an anchor whose
  * host item was renamed must read as "go look at this test", not as a bare false.
  */
 export function rustItemBody(
@@ -80,7 +80,7 @@ export const ANCHOR_PRESENT = "present";
  *
  * A probe rather than an assertion helper on purpose (twice over): Biome's
  * `noMisplacedAssertion` rejects an `expect` outside an `it`, and returning the
- * diagnostic puts it on the FAILURE LINE — the person who breaks this is a Core
+ * diagnostic puts it on the FAILURE LINE, the person who breaks this is a Core
  * author who has never opened this file and must know what to do without reading
  * it. Same shape as `preferences.test.ts`, deliberately.
  */
@@ -144,7 +144,7 @@ export const RAG_RS_FILES = readdirSync(join(REPO_ROOT, RAG_SRC_DIR), {
 		return a.localeCompare(b);
 	})
 	.map((file) => `${RAG_SRC_DIR}/${file}`);
-/** Core's RAG wiring module — home of the ONE `SpaceRecall` implementation. */
+/** Core's RAG wiring module, home of the ONE `SpaceRecall` implementation. */
 export const RAG_HOST_RS = "apps/core/src/rag_host.rs";
 
 export const serverRs = rustModuleSource("apps/core/src/server");
@@ -190,8 +190,8 @@ export function change(
 
 // ── Whether an uploaded file's CONTENTS are searchable ───────────────────────
 //
-// The claim this client makes on screen — "this file is stored and opens, but a
-// search will not find the text inside it" — is a claim about Core's
+// The claim this client makes on screen, "this file is stored and opens, but a
+// search will not find the text inside it", is a claim about Core's
 // `document.parse` capability, which the client cannot observe. So it is anchored
 // where the behaviour lives, and every anchor below is written to fail LOUDLY, with
 // instructions, when Core moves.
@@ -200,8 +200,8 @@ export function change(
 // keeping because it is the exact hazard this file's header describes. The first
 // version keyed the badge on `rawKind === 'file'` and pinned that to
 // `SpaceStore::create_file` still embedding only its `{title}\n{mime}` descriptor.
-// Core then landed `space_file_index.rs`, which *wraps* `create_file` — leaving the
-// descriptor line untouched, so the anchor kept passing — and started extracting
+// Core then landed `space_file_index.rs`, which *wraps* `create_file`, leaving the
+// descriptor line untouched, so the anchor kept passing, and started extracting
 // text. `.txt`/`.md`/`.csv` go through the in-process floor and are `indexed` before
 // the upload returns, so the badge would have libelled them while its test stayed
 // green. An anchor on the WRAPPED function cannot see a change made in the WRAPPER;

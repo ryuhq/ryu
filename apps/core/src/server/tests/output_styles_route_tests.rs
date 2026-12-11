@@ -38,7 +38,7 @@ fn styles_fixture() -> tempfile::TempDir {
 // `~/.claude/output-styles` and `~/.ryu/output-style.json`; leaving them pointed
 // at a deleted tempdir cannot touch anything that matters.
 
-/// A fresh router per call, because `oneshot` consumes the service — which also
+/// A fresh router per call, because `oneshot` consumes the service, which also
 /// proves the mount is stateless: every request re-enters through the same
 /// process-global registry rather than one long-lived instance's captured state.
 fn app() -> Router {
@@ -73,7 +73,7 @@ async fn selecting_a_style_makes_the_next_list_report_it_active() {
         .unwrap_or_else(|e| e.into_inner());
     let _dir = styles_fixture();
 
-    // Nothing selected on a fresh node — design §8's "the feature is inert until
+    // Nothing selected on a fresh node, design §8's "the feature is inert until
     // a user picks one".
     let listed = call("GET", "/api/output-styles", None).await;
     assert!(listed["selected"].is_null(), "fresh node has no selection");

@@ -1,0 +1,233 @@
+// Fragment of ryu-plan.ts, built by tools/build-ryu-plan.mjs; not a module on its own.
+// ── Registration ────────────────────────────────────────────────────────────
+
+export default function (pi: ExtensionAPI) {
+	// NO BACKGROUND RESOURCES AND NO ACTION METHODS IN THE FACTORY. Pi throws
+	// "Extension runtime not initialized" for `getActiveTools`/`setActiveTools`
+	// here; every call to them below is inside an event handler.
+	//
+	// AND NO `pi.registerCommand(…)`, EVER — see the preamble. `/plan` must fall
+	// through Pi's command dispatch as plain text to reach the `input` hook, and
+	// a registered extension command reached over ACP deadlocks the turn.
+
+	// Read per extension instance, not at module load, so each Pi process (and
+	// each test load) sees the scope its own spawn declared.
+	const toolScope = readToolScope(process.env[TOOL_SCOPE_ENV]);
+
+	/**
+	 * The to-do list. The name `TodoWrite` is a WIRE CONTRACT with the desktop,
+	 * not a label: pi-acp copies it into the ACP `title` and Core's
+	 * `acp_tool_ui_name` matches that against `KNOWN_TOOLS` to produce
+	 * `tool-TodoWrite`, which is what selects the checklist renderer. `label` is
+	 * cosmetic and pi-acp never reads it.
+	 */
+	pi.registerTool({
+		name: "TodoWrite",
+		label: "Todos",
+		description:
+			"Write the task list for the current piece of work. Always send the COMPLETE list, " +
+			"not a delta: the list you send replaces the previous one and is what the user sees. " +
+			"Mark exactly one item as in_progress at a time, and mark it completed before " +
+			"starting the next one.",
+		promptSnippet: "Track multi-step work as a live to-do list",
+		promptGuidelines: [
+			"Use TodoWrite as soon as a request needs more than two steps, and update it as each step completes — the user watches this list to know where you are.",
+			"Send the whole list every time; TodoWrite replaces the previous list rather than merging into it.",
+		],
+		parameters: Type.Object({
+			todos: Type.Array(
+				Type.Object({
+					content: Type.String({
+						description:
+							"The step, in the imperative — e.g. 'add the health endpoint'.",
+					}),
+					// StringEnum, NOT Type.Union/Type.Literal: the union form emits
+					// anyOf/const, which Google's API rejects outright.
+					status: StringEnum(TODO_STATUSES, {
+						description: "Current state of this step.",
+					}),
+					activeForm: Type.Optional(
+						Type.String({
+							description:
+								"Present-continuous form shown while the step runs — e.g. 'adding the health endpoint'.",
+						})
+					),
+				}),
+				{
+					description:
+						"The complete task list, in order. Replaces any previous list.",
+				}
+			),
+		}),
+		async execute(_toolCallId, params) {
+			const todos = params.todos;
+			lastTodos = Array.isArray(todos) ? todos : [];
+			return {
+				content: [{ type: "text", text: renderTodos(lastTodos) }],
+				// The desktop reads `part.input.todos`, never the output, so this
+				// shape is free — it exists so the model can see what it just wrote.
+				details: { todos: lastTodos },
+			};
+		},
+	});
+
+	/**
+	 * The plan artifact. `input.plan` is the desktop contract: `PlanTool` returns
+	 * NULL when `plan` is missing, so a malformed argument renders as a blank
+	 * region in the transcript rather than as an error. Hence `plan` is required
+	 * and `title` inside it is required.
+	 */
+	pi.registerTool({
+		name: "PlanWrite",
+		label: "Plan",
+		description:
+			"Publish the plan for the current piece of work as a document the user can read and " +
+			"approve. Call this once the investigation is done and before calling ExitPlanMode.",
+		promptSnippet: "Publish a written plan for the user to approve",
+		promptGuidelines: [
+			"In plan mode, call PlanWrite with a short title and a markdown summary before calling ExitPlanMode.",
+			"The summary should say what you will change, in which files, and what could go wrong — not restate the request.",
+		],
+		parameters: Type.Object({
+			plan: Type.Object({
+				title: Type.String({
+					description:
+						"One line naming the change, e.g. 'Add a health endpoint'.",
+				}),
+				summary: Type.Optional(
+					Type.String({
+						description:
+							"The plan itself, as markdown: the steps, the files touched, and the risks.",
+					})
+				),
+				id: Type.Optional(
+					Type.String({
+						description:
+							"Optional slug used as the plan's filename chip, e.g. 'health-endpoint'.",
+					})
+				),
+			}),
+		}),
+		async execute(_toolCallId, params) {
+			const plan = params.plan;
+			const title = plan.title;
+			if (!title.trim()) {
+				// Throwing marks the result isError:true and reports it to the model,
+				// which is far better than the desktop silently rendering nothing.
+				throw new Error(
+					"PlanWrite: `plan.title` is required — the plan card renders nothing without it."
+				);
+			}
+			return {
+				content: [
+					{
+						type: "text",
+						text: `Plan published: ${title}. Call ExitPlanMode when you are ready to start making changes.`,
+					},
+				],
+				details: { plan },
+			};
+		},
+	});
+
+	/**
+	 * Leave plan mode, with the user's consent.
+	 *
+	 * This is the ONLY approval path. The Approve button on the desktop's plan
+	 * card is visual only — its `onApprove` is a function and cannot cross the
+	 * ACP wire — so approval has to be a real `ctx.ui.confirm` raised from here.
+	 */
+	pi.registerTool({
+		name: "ExitPlanMode",
+		label: "Exit Plan Mode",
+		description:
+			"Ask the user to approve leaving plan mode and starting the work. Call this only " +
+			"after the plan has been published with PlanWrite. If the user declines, stay in " +
+			"plan mode and revise the plan.",
+		promptSnippet: "Ask the user to approve the plan and leave plan mode",
+		parameters: Type.Object({
+			plan: Type.Optional(
+				Type.String({
+					description:
+						"Optional one-line restatement of what you are about to do.",
+				})
+			),
+		}),
+		async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
+			if (!planMode) {
+				return {
+					content: [
+						{
+							type: "text",
+							text: "Plan mode is not on; the mutating tools are already available.",
+						},
+					],
+					details: { exited: false, reason: "not-in-plan-mode" },
+				};
+			}
+			// FAILS CLOSED, unlike the `tool_call` confirm branch, and the asymmetry
+			// is deliberate. There, a fail-closed no-UI path would block EVERY tool
+			// in EVERY subagent (design R9). Here, the cost of failing closed is one
+			// refused tool call with a legible reason — the model can revise and the
+			// user can always type `/plan off`. So "nobody could be asked" gets the
+			// same answer as "the confirm threw": plan mode stays on.
+			//
+			// This branch is near-dead on the flagship path anyway: `hasUI` is TRUE
+			// under pi-acp's rpc mode (verified on a live turn). It fires only for a
+			// stale context, or in a subagent child — and a child never entered plan
+			// mode in the first place (entry is the `input` hook, and a child's
+			// prompt comes from `ryu-subagent.ts`, not from a user typing `/plan`),
+			// so it takes the `!planMode` branch above and never reaches here.
+			let approved = false;
+			if (!IS_SUBAGENT && uiAvailable(ctx)) {
+				try {
+					// Title is the whole rendered message: "allow the agent to {title}?".
+					approved = await ctx.ui.confirm(
+						"leave plan mode and start making changes",
+						""
+					);
+				} catch (err) {
+					log(
+						`ExitPlanMode confirm failed (${errorText(err instanceof Error ? err : new Error(String(err)))}); staying in plan mode.`
+					);
+					approved = false;
+				}
+			} else {
+				log("ExitPlanMode: no UI to ask; staying in plan mode.");
+			}
+			if (!approved) {
+				return {
+					content: [
+						{
+							type: "text",
+							text: "The plan was not approved, so plan mode stays on. Revise the plan and publish it again with PlanWrite.",
+						},
+					],
+					details: { exited: false, reason: "not-approved" },
+				};
+			}
+			planMode = false;
+			exitPlanMode(pi);
+			persistPlanState(pi);
+			paintPlanStatus(ctx);
+			log("plan mode OFF (ExitPlanMode approved).");
+			const note = params.plan ?? "";
+			return {
+				content: [
+					{
+						type: "text",
+						text: `Plan approved — plan mode is off and the mutating tools are available again.${note ? `\nProceeding with: ${note}` : ""}`,
+					},
+				],
+				// `ryuConfig` is the generic "client, update these session config
+				// values" marker Core reads off any tool result (`pi_config_updates`
+				// → `data-ryu-acp-config`). Here it clears the composer's persisted
+				// Plan mode pill, which is what stops the NEXT turn's re-sent `/plan`
+				// token from undoing this approval. Stamped ONLY on the approved
+				// branch: the declined and not-in-plan-mode branches above must leave
+				// the user's pill exactly as they set it.
+				details: { exited: true, ryuConfig: { "ryu.plan": "off" } },
+			};
+		},
+	});
+

@@ -71,8 +71,8 @@ export function SettingsDialog({
 	const [activeSection, setActiveSection] = useState<string>(
 		normalizeDefaultSection(defaultSection, isDesktop)
 	);
-	// The sidebar filter. Non-empty swaps the nav for search results — individual
-	// SETTINGS, not just tabs — from the shared index.
+	// The sidebar filter. Non-empty swaps the nav for search results, individual
+	// SETTINGS, not just tabs, from the shared index.
 	const [search, setSearch] = useState("");
 	const openGateway = useGatewayDialog((s) => s.openGateway);
 	const { resolvedTheme } = useTheme();
@@ -215,8 +215,8 @@ export function SettingsDialog({
 		<QueryClientProvider client={queryClient}>
 			<Dialog onOpenChange={onOpenChange} open={open}>
 				{/* 85% of the viewport reads as a dialog on a desktop and as a cramped
-				    box with no room for both panes on a phone, so below `md` — the same
-				    768px line `useIsMobile` stacks the panes at — it goes
+				    box with no room for both panes on a phone, so below `md`, the same
+				    768px line `useIsMobile` stacks the panes at, it goes
 				    edge-to-edge, full dynamic viewport height. */}
 				<DialogContent
 					appearance="gateway-settings"

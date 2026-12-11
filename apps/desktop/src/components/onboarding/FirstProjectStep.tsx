@@ -57,7 +57,7 @@ function errorMessage<TCause>(cause: TCause, tl: LiteralMessage): string {
 /**
  * Onboarding: "Create your first project". Sits between the default-agent step
  * and the agent picker. A project keeps a goal, its context and the bots working
- * on it together, and the agent the user just named coordinates it — so a new
+ * on it together, and the agent the user just named coordinates it, so a new
  * user lands in a project's main thread instead of an empty sidebar.
  *
  * Failure never removes the step: if the Projects app is unreachable the user

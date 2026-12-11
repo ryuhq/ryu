@@ -2,8 +2,8 @@
 //!
 //! Per `AGENTS.md` ("Apps-store satellites") Core reaches apps only through the
 //! generic seams (manifest sidecars, the ext-proxy, the capability broker, kernel
-//! events, and plugin contributions). The residue that predates that rule —
-//! per-app plugin-id constants — is frozen here and tracked for retirement in
+//! events, and plugin contributions). The residue that predates that rule,
+//! per-app plugin-id constants, is frozen here and tracked for retirement in
 //! `docs/app-boundary-extraction-plan.md`.
 //!
 //! The allowlist can only SHRINK: a new entry fails the test, and so does a stale

@@ -8,12 +8,12 @@
 // desktop too.
 //
 // Three exported pieces:
-//  - `MentionList`     — the pure @mention candidate list. The real
+//  - `MentionList`: the pure @mention candidate list. The real
 //    `MentionAutocomplete` keeps its dismiss/escape effects + positioning ref
 //    and renders this list (no hooks live here, matching the reference blocks).
-//  - `CouncilView`     — the council chat surface: header + attributed message
+//  - `CouncilView`: the council chat surface: header + attributed message
 //    stream (via the shared `MessageList`) + a composer slot.
-//  - `TeamStrategyView`— a reconstruction of a team's coordination-strategy
+//  - `TeamStrategyView`: a reconstruction of a team's coordination-strategy
 //    panel, built from the strategy catalog (the real surface is the
 //    `TeamDialog` modal; there is no full-page strategy screen).
 
@@ -25,10 +25,10 @@ import type { ReactNode } from "react";
 import { MessageList } from "./agent-elements/message-list.tsx";
 
 // ---------------------------------------------------------------------------
-// MentionList — pure @mention candidate list (no hooks)
+// MentionList, pure @mention candidate list (no hooks)
 // ---------------------------------------------------------------------------
 
-/** A single mention candidate — an agent or a team. Teams render with a group
+/** A single mention candidate, an agent or a team. Teams render with a group
  *  marker so the parent can resolve them to a team id. */
 export interface MentionCandidate {
 	id: string;
@@ -97,7 +97,7 @@ export function MentionList({
 }
 
 // ---------------------------------------------------------------------------
-// CouncilView — council chat surface (header + attributed stream + composer)
+// CouncilView, council chat surface (header + attributed stream + composer)
 // ---------------------------------------------------------------------------
 
 export interface CouncilViewProps {
@@ -106,7 +106,7 @@ export interface CouncilViewProps {
 	composer?: ReactNode;
 	/** Attributed conversation messages. Council replies carry a
 	 *  `**Name**\n\n…` text prefix, which `MessageList` renders as the member
-	 *  heading — exactly how the real `ChatPage` attributes council turns. */
+	 *  heading, exactly how the real `ChatPage` attributes council turns. */
 	messages: UIMessage[];
 	/** The participating agents/teams, summarised in the header. */
 	participantSummary: string;
@@ -142,7 +142,7 @@ export function CouncilView({
 }
 
 // ---------------------------------------------------------------------------
-// TeamStrategyView — reconstruction of a team's coordination panel
+// TeamStrategyView, reconstruction of a team's coordination panel
 // ---------------------------------------------------------------------------
 
 export interface CoordinationStrategy {
@@ -160,7 +160,7 @@ export interface TeamStrategyViewProps {
 }
 
 // ---------------------------------------------------------------------------
-// CouncilPreview — variant-driven preview that builds the attributed message
+// CouncilPreview, variant-driven preview that builds the attributed message
 // stream internally, so `ai`-typed mocks stay inside the block (the storyboard
 // tree has no `ai` dependency). Mirrors how `DesktopChatPreview` keeps `ai`
 // construction out of the storyboard screen.

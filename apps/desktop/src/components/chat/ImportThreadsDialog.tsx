@@ -1,7 +1,7 @@
 // apps/desktop/src/components/chat/ImportThreadsDialog.tsx
 //
 // Import a past thread from an agent's OWN on-disk history store (Claude Code /
-// Codex) into a Ryu conversation — parity with how Zed imports and VS Code
+// Codex) into a Ryu conversation, parity with how Zed imports and VS Code
 // auto-surfaces the agent's past threads. Pick an agent, browse the threads Core
 // found in that agent's native transcript store, click one to import it into a
 // fresh Ryu conversation, and open it like any other chat.
@@ -76,7 +76,7 @@ export function ImportThreadsDialog({
 	const [importedCount, setImportedCount] = useState(0);
 
 	// Default the picker to the first agent whose engine plausibly has importable
-	// history (Claude Code / Codex), else the first agent — so the dialog opens on
+	// history (Claude Code / Codex), else the first agent, so the dialog opens on
 	// something useful rather than an empty state.
 	useEffect(() => {
 		if (
@@ -338,7 +338,7 @@ export function ImportThreadsDialog({
 				)}
 
 				{/* min-w-0 keeps a long thread path/URL from forcing the dialog's grid
-				    track wider than the popup — the row text truncates instead. */}
+				    track wider than the popup, the row text truncates instead. */}
 				<ScrollArea className="h-72 min-w-0">
 					{loading ? (
 						<SkeletonRows spacing="spacious" />

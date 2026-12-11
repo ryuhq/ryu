@@ -401,7 +401,7 @@ fn accepted_media_calls_have_distinct_debits_and_stable_retry_references() {
 
 /// A blank string is not a value. An empty-string model on a ledger row
 /// renders as a present-but-nameless model, which reads as a bug to whoever
-/// is looking at their invoice — strictly worse than an honest blank.
+/// is looking at their invoice, strictly worse than an honest blank.
 #[test]
 fn debit_body_treats_a_blank_attribution_string_as_absent() {
     let blank = debit_request_body(

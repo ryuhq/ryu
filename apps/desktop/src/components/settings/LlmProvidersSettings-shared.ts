@@ -19,7 +19,7 @@ export function errMessage<TError>(e: TError, fallback: string): string {
 }
 
 // Order the catalog so the managed provider leads (the recommended default),
-// then configured providers, then the rest — configuring "many at once" reads
+// then configured providers, then the rest, configuring "many at once" reads
 // best when what is set up already floats to the top.
 export function orderProviders(providers: PiProvider[]): PiProvider[] {
 	return [...providers].sort((a, b) => {
@@ -87,7 +87,7 @@ export interface ProviderCardProps {
 	thinkingLevels: string[];
 }
 
-/** The one managed pool with no donated allowance behind it — retail
+/** The one managed pool with no donated allowance behind it, retail
  *  pass-through, paid for out of subscription/top-up credit. Every OTHER pool is
  *  donated supply that grants land in, so it needs no plan. Mirrors the
  *  `openrouter` id in `packages/auth/src/lib/credit-pools.ts`. */
@@ -96,7 +96,7 @@ export const RETAIL_CREDIT_POOL = "openrouter";
 /** What a managed row's chip says.
  *
  *  Three states, not two: a pool-backed row is neither "included with your plan"
- *  (it is not — it is donated supply you may hold a grant of) nor "requires a
+ *  (it is not, it is donated supply you may hold a grant of) nor "requires a
  *  subscription" (it does not). Saying either of the old two about it is wrong in
  *  a way that costs the user the credit they already have. */
 export function managedBadgeLabel(

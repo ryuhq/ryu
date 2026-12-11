@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// Stamp the verified caller as the owner of a conversation — **the write that
+/// Stamp the verified caller as the owner of a conversation, **the write that
 /// makes the ACL bite**. Before this existed every conversation row was created
 /// with NULL tenancy, which the matrix above read as "the untenanted local row" and
 /// granted to every holder of the node token.
@@ -13,7 +13,7 @@ use crate::server::*;
 /// offline. Anonymous callers stamp nothing (on a bound node they are already
 /// denied by [`enforce_permission`] before reaching here).
 ///
-/// Best-effort by design — a failed stamp must never fail the user's chat turn. The
+/// Best-effort by design: a failed stamp must never fail the user's chat turn. The
 /// row simply stays untenanted, and on a bound node the ACL then DENIES it (fail
 /// closed), which is loud rather than silent.
 pub(in crate::server) async fn claim_conversation_tenancy(
@@ -53,7 +53,7 @@ pub(crate) async fn require_conversation_read_by_id(
 }
 
 /// Lower a verified caller into the [`Tenancy`](conversations::Tenancy) a new
-/// conversation row is CREATED with — the single place an HTTP principal becomes a
+/// conversation row is CREATED with, the single place an HTTP principal becomes a
 /// stored owner.
 ///
 /// Mirrors [`claim_conversation_tenancy`] / [`enforce_permission`] exactly: only an
@@ -136,7 +136,7 @@ pub(in crate::server) fn memory_owner_user_id(
 }
 
 /// The memory `user_id` a BACKGROUND capture (chat auto-capture, learning) attributes
-/// to — no HTTP caller, so it resolves the local vault owner exactly as the bind-time
+/// to, no HTTP caller, so it resolves the local vault owner exactly as the bind-time
 /// backfill does. On an unbound node → `LOCAL_USER` (byte-identical). This is what
 /// stops a bound-node auto-capture writing a `'local'` row the real owner can never
 /// recall (a lockout).
@@ -220,7 +220,7 @@ pub(in crate::server) async fn gate_and_claim_conversation(
 }
 
 /// Gate a route keyed by a conversation id whose OWN resource lives elsewhere (a
-/// worktree keyed by `run_id`, an in-flight ACP stream, a trace) — i.e. the
+/// worktree keyed by `run_id`, an in-flight ACP stream, a trace), i.e. the
 /// conversation row may legitimately not exist yet and its absence is NOT a denial
 /// (those handlers have their own "nothing here" response, and there is nothing to
 /// leak from a conversation that was never created).
@@ -249,11 +249,11 @@ pub(in crate::server) async fn require_conversation_access_if_known(
 
 /// The machine-ingress variant: gate ONLY when the conversation is actually owned
 /// by somebody. Used by `POST /api/channels/run`, whose caller is a bot service
-/// holding the node token and carrying NO human identity — so a strict gate would
+/// holding the node token and carrying NO human identity, so a strict gate would
 /// deny it its own (necessarily untenanted) bot conversations on an org-bound node
 /// and take every Telegram/Slack bot down with it.
 ///
-/// What it still closes — and this is the point — is the cross-user bypass: a
+/// What it still closes (and this is the point) is the cross-user bypass: a
 /// caller cannot pass a HUMAN's conversation id to the channel endpoint and have
 /// that thread's history loaded and appended to. Bot conversations remain reachable
 /// by any holder of the node token, which is exactly the trust level a bot ingress
@@ -328,7 +328,7 @@ pub(in crate::server) fn untenanted_machine_ingress_write(
 }
 
 /// Gate a route keyed by a CHILD id (a session, a `/btw` entry) on its PARENT
-/// conversation's tenancy — children carry no tenancy of their own. `Ok(None)` from
+/// conversation's tenancy, children carry no tenancy of their own. `Ok(None)` from
 /// the resolver means the child does not exist → 404 (never a silent allow).
 pub(in crate::server) async fn require_parent_conversation(
     state: &ServerState,

@@ -5,7 +5,7 @@ use crate::server::*;
 
 // ── Per-resource ACL CRUD ────────────────────────────────────────────────────
 
-/// `GET /api/acl/resources/:kind/:id` — the overwrites in force on one resource.
+/// `GET /api/acl/resources/:kind/:id`: the overwrites in force on one resource.
 ///
 /// Returns the RAW stored rows rather than the resolved view: an editor must show
 /// what is persisted (including a row the resolver drops, e.g. an unknown target
@@ -16,7 +16,7 @@ pub(in crate::server) async fn acl_get_resource(
     Path((kind, id)): Path<(String, String)>,
 ) -> Result<Json<serde_json::Value>, axum::response::Response> {
     validate_acl_resource(&kind, &id)?;
-    // Reading WHO has access is itself sensitive — the rule set names every team
+    // Reading WHO has access is itself sensitive, the rule set names every team
     // and person with an exception on this resource. Gated on the same permission
     // as writing it, so a caller who may not change the rules may not enumerate
     // them either.
@@ -102,13 +102,13 @@ pub(in crate::server) fn validate_acl_overwrites(
     Ok(())
 }
 
-/// `PUT /api/acl/resources/:kind/:id` — replace every overwrite on a resource.
+/// `PUT /api/acl/resources/:kind/:id`: replace every overwrite on a resource.
 ///
 /// Whole-set replacement rather than per-row patching, deliberately: the editing
 /// UI shows the complete list, so a partial update would race a concurrent edit
 /// into a state neither admin chose.
 ///
-/// Requires `roles.manage` ON THIS RESOURCE — editing who may do what is itself a
+/// Requires `roles.manage` ON THIS RESOURCE, editing who may do what is itself a
 /// permission, or anyone who could read a resource could grant themselves write.
 pub(in crate::server) async fn acl_put_resource(
     State(state): State<ServerState>,
@@ -119,7 +119,7 @@ pub(in crate::server) async fn acl_put_resource(
     validate_acl_resource(&kind, &id)?;
     let caller = verified_caller_from_headers(&headers).await;
     // Editing WHO may do what is itself a permission, and it is checked ON THIS
-    // RESOURCE — otherwise anyone who could read a space could grant themselves
+    // RESOURCE, otherwise anyone who could read a space could grant themselves
     // write on it.
     if let Err(response) = enforce_node_acl_management(&state, &caller, &kind, &id).await {
         return Err(response);
@@ -128,7 +128,7 @@ pub(in crate::server) async fn acl_put_resource(
     validate_acl_overwrites(&body.overwrites)?;
 
     // Reject unknown permission ids at the EDGE rather than storing them and
-    // letting the resolver drop them silently — a rule that never applies but
+    // letting the resolver drop them silently, a rule that never applies but
     // renders in the UI reads as a working grant.
     let vocab = crate::acl::vocabulary::build_vocabulary(crate::acl::declared_levels());
     for row in &body.overwrites {
@@ -250,7 +250,7 @@ pub(in crate::server) async fn enforce_acl_edit_ceiling(
     .map_err(|refusal| json_error(StatusCode::FORBIDDEN, refusal.message()))
 }
 
-/// `GET /api/acl/resources` — every resource carrying an exception, for an
+/// `GET /api/acl/resources`: every resource carrying an exception, for an
 /// admin overview ("where have grants been customized?").
 pub(in crate::server) async fn acl_list_resources(
     State(state): State<ServerState>,
@@ -258,7 +258,7 @@ pub(in crate::server) async fn acl_list_resources(
 ) -> Result<Json<serde_json::Value>, axum::response::Response> {
     // The list itself is a disclosure: it names every resource whose access was
     // customised. Gated ORG-WIDE (`enforce_permission`, not `_on`) because it
-    // spans resources — there is no single resource whose overwrites could carve
+    // spans resources, there is no single resource whose overwrites could carve
     // an exception for it.
     let caller = verified_caller_from_headers(&headers).await;
     if enforce_permission(

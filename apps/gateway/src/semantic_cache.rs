@@ -1,4 +1,4 @@
-//! Semantic cache stage — extracted to the `ryu-gw-cache` crate (decomposition W6).
+//! Semantic cache stage: extracted to the `ryu-gw-cache` crate (decomposition W6).
 //!
 //! This module is now a thin re-export shim: the built-in [`SemanticCache`], the
 //! swappable [`SemanticCacheBackend`] trait + [`SemanticCacheRegistry`], the

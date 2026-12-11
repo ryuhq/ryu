@@ -65,7 +65,7 @@ export function AddChannelDialog({
 	 * The NODE created the config itself. The managed-bot path writes it server-side
 	 * (the pairing's claim secret has to be sealed into the row and must not pass
 	 * through this webview), so `onCreate` never runs and the host has to be told
-	 * some other way — without this the list never refetches and the dialog just
+	 * some other way, without this the list never refetches and the dialog just
 	 * vanishes with nothing to show for it.
 	 */
 	onNodeCreated?: (name: string) => void | Promise<void>;
@@ -232,7 +232,7 @@ export function AddChannelDialog({
 	/**
 	 * The managed pairing finished. Two shapes are possible and both are terminal:
 	 * the node handed the token back (submit it through the normal form path), or
-	 * the node already wrote the channel row itself — the usual case — in which case
+	 * the node already wrote the channel row itself (the usual case) in which case
 	 * there is nothing left to save and the host is told so it can refresh.
 	 */
 	const handleManagedReady = useCallback(
@@ -244,13 +244,13 @@ export function AddChannelDialog({
 				setManagedNotice(null);
 				onOpenChange(false);
 				// The node already carried the whole form, so there is nothing to
-				// submit — but somebody still has to refetch the list and say it worked.
+				// submit, but somebody still has to refetch the list and say it worked.
 				void onNodeCreated?.(created);
 				return;
 			}
 			// Park the token in the form as well as submitting it. Telegram has
 			// already created a real bot at this point, so if the save fails (signed
-			// out, control plane down) the user must not have to mint a second one —
+			// out, control plane down) the user must not have to mint a second one,
 			// dropping to the manual mode on failure surfaces the field that now
 			// holds it, and "Create bot" retries with no further Telegram round trip.
 			setForm((f) => ({
@@ -325,8 +325,8 @@ export function AddChannelDialog({
 							</NativeSelect>
 						</div>
 
-						<div className="flex flex-col gap-3 border-border border-t pt-4">
-							<p className="font-semibold text-sm">Credentials</p>
+						<div className="flex flex-col gap-3 pt-3">
+							<p className="font-medium text-sm">Credentials</p>
 							{managedAvailable ? (
 								<div className="flex gap-2">
 									<Button

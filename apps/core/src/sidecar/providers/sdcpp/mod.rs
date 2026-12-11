@@ -1,14 +1,14 @@
 //! stable-diffusion.cpp media engine (text-to-image, and text/image-to-video).
 //!
 //! Like the voice engines (whisper.cpp / parakeet), a generative-media engine is
-//! **not** part of the mutually-exclusive `LOCAL_ENGINES` chat-engine swap — you
+//! **not** part of the mutually-exclusive `LOCAL_ENGINES` chat-engine swap, you
 //! run sd-server *alongside* a resident chat engine. It is therefore managed as
 //! an ordinary opt-in sidecar (install / start / stop) and consumed by the Core
 //! `POST /api/images/generate` and `POST /api/video/generate` data paths
 //! (`server::media`), which proxy requests to this server's OpenAI-compatible
 //! `/v1/images/generations` and native `/sdcpp/v1/vid_gen` endpoints.
 //!
-//! Placement (Core vs Gateway, CLAUDE.md §1): this is **Core** — it decides *what
+//! Placement (Core vs Gateway, CLAUDE.md §1): this is **Core**, it decides *what
 //! runs* (which local media engine renders the pixels). Per-attribute Gateway
 //! routing of image/video slots is a separate, future enhancement.
 //!
@@ -16,7 +16,7 @@
 //! already-running server on the port rather than spawning a competing process;
 //! otherwise spawn `sd-server` from `engines/image/sdcpp/` with a diffusion
 //! model resolved from `RYU_SD_MODEL`, the active diffusion preference, or the
-//! bundled default in `models/image/sdcpp/` — the hardware-tiered Qwen Image 2.1
+//! bundled default in `models/image/sdcpp/`, the hardware-tiered Qwen Image 2.1
 //! (Standard) or SDXL base (Lite) stack, see [`downloader::select_image_tier`].
 //! A model whose files would not fit this node's RAM is refused at start rather
 //! than loaded into a machine it would freeze.
@@ -41,13 +41,13 @@ use crate::sidecar::{BoxFuture, HealthStatus, ProcessHandle, Sidecar};
 
 /// Canonical (release) loopback port the sd-server media engine binds to.
 /// Distinct from every other Core-managed engine (llama.cpp 8080-8083 incl. the
-/// classify tier, mlx-vlm 8084, … audio.cpp 8091) so they coexist — enforced by
+/// classify tier, mlx-vlm 8084, … audio.cpp 8091) so they coexist, enforced by
 /// `providers::tests::local_engine_default_ports_are_unique_per_profile`. It
 /// moved off 8083 (which the classify tier keeps) because the two clashed; the
 /// port is Core-internal (no setting or saved URL persists it), so only an
 /// sd-server a user launched by hand on the old port stops being adopted. The
 /// readiness identity check ([`SD_SERVER_MODEL_ID`]) still refuses any foreign
-/// listener. The concrete port is profile-aware — see [`sd_port`].
+/// listener. The concrete port is profile-aware, see [`sd_port`].
 pub const SD_PORT_BASE: u16 = 8101;
 
 /// Profile-aware media-engine port (release 8101, dev 9101, …). Both the spawn
@@ -72,7 +72,7 @@ pub fn sd_base_url() -> String {
 /// `examples/server/routes_openai.cpp`) always lists on `GET /v1/models`,
 /// whatever weights it loaded. sd-server only starts listening after the model
 /// is loaded, so a `/v1/models` answer naming this id is both readiness and
-/// identity — a llama.cpp server that ended up on the port lists its own GGUF
+/// identity, a llama.cpp server that ended up on the port lists its own GGUF
 /// instead.
 pub const SD_SERVER_MODEL_ID: &str = "sd-cpp-local";
 

@@ -12,7 +12,7 @@ use crate::runner::{EvalResult, EvalsRunner};
 /// alternative scorer can register without touching the pipeline, mirroring the
 /// gateway `providers::ProviderRegistry` inversion. The pure dataset scorers
 /// (`score_case`, `aggregate_scores`, `builtin_dataset`, …) stay free module
-/// functions — they are backend-independent and their call sites name them
+/// functions, they are backend-independent and their call sites name them
 /// directly.
 pub trait EvalsBackend: Send + Sync {
     /// Whether the current request should be scored.

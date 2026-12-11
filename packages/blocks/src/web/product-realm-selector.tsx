@@ -84,15 +84,19 @@ function cardFor(item: ProductNavItem): ProductCardData | null {
  * The released products the header menu lists, as cards, in `CARD_PRIORITY`
  * order. `hiddenProductIds` (closed
  * services and unlaunched products) drops cards the same way it drops menu
- * items.
+ * items, and `cloudPageLive` points the Cloud card at /cloud as it does the
+ * menu's Cloud entry (cloud-route.ts).
  */
 export function homeProductCards(
-	hiddenProductIds: readonly string[] = NO_HIDDEN_PRODUCTS
+	hiddenProductIds: readonly string[] = NO_HIDDEN_PRODUCTS,
+	cloudPageLive = false
 ): ProductCardData[] {
-	const cards = productMenuItemsFor(hiddenProductIds).flatMap((item) => {
-		const card = cardFor(item);
-		return card ? [card] : [];
-	});
+	const cards = productMenuItemsFor(hiddenProductIds, cloudPageLive).flatMap(
+		(item) => {
+			const card = cardFor(item);
+			return card ? [card] : [];
+		}
+	);
 	const ranked = CARD_PRIORITY.flatMap((id) =>
 		cards.filter((card) => card.id === id)
 	);
@@ -289,9 +293,10 @@ function ProductCard({
 
 /** The released cards split into `CARD_GROUPS`, dropping groups left empty. */
 export function homeProductGroups(
-	hiddenProductIds: readonly string[] = NO_HIDDEN_PRODUCTS
+	hiddenProductIds: readonly string[] = NO_HIDDEN_PRODUCTS,
+	cloudPageLive = false
 ): { cards: ProductCardData[]; title: string }[] {
-	const cards = homeProductCards(hiddenProductIds);
+	const cards = homeProductCards(hiddenProductIds, cloudPageLive);
 	const last = CARD_GROUPS.length - 1;
 	return CARD_GROUPS.map((group, index) => ({
 		title: group.title,
@@ -340,9 +345,12 @@ function ProductCardGroup({
 }
 
 export function ProductRealmSelector({
+	cloudPageLive = false,
 	hiddenProductIds = NO_HIDDEN_PRODUCTS,
 	renderMockup,
 }: {
+	/** Ryu Cloud's /cloud page is live (`cloud.nodes`, cloud-route.ts). */
+	cloudPageLive?: boolean;
 	/** Product slugs the host has not rolled out (see `homeProductCards`). */
 	hiddenProductIds?: readonly string[];
 	/** Each card's product UI mockup; its Anatomy drawing then shows on hover. */
@@ -355,15 +363,17 @@ export function ProductRealmSelector({
 			data-testid="product-paths"
 		>
 			<div className="mx-auto flex max-w-7xl flex-col gap-20 px-4 py-14 sm:px-6 md:gap-28 md:py-20 lg:px-8">
-				{homeProductGroups(hiddenProductIds).map((group, index) => (
-					<ProductCardGroup
-						cards={group.cards}
-						key={group.title}
-						lead={index === 0}
-						renderMockup={renderMockup}
-						title={group.title}
-					/>
-				))}
+				{homeProductGroups(hiddenProductIds, cloudPageLive).map(
+					(group, index) => (
+						<ProductCardGroup
+							cards={group.cards}
+							key={group.title}
+							lead={index === 0}
+							renderMockup={renderMockup}
+							title={group.title}
+						/>
+					)
+				)}
 			</div>
 		</section>
 	);

@@ -1,12 +1,12 @@
 // apps/desktop/src/components/settings/AnalyticsInspector.tsx
 //
 // The "what we send" inspector (P3 of
-// docs/observability-analytics-support-access.md §4.2 — the Next.js
+// docs/observability-analytics-support-access.md §4.2, the Next.js
 // `_TELEMETRY_DEBUG` idea surfaced in-app, plus Zed's "open telemetry log").
 //
 // Two views, both content-free:
 //   1. Catalog: the static universe of every event the desktop CAN send (from the
-//      typed AnalyticsEvent enum), with its scalar props — so the user can audit
+//      typed AnalyticsEvent enum), with its scalar props, so the user can audit
 //      exactly what is collectible, by name, before anything is sent.
 //   2. Egress log: the running record of what WAS sent (the localStorage ring
 //      buffer), newest first, with timestamps. Holds typed props only.

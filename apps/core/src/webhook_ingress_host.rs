@@ -1,11 +1,11 @@
 //! Core's implementation of the extracted [`ryu_webhook_ingress::WebhookIngressHost`]
 //! seam.
 //!
-//! The `ryu-webhook-ingress` crate owns the ingress engine — the four backends
+//! The `ryu-webhook-ingress` crate owns the ingress engine, the four backends
 //! (RyuRelay/Funnel/cloudflared/own-relay), the path-routed inbound dispatcher,
 //! the fail-closed HMAC re-verification ladder, delivery dedup, and the
-//! replay window. What it cannot own — because they are kernel subsystems that
-//! stay in Core — are the leaf couplings: composio signature crypto over the
+//! replay window. What it cannot own, because they are kernel subsystems that
+//! stay in Core, are the leaf couplings: composio signature crypto over the
 //! configured secret, the composio triggers store fan-out, starting a workflow
 //! run, the raw workflow-webhook-secret lookup, the auth token, the `~/.ryu`
 //! data dir, and the mesh Funnel. This shim implements exactly those; Core
@@ -22,6 +22,10 @@ use rusqlite::params;
 use serde_json::Value;
 
 use ryu_webhook_ingress::{WebhookIngressHost, WorkflowWebhookSecret};
+
+/// Agent routines started by a signed webhook: the secret record, the data
+/// block, the rate limit and the run stage this host hands a routine id to.
+pub(crate) mod routine_webhooks;
 
 /// Core's `WebhookIngressHost` — the kernel side of the webhook-ingress seam.
 pub struct CoreWebhookIngressHost;
@@ -90,11 +94,14 @@ impl WebhookIngressHost for CoreWebhookIngressHost {
     }
 
     fn has_webhook_trigger(&self) -> bool {
-        crate::workflow::store::list_workflows().iter().any(|wf| {
-            wf.triggers
-                .iter()
-                .any(|t| matches!(t, crate::workflow::WorkflowTrigger::Webhook { .. }))
-        })
+        // A routine with a webhook needs the same relay registration a workflow
+        // webhook trigger does.
+        routine_webhooks::any_enabled()
+            || crate::workflow::store::list_workflows().iter().any(|wf| {
+                wf.triggers
+                    .iter()
+                    .any(|t| matches!(t, crate::workflow::WorkflowTrigger::Webhook { .. }))
+            })
     }
 
     fn verify_webhook_signature(
@@ -117,7 +124,7 @@ impl WebhookIngressHost for CoreWebhookIngressHost {
         raw_body: &[u8],
         headers: ryu_webhook_ingress::InboundWebhookHeaders<'_>,
     ) -> bool {
-        crate::composio_triggers::verify_workflow_webhook_signature_v3(
+        let verified = crate::composio_triggers::verify_workflow_webhook_signature_v3(
             secret,
             workflow_id,
             raw_body,
@@ -125,7 +132,15 @@ impl WebhookIngressHost for CoreWebhookIngressHost {
             headers.webhook_timestamp,
             headers.webhook_id,
             now_secs(),
-        )
+        );
+        if !verified {
+            // Listed for a routine's owner; a no-op for a workflow id.
+            routine_webhooks::note_rejected(
+                workflow_id,
+                routine_webhooks::EventOutcome::BadSignature,
+            );
+        }
+        verified
     }
 
     fn reserve_workflow_delivery(
@@ -135,7 +150,12 @@ impl WebhookIngressHost for CoreWebhookIngressHost {
         expires_at: u64,
     ) -> Result<bool> {
         let path = crate::paths::db_path("workflow-webhook-deliveries.db");
-        reserve_delivery_at(&path, workflow_id, delivery_id, expires_at, now_secs())
+        let reserved =
+            reserve_delivery_at(&path, workflow_id, delivery_id, expires_at, now_secs())?;
+        if !reserved {
+            routine_webhooks::note_rejected(workflow_id, routine_webhooks::EventOutcome::Duplicate);
+        }
+        Ok(reserved)
     }
 
     fn release_workflow_delivery(&self, workflow_id: &str, delivery_id: &str) -> Result<()> {
@@ -172,12 +192,21 @@ impl WebhookIngressHost for CoreWebhookIngressHost {
     ) -> Result<String> {
         // Webhook deliveries keep their durable reservation once a run exists, so
         // return as soon as the run is seeded; its outcome lands on the run.
-        crate::composio_host::start_workflow_for_trigger(workflow_id, payload_json)
+        if crate::workflow::store::load_workflow(workflow_id).is_ok() {
+            return crate::composio_host::start_workflow_for_trigger(workflow_id, payload_json);
+        }
+        // Not a workflow: the id verified against a routine's webhook secret
+        // (see `workflow_webhook_secret`). A refusal releases the reservation.
+        routine_webhooks::start_run(workflow_id, payload_json)
+            .await
+            .map_err(anyhow::Error::new)
     }
 
     fn workflow_webhook_secret(&self, workflow_id: &str) -> WorkflowWebhookSecret {
         let Ok(workflow) = crate::workflow::store::load_workflow(workflow_id) else {
-            return WorkflowWebhookSecret::NotFound;
+            // Workflows first, then agent routines that have a webhook. A routine
+            // that is turned off or deleted is `NotFound`, like an unknown id.
+            return routine_webhooks::secret_for_delivery(workflow_id);
         };
         // Find the workflow's webhook trigger + its (optional) per-trigger secret.
         // The empty-secret → NoSecret decision stays in the crate; here we return

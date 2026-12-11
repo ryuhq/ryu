@@ -280,7 +280,7 @@ pub(in crate::server) async fn save_skill_target_preferences(
     Ok(preferences)
 }
 
-/// `GET /api/skills/targets` — list known global agent targets and the resolved
+/// `GET /api/skills/targets`: list known global agent targets and the resolved
 /// install defaults. Reading the target registry is available to every caller
 /// that can reach the Skills App; it does not require install permission.
 #[utoipa::path(

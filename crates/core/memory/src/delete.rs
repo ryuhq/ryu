@@ -1,5 +1,5 @@
-//! Deleting long-term facts. A delete is a hard delete — the row and its
-//! encrypted content are gone — and, in the same transaction, every link that
+//! Deleting long-term facts. A delete is a hard delete, the row and its
+//! encrypted content are gone, and, in the same transaction, every link that
 //! pointed at the row is repaired so nothing dangles:
 //!
 //! * rows that superseded it keep their content but lose `supersedes_id`;

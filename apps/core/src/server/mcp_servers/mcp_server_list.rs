@@ -126,7 +126,7 @@ pub(in crate::server) async fn list_tools(
     Json(json!({ "tools": observed, "mcpTools": mcp })).into_response()
 }
 
-/// `GET /api/mcp/servers` — list the MCP servers registered in Core config.
+/// `GET /api/mcp/servers`: list the MCP servers registered in Core config.
 #[utoipa::path(
     get,
     path = "/api/mcp/servers",
@@ -163,7 +163,7 @@ pub(in crate::server) struct CreateMcpServerBody {
     /// remote server and send `url` instead.
     #[serde(default)]
     pub(in crate::server) command: Option<String>,
-    /// Transport: `stdio`, `http`, `streamable-http`, or `sse`. Optional — the
+    /// Transport: `stdio`, `http`, `streamable-http`, or `sse`. Optional, the
     /// transport is inferred from `command` vs `url` when omitted. Accepted (and
     /// named `type`) so a body copied out of a Cursor / Claude Desktop
     /// `mcp.json` entry posts unchanged.
@@ -172,7 +172,7 @@ pub(in crate::server) struct CreateMcpServerBody {
     /// Endpoint URL for a remote server.
     #[serde(default)]
     pub(in crate::server) url: Option<String>,
-    /// Request headers sent with every call to a remote server — this is where a
+    /// Request headers sent with every call to a remote server, this is where a
     /// pasted `"Authorization": "Bearer …"` belongs.
     #[serde(default)]
     pub(in crate::server) headers: std::collections::BTreeMap<String, String>,

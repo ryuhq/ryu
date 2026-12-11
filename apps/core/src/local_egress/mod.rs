@@ -27,7 +27,10 @@
 //! The same route serves the user's own self-hosted computers (a server on
 //! their tailnet), narrowed twice: the routing computer reaches such a
 //! computer over the private network only ([`private_link`]) and carries model
-//! provider traffic only ([`scope`]). The node owner chooses per provider what
+//! provider traffic only ([`scope`]). The node credential is written on such a
+//! link only after the connected socket passed the gate ([`link_gate`]): on a
+//! link without TLS the Tailscale on the routing computer must confirm the
+//! socket first ([`tailnet_proof`]). The node owner chooses per provider what
 //! happens while the routing computer is away ([`fallback`]): refuse (the
 //! default) or leave from the node's own network.
 
@@ -38,12 +41,14 @@ pub(crate) mod exit;
 mod exit_link;
 pub(crate) mod fallback;
 mod frame;
+mod link_gate;
 mod mux;
 mod prefixed;
 mod private_link;
 pub(crate) mod providers;
 mod proxy;
 pub(crate) mod scope;
+mod tailnet_proof;
 
 use frame::RefuseCode;
 use std::time::Duration;

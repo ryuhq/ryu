@@ -2,7 +2,7 @@
 //
 // Backs the Sandboxes group in the Store. A sandbox backend is the isolated
 // runtime the agent's `sandbox_exec` tool runs in. Unlike Chat, these
-// are NOT mutually exclusive — this hook picks the *default* backend (the one
+// are NOT mutually exclusive, this hook picks the *default* backend (the one
 // used when a call omits `backend`); a per-call argument always overrides it.
 //
 // Reads `/api/sandbox/backend` (the default + each backend's live availability)

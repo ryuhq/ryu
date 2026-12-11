@@ -49,7 +49,7 @@ describe("composeTriggerSummary", () => {
 
 	it("keeps the text of a mode whose value resolved no decoration", () => {
 		// opencode's `mode` option defaults to `build`, which matches none of the
-		// approval styles — icon-only there would render an empty segment.
+		// approval styles, icon-only there would render an empty segment.
 		const build = source({ key: "cfg-mode", name: "Build", decorated: false });
 		const segments = composeTriggerSummary([AGENT, MODEL, build]);
 		const mode = segments.find((s) => s.key === "cfg-mode");

@@ -40,7 +40,6 @@ const suggestions: OnboardingAgentSuggestion[] = [
 ];
 
 const baseProps = {
-	allowedAgentIds: ["ryu"],
 	allowedProviderIds: ["local"],
 	alreadyBuilt: false,
 	autoImport: true,

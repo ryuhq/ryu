@@ -1,6 +1,6 @@
 // Dispatch-layer tests for the `ryu node` subcommand (cli/builtins/session.ts nodeCommand).
 // It reads/writes the local ~/.ryu/state/nodes.json store, so every test redirects HOME +
-// USERPROFILE to a fresh temp dir — the same isolation the nodes.ts unit tests use —
+// USERPROFILE to a fresh temp dir, the same isolation the nodes.ts unit tests use,
 // and never touches the real home. The CoreApi is unused by this command (it is a
 // purely local store), so a rejecting stub proves no network call is made.
 
@@ -83,7 +83,7 @@ function makeIo() {
 	};
 }
 
-/** A CoreApi that rejects on every call — `ryu node` is a local store, so it must
+/** A CoreApi that rejects on every call, `ryu node` is a local store, so it must
  *  never reach the network. */
 function noNetworkApi(): CoreApi {
 	const reject = () =>

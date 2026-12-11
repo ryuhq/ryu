@@ -2,7 +2,7 @@
 
 use super::*;
 
-/// Node-level provider prompt-cache policy — the serde face of
+/// Node-level provider prompt-cache policy, the serde face of
 /// [`ryu_gw_providers::PromptCacheOptions`], which holds the actual injection
 /// logic and documents the wire formats and precedence.
 ///
@@ -55,7 +55,7 @@ impl Default for PromptCacheConfig {
 /// The defaults reproduce today's behaviour on an untouched install: nothing
 /// changes until a caller actually sends the header, and a caller that never
 /// sends it never notices this section exists. The size caps exist because the
-/// document is parsed BEFORE it is trusted — they bound the work an unauthorized
+/// document is parsed BEFORE it is trusted, they bound the work an unauthorized
 /// (or merely buggy) sender can make the parser do, and they are byte counts on
 /// the wire rather than semantic limits so they can be enforced without decoding.
 #[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq)]
@@ -77,7 +77,7 @@ pub struct NodeRoutingConfig {
     pub max_doc_bytes: usize,
     /// Maximum `fallback` entries considered. Each surviving entry costs a pool
     /// lookup plus a credit-gate evaluation, so this is a work bound, not a
-    /// policy one — the clamp already refuses ids outside the fleet chain.
+    /// policy one, the clamp already refuses ids outside the fleet chain.
     #[serde(default = "node_routing_max_fallback")]
     pub max_fallback: usize,
     /// Maximum `firewall.custom_patterns` a request may append.
@@ -121,7 +121,7 @@ impl PromptCacheConfig {
     /// Resolve into the provider-side policy. An unparseable `mode` falls back
     /// to `Off` rather than guessing: a typo must not silently start billing
     /// cache writes. An unsupported `ttl` likewise degrades to the provider
-    /// default instead of being forwarded — an arbitrary value is rejected
+    /// default instead of being forwarded, an arbitrary value is rejected
     /// upstream mid-request, and on the Anthropic path it would also trigger the
     /// extended-TTL beta header. Same closed set Core validates against, so the
     /// two layers cannot disagree about what a legal TTL is.

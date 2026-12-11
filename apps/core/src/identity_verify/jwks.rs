@@ -97,7 +97,7 @@ impl JwksCache {
             };
             let Ok(key) = DecodingKey::from_jwk(jwk) else {
                 // Skip key types we cannot decode rather than failing the whole
-                // refresh — a single bad/unsupported entry must not deny tokens
+                // refresh, a single bad/unsupported entry must not deny tokens
                 // signed by the others.
                 continue;
             };

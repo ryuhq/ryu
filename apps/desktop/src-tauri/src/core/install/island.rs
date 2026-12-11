@@ -13,7 +13,7 @@ use super::binaries::app_version;
 // Island is NOT a `SidecarBinary`: its release assets follow electron-builder's
 // naming, not the `<base>-<slug>[.exe]` scheme every single-file sidecar shares,
 // and it installs into its OWN directory (`<data dir>/bin/island/`, kept apart
-// from the flat `bin/` sidecars so the bundle — a whole `.app` on macOS — never
+// from the flat `bin/` sidecars so the bundle (a whole `.app` on macOS) never
 // mingles with the command binaries). So it gets a dedicated resolver + installer +
 // launcher below rather than an entry in the sidecar tables.
 //
@@ -22,7 +22,7 @@ use super::binaries::app_version;
 // "download it and start it in the first place" half. Island self-guards with an
 // Electron single-instance lock (`app.requestSingleInstanceLock()` in
 // `apps/island/src/main/index.ts`), so a redundant `launch_island` on a restart
-// where island is already up self-exits — the launch path can stay unconditional.
+// where island is already up self-exits, the launch path can stay unconditional.
 
 /// The dedicated install directory for Island: `<data dir>/bin/island/`. A
 /// subfolder of `bin/` because the Electron bundle is more than one file (a whole
@@ -48,7 +48,7 @@ pub(super) fn island_install_path() -> Option<PathBuf> {
 }
 
 /// Version marker for the installed Island bundle: `<data dir>/bin/island/.version`. Mirrors
-/// the sidecar markers — records which app version installed it so a later launch can
+/// the sidecar markers, records which app version installed it so a later launch can
 /// re-download after the app self-updates and leaves a stale bundle behind.
 pub(super) fn island_version_marker() -> Option<PathBuf> {
     island_dir().map(|d| d.join(".version"))
@@ -65,7 +65,7 @@ pub(super) fn island_version_matches(expected: &str) -> bool {
 
 /// Whether Island is installed AND matches the running app version. A bundle left by
 /// an older app version is treated as absent so [`ensure_island_installed`] re-fetches
-/// it. Unlike the sidecars there is no env override — Island has no `RYU_*_BIN` hook.
+/// it. Unlike the sidecars there is no env override, Island has no `RYU_*_BIN` hook.
 pub(super) fn is_island_installed(expected: &str) -> bool {
     match island_install_path() {
         Some(p) if p.exists() => island_version_matches(expected),
@@ -152,7 +152,7 @@ pub async fn ensure_island_installed(app: &AppHandle) -> Result<PathBuf, String>
 /// Launch the installed Island companion DETACHED, so it runs as an independent
 /// process that outlives this call. Returns `Err` (loudly) when Island isn't
 /// installed. Island self-guards with an Electron single-instance lock, so calling
-/// this while an island is already running self-exits — safe to call unconditionally
+/// this while an island is already running self-exits, safe to call unconditionally
 /// on startup.
 pub fn launch_island() -> Result<(), String> {
     let target = island_install_path().ok_or("could not resolve home directory")?;
@@ -172,7 +172,7 @@ pub fn launch_island() -> Result<(), String> {
     {
         use crate::win_process::NoWindow;
         // Windows portable `.exe` self-extracts on launch; the Linux AppImage runs
-        // directly. Spawn and drop the child handle — it runs detached. `no_window()`
+        // directly. Spawn and drop the child handle, it runs detached. `no_window()`
         // suppresses a stray console window on Windows (no-op elsewhere).
         std::process::Command::new(&target)
             .no_window()

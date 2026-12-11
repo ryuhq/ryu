@@ -40,7 +40,7 @@ export type ButtonVariant = React.ComponentProps<typeof Button>["variant"];
 
 /** Map the vocabulary's abstract tone to a concrete `@ryu/ui` Badge variant. The
  *  design system has no literal "success"/"warning" badge, so tones collapse onto
- *  the nearest primitive — the renderer, not the app, owns this mapping. */
+ *  the nearest primitive, the renderer, not the app, owns this mapping. */
 export function badgeVariant(tone: ViewTone | undefined): BadgeVariant {
 	switch (tone) {
 		case "danger":

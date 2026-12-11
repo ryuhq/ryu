@@ -16,7 +16,7 @@ use anyhow::{Context, Result};
 /// This is the whole reason the function below exists. A Core started from a
 /// terminal inherits the user's real `PATH` and can see everything they have
 /// installed; a Core started by the desktop app is launched by the OS session
-/// (launchd on macOS, Explorer on Windows), which hands it a minimal `PATH` —
+/// (launchd on macOS, Explorer on Windows), which hands it a minimal `PATH`,
 /// `/usr/bin:/bin:/usr/sbin:/sbin` and nothing else. Every CLI a user actually
 /// installs an agent with (`npm i -g`, Homebrew, bun, the vendor's own curl
 /// script) lands in one of these directories and in NONE of those four, so the
@@ -52,7 +52,7 @@ impl PathManager {
     ///
     /// Called once at boot, before anything probes for or spawns a CLI, so that
     /// detection (`binary_in_path`) and execution (`Command::new`) resolve
-    /// against the same set — a detector that finds a binary the spawner cannot
+    /// against the same set, a detector that finds a binary the spawner cannot
     /// run just moves the failure later.
     ///
     /// Three properties are load-bearing:
@@ -65,7 +65,7 @@ impl PathManager {
     /// 3. **Per-tool roots are included** (`~/.opencode/bin`, `~/.grok/bin`, …).
     ///    Several agent CLIs install into their own `~/.<tool>/bin` rather than a
     ///    shared prefix, and being last in `PATH` they can only resolve a name
-    ///    nothing else provides — which is exactly the name we are looking for.
+    ///    nothing else provides, which is exactly the name we are looking for.
     pub fn enrich_process_path() {
         #[cfg(not(target_os = "windows"))]
         {
@@ -121,7 +121,7 @@ fn missing_bin_dirs(home: &Path, known: &std::collections::HashSet<PathBuf>) -> 
     out
 }
 
-/// `~/.<tool>/bin` directories that exist — the self-contained install layout
+/// `~/.<tool>/bin` directories that exist, the self-contained install layout
 /// several agent CLIs use (`~/.opencode/bin/opencode`, `~/.grok/bin/grok`).
 ///
 /// Discovered rather than listed because the set is open-ended: a curated list
@@ -374,8 +374,8 @@ mod tests {
     }
 
     /// The bug this guards: a desktop-launched Core inherits launchd's minimal
-    /// PATH, so a `claude` installed by its own installer into `~/.local/bin` —
-    /// or an `opencode` under `~/.opencode/bin` — is invisible to the CLI probe
+    /// PATH, so a `claude` installed by its own installer into `~/.local/bin`,
+    /// or an `opencode` under `~/.opencode/bin`, is invisible to the CLI probe
     /// that decides whether onboarding shows the "Found on your system" section.
     /// Both layouts must be recovered from a PATH that contains neither.
     #[test]
@@ -406,7 +406,7 @@ mod tests {
         assert!(!missing_bin_dirs(home.path(), &known).contains(&home.path().join(".local/bin")));
     }
 
-    /// A directory that does not exist is never added — PATH should carry no
+    /// A directory that does not exist is never added, PATH should carry no
     /// dead entries for toolchains this user has not installed.
     #[test]
     fn skips_directories_that_do_not_exist() {

@@ -82,7 +82,7 @@ export function ActivationOfferStep({
 				title={subscribed ? "Your subscription is ready" : "Start with Ryu"}
 			>
 				<section className="flex flex-col gap-3">
-					<h2 className="font-semibold text-sm">
+					<h2 className="font-medium text-sm">
 						{subscribed ? "Ready to start" : "Run your selected task with Ryu"}
 					</h2>
 					<p className="text-pretty text-muted-foreground text-sm">

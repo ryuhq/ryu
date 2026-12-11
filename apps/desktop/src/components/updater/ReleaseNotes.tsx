@@ -3,11 +3,11 @@
 // The toast body for "an update is available". sileo's `description` takes a
 // ReactNode, so the update toasts render this instead of dumping the release
 // body's raw markdown source into a string slot (`### Install`, `| macOS |`,
-// fenced `curl | sh` blocks — see `lib/release-notes.ts` for what that looked
+// fenced `curl | sh` blocks, see `lib/release-notes.ts` for what that looked
 // like and why selection matters more than formatting).
 //
 // Deliberately NOT a markdown renderer. The summariser hands over typed segments,
-// so this file only decides typography — no HTML is constructed from network
+// so this file only decides typography, no HTML is constructed from network
 // text, and no markdown engine is pulled into a toast.
 
 import { safeHttpUrl } from "@ryu/marketplace/catalog/safe-url";
@@ -23,7 +23,7 @@ function Segments({ segments }: { segments: NoteSegment[] }) {
 	return (
 		<>
 			{segments.map((segment, index) => {
-				// Segments are positional runs of one immutable string — there is no
+				// Segments are positional runs of one immutable string, there is no
 				// id to key on, and the array is never reordered or spliced.
 				const key = `${index}:${segment.text}`;
 				if (segment.code) {
@@ -117,7 +117,7 @@ export interface UpdateToastBodyOptions {
  * The description every "update available" toast passes to sileo.
  *
  * One definition because all three call sites (launch updater, App Updates tab,
- * Gateway Updates tab) previously each rendered `verdict.notes` their own way —
+ * Gateway Updates tab) previously each rendered `verdict.notes` their own way,
  * two dumped raw markdown and the third threw the notes away entirely and
  * hardcoded a sentence.
  */
@@ -144,7 +144,7 @@ export function updateToastBody({
  *
  * REQUIRED whenever `description` is a ReactNode: the shared toast wrapper
  * derives an id from `` `${title} ${description}` `` when the caller supplies
- * none, and a ReactNode stringifies to `[object Object]` — so every
+ * none, and a ReactNode stringifies to `[object Object]`, so every
  * ReactNode-bodied toast would collide into one slot and stomp each other. See
  * `toastContentId` in packages/ui/src/components/sileo.tsx.
  *

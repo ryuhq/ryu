@@ -61,10 +61,21 @@ interface MobileNavProps {
 	account?: ReactNode;
 	className?: string;
 	/**
+	 * Ryu Cloud's /cloud page is live (`cloud.nodes`): the Products sheet's
+	 * Cloud entry links there instead of the product page (cloud-route.ts).
+	 */
+	cloudPageLive?: boolean;
+	/**
 	 * Product realm ids the host has not rolled out (a standalone service whose
 	 * rollout flag is off). They are dropped from the Products sheet.
 	 */
 	hiddenProductIds?: readonly string[];
+	/**
+	 * Resources destinations the host has not rolled out (Challenges while
+	 * its flag is off), the same list the desktop Resources menu takes.
+	 * They are dropped from the Resources sheet.
+	 */
+	hiddenResourceHrefs?: readonly string[];
 }
 
 // The routes the desktop header's Products and Resources triggers highlight
@@ -124,6 +135,8 @@ export function MobileNav({
 	account,
 	className,
 	hiddenProductIds = NO_HIDDEN_PRODUCTS,
+	hiddenResourceHrefs = NO_HIDDEN_PRODUCTS,
+	cloudPageLive = false,
 }: MobileNavProps) {
 	const pathname = usePathname();
 	const [open, setOpen] = useState<SheetKey | null>(null);
@@ -135,7 +148,7 @@ export function MobileNav({
 	const [sheetsRequested, setSheetsRequested] = useState(false);
 	const requestSheets = () => setSheetsRequested(true);
 
-	// A navigation closes any open sheet — the destination is already chosen.
+	// A navigation closes any open sheet, the destination is already chosen.
 	useEffect(() => {
 		setOpen(null);
 	}, [pathname]);
@@ -228,8 +241,10 @@ export function MobileNav({
 			{sheetsRequested ? (
 				<Suspense fallback={null}>
 					<MobileNavSheets
+						cloudPageLive={cloudPageLive}
 						dialogRef={dialogRef}
 						hiddenProductIds={hiddenProductIds}
+						hiddenResourceHrefs={hiddenResourceHrefs}
 						onClose={() => setOpen(null)}
 						open={open}
 						pathname={pathname}

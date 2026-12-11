@@ -85,11 +85,11 @@ export function MemoryViewNav({
 }
 
 // A Select's closed trigger takes its text from `items`, so the sentinel row has
-// to be in here too — otherwise the filter reads "all"/"preference" once picked.
+// to be in here too, otherwise the filter reads "all"/"preference" once picked.
 //
 // Built per render rather than once at module scope: the labels now depend on the
 // app-wide "Friendly names" toggle, and a module-level constant would freeze
-// whichever vocabulary was active when this file was first imported — leaving the
+// whichever vocabulary was active when this file was first imported, leaving the
 // closed trigger reading "Node" under a list that says "This device".
 export const scopeFilterItems = (labels: Record<MemoryScope, string>) => [
 	{ label: "All scopes", value: ALL },

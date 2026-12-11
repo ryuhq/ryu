@@ -4,13 +4,13 @@ import { isNativeNumber } from "../../lib/native-primitive-observation.ts";
  *
  * This is the one part of the card that cannot be reused wholesale: the live
  * pass is DOM, and a `<canvas>` is what a recorder and a clipboard can both
- * read. Everything ELSE about the card — the warp shader behind the type, the
- * metal ring around it — is the real thing, sampled from the real WebGL
+ * read. Everything ELSE about the card, the warp shader behind the type, the
+ * metal ring around it, is the real thing, sampled from the real WebGL
  * canvases in `scene.ts`. Only the text layer is redrawn here.
  *
  * The rule that keeps that redraw honest: no independent constants. Every size
  * comes from `pass-card-shell.tsx` / `waitlist-pass.tsx`, and the name is fitted
- * by MEASURING it exactly as `AutoFitText` does — the same ramp, the same step,
+ * by MEASURING it exactly as `AutoFitText` does, the same ramp, the same step,
  * the same loop, with `measureText` standing in for `scrollWidth`. The previous
  * raster (`apps/web/src/lib/pass-card.tsx`) estimated width from character count
  * against its own `SCALE`, and that is precisely why it stopped looking like the
@@ -19,8 +19,8 @@ import { isNativeNumber } from "../../lib/native-primitive-observation.ts";
  * There is more than one card printed on this shell now, so the face is a SEAM
  * (`PassFacePainter`) rather than a function: `waitlistFacePainter` below is the
  * waitlist pass, `paint-tier.ts` is the paid-tier card. Everything a sibling
- * painter needs to obey the no-independent-constants rule — the measuring
- * helpers, the box, the shared header — is exported from here rather than
+ * painter needs to obey the no-independent-constants rule, the measuring
+ * helpers, the box, the shared header, is exported from here rather than
  * copied, so a second face cannot drift from the first by retyping a number.
  */
 
@@ -34,8 +34,8 @@ import {
 
 /**
  * The card's own box, in CSS px. The live card is laid out by Tailwind rather
- * than by numbers — `max-w-sm` inside a `minmax(0,20rem)` column, and a
- * `min-h-[27rem]` body — so these are that layout resolved, and the only two
+ * than by numbers, `max-w-sm` inside a `minmax(0,20rem)` column, and a
+ * `min-h-[27rem]` body, so these are that layout resolved, and the only two
  * figures here with no constant to import.
  */
 import { activePassTranslate, type PassTranslate } from "./labels.ts";
@@ -120,7 +120,7 @@ export function passFaceBox(scale: number): PassFaceBox {
  *
  * The avatar arrives here rather than on the content object because the fetch
  * that produces it is `loadAvatar`'s taint-safe blob path, which the studio owns
- * — a painter must not be able to hand the scene a raw cross-origin image and
+ * a painter must not be able to hand the scene a raw cross-origin image and
  * poison the canvas the export reads from.
  */
 export interface PassFaceEnv {
@@ -139,7 +139,7 @@ export interface PassFaceEnv {
 
 /**
  * One card's type layer. The seam that lets the same scene, recorder and format
- * ladder serve more than one kind of pass — see the file header.
+ * ladder serve more than one kind of pass, see the file header.
  */
 export interface PassFacePainter {
 	/** Defaults to the centred mark, which is already tier-agnostic. */
@@ -151,7 +151,7 @@ export interface PassFaceContent {
 	/** Already formatted by `formatPassDate`; the card prints it verbatim. */
 	joined?: string | null;
 	name: string;
-	/** Already gated by `QUEUE_STATS_MIN` upstream — drawn if present, hidden if not. */
+	/** Already gated by `QUEUE_STATS_MIN` upstream, drawn if present, hidden if not. */
 	position?: number | null;
 	/** Absolute invite destination for the QR on a waitlist pass export. */
 	referralUrl?: string | null;
@@ -186,7 +186,7 @@ export function waitlistFacePainter(
  * one line of meta on the right.
  *
  * Shared rather than reimplemented per painter because it is the part of the
- * card that says which card it is — a tier pass whose lockup sat a pixel off
+ * card that says which card it is, a tier pass whose lockup sat a pixel off
  * the waitlist pass's would read as a different product.
  */
 export function paintPassHeader(
@@ -233,7 +233,7 @@ export function paintPassHeader(
 /**
  * Trim a line to `maxWidth` with an ellipsis, the way Tailwind's `truncate`
  * does. NOT `fillText`'s own `maxWidth`, which condenses the glyphs instead of
- * cutting the string — a squeezed name is a different typeface, and the whole
+ * cutting the string, a squeezed name is a different typeface, and the whole
  * point of measuring is that the card's type is the card's type.
  */
 export function ellipsize(
@@ -252,13 +252,13 @@ export function ellipsize(
 }
 
 /**
- * One footer stat — a value over its label, the pair the live cards build with
+ * One footer stat: a value over its label, the pair the live cards build with
  * `flex flex-col`. Returns the y the block's TOP sits at, so a caller stacking
  * upward knows where its floor is.
  *
  * The two sizes are arguments rather than fixed because each card declares its
  * own (the waitlist pass's `text-xl`/`text-xs`, the tier card's
- * `TIER_STAT_VALUE_PX`/`TIER_META_PX`) — they happen to agree today, and taking
+ * `TIER_STAT_VALUE_PX`/`TIER_META_PX`), they happen to agree today, and taking
  * them from the caller is what stops that agreement from becoming an assumption.
  */
 export function paintPassStat(
@@ -334,7 +334,7 @@ export function paintFrontType(
 	paintPassHeader(ctx, env, content.joined);
 
 	// Footer first, because the hero above it is bottom-aligned against whatever
-	// the footer leaves — the same `flex-1` + `justify-end` the live card uses.
+	// the footer leaves, the same `flex-1` + `justify-end` the live card uses.
 	let heroFloor = bottom;
 	if (isNativeNumber(content.position)) {
 		const statTop = paintPassStat(ctx, env, {

@@ -12,7 +12,7 @@ impl ConversationStore {
     /// Exists for IMPORT, which is a restore rather than a new exchange: the
     /// agent's own transcript records when each turn happened, and stamping the
     /// import time instead made a three-week-old thread land as if it had just
-    /// occurred — wrong in the row, wrong in the chat's date separators, and wrong
+    /// occurred: wrong in the row, wrong in the chat's date separators, and wrong
     /// for anything that orders on it. `None` means "now", which is what every
     /// live-chat caller wants and why that stays the default.
     #[allow(clippy::too_many_arguments)]
@@ -117,7 +117,7 @@ impl ConversationStore {
                 "conversation changed during import"
             );
         }
-        // Index the message body for semantic search — best-effort, fail-open.
+        // Index the message body for semantic search, best-effort and fail-open.
         // We spawn BEFORE taking the DB lock and embed the *plaintext* (pre-seal)
         // in the spawned task, so the network embed never holds the conversation
         // mutex and a down embed sidecar can never block or slow the chat write.
@@ -254,36 +254,36 @@ impl ConversationStore {
             .context("advancing active leaf on append")?;
         }
 
-        // Release the conversation DB lock before fanning out — the publish is a
+        // Release the conversation DB lock before fanning out. The publish is a
         // non-blocking broadcast send on a different mutex, but there is no reason
         // to hold the conn lock across it.
         conn.commit().context("committing message append")?;
         drop(guard);
 
-        // NOTE: the title written above is only the placeholder cut from the raw
-        // message. The LLM rename is NOT fired from here any more — it belongs to
+        // The title written above is only the placeholder cut from the raw
+        // message. The LLM rename is NOT fired from here any more; it belongs to
         // the `@ryu/chat-title` turn-hook plugin (`post_assistant_turn`), which
         // owns the cadence (first reply + every N turns), the enable toggle, and
         // the model choice. Core used to ALSO enqueue a background titler on the
         // first user turn; that path resolved its model as "the `auto-title-model`
         // pref, else an active *local* engine", so on a cloud-only node it silently
         // did nothing while the plugin (which falls back through the node default)
-        // worked — the "chats stay called New Chat until the 5th turn" report. One
+        // worked (the "chats stay called New Chat until the 5th turn" report). One
         // titler now, and it is the configurable one.
 
         // Room-keyed realtime fan-out (Phase 1): make this turn appear live for
         // every other viewer of the conversation. We publish the *plaintext*
         // `content` (the same value `GET /api/conversations/:id` returns after
-        // decrypting the sealed column) — never the sealed blob — and reuse `now`
+        // decrypting the sealed column), never the sealed blob, and reuse `now`
         // (the exact `created_at` written to the row) so the live frame matches the
         // persisted/GET shape.
         //
         // This is the first adopter of the typed named-event contract
         // (`broadcast_event`, the Rivet-style `broadcast(event, payload)`): the turn
         // rides the Events channel as a `conversation.message` envelope. It stays
-        // wire-compatible — the WS gateway's `frame_to_message` unwraps the envelope
+        // wire-compatible: the WS gateway's `frame_to_message` unwraps the envelope
         // back to `{"channel":"events","data":<this INNER value>}`, byte-for-byte
-        // what raw `publish_event` produced — so `data` still carries the
+        // what raw `publish_event` produced, so `data` still carries the
         // self-describing `"type":"message"` shape existing clients key off; do not
         // pre-wrap with "channel". No-op when realtime is unwired (tests/CLI) or the
         // room has no members.

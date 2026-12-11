@@ -1,12 +1,12 @@
 // packages/marketplace/src/catalog/chrome/skill-badge-card.tsx
 //
-// The redesigned **skill card** for the Skills catalog — a collectable, like the
+// The redesigned **skill card** for the Skills catalog, a collectable, like the
 // Agent badge cards but deliberately NOT the same object:
 //
 //   - Both are portrait tiles, but an agent card is an employee badge (metal
 //     ring, hired date, "employee of Ryu"); a skill is a card you collect, so
 //     this one is a flat TCG-style card.
-//   - The skill's owner/org **avatar spans the top half, centered** — the "whose
+//   - The skill's owner/org **avatar spans the top half, centered**, the "whose
 //     card is this" answer, the same identity-first treatment the pack cards
 //     share. Below it, the skill name + one-line description.
 //   - No metal, no ring, no hired line. The lifecycle action (Add / enabled

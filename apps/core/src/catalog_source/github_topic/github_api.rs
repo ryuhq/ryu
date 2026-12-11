@@ -150,7 +150,7 @@ pub(super) fn repo_item_to_record(
     })
 }
 
-/// A record discovered under the `ryu-marketplace` topic — the same normalization
+/// A record discovered under the `ryu-marketplace` topic, the same normalization
 /// as [`repo_item_to_record`], flagged as a collection. App-vs-plugin is decided
 /// per ENTRY (from its `hasCompanion`), not from the query: the marketplace topic
 /// says nothing about it, and a repo can collect both kinds.

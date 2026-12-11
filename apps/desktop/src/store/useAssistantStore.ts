@@ -2,7 +2,7 @@ import type { UIMessage } from "ai";
 import { create } from "zustand";
 
 /**
- * The global "Ask Ryu" assistant — a Notion-AI-style chat that opens over any
+ * The global "Ask Ryu" assistant: a Notion-AI-style chat that opens over any
  * page, either as a floating card (bottom-right) or docked as a right sidebar.
  * It carries the current page as context (which the user can remove) and can be
  * promoted to a full-screen `/chat` tab via the panel's 3-dots menu.
@@ -25,20 +25,20 @@ export interface PageContextItem {
 	 *
 	 * Only reachable from in-process publishers (the hooks below). A sandboxed
 	 * plugin cannot be called back synchronously across the bridge, so it
-	 * re-publishes instead — see `assistant.publishContext` in the app host.
+	 * re-publishes instead; see `assistant.publishContext` in the app host.
 	 */
 	getText?: () => string | Promise<string>;
 	/** Stable id so a chip can be removed and de-duped. */
 	id: string;
 	/**
-	 * Who published this, when that is not the page itself — set by the SHELL for
+	 * Who published this, when that is not the page itself. Set by the SHELL for
 	 * bridge publishers (never by the app, which would just lie). Rendered on the
 	 * chip and carried into the prompt block, so "an app is putting words in my
 	 * assistant's mouth" is visible rather than something the user has to infer.
 	 */
 	source?: string;
 	/**
-	 * The content embedded into the message sent to the agent. A **snapshot** —
+	 * The content embedded into the message sent to the agent. A **snapshot**:
 	 * correct for static surfaces (a doc's text at publish time), stale for live
 	 * ones. Live surfaces set {@link PageContextItem.getText} instead and leave
 	 * this as the last-known value (or `""`).
@@ -50,7 +50,7 @@ export interface PageContextItem {
 
 /** Owner-key PREFIX for in-process page publishers (`page:<hook instance>`).
  *  Bridge publishers use `plugin:<id>`, so an app and the page under it can never
- *  clobber each other — last-writer-wins across unrelated publishers was the old
+ *  clobber each other. Last-writer-wins across unrelated publishers was the old
  *  behaviour, and it is what made "one publisher at a time" a hidden constraint. */
 export const PAGE_CONTEXT_OWNER = "page";
 
@@ -65,7 +65,7 @@ interface ContextSlice {
  * Which kind of thing the assistant is currently driving. `agent` and `workflow`
  * are the two built-in builders (their preambles ship in `builderPreamble.ts`);
  * any other string is an **app-defined** surface, which must carry its own
- * `preamble`. Deliberately an open union — a closed enum here is exactly what
+ * `preamble`. Deliberately an open union: a closed enum here is exactly what
  * once forced Home's dashboard builder to grow a second chat pane rather than
  * drive the one global assistant (it now registers a `dashboard` surface).
  */
@@ -93,7 +93,7 @@ export interface AssistantBuilderSession {
 	 */
 	description?: string;
 	/**
-	 * Whether registering DOCKS the panel open — the builder pages' behaviour
+	 * Whether registering DOCKS the panel open, the builder pages' behaviour
 	 * (opening the agent editor is an explicit "I came here to build this").
 	 * Bridge-registered surfaces pass `false`: an app that merely rendered its page
 	 * has not asked for the assistant to appear, and popping a sidebar open on
@@ -135,12 +135,12 @@ export interface AssistantBuilderSession {
 	 * Tool ids this surface wants the assistant to reach for. **Advisory**: Core's
 	 * chat stream takes no per-request tool allowlist, so these are named in the
 	 * preamble ("use these tools"), not enforced. Real enforcement stays where it
-	 * already is — the agent's own tool set and the in-chat permission prompt.
+	 * already is: the agent's own tool set and the in-chat permission prompt.
 	 */
 	tools?: string[];
 }
 
-/** The generalized name for a takeover — an app-defined surface is not a
+/** The generalized name for a takeover: an app-defined surface is not a
  *  "builder". Same shape; the old name is kept so existing imports still resolve. */
 export type AssistantSurfaceSession = AssistantBuilderSession;
 
@@ -179,7 +179,7 @@ interface AssistantState {
 	 * "Ask Ryu" chat. Set by a builder page while it is the focused tab.
 	 */
 	builder: AssistantBuilderSession | null;
-	/** Tear down the builder takeover — no-op unless `owner` owns it. */
+	/** Tear down the builder takeover; no-op unless `owner` owns it. */
 	clearBuilder: (owner: string) => void;
 	/** Drop one publisher's whole context slice (unmount / blur / plugin close). */
 	clearContextOwner: (owner: string) => void;
@@ -218,7 +218,7 @@ interface AssistantState {
 	/** Open the panel, restoring the last layout unless one is given. */
 	open: (mode?: "floating" | "sidebar") => void;
 	/** Richer context published by the active page (doc/file editors, etc.) and by
-	 *  any app that reached the bridge — the flattening of `contextOwners`. */
+	 *  any app that reached the bridge: the flattening of `contextOwners`. */
 	pageContext: PageContextItem[];
 	/**
 	 * Text an app suggested (`assistant.open({ prompt })`), waiting to be placed
@@ -261,7 +261,7 @@ interface AssistantState {
 	restoreContext: () => void;
 	/** Remember an app-surface thread for this desktop session. */
 	saveSurfaceThread: (threadId: string, messages: UIMessage[]) => void;
-	/** Set (or clear) this conversation's id — used on first send + hand-off. */
+	/** Set (or clear) this conversation's id, used on first send + hand-off. */
 	setConversationId: (id: string | null) => void;
 	/** Switch between floating and sidebar without closing. */
 	setLayout: (mode: "floating" | "sidebar") => void;
@@ -271,8 +271,8 @@ interface AssistantState {
 	setPendingPrompt: (prompt: string | null) => void;
 	/**
 	 * App-surface threads kept in memory so closing and reopening Ask Ryu (which
-	 * unmounts the panel) resumes them. Surface turns are `persist: false` — they
-	 * carry the app's injected instructions — so they are never written to Core
+	 * unmounts the panel) resumes them. Surface turns are `persist: false` (they
+	 * carry the app's injected instructions), so they are never written to Core
 	 * history; this is the only place they live, and only until the app quits.
 	 */
 	surfaceThreads: Record<string, UIMessage[]>;
@@ -282,7 +282,7 @@ interface AssistantState {
 
 /** Flatten the per-owner slices into the single list every reader consumes.
  *  Publish order is preserved so the page's own context leads and later
- *  publishers append — stable across re-publishes of an existing owner. */
+ *  publishers append, stable across re-publishes of an existing owner. */
 function flatten(slices: ContextSlice[]): PageContextItem[] {
 	return slices.flatMap((s) => s.items);
 }
@@ -388,7 +388,7 @@ export const useAssistantStore = create<AssistantState>((set) => ({
 		}),
 	removePageContext: (id) =>
 		set((s) => {
-			// Removing a chip removes it from whichever publisher contributed it —
+			// Removing a chip removes it from whichever publisher contributed it:
 			// the user's "not this" is about the item, not about who published it.
 			const contextOwners = s.contextOwners
 				.map((o) => ({ ...o, items: o.items.filter((c) => c.id !== id) }))
@@ -428,7 +428,7 @@ export const useAssistantStore = create<AssistantState>((set) => ({
 				return {};
 			}
 			// A takeover that opened the panel closes it again on the way out. One
-			// that never opened it leaves it exactly as the user left it — closing a
+			// that never opened it leaves it exactly as the user left it. Closing a
 			// panel the user opened themselves, because some app's page unmounted,
 			// is the same intrusion as force-opening it.
 			return s.builder.dock === false

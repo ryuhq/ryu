@@ -2,8 +2,8 @@
 //!
 //! Layout under the configured key prefix `P` and namespace `N`:
 //!
-//! - `P:N:rec:<id>` — the record, a JSON string;
-//! - `P:N:ids` — a set of the namespace's ids, for `list`.
+//! - `P:N:rec:<id>`: the record, a JSON string;
+//! - `P:N:ids`, a set of the namespace's ids, for `list`.
 //!
 //! `put` and `delete` update both keys inside one `MULTI`/`EXEC`, so the index
 //! never disagrees with the records. Records carry no TTL. Durability is the

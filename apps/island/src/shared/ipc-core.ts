@@ -10,7 +10,7 @@ import type { IslandIpcValue } from "./ipc.ts";
 /**
  * An AI SDK v6 file part (image attachment). Core's chat-stream adapter reads
  * `parts` for any `type: "file"` with an `image/*` `mediaType` and forwards the
- * base64 from the data `url` to the model — the same shape the desktop composer
+ * base64 from the data `url` to the model, the same shape the desktop composer
  * sends. Non-image files are not wired (the default island agent has no file
  * tools), so the attach action only stages images.
  */
@@ -51,7 +51,7 @@ export interface IslandAttachment {
  * A message on the streaming chat request. Deliberately WIDER than
  * {@link CoreChatMessage}: `/api/chat/stream` takes the full AI SDK `UIMessage`,
  * and the island now posts back the entire message history the chat runtime
- * holds — including assistant turns whose `parts` carry tool calls and results.
+ * holds, including assistant turns whose `parts` carry tool calls and results.
  * Narrowing those to `{role, content}` would erase every prior tool call from
  * the model's view of the conversation on the second turn.
  *
@@ -136,7 +136,7 @@ export interface ErrorPart {
 }
 /**
  * An out-of-band note from a Core server-side turn-hook (goal/proof/double-check).
- * Streamed as an EXTRA SSE frame in the same response — never assistant history —
+ * Streamed as an EXTRA SSE frame in the same response, never assistant history,
  * so the island renders it as a distinct system note, not a chat bubble.
  */
 export interface PluginNotePart {

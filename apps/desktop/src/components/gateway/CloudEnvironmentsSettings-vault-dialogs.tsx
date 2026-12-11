@@ -145,7 +145,7 @@ export function VaultDialog({
 							/>
 						</div>
 					) : null}
-					<details>
+					<details className="motion-details">
 						<summary className="cursor-pointer text-sm">
 							Paste .env entries
 						</summary>

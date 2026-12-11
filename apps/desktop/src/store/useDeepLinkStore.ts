@@ -4,7 +4,7 @@ import { create } from "zustand";
 // A pending `ryu://` deep-link intent, handed from the Tauri event listener to
 // the confirm dialog. A monotonic `nonce` makes each request distinct so the
 // dialog re-opens even when the same link fires twice (the consumer reacts to
-// the value changing, not to a one-time mount — `/models` is a singleton tab
+// the value changing, not to a one-time mount, `/models` is a singleton tab
 // that may already be mounted when the link arrives).
 export interface PendingDeepLink {
 	intent: DeepLinkIntent;

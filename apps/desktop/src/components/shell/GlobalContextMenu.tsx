@@ -75,7 +75,7 @@ interface GlobalContextMenuProps {
 /**
  * App-wide right-click menu. Replaces the WebView/Tauri native menu (Inspect,
  * Reload, etc.) with Electron-style Edit / View / App actions. Nested
- * ContextMenus (sidebar chats, tabs, …) still win — Base UI stops propagation
+ * ContextMenus (sidebar chats, tabs, …) still win, Base UI stops propagation
  * on their triggers.
  */
 export function GlobalContextMenu({ children }: GlobalContextMenuProps) {
@@ -91,7 +91,7 @@ export function GlobalContextMenu({ children }: GlobalContextMenuProps) {
 	);
 
 	// Kill the WebView2 / WKWebView native context menu everywhere. Nested
-	// Base UI menus still open — they receive the event after capture and call
+	// Base UI menus still open, they receive the event after capture and call
 	// stopPropagation so this shell menu does not also open.
 	useEffect(() => {
 		const killNative = (event: MouseEvent) => {
@@ -187,7 +187,7 @@ export function GlobalContextMenu({ children }: GlobalContextMenuProps) {
 	};
 
 	// Real OS fullscreen (Electron's View → Toggle Full Screen), not a zoom or a
-	// DOM overlay — see lib/fullscreen.ts for why it goes through a command.
+	// DOM overlay, see lib/fullscreen.ts for why it goes through a command.
 	const handleToggleFullscreen = async () => {
 		try {
 			await toggleFullscreen();

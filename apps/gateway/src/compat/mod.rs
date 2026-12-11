@@ -16,7 +16,7 @@
 //!
 //! Lossiness policy: translate what a client needs to interoperate (text, roles,
 //! tool definitions, tool calls, token counts, stop reasons). Anything a format
-//! cannot represent is DROPPED — never guessed — and exotic blocks are passed
+//! cannot represent is DROPPED (never guessed) and exotic blocks are passed
 //! through verbatim where a native field exists (mirroring the outbound
 //! providers' `ryu_content_blocks` convention).
 

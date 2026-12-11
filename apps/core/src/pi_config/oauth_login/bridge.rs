@@ -36,7 +36,7 @@ const JS_RUNTIMES: [&str; 2] = ["node", "bun"];
 /// A bare `PATH` scan for the literal name is not enough, and got this wrong in
 /// both directions:
 /// - on Windows the interpreter is `node.exe` / `bun.exe`, so probing
-///   `<dir>/node` matched nothing on every Windows host — a user with Node
+///   `<dir>/node` matched nothing on every Windows host, a user with Node
 ///   installed was told to install Node, and the login 400'd before it started.
 ///   [`crate::sidecar::manifest_sidecar::which_on_path`] already knows the
 ///   extension rule (and why `Command::new` cannot spawn a bare `.cmd`), so this
@@ -47,7 +47,7 @@ const JS_RUNTIMES: [&str; 2] = ["node", "bun"];
 ///   prefixes are probed explicitly, mirroring
 ///   `skills_catalog::from_source::install_from_source`.
 ///
-/// PATH still wins over the well-known prefixes — a user who put a specific
+/// PATH still wins over the well-known prefixes, a user who put a specific
 /// runtime on their PATH meant it.
 pub(super) fn js_runtime() -> Option<std::path::PathBuf> {
     for candidate in JS_RUNTIMES {

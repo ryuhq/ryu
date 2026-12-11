@@ -32,14 +32,14 @@ function ModalityRowDescription({
 	const tl = useLiteralMessages();
 	if (!mapping) {
 		// An unmapped modality is not an empty setting, it is an explicit
-		// fallback — say so. This is also the gateway's own vocabulary:
+		// fallback, say so. This is also the gateway's own vocabulary:
 		// `GET /v1/modalities` reports `"provider": "default"` for exactly this
 		// state (apps/gateway/src/api/multimodal.rs).
 		//
 		// Deliberately NOT "falls back to <default_provider>" full stop. Step 3 of
 		// `route_modality` is ordinary MODEL routing, and `RoutingTables::route`
 		// tries the exact model map, then the longest user prefix, then the
-		// built-in prefix table, and only then `default_provider` — so an unmapped
+		// built-in prefix table, and only then `default_provider`, so an unmapped
 		// image request for `dall-e-3` can land on a built-in prefix rule and never
 		// reach the default at all. Naming the default as the destination would be
 		// wrong for exactly the requests most likely to hit this row.
@@ -56,7 +56,7 @@ function ModalityRowDescription({
 	// card receives `health?.providers ?? []`, so a health query that is still in
 	// flight or that failed is indistinguishable from a gateway with no providers.
 	// Flagging on that would put "not configured on this node" under a perfectly
-	// good mapping every time the dialog opens — the same false-alarm shape the
+	// good mapping every time the dialog opens, the same false-alarm shape the
 	// `served === null` gate exists to prevent one level up.
 	const unavailable =
 		configuredProviders.length > 0 &&
@@ -79,7 +79,7 @@ function ModalityRowDescription({
  * The six modality rows. Extracted from {@link RoutingCard} so each editor in
  * that card stays independently readable, and because the row list comes from
  * `MODALITIES` (the Rust enum's wire form) rather than from whatever happens to
- * be configured — an UNMAPPED modality has to be visible to state what it falls
+ * be configured, an UNMAPPED modality has to be visible to state what it falls
  * back to.
  *
  * `served` is the load-bearing prop; see `routingViewIncludesModalityMap`. When

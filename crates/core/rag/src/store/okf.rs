@@ -9,7 +9,7 @@ impl RetrievalStore {
     /// Each concept's body is chunked, embedded via the store's configured
     /// embedder (reusing the same path as [`index_chunk`](Self::index_chunk)),
     /// and indexed as `Space`-source chunks scoped to a synthetic space whose id
-    /// is `bundle_id` — so the existing `space_ids` retrieval filter can target a
+    /// is `bundle_id`, so the existing `space_ids` retrieval filter can target a
     /// single bundle. Alongside each chunk a row is written to `okf_chunks` with
     /// the filterable metadata `{ okf_type, tags, resource, source_bundle_id,
     /// concept_path }` plus the concept's cross-links (preserved as edges for
@@ -18,12 +18,12 @@ impl RetrievalStore {
     /// **Idempotent on `concept_path`**: the call first removes any previously
     /// ingested chunks for `bundle_id` (via [`remove_okf_bundle`](Self::remove_okf_bundle)),
     /// then re-inserts. Re-ingesting an updated bundle therefore replaces stale
-    /// chunks and drops concepts that no longer exist — no orphans accumulate.
+    /// chunks and drops concepts that no longer exist, no orphans accumulate.
     ///
     /// `org_id` is the installing node's registered org (`None` on an unbound
     /// node). OKF content has no single user owner, so every chunk is stamped
     /// `owner_user_id = NULL`, `owner_org_id = org_id`, `visibility = "org"` when
-    /// bound — an EXPLICIT shared stamp `space_tenancy_allows` recognizes, rather
+    /// bound, an EXPLICIT shared stamp `space_tenancy_allows` recognizes, rather
     /// than relying on a bare-unowned chunk being treated as shared (that fallback
     /// is fail-closed on a bound node; see the predicate's doc comment). `None`
     /// leaves the chunk fully unattributed, matching the unbound no-op.

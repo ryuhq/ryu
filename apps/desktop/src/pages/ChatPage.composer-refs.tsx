@@ -122,7 +122,7 @@ export function useChatComposerRefs({
 	// The "check my balance every time I send" half of the threshold fallback.
 	// Bound to the turn LIFECYCLE rather than the submit handler: a send can land
 	// through three paths here (direct, queued, blocked-retry), and the spend a
-	// rule tests only exists once the turn has actually run — so re-asking as the
+	// rule tests only exists once the turn has actually run, so re-asking as the
 	// stream settles back to `ready` is both simpler and more accurate than
 	// firing at keystroke time. Cache-backed in Core, so this is not a vendor
 	// round-trip per message.
@@ -206,7 +206,7 @@ export function useChatComposerRefs({
 		// InputBar picks it up without re-rendering on every advice refetch.
 		infoBar: replyThreadInfoBar ?? composerInfoBar,
 		// In the merged agent view the composer must say which thread a send joins
-		// — the transcript above it spans several. Sits ahead of the shared
+		// the transcript above it spans several. Sits ahead of the shared
 		// agent/model controls so it reads as the destination, not a setting.
 		left: mergedAgentId ? (
 			<>
@@ -271,7 +271,7 @@ export function useChatComposerRefs({
 	// like the ACP approval/config sections do.
 	//
 	// This ref feeds the composer's KEYBOARD SHORTCUTS, so it must stay the full
-	// list — `firstExtraConfigSection` cycles the first non-agent/model/approval
+	// list, `firstExtraConfigSection` cycles the first non-agent/model/approval
 	// section, and handing it the trigger-narrowed list would repoint that shortcut
 	// at a different setting than the one the popover shows.
 	const composerSectionsRef =
@@ -288,7 +288,7 @@ export function useChatComposerRefs({
 	// project ▸ branch ▸ worktree strip moves
 	// out of the composer and into the floating Pinned summary card (top-right), so
 	// the composer footer stays clean during a chat. In Code, a
-	// fresh draft keeps the strip in the composer — the natural place to pick a
+	// fresh draft keeps the strip in the composer, the natural place to pick a
 	// project first.
 	const workspaceBarRef = useRef<ReactNode>(null);
 	workspaceBarRef.current =
@@ -310,7 +310,7 @@ export function useChatComposerRefs({
 		);
 
 	// Live queue state for the InputBar's queue bar. Held in a ref (assigned every
-	// render) so the slot component identity stays stable — see the note on
+	// render) so the slot component identity stays stable, see the note on
 	// composerControlsRef above.
 	const queueBarRef = useRef<QueueBarProps>({
 		items: [],
@@ -340,7 +340,7 @@ export function useChatComposerRefs({
 	// chip uses `active` (goal set and not yet achieved); the bar shows whenever a
 	// goal exists (including the achieved state) or a draft is open.
 	// Generic plugin-contributed composer toggles, mapped to the "+" dropdown rows.
-	// Every `toggle` composer control (double-check included — it is now a plain
+	// Every `toggle` composer control (double-check included, it is now a plain
 	// plugin contribution, no special-case) renders through this one generic loop
 	// and merges into `plugin_flags` uniformly. Held in a ref (read by the memoized
 	// InputBar slot) so a toggle re-renders the composer without rebuilding the slot.
@@ -388,8 +388,8 @@ export function useChatComposerRefs({
 	// Temporary chat toggle, now a row in the composer "+" dropdown rather
 	// than a standalone toolbar button. Held in a ref (assigned every render) so
 	// the memoized InputBar slot stays stable. Only offered on the new-chat surface
-	// (no rendered messages) — an existing conversation can't retroactively become
-	// temporary — but it stays available during an active temporary chat so the user
+	// (no rendered messages), an existing conversation can't retroactively become
+	// temporary, but it stays available during an active temporary chat so the user
 	// can see and exit the temporary state. `undefined` hides the row entirely.
 	const ghostControlsRef = useRef<GhostControls | undefined>(undefined);
 	ghostControlsRef.current =

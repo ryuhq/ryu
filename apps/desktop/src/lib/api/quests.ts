@@ -3,8 +3,6 @@ import {
 	type GatewayJsonValue,
 	gatewayJsonValueSchema,
 } from "./gateway-json-contracts.ts";
-// apps/desktop/src/lib/api/quests.ts
-//
 // Typed client for the Core quests API (`/api/quests/*`): the auto-detecting
 // todo list. Field names are snake_case to match Core's serde shapes exactly.
 // The event SSE stream uses fetch + ReadableStream (not EventSource) so the

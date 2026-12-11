@@ -345,7 +345,7 @@ export function useAppearanceThemeState() {
 
 	const resetAppearanceDefaults = () => {
 		pendingCustomPresetIds.current = { light: null, dark: null };
-		// Registry owns every appearance preference — adding a setting means
+		// Registry owns every appearance preference, adding a setting means
 		// registering it in appearance-settings.ts, not extending this list.
 		resetAppearanceSettings();
 

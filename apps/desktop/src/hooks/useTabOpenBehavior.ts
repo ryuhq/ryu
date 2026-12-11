@@ -33,6 +33,6 @@ export function useTabOpenBehavior(): TabOpenBehavior {
 export function setTabOpenBehavior(behavior: TabOpenBehavior) {
 	localStorage.setItem(KEY, behavior);
 	// Same-document listeners don't get the native `storage` event, so broadcast
-	// one ourselves — every useTabOpenBehavior() consumer re-reads on this.
+	// one ourselves, every useTabOpenBehavior() consumer re-reads on this.
 	announceLocalStorageChange(KEY);
 }

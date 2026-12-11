@@ -32,7 +32,7 @@ import { PROVIDER_LABELS } from "./model-mapping-dialog.tsx";
  *
  * `PROVIDER_LABELS` is `Record<ProviderKind, string>`, and `ProviderKind` covers
  * only the chat-capable passthroughs. The media providers registered in
- * `apps/gateway/src/providers/mod.rs` — `modal`, `replicate`, `fal` — plus the
+ * `apps/gateway/src/providers/mod.rs` (`modal`, `replicate`, `fal`) plus the
  * `classify` tier alias are NOT in that union, so the model-map editor's
  * `configuredProviders.filter((p) => p in PROVIDER_LABELS)` drops them. Reusing
  * that filtered list here would have left the modality editor unable to select
@@ -45,8 +45,8 @@ import { PROVIDER_LABELS } from "./model-mapping-dialog.tsx";
  * `available_providers()` reports. One visible consequence is `classify`, which
  * IS registered on every Core-spawned gateway (Core publishes
  * `RYU_CLASSIFY_LLM_URL` unconditionally) and so appears in this dropdown while
- * the model-map dropdown hides it. Offering it is honest — the gateway would
- * accept it — and hardcoding a media-only allowlist here is exactly the closed
+ * the model-map dropdown hides it. Offering it is honest, the gateway would
+ * accept it, and hardcoding a media-only allowlist here is exactly the closed
  * list that broke `fal`/`replicate`/`modal` in the first place.
  */
 const MODALITY_PROVIDER_LABELS = new Map<string, string>(
@@ -61,7 +61,7 @@ const MODALITY_PROVIDER_LABELS = new Map<string, string>(
 		// OpenAI / Anthropic impls (`register_as` in `apps/gateway/src/providers/mod.rs`),
 		// so they carry their own ids and belong here like any other selectable
 		// provider. They are named for what an operator configured, not for the impl
-		// underneath — an operator who set up a segregated Bedrock pool must not see
+		// underneath, an operator who set up a segregated Bedrock pool must not see
 		// it presented as "Anthropic".
 		cloudflare: "Cloudflare Workers AI",
 		bedrock: "Amazon Bedrock",
@@ -127,8 +127,8 @@ interface ModalityMappingFormState {
 
 /**
  * Add/edit dialog for one modality row. Deliberately the same shape as
- * {@link ModelMappingDialog} — provider select, optional model override,
- * validate-on-save, inline error — so the two editors in this card read as one
+ * {@link ModelMappingDialog}, provider select, optional model override,
+ * validate-on-save, inline error, so the two editors in this card read as one
  * mechanism. Only the two differences the wire format forces: the modality is
  * fixed (it is the map KEY, not a free-text field), and `providers` is
  * `string[]` because `ModalityMapping.provider` is an open `ProviderId`.

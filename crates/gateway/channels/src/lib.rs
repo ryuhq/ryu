@@ -7,8 +7,8 @@
 //!
 //! An adapter owns exactly two things: its **transport** (long-poll loop, webhook
 //! receiver, socket) and its **platform verbs** (how to send text, show a typing
-//! indicator, attach a file). Everything between those two — the access gate, the
-//! media round trip, the Core call, the reply delivery — is shared and lives in
+//! indicator, attach a file). Everything between those two, the access gate, the
+//! media round trip, the Core call, the reply delivery, is shared and lives in
 //! [`handle_turn`]. Adding a channel therefore means implementing [`Channel`] and
 //! nothing else; it does not mean re-deriving how pairing works or how a voice
 //! note is transcribed.
@@ -21,7 +21,7 @@
 //!
 //! # Capabilities
 //!
-//! Platforms differ enormously in what they can express — Telegram has forum
+//! Platforms differ enormously in what they can express, Telegram has forum
 //! topics, rich-text documents and streaming drafts; WhatsApp has none of those.
 //! Rather than lowest-common-denominator everything, each adapter declares a
 //! [`ChannelCaps`] and the shared path uses the best available verb, falling back
@@ -34,7 +34,7 @@
 //! DM sender is answered with a one-time code that an operator must approve, and
 //! groups are allowlisted. The legacy flat env allowlist
 //! (`RYU_CHANNEL_ALLOWED_USERS[_<PLATFORM>]`, `RYU_CHANNEL_ALLOW_ALL`) still
-//! configures that policy — see [`policy_from_env`].
+//! configures that policy, see [`policy_from_env`].
 
 pub mod approvals;
 pub mod bluebubbles;
@@ -115,8 +115,8 @@ pub struct ChannelCaps {
 #[derive(Debug, Clone, Default)]
 pub struct InboundMessage {
     /// Opaque identifier of the conversation to reply to, and the Core
-    /// `conversation_id`. Threaded platforms pack the thread into it — see
-    /// [`pack_thread`] — so each thread keeps its own history.
+    /// `conversation_id`. Threaded platforms pack the thread into it, see
+    /// [`pack_thread`], so each thread keeps its own history.
     pub chat_id: String,
     /// Stable room id used for group authorization when `chat_id` contains a
     /// provider-specific thread/conversation key. Reply verbs continue to use
@@ -146,7 +146,7 @@ pub struct InboundMessage {
 }
 
 impl InboundMessage {
-    /// A plain text message with no media — the common case, and what the older
+    /// A plain text message with no media, the common case, and what the older
     /// two-field struct literal used to express.
     pub fn text(chat_id: impl Into<String>, text: impl Into<String>) -> Self {
         Self {

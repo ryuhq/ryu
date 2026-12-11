@@ -26,7 +26,7 @@ pub(in crate::server) fn render_stream_event(event: &DeviceUiEvent) -> Vec<u8> {
     }
 }
 
-/// `GET /api/device-tools/stream` — signed with method `GET`, the route
+/// `GET /api/device-tools/stream`: signed with method `GET`, the route
 /// template and the SHA-256 of an empty body. Hold it only while Ryu is in the
 /// foreground. Refused while the flag is off.
 #[utoipa::path(get, path = "/api/device-tools/stream", tag = "Device tools",

@@ -13,7 +13,7 @@
 //! `<data-root>/<identifier>` (macOS `~/Library/Application Support`, Windows
 //! `%APPDATA%`, Linux `$XDG_DATA_HOME`), so both paths resolve from `dirs`
 //! without an `AppHandle`. Doing it here removes the race against the webview,
-//! which starts loading — and can call `load("auth.bin")` — while `setup` is
+//! which starts loading, and can call `load("auth.bin")`, while `setup` is
 //! still running.
 //!
 //! Three rules make a crash mid-migration harmless:
@@ -30,7 +30,7 @@
 //!     entry is present; a partial destination is not mistaken for success.
 //!
 //! What this deliberately does NOT carry:
-//!   * Keychain secrets — those are keyed by service `ryu` + account, not by the
+//!   * Keychain secrets: those are keyed by service `ryu` + account, not by the
 //!     bundle identifier, so they survive the rename untouched (`secrets.rs`).
 //!   * macOS TCC grants (Accessibility, Screen Recording). Those are bound to the
 //!     bundle id *and* the code signature and cannot be migrated by any means;
@@ -42,7 +42,7 @@ use std::path::{Path, PathBuf};
 const MIGRATION_COMPLETE_MARKER: &str = ".identifier-migration-complete";
 
 /// The pre-rename release identifier. Kept as a constant (not derived) because
-/// it is frozen history — it must never track a future rename.
+/// it is frozen history, it must never track a future rename.
 pub const LEGACY_RELEASE_IDENTIFIER: &str = "dev.ryu.desktop";
 
 /// The pre-rename dev-variant identifier (`tauri.dev.conf.json`).

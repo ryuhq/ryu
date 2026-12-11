@@ -1,8 +1,8 @@
 //! Suppress the console window that Windows attaches to spawned child processes.
 //!
 //! The desktop shell itself is a GUI binary (`windows_subsystem = "windows"` in
-//! `main.rs`), but every CONSOLE-subsystem child it spawns — the Ryu Core
-//! sidecar, `ryu-core data-path …`, `taskkill`, `nvidia-smi` — pops its own
+//! `main.rs`), but every CONSOLE-subsystem child it spawns, the Ryu Core
+//! sidecar, `ryu-core data-path …`, `taskkill`, `nvidia-smi`, pops its own
 //! black command-prompt window, and the long-lived ones (Core) keep theirs open
 //! for the whole session. `CREATE_NO_WINDOW` spawns the child with no console;
 //! on non-Windows it is a no-op.

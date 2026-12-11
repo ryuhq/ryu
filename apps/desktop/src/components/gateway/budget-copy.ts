@@ -81,7 +81,7 @@ export const ALERT_TIER_DESCRIPTIONS = {
 	email: "Email recipients only (instead of the fan-out channels)",
 } satisfies Record<GatewayAlertTier, string>;
 
-/** `Label — clause` options, ascending in severity. */
+/** `Label: clause` options, ascending in severity. */
 export const ALERT_TIER_OPTIONS: {
 	value: GatewayAlertTier;
 	label: string;

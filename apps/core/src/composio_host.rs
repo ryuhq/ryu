@@ -1,9 +1,9 @@
 //! Core's implementation of the extracted [`ryu_composio::ComposioHost`] seam.
 //!
-//! The `ryu-composio` crate owns the whole composio surface — key resolution,
+//! The `ryu-composio` crate owns the whole composio surface, key resolution,
 //! catalog/connect HTTP, the trigger-subscription store, poll, HMAC webhook
-//! verification, and action execution. What it cannot own — because they are the
-//! orchestration kernel that stays in Core — are the two run fan-outs a matched
+//! verification, and action execution. What it cannot own, because they are the
+//! orchestration kernel that stays in Core, are the two run fan-outs a matched
 //! trigger fires: seeding + starting a *workflow* run (`crate::workflow`), and
 //! dispatching an *agent* run (`crate::sidecar::agent_runner`). This shim holds
 //! exactly those two functions plus the [`ryu_composio::ComposioHost`] adapter
@@ -11,7 +11,7 @@
 //! via [`ryu_composio::set_global_host`].
 //!
 //! Placement (CLAUDE.md §1): "what runs" (start a workflow / an agent) is Core.
-//! No composio *decision* lives here — this is pure workflow/agent-engine glue,
+//! No composio *decision* lives here, this is pure workflow/agent-engine glue,
 //! which is why it is kernel, not the extracted capability.
 //!
 //! Precedent: `apps/core/src/webhook_ingress_host.rs` (`CoreWebhookIngressHost`).
@@ -131,7 +131,7 @@ async fn publish_connect_suggestion_for_event(
 /// Implementation note: this seeds state by pre-saving a fresh `WorkflowRun`
 /// with `state["trigger"]` set, then calling `run_workflow` with that same
 /// `run_id`. It relies on `run_workflow_inner` loading the existing run when the
-/// workflow id matches and never clearing `run.state` — keep that path intact.
+/// workflow id matches and never clearing `run.state`, keep that path intact.
 pub async fn run_workflow_for_trigger(workflow_id: &str, payload_json: &str) -> Result<String> {
     let (workflow, run_id) = seed_trigger_run(workflow_id, payload_json)?;
     crate::workflow::executor::run_workflow(&workflow, Default::default(), run_id.clone())
@@ -194,7 +194,7 @@ fn seed_trigger_run(
 ///
 /// Routes through the global agent runner so the *configured* agent handles the
 /// event via the real chat path (its engine binding, gateway routing, tools,
-/// persona) — fixing the prior bug where the ephemeral Prompt-node workflow
+/// persona), fixing the prior bug where the ephemeral Prompt-node workflow
 /// ignored `agent_id`. Falls back to that ephemeral workflow when no runner is
 /// published (headless/tests); that path now also routes the agent correctly.
 pub async fn run_agent(agent_id: &str, prompt: &str) -> Result<String> {
@@ -431,7 +431,7 @@ pub async fn run_connect_target(
     }
 }
 
-/// Core's `ComposioHost` — the kernel side of the composio trigger fan-out seam.
+/// Core's `ComposioHost`: the kernel side of the composio trigger fan-out seam.
 pub struct CoreComposioHost;
 
 #[async_trait]

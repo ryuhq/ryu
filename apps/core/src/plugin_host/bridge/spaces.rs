@@ -4,7 +4,7 @@
 use super::*;
 
 impl PluginHookBridge {
-    /// `host.spaces_*` — a full-page Companion app OWNS Space documents: created in
+    /// `host.spaces_*`: a full-page Companion app OWNS Space documents: created in
     /// the `documents` table, search-embedded, `[[backlinked]]`, versioned, and
     /// Space-routed, exactly like a built-in page/database/whiteboard. Every doc an
     /// app touches carries `kind = "app:<plugin_id>"`, and the store enforces that
@@ -178,7 +178,7 @@ impl PluginHookBridge {
         }
 
         match method {
-            // `host.spaces.ensureSpace({ name, description? })` — resolve a Space by
+            // `host.spaces.ensureSpace({ name, description? })`, resolve a Space by
             // NAME, creating it if absent, and return its id.
             //
             // Without this the rest of this facade is unreachable from a turn hook:

@@ -9,7 +9,7 @@ import styles from "./tools.module.css";
 // source of truth, so editing this block changes the real desktop too.
 //
 // Local UI state (the add-server dialog, each tool row's expand/args/result)
-// stays inside this component — it is plain UI state, not app/backend/Tauri
+// stays inside this component, it is plain UI state, not app/backend/Tauri
 // state. Everything that needs the backend (servers, tools, agents, calling a
 // tool, creating a server) is passed in as props.
 

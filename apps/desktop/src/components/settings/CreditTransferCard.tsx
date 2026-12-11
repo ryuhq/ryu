@@ -53,13 +53,13 @@ import {
  *
  * THE OTHER HALF OF THE PERSONAL-ORG RULE. Referral rewards are paid into the
  * earner's PERSONAL workspace and nowhere else, so that a payout firing weeks
- * later can never land in whichever org happened to be active — which for a
+ * later can never land in whichever org happened to be active, which for a
  * contractor may be a client's. That default is only defensible because the
  * money can then be moved here, which is why this card lives on the Credits tab
  * and why the Referrals tab points at it by name.
  *
  * Grants move WHOLE. A grant is a pool-restricted row with its own expiry, and
- * splitting one would mean two rows sharing a pool, an expiry and a remainder —
+ * splitting one would mean two rows sharing a pool, an expiry and a remainder,
  * so the list below is checkboxes, not amount fields. Only the fungible top-up
  * balance takes a free-form number.
  *
@@ -131,7 +131,7 @@ function ScopedCreditTransferCard({
 		queryFn: () => fetchTransferable(sourceOrgId, sessionToken),
 		// The source is part of the key: the server answers "what does THIS org
 		// hold", so a cache keyed only on the route would show the previous
-		// workspace's grants for a beat after switching — long enough to tick one.
+		// workspace's grants for a beat after switching, long enough to tick one.
 		queryKey: [...TRANSFERABLE_KEY, scope, sourceOrgId ?? "default"],
 	});
 
@@ -323,7 +323,7 @@ function ScopedCreditTransferCard({
 								// A CLEAR IS IGNORED, not written through. Null would refetch
 								// under the default key, the server would answer with the
 								// personal workspace, and the adopt-once effect would write
-								// that back — so clearing the field would silently snap the
+								// that back, so clearing the field would silently snap the
 								// source to personal instead of leaving it where the user put
 								// it. Keeping the last real choice is the honest behaviour.
 								if (!value) {
@@ -380,7 +380,7 @@ function ScopedCreditTransferCard({
 				) : null}
 
 				{grants.length > 0 ? (
-					// Each row moves whole — see the note at the top of this file.
+					// Each row moves whole, see the note at the top of this file.
 					<SettingsGroup>
 						{grants.map((grant) => {
 							const expiry = formatExpiry(grant.expiresAt);

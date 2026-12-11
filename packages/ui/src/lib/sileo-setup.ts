@@ -12,22 +12,22 @@ import { type SileoOptions, sileo } from "sileo";
 const COLLAPSE_AT_END_OF_LIFE = Number.MAX_SAFE_INTEGER;
 
 // The mounted Toaster sets sileo's GLOBAL `store.options`, which every toast
-// merges over — including the ~40 call sites that import `sileo` directly and
+// merges over, including the ~40 call sites that import `sileo` directly and
 // bypass the `toast` wrapper in components/sileo.tsx. So this is the one place
 // we can force sane timing for ALL toasts at once:
-//   - `duration: 6000` — a readable 6s lifetime.
-//   - `autopilot` — sileo's default collapses the toast 2s BEFORE it is
+//   - `duration: 6000`: a readable 6s lifetime.
+//   - `autopilot`: sileo's default collapses the toast 2s BEFORE it is
 //     dismissed, which reads as if it vanished early. We keep auto-expand (it is
 //     the only thing that reveals a toast's `description` without a hover) but
 //     push the collapse to the end of life, so a toast stays open the whole time
-//     it is on screen. Turning autopilot off entirely — the previous fix — hid
+//     it is on screen. Turning autopilot off entirely (the previous fix) hid
 //     every description behind a hover.
 // Caller-supplied `options` still win via the spread.
 //
 // Deliberately NO `fill` override: sileo pairs its default fills with its own
 // per-theme text colors (dark mode = light `#f2f2f2` surface + black text, light
 // mode = dark `#1a1a1a` surface + white text). Overriding `fill` to `--muted`
-// used to break that pairing — black text on a dark surface — and cost a
+// used to break that pairing (black text on a dark surface) and cost a
 // dependency patch + a CSS cascade fight to undo. Leave the fill alone.
 export const DEFAULT_TOASTER_OPTIONS = {
 	autopilot: { collapse: COLLAPSE_AT_END_OF_LIFE, expand: 150 },
@@ -41,7 +41,7 @@ export type ToastOptions = SileoOptions & { id?: string };
 type RawToast = (opts: SileoOptions) => string;
 
 // sileo defaults every id-less toast to the shared id "sileo-default", so two
-// toasts fired in succession collapse into one slot — the second REPLACES the
+// toasts fired in succession collapse into one slot, the second REPLACES the
 // first, which is why a toast could flash for a moment and vanish before it was
 // readable. We give each toast a CONTENT-derived id instead, which fixes both
 // failure modes:
@@ -64,7 +64,7 @@ const toastContentId = (base: ToastOptions) => {
 // "Signing in...") and then a terminal `success`/`error`, and they never dismiss
 // anything: they rely on every step landing in ONE slot so each step replaces the
 // previous and the terminal toast (which has a real duration) retires it. Give
-// those steps content ids and each becomes its own never-expiring toast — the
+// those steps content ids and each becomes its own never-expiring toast, the
 // stack of stuck spinners on the web login. So progress toasts share a single
 // slot, and the next terminal toast takes that slot over, exactly as the flows
 // (and sileo's own `promise` helper) assume.
@@ -72,7 +72,7 @@ const PROGRESS_ID = "ryu-toast-progress";
 let progressSlotLive = false;
 
 const withSlotId = (base: ToastOptions, isProgress: boolean): ToastOptions => {
-	// The caller named the slot (e.g. to update one specific toast) — respect it.
+	// The caller named the slot (e.g. to update one specific toast), respect it.
 	if (base.id !== undefined) {
 		return base;
 	}
@@ -91,7 +91,7 @@ const withSlotId = (base: ToastOptions, isProgress: boolean): ToastOptions => {
 // ~40 call sites import `sileo` directly from "sileo" and never pass an id, so
 // they all share the lib's "sileo-default" slot. That shared slot is why "press
 // Update and nothing happens": a flow that shows a progress toast, dismisses it,
-// and immediately fires an error toast reuses ONE id — the dismiss races the new
+// and immediately fires an error toast reuses ONE id, the dismiss races the new
 // toast and swallows it. Patching the shared instance here (this module is
 // loaded once, with the mounted Toaster) gives every direct caller the same slot
 // rules as the `toast` wrapper in components/sileo.tsx, without touching 40

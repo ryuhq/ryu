@@ -108,6 +108,8 @@
     "./font-fallbacks.css": "./src/styles/font-fallbacks.css",
     "./companion-theme.css": "./src/styles/companion-theme.css",
     "./app-ui.css": "./src/styles/app-ui.css",
+    "./springs.css": "./src/styles/springs.css",
+    "./fold-outs.css": "./src/styles/fold-outs.css",
     "./hooks/use-hover-capable": "./src/hooks/use-hover-capable.ts",
     "./lib/app-icon-tile": "./src/lib/app-icon-tile.ts",
     "./lib/ease": "./src/lib/ease.ts",

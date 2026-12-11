@@ -1,7 +1,7 @@
 import { useProviderCatalog } from "@/src/hooks/provider-query-scope.ts";
 // apps/desktop/src/components/settings/shared/SideModelPicker.tsx
 //
-// Shared "model + effort" picker for side models — used by the double-check
+// Shared "model + effort" picker for side models, used by the double-check
 // reviewer, the goal judge, meetings and chat-rename settings. The model field
 // is the SAME universal provider→model picker the chat composer and plugin
 // settings use (`AgentModelPickerField`), so every surface gets one consistent

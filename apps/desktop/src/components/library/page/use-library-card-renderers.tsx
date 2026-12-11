@@ -36,7 +36,7 @@ export function useLibraryCardRenderers({
 	// a function rather than the rows.
 	const contributedRowsFor = useLibraryContributedRows();
 
-	/** The right-click rows for one card — the same set on every surface the
+	/** The right-click rows for one card, the same set on every surface the
 	 *  Library renders (shared card, Spaces shelf, Agents badge wall). */
 	const menuFor = (item: LibraryItem) => (
 		<LibraryItemMenuContent

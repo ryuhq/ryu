@@ -2,7 +2,7 @@
 //
 // Exchanges the desktop's control-plane (Better-Auth) SESSION token for a Core
 // user-identity JWT, so a realtime room join can prove WHO the human is (Core
-// verifies the JWT offline against the control plane's JWKS — see
+// verifies the JWT offline against the control plane's JWKS, see
 // apps/core/src/identity_verify). The session token feeds `Authorization:
 // Bearer` exactly like the marketplace buyer/credits clients; the JWT is the
 // short-lived, JWKS-verifiable token that rides `?jwt=` on the realtime ws URL.
@@ -118,7 +118,7 @@ const jwtTokenResponseSchema = z.object({ token: z.string() });
 /**
  * Decode a JWT payload (the middle segment is base64url-encoded JSON) without a
  * crypto library. Returns `null` when the token is malformed. This is NOT a
- * verification — it only reads claims a trusted caller already minted; Core
+ * verification, it only reads claims a trusted caller already minted; Core
  * re-verifies the signature offline.
  */
 function readJwtClaims(token: string) {
@@ -238,7 +238,7 @@ export async function getRealtimeJwt(): Promise<string | null> {
 }
 
 /**
- * The current human's stable Core user id (the JWT `id`/`sub` claim — the exact
+ * The current human's stable Core user id (the JWT `id`/`sub` claim, the exact
  * value Core stamps as a message's `author_user_id`). Mints/refreshes the JWT as
  * needed, then decodes its subject. Returns `null` when signed out (anonymous).
  *

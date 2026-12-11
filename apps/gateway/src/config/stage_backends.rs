@@ -4,7 +4,7 @@ use super::*;
 
 /// The default active-backend id for every inverted pipeline stage: the built-in
 /// in-process implementation, registered under `"builtin"` and active out of the
-/// box. Nothing hardcoded — a plugin registers an alternative under a new id and
+/// box. Nothing hardcoded, a plugin registers an alternative under a new id and
 /// names it here (or via `PUT /v1/config { backends }`).
 pub fn default_stage_backend() -> String {
     "builtin".to_string()
@@ -43,7 +43,7 @@ pub struct StageBackendsConfig {
     #[serde(default = "default_stage_backend")]
     pub firewall: String,
     /// The routing layer: `"builtin"` (Ryu's own model-map + prefix routing), or
-    /// an upstream router — `"openrouter"`, `"litellm"`, `"local"` — that takes
+    /// an upstream router (`"openrouter"`, `"litellm"`, `"local"`) that takes
     /// `router/<model>` ids and every model the built-in table would hand to
     /// `default_provider`. Applied live by `PUT /v1/config { backends }`.
     #[serde(default = "default_stage_backend")]
@@ -54,7 +54,7 @@ pub struct StageBackendsConfig {
     pub passthrough: String,
     /// The connections layer: which managed connection provider (`"composio"`,
     /// `"treg"`) answers `/v1/providers/*` calls that do not name one.
-    /// `"builtin"` resolves to the only configured provider, else none — so a
+    /// `"builtin"` resolves to the only configured provider, else none, so a
     /// caller that names its provider is unaffected. Applied live.
     #[serde(default = "default_stage_backend")]
     pub connections: String,

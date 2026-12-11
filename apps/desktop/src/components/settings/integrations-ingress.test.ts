@@ -1,14 +1,14 @@
 // apps/desktop/src/components/settings/integrations-ingress.test.ts
 //
-// The regression these tests exist for: the "Public base URL" input — the only
-// in-app writer of the `webhook.ingress.url` pref — was rendered only while
+// The regression these tests exist for: the "Public base URL" input, the only
+// in-app writer of the `webhook.ingress.url` pref, was rendered only while
 // `own-relay` was the SELECTED backend, at the same time as Core started 400ing
 // an `own-relay` selection made without that URL. Neither change was wrong on its
 // own; composed, they made the pref unwritable from the app.
 //
 // Honest scope, stated up front: these cover the extracted DECISIONS, not the JSX
 // that consumes them. `offersOwnRelay` takes only the offered-kinds list, so it is
-// structurally incapable of reading the selection — asserting that it doesn't
+// structurally incapable of reading the selection, asserting that it doesn't
 // would be tautological, and no such test is written here. Re-wiring the render
 // gate in `IntegrationsTab.tsx` back to the selected backend would still compile
 // and still pass this file. That line is held by review and the type-check;
@@ -41,7 +41,7 @@ const ALL_KINDS = [
 describe("offersOwnRelay", () => {
 	test("Core's real `available` payload shows the field", () => {
 		// `webhook_ingress_get_backend` maps `IngressKind::ALL` with no filtering, so
-		// this list is what every node sends regardless of which kind is selected —
+		// this list is what every node sends regardless of which kind is selected,
 		// which is why the field is now always reachable.
 		expect(offersOwnRelay([...ALL_KINDS])).toBe(true);
 	});

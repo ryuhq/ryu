@@ -10,7 +10,7 @@ import styles from "./mockups.module.css";
  */
 
 /* ------------------------------------------------------------------ */
-/* Minimal card (landing sections — no window chrome)                  */
+/* Minimal card (landing sections, no window chrome)                  */
 /* ------------------------------------------------------------------ */
 
 export function MinimalCard({

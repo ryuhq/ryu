@@ -24,7 +24,7 @@ import type {
  * per realm (Models, Skills, MCP, …) with a header and a grid of compact cards.
  * The aggregated view is a router, not an installer: clicking a card (or a
  * section header) opens that realm's own tab with the query carried over, where
- * the real detail + install flow lives — so no install logic is duplicated here.
+ * the real detail + install flow lives, so no install logic is duplicated here.
  */
 export default function StoreSearchResults({
 	groups,
@@ -89,7 +89,7 @@ function ResultSection({
 				onClick={() => onOpen(group.realm)}
 				type="button"
 			>
-				<span className="font-semibold text-sm">{group.label}</span>
+				<span className="font-medium text-sm">{group.label}</span>
 				<span className="text-muted-foreground/70 text-xs tabular-nums">
 					{formatCount(group.items.length) ?? "—"}
 				</span>

@@ -16,12 +16,12 @@ mod forced_install_test;
 /// install just wrote. The mcp.json entry remains the authoritative spawn config
 /// and tool executor (`list_all_tools` / `call_tool` still read the server map);
 /// this record is additive governance metadata. The synthesized manifest declares
-/// **no runnables** (so it never double-lists the server's tools — the server map
+/// **no runnables** (so it never double-lists the server's tools, the server map
 /// is the single tool source) and holds the `widget:render` grant so that, once
 /// the server's widget-bearing tools are recorded in `contributes.widgets`, the
 /// promotion gate approves them.
 ///
-/// Best-effort by contract: every failure is logged and swallowed — the MCP
+/// Best-effort by contract: every failure is logged and swallowed, the MCP
 /// install already succeeded, and a missing governance record must never fail it.
 /// Synthesize the governance manifest for an installed MCP server.
 ///
@@ -32,7 +32,7 @@ mod forced_install_test;
 /// name is not a valid plugin id (the caller then skips the record, best-effort).
 ///
 /// The manifest declares **no runnables** (the mcp.json server map stays the tool
-/// executor this pass, so runnables would double-list — Risk 4) and holds the
+/// executor this pass, so runnables would double-list, Risk 4) and holds the
 /// `widget:render` grant so that, once the server's widget tools are recorded in
 /// `contributes.widgets`, the promotion gate approves them.
 pub(in crate::server) fn synthesize_mcp_manifest(
@@ -79,7 +79,7 @@ pub(in crate::server) async fn persist_mcp_plugin_record(
             server = %plan.server_name,
             "MCP install: created disabled plugin-governance record"
         ),
-        // Already recorded (e.g. a forced re-install over an existing plugin) —
+        // Already recorded (e.g. a forced re-install over an existing plugin),
         // benign; the record and manifest are left as-is.
         Err((StatusCode::CONFLICT, msg)) => tracing::debug!(
             server = %plan.server_name,
@@ -99,8 +99,8 @@ pub(in crate::server) async fn persist_mcp_plugin_record(
 ///
 /// Takes an **assembled `McpServerConfig`** rather than the six positional
 /// `&str`/`Option<&str>` params it used to. That was already at the edge of safe
-/// — `description`, `version` and `catalog_id` are three adjacent, mutually
-/// swappable `Option<&str>`s that the compiler cannot tell apart — and adding the
+/// `description`, `version` and `catalog_id` are three adjacent, mutually
+/// swappable `Option<&str>`s that the compiler cannot tell apart, and adding the
 /// remote transport would have pushed it past ten, with `url` and `transport`
 /// joining the same interchangeable run. A caller that transposes two of those
 /// writes a config that parses fine and is simply wrong, which is the worst kind
@@ -128,7 +128,7 @@ pub(in crate::server) async fn write_mcp_entry(
     force: bool,
 ) -> Result<bool, (StatusCode, String)> {
     let name = name.to_string();
-    // Installed disabled — never auto-launch on install, whatever the caller set.
+    // Installed disabled: never auto-launch on install, whatever the caller set.
     new_cfg.enabled = false;
     if let Some(reason) = new_cfg.url.as_deref().and_then(|url| {
         catalog_remote_url_refusal(url, crate::server::agent_egress_allow_hosts().as_deref())
@@ -210,11 +210,11 @@ pub(in crate::server) async fn write_mcp_entry(
 /// MCP-server record (`category == MCP_SERVER_CATEGORY`).
 #[derive(Clone, Copy)]
 pub(in crate::server) enum McpEntryMutation {
-    /// Flip the entry's `enabled` flag — the flag that actually gates spawn +
+    /// Flip the entry's `enabled` flag, the flag that actually gates spawn +
     /// tool listing. Wired to the plugin enable/disable lifecycle so the record's
     /// enabled bit is no longer a no-op against the running server.
     SetEnabled(bool),
-    /// Remove the entry entirely — wired to plugin uninstall so removing the
+    /// Remove the entry entirely, wired to plugin uninstall so removing the
     /// governance record actually uninstalls the server (stops it + drops its
     /// tools) instead of leaving a running orphan.
     Remove,
@@ -271,7 +271,7 @@ pub(in crate::server) async fn mutate_mcp_entry(
 /// Keep the `~/.ryu/mcp.json` spawn config in sync when a synth MCP-server plugin
 /// record's lifecycle changes. Best-effort by contract (mirrors
 /// `persist_mcp_plugin_record`): a mcp.json write/reload failure is logged and
-/// swallowed — the lifecycle record is the source of truth for the response, and
+/// swallowed, the lifecycle record is the source of truth for the response, and
 /// this sync is a side effect that must never fail the enable/disable/uninstall.
 ///
 /// No-op for any manifest that is not a synth MCP-server record, so the 8
@@ -288,7 +288,7 @@ pub(in crate::server) async fn sync_mcp_entry_for_record(
     let path = crate::sidecar::mcp::McpRegistry::config_path();
     match mutate_mcp_entry(path, &manifest.id, mutation).await {
         Ok(true) => {
-            // The server map changed — hot-reload so spawn/list reflects it.
+            // The server map changed, hot-reload so spawn/list reflects it.
             state.mcp.reload();
             tracing::info!(
                 server = %manifest.id,
@@ -308,7 +308,7 @@ pub(in crate::server) async fn sync_mcp_entry_for_record(
     }
 }
 
-/// `GET /api/mcp/tools` — list every tool across registered MCP servers. An
+/// `GET /api/mcp/tools`: list every tool across registered MCP servers. An
 /// optional `?agent=<id>` narrows the list to that agent's allowlist.
 ///
 /// ## App-enable filtering (AC3)
@@ -316,12 +316,12 @@ pub(in crate::server) async fn sync_mcp_entry_for_record(
 /// Tools whose slug is *declared* by at least one loaded App manifest (via
 /// `permission_grants: ["mcp:<slug>"]`) are only included when at least one
 /// app that claims them is currently **enabled**. Tools not claimed by any
-/// app are always included — they are standalone/built-in MCP tools.
+/// app are always included, they are standalone/built-in MCP tools.
 ///
 /// ## Core-vs-Gateway boundary
 ///
 /// This is a list-time *visibility* filter, not a policy gate. Grant
-/// *enforcement* — whether the agent is actually allowed to call the tool —
+/// *enforcement*, whether the agent is actually allowed to call the tool,
 /// belongs to the Gateway. Core decides what *runs*; Gateway decides what
 /// is *allowed*.
 #[utoipa::path(

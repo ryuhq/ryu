@@ -1,5 +1,5 @@
 // Stat / KPI widget: one big number with an optional label, unit, and delta.
-// Pure shadcn primitives — no custom styling beyond layout utilities.
+// Pure shadcn primitives: no custom styling beyond layout utilities.
 
 import { formatNumber } from "@ryu/ui/lib/number-format.ts";
 import { dottedGet, resolveNumber, toNumber } from "./data.ts";

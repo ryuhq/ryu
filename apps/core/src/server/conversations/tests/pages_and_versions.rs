@@ -6,7 +6,7 @@ use super::*;
 async fn messages_carry_author_name() {
     // Group/channel support: a connector-supplied sender display name is
     // persisted on the user message and read back, while agent/1:1 messages
-    // carry no author_name. (`author_user_id` stays None — author_name is the
+    // carry no author_name. (`author_user_id` stays None, author_name is the
     // unverified display label, distinct from a verified identity.)
     let store = ConversationStore::open_in_memory().unwrap();
     store

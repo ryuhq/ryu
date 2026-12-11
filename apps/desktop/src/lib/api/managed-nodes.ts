@@ -36,8 +36,8 @@ export interface ManagedNode {
 	 * The managed-server row this node runs on, or null when it has none.
 	 *
 	 * A DIFFERENT id from `id` above, which is the node's GatewayCredential.
-	 * Anything addressing `/api/servers/orgs/:orgId/servers/:serverId/...` — the
-	 * resize and quiet-hour-zone surfaces — needs this one and cannot derive it.
+	 * Anything addressing `/api/servers/orgs/:orgId/servers/:serverId/...`: the
+	 * resize and quiet-hour-zone surfaces, needs this one and cannot derive it.
 	 *
 	 * Null is a real answer, not a missing field: adopted and resumed nodes are
 	 * never linked to a server row, so a surface that needs it must render its
@@ -69,7 +69,7 @@ export async function fetchManagedNodes(): Promise<ManagedNode[] | null> {
 	try {
 		token = getActiveToken();
 	} catch {
-		// No storage available — treat as signed out.
+		// No storage available: treat as signed out.
 	}
 	if (!token) {
 		return null;
@@ -127,7 +127,7 @@ export async function fetchManagedNodes(): Promise<ManagedNode[] | null> {
 					: shared,
 		}));
 	} catch {
-		// Server unreachable / offline — degrade to no managed nodes.
+		// Server unreachable / offline, degrade to no managed nodes.
 		return null;
 	}
 }

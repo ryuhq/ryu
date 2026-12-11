@@ -2,6 +2,8 @@
 
 import { tf } from "../i18n/translate.ts";
 import {
+	FRAMEWORK_DOCS_PATH,
+	FRAMEWORK_NAMES,
 	ITEM_KINDS,
 	type ItemKind,
 	itemKindSchema,
@@ -61,6 +63,9 @@ export function parseMigrateArgs(rawArgs: readonly string[]): MigrateArgs {
 		}
 	}
 	const [first, second] = positional;
+	if (first && FRAMEWORK_NAMES.has(first.toLowerCase())) {
+		throw new FrameworkSourceError();
+	}
 	if (first) {
 		const source = resolveSourceId(first);
 		if (source) {
@@ -71,6 +76,23 @@ export function parseMigrateArgs(rawArgs: readonly string[]): MigrateArgs {
 		}
 	}
 	return parsed;
+}
+
+/**
+ * `ryu migrate mastra|langchain|langgraph`: these are frameworks, not import
+ * sources. A runtime error (exit 1), like a source folder that is not there,
+ * that says why and where to go instead.
+ */
+export class FrameworkSourceError extends Error {
+	constructor() {
+		super(
+			tf(
+				"Mastra and LangChain are frameworks, not import sources. Keep your code and point it at Ryu with @ryuhq/sdk/mastra or @ryuhq/sdk/langchain. See {docs}",
+				{ docs: FRAMEWORK_DOCS_PATH }
+			)
+		);
+		this.name = "FrameworkSourceError";
+	}
 }
 
 export function resolveSourceId(token: string): SourceId | null {

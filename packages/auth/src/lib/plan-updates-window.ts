@@ -5,7 +5,7 @@ import type { PlanId } from "./plans.ts";
  * Lifetime updates window (which BUILDS a desktop-license owner is offered).
  *
  * A desktop licence is PERPETUAL. Buying it grants the app forever; what a
- * purchase buys a YEAR of is UPDATES — the JetBrains / Sublime model. So this
+ * purchase buys a YEAR of is UPDATES, the JetBrains / Sublime model. So this
  * window governs exactly one thing: which releases are OFFERED and INSTALLED.
  * It never revokes access, never flips an entitlement, and deliberately does not
  * appear anywhere in `decideDesktopAccess`, `DesktopGateVerdict` or
@@ -17,7 +17,7 @@ import type { PlanId } from "./plans.ts";
  * enforcement is ADVISORY. The desktop asks Core to withhold newer releases, but
  * Core's update endpoint is unauthenticated, the cutoff lives in the user's own
  * storage, and the installers sit on a public GitHub release page. This is an
- * honour system, not a gate — it can decline to OFFER a build, it cannot prevent
+ * honour system, not a gate, it can decline to OFFER a build, it cannot prevent
  * one. Anything stronger would mean DRM on a perpetual licence.
  *
  * Both the control plane (which mints the window from Polar orders) and the
@@ -32,7 +32,7 @@ export interface UpdatesWindowConfig {
 	 * compared against it. Absorbs clock skew between GitHub, the control plane
 	 * and the user's machine, so a release cut hours before the window closed is
 	 * never withheld on a rounding argument. Applied EXACTLY ONCE, by
-	 * {@link updatesCutoffMs} — never again downstream.
+	 * {@link updatesCutoffMs}, never again downstream.
 	 */
 	readonly skewGraceMs: number;
 	/** Years of updates one lifetime purchase adds. */
@@ -49,7 +49,7 @@ export const UPDATES_WINDOW: UpdatesWindowConfig = {
 // result is the same instant on every machine and in CI regardless of the host
 // timezone, and so it round-trips cleanly through the RFC-3339 string the
 // control plane sends. Overflow normalisation is deliberate: 29 February + 1
-// year has no 29 February to land on, so it rolls to 1 March — later, which is
+// year has no 29 February to land on, so it rolls to 1 March, later, which is
 // the direction that favours the owner.
 const addYears = (ms: number, years: number): number => {
 	const at = new Date(ms);
@@ -68,18 +68,18 @@ const wholeYears = (years: number): number =>
  * are none.
  *
  * Purchases STACK rather than re-anchor: each order adds `yearsPerPurchase` from
- * whichever is later — the moment of that purchase, or the end of the window it
+ * whichever is later, the moment of that purchase, or the end of the window it
  * already had. Buying again with six months left therefore yields eighteen
  * months, not twelve. (This is a deliberate change from the previous re-anchor
- * behaviour; the pricing FAQ and the in-app "Extend — buy lifetime again" CTA
+ * behaviour; the pricing FAQ and the in-app "Extend, buy lifetime again" CTA
  * both already promised it.)
  *
  * Calendar-year arithmetic, not 365 days, so the date the UI shows lands on the
  * purchase anniversary. A 29 February purchase rolls forward to 1 March, which
  * is the direction that favours the owner.
  *
- * Returns null — the documented "no window", which every caller treats as
- * unrestricted — rather than a non-finite number, so a malformed order or bonus
+ * Returns null: the documented "no window", which every caller treats as
+ * unrestricted, rather than a non-finite number, so a malformed order or bonus
  * count can never become a NaN date downstream.
  */
 export const updatesWindowEndMs = (
@@ -138,7 +138,7 @@ export type UpdatesEligibilityReason =
 export interface UpdatesEligibilityInput {
 	/**
 	 * The GRACE-INCLUSIVE cutoff from {@link updatesCutoffMs}, or null when no
-	 * window applies. Already includes the skew grace — do not add it again.
+	 * window applies. Already includes the skew grace, do not add it again.
 	 */
 	readonly cutoffMs: number | null;
 	/** Now, in epoch ms. Injected so the decision is deterministic in tests. */
@@ -153,7 +153,7 @@ export interface UpdatesEligibilityVerdict {
 	readonly eligible: boolean;
 	readonly reason: UpdatesEligibilityReason;
 	/**
-	 * True when the window has already closed. Drives the renew prompt — and
+	 * True when the window has already closed. Drives the renew prompt, and
 	 * NOTHING else: it never revokes access.
 	 */
 	readonly windowLapsed: boolean;

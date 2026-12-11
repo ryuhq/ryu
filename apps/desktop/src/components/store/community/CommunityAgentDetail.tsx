@@ -132,11 +132,7 @@ export function CommunityAgentDetail({
 							{ label: "Listing ID", value: card.id },
 							{
 								label: "Price",
-								value: (
-									<span className="font-mono tabular-nums">
-										{priceLabel(card)}
-									</span>
-								),
+								value: <span className="tabular-nums">{priceLabel(card)}</span>,
 							},
 							{ label: "Identity", value: identityLabel ?? "Not stated" },
 							{ label: "Provenance", value: verification ?? "Unknown" },
@@ -167,7 +163,7 @@ export function CommunityAgentDetail({
 				/>
 			}
 			notice={
-				<div className="flex items-start gap-2 rounded-2xl bg-secondary/60 p-3 text-xs">
+				<div className="flex items-start gap-2 rounded-xl bg-muted/70 p-3 text-xs">
 					<HugeiconsIcon
 						className="mt-0.5 size-4 shrink-0 text-muted-foreground"
 						icon={Alert01Icon}
@@ -306,7 +302,7 @@ export function CommunityAgentDetail({
 						{requires.policyId ? (
 							<p className="text-muted-foreground text-xs">
 								It named the Gateway policy{" "}
-								<span className="font-mono">{requires.policyId}</span>. Your
+								<span className="font-medium">{requires.policyId}</span>. Your
 								node's own policy applies instead.
 							</p>
 						) : null}

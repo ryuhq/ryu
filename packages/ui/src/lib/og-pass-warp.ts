@@ -9,8 +9,8 @@ import {
 // The live pass's warp backdrop, rasterized for the social card.
 //
 // On screen a pass is printed on paper's `warp` shader (`PassCardShell` with
-// `backdrop="warp"`): four stops — near-white, the member's hue, near-white, a
-// companion hue — swirled by the shader and laid over the white face at 30%.
+// `backdrop="warp"`): four stops, near-white, the member's hue, near-white, a
+// companion hue, swirled by the shader and laid over the white face at 30%.
 // The OG renderer has no GL context, so it used to approximate that with CSS
 // gradients. The approximation had none of the near-white stops and stacked
 // four 30% layers, so a shared link unfurled as a saturated wash in a shape
@@ -193,7 +193,7 @@ const shade = (shape: number, stops: readonly Rgb[]): Rgb => {
 };
 
 export interface PassWarpOptions {
-	/** Stop override — `PassCardShell.warpColors`. Defaults to the seeded stops. */
+	/** Stop override: `PassCardShell.warpColors`. Defaults to the seeded stops. */
 	colors?: readonly string[];
 	/** Face size in CSS pixels; defaults to the pass's 320x432. */
 	faceHeight?: number;
@@ -202,7 +202,7 @@ export interface PassWarpOptions {
 	height: number;
 	/** The back face's `-scale-x-100`. */
 	mirrored?: boolean;
-	/** How strongly it prints over the white face — `WARP_OPACITY_LIGHT`. */
+	/** How strongly it prints over the white face, `WARP_OPACITY_LIGHT`. */
 	opacity?: number;
 	seed: string;
 	/** Shader time in seconds; 0 is the frame the live card opens on. */

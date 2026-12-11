@@ -204,8 +204,8 @@ pub(super) fn store_entries(inputs: &StoreCoverage) -> serde_json::Value {
             // holding `crypto:seal` hands over ciphertext it sealed under its own
             // subkey. Calling the whole store plaintext would understate the apps
             // that opted in; calling it sealed would badly overstate the ones that
-            // did not. Neither number is knowable from here — Core cannot tell a
-            // sealed value from an opaque one without trying every app's key — so
+            // did not. Neither number is knowable from here, Core cannot tell a
+            // sealed value from an opaque one without trying every app's key, so
             // the counts stay null and the detail explains the split.
             "id": "app-data",
             "label": "App data",

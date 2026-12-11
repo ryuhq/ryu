@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { announceLocalStorageChange } from "@/src/lib/same-document-storage-event.ts";
 
 /** Tab sizing preference for the horizontal title-bar strip.
-    - `fit`: Chrome-style — tabs share the available width equally, shrinking as
+    - `fit`: Chrome-style: tabs share the available width equally, shrinking as
       more open (capped at a max, floored at an icon) and only scrolling in the
       extreme case.
     - `fixed`: each tab keeps a fixed width and the strip scrolls once they
@@ -33,6 +33,6 @@ export function useTabSizing(): TabSizing {
 export function setTabSizing(sizing: TabSizing) {
 	localStorage.setItem(KEY, sizing);
 	// Same-document listeners don't get the native `storage` event, so broadcast
-	// one ourselves — every useTabSizing() consumer re-reads on this.
+	// one ourselves, every useTabSizing() consumer re-reads on this.
 	announceLocalStorageChange(KEY);
 }

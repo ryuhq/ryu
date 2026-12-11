@@ -356,7 +356,7 @@ fn openai_gateway_cmd_wraps_pi_when_requested() {
 #[test]
 fn openai_gateway_cmd_gateway_url_is_swappable_for_pi() {
     let _env_guard = crate::sidecar::gateway::lock_gateway_env();
-    // The injection must honour RYU_GATEWAY_URL — no hardcoded endpoint.
+    // The injection must honour RYU_GATEWAY_URL, no hardcoded endpoint.
     let prev_gw = std::env::var("RYU_GATEWAY_URL").ok();
     std::env::set_var("RYU_GATEWAY_URL", "http://custom-gw.local:7777");
 

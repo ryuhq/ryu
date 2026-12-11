@@ -24,8 +24,8 @@ use crate::identity_verify::permissions;
 /// `{"success":false,"error":"…"}`, but axum's built-in `Json` rejects a bad
 /// request *before* the handler runs and renders that rejection as `text/plain`
 /// ("Expected request with `Content-Type: application/json`", "Failed to
-/// deserialize the JSON body…"). A client that reasonably assumed JSON — the
-/// desktop's git client did — then fed that prose to `JSON.parse` and showed the
+/// deserialize the JSON body…"). A client that reasonably assumed JSON, the
+/// desktop's git client did, then fed that prose to `JSON.parse` and showed the
 /// user `Unexpected token 'E', "Expected r"... is not valid JSON` instead of the
 /// actual reason. Wrapping the extractor keeps the status code axum chose (415,
 /// 422, …) and re-clothes the reason in the same JSON envelope as every other

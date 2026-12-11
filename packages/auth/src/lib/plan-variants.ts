@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * PLAN VARIANTS — the dimensions one plan version can be sold along.
+ * PLAN VARIANTS: the dimensions one plan version can be sold along.
  *
  * A plan version (`PLAN_VERSIONS` in `plans.ts`) is a price and a pool. A
  * VARIANT is where and on what that price is delivered: which infrastructure

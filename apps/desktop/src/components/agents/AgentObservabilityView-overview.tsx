@@ -160,7 +160,7 @@ export function ObservabilityOverviewSection({
 							value={windowLabel(timeRange)}
 						/>
 					</div>
-					<details className="group">
+					<details className="group motion-details">
 						<summary className="w-fit cursor-pointer text-detail text-muted-foreground hover:text-foreground">
 							Cache tokens
 						</summary>

@@ -5,12 +5,12 @@
 // This file is a FRAGMENT, not an ES module: Core splices it into an async IIFE
 // (apps/core/src/plugin_host/hook_program.rs `build_hook_program`) and it `return`s a hook
 // directive. That is why a top-level `return` is correct here, and why
-// plugins-store/*/*/hooks is excluded from Biome — a module parser rejects it.
+// plugins-store/*/*/hooks is excluded from Biome, a module parser rejects it.
 //
 // `/recap` on demand. This is a `pre_user_turn` hook returning `handled`, so the
 // command NEVER reaches the main model: the recap is written by the side model and
 // becomes the assistant reply itself. That is the whole reason it lives on this
-// phase — asking the working agent to summarize itself costs a full turn at the
+// phase, asking the working agent to summarize itself costs a full turn at the
 // expensive model, in the same context it is trying to keep clear.
 //
 // The recap is assembled from two sources, and it needs both. The stored per-turn
@@ -196,7 +196,7 @@ async function writeState(state) {
 
 /**
  * The visible conversation as `role: text` lines, oldest first, with the `/recap`
- * command itself dropped — it is the request for the summary, not part of what is
+ * command itself dropped, it is the request for the summary, not part of what is
  * being summarized. Per-message and total lengths are both bounded; the total is cut
  * from the END, keeping the most recent turns.
  */

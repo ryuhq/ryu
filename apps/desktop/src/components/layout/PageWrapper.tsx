@@ -93,7 +93,7 @@ export function PageWrapper({ children }: PageWrapperProps) {
 			unlistenPromise
 				.then((unlisten) => unlisten())
 				.catch(() => {
-					// ignore — listener may already be gone
+					// ignore: listener may already be gone
 				});
 		};
 	}, []);

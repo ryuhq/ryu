@@ -12,18 +12,30 @@ pub(super) fn npx_cmd(cmd: &str) -> String {
     cmd.to_owned()
 }
 
+/// `npx -y <name@version>` at the version the agent lock file pins. A package
+/// without a row keeps the spec it was given.
+pub(super) fn pinned_npx(package: &str) -> String {
+    format!(
+        "npx -y {}",
+        crate::sidecar::agents::acp_registry::pins::pinned_npm_spec(package)
+    )
+}
+
 #[cfg(target_os = "windows")]
 pub(super) fn pi_acp_cmd() -> String {
     // pi-acp defaults to pi.cmd on Windows, but bun installs pi.exe.
-    "cmd /c set PI_ACP_PI_COMMAND=pi.exe&& npx -y pi-acp".to_owned()
+    format!(
+        "cmd /c set PI_ACP_PI_COMMAND=pi.exe&& {}",
+        pinned_npx("pi-acp")
+    )
 }
 
 #[cfg(not(target_os = "windows"))]
 pub(super) fn pi_acp_cmd() -> String {
-    "npx -y pi-acp".to_owned()
+    pinned_npx("pi-acp")
 }
 
-/// Directory holding Ryu's OWN managed Pi install — a private package-manager
+/// Directory holding Ryu's OWN managed Pi install, a private package-manager
 /// prefix (`~/.ryu/pi`), completely separate from any Pi the user has on their
 /// PATH. The two-Pi split is deliberate: the `acp:pi` agent runs the *user's*
 /// own Pi (default PATH lookup, `pi_acp_cmd`), while the flagship `ryu` agent
@@ -49,7 +61,7 @@ pub fn managed_pi_dir() -> PathBuf {
 /// `PI_ACP_PI_COMMAND` with `child_process.spawn`, and only uses a shell for
 /// commands ending in `.cmd`/`.bat`; a bare `.exe` is spawned with `shell:false`,
 /// which fails to launch the bun trampoline shim in Core's process context
-/// (ENOENT — observed; Core's own `std::process::Command` spawns the same `.exe`
+/// (ENOENT, observed; Core's own `std::process::Command` spawns the same `.exe`
 /// fine, so it is specific to pi-acp's Node spawn path). Pointing at the `.cmd`
 /// forces pi-acp's `shell:true` path (the one it documents as the Windows
 /// default), which launches reliably. [`ensure_ryu_managed_pi`] guarantees a

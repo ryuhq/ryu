@@ -4,7 +4,7 @@
 use crate::server::*;
 
 /// `POST /api/skills/catalog/install { id, source?, promptForTargets?, targetIds?,
-/// rememberTargetIds? }` — installs into the canonical skills directory and
+/// rememberTargetIds? }`, installs into the canonical skills directory and
 /// reloads the live registry so the Skill is usable immediately. Prompt-aware
 /// callers can distribute the installed package to agent-native global skill
 /// directories; older callers keep canonical-only behavior until defaults exist.
@@ -267,7 +267,7 @@ pub(in crate::server) struct SkillInstallFromSourceBody {
     pub(in crate::server) dry_run: bool,
 }
 
-/// `POST /api/skills/install-from-source { source }` — resolve a source reference
+/// `POST /api/skills/install-from-source { source }`, resolve a source reference
 /// (issue #462), fetch it (tarball first, `git clone --depth 1` fallback), copy the
 /// **entire** skill directory into `~/.claude/skills/<name>/`, mark it active, and
 /// hot-reload the registry so it's usable immediately.

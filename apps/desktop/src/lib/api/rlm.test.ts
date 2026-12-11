@@ -1,4 +1,4 @@
-// Unit tests for `resolveRlmPath` — the desktop half of the `rlm.request` security
+// Unit tests for `resolveRlmPath`, the desktop half of the `rlm.request` security
 // boundary. The frame contributes a sub-path and nothing else; this is what decides
 // whether that sub-path is a sub-path. The desktop host and `@ryu/app-host/rpc`
 // deliberately keep independent checks, because either layer alone would be the
@@ -32,7 +32,7 @@ describe("resolveRlmPath", () => {
 	it("rejects traversal that only appears after URL decoding", () => {
 		// The clause that matters. A literal `..` blocklist runs BEFORE the WHATWG
 		// parser decodes these, so it passes them through and the request escapes the
-		// mount — the `%2e%2e` lesson from the Outpost bridge.
+		// mount, the `%2e%2e` lesson from the Outpost bridge.
 		expect(resolveRlmPath("/../secrets")).toBeNull();
 		expect(resolveRlmPath("/%2e%2e/secrets")).toBeNull();
 		expect(resolveRlmPath("/contexts/../../admin")).toBeNull();
@@ -42,7 +42,7 @@ describe("resolveRlmPath", () => {
 		// `%2f` is NOT decoded into a separator by the WHATWG parser, so this stays a
 		// single segment UNDER the mount and never escapes it. Asserted explicitly
 		// because the shape looks like the traversal above and the safe outcome here
-		// is the opposite one — a future "hardening" that made this return null would
+		// is the opposite one, a future "hardening" that made this return null would
 		// be changing behaviour it did not understand. The second gate is Core's
 		// ext-proxy route allowlist, which 404s this segment: it matches no declared
 		// route.

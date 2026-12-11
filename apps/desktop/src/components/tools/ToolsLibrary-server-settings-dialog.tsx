@@ -221,7 +221,7 @@ export function McpServerSettingsDialog({
 					</DialogDescription>
 				</DialogHeader>
 				<div className="flex flex-col gap-4 py-2">
-					<div className="flex min-h-12 items-center justify-between gap-6 border-border border-b py-3">
+					<div className="flex min-h-12 items-center justify-between gap-6 rounded-lg bg-muted/40 px-3 py-3">
 						<label className="min-w-0" htmlFor="mcp-settings-enabled">
 							<span className="block text-sm">Server enabled</span>
 							<span className="block text-detail text-muted-foreground">

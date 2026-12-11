@@ -48,7 +48,7 @@ const STEP_DIALOG_LABEL = {
 // Wallet-app morph: the panel springs to its new height as the active step
 // swaps, per beui.dev/components/motion/morphing-modal. This used to redeclare
 // `stiffness: 420, damping: 40` locally under the same name as the shared token
-// — a shadowing copy that could not track fixes to the real one. It now IS the
+// a shadowing copy that could not track fixes to the real one. It now IS the
 // shared token, which is also critically damped rather than overshoot-free by
 // accident.
 
@@ -245,7 +245,7 @@ export function TwoFactorDialog({
 																/>
 															</Button>
 														</div>
-														<details className="text-xs">
+														<details className="motion-details text-xs">
 															<summary className="cursor-pointer text-muted-foreground">
 																Show setup URL
 															</summary>

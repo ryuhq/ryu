@@ -22,7 +22,11 @@ export function useCloudTaskSelection(
 		null
 	);
 	const selections = useCloudTaskSelections((state) => state.selections);
-	const cloudIntent = useRef(false);
+	// The cloud environment the last chat used, carried into the next new chat.
+	// Only a chosen environment carries over: carrying a bare "Cloud" with no
+	// environment left every later new chat stuck on "Choose environment" with
+	// Send blocked, even for users with no cloud environment at all.
+	const cloudIntent = useRef<CloudTaskSelection | null>(null);
 	const scopeContext = useRef<{
 		target: ApiTarget;
 		conversationId: string;
@@ -58,17 +62,7 @@ export function useCloudTaskSelection(
 				return;
 			}
 			if (!existing) {
-				state.setSelection(
-					next,
-					cloudIntent.current
-						? {
-								mode: "cloud",
-								environmentId: null,
-								runtime: null,
-								locked: false,
-							}
-						: LOCAL_CLOUD_SELECTION
-				);
+				state.setSelection(next, cloudIntent.current ?? LOCAL_CLOUD_SELECTION);
 				return;
 			}
 			state.setSelection(next, LOADING_CLOUD_SELECTION);
@@ -145,11 +139,11 @@ export function useCloudTaskSelection(
 			: initializationError
 				? { mode: "error", message: initializationError }
 				: LOADING_CLOUD_SELECTION;
-	if (selection.mode === "cloud") {
-		cloudIntent.current = true;
+	if (selection.mode === "cloud" && selection.environmentId) {
+		cloudIntent.current = { ...selection, locked: false };
 	}
 	if (selection.mode === "local") {
-		cloudIntent.current = false;
+		cloudIntent.current = null;
 	}
 	return {
 		scope: contextMatches ? scope : null,

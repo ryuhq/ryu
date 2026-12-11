@@ -304,7 +304,7 @@ fn credits_balance_reads_body_then_header() {
 fn credit_values_floor_before_pricing_and_clamp_negatives() {
     let values = credit_values(821.7);
     assert_eq!(values[1].number, 821.0);
-    // 821 × 4¢ — floored first, so this agrees with Codex's own dollar figure.
+    // 821 × 4¢: floored first, so this agrees with Codex's own dollar figure.
     assert!((values[0].number - 32.84).abs() < 1e-9);
     let exhausted = credit_values(-5.0);
     assert_eq!(exhausted[0].number, 0.0);

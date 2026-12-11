@@ -1,9 +1,11 @@
 import {
-	Add01Icon,
+	CalendarClockIcon,
 	CpuIcon,
 	LibraryIcon,
 	PackageIcon,
 	PackageOpenIcon,
+	PencilEdit02Icon,
+	Search01Icon,
 	Share01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -12,6 +14,7 @@ import {
 	SidebarHeader,
 	SidebarMenu,
 	SidebarMenuButton,
+	SidebarMenuItem,
 } from "@ryu/ui/components/sidebar.tsx";
 import type { ReactNode } from "react";
 import { NodeSelector } from "@/src/components/shell/NodeSelector.tsx";
@@ -19,7 +22,6 @@ import type { useChatHistoryContext } from "@/src/contexts/ChatHistoryContext.ts
 import type { useConsoleAccess } from "@/src/hooks/useConsoleAccess.ts";
 import type { usePluginContributions } from "@/src/hooks/usePluginContributions.ts";
 import { isRyuBot } from "@/src/lib/product.ts";
-import { BotConnectionBadge } from "../bot/BotConnectionBadge.tsx";
 import { BotProfileCard } from "../bot/BotProfileCard.tsx";
 import { TabbedSectionNav } from "./AppSidebar-tabbed-nav.tsx";
 import { SidebarBrandBadge } from "./SidebarBrandBadge.tsx";
@@ -41,9 +43,26 @@ type ContributedButtons = ReturnType<
 
 interface HeaderButtonContext {
 	chromeMenu: ChromeMenu;
+	/** Icon-only buttons for the compact secondary row. */
+	compact?: boolean;
 	contributedButtons: ContributedButtons;
 	handleNewConversation: () => void;
 	t: ReturnType<typeof useI18n>["t"];
+}
+
+/** The top rows (New chat, Search): the same 32px height, 8px inset and
+ *  radius as a chat row, so their text starts on the list's left edge. */
+const PRIMARY_ROW_CLASS =
+	"h-8 cursor-default gap-2 rounded-lg px-2 font-medium text-sidebar-foreground [&_svg]:text-muted-foreground";
+
+/** The chrome that stays at the top of the sidebar as full rows. Everything
+ *  else (Library, Compute, Share, Customize and app buttons) moves to the
+ *  compact icon row above the account footer. */
+export const PRIMARY_CHROME: ReadonlySet<ChromeKey> = new Set(["new-chat"]);
+
+/** Opens the command palette, the same search the titlebar button opens. */
+function openSearch() {
+	window.dispatchEvent(new CustomEvent("ryu:open-command-palette"));
 }
 
 // One reorderable header button, by key. Returns the button's inner content;
@@ -52,6 +71,7 @@ export function renderSidebarHeaderButton(
 	key: ChromeKey,
 	{
 		chromeMenu,
+		compact = false,
 		contributedButtons,
 		handleNewConversation,
 		t,
@@ -62,11 +82,11 @@ export function renderSidebarHeaderButton(
 			return (
 				<ChromeHideMenu chromeKey="new-chat" label="New chat" menu={chromeMenu}>
 					<SidebarMenuButton
-						corners="rounded"
+						className={PRIMARY_ROW_CLASS}
 						onClick={handleNewConversation}
 						size="compact"
 					>
-						<HugeiconsIcon className="size-4" icon={Add01Icon} />
+						<HugeiconsIcon className="size-4" icon={PencilEdit02Icon} />
 						<span>{t("sidebar.chrome.new-chat", {}, "New chat")}</span>
 					</SidebarMenuButton>
 				</ChromeHideMenu>
@@ -80,16 +100,28 @@ export function renderSidebarHeaderButton(
 			return (
 				<NavTabButton
 					chromeKey="library"
+					compact={compact}
 					icon={LibraryIcon}
 					label={t("sidebar.chrome.library", {}, "Library")}
 					menu={chromeMenu}
 					path="/library"
 				/>
 			);
+		case "routines":
+			return (
+				<NavTabButton
+					chromeKey="routines"
+					icon={CalendarClockIcon}
+					label="Routines"
+					menu={chromeMenu}
+					path="/routines"
+				/>
+			);
 		case "compute":
 			return (
 				<NavTabButton
 					chromeKey="compute"
+					compact={compact}
 					icon={CpuIcon}
 					label="Compute"
 					menu={chromeMenu}
@@ -100,6 +132,7 @@ export function renderSidebarHeaderButton(
 			return (
 				<NavTabButton
 					chromeKey="share"
+					compact={compact}
 					icon={Share01Icon}
 					label="Share"
 					menu={chromeMenu}
@@ -114,6 +147,7 @@ export function renderSidebarHeaderButton(
 				<NavTabButton
 					activeIcon={PackageOpenIcon}
 					chromeKey="store"
+					compact={compact}
 					icon={PackageIcon}
 					label={t("sidebar.chrome.customize", {}, "Customize")}
 					menu={chromeMenu}
@@ -141,7 +175,11 @@ export function renderSidebarHeaderButton(
 					(b) => `plugin:${b.plugin}:${b.id}` === key
 				);
 				return button ? (
-					<DynamicSidebarButton button={button} menu={chromeMenu} />
+					<DynamicSidebarButton
+						button={button}
+						compact={compact}
+						menu={chromeMenu}
+					/>
 				) : null;
 			}
 			return null;
@@ -190,10 +228,17 @@ export function SidebarPanelHeader({
 			handleNewConversation,
 			t,
 		});
+	const primaryOrder = renderChromeOrder.filter((key) =>
+		PRIMARY_CHROME.has(key)
+	);
+	const showSearch = !(botProduct || hiddenChrome.has("search"));
 	return (
 		<SidebarHeader spacing="flush">
 			{botProduct ? (
-				<BotConnectionBadge />
+				// The titlebar line belongs to the window's nav cluster, which sits
+				// over the sidebar's top-left corner; the connection status moved to
+				// the bottom of the panel (see AppSidebar), so this is a drag strip.
+				<div aria-hidden className="h-10 shrink-0" data-tauri-drag-region />
 			) : (
 				!hiddenChrome.has("node-selector") && (
 					<div
@@ -216,26 +261,44 @@ export function SidebarPanelHeader({
 					</div>
 				)
 			)}
-			{!hiddenChrome.has("logo") && (
-				<SidebarBrandBadge
-					canSwitchToConsole={canSwitchToConsole}
-					canSwitchToOs={!isRyuBot()}
-					className={hiddenChrome.has("node-selector") ? "pt-2" : ""}
-				/>
-			)}
-			{botProduct ? <BotProfileCard conversations={conversations} /> : null}
+			{/* New chat and Search first, as full rows on the list's left edge:
+			    the two things a chat list is for. */}
 			<div
-				className="scroll-fade max-h-[min(50vh,28rem)] min-h-0 overflow-y-auto overscroll-contain"
+				// The header's own p-2 is the list's 8px inset, so the rows here
+				// start on the same edge as every chat row and section label.
+				className={hiddenChrome.has("node-selector") ? "pt-2" : undefined}
 				data-testid="sidebar-header-actions"
 			>
 				<SidebarMenu>
-					{renderChromeOrder.map((key) => (
+					{primaryOrder.map((key) => (
 						<ChromeButtonShell chromeKey={key} dnd={chromeDnd} key={key}>
 							{renderHeaderButton(key)}
 						</ChromeButtonShell>
 					))}
+					{showSearch ? (
+						<SidebarMenuItem>
+							<SidebarMenuButton
+								className={PRIMARY_ROW_CLASS}
+								onClick={openSearch}
+								size="compact"
+							>
+								<HugeiconsIcon className="size-4" icon={Search01Icon} />
+								<span>{t("sidebar.chrome.search", {}, "Search")}</span>
+							</SidebarMenuButton>
+						</SidebarMenuItem>
+					) : null}
 				</SidebarMenu>
 			</div>
+			{botProduct ? <BotProfileCard conversations={conversations} /> : null}
+			{!hiddenChrome.has("logo") && (
+				<SidebarBrandBadge
+					canSwitchToConsole={canSwitchToConsole}
+					canSwitchToOs={!isRyuBot()}
+					// Same 32px row, 8px inset and 2px step as New chat and Search above
+					// it (the header's gap-2 would otherwise leave an 8px hole).
+					className="-mt-1.5"
+				/>
+			)}
 			{/* Every mode but the stacked one puts the section selectors below the
 				    header button stack as a horizontal tab strip (not menu rows); the
 				    chosen section's list shows in the scrollable content below. Which
@@ -250,5 +313,49 @@ export function SidebarPanelHeader({
 				/>
 			)}
 		</SidebarHeader>
+	);
+}
+
+/**
+ * The secondary destinations (Library, Compute, Share, Customize and any
+ * app-registered buttons) as one compact row of icon buttons above the account
+ * footer, so the top of the sidebar stays New chat, Search and the list. Each
+ * keeps its tooltip, middle-click, and right-click menu (open in a new tab or
+ * window, move, hide); the order still follows the Customize dialog.
+ */
+export function SidebarSecondaryNav({
+	chromeMenu,
+	contributedButtons,
+	handleNewConversation,
+	renderChromeOrder,
+}: {
+	chromeMenu: ChromeMenu;
+	contributedButtons: ContributedButtons;
+	handleNewConversation: () => void;
+	renderChromeOrder: ChromeKey[];
+}) {
+	const { t } = useI18n();
+	const keys = renderChromeOrder.filter((key) => !PRIMARY_CHROME.has(key));
+	if (keys.length === 0) {
+		return null;
+	}
+	return (
+		<nav
+			aria-label={t("sidebar.chrome.more", {}, "More")}
+			className="flex flex-wrap items-center gap-0.5 px-2 pt-1"
+			data-testid="sidebar-secondary-nav"
+		>
+			{keys.map((key) => (
+				<span className="contents" key={key}>
+					{renderSidebarHeaderButton(key, {
+						chromeMenu,
+						compact: true,
+						contributedButtons,
+						handleNewConversation,
+						t,
+					})}
+				</span>
+			))}
+		</nav>
 	);
 }

@@ -238,7 +238,7 @@ describe("equalizeNode", () => {
 		expect(leafOrder(next)).toEqual(leafOrder(before));
 		expect(next.orientation).toBe("columns");
 		expect(requireBranch(next.children[1]).orientation).toBe("rows");
-		// Pure — the input is never mutated.
+		// Pure: the input is never mutated.
 		expect(before.sizes).toEqual([0.9, 0.1]);
 	});
 

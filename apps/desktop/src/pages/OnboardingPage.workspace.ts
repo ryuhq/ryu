@@ -1,8 +1,6 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { sileo } from "sileo";
 import { openExternal } from "@/lib/tauri-bridge.ts";
-import type { OnboardingThreadGroup } from "@/src/components/onboarding/OnboardingSetupStep.tsx";
-import { listAgentThreads } from "@/src/lib/api/agent-threads.ts";
 import { listChannels } from "@/src/lib/api/channels.ts";
 import { type ApiTarget, toTarget } from "@/src/lib/api/client.ts";
 import {
@@ -32,15 +30,12 @@ import type { useOnboardingFlowState } from "./OnboardingPage.state.ts";
 
 type OnboardingWorkspaceInput = Pick<
 	ReturnType<typeof useOnboardingFlowState>,
-	| "allowedAgentIds"
 	| "cloudSelection"
-	| "foundAgents"
 	| "localSelection"
 	| "setCloudSelection"
 	| "setLaneSaveError"
 	| "setSubmitting"
 	| "submitting"
-	| "suggestedAgents"
 > &
 	Pick<
 		ReturnType<typeof useOnboardingSetupState>,
@@ -67,20 +62,19 @@ type OnboardingWorkspaceInput = Pick<
 	> &
 	Pick<
 		ReturnType<typeof useOnboardingPhase>,
-		"getActiveNode" | "nodeOnboardingPending" | "setPhase"
+		"getActiveNode" | "nodeOnboardingPending" | "phaseRef" | "setPhase"
 	>;
 
 /** Organization, providers, connections, and lane defaults. */
 export function useOnboardingWorkspace({
-	allowedAgentIds,
 	cloudSelection,
 	connectingToolkit,
 	entitlementStateRef,
-	foundAgents,
 	getActiveNode,
 	localSelection,
 	nodeOnboardingPending,
 	paidPlan,
+	phaseRef,
 	providerBusyId,
 	selectedOrganizationId,
 	setChannelConfigs,
@@ -102,7 +96,6 @@ export function useOnboardingWorkspace({
 	setThreadGroups,
 	setToolkits,
 	submitting,
-	suggestedAgents,
 	waitForPaidPlan,
 }: OnboardingWorkspaceInput) {
 	const loadProviderCatalog = useCallback(async (target: ApiTarget) => {
@@ -219,6 +212,24 @@ export function useOnboardingWorkspace({
 		nodeOnboardingPending,
 		waitForPaidPlan,
 	]);
+	// The organization step is resumable (its phase is saved on this device) but
+	// the list it shows lives in memory. Reopening the app on that step used to
+	// render an empty picker with Continue disabled and no way forward, so a
+	// resumed organization step loads its list again; one or no organization
+	// moves on, exactly as the first pass does. If the reload fails the step
+	// moves on too: the organization can be switched later, and staying would
+	// leave "Loading your organizations…" up for good.
+	const resumedOrganizationStep = useRef(phaseRef.current === "organization");
+	useEffect(() => {
+		if (!resumedOrganizationStep.current) {
+			return;
+		}
+		resumedOrganizationStep.current = false;
+		loadOrganizationSetup().catch(() => {
+			setSubmitting(false);
+			setPhase(nodeOnboardingPending ? "safety" : "guidance");
+		});
+	}, [loadOrganizationSetup, nodeOnboardingPending, setPhase]);
 	const continueLocalDefault = useCallback(async () => {
 		if (submitting) {
 			return;
@@ -363,36 +374,14 @@ export function useOnboardingWorkspace({
 		},
 		[connectingToolkit, getActiveNode]
 	);
-	const scanOnboardingThreads = useCallback(async () => {
-		setSubmitting(true);
-		const target = toTarget(getActiveNode());
-		const names = new Map<string, string>();
-		for (const agent of [...foundAgents, ...suggestedAgents]) {
-			names.set(agent.id, agent.name);
-		}
-		const cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000;
-		const groups: OnboardingThreadGroup[] = [];
-		for (const agentId of allowedAgentIds.filter((id) => id !== "ryu")) {
-			// Left out of the import offer only; its threads stay importable later.
-			const result = await listAgentThreads(target, agentId).catch(() => null);
-			if (!result?.supported) {
-				continue;
-			}
-			const recent = result.threads.filter(
-				(thread) => thread.updatedAt >= cutoff
-			);
-			if (recent.length > 0) {
-				groups.push({
-					agentId,
-					agentName: names.get(agentId) ?? agentId,
-					threads: recent,
-				});
-			}
-		}
-		setThreadGroups(groups);
-		setSubmitting(false);
+	// The scan listed the sessions of the agents the removed picker had just
+	// added. Onboarding adds none now, so the step opens with nothing found; the
+	// migrate step and Gateway > Import agents bring existing work in.
+	const scanOnboardingThreads = useCallback((): Promise<void> => {
+		setThreadGroups([]);
 		setPhase("imports");
-	}, [allowedAgentIds, foundAgents, getActiveNode, suggestedAgents]);
+		return Promise.resolve();
+	}, []);
 	const continueConnections = useCallback(() => {
 		if (submitting) {
 			return;

@@ -174,6 +174,9 @@ export function useModelParametersComposer(
 			ariaLabel: "Model parameters",
 			label: "Parameters",
 			activeName: "Model",
+			// Presets have no single active value, so the trigger printed the bare
+			// word "Model" beside the real model name. The row stays in the menu.
+			inTrigger: false,
 			loading: presetsQuery.isLoading || supportQuery.isLoading,
 			items: [
 				...presets.map((preset) => ({

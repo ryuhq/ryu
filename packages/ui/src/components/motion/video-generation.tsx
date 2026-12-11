@@ -8,8 +8,8 @@
 // lands it fades in over the field and the field unmounts.
 //
 // The surface body it shares with the image surface lives in
-// `./generation-surface.tsx`. Only the video-specific parts live here — its
-// status names and copy, a poster frame, a duration badge, and the 16:9 default —
+// `./generation-surface.tsx`. Only the video-specific parts live here, its
+// status names and copy, a poster frame, a duration badge, and the 16:9 default,
 // and the shared body swaps the `<img>` fit for a playable element and leaves
 // naming the media to that element.
 
@@ -57,7 +57,7 @@ export function VideoGeneration({
 	status = "generating",
 	// Same rule as the image surface's `resolution`: a destructuring default
 	// fires on an explicit `undefined`, so a caller that doesn't KNOW the clip
-	// length could not opt out of the badge — it would stamp a fabricated
+	// length could not opt out of the badge, it would stamp a fabricated
 	// duration on the video. No value ⇒ no badge (the surface's guard).
 	duration,
 	poster,

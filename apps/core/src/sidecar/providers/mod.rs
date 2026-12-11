@@ -158,7 +158,7 @@ pub(crate) async fn resolve_launch_model(
 /// The model a local engine actually serves, for a chat route that left
 /// `model` unset. Ollama/vLLM/SGLang reject a request whose `model` is the
 /// engine name, so ask the provider what it launched. `None` when unknown
-/// (e.g. llama.cpp with no active override — it ignores the field anyway).
+/// (e.g. llama.cpp with no active override, it ignores the field anyway).
 pub async fn served_chat_model(engine: &str) -> Option<String> {
     match engine {
         "vllm" => Some(vllm::launch_model(None).await),
@@ -275,7 +275,7 @@ mod tests {
 
     // oMLX and vLLM share a fixed, non-profile 8000 by design: they are
     // mutually exclusive resident chat engines, so they are not listed above.
-    // Every listed engine must have its own port — there is no exemption list.
+    // Every listed engine must have its own port, there is no exemption list.
 
     #[test]
     fn local_engine_default_ports_are_unique_per_profile() {

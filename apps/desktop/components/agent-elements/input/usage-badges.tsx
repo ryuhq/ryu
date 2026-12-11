@@ -26,7 +26,7 @@ import { usagePercentText } from "./usage-percent.ts";
  *
  * Shows the single most-consumed window as `NN%` (the one that will bite first),
  * coloured by the same calm → amber → red danger scale as the usage rings, with
- * the full breakdown — every window, every non-percent row, the plan — in its
+ * the full breakdown (every window, every non-percent row, the plan) in its
  * tooltip. Deliberately not the full `UsageBar`: a picker row already carries a
  * logo, a name and a checkmark, and a meter per window would not fit.
  *
@@ -38,7 +38,7 @@ import { usagePercentText } from "./usage-percent.ts";
  * the picker can touch several vendor endpoints. They share `useAgentUsage`'s
  * query key and its 5-minute `staleTime` with the usage rings, and TanStack's
  * `refetchOnWindowFocus` is stale-gated (`shouldFetchOn` → `isStale`), so a focus
- * cannot fan out a burst — a given agent is polled at most once per 5 minutes no
+ * cannot fan out a burst, a given agent is polled at most once per 5 minutes no
  * matter how many badges are mounted.
  */
 export const AgentUsageBadge = memo(function AgentUsageBadge({
@@ -56,7 +56,7 @@ export const AgentUsageBadge = memo(function AgentUsageBadge({
 	// The ACCOUNT-WIDE window closest to its cap. Model-scoped windows are excluded
 	// deliberately: they have their own badges on their own model rows, and folding
 	// them in here would read as "this agent is nearly out" when only one model's
-	// weekly limit is exhausted — sending the user to a different agent when
+	// weekly limit is exhausted, sending the user to a different agent when
 	// switching model was free.
 	const worst = worstWindow(
 		usage.windows.filter((usageWindow) => usageWindow.model === null)
@@ -323,7 +323,7 @@ export const AccountUsageBadge = memo(function AccountUsageBadge({
 });
 
 /**
- * The window closest to its cap — the one that stops the next turn, which is the
+ * The window closest to its cap, the one that stops the next turn, which is the
  * only thing a one-number badge can usefully say. `null` for an empty list.
  */
 function worstWindow(windows: UsageWindow[]): UsageWindow | null {
@@ -361,7 +361,7 @@ function normalizeModel(value: string): string {
  * The per-model quota badge for a model row inside an agent's submenu: Claude's
  * weekly Sonnet / Opus limits, Codex's Spark pair.
  *
- * Matched on `UsageWindow.model` — which Core reports explicitly — rather than on
+ * Matched on `UsageWindow.model` (which Core reports explicitly) rather than on
  * the window's label. Inferring "a label that isn't Session or Weekly names a
  * model" would need a closed set of non-model labels, and Copilot's `Chat` /
  * `Completions` and Z.ai's `Daily` are exactly what such a set misses; hanging an
@@ -369,7 +369,7 @@ function normalizeModel(value: string): string {
  * showing nothing.
  *
  * Renders nothing when this model has no window of its own, which is the common
- * case — most models draw on the account-wide pool the row's agent badge shows.
+ * case, most models draw on the account-wide pool the row's agent badge shows.
  */
 export const ModelUsageBadge = memo(function ModelUsageBadge({
 	agentId,
@@ -386,8 +386,8 @@ export const ModelUsageBadge = memo(function ModelUsageBadge({
 		return null;
 	}
 	const haystack = normalizeModel(`${modelId} ${modelName ?? ""}`);
-	// A model can have MORE than one window of its own — Codex meters Spark on both
-	// a 5h and a weekly limit — so take the one closest to its cap, exactly as the
+	// A model can have MORE than one window of its own, Codex meters Spark on both
+	// a 5h and a weekly limit, so take the one closest to its cap, exactly as the
 	// agent badge does. Taking the first would hide a Spark weekly at 95% behind a
 	// session at 3%.
 	const scoped = worstWindow(
@@ -440,7 +440,7 @@ export const ModelUsageBadge = memo(function ModelUsageBadge({
  * A BYOK provider's remaining prepaid API credit, on its picker row: "$37.75".
  *
  * Only three providers expose a balance to the inference key you already hold
- * (OpenRouter, DeepSeek, Moonshot) — `useProviderCredits` gates the query on
+ * (OpenRouter, DeepSeek, Moonshot), `useProviderCredits` gates the query on
  * that, so the ~13 that don't cost nothing. Anything unavailable renders
  * nothing: a row that suddenly shows an error chip is worse than one that shows
  * no chip, and `$0.00` for "we couldn't ask" would be a lie about their money.

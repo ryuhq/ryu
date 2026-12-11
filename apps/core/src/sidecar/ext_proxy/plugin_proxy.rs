@@ -81,7 +81,7 @@ pub(super) async fn proxy_for_plugin(
         )
             .into_response();
     }
-    // NOTE: the manifest supplies mount, routes, auth, permission and max_body_bytes —
+    // The manifest supplies mount, routes, auth, permission and max_body_bytes,
     // everything EXCEPT the port. The port comes from the manager's claim registry
     // (`forward_target`, below), never from `spec.port`: see [`ForwardTarget`] for why
     // those two facts must not be allowed to disagree at a hop.
@@ -101,7 +101,7 @@ pub(super) async fn proxy_for_plugin(
     // documents it serves (see `response_hardening`).
     let trusted_first_party = crate::plugins::builtins::is_exact_compiled_manifest(manifest);
     drop(manifests);
-    // Whether this sidecar opted into on-demand start — resolved from the manager's
+    // Whether this sidecar opted into on-demand start, resolved from the manager's
     // registered state (lazy-registered, or carrying an idle-stop timeout so it may
     // have been scaled to zero), the single source of truth the reaper also uses.
     let wake_eligible = state.manager.is_wake_eligible(&sidecar_name);
@@ -146,7 +146,7 @@ pub(super) async fn proxy_for_plugin(
     // depends on (anonymous + unbound node ⇒ allowed) are exactly the rules that must
     // not fork, and a second implementation is how they silently would.
     //
-    // A route the app did not annotate never reaches this branch — no permission
+    // A route the app did not annotate never reaches this branch: no permission
     // lookup, no JWT verification, no behaviour change for any app shipping today.
     if let Some((permission, resource_id)) = required {
         // The plugin id is the resource KIND, so an app's resource ids live in their
@@ -222,7 +222,7 @@ pub(super) async fn proxy_for_plugin(
     //
     // The gate: the ONLY port we will ever dial is one the manager holds a live claim
     // on for this sidecar. Before this existed, the proxy dialed `profile::port(spec.port)`
-    // unconditionally — so a sidecar whose `claim_port` was REFUSED (an unrelated host
+    // unconditionally, so a sidecar whose `claim_port` was REFUSED (an unrelated host
     // process already listening on the declared port; very plausible in the dev profile's
     // +1000 band) had Core deliver authenticated requests, full bodies, cookies and the
     // plugin's minted `RYU_EXT_TOKEN` straight to that foreign process, while the app
@@ -234,7 +234,7 @@ pub(super) async fn proxy_for_plugin(
     // below are not one flat check: `register()` claims the port and inserts into the
     // registry WITHOUT starting the process, so "registered, claim held, not running" is
     // the normal resting state of a lazy sidecar and must still wake. Only "never
-    // registered" is a refusal, and it must never wake — `wake_sidecar` would error
+    // registered" is a refusal, and it must never wake: `wake_sidecar` would error
     // "unknown sidecar" anyway, and forwarding is the vulnerability itself.
     let mut target = match state.manager.forward_target(&sidecar_name) {
         Ok(t) => Some(t),
@@ -254,9 +254,9 @@ pub(super) async fn proxy_for_plugin(
 
     // The `_activity` guard pins the sidecar alive + feeds its idle clock while Core sets
     // up the forward, making idle-stop real for manifest sidecars. Keyed on
-    // `wake_eligible` — NOT on which arm above we took — because a WARM lazy/idle-stop
+    // `wake_eligible` (NOT on which arm above we took) because a WARM lazy/idle-stop
     // sidecar (the `Ok` arm) needs the guard just as much as a cold one, or the idle
-    // reaper can stop it mid-request. NOTE: `forward_to_sidecar` returns the response at
+    // reaper can stop it mid-request. `forward_to_sidecar` returns the response at
     // HEADER-arrival (its body streams), so this guard drops when headers land, not at
     // body-end. That is fine today because every SSE-serving sidecar
     // (dashboards/meetings/quests/monitors) is EAGER, so `wake_eligible` is false here and

@@ -3,14 +3,14 @@ import { pluginSidebarSpec } from "@/src/lib/api/plugin-contribution-specs.ts";
 // Data-driven bridge between Core's enabled-plugin contributions
 // (`GET /api/plugins/contributions`) and the desktop shell. Three hooks:
 //
-//   - `usePluginContributions()` — the shared, react-query-cached read of every
+//   - `usePluginContributions()`: the shared, react-query-cached read of every
 //     enabled plugin's declarative contributions (companions, slash commands, …).
 //     Multiple callers share one fetch via the stable query key.
-//   - `usePluginContributionRoutes()` — the side-effecting half: registers a
+//   - `usePluginContributionRoutes()`: the side-effecting half: registers a
 //     navigable route per contributed **companion** into the singleton
 //     `contributionRegistry` so `RouteOutlet` can render it. Call this ONCE from a
 //     component that is always mounted (LayoutContent), never the palette.
-//   - `usePluginContributionTabIcons()` — seeds the title-bar tab-icon registry
+//   - `usePluginContributionTabIcons()`: seeds the title-bar tab-icon registry
 //     from companion / sidebar_section / sidebar_button `icon` fields so tabs
 //     inherit the same Iconify/Hugeicons glyph the sidebar shows.
 //
@@ -19,6 +19,7 @@ import { pluginSidebarSpec } from "@/src/lib/api/plugin-contribution-specs.ts";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createElement, lazy, useCallback, useEffect, useState } from "react";
+import { companionIconId } from "@/src/contributions/companion-icon.ts";
 import { contributionRegistry } from "@/src/contributions/registry.ts";
 import {
 	registerTabIcon,
@@ -50,7 +51,7 @@ const HelloDeclarativeViewHarness = lazy(() =>
 );
 
 /** Stable empty payload so a missing/old Core (or an in-flight fetch) yields an
- *  identical reference every render — keeps the registration effect from looping. */
+ *  identical reference every render, keeps the registration effect from looping. */
 const EMPTY: PluginContributions = {
 	agent_edit_panels: [],
 	agent_profile_tabs: [],
@@ -106,14 +107,14 @@ export function pluginDockPanelKey(pluginId: string, panelId: string): string {
 }
 
 /** The dev/storybook harness route rendering the shared `hello list-detail` example
- *  with the desktop renderer — the desktop half of the "one spec, two renderers" proof. */
+ *  with the desktop renderer, the desktop half of the "one spec, two renderers" proof. */
 export const DECLARATIVE_VIEW_HARNESS_PATH = "/dev/declarative-view";
 
 /**
  * The raw shared query behind {@link usePluginContributions}.
  *
  * Exposed for the one class of consumer that must tell "Core says there are none"
- * apart from "the fetch has not landed yet" — anything that MIRRORS the payload
+ * apart from "the fetch has not landed yet", anything that MIRRORS the payload
  * into durable storage, where treating the in-flight EMPTY as authoritative would
  * evict real data on every cold start. Readers that only render what they are given
  * want `usePluginContributions()` instead.
@@ -169,7 +170,7 @@ export function usePluginContributions(
 /** The realtime room Core broadcasts plugin-lifecycle invalidations on (enable /
  *  disable / grants change). Local (loopback) shells get write access via the
  *  unknown-room grant; a remote client's join is refused and it simply keeps the
- *  existing stale-window poll — the subscription is a pure fast path. */
+ *  existing stale-window poll, the subscription is a pure fast path. */
 const PLUGINS_ROOM = "system:plugins";
 
 /**
@@ -214,7 +215,7 @@ export function usePluginContributionsLiveRefresh(): void {
 export function usePluginContributionRoutes(): void {
 	const { companions, views } = usePluginContributions();
 	// After registering, bump this so the always-mounted host re-renders once and
-	// `RouteOutlet` re-resolves — otherwise a tab already parked on a `/plugin/<id>`
+	// `RouteOutlet` re-resolves, otherwise a tab already parked on a `/plugin/<id>`
 	// path (e.g. restored on startup, before the fetch resolved) would have matched
 	// `null` and never recovered once the route finally appeared.
 	const [, forceReresolve] = useState(0);
@@ -286,14 +287,17 @@ export function usePluginContributionTabIcons(): void {
 		const disposers: (() => void)[] = [];
 
 		for (const companion of companions) {
-			if (!companion.icon) {
+			// No usable manifest glyph: register nothing, so the tab keeps the
+			// generic Apps glyph from `pathIcon` instead of an empty square.
+			const icon = companionIconId(companion);
+			if (!icon) {
 				continue;
 			}
 			disposers.push(
 				registerTabIcon({
 					id: `contrib:companion:${companion.id}`,
 					pathPrefix: pluginCompanionPath(companion.id),
-					icon: companion.icon,
+					icon,
 					priority: 15,
 				})
 			);

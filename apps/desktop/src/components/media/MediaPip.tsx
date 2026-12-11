@@ -214,7 +214,7 @@ export function MediaPipDock() {
 				<motion.section
 					animate={{ opacity: 1, y: 0 }}
 					aria-label="Live media"
-					className="fixed end-4 bottom-4 z-[70] w-64 overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-lg"
+					className="fixed end-4 bottom-4 z-[70] w-64 overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-lg"
 					data-media-pip-dock="true"
 					exit={{ opacity: 0, y: 18 }}
 					initial={{ opacity: 0, y: 18 }}
@@ -427,11 +427,11 @@ export function MediaPipWindow() {
 
 	return (
 		<div
-			className="flex h-screen min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-lg"
+			className="flex h-screen min-h-0 flex-col overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-lg"
 			data-media-pip-window="true"
 		>
 			<header
-				className="flex h-9 shrink-0 items-center gap-2 border-border border-b bg-sidebar/90 px-3"
+				className="flex h-9 shrink-0 items-center gap-2 bg-sidebar px-3"
 				data-tauri-drag-region
 			>
 				<span className="size-1.5 rounded-full bg-status-success" />

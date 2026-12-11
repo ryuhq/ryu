@@ -2,8 +2,8 @@
 //
 // On mount we read the shared theme blob (raw JSON) from the main process and
 // subscribe to live changes. Parsing + DOM application use `@ryu/ui/theme`, the
-// same module the desktop uses, so a preset id — including a user-saved custom
-// one, whose definition travels inline in the blob — renders identically here.
+// same module the desktop uses, so a preset id, including a user-saved custom
+// one, whose definition travels inline in the blob, renders identically here.
 // While the mode is "system" we also re-resolve on OS light/dark changes.
 
 import { systemTimeZone } from "@ryu/ui/lib/timezone.ts";

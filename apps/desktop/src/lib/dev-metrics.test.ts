@@ -58,8 +58,8 @@ const sample = (path: string, ms: number, status = 200): HttpSample => ({
 
 beforeEach(() => {
 	// ARM THE GATE. Recording is a no-op unless `isDevMetricsEnabled()`, which
-	// reads `import.meta.env.DEV` first — true under vite/vitest, UNDEFINED under
-	// `bun test` — and then falls back to the Developer Mode key in localStorage,
+	// reads `import.meta.env.DEV` first, true under vite/vitest, UNDEFINED under
+	// `bun test`, and then falls back to the Developer Mode key in localStorage,
 	// which bun does not provide either. So every `recordHttpSample` here silently
 	// did nothing and the subscriber/text cases asserted against an empty store.
 	//
@@ -75,7 +75,7 @@ beforeEach(() => {
 
 // PUT THE GLOBALS BACK. `bun test` runs every file in this package in ONE
 // process, so a `localStorage` left stubbed here is the `localStorage` the next
-// file inherits — and the files after this one expect happy-dom's real one.
+// file inherits, and the files after this one expect happy-dom's real one.
 // Leaving it installed is what turns one file's fixture into three other files'
 // failures, visible only in the full run and never when they are run alone.
 afterAll(() => {
@@ -166,7 +166,7 @@ describe("summarizeTurns", () => {
 		]);
 		expect(stats.count).toBe(2);
 		expect(stats.medianTtft).toBe(100);
-		// The failed turn still counts toward totals — a 30s hang is the finding.
+		// The failed turn still counts toward totals, a 30s hang is the finding.
 		expect(stats.p95Total).toBe(30_000);
 	});
 });
@@ -187,7 +187,7 @@ describe("instrumentedFetch", () => {
 
 		const response = await instrumentedFetch("http://localhost:7980/api/chat");
 		// The sample is recorded on stream FLUSH, so it only exists once the
-		// consumer has drained the body — same lifetime as the real turn.
+		// consumer has drained the body, same lifetime as the real turn.
 		expect(await response.text()).toBe("hello world");
 
 		const [turn] = getTurnSamples();

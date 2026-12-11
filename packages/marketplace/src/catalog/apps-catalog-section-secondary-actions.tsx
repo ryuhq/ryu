@@ -31,7 +31,7 @@ import type { AppCatalogItem } from "./types.ts";
  *  inline action error.
  *
  *  These stay on a solid band under the hero because each of them is prose or a
- *  bordered form control — a `Select` and a sentence do not read on a saturated
+ *  bordered form control, a `Select` and a sentence do not read on a saturated
  *  dither, and an error message least of all. */
 export function AppSecondaryActions({
 	item,
@@ -56,7 +56,7 @@ export function AppSecondaryActions({
 
 	// Which train an installed listing FOLLOWS. An installed listing the host
 	// cannot update is the one case with no choice to make, so it does not pay for
-	// the read — and neither does an uninstalled one, whose train choice belongs to
+	// the read, and neither does an uninstalled one, whose train choice belongs to
 	// AppPrimaryAction.
 	const canSwitch = installed && Boolean(switchChannel);
 	const { channels } = useListingChannels(
@@ -67,11 +67,11 @@ export function AppSecondaryActions({
 	// The train a switch is WAITING ON confirmation for. A switch re-resolves and
 	// re-installs a different build, can move the version backwards, and is not
 	// undone by picking the old train again (that resolves whatever THAT train
-	// holds now, not the build you had) — so it is confirmed, like enabling is.
+	// holds now, not the build you had), so it is confirmed, like enabling is.
 	const [pendingChannel, setPendingChannel] = useState<string | null>(null);
 	const [switchOpen, setSwitchOpen] = useState(false);
 
-	// The train this install follows may have no PROMOTED build — that is exactly
+	// The train this install follows may have no PROMOTED build, that is exactly
 	// the case the pin exists for (someone on `canary` while the canary train is
 	// empty). The resolved list only carries trains with a build, so the pinned one
 	// is added back; without it the selector would render a value matching no
@@ -113,7 +113,7 @@ export function AppSecondaryActions({
 					</Button>
 				) : null}
 				{/* Configuring an app is not part of installing or disabling it, which
-				    is why this is here and not in the hero beside the lifecycle verb —
+				    is why this is here and not in the hero beside the lifecycle verb,
 				    but it is still where a user who just clicked into the listing looks
 				    for its API key. */}
 				{onOpenSettings ? (
@@ -124,7 +124,7 @@ export function AppSecondaryActions({
 				) : null}
 				{/* Which train an INSTALLED listing follows, and how to change it.
 				    Rendered as a live control where the host can update, and as a
-				    plain badge where it cannot — a picker that could not act on its
+				    plain badge where it cannot, a picker that could not act on its
 				    own selection would be worse than no picker.
 
 				    The badge is skipped for a stable install: that is the

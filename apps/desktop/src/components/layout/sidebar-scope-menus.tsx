@@ -62,8 +62,8 @@ import { type EntityRow, EntityRowGlyph } from "./tab-entity-menu.tsx";
  * The selected project's verbs, for the picker model.
  *
  * Every item here used to live on {@link ProjectRow}'s context menu. "Set as active
- * project" in particular is not a convenience — it is what the composer's project
- * picker and a run's cwd follow — so the picker model could not simply drop it and
+ * project" in particular is not a convenience, it is what the composer's project
+ * picker and a run's cwd follow, so the picker model could not simply drop it and
  * call itself a decluttering. Only rendered when a single project is selected: none
  * of these verbs mean anything applied to "all".
  */
@@ -157,13 +157,13 @@ export function ProjectScopeMenu({
 }
 
 /**
- * The selected space's verbs, for the picker model — the {@link SpaceSidebarRow}
+ * The selected space's verbs, for the picker model, the {@link SpaceSidebarRow}
  * context menu and its hover `+`, rehoused.
  *
  * "Add files" matters most: `AddToSpaceDialog` is the sidebar's only path for
  * uploading into a space, and it needs a target, so without this the picker model
  * would have removed the feature rather than tidied it. The system-space branch on
- * delete is preserved verbatim in intent — Core refuses to delete one, so the item
+ * delete is preserved verbatim in intent, Core refuses to delete one, so the item
  * is disabled with the reason rather than hidden.
  */
 export function SpaceScopeMenu({
@@ -319,8 +319,8 @@ export function SpaceScopeMenu({
 /**
  * A project's chats under the picker, paged.
  *
- * Unlike the Chats section — which buckets every loose chat and leaves paging to its
- * flat body — the picker's "All projects" list is the union of EVERY project's chats,
+ * Unlike the Chats section, which buckets every loose chat and leaves paging to its
+ * flat body, the picker's "All projects" list is the union of EVERY project's chats,
  * so it is paged in both models. Bucketing an unbounded union would put an unbounded
  * number of rows in the sidebar the moment the setting is on.
  */

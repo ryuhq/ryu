@@ -9,7 +9,7 @@
  *
  * MP4/H.264 first because it is the only container X, LinkedIn and Instagram
  * all ingest without re-encoding. Chrome has recorded it since 126 and Safari
- * has for longer; Firefox has neither, and falls through to WebM — which is why
+ * has for longer; Firefox has neither, and falls through to WebM, which is why
  * the produced type is REPORTED back to the caller rather than assumed. A file
  * named `.mp4` that is really VP9 in a WebM container fails at the upload, long
  * after the user has left the page that made it.
@@ -23,7 +23,7 @@ const CODEC_LADDER = [
 
 /**
  * ~20 Mbit at 1080p60. The default the recorder picks is tuned for camera video
- * and bands badly across a shader gradient, which is most of this frame — and a
+ * and bands badly across a shader gradient, which is most of this frame, and a
  * gradient is exactly what banding shows up on. Raised with the frame rate:
  * holding 12 Mbit while doubling to 60fps would have halved the budget per
  * frame and traded the judder for mush.
@@ -56,7 +56,7 @@ export function supportedRecordingFormat():
 /**
  * Record `canvas` for `seconds`, driving it with `onFrame` on every animation
  * frame. `onFrame` receives the time in seconds since the recording started,
- * wrapped into the loop — so the caller draws a cycle and this closes it.
+ * wrapped into the loop, so the caller draws a cycle and this closes it.
  */
 function recordCanvasLoopRealtime({
 	canvas,
@@ -90,7 +90,7 @@ function recordCanvasLoopRealtime({
 		//   browser looks. Combined with an early stop it lost the tail of the
 		//   cycle; a measured export finished 24 degrees short of a full turn.
 		// - A manual `captureStream(0)` track alone is exact, but depends on
-		//   `requestFrame`, which is not universal — Safari has shipped
+		//   `requestFrame`, which is not universal, Safari has shipped
 		//   `captureStream` without it. Where it is missing the track emits only the
 		//   frame present when recording began and the export is a ten-second STILL.
 		//   That is the worst failure available here and it must not be reachable.
@@ -114,7 +114,7 @@ function recordCanvasLoopRealtime({
 		const chunks: Blob[] = [];
 		let raf = 0;
 		let start = 0;
-		/** Set when the run is abandoned rather than completed — see `onHidden`. */
+		/** Set when the run is abandoned rather than completed, see `onHidden`. */
 		let failed = false;
 
 		const stopTracks = () => {
@@ -160,7 +160,7 @@ function recordCanvasLoopRealtime({
 		// Backgrounding the tab produces the same symptom as a broken recorder, and
 		// it must not be mistaken for one. `requestAnimationFrame` stops in a hidden
 		// tab while the capture stream keeps sampling, so the canvas freezes on
-		// whatever frame it reached and the export is a still — silently, with no
+		// whatever frame it reached and the export is a still, silently, with no
 		// error anywhere. Failing loudly means the caller can say what went wrong
 		// and the member can try again, rather than posting a frozen card.
 		const onHidden = () => {
@@ -180,7 +180,7 @@ function recordCanvasLoopRealtime({
 		// on screen when the clock ran out became the final frame, and the encoder's
 		// own flush lost a further stretch on top. A measured export came out 9.11s
 		// long, so the card had turned 328 degrees instead of 360 and the wrap was a
-		// visible jump — the loop was closed in the preview, which runs a true
+		// visible jump, the loop was closed in the preview, which runs a true
 		// cycle, and open in the file, which is the only one anybody sees.
 		//
 		// Indexing by frame fixes the endpoint: frame N-1 is the frame immediately
@@ -199,7 +199,7 @@ function recordCanvasLoopRealtime({
 			if (target > lastDrawn) {
 				lastDrawn = target;
 				// Frame i sits at i/fps into the cycle. Frame 0 is drawn once, at the
-				// start, and never repeated at the end — the player's own wrap is what
+				// start, and never repeated at the end, the player's own wrap is what
 				// returns to it, and re-emitting it would show frame 0 twice in a row.
 				onFrame(target / fps);
 				publish();
@@ -208,7 +208,7 @@ function recordCanvasLoopRealtime({
 			if (lastDrawn >= totalFrames - 1) {
 				// One frame interval of grace before stopping: `captureStream` samples
 				// the canvas asynchronously, and stopping in the same task drops the
-				// frame just drawn — which is the one that has to be there.
+				// frame just drawn, which is the one that has to be there.
 				setTimeout(
 					() => {
 						if (recorder.state !== "inactive") {
@@ -223,7 +223,7 @@ function recordCanvasLoopRealtime({
 		};
 
 		// Draw before starting so the canvas is never blank, then publish the
-		// opening frame explicitly — with a manual track nothing is captured until
+		// opening frame explicitly, with a manual track nothing is captured until
 		// it is asked for.
 		onFrame(0);
 		lastDrawn = 0;

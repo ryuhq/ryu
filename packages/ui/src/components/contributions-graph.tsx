@@ -23,7 +23,7 @@ import {
  * `<GithubCalendar />` (componentry.dev/docs/components/github-calendar): the
  * same 53-week cell grid, color schemas, display variants, entrance animation
  * and hover tooltip. Unlike the reference (which fetches a GitHub username),
- * this one is data-driven — it renders the `data: { day, count }[]` series it
+ * this one is data-driven, it renders the `data: { day, count }[]` series it
  * is handed, so it stays backend-agnostic across the desktop and web stats
  * pages.
  *

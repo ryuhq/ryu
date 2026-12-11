@@ -92,7 +92,7 @@ export function NewCampaignDialog({
 					// is `payout` (not `payout_rule`), and `PayoutRule` is externally
 					// tagged, so the `type` discriminant is mandatory. `CampaignBody`
 					// does not deny unknown fields and `payout` carries `#[serde(default)]`
-					// — a mis-named or untagged rule is therefore accepted and silently
+					// a mis-named or untagged rule is therefore accepted and silently
 					// becomes `flat 0c`, i.e. a campaign that accrues nothing forever.
 					payout:
 						rule.kind === "cpm_cents"

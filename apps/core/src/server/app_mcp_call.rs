@@ -49,7 +49,7 @@ use super::ServerState;
 use crate::plugins::builtins::MONITORS_PLUGIN_ID;
 use crate::sidecar::ext_proxy::authenticate_sidecar;
 
-/// `POST /api/host/capability/mcp.callTool` — run an allowlisted tool through
+/// `POST /api/host/capability/mcp.callTool`: run an allowlisted tool through
 /// Core's shared MCP registry on the pinned app's behalf.
 ///
 /// The `@ryu/monitors` pin is the load-bearing gate, not a placeholder: the broker

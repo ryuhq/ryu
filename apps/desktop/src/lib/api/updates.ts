@@ -3,7 +3,7 @@ import { z } from "zod";
 //
 // Public control-plane feed of recent blog posts and changelog entries
 // (packages/api `/api/updates/recent`, which forwards the marketing site's MDX
-// feed). No auth required — same source as the site's blog/changelog pages.
+// feed). No auth required, same source as the site's blog/changelog pages.
 
 import { BACKEND_URL } from "@/lib/auth-client.ts";
 

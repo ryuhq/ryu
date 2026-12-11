@@ -15,7 +15,7 @@ const { I18nProvider } = await import("@ryu/i18n/react");
 const { registerLiteralCatalogLoader } = await import("@ryu/i18n/core");
 const { NumberField } = await import("./PluginSettingsFields-number-field.tsx");
 
-// A rejected number toasts "<label> — <reason>" as one whole message whose
+// A rejected number toasts "<label>, <reason>" as one whole message whose
 // reason is itself translated, so neither half stays English in German.
 const DE: Record<string, string> = {
 	"{label} — {error}": "{label}: {error}",

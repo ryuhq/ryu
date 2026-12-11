@@ -7,7 +7,7 @@ import { useRichLiteralMessages } from "@ryu/i18n/react";
 import { cn } from "../lib/utils.ts";
 
 /**
- * "Powered by Ryu" — the badge on Ryu surfaces that live on other people's pages
+ * "Powered by Ryu": the badge on Ryu surfaces that live on other people's pages
  * (embedded agents, the assistant widget). It is the React twin of the markup app
  * sidecars stamp on published sites (`@ryu/sidecar-runtime/branding`): same link,
  * same campaign tags, so every badge reports back the same way.

@@ -6,7 +6,7 @@ use crate::server::*;
 // ── Channel command registry ─────────────────────────────────────────────────
 //
 // A channel bot is the same assistant reached over a different wire, so it must
-// offer the same slash commands the desktop composer does — otherwise `/proof`
+// offer the same slash commands the desktop composer does, otherwise `/proof`
 // works in the desktop and silently becomes a literal message in Telegram. The
 // gateway's `channels::commands` module is the client of this endpoint; it
 // normalises what we serve to the strictest platform menu rule and publishes it.
@@ -14,7 +14,7 @@ use crate::server::*;
 // Dispatch needs nothing new. Plugin commands are executed by the `pre_user_turn`
 // hooks inside `run_reply_text`, which the channel path (`POST /api/channels/run`)
 // already goes through; skills are selected by the model from the injected skill
-// block. What was missing was never execution — it was DISCOVERY.
+// block. What was missing was never execution, it was DISCOVERY.
 
 /// One row of the channel command registry, in the shape the gateway's
 /// `channels::ChannelCommand` deserializes.
@@ -26,7 +26,7 @@ pub(in crate::server) struct ChannelCommandEntry {
     pub(in crate::server) name: String,
     /// One-line description for the menu row.
     pub(in crate::server) description: String,
-    /// `plugin` | `skill` — why the command is offered, so an operator reading the
+    /// `plugin` | `skill`: why the command is offered, so an operator reading the
     /// published menu can tell where to go to turn one off.
     pub(in crate::server) source: &'static str,
 }
@@ -40,10 +40,10 @@ pub(in crate::server) struct ChannelCommandEntry {
 /// working command into a suggestion. The ordering is load-bearing a second time
 /// downstream: the gateway de-duplicates AGAIN after coercing names to a platform
 /// charset (`-`/`.`/space → `_`), so a skill `my-skill` and a plugin `/my_skill`
-/// are distinct here but collide there — and its first-wins keeps whichever we
+/// are distinct here but collide there, and its first-wins keeps whichever we
 /// emitted first. Do not sort this output.
 ///
-/// Ryu's own desktop "local" commands are deliberately absent — see
+/// Ryu's own desktop "local" commands are deliberately absent, see
 /// [`channel_commands`] for which were considered and why each was dropped.
 ///
 /// Pure so the union rules are testable without a plugin store or a skills dir.
@@ -231,14 +231,14 @@ pub(in crate::server) async fn stop_background_process(
     }
 }
 
-/// `GET /api/channels/commands` — the slash commands a channel bot should publish.
+/// `GET /api/channels/commands`: the slash commands a channel bot should publish.
 ///
 /// The union of what the desktop composer offers, so the assistant reachable over
 /// Telegram/Discord/Slack/WhatsApp/iMessage has the same vocabulary as the one in
 /// the app:
 ///
 /// - **plugin** commands, from the *enabled* plugins' `contributes.slash_commands`
-///   (the same walk `GET /api/plugins/contributions` serves — a disabled plugin's
+///   (the same walk `GET /api/plugins/contributions` serves, a disabled plugin's
 ///   command is never published, or the bot would offer a command that does
 ///   nothing);
 /// - **skill** commands, one per *enabled* installed skill. Disabled skills are
@@ -247,14 +247,14 @@ pub(in crate::server) async fn stop_background_process(
 ///
 /// Two things the desktop shows are deliberately NOT here:
 ///
-/// - `/btw` — the desktop implements it entirely client-side (it calls the aside
+/// - `/btw`: the desktop implements it entirely client-side (it calls the aside
 ///   endpoint and renders the answer in an overlay that never enters the chat).
 ///   Sent as literal text through `run_reply_text` it is just the word "btw", so
 ///   publishing it to a channel would advertise a feature the channel cannot run.
-/// - `/goal` — not a Ryu built-in at all: it is contributed by the `goal` plugin
+/// - `/goal`: not a Ryu built-in at all: it is contributed by the `goal` plugin
 ///   and therefore already arrives via the plugin source, correctly gated on that
 ///   plugin being enabled. Hardcoding it here would publish it even with the
-///   plugin off — the exact failure the enabled filter exists to prevent.
+///   plugin off, the exact failure the enabled filter exists to prevent.
 ///
 /// Agent-advertised (ACP `available_commands_update`) commands are also absent:
 /// they are per-agent and only known once a session is live, so there is nothing
@@ -265,7 +265,7 @@ pub(in crate::server) async fn stop_background_process(
 /// (`GET /api/plugins/contributions`, `GET /api/skills`), so the union is no more
 /// open than its inputs. A coarse `enforce_permission` gate was considered and
 /// rejected: it 403s a `None` caller on an org-bound node, and the only caller
-/// here IS machine ingress with no user JWT — it would fail closed on exactly the
+/// here IS machine ingress with no user JWT, it would fail closed on exactly the
 /// nodes that run bots. Unlike `channel_run` there is no conversation id and
 /// nothing per-resource to scope to.
 #[utoipa::path(

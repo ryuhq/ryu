@@ -5,7 +5,7 @@
 // policy (whether to prompt when a meeting app grabs the mic, and which apps
 // count). Model/effort/prompt persist under the `meeting-notes-*` preference
 // keys; detection persists via `/api/meetings/detection-config`. Core resolves
-// all of these at runtime and routes the note-gen call through the Gateway —
+// all of these at runtime and routes the note-gen call through the Gateway,
 // nothing is hardcoded (blank model = system default, blank prompt = built-in).
 
 import { Button } from "@ryu/ui/components/button.tsx";

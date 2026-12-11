@@ -34,11 +34,13 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 	return (
 		<div className="mt-4">
 			<div className="px-4 py-1.5">
-				<span className="font-medium text-muted-foreground text-xs uppercase tracking-wider">
+				<span className="font-medium text-muted-foreground text-xs">
 					{title}
 				</span>
 			</div>
-			<div className="mx-2 overflow-hidden rounded-lg border">{children}</div>
+			<div className="mx-2 flex flex-col gap-0.5 rounded-xl bg-grouped-card p-1">
+				{children}
+			</div>
 		</div>
 	);
 }

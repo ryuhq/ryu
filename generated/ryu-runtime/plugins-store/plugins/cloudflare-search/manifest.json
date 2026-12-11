@@ -1,0 +1,203 @@
+{
+  "tags": ["search", "web", "cloudflare", "ai-gateway"],
+  "author": { "name": "Ryu", "url": "https://ryuhq.com" },
+  "repository": "https://github.com/amajorai/ryu-marketplace/tree/main/plugins/plugins/cloudflare-search",
+  "homepage": "https://github.com/amajorai/ryu-marketplace/tree/main/plugins/plugins/cloudflare-search",
+  "privacyPolicyUrl": "https://ryuhq.com/privacy",
+  "termsOfServiceUrl": "https://ryuhq.com/terms",
+  "id": "@ryu/cloudflare-search",
+  "name": "Cloudflare Web Search",
+  "version": "0.1.14",
+  "stability": "experimental",
+  "description": "Real-time web search via the Cloudflare Web Search API (https://developers.cloudflare.com/web-search/), which runs through your own AI Gateway and lets you pick the search engine behind it (Ceramic, Exa or Linkup). Exposed as one declarative HTTP tool. Provides the swappable `web.search` layer, so selecting it in the layer picker re-points the stable `web.search` tool at Cloudflare without changing what agents call. Cloudflare is search-only here: it declares neither `web.extract` nor `web.crawl`. Billed per request to your AI Gateway credits; requires your Cloudflare account ID and a BYOK Cloudflare API token.",
+  "icon": "svgl:cloudflare",
+  "iconPadding": "md",
+  "iconDither": { "from": 28, "to": "transparent", "direction": "down" },
+  "tagline": "One search API, your choice of engine behind it",
+  "keywords": ["search", "web", "cloudflare", "ai-gateway"],
+  "category": "Search",
+  "surfaces": {
+    "gateway": { "support": "none" },
+    "core": { "support": "full" },
+    "desktop": { "support": "full" },
+    "island": { "support": "limited" },
+    "mobile": { "support": "limited" },
+    "extension": { "support": "limited" },
+    "web": { "support": "full" },
+    "cli": { "support": "full" }
+  },
+  "engines": {
+    "ryu": ">=0.1.0"
+  },
+  "runnables": [
+    {
+      "id": "tool-cloudflare-search",
+      "name": "Cloudflare Web Search",
+      "kind": "tool",
+      "config": {
+        "slug": "cloudflare_search.search",
+        "backend": "http",
+        "method": "POST",
+        "url": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/websearch",
+        "secret_headers": {
+          "Authorization": "Bearer env:RYU_CLOUDFLARE_API_TOKEN"
+        },
+        "fail_open": true,
+        "unwrap_body": true,
+        "body_defaults": {
+          "limit": 10,
+          "options": {
+            "gateway": {
+              "id": "default"
+            }
+          }
+        },
+        "description": "Real-time web search through the Cloudflare Web Search API. Returns up to 10 results, each with a URL, a title and a description, from the search engine you choose (Ceramic by default, or Exa or Linkup). Every request runs through an AI Gateway on your Cloudflare account and is billed to its credits. Requires RYU_CLOUDFLARE_API_TOKEN.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "account_id": {
+              "type": "string",
+              "description": "The Cloudflare account that runs the search, a 32-character hexadecimal ID. Filled automatically from the Cloudflare Web Search settings tab when this runs as the `web.search` layer; pass your account ID if you call this tool directly.",
+              "pattern": "^[0-9a-f]{32}$"
+            },
+            "query": {
+              "type": "string",
+              "description": "The search query, 1-1024 characters. Natural language or keywords.",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "provider": {
+              "type": "string",
+              "description": "The search engine behind the request, one of ceramic, exa or linkup. Cloudflare uses ceramic when this is omitted."
+            },
+            "limit": {
+              "type": "integer",
+              "description": "Number of results to return (default 10, which is also the most Cloudflare returns).",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "byokAlias": {
+              "type": "string",
+              "description": "Alias of a search provider key stored on the AI Gateway (AI Gateway > Provider Keys). When set, the provider bills you directly; Cloudflare answers 400 if the alias is not configured for the chosen provider.",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            },
+            "options": {
+              "type": "object",
+              "description": "Request options. `gateway.id` names the AI Gateway the search runs through (default `default`, the gateway every account has).",
+              "properties": {
+                "gateway": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "The AI Gateway name."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": ["account_id", "query"]
+        }
+      }
+    }
+  ],
+  "provides": [
+    {
+      "capability": "web.search",
+      "version": "1.0.0",
+      "title": "Search",
+      "selectable": true,
+      "tools": {
+        "web.search": {
+          "tool": "cloudflare_search.search",
+          "arg_defaults": {
+            "account_id": "pref:cloudflare-search.account-id",
+            "provider": "pref:cloudflare-search.provider",
+            "byokAlias": "pref:cloudflare-search.byok-alias",
+            "options": {
+              "gateway": {
+                "id": "pref:cloudflare-search.gateway-id"
+              }
+            }
+          },
+          "arg_clamp": {
+            "limit": {
+              "min": 1,
+              "max": 10
+            }
+          },
+          "response": {
+            "results": "items",
+            "fields": {
+              "title": "title",
+              "url": "url",
+              "snippet": "description"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "permission_grants": ["tool:http-egress:api.cloudflare.com"],
+  "contributes": {
+    "settings_tabs": [
+      {
+        "id": "cloudflare-search.settings",
+        "title": "Cloudflare Web Search",
+        "scope": "node",
+        "fields": [
+          {
+            "type": "text",
+            "pref_key": "cloudflare-search.account-id",
+            "label": "Cloudflare account ID",
+            "description": "The account every search runs on, a 32-character ID. See https://developers.cloudflare.com/fundamentals/account/find-account-and-zone-ids/ for where the dashboard shows it. Until this is set the account never reaches the URL and the call fails with a missing path parameter, so `web.search` reports the failure instead of searching on the wrong account.",
+            "placeholder": "0123456789abcdef0123456789abcdef",
+            "required": true
+          },
+          {
+            "type": "secret",
+            "pref_key": "RYU_CLOUDFLARE_API_TOKEN",
+            "label": "Cloudflare API token",
+            "description": "Create a token at https://dash.cloudflare.com/profile/api-tokens with two account permissions, Workers AI: Read and AI Gateway: Read, and paste it here. Searches are billed per request to your AI Gateway credits, so selecting this as a layer spends credits. Stored encrypted on this node and never shown again; paste it again to change it. Without a token the Cloudflare tool stays installed but returns nothing, so `web.search` falls back to whichever other provider you select."
+          },
+          {
+            "type": "select",
+            "pref_key": "cloudflare-search.provider",
+            "label": "Search engine",
+            "description": "Which engine answers behind Cloudflare's API. They differ in price per request and in data retention, see https://developers.cloudflare.com/web-search/providers/ for the current terms.",
+            "options": [
+              {
+                "value": "ceramic",
+                "label": "Ceramic (Cloudflare's default)"
+              },
+              {
+                "value": "exa",
+                "label": "Exa"
+              },
+              {
+                "value": "linkup",
+                "label": "Linkup"
+              }
+            ],
+            "default": "ceramic"
+          },
+          {
+            "type": "text",
+            "pref_key": "cloudflare-search.gateway-id",
+            "label": "AI Gateway name",
+            "description": "The AI Gateway the searches run through and are logged in. Leave it blank to use `default`, the gateway every Cloudflare account has.",
+            "placeholder": "default"
+          },
+          {
+            "type": "text",
+            "pref_key": "cloudflare-search.byok-alias",
+            "label": "Provider key alias",
+            "description": "Optional. The alias of your own search provider key stored on the gateway (AI Gateway, then Provider Keys). With an alias the search engine bills you directly instead of your AI Gateway credits. Leave it blank unless you stored such a key, because Cloudflare rejects an alias it does not know."
+          }
+        ]
+      }
+    ]
+  }
+}

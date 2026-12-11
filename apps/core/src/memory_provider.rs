@@ -1,19 +1,19 @@
-//! The **external memory provider seam** — how a selected third-party memory
+//! The **external memory provider seam**: how a selected third-party memory
 //! provider (Mem0, Honcho, Supermemory, …) joins the kernel chat path.
 //!
 //! ## The Hermes model, adopted deliberately
 //!
 //! *Only one external provider is active at a time, and the built-in store is always
 //! active alongside it.* An external provider **augments**; it never replaces. That
-//! is not a limitation we inherited — it is the only shape that is safe here. The
+//! is not a limitation we inherited; it is the only shape that is safe here. The
 //! in-process auto-recall path is kernel: it enforces per-agent read levels, org
 //! tenancy, and prompt-injection neutralization. Handing that path wholesale to a
 //! network service would move those guarantees off-node.
 //!
 //! ## Why the hooks reuse the capability facade instead of a new plugin protocol
 //!
-//! The `memory` capability already defines canonical verbs — `memory.search`,
-//! `memory.store` — and the facade already resolves them to whichever provider is
+//! The `memory` capability already defines canonical verbs (`memory.search`,
+//! `memory.store`) and the facade already resolves them to whichever provider is
 //! selected, renames arguments, and normalizes responses. So a "hook" here is just a
 //! facade call. A provider that wants to participate in automatic recall needs to
 //! implement nothing beyond the verbs it already declares to be a provider at all.
@@ -23,7 +23,7 @@
 //! When the selected provider IS the built-in store, every hook is a no-op. The
 //! kernel path already reads that store directly and far more precisely (scoped
 //! recall, read levels, project filter); going back out through an HTTP tool would
-//! duplicate the facts, lose the level filtering, and — on an org-bound node — hit a
+//! duplicate the facts, lose the level filtering, and (on an org-bound node) hit a
 //! permission gate the loopback tool cannot satisfy.
 //!
 //! ## Four constraints every hook here respects
@@ -32,10 +32,10 @@
 //! written; breaking any one is a real defect rather than a style issue.
 //!
 //! 1. **Fail-open, always.** Memory is an enhancement. A provider that is slow, down,
-//!    or misconfigured must cost the turn nothing but time — never an error.
+//!    or misconfigured must cost the turn nothing but time, never an error.
 //! 2. **Bounded.** Every call runs under [`PROVIDER_TIMEOUT`]. A hung network provider
 //!    degrades to "no external memory this turn".
-//! 3. **Neutralized.** Provider text is UNTRUSTED — it is stored content, from a
+//! 3. **Neutralized.** Provider text is UNTRUSTED: it is stored content, from a
 //!    remote service, injected at system rank. It goes through the same
 //!    `untrusted::neutralize` the built-in recall blocks use, or stored prompt
 //!    injection would enter at the highest privilege.
@@ -45,7 +45,7 @@
 use serde_json::json;
 
 /// How long any single external-provider hook may take before the turn moves on
-/// without it. Matches the auto-recall budget in the adapters path — an external
+/// without it. Matches the auto-recall budget in the adapters path, since an external
 /// provider must not be able to make a turn feel slower than a local one.
 pub const PROVIDER_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(4);
 
@@ -56,11 +56,11 @@ const MAX_INJECTED_FACTS: usize = 8;
 /// Cap on a single injected fact, for the same reason.
 const MAX_FACT_CHARS: usize = 500;
 
-/// Cap on a provider's standing summary. Larger than a single fact — it is a
-/// synthesis, not a record — but still bounded, because it lands in every turn.
+/// Cap on a provider's standing summary. Larger than a single fact (it is a
+/// synthesis, not a record) but still bounded, because it lands in every turn.
 const MAX_CONTEXT_CHARS: usize = 2_000;
 
-/// The plugin id of the built-in memory store — the provider this seam deliberately
+/// The plugin id of the built-in memory store, the provider this seam deliberately
 /// does NOT call, because the kernel already reads it directly.
 pub const BUILTIN_MEMORY_PROVIDER: &str = "@ryu/memory";
 
@@ -78,8 +78,8 @@ async fn bound_provider() -> Option<String> {
         .map(|r| r.provider_id)
 }
 
-/// Whether an EXTERNAL memory provider is currently selected — i.e. one that is not
-/// the built-in store — AND this node may use it. The whole seam is inert unless
+/// Whether an EXTERNAL memory provider is currently selected (one that is not
+/// the built-in store) AND this node may use it. The whole seam is inert unless
 /// this is true.
 pub async fn is_external() -> bool {
     external_seam_active(bound_provider().await.as_deref(), node_org().as_deref())
@@ -107,11 +107,11 @@ fn external_seam_active(provider: Option<&str>, node_org: Option<&str>) -> bool 
 
 /// Call one canonical memory verb on the bound provider, bounded and fail-open.
 ///
-/// `None` on any failure at all — no provider, tool missing, timeout, transport
+/// `None` on any failure at all: no provider, tool missing, timeout, transport
 /// error, refusal. The caller cannot distinguish, and deliberately so: there is no
 /// failure here worth interrupting a turn for.
 /// Boxed return type, NOT an `async fn`. An `async fn` here has an *opaque* return
-/// type, and computing it drags in `call_tool`'s entire dispatch graph — which can
+/// type, and computing it drags in `call_tool`'s entire dispatch graph, which can
 /// reach the agent-run paths that reference the chat path this hook is called from.
 /// rustc then reports "cycle detected when verify auto trait bounds for coroutine
 /// interior type". Naming a concrete `Pin<Box<dyn Future>>` means there is no opaque
@@ -163,7 +163,7 @@ async fn call_verb_inner(verb: String, arguments: serde_json::Value) -> Option<s
     }
 }
 
-/// **Prefetch hook** — recall from the external provider for this turn.
+/// **Prefetch hook**: recall from the external provider for this turn.
 ///
 /// Returns already-neutralized fact strings ready to inject, or empty when no
 /// external provider is selected or it had nothing (or failed).
@@ -187,10 +187,10 @@ async fn prefetch_with_consent(query: &str, limit: usize, include_sensitive: boo
     extract_facts_with_consent(&raw, limit, include_sensitive)
 }
 
-/// **Context hook** — the provider's own standing summary of this user.
+/// **Context hook**: the provider's own standing summary of this user.
 ///
 /// Distinct from [`prefetch`]: prefetch asks for RAW FACTS matching this turn, while
-/// context asks the provider for ITS synthesis — the thing providers that model a
+/// context asks the provider for ITS synthesis, the thing providers that model a
 /// user over time (Honcho's dialectic, Mem0's summaries) actually offer and a pure
 /// retrieval store does not. A provider that does not declare `memory.context`
 /// simply contributes none, and the facade never advertises the verb for it.
@@ -212,7 +212,7 @@ pub async fn context(query: &str) -> Option<String> {
     })
 }
 
-/// **Sync hook** — hand the raw turn over and let the PROVIDER decide what matters.
+/// **Sync hook**: hand the raw turn over and let the PROVIDER decide what matters.
 ///
 /// Deliberately separate from [`mirror`]. Mirror sends a fact this node already
 /// decided to keep; sync delegates the extraction entirely, which is how
@@ -232,7 +232,7 @@ pub fn sync_turn(content: &str, role: &str) {
 /// that untrue: each added up to [`PROVIDER_TIMEOUT`] to a turn that had already
 /// finished with them. The built-in write has already succeeded and is the source of
 /// truth, so there is nothing for the turn to learn by waiting. Detaching also caps
-/// the worst case — a wedged provider can no longer stack a timeout per hook onto one
+/// the worst case: a wedged provider can no longer stack a timeout per hook onto one
 /// turn, which contradicted this module's own promise that an external provider must
 /// not make a turn feel slower than a local one.
 ///
@@ -263,7 +263,7 @@ fn summary_text(value: &serde_json::Value) -> Option<String> {
             return Some(s.to_owned());
         }
     }
-    // Un-normalized passthrough (`{provider, raw}`) — look one level in.
+    // Un-normalized passthrough (`{provider, raw}`), so look one level in.
     value.get("raw").and_then(|raw| {
         raw.as_str().map(str::to_owned).or_else(|| {
             ["context", "summary", "content", "text"]
@@ -278,7 +278,7 @@ fn summary_text(value: &serde_json::Value) -> Option<String> {
 /// `context` and `prefetch` are independent calls to the same provider, so running
 /// them in sequence spent two [`PROVIDER_TIMEOUT`] budgets on a turn that only ever
 /// needed one. Against a wedged provider that was the difference between 4s and 8s of
-/// added latency — and this module promises an external provider will not make a turn
+/// added latency, and this module promises an external provider will not make a turn
 /// feel slower than a local one. `join!` keeps the worst case at a single budget.
 ///
 /// Returns the blocks to inject, context first: the provider's standing synthesis
@@ -332,7 +332,7 @@ pub fn render_context_block(summary: &str) -> Option<String> {
     ))
 }
 
-/// **Mirror hook** — echo a fact the built-in store just recorded to the external
+/// **Mirror hook**: echo a fact the built-in store just recorded to the external
 /// provider, so the two do not drift apart.
 ///
 /// Fire-and-forget by design: the built-in write has already succeeded and is the
@@ -350,7 +350,7 @@ pub fn mirror(content: &str, scope: &str) {
 /// Tolerant on purpose. The facade normalizes what it can, but a provider with no
 /// declared `response` map passes its payload through under `raw`, so the shape here
 /// is genuinely open. Every candidate string is neutralized and length-capped before
-/// it is returned — this function's output is injected at system rank, so it treats
+/// it is returned. This function's output is injected at system rank, so it treats
 /// its input as hostile.
 fn extract_facts(value: &serde_json::Value, limit: usize) -> Vec<String> {
     extract_facts_with_consent(value, limit, true)
@@ -389,7 +389,7 @@ fn extract_facts_with_consent(
             continue;
         }
         let clipped: String = text.chars().take(MAX_FACT_CHARS).collect();
-        // Provider text is untrusted stored content injected at system rank — the
+        // Provider text is untrusted stored content injected at system rank, so it gets the
         // same treatment the built-in recall blocks get.
         let safe = if crate::sidecar::untrusted::is_enabled() {
             crate::sidecar::untrusted::neutralize(&clipped)

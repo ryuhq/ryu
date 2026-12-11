@@ -12,8 +12,8 @@ const SERVER_MESSAGE_ID =
 /**
  * Whether a message id came from Core and can therefore carry a reaction.
  *
- * The composer puts a message on screen — hoverable, with a client-generated id
- * — well before Core has persisted it and assigned the real one. Reacting in
+ * The composer puts a message on screen, hoverable, with a client-generated id
+ * well before Core has persisted it and assigned the real one. Reacting in
  * that window is a guaranteed 404: Core deliberately ships NO retarget fallback,
  * because silently re-pointing a reaction at whichever row the server created
  * later is how a reaction lands on the wrong message. So the affordance stays

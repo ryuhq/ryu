@@ -374,7 +374,7 @@ describe("observedInvitesPerWeek", () => {
 describe("waitlistEtaLabel with a measured rate", () => {
 	it("uses the measured rate over the configured default", () => {
 		// 25 invites/week measured: ceil(100 / 25) = 4 weeks. The configured
-		// default would answer differently, which is the whole point — the label
+		// default would answer differently, which is the whole point, the label
 		// tracks observed throughput, not the constant.
 		expect(waitlistEtaLabel(100, 25)).toBe("~4 weeks");
 	});

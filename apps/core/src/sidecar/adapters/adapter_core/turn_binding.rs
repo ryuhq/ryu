@@ -52,8 +52,8 @@ pub(crate) type ResolvedTurnBinding = (
 
 /// Apply the node's threshold fallback rules to one turn.
 ///
-/// Returns the binding to actually run with. When no rule fires — the case on
-/// every node that has not configured this — the inputs come straight back out
+/// Returns the binding to actually run with. When no rule fires, the case on
+/// every node that has not configured this, the inputs come straight back out
 /// and nothing was read, computed or spawned.
 ///
 /// **What a fired rule may change.** A rule whose target names only a model
@@ -61,13 +61,13 @@ pub(crate) type ResolvedTurnBinding = (
 /// about, and the ACP plane supports it natively: `req.acp_model` is the
 /// per-turn `session/set_model` pin the composer's picker already writes, so
 /// pinning it here is indistinguishable from the user having picked that model
-/// themselves. A rule whose target names a different *agent* is heavier — an ACP
+/// themselves. A rule whose target names a different *agent* is heavier, an ACP
 /// agent owns its own thread state, so switching vendors mid-conversation
 /// silently starts a new session and loses the thread the user is looking at.
 /// Those swaps are therefore applied only at the START of a conversation. That
 /// gate is NOT implemented here but inside the evaluator
 /// (`routing_policy::Target::at_conversation_start`), so the composer's info bar
-/// — which runs the same evaluator — predicts exactly what this does instead of
+/// which runs the same evaluator, predicts exactly what this does instead of
 /// announcing a switch the turn then declines to make.
 #[allow(clippy::too_many_arguments)]
 pub(crate) async fn apply_routing_policy(

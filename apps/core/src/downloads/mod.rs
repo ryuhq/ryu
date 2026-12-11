@@ -1,9 +1,9 @@
 //! Core-side shim + host for the extracted [`ryu_downloads`] crate.
 //!
-//! The DownloadCenter primitive — the process-wide artifact registry, the
+//! The DownloadCenter primitive: the process-wide artifact registry, the
 //! stream-to-`.part` transfer engine (HTTP Range + `If-Range` resume, bounded
 //! retry, checksum-verify + atomic rename), pause/resume/cancel, live SSE
-//! progress, and the durable history log — now lives in `crates/ryu-downloads`.
+//! progress, and the durable history log, now lives in `crates/ryu-downloads`.
 //! That crate has ZERO dependency on `apps/core`; the three cross-cutting calls
 //! the transfer engine needs are inverted through the [`ryu_downloads::DownloadsHost`]
 //! trait, implemented here:
@@ -16,7 +16,7 @@
 //!   the token is attached only to Hub hosts and never leaves Core).
 //!
 //! Core installs the host once at boot via [`install`] (from `main`), BEFORE any
-//! download can run — downloads is a non-optional dep (the sidecar loader, model
+//! download can run, downloads is a non-optional dep (the sidecar loader, model
 //! catalog, engines, and marketplace install all fetch through it). The rest of
 //! the tree keeps using `crate::downloads::{DownloadCenter, DownloadSpec, …}`
 //! unchanged via the glob re-export below.
@@ -34,7 +34,7 @@ pub fn install() {
     ryu_downloads::set_global_host(std::sync::Arc::new(CoreDownloadsHost));
 }
 
-/// Core's [`ryu_downloads::DownloadsHost`] — the kernel side of the downloads seam
+/// Core's [`ryu_downloads::DownloadsHost`]: the kernel side of the downloads seam
 /// (data dir + version-store checksum-skip + Hugging Face auth).
 pub struct CoreDownloadsHost;
 

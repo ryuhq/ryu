@@ -72,7 +72,7 @@ export const COLOR_LABELS = {
 } satisfies Record<TabGroupColor, string>;
 
 // One cluster of unpinned tabs: a single ungrouped tab, a group bracket, or a
-// split bracket — each with its members.
+// split bracket, each with its members.
 export type Segment =
 	| { type: "tab"; tab: Tab }
 	| { type: "group"; group: TabGroup; members: Tab[] }

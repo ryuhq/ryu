@@ -51,7 +51,7 @@ function LifetimePriceNote({ season }: { season: SeasonalPromoOffer | null }) {
 	return <>Launch price with 36% savings</>;
 }
 
-/** Local desktop license card — shown on the Individual shelf and desktop paywall. */
+/** Local desktop license card, shown on the Individual shelf and desktop paywall. */
 export function LifetimePlanCard({
 	loadingPlan = null,
 	onCheckout = noop,

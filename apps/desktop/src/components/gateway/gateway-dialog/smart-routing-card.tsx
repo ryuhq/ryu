@@ -67,7 +67,7 @@ export function SmartRoutingCard({
 	// This exists because the card cannot otherwise tell "the node says smart
 	// routing is off" from "the node never mentioned smart routing". Both render
 	// as a switch in the off position, but only one of them is a fact. Saving in
-	// the second case WRITES that fabricated off — `put_config` replaces the
+	// the second case WRITES that fabricated off, `put_config` replaces the
 	// routing section wholesale and `RoutingConfig::smart_routing` is
 	// `#[serde(default)]`, so a hand-written `[routing.smart_routing]` in
 	// `gateway.toml` is silently turned off by a user who came here to change a
@@ -78,7 +78,7 @@ export function SmartRoutingCard({
 	const [saving, setSaving] = useState(false);
 	const [saveError, setSaveError] = useState<string | null>(null);
 	const [saveOk, setSaveOk] = useState(false);
-	// Only polled while the node answers at all — a down node would otherwise
+	// Only polled while the node answers at all, a down node would otherwise
 	// retry the sidecar status every 5s behind an already-explained error.
 	const classifyTier = useClassifyTier(target, reachable);
 
@@ -94,7 +94,7 @@ export function SmartRoutingCard({
 				}
 				setServed(routingViewIncludesSmartRouting(cfg.routing));
 				// The `??` stays: React Selects and Switches bound to `undefined`
-				// go uncontrolled. It is now only a *rendering* stand-in — `served`
+				// go uncontrolled. It is now only a *rendering* stand-in, `served`
 				// carries the truth, and the save path refuses to write this
 				// stand-in back.
 				const sr = cfg.routing.smart_routing ?? DEFAULT_SMART_ROUTING;
@@ -159,7 +159,7 @@ export function SmartRoutingCard({
 	const handleSave = async () => {
 		// `served === false` is a hard refusal, not belt-and-braces behind a
 		// disabled button: writing here replaces a section this app never received
-		// with a fabricated default — destroying config in order to "save" it.
+		// with a fabricated default, destroying config in order to "save" it.
 		// `null` (not loaded yet) is refused for the same reason.
 		if (!draft || served !== true) {
 			return;
@@ -239,14 +239,14 @@ export function SmartRoutingCard({
 	//
 	//  - a blank classifier model is NO LONGER inert. `classifier_model` carries
 	//    `deserialize_with = "de_classifier_model"`, which resolves a blank to the
-	//    classify tier's id as the config comes off the wire — the same treatment
+	//    classify tier's id as the config comes off the wire, the same treatment
 	//    `inspector.model` has always had. It used to be genuinely inert
 	//    (`is_active` required a non-empty id), and this card's copy still said so
 	//    for a while after the field changed; saying "it never runs" about a
 	//    feature that now runs is the more expensive kind of wrong, because the
 	//    user acts on it. It is an informational default now, not a warning.
 	//  - a classifier model served only by the local classify tier on a node that
-	//    cannot serve it — either no such tier at all, or (the reachable case) the
+	//    cannot serve it, either no such tier at all, or (the reachable case) the
 	//    tier's weights were never downloaded so its sidecar can never start. The
 	//    classification call errors, and smart routing fails open by design. THIS
 	//    is the one that stayed a warning, and resolving the blank made it strictly
@@ -260,7 +260,7 @@ export function SmartRoutingCard({
 		(draft.strategy ?? "llm") === "llm";
 	// What the GATEWAY will actually use. `de_classifier_model` resolves a blank
 	// `classifier_model` to the classify tier's id as it comes off the wire, so a
-	// cleared box is not "off" — it is "the local classifier". Both the note and
+	// cleared box is not "off", it is "the local classifier". Both the note and
 	// the reachability probe below have to reason about the RESOLVED id, or a
 	// cleared box silently skips the one warning that still matters.
 	const classifierDefaulted = smartLlm && classifierModel === "";

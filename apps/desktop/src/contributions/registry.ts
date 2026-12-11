@@ -1,11 +1,11 @@
 import type { RyuJsonValue } from "@ryu/app-host/json-values";
 import type { AttachedImage } from "@/components/agent-elements/input-bar.tsx";
-// The desktop contribution registry — the seam the plugin extension host (#446)
+// The desktop contribution registry, the seam the plugin extension host (#446)
 // plugs into. It replaces the hardcoded `TabContent` if-else chain in
 // `Layout.tsx` and the static command list in `CommandPalette.tsx` with a lookup.
 //
 // PR-1 scope: built-ins seed this registry DIRECTLY (see `builtins.ts`). It does
-// NOT yet import the `@ryuhq/sdk` `RyuPlugin` types — the eventual flow is "plugin
+// NOT yet import the `@ryuhq/sdk` `RyuPlugin` types, the eventual flow is "plugin
 // calls `RyuPlugin.registerRoute/registerCommand` -> host inserts here", but
 // wiring that needs the plugin host (#444) and the `@ryuhq/sdk/plugin` export, so
 // PR-1 stays decoupled and behavior-preserving.
@@ -59,7 +59,7 @@ export interface RouteTab {
 
 /** Render the tab body for a matched route. A render-fn (not a bare component
  *  ref) so pattern routes can read params off `tab.path` and section-prop pages
- *  (e.g. `StorePage initialSection`) can pass props — the exact reasons the old
+ *  (e.g. `StorePage initialSection`) can pass props, the exact reasons the old
  *  chain could not be a plain `Record<path, Component>`. */
 export type RouteRender = (tab: RouteTab, ctx: RouteContext) => ReactNode;
 
@@ -128,7 +128,7 @@ export class ContributionRegistry {
 	}
 
 	/** Resolve a path to its render-fn, or `null` if nothing matches. Exact map
-	 *  first, then ordered patterns — first-match-wins, mirroring the old chain. */
+	 *  first, then ordered patterns, first-match-wins, mirroring the old chain. */
 	resolve(path: string): RouteRender | null {
 		return this.match(path)?.render ?? null;
 	}

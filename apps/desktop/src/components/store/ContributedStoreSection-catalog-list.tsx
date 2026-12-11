@@ -22,7 +22,7 @@ import { SkeletonRows } from "@ryu/ui/components/skeleton.tsx";
 import type { PluginStoreTab } from "@/src/lib/api/plugins.ts";
 import { TabIcon } from "./ContributedStoreSection-tab-icon.tsx";
 
-/** Card-level add affordance — same rule as the detail pane's, and the same
+/** Card-level add affordance: same rule as the detail pane's, and the same
  *  verb: a spec that calls its action "Use" must not say "Add" on the card and
  *  "Use" in the detail pane for the same item. `StoreItemAction` hardcodes
  *  "Add", so a declared label takes the plain button instead. */
@@ -154,7 +154,7 @@ export function CatalogList({
 									) : undefined
 								}
 								// A contributed tab declares at most an install verb, so the
-								// menu is that verb or nothing — an already-installed row
+								// menu is that verb or nothing, an already-installed row
 								// gets no menu rather than an empty one.
 								contextMenu={
 									spec.install && !isInstalled(item)

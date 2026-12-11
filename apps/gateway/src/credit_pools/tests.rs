@@ -201,7 +201,7 @@ fn pool_ids_all_resolve_in_the_registry() {
     // typo there is already a compile error and this test adds nothing for
     // them. What it actually catches is (a) the bare `"openrouter"` literal
     // and (b) any id's registry SLOT being deleted or renamed out from under
-    // the table — which the consts cannot catch, because they would still
+    // the table, which the consts cannot catch, because they would still
     // agree with each other.
     let config: crate::config::ProvidersConfig = serde_json::from_value(serde_json::json!({
         "openai": { "api_key": "sk-o" },

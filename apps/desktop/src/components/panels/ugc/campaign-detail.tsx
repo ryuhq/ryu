@@ -196,7 +196,7 @@ export function CampaignDetail({
 		setRefreshing(true);
 		setActionError(null);
 		// Cleared before the run, not after it: a report left on screen while a new
-		// run is in flight — or beside the error of a run that never produced one —
+		// run is in flight, or beside the error of a run that never produced one,
 		// would describe results this click did not get.
 		setRefreshReport(null);
 		try {
@@ -268,7 +268,7 @@ export function CampaignDetail({
 	);
 
 	/** Name a reported row in the operator's terms. The id itself when the row is
-	 *  not on screen — a campaign refresh covers every approved submission, not
+	 *  not on screen, a campaign refresh covers every approved submission, not
 	 *  only the ones the current status filter shows. */
 	const describeRow = useCallback(
 		(submissionId: string) => {
@@ -464,7 +464,7 @@ export function CampaignDetail({
 			/>
 			{/* Mounted only while a row is selected and keyed by that row's id, so
 			    the five prefilled counters can never be a previously-opened
-			    submission's — a stale number here would be written back as this
+			    submission's, a stale number here would be written back as this
 			    post's truth. */}
 			{recordingMetrics ? (
 				<RecordMetricsDialog

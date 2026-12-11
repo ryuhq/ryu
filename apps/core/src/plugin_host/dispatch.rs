@@ -139,7 +139,7 @@ pub async fn dispatch_turn_hooks(state: &ServerState, ctx: &HookContext) -> Vec<
 
 /// Does any **loaded** manifest declare a hook for `phase`? Cheap and DB-free
 /// (reads only the in-memory manifest set). The off-path dispatchers call this to
-/// return instantly when no plugin could possibly handle a phase — so e.g. a tool
+/// return instantly when no plugin could possibly handle a phase, so e.g. a tool
 /// call pays nothing on the hot path unless a tool-hook plugin is actually loaded.
 pub async fn any_manifest_declares(state: &ServerState, phase: &str) -> bool {
     let manifests = state.app_manifests.read().await;
@@ -212,8 +212,8 @@ pub async fn dispatch_tool_result_phase(
 }
 
 /// Process-global hook dispatcher. Installed once at boot (`main.rs`) so code
-/// paths that have no [`ServerState`] in scope — the shared tool-dispatch core,
-/// the delegation engine, the notification fan-out — can still fire hooks.
+/// paths that have no [`ServerState`] in scope, the shared tool-dispatch core,
+/// the delegation engine, the notification fan-out, can still fire hooks.
 /// Mirrors [`crate::plugin_storage::global`].
 pub trait HookDispatch: Send + Sync {
     fn dispatch<'a>(

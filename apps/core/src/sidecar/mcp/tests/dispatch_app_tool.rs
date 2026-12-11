@@ -176,7 +176,7 @@ async fn plugin_command_tool_ungranted_bin_is_refused() {
         Some(AppToolBackendTag::Command),
     );
 
-    // It resolves to the Command backend — NOT an alias.
+    // It resolves to the Command backend, NOT an alias.
     let resolved = reg
         .resolve_app_tool_backend("app.echoer")
         .await

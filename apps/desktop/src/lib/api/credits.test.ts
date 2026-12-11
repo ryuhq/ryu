@@ -1,7 +1,7 @@
 // apps/desktop/src/lib/api/credits.test.ts
 //
 // The wallet is ORG-level, so a signed-in user with no organization gets a 409
-// from `/api/credits/wallet/stream` — forever, until they create or select one.
+// from `/api/credits/wallet/stream`, forever, until they create or select one.
 // `useWalletStream` reconnects on failure, and before this mapping existed every
 // one of those reconnects was an identical 409 in the console for the life of
 // the session, on the transient 500ms→10s cadence.
@@ -9,8 +9,8 @@
 // The fix is a classification, and it spans two packages: `openSse` throws an
 // `SseConnectError` carrying the HTTP status (packages/protocol), and
 // `openWalletStream` re-throws it as the `CreditsError` kind the loop reads. The
-// unit under test here is that hand-off — `SseConnectError` → `CreditsError` →
-// `isTerminalCreditsError` — because a break anywhere along it is SILENT: the
+// unit under test here is that hand-off, `SseConnectError` → `CreditsError` →
+// `isTerminalCreditsError`, because a break anywhere along it is SILENT: the
 // loop simply falls through to the transient branch and the spam is unchanged.
 
 import { describe, expect, test } from "bun:test";

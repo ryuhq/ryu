@@ -5,7 +5,7 @@ import type { DbColumn, DbRow } from "@/src/lib/realtime/yjs-database.ts";
 import { RowCard } from "./RowCard.tsx";
 
 /**
- * A Notion-style gallery: every row is a card in a responsive grid. Ungrouped —
+ * A Notion-style gallery: every row is a card in a responsive grid. Ungrouped,
  * cards keep the database's row order. Cards open as pages; adding one appends an
  * empty row through the same path as the table's "add row".
  */

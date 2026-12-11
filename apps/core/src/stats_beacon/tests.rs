@@ -1,6 +1,14 @@
 use super::*;
 
 #[test]
+fn only_the_first_failed_ingest_in_a_row_warns() {
+    assert!(warn_on_failed_post(1));
+    for repeat in [2, 3, 12, u32::MAX] {
+        assert!(!warn_on_failed_post(repeat), "repeat {repeat} warned");
+    }
+}
+
+#[test]
 fn marketplace_identity_is_normalized_and_path_safe() {
     assert_eq!(
         marketplace_id("AGENT", "ryu/design-director"),

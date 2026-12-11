@@ -77,16 +77,30 @@ function routineRow(page: Page, name: string) {
 	return page.getByTestId("agent-routine-row").filter({ hasText: name });
 }
 
+/** Run Now, Edit and Delete live in each row's small actions menu. */
+async function rowAction(
+	page: Page,
+	row: ReturnType<typeof routineRow>,
+	name: string,
+	action: "Delete" | "Edit" | "Run now"
+) {
+	await row.getByRole("button", { name: `Actions for ${name}` }).click();
+	await page.getByRole("menuitem", { name: action, exact: true }).click();
+}
+
 test("creates a paused cron routine in a persistent chat and reloads saved state", async ({
 	page,
 }) => {
 	await openPage(page, "?empty=1");
 	await expect(page.getByTestId("agent-routine-row")).toHaveCount(0);
-	await page.getByRole("button", { name: "Add first routine" }).click();
+	await page
+		.getByRole("button", { name: "New routine", exact: true })
+		.first()
+		.click();
 
-	const dialog = page.getByRole("dialog", { name: "Add routine" });
+	const dialog = page.getByRole("dialog", { name: "New routine" });
 	await dialog.getByLabel("Routine name").fill("  Morning research brief  ");
-	await dialog.getByLabel("Frequency").selectOption("cron");
+	await dialog.getByLabel("Schedule").selectOption("custom");
 	await dialog.getByLabel("Cron").fill("0 9 * * 1-5");
 	await dialog.getByLabel("Time zone").fill("America/Los_Angeles");
 	await dialog
@@ -105,7 +119,7 @@ test("creates a paused cron routine in a persistent chat and reloads saved state
 		"agent-routines-interactions-cron-editor"
 	);
 
-	await dialog.getByRole("button", { name: "Add routine" }).click();
+	await dialog.getByRole("button", { name: "Create routine" }).click();
 	const createRequests = await requestsFor(page, "POST", "/heartbeat/jobs");
 	expect(createRequests).toHaveLength(1);
 	expect(createRequests[0]?.body).toEqual({
@@ -134,8 +148,21 @@ test("creates a paused cron routine in a persistent chat and reloads saved state
 
 	await page.reload();
 	await expect(page.getByTestId("agent-routine-row")).toHaveCount(1);
+	// The saved schedule, read back from Core: its time in plain words (with
+	// the routine's zone unless this browser already shows that zone) and the
+	// exact expression as the hover title.
+	const savedSchedule = routineRow(page, "Morning research brief").getByTestId(
+		"routine-schedule"
+	);
+	await expect(savedSchedule).toHaveText(
+		/^Weekdays at 9:00(\s?AM)?( America\/Los_Angeles)?$/
+	);
+	await expect(savedSchedule).toHaveAttribute(
+		"title",
+		/^0 9 \* \* 1-5( \(America\/Los_Angeles\))?$/
+	);
 	await expect(routineRow(page, "Morning research brief")).toContainText(
-		"cron: 0 9 * * 1-5 · Persistent chat"
+		"Persistent chat"
 	);
 	await captureProductScreenshot(
 		page,
@@ -147,9 +174,13 @@ test("creates an interval routine with a new chat and retries a rejected save", 
 	page,
 }) => {
 	await openPage(page);
-	await page.getByRole("button", { name: "Add routine", exact: true }).click();
-	const dialog = page.getByRole("dialog", { name: "Add routine" });
+	await page
+		.getByRole("button", { name: "New routine", exact: true })
+		.first()
+		.click();
+	const dialog = page.getByRole("dialog", { name: "New routine" });
 	await dialog.getByLabel("Routine name").fill("Every two hours");
+	await dialog.getByLabel("Schedule").selectOption("interval");
 	await dialog.getByLabel("Interval").fill("  2h  ");
 	await dialog
 		.getByLabel("Instructions")
@@ -159,7 +190,7 @@ test("creates an interval routine with a new chat and retries a rejected save", 
 	).toBeVisible();
 	await setFixtureControl(page, "failNextCreate", true);
 
-	await dialog.getByRole("button", { name: "Add routine" }).click();
+	await dialog.getByRole("button", { name: "Create routine" }).click();
 	await expect(
 		dialog.getByText("Local scheduler rejected this schedule.")
 	).toBeVisible();
@@ -171,7 +202,7 @@ test("creates an interval routine with a new chat and retries a rejected save", 
 		"agent-routines-interactions-save-error"
 	);
 
-	await dialog.getByRole("button", { name: "Add routine" }).click();
+	await dialog.getByRole("button", { name: "Create routine" }).click();
 	const createRequests = await requestsFor(page, "POST", "/heartbeat/jobs");
 	const expectedBody = {
 		enabled: true,
@@ -189,8 +220,11 @@ test("creates an interval routine with a new chat and retries a rejected save", 
 	expect(createRequests[0]?.body).toEqual(expectedBody);
 	expect(createRequests[1]?.body).toEqual(expectedBody);
 	await expect(page.getByTestId("agent-routine-row")).toHaveCount(4);
+	await expect(
+		routineRow(page, "Every two hours").getByTestId("routine-schedule")
+	).toHaveText("Every 2h");
 	await expect(routineRow(page, "Every two hours")).toContainText(
-		"Every 2h · New chat each run"
+		"New chat each run"
 	);
 	await page.reload();
 	await expect(routineRow(page, "Every two hours")).toBeVisible();
@@ -204,13 +238,17 @@ test("validates required fields and cancels without creating a routine", async (
 	page,
 }) => {
 	await openPage(page, "?empty=1");
-	await page.getByRole("button", { name: "Add first routine" }).click();
-	let dialog = page.getByRole("dialog", { name: "Add routine" });
-	await dialog.getByRole("button", { name: "Add routine" }).click();
+	await page
+		.getByRole("button", { name: "New routine", exact: true })
+		.first()
+		.click();
+	let dialog = page.getByRole("dialog", { name: "New routine" });
+	await dialog.getByRole("button", { name: "Create routine" }).click();
 	await expect(dialog.getByText("Give this routine a name.")).toBeVisible();
 	await dialog.getByLabel("Routine name").fill("Needs required fields");
+	await dialog.getByLabel("Schedule").selectOption("interval");
 	await dialog.getByLabel("Interval").fill(" ");
-	await dialog.getByRole("button", { name: "Add routine" }).click();
+	await dialog.getByRole("button", { name: "Create routine" }).click();
 	await expect(
 		dialog.getByText("Enter a cron expression or interval.")
 	).toBeVisible();
@@ -220,7 +258,7 @@ test("validates required fields and cancels without creating a routine", async (
 		.fill("Review the latest project activity.");
 	await dialog.getByLabel("Transcript destination").selectOption("existing");
 	await expect(dialog.getByLabel("Persistent chat")).toHaveValue("");
-	await dialog.getByRole("button", { name: "Add routine" }).click();
+	await dialog.getByRole("button", { name: "Create routine" }).click();
 	await expect(dialog.getByText("Select a persistent chat.")).toBeVisible();
 	await captureProductScreenshot(
 		page,
@@ -230,8 +268,11 @@ test("validates required fields and cancels without creating a routine", async (
 	await expect(page.getByRole("dialog")).toHaveCount(0);
 	expect(await requestsFor(page, "POST", "/heartbeat/jobs")).toHaveLength(0);
 
-	await page.getByRole("button", { name: "Add first routine" }).click();
-	dialog = page.getByRole("dialog", { name: "Add routine" });
+	await page
+		.getByRole("button", { name: "New routine", exact: true })
+		.first()
+		.click();
+	dialog = page.getByRole("dialog", { name: "New routine" });
 	await dialog.getByLabel("Routine name").fill("Dismissed without saving");
 	await page.keyboard.press("Escape");
 	await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -243,14 +284,14 @@ test("edits schedule, chat, pause and approval settings while cancel keeps store
 }) => {
 	await openPage(page);
 	const releaseRow = routineRow(page, "Release watch");
-	await releaseRow.getByRole("button", { name: "Edit Release watch" }).click();
+	await rowAction(page, releaseRow, "Release watch", "Edit");
 	let dialog = page.getByRole("dialog", { name: "Edit routine" });
 	await dialog.getByLabel("Routine name").fill("Discarded via Escape");
 	await page.keyboard.press("Escape");
 	await expect(page.getByRole("dialog")).toHaveCount(0);
 	await expect(releaseRow).toContainText("Release watch");
 
-	await releaseRow.getByRole("button", { name: "Edit Release watch" }).click();
+	await rowAction(page, releaseRow, "Release watch", "Edit");
 	dialog = page.getByRole("dialog", { name: "Edit routine" });
 	await dialog.getByLabel("Routine name").fill("Discarded via Cancel");
 	await dialog.getByRole("button", { name: "Cancel" }).click();
@@ -260,10 +301,10 @@ test("edits schedule, chat, pause and approval settings while cancel keeps store
 		await requestsFor(page, "PUT", "/heartbeat/jobs/routine-release-watch")
 	).toHaveLength(0);
 
-	await releaseRow.getByRole("button", { name: "Edit Release watch" }).click();
+	await rowAction(page, releaseRow, "Release watch", "Edit");
 	dialog = page.getByRole("dialog", { name: "Edit routine" });
 	await dialog.getByLabel("Routine name").fill("Release watch revised");
-	await dialog.getByLabel("Frequency").selectOption("cron");
+	await dialog.getByLabel("Schedule").selectOption("custom");
 	await dialog.getByLabel("Cron").fill("15 10 * * 1-5");
 	await dialog.getByLabel("Time zone").fill("Europe/London");
 	await dialog.getByLabel("Instructions").fill("Review active deployments.");
@@ -315,8 +356,18 @@ test("edits schedule, chat, pause and approval settings while cancel keeps store
 	await expect(routineRow(page, "Release watch revised")).toContainText(
 		"Paused"
 	);
+	const revisedSchedule = routineRow(page, "Release watch revised").getByTestId(
+		"routine-schedule"
+	);
+	await expect(revisedSchedule).toHaveText(
+		/^Weekdays at 10:15(\s?AM)?( Europe\/London)?$/
+	);
+	await expect(revisedSchedule).toHaveAttribute(
+		"title",
+		/^15 10 \* \* 1-5( \(Europe\/London\))?$/
+	);
 	await expect(routineRow(page, "Release watch revised")).toContainText(
-		"cron: 15 10 * * 1-5 · Persistent chat"
+		"Persistent chat"
 	);
 	await page.reload();
 	await expect(routineRow(page, "Release watch revised")).toBeVisible();
@@ -354,7 +405,7 @@ test("refresh retries failed loads and run-now reflects its local completion", a
 	await setFixtureControl(page, "failNextList", true);
 	await page.getByRole("button", { exact: true, name: "Refresh" }).click();
 	await expect(
-		page.getByText("We couldn't load your schedules. Please try again.")
+		page.getByText("We couldn't load your routines. Please try again.")
 	).toBeVisible();
 	await captureProductScreenshot(
 		page,
@@ -362,15 +413,22 @@ test("refresh retries failed loads and run-now reflects its local completion", a
 	);
 	await page.getByRole("button", { exact: true, name: "Refresh" }).click();
 	await expect(
-		page.getByText("We couldn't load your schedules. Please try again.")
+		page.getByText("We couldn't load your routines. Please try again.")
 	).toHaveCount(0);
 
 	await setFixtureControl(page, "holdNextRun", true);
-	const runButton = page.getByRole("button", {
-		name: "Run Morning brief refreshed now",
+	const runningRow = routineRow(page, "Morning brief refreshed");
+	await rowAction(page, runningRow, "Morning brief refreshed", "Run now");
+	await expect(runningRow).toContainText("Running…");
+	// The double run guard: while the run is held, Run now is disabled.
+	const runItem = page.getByRole("menuitem", { name: "Run now", exact: true });
+	const rowActions = runningRow.getByRole("button", {
+		name: "Actions for Morning brief refreshed",
 	});
-	await runButton.click();
-	await expect(runButton).toBeDisabled();
+	await rowActions.click();
+	await expect(runItem).toBeDisabled();
+	await page.keyboard.press("Escape");
+	await expect(page.getByRole("menu")).toHaveCount(0);
 	expect(
 		await requestsFor(page, "POST", "/heartbeat/jobs/routine-morning-brief/run")
 	).toHaveLength(1);
@@ -385,7 +443,11 @@ test("refresh retries failed loads and run-now reflects its local completion", a
 			).__agentRoutinesInteractionsFixture;
 		fixture?.releaseHeldRun?.();
 	});
-	await expect(runButton).toBeEnabled();
+	await expect(runningRow).not.toContainText("Running…");
+	await rowActions.click();
+	await expect(runItem).toBeEnabled();
+	await page.keyboard.press("Escape");
+	await expect(page.getByRole("menu")).toHaveCount(0);
 	await expect(routineRow(page, "Morning brief refreshed")).toContainText(
 		"Operational"
 	);
@@ -406,9 +468,12 @@ test("delete confirmation can be dismissed or persisted after explicit confirmat
 	page,
 }) => {
 	await openPage(page);
-	await page
-		.getByRole("button", { name: "Delete Weekly planning review" })
-		.click();
+	await rowAction(
+		page,
+		routineRow(page, "Weekly planning review"),
+		"Weekly planning review",
+		"Delete"
+	);
 	const dialog = page.getByRole("alertdialog", {
 		name: "Delete this routine?",
 	});
@@ -427,9 +492,12 @@ test("delete confirmation can be dismissed or persisted after explicit confirmat
 		await requestsFor(page, "DELETE", "/heartbeat/jobs/routine-weekly-review")
 	).toHaveLength(0);
 
-	await page
-		.getByRole("button", { name: "Delete Weekly planning review" })
-		.click();
+	await rowAction(
+		page,
+		routineRow(page, "Weekly planning review"),
+		"Weekly planning review",
+		"Delete"
+	);
 	await page
 		.getByRole("alertdialog")
 		.getByRole("button", { name: "Delete routine" })

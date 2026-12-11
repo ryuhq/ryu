@@ -6,6 +6,7 @@ import { toast } from "@ryu/ui/components/sileo.tsx";
 import { registerRyuServiceHosts } from "@ryu/ui/lib/ryu-utm-source.ts";
 import { useCallback, useMemo, useState } from "react";
 import { openExternal, previewLinkMetadata } from "@/lib/tauri-bridge.ts";
+import { recordApprovalAnswer } from "@/src/components/chat/approval-card-host.tsx";
 import type { ActivePermission } from "@/src/components/chat/PermissionPrompt.tsx";
 import { pluginCompanionPath } from "@/src/hooks/usePluginContributions.ts";
 import { respondPermission } from "@/src/lib/api/acp.ts";
@@ -149,6 +150,7 @@ export function useChatPermissionsAndLinks({
 				threadId: convIdRef.current ?? draftConvId.current,
 			};
 			const key = answeredPermissionKey(scope);
+			recordApprovalAnswer(key, optionId);
 			setResolvedPermissions((prev) => {
 				if (prev.has(key)) {
 					return prev;
@@ -172,8 +174,8 @@ export function useChatPermissionsAndLinks({
 	// Slash commands contributed by enabled Core plugins (e.g. `/proof` from the
 	// proof-of-work turn-hook plugin). Core tags each with its owning `plugin` id
 	// and returns the full `command` text (leading "/"); the popover works off the
-	// bare name, so strip it. These are plain messages at submit time — Core's
-	// turn-hook interprets them — so nothing client-side handles them here.
+	// bare name, so strip it. These are plain messages at submit time, Core's
+	// turn-hook interprets them, so nothing client-side handles them here.
 	const handleOpenFileLink = useCallback(
 		(mentionedPath: string) => {
 			const path = resolveWorkspaceFilePath(chatFolder, mentionedPath);

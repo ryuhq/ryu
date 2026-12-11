@@ -43,13 +43,13 @@ import type { PanelTab, TabKind, TabTypeDef } from "./tab-model.ts";
 
 /** How a tab's glyph is drawn: a subagent's generative avatar (the tab shows ONE
  *  identity, so a shared robot glyph tells the user nothing), a bundled
- *  Hugeicons element (built-in + `native` panels — no network, identical to
+ *  Hugeicons element (built-in + `native` panels, no network, identical to
  *  before), or a contributed icon id resolved through the shared `Icon`
  *  (third-party panels). */
 export interface TabIconSpec {
 	glyph?: typeof ComputerTerminal01Icon;
 	iconId?: string;
-	/** A subagent id — drawn as that subagent's own dither avatar. */
+	/** A subagent id: drawn as that subagent's own dither avatar. */
 	seed?: string;
 }
 
@@ -61,7 +61,7 @@ export function TabIcon({
 }: {
 	className?: string;
 	presentation?: PanelIconPresentation;
-	/** Edge length in px for a contributed (masked SVG) icon — it needs an
+	/** Edge length in px for a contributed (masked SVG) icon, it needs an
 	 *  explicit box, unlike a Hugeicons element sized by `className`. */
 	size?: number;
 	spec: TabIconSpec;
@@ -194,7 +194,7 @@ export function PanelTabBar({
 									}
 								}}
 							>
-								{/* Icon zone — the kind icon morphs into a close X on tab hover. */}
+								{/* Icon zone: the kind icon morphs into a close X on tab hover. */}
 								<button
 									aria-label="Close tab"
 									className={cn(
@@ -216,7 +216,7 @@ export function PanelTabBar({
 										icon={Cancel01Icon}
 									/>
 								</button>
-								{/* Title — activates the tab. */}
+								{/* Title: activates the tab. */}
 								<button
 									className={cn(
 										"flex h-full min-w-0 flex-1 items-center gap-1 overflow-hidden ps-1.5 pe-3",
@@ -388,7 +388,7 @@ export function PanelTabBar({
 
 // ── Empty panel state (launchpad) ─────────────────────────────────────────────
 
-// Shown when a panel has zero open tabs — the same launchpad idea as the no-tabs
+// Shown when a panel has zero open tabs, the same launchpad idea as the no-tabs
 // home page (EmptyTabsState): rather than a bare placeholder, offer the openable
 // tab types as quick-action cards. The cards wrap, so this reads well both in the
 // narrow right dock (cards stack) and the short-wide bottom dock (cards sit in a

@@ -117,7 +117,7 @@ export function VisualEditorInspector({
 							}
 						/>
 					))}
-					<details>
+					<details className="motion-details">
 						<summary className="cursor-pointer text-sm">Style</summary>
 						<div className="mt-2 flex flex-col gap-2">
 							{STYLE_FIELDS.map(([property, label]) => (

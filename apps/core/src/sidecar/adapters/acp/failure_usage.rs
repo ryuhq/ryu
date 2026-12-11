@@ -124,7 +124,7 @@ pub(super) fn classify_prompt_failure(active_provider: Option<&str>, detail: &st
 /// turn (no baseline) and turned turn N into `N − (N−1)`.
 ///
 /// Fields are `Option` because all but the first three are optional in the
-/// schema and end-of-turn usage support is sparse and per-agent — an
+/// schema and end-of-turn usage support is sparse and per-agent, an
 /// absent counter must stay absent all the way to the UI, never become a zero.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct AcpUsageSnapshot {
@@ -150,7 +150,7 @@ impl AcpUsageSnapshot {
         }
     }
 
-    /// Total input with cache reads and writes included — what the desktop's
+    /// Total input with cache reads and writes included, what the desktop's
     /// hit rate and cache-miss rows divide by. claude-agent-acp and codex-acp
     /// both report `inputTokens` WITHOUT cache tokens (their `totalTokens` is
     /// input + output + reads + writes); an agent whose input already counts
@@ -281,7 +281,7 @@ pub(crate) fn merge_reported_usage(
     }
 }
 
-/// Usage carried in a prompt response's `_meta.quota.token_count` — the only
+/// Usage carried in a prompt response's `_meta.quota.token_count`, the only
 /// place gemini-cli reports tokens (snake_case `input_tokens`/`output_tokens`),
 /// and a mirror of `usage` on claude-agent-acp and codex-acp. Returned as a
 /// camelCase ACP `Usage` object so it flows through the same path.

@@ -120,7 +120,7 @@ export function ListTab({
 			runLoad();
 		}
 		// `reloadKey` is load-bearing: the 'r' keybinding only bumps it, so without
-		// it 'r' is dead. Add ONLY that — do not also re-add `url, token`: `runLoad`
+		// it 'r' is dead. Add ONLY that, do not also re-add `url, token`: `runLoad`
 		// already changes identity on a node switch (it closes over `target` from
 		// CoreContext), so including them would double-load.
 	}, [active, runLoad, reloadKey]);

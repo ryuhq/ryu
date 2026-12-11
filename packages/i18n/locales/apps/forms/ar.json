@@ -57,6 +57,8 @@
   "Form unpublished. Its public link no longer accepts responses.": "تم إلغاء نشر النموذج. لم يعد رابطه العام يقبل الردود.",
   "Forms": "النماذج",
   "Forms could not connect": "تعذّر الاتصال بالنماذج",
+  "Forms could not finish that request. Try again.": "تعذّر على النماذج إكمال هذا الطلب. حاول مرة أخرى.",
+  "Forms isn't running right now. Try again in a moment.": "النماذج لا تعمل حاليًا. حاول مرة أخرى بعد قليل.",
   "Helper text": "نص مساعد",
   "Insert a question": "إدراج سؤال",
   "Insert anything": "إدراج أي شيء",

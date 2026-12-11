@@ -1,4 +1,4 @@
-//! Artificial Analysis stats client — enriches a model card with independent
+//! Artificial Analysis stats client, enriches a model card with independent
 //! benchmark numbers (intelligence index, output speed, latency, price) from
 //! <https://artificialanalysis.ai/api-reference>.
 //!
@@ -7,14 +7,14 @@
 //! rest of the catalog. The Gateway governs spend/routing, not discovery.
 //!
 //! Zero-setup friendly: the API requires a key, but the whole catalog works
-//! without one — when no key is configured we simply return `None` and the UI
+//! without one, when no key is configured we simply return `None` and the UI
 //! shows the model without stats. Key resolution (highest → lowest):
 //!   1. preferences ([`AA_API_KEY_PREF_KEY`], set in desktop Settings →
 //!      Integrations and persisted to `~/.ryu/preferences.db`)
 //!   2. `ARTIFICIAL_ANALYSIS_API_KEY` (the provider's documented env var)
 //!
 //! Artificial Analysis tracks hosted frontier models, not arbitrary community
-//! GGUF repos, so most matches will be partial — we fuzzy-match on a normalized
+//! GGUF repos, so most matches will be partial, we fuzzy-match on a normalized
 //! model name and only attach stats when something plausibly lines up.
 
 use std::path::PathBuf;
@@ -115,7 +115,7 @@ pub async fn set_key(key: &str) {
     }
     // Invalidate the in-process cache so a newly-added key takes effect
     // immediately (and a cleared key stops returning previously-fetched stats).
-    // The disk cache is key-independent and is left alone — `fetch_models`
+    // The disk cache is key-independent and is left alone, `fetch_models`
     // skips it entirely when no key is configured.
     let mut cache = CACHE.lock().await;
     *cache = None;
@@ -194,12 +194,12 @@ pub fn has_api_key() -> bool {
 }
 
 /// Fetch (and cache) the full Artificial Analysis model list. Returns an empty
-/// vec when no key is set or the request fails — never errors.
+/// vec when no key is set or the request fails, never errors.
 ///
 /// Freshness is read-time and mode-driven: a cache entry (in-process first, then
 /// the daily on-disk JSON) is served when it is younger than the active mode's
 /// TTL (a day in `Cached`, a short dedupe window in `Realtime`). Only a genuine
-/// non-empty fetch is persisted — failed/empty results are never written to disk,
+/// non-empty fetch is persisted, failed/empty results are never written to disk,
 /// so adding a key later isn't masked by a stale empty record.
 async fn fetch_models(client: &reqwest::Client) -> Vec<Value> {
     // No key → no stats at all (and don't touch the disk cache). Preserves
@@ -220,7 +220,7 @@ async fn fetch_models(client: &reqwest::Client) -> Vec<Value> {
         }
     }
 
-    // Disk hit (fresh under the current mode) — adopt it into the in-process
+    // Disk hit (fresh under the current mode), adopt it into the in-process
     // cache so sibling detail opens this process don't re-read the file.
     if let Some(entry) = read_disk_cache() {
         if is_fresh(entry.fetched_at, now, mode) {

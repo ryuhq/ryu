@@ -88,11 +88,7 @@ export function ProviderCommandDialog({
 								onSelect={navigation.pop}
 								value={`back to ${pages.at(-2)?.title ?? title}`}
 							>
-								<DirectionalIcon
-									icon={ArrowLeft01Icon}
-									size={16}
-									strokeWidth={2}
-								/>
+								<DirectionalIcon className="size-4" icon={ArrowLeft01Icon} />
 								<span className="truncate">
 									{tl("Back to {pageTitle}", {
 										pageTitle: pages.at(-2)?.title ?? title,

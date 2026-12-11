@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `PUT /api/skills/targets/preferences` — validate and remember the default
+/// `PUT /api/skills/targets/preferences`: validate and remember the default
 /// agent targets used by future catalog installs.
 #[utoipa::path(
     put,
@@ -67,7 +67,7 @@ pub(in crate::server) async fn skills_target_preferences_put(
     (StatusCode::OK, Json(skill_target_envelope(targets, parsed)))
 }
 
-/// `DELETE /api/skills/targets/preferences` — clear the default so the next
+/// `DELETE /api/skills/targets/preferences`: clear the default so the next
 /// prompt-aware install asks again. Existing distributed files are untouched.
 #[utoipa::path(
     delete,
@@ -120,7 +120,7 @@ pub(in crate::server) async fn skills_target_preferences_delete(
     (StatusCode::OK, Json(skill_target_envelope(targets, parsed)))
 }
 
-/// `POST /api/skills/:id/distribute` — project an already-installed canonical
+/// `POST /api/skills/:id/distribute`: project an already-installed canonical
 /// skill package into the selected agent-native global directories.
 #[utoipa::path(
     post,
@@ -227,7 +227,7 @@ pub(in crate::server) async fn skills_distribute(
     }
 }
 
-/// `GET /api/skills/updates` — installed (through-Ryu) skills whose local
+/// `GET /api/skills/updates`: installed (through-Ryu) skills whose local
 /// SKILL.md differs from the current upstream package. Content-diff detection;
 /// see `skills_catalog::check_updates`.
 #[utoipa::path(

@@ -121,7 +121,7 @@ export interface ModelMapping {
 }
 
 /**
- * The request modalities the gateway router knows about — the wire form of
+ * The request modalities the gateway router knows about, the wire form of
  * `Modality` (`apps/gateway/src/config.rs`, `#[serde(rename_all = "lowercase")]`,
  * so these are the variant names lowercased) and the exact key set of
  * `routing.modality_map`.
@@ -147,7 +147,7 @@ export type Modality = (typeof MODALITIES)[number];
  * A single modality → provider mapping entry, mirroring `ModalityMapping`
  * (`apps/gateway/src/config.rs`).
  *
- * `provider` is a `ProviderId` — a newtype over `String`, i.e. an OPEN registry
+ * `provider` is a `ProviderId`, a newtype over `String`, i.e. an OPEN registry
  * id, not the closed {@link ProviderKind} union. It is typed `string` on purpose:
  * the media providers this map exists to select (`fal`, `replicate`, `modal`)
  * are registered in `apps/gateway/src/providers/mod.rs` but are deliberately
@@ -162,7 +162,7 @@ export interface ModalityMapping {
 	 * `mapping_model.clone().unwrap_or_else(|| requested_model.to_string())`).
 	 *
 	 * Note the consequence for the save path: `Some("")` is NOT the same as
-	 * absent — an empty string is forwarded as the literal model name. Blank
+	 * absent, an empty string is forwarded as the literal model name. Blank
 	 * input must therefore be OMITTED, never sent as `""`. See
 	 * {@link withModalityMapping}.
 	 */
@@ -178,7 +178,7 @@ export interface ModalityMapping {
  * routing section WHOLESALE (`api/config.rs`: `updated_config.routing =
  * routing.clone()`), and every `RoutingConfig` field is `#[serde(default)]`, so
  * a field the desktop never round-trips is a field the desktop erases. There is
- * no editor for it and there should not be one — the desktop's job is to carry
+ * no editor for it and there should not be one, the desktop's job is to carry
  * it through untouched.
  */
 export interface EvalRoutingConfig {
@@ -209,16 +209,16 @@ export const MODEL_ROUTER_TYPE_DESCRIPTIONS = {
 /**
  * The ONE naming of the three smart-routing strategies, in both vocabularies.
  *
- * This table exists because the same picker is rendered in THREE places — the
+ * This table exists because the same picker is rendered in THREE places, the
  * agent auto-routing editor, the per-agent smart-route override, and the Gateway
- * dialog's routing section — and each had carried its own private copy of these
+ * dialog's routing section, and each had carried its own private copy of these
  * six strings. They happened to still agree, which is the state a triplicated copy
  * table is in right up until it isn't: the copies are what let one surface be
  * reworded and the other two silently keep promising something else about how an
  * agent picks a model.
  *
  * The technical names describe the MECHANISM ("LLM classifier", "Embedding") and
- * the friendly names describe the DECISION a user is actually making — "let a
+ * the friendly names describe the DECISION a user is actually making, "let a
  * model read it" versus "match on meaning" versus "match on words". `cosine` is
  * the clearest example of why the split is worth having: it is the precise word
  * for what the code does and it is meaningless to someone choosing how their own
@@ -257,7 +257,7 @@ export const ROUTE_STRATEGY_FRIENDLY_DESCRIPTIONS = {
  * The label + description pair for each strategy in the caller's current mode.
  *
  * Returned as one object so a surface cannot pick a friendly label and leave a
- * technical description under it — the mismatch that makes a control read as half
+ * technical description under it, the mismatch that makes a control read as half
  * translated.
  */
 export function routeStrategyCopy(friendly: boolean): {

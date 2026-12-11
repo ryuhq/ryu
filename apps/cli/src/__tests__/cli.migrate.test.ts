@@ -123,7 +123,7 @@ test("parseMigrateArgs: source, path, kinds, and confirmation flags", () => {
 		secrets: true,
 	});
 	expect(parseMigrateArgs(["./my-agent"]).path).toBe("./my-agent");
-	expect(parseMigrateArgs(["langgraph", "--path=."]).source).toBe("langchain");
+	expect(parseMigrateArgs(["meta-muse", "--path=."]).source).toBe("muse");
 	expect(() => parseMigrateArgs(["openclaw", "--only", "bogus"])).toThrow(
 		/Unknown kind/
 	);
@@ -292,6 +292,72 @@ test("migrate reports a missing source folder", async () => {
 	expect(code).toBe(1);
 	expect(cap.err()).toContain(
 		"No Hermes folder found at ~/.hermes, ~/AppData/Local/hermes"
+	);
+});
+
+const OPENBOT_HOMES = [
+	"~/AppData/Roaming/OpenBot",
+	"~/Library/Application Support/OpenBot",
+	"~/.config/OpenBot",
+];
+
+test("migrate openbot tries the three app data folders in order", async () => {
+	const cap = makeIo();
+	const calls: Call[] = [];
+	const api = stubApi((_target, path, options) => {
+		calls.push({ path, body: options?.body });
+		const body = options?.body as { path?: string };
+		if (body.path !== "~/.config/OpenBot") {
+			return Promise.reject(
+				new Error(`cannot resolve folder ${body.path}: No such file`)
+			);
+		}
+		return Promise.resolve({
+			root: "/home/sam/.config/OpenBot",
+			source: "openbot",
+			items: [
+				{
+					kind: "agent",
+					id: "agent/openbot/agent-11111111-1111-4111-8111-111111111111",
+					title: "Agent 'Ada' from OpenBot",
+				},
+			],
+			warnings: ["OpenBot sign-ins, API keys and the vault were not read."],
+		});
+	});
+	// `open-bot` and any letter case name the same source.
+	expect(parseMigrateArgs(["OpenBot"]).source).toBe("openbot");
+	const code = await runCli(["migrate", "open-bot", "--dry-run"], {
+		io: cap.io,
+		api,
+	});
+	expect(code).toBe(0);
+	expect(calls.map((c) => c.path)).toEqual([
+		"/api/import/scan",
+		"/api/import/scan",
+		"/api/import/scan",
+	]);
+	expect(calls.map((c) => c.body)).toEqual(
+		OPENBOT_HOMES.map((path) => ({ path }))
+	);
+	expect(cap.out()).toContain(
+		"Found OpenBot setup at /home/sam/.config/OpenBot"
+	);
+	expect(cap.out()).toContain("+ Agent 'Ada' from OpenBot");
+	expect(cap.out()).toContain("! OpenBot sign-ins, API keys and the vault");
+	expect(cap.out()).toContain("1 item would be imported");
+	expect(cap.err()).not.toContain("looks like");
+});
+
+test("migrate openbot names the three folders when none exists", async () => {
+	const cap = makeIo();
+	const code = await runCli(["migrate", "openbot"], {
+		io: cap.io,
+		api: fakeNode([], OPENBOT_HOMES),
+	});
+	expect(code).toBe(1);
+	expect(cap.err()).toContain(
+		`No OpenBot folder found at ${OPENBOT_HOMES.join(", ")}`
 	);
 });
 

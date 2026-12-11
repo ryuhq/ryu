@@ -54,11 +54,11 @@ export function SectionActionButton({
 // Sources, source items, Subagents, Rendered artifacts and Side chats were five
 // hand-rolled copies of the same row, and they disagreed: a bare 14px glyph in
 // one, a 24px avatar in another, so their labels started 10px apart. Rows now
-// sit at the interface default (`text-sm`) under a `text-sm font-semibold`
+// sit at the interface default (`text-sm`) under a `text-sm font-medium`
 // section title, with secondary detail at `text-xs`.
 //
 // PANEL_ROW_ICON is a fixed box, so a glyph row and an avatar row indent
-// identically — that box, not the glyph inside it, is what sets the indent.
+// identically: that box, not the glyph inside it, is what sets the indent.
 // PANEL_ROW_BADGE is the section title's own count, reused here so the trailing
 // slot has ONE treatment: plain tertiary text, never a pill for a normal count.
 export const PANEL_ROW =
@@ -79,7 +79,7 @@ export function SectionTitle({
 }) {
 	return (
 		<span className="flex items-center gap-2">
-			<span className="font-semibold text-foreground text-sm">{title}</span>
+			<span className="font-medium text-foreground text-sm">{title}</span>
 			{count !== undefined && count > 0 && (
 				<span className={PANEL_ROW_BADGE} data-slot="cowork-section-count">
 					{count}
@@ -255,7 +255,7 @@ export function FileRow({ file }: { file: FileSummary }) {
 // Each connector row expands in place to the files it read/wrote, the links it
 // fetched or found, and the commands it ran. A nested BouncyAccordion would put
 // a second card (28px radii, `bg-card` on `bg-card`) inside the section, so this
-// is the plain disclosure the rest of the rail uses — same row idiom as
+// is the plain disclosure the rest of the rail uses, the same row idiom as
 // SubagentsList. The outer accordion measures its content with a ResizeObserver,
 // so expanding a group grows the section; that also means the item list must not
 // live in a fixed-height scroller (a pinned `offsetHeight` never grows), hence
@@ -384,7 +384,7 @@ function SourceGroup({
 			</button>
 			{open && (
 				<ul
-					className="ms-4 mt-0.5 mb-1 flex flex-col gap-0.5 border-border border-s ps-2"
+					className="ms-4 mt-0.5 mb-1 flex flex-col gap-0.5 ps-2"
 					id={contentId}
 				>
 					{shown.map((item) => (

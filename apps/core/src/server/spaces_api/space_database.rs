@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/spaces/:id/databases/:doc_id/query` — run bounded read-only SQL.
+/// `POST /api/spaces/:id/databases/:doc_id/query`: run bounded read-only SQL.
 #[utoipa::path(
     post,
     path = "/api/spaces/{id}/databases/{doc_id}/query",
@@ -23,7 +23,7 @@ pub(in crate::server) async fn query_space_database(
     spaces::query_database(state, caller, Path((space_id, document_id)), Json(body)).await
 }
 
-/// `POST /api/spaces/:id/whiteboards` — create an empty whiteboard (Excalidraw) doc.
+/// `POST /api/spaces/:id/whiteboards`: create an empty whiteboard (Excalidraw) doc.
 /// Same lifecycle as a page; the editor saves its scene JSON via `update_document`.
 #[utoipa::path(
     post,
@@ -92,7 +92,7 @@ pub(in crate::server) async fn create_whiteboard(
 /// It used to read `200 * 1024 * 1024`, and that figure was wrong twice: the route is
 /// reached through a base64 JSON body, so the ceiling a client could actually hit was
 /// ~1.5 MiB (axum's implicit 2 MiB body limit, no explicit layer, minus the 4/3
-/// expansion) — and 200 MiB was nonetheless what the desktop settings panel printed as
+/// expansion), and 200 MiB was nonetheless what the desktop settings panel printed as
 /// "Maximum file in a Space". See [`uploads::SPACE_FILE_BODY_LIMIT`] for the alignment
 /// and why the fix went down to 32 MiB rather than up to 200.
 pub(in crate::server) const MAX_FILE_BYTES: usize = uploads::MAX_UPLOAD_BYTES;
@@ -140,11 +140,11 @@ pub(in crate::server) fn decode_space_file_body(
     Ok(bytes)
 }
 
-/// `POST /api/spaces/:id/files` — store a binary file as a first-class Space
+/// `POST /api/spaces/:id/files`: store a binary file as a first-class Space
 /// document (`kind = 'file'`). The bytes go to the content-addressed blob store;
 /// the row carries the mime + sha + size. This is the substrate the
 /// `create_artifact` tool and chat auto-filing of generated pptx/xlsx/csv/pdf/png
-/// build on. Writing requires `space.write` (org/team RBAC) — the same governed
+/// build on. Writing requires `space.write` (org/team RBAC), the same governed
 /// gate every external-agent write flows through.
 #[utoipa::path(
     post,
@@ -193,7 +193,7 @@ pub(in crate::server) async fn create_file(
     // Refuse from the ENCODED length first, so an oversize upload is rejected without
     // ever allocating the decode buffer it was trying to make us allocate. The LOWER
     // bound is the right one to test: it cannot refuse a file that would have fit (see
-    // `decoded_len_lower_bound` — the upper bound rejects a file of exactly the limit),
+    // `decoded_len_lower_bound`, the upper bound rejects a file of exactly the limit),
     // and the exact check below still enforces the boundary.
     let bytes = match decode_space_file_body(&body.data_base64) {
         Ok(bytes) => bytes,
@@ -202,7 +202,7 @@ pub(in crate::server) async fn create_file(
     // Shared ingest path (see [`crate::space_file_index`]): the bytes are stored AND
     // their text is extracted through the `document.parse` facade, so the document is
     // retrievable by its contents rather than only by its filename. Extraction can
-    // never fail this call — `index` carries what happened to it.
+    // never fail this call, `index` carries what happened to it.
     match crate::space_file_index::create_file_indexed(
         &state,
         &id,
@@ -232,7 +232,7 @@ pub(in crate::server) async fn create_file(
     }
 }
 
-/// `PUT /api/spaces/:id/documents/:doc_id/blob` — replace the bytes of an
+/// `PUT /api/spaces/:id/documents/:doc_id/blob`: replace the bytes of an
 /// existing file document and re-index the saved revision. The document's real
 /// parent Space and its own ACL are authoritative; the URL Space id is never used
 /// to grant access.

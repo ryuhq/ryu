@@ -140,7 +140,7 @@ export function SubagentActivityChips({
 					aria-label={tl("Open {title} subagent task", {
 						title: subagent.title,
 					})}
-					className="group flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-transparent px-2.5 py-1 text-muted-foreground text-xs transition-colors hover:border-border hover:bg-muted/50 hover:text-foreground"
+					className="group flex shrink-0 items-center gap-1.5 rounded-full bg-muted/50 px-2.5 py-1 text-muted-foreground text-xs transition-colors hover:bg-muted hover:text-foreground"
 					key={subagent.id}
 					onClick={() => onOpen?.(subagent)}
 					type="button"

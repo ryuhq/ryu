@@ -123,7 +123,7 @@ pub(in crate::server) async fn migrate_to_ryu(
             }
         }
         Ok(None) => {
-            // No Ryu agent yet — create it under the stable well-known id so the
+            // No Ryu agent yet, create it under the stable well-known id so the
             // UI can always refer to it by "ryu" rather than a random uuid.
             let input = crate::agents::CreateAgent {
                 name: format!("Ryu (migrated from {})", source.name),
@@ -230,7 +230,7 @@ pub(in crate::server) async fn export_agent(
 ///
 /// Creates a new agent from a portable agent template (as produced by
 /// `GET /api/agents/:id/export`). The imported agent always gets a fresh
-/// server-assigned id and starts unlocked — the caller owns their copy and
+/// server-assigned id and starts unlocked, the caller owns their copy and
 /// can edit it freely. Name, version, system prompt, tools, engine, and
 /// per-attribute slots are all round-tripped from the template.
 #[utoipa::path(

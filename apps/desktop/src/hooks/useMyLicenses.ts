@@ -8,7 +8,7 @@
 //
 // Because a purchase grants the license asynchronously (the Stripe webhook fires
 // after the buyer returns from hosted checkout), the hook refetches when the
-// window regains focus — so landing back in the app after paying picks up the
+// window regains focus, so landing back in the app after paying picks up the
 // newly granted license without a manual reload.
 
 import { useCallback, useEffect, useState } from "react";

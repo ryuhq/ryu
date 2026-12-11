@@ -19,7 +19,7 @@ import {
 
 /**
  * The CREDIT half of the referral program, rendered alongside the cash
- * commissions in `ReferralsTab` — one link, one attribution, two payouts.
+ * commissions in `ReferralsTab`, one link, one attribution, two payouts.
  *
  * It is deliberately NOT gated on the affiliate opt-in. Credit attribution is
  * stamped at sign-up from the share code and pays without anyone enabling
@@ -56,8 +56,8 @@ function formatDate(iso: string): string {
 
 /**
  * THREE OF THESE FOUR ARE NOT REFUSALS, and the labels have to carry that.
- * `pending` and `activated` are both still owed the reward — the first waits on
- * the friend to pay, the second waits on Ryu to mint — so neither may read like
+ * `pending` and `activated` are both still owed the reward, the first waits on
+ * the friend to pay, the second waits on Ryu to mint, so neither may read like
  * `denied`, which is the only state that will never pay. The old "Not paid" for
  * denied against "Waiting on them" for pending put the two a hair apart in a
  * list where they sit next to each other; the wording now matches the web
@@ -159,7 +159,7 @@ function rewardTermsText(
 
 function CapSummary({ cap }: { cap: CreditReferralDashboard["cap"] }) {
 	const tl = useLiteralMessages();
-	// BRANCH on the uncapped case — a `0` ceiling means no limit, and both
+	// BRANCH on the uncapped case, a `0` ceiling means no limit, and both
 	// subtracting and dividing against it are wrong (negative headroom, NaN).
 	const usedPercent =
 		cap.uncapped || cap.capMicroUsd <= 0

@@ -24,7 +24,7 @@ const RECONNECT_DELAY_MS = 2000;
 
 /** Raise an OS notification (no-op when the user turned them off). Tapping it
  *  runs `onOpen`, which decides at CLICK time where to go: an allowlisted `link`
- *  the ping carries, else the Inbox — but only if some enabled app still owns
+ *  the ping carries, else the Inbox, but only if some enabled app still owns
  *  that path; otherwise the click only focuses the window rather than opening a
  *  tab that can only say "App not enabled". Deciding at click time rather than at
  *  notify time matters in both directions: a ping that arrives before the
@@ -53,7 +53,7 @@ function osNotify(event: UserNotificationEvent, onOpen: () => void): void {
  * This is the surface for USER-TARGETED toasts: the broadcast
  * `useDesktopNotificationsStream` rides the multiplexed `/api/events/all`
  * `notifications` channel, which Core filters so per-user pings never arrive
- * there — so the two never double-toast. Auto-reconnects on drop and
+ * there, so the two never double-toast. Auto-reconnects on drop and
  * re-subscribes when the active node or signed-in user changes. Mount once high
  * in the tree (the app shell).
  */
@@ -134,7 +134,7 @@ export function useNotificationEvents(): void {
 						controller.signal
 					);
 				} catch {
-					// Connect/transient failure — fall through to the reconnect delay.
+					// Connect/transient failure: fall through to the reconnect delay.
 				}
 				if (cancelled) {
 					break;

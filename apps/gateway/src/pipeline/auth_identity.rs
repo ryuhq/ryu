@@ -161,7 +161,7 @@ pub(super) async fn authenticate_identity(
         if !auth.require_auth && operation == ApiKeyOperation::Inference {
             // Even in no-auth mode a PROVISIONED master key stays authoritative:
             // a caller presenting it is recognized as master (so the shared
-            // control-plane admin gate — config/audit/budget-spend — honors it),
+            // control-plane admin gate (config/audit/budget-spend) honors it),
             // while everyone else remains anonymous exactly as before. Without a
             // configured master key this is a no-op (pairs with
             // `master_key_present` in `admin_loopback_allowed`).
@@ -441,7 +441,7 @@ pub(super) async fn authenticate_identity(
                     Ok(context)
                 }
                 // An `rgw_`-shaped token that does not resolve (invalid / revoked /
-                // control plane unreachable) is a HARD 401 — never fall open into
+                // control plane unreachable) is a HARD 401, never fall open into
                 // anonymous.
                 Err(crate::policy::ResolveErr::Busy) => Err(GatewayError::RateLimited),
                 Err(crate::policy::ResolveErr::Unresolved) => Err(GatewayError::Unauthorized(

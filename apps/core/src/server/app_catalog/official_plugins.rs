@@ -150,21 +150,21 @@ pub(in crate::server) async fn reverify_existing_official_package(state: &Server
 /// Resolve ONE plugin id to its validated manifest (+ pre-gated `ui_code`) from
 /// the plugin catalog.
 ///
-/// Tries the **active** source first (the user's chosen marketplace — so the
+/// Tries the **active** source first (the user's chosen marketplace, so the
 /// target's resolution, and its failure status codes, are exactly what they were
 /// before dependencies existed), then every other registered plugin source: a
 /// dependency may legitimately live in a different source than the plugin that
 /// needs it, and refusing to look there would strand an install the merged catalog
 /// can plainly satisfy.
 ///
-/// Always goes through `install_descriptor`, never `detail` — that is the seam
+/// Always goes through `install_descriptor`, never `detail`, that is the seam
 /// that runs the ed25519 signature verification and the fail-closed ui_code
 /// integrity gate. Returns the ACTIVE source's failure (status + message) when no
 /// source can serve the id.
 ///
 /// Tracked in the global download center. This resolve is the whole network cost
-/// of installing or updating an app/plugin — it fans out across catalog sources
-/// and pulls the manifest plus the (potentially large) `ui_code` bundle — and it
+/// of installing or updating an app/plugin, it fans out across catalog sources
+/// and pulls the manifest plus the (potentially large) `ui_code` bundle, and it
 /// was previously invisible: the Store button spun, the Downloads page stayed
 /// empty. Wrapping it HERE rather than in each handler means the dependency
 /// closure gets a row per plugin too, so a plugin that pulls three dependencies
@@ -217,8 +217,8 @@ pub(in crate::server) async fn resolve_plugin_from_catalog(
     })?;
 
     // HOST-FLOOR GATE. Every path that pulls a manifest out of the catalog comes
-    // through here — a direct install, an update, and the transitive dependency
-    // closure of either — so this is the one place that can guarantee a plugin this
+    // through here, a direct install, an update, and the transitive dependency
+    // closure of either, so this is the one place that can guarantee a plugin this
     // node cannot run is never written to disk or into the store.
     //
     // Gating at install rather than only at load is what makes the marketplace card
@@ -227,7 +227,7 @@ pub(in crate::server) async fn resolve_plugin_from_catalog(
     // that would silently vanish on next boot.
     //
     // Only BLOCKING entries refuse. A floor against a surface Core cannot observe
-    // is advisory and must not stop an install — otherwise every plugin declaring a
+    // is advisory and must not stop an install, otherwise every plugin declaring a
     // mobile or island floor would be uninstallable on every node.
     let (manifest, _, _) = &resolved;
     if let Some(engines) = &manifest.engines {

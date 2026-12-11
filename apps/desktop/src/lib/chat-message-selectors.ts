@@ -16,7 +16,7 @@ export function isAcpAgent(
 	>[]
 ): boolean {
 	if (!agentId) {
-		// No agent selected — default to ACP behaviour (no gateway needed).
+		// No agent selected: default to ACP behaviour (no gateway needed).
 		return true;
 	}
 	// Engine ids selected directly from the engines list (e.g. "acp:claude")
@@ -26,10 +26,10 @@ export function isAcpAgent(
 	// Check against known agents in the registry
 	const agent = agents.find((a) => a.id === agentId);
 	if (!agent) {
-		// Unknown id — default to ACP (no gateway required) to avoid false blocks.
+		// Unknown id: default to ACP (no gateway required) to avoid false blocks.
 		return true;
 	}
-	// Prefer the transport Core reports — the authoritative signal — over any
+	// Prefer the transport Core reports (the authoritative signal) over any
 	// client-side re-derivation. Only "openai_compat" needs the gateway.
 	if (agent.transport) {
 		return agent.transport !== "openai_compat";

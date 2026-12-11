@@ -175,7 +175,7 @@ export function RoutingCard({
 	 * Author or clear one `modality_map` row. Same read-modify-write shape as
 	 * {@link addMapping}/{@link removeMapping} above, and for the same two
 	 * reasons: `PUT /v1/config { routing }` replaces the section wholesale, and
-	 * the gateway persists routing WITHOUT updating its startup snapshot — so the
+	 * the gateway persists routing WITHOUT updating its startup snapshot, so the
 	 * body has to be built from a fresh `GET`, not from `draft`, or this save
 	 * spreads stale values back over the file.
 	 *
@@ -272,7 +272,7 @@ export function RoutingCard({
 
 	const isDisabled = !reachable || draft === null || !canConfigure;
 	const mappingEntries = Object.entries(draft?.model_map ?? {});
-	// Presence is read off `config` — the last thing the NODE actually said —
+	// Presence is read off `config`, the last thing the NODE actually said,
 	// rather than off `draft`, which is that same object plus local edits.
 	//
 	// THREE states, not two, and the third is why this is a `null` and not a
@@ -283,7 +283,7 @@ export function RoutingCard({
 	// being about to drop its modality map every time this dialog opens.
 	const modalityMapServed =
 		config === null ? null : routingViewIncludesModalityMap(config);
-	// Coalesce only at the render site — never in `fetchGatewayConfig`, which
+	// Coalesce only at the render site, never in `fetchGatewayConfig`, which
 	// would erase the difference between "not served" and "served, empty".
 	const modalityMap = draft?.modality_map ?? {};
 

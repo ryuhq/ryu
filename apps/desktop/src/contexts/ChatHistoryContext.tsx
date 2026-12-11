@@ -216,7 +216,7 @@ export function ChatHistoryProvider({
 
 	// Message previews are the second line of the messaging-style sidebar rows.
 	// They cost Core a subquery + a decrypt per conversation, so the list is only
-	// asked for them while that row style is switched on — flipping the pref
+	// asked for them while that row style is switched on, flipping the pref
 	// re-runs this effect and the previews arrive (or stop) on the next tick.
 	// A workspace interface needs them too: its snapshot reads
 	// `lastMessage`/`lastMessageRole` for excerpts and waiting/quiet status.
@@ -256,7 +256,7 @@ export function ChatHistoryProvider({
 					);
 					// A Core row replaces its local copy wholesale, so a row Core has
 					// not titled yet would drag a locally seeded title back to the
-					// placeholder — the sidebar would show the user's message on send
+					// placeholder, the sidebar would show the user's message on send
 					// and then revert. Core normally derives the same title from the
 					// first user message, but any route that persists a turn without
 					// text (or without reaching that path) leaves the column NULL, and
@@ -310,7 +310,7 @@ export function ChatHistoryProvider({
 	}, [fetchConversationList, refresh]);
 
 	// Auto-recover the conversation list when Core reconnects or the user hits
-	// "Refresh all" — no manual "Try again" in the sidebar history.
+	// "Refresh all", no manual "Try again" in the sidebar history.
 	useCoreRefresh(refresh);
 	const {
 		autoRenameConversation,

@@ -6,7 +6,7 @@ use super::*;
 #[derive(Debug, serde::Deserialize)]
 pub(crate) struct EventEmitBody {
     /// The fully-qualified event id (`<plugin id>#<event name>`). Must be one the
-    /// calling plugin declared — see [`crate::plugin_host::may_emit_event`].
+    /// calling plugin declared, see [`crate::plugin_host::may_emit_event`].
     pub(super) event: String,
     /// The payload delivered to every consumer as `ctx.event`. Forwarded verbatim.
     #[serde(default)]
@@ -21,7 +21,7 @@ pub(crate) struct EventEmitBody {
     /// (`{ title, body?, level?, target_user_id?, i18n? }`; `i18n` renders it
     /// per recipient locale, as on `notify.deliver`). Delivered into the app-inbox
     /// feed with `source_app_id` = the calling plugin (the desktop Inbox then shows
-    /// the app's icon on the row) — the same delivery [`notify.deliver`] performs,
+    /// the app's icon on the row), the same delivery [`notify.deliver`] performs,
     /// so "emit an event AND ping the user" is one governed call. Best-effort: a
     /// delivery failure never fails the emit.
     #[serde(default)]
@@ -85,7 +85,7 @@ pub(super) async fn host_realtime_publish(
     Json(json!({ "published": true })).into_response()
 }
 
-/// `warmup.*` — Core's heartbeat scheduler, scoped to the caller's own jobs.
+/// `warmup.*`: Core's heartbeat scheduler, scoped to the caller's own jobs.
 ///
 /// Re-authenticates the caller to pin the owner (never taken from the body),
 /// then runs the shared [`crate::server::app_warmup::WarmupOp`] with no user:
@@ -146,7 +146,7 @@ pub(super) fn hint_link<'a>(plugin_id: &str, link: Option<&'a str>) -> Option<&'
     None
 }
 
-/// `events.emit` — fan an app event out to its subscribers.
+/// `events.emit`: fan an app event out to its subscribers.
 ///
 /// Re-authenticates the caller (the kernel-capability contract: every handler pins
 /// its own caller rather than trusting the broker's dispatch), then refuses anything
@@ -213,7 +213,7 @@ pub(super) async fn host_events_emit(
     let directives = crate::plugin_host::dispatch_app_event(&state, &body.event, &ctx).await;
 
     // Surface any `note` a consumer returned. An app event has no chat turn to
-    // attach a note to, so the notify store is the only place it can legibly go —
+    // attach a note to, so the notify store is the only place it can legibly go,
     // and it is where a user already looks for "something happened".
     for directive in &directives {
         if let crate::plugin_host::HookDirective::Note { text } = directive {
@@ -226,7 +226,7 @@ pub(super) async fn host_events_emit(
 
     // Optional user-facing notification raised alongside the fan-out. Delivered
     // best-effort through the same kernel path `notify.deliver` uses, so the row
-    // is stamped with the AUTHENTICATED caller — an event's notify hint can never
+    // is stamped with the AUTHENTICATED caller, an event's notify hint can never
     // be attributed to a different app.
     if let Some(notify) = &body.notify {
         let title = notify.title.trim();
@@ -285,7 +285,7 @@ pub(super) async fn holds_host_api_grant(
 /// The pure predicate behind [`holds_host_api_grant`]: `grant` must be BOTH declared
 /// in the manifest's `sidecars[].host_api.grants` (the app's own stated ceiling) AND
 /// present in `approved` (what the Gateway actually approved at enable, as stored on
-/// the app record). Either alone is not enough — a manifest cannot widen itself, and
+/// the app record). Either alone is not enough, a manifest cannot widen itself, and
 /// an approval the app never asked for is not a licence to use it.
 pub(super) fn host_api_grant_usable(
     manifest: &crate::plugin_manifest::PluginManifest,

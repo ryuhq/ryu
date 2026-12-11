@@ -35,14 +35,14 @@ export function MarketplaceSourceGroup({
 }) {
 	const tl = useLiteralMessages();
 	return (
-		<section className="rounded-xl border border-border bg-card">
-			<div className="border-border border-b px-4 py-3">
-				<h3 className="font-medium">{label}</h3>
+		<section className="flex flex-col gap-2">
+			<div className="px-1">
+				<h3 className="font-medium text-sm">{label}</h3>
 				<p className="mt-0.5 text-muted-foreground text-xs">{description}</p>
 			</div>
-			<div className="divide-y divide-border/60">
+			<div className="flex flex-col gap-1.5">
 				{sources.length === 0 ? (
-					<p className="px-4 py-5 text-muted-foreground text-sm">
+					<p className="rounded-xl bg-muted/50 px-4 py-5 text-muted-foreground text-sm">
 						No sources registered.
 					</p>
 				) : (
@@ -51,7 +51,7 @@ export function MarketplaceSourceGroup({
 							busy?.startsWith(`${kind}:${source.id}:`) ?? false;
 						return (
 							<div
-								className="flex flex-wrap items-center gap-3 px-4 py-3"
+								className="flex flex-wrap items-center gap-3 rounded-xl bg-muted/50 px-4 py-3"
 								key={source.id}
 							>
 								<div className="min-w-0 flex-1">

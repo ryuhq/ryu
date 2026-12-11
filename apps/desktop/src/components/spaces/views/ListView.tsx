@@ -10,7 +10,7 @@ import { CellValue } from "./cell-display.tsx";
 const MAX_LIST_PROPERTIES = 3;
 
 /**
- * A Notion-style list: one compact row per record — the first column as a title,
+ * A Notion-style list: one compact row per record, the first column as a title,
  * a few property chips trailing, and an open affordance. The lightest-weight view;
  * good for reading and jumping into row pages.
  */
@@ -35,7 +35,7 @@ export function ListView({
 
 	return (
 		<div className="scroll-fade h-full overflow-y-auto p-4">
-			<div className="mx-auto flex max-w-3xl flex-col divide-y rounded-lg border">
+			<div className="mx-auto flex max-w-3xl flex-col rounded-xl bg-muted/40 p-1">
 				{rows.map((row) => {
 					const titleValue = titleColumn ? row[titleColumn.id] : undefined;
 					const title =
@@ -44,7 +44,7 @@ export function ListView({
 							: String(titleValue);
 					return (
 						<button
-							className="group flex items-center gap-3 px-3 py-2 text-start hover:bg-muted/50"
+							className="group flex items-center gap-3 rounded-lg px-3 py-2 text-start hover:bg-foreground/5"
 							key={row.__id}
 							onClick={() => onOpenRow(row)}
 							type="button"

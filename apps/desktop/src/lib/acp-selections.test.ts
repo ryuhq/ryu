@@ -15,8 +15,8 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator";
 // `isRegistered` is the registrator's OWN state, and it is the only thing
 // `register()` actually checks before throwing. The previous guard tested
 // `globalThis.window`, which is a different question: bun runs every file in this
-// package in ONE process, so the registrator module — and its private
-// `#registered` flag — is shared across files while `globalThis.window` is not a
+// package in ONE process, so the registrator module, and its private
+// `#registered` flag, is shared across files while `globalThis.window` is not a
 // reliable proxy for it. The result was "Happy DOM has already been globally
 // registered" thrown from whichever file happened to be evaluated second,
 // failing 25 tests across 9 files that all pass individually.
@@ -26,12 +26,14 @@ if (!GlobalRegistrator.isRegistered) {
 
 import { beforeEach, describe, expect, test } from "bun:test";
 import {
+	type AcpSelectionChange,
 	getAcpConfig,
 	getAcpMode,
 	getAcpModel,
 	setAcpConfigValue,
 	setAcpMode,
 	setAcpModel,
+	subscribeAcpSelections,
 } from "./acp-selections.ts";
 
 beforeEach(() => {
@@ -101,5 +103,104 @@ describe("acp nested config values", () => {
 		expect(getAcpConfig(null)).toEqual({});
 		localStorage.setItem("ryu_acp_config", "{bad");
 		expect(getAcpConfig("agent-a")).toEqual({});
+	});
+});
+
+describe("change notices", () => {
+	function listen() {
+		const seen: AcpSelectionChange[] = [];
+		const stop = subscribeAcpSelections((change) => seen.push(change));
+		return { seen, stop };
+	}
+
+	test("a new mode is announced once, with who wrote it", () => {
+		const { seen, stop } = listen();
+		const editor = {};
+		setAcpMode("agent-a", "plan", editor);
+		stop();
+		expect(seen).toEqual([
+			{ agentId: "agent-a", configId: null, origin: editor, value: "plan" },
+		]);
+		expect(seen[0]?.origin).toBe(editor);
+	});
+
+	test("writing the value already stored announces nothing", () => {
+		setAcpMode("agent-a", "plan");
+		setAcpConfigValue("agent-a", "sandbox_mode", "auto");
+		const { seen, stop } = listen();
+		setAcpMode("agent-a", "plan");
+		setAcpConfigValue("agent-a", "sandbox_mode", "auto");
+		stop();
+		expect(seen).toEqual([]);
+	});
+
+	test("a new config value names its option", () => {
+		const { seen, stop } = listen();
+		setAcpConfigValue("agent-a", "sandbox_mode", "read-only");
+		stop();
+		expect(seen).toEqual([
+			{
+				agentId: "agent-a",
+				configId: "sandbox_mode",
+				origin: null,
+				value: "read-only",
+			},
+		]);
+	});
+
+	test("the model pick announces nothing", () => {
+		const { seen, stop } = listen();
+		setAcpModel("agent-a", "opus");
+		stop();
+		expect(seen).toEqual([]);
+	});
+
+	test("nothing is heard after unsubscribing", () => {
+		const { seen, stop } = listen();
+		stop();
+		setAcpMode("agent-a", "plan");
+		expect(seen).toEqual([]);
+	});
+
+	test("a write made in another window is read off the storage event", () => {
+		const { seen, stop } = listen();
+		window.dispatchEvent(
+			new StorageEvent("storage", {
+				key: "ryu_acp_mode",
+				newValue: JSON.stringify({ "agent-a": "plan", "agent-b": "auto" }),
+				oldValue: JSON.stringify({ "agent-b": "auto" }),
+			})
+		);
+		window.dispatchEvent(
+			new StorageEvent("storage", {
+				key: "ryu_acp_config",
+				newValue: JSON.stringify({
+					"agent-a": { effort: "high", sandbox_mode: "read-only" },
+				}),
+				oldValue: JSON.stringify({ "agent-a": { effort: "high" } }),
+			})
+		);
+		window.dispatchEvent(
+			new StorageEvent("storage", { key: "ryu_acp_model", newValue: "{}" })
+		);
+		stop();
+		expect(seen).toEqual([
+			{ agentId: "agent-a", configId: null, origin: null, value: "plan" },
+			{
+				agentId: "agent-a",
+				configId: "sandbox_mode",
+				origin: null,
+				value: "read-only",
+			},
+		]);
+	});
+
+	test("a corrupt value in a storage event announces nothing", () => {
+		const { seen, stop } = listen();
+		window.dispatchEvent(
+			new StorageEvent("storage", { key: "ryu_acp_mode", newValue: "{bad" })
+		);
+		stop();
+		expect(seen).toEqual([]);
 	});
 });

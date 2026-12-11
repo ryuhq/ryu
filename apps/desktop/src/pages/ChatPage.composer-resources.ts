@@ -115,7 +115,7 @@ export function useChatComposerResources({
 	const selectedModelRef = useRef(selectedModel);
 	const ghostChatActiveRef = useRef(false);
 
-	// Image attachments — managed here so handleSend can include them in the
+	// Image attachments: managed here so handleSend can include them in the
 	// AI SDK message and clear them after send. Seeded once from `initialImages`
 	// when this tab was opened from the launchpad composer (files staged before a
 	// conversation existed), so they aren't lost across the launcher → chat handoff.
@@ -155,11 +155,11 @@ export function useChatComposerResources({
 		});
 	}, []);
 
-	// #415: target_agent_id for council @mentions — written by CouncilInputBar on
+	// #415: target_agent_id for council @mentions, written by CouncilInputBar on
 	// each send and consumed by the transport body closure below.
 	const targetAgentIdRef = useRef<string | null>(null);
 
-	// team_id for @group mentions — when set, Core fans the message out to the
+	// team_id for @group mentions, when set, Core fans the message out to the
 	// group's members per its coordination strategy (takes precedence over
 	// agent_id/target_agent_id). Reset after each send.
 	const teamIdRef = useRef<string | null>(null);
@@ -170,7 +170,7 @@ export function useChatComposerResources({
 	const composerTeamIdRef = useRef<string | null>(null);
 	composerTeamIdRef.current = teamId;
 
-	// workflow_id for @workflow mentions — when set, Core runs the workflow with
+	// workflow_id for @workflow mentions, when set, Core runs the workflow with
 	// the message as its chat input (takes precedence over agent/team targets).
 	// Reset after each send, mirroring teamIdRef.
 	const workflowIdRef = useRef<string | null>(null);

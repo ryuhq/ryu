@@ -3,6 +3,10 @@ import type { ReactNode } from "react";
 import type { AgentBannerPreferenceStore } from "./agent-banner-dialog.tsx";
 import type { SlotOption } from "./agent-edit-pi-config.tsx";
 import type { AgentPreviewCardProps } from "./agent-edit-preview-card.tsx";
+import type {
+	AgentProviderRow,
+	AgentProviderStatus,
+} from "./agent-edit-provider-field.tsx";
 import type { AgentSettingsTab } from "./agent-settings-search.ts";
 
 // ── Settings form (the main editor body) ──────────────────────────────────────
@@ -60,15 +64,20 @@ export interface TriggerSubRow {
 }
 
 export interface AgentSettingsFormProps {
+	/** Injected: the agent's own access choice (its permission mode and
+	 *  approval-like options), rendered first in the Permissions tab. Omit for an
+	 *  agent that is not saved yet. */
+	accessPanel?: ReactNode;
 	/** Injected: which accounts this agent may use (the allowlist editor),
 	 *  rendered under Connections in place of `identityPanel`. */
 	accountAccessPanel?: ReactNode;
 	acpCommand: string;
 	/** Injected: ACP auth ("Login with X") + session list controls for external
-	 *  agents. Self-hides for agents that report no auth methods or sessions. */
+	 *  agents, rendered in the Model tab. Self-hides for agents that report no
+	 *  auth methods or sessions. */
 	acpSessionPanel?: ReactNode;
 
-	// Advanced inference (injected — it is its own coupled component)
+	// Advanced inference (injected: it is its own coupled component)
 	advancedInference?: ReactNode;
 	/** Optional icon node shown in the identity header (the agent's logo). */
 	agentIcon?: ReactNode;
@@ -122,8 +131,8 @@ export interface AgentSettingsFormProps {
 	/** Injected: the Evals view, rendered as its own tab. Omit to hide the tab. */
 	evalsPanel?: ReactNode;
 	/** Injected: lifecycle (draft/trial/active) and safety profile controls,
-	 *  rendered at the top of Tools & knowledge in every mode — schedules need an
-	 *  Active agent, so the simple editor cannot hide it. */
+	 *  rendered in the Permissions tab in every mode. Schedules need an Active
+	 *  agent, so the simple editor cannot hide it. */
 	executionPolicyPanel?: ReactNode;
 
 	// Save
@@ -207,6 +216,12 @@ export interface AgentSettingsFormProps {
 	onPersonaDisplayNameChange?: (v: string) => void;
 	/** Select the reusable personality profile assigned to this agent. */
 	onPersonalityProfileChange?: (v: string) => void;
+	/** A click, or Enter or Space, on one row of the engine list. The host
+	 *  chooses that provider and, when it is not added yet, sets it up. Never
+	 *  called for a value the host put into `chatModel` itself. */
+	onProviderPick?: (id: string) => void;
+	/** The Set up and Retry buttons under the engine list. */
+	onProviderSetUp?: () => void;
 	onRemoveRule?: (index: number) => void;
 	onRuleChange?: (index: number, value: string) => void;
 	onSave?: () => void;
@@ -241,12 +256,18 @@ export interface AgentSettingsFormProps {
 	/** Injected: RyuPiConfig for the `ryu` agent. */
 	piConfig?: ReactNode;
 
-	// Preview — retained for back-compat (storyboard). The two-pane editor no
+	// Preview: retained for back-compat (storyboard). The two-pane editor no
 	// longer renders a preview aside; the live builder chat is the left pane.
 	preview?: AgentPreviewCardProps;
 	/** Injected: the Prompt Studio editor, rendered as its own tab. Omit to hide
 	 *  the tab (e.g. for brand-new agents that have no record yet). */
 	promptStudioPanel?: ReactNode;
+	/** Every provider of the node's catalog with its state, in display order.
+	 *  When given, the engine choice is this list in place of the plain select
+	 *  over `engineOptions`. */
+	providerRows?: AgentProviderRow[];
+	/** What the line under the engine list says about the chosen provider. */
+	providerStatus?: AgentProviderStatus | null;
 
 	/** Injected: persistent agent routines with run destinations and controls. */
 	routinesPanel?: ReactNode;
@@ -269,8 +290,9 @@ export interface AgentSettingsFormProps {
 	showComposioTriggers?: boolean;
 	/** Hide the model tab/step for the simplified interface preset. */
 	showModelPanel?: boolean;
-	/** Essentials only (Bot): Behavior, Tools & knowledge, and Triggers.
-	 *  Every other tab stays in the advanced editor (the Agent workspace). */
+	/** Essentials only (Bot): Behavior, Tools & knowledge, Permissions, and
+	 *  Triggers. Every other tab stays in the advanced editor (the Agent
+	 *  workspace). */
 	simple?: boolean;
 	skills: SkillRow[];
 
@@ -289,6 +311,9 @@ export interface AgentSettingsFormProps {
 	triggerError?: string | null;
 	triggerSlug: string;
 	triggerSubs: TriggerSubRow[];
+	/** Injected: the folders trusted on the agent's computer (read only),
+	 *  rendered last in the Permissions tab. */
+	trustedFoldersPanel?: ReactNode;
 	/** Injected: complete agent-definition history with diff and restore. */
 	versionHistoryPanel?: ReactNode;
 	weeklyDay: string;

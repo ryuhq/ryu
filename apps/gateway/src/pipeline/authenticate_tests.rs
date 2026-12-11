@@ -459,7 +459,7 @@ async fn host_conversation_proof_is_kept_only_for_a_trusted_forwarder() {
 async fn rgw_token_without_resolve_cache_is_hard_rejected() {
     // An rgw_-shaped bearer only reaches the dynamic path when a resolve cache
     // is configured; the test state has none, so it must NOT fall open into
-    // anonymous — it is a hard 401.
+    // anonymous, it is a hard 401.
     let state = state_with_auth(AuthConfig {
         require_auth: true,
         api_keys: vec![],

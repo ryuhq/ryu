@@ -9,8 +9,8 @@ use crate::document_parse::*;
 /// The bound `document.parse` provider: its plugin id, display name, and the
 /// resolved route to its sidecar. `None` when no enabled app provides the capability.
 ///
-/// Mirrors [`crate::memory_provider::bound_provider`] in intent — "who serves this
-/// capability right now" — but resolves through the binding registry rather than the
+/// Mirrors [`crate::memory_provider::bound_provider`] in intent, "who serves this
+/// capability right now", but resolves through the binding registry rather than the
 /// MCP verb table, because this capability is served by an HTTP route on a sidecar
 /// (`provides[].sidecar` + `provides[].route`), not by MCP verbs.
 pub(in crate::document_parse) async fn bound_provider(
@@ -98,7 +98,7 @@ pub(in crate::document_parse) async fn wake_provider(
 }
 
 /// One authenticated hop to the provider sidecar. The bearer is the PROVIDER's
-/// minted `ext_token` — the same secret the ext-proxy stamps — so the sidecar's
+/// minted `ext_token` (the same secret the ext-proxy stamps) so the sidecar's
 /// fail-closed middleware accepts it and no other local process can.
 ///
 /// Typed variant: the HTTP handlers below flatten this into a [`Response`]
@@ -108,7 +108,7 @@ pub(in crate::document_parse) async fn wake_provider(
 /// Takes `state` for ONE reason: the port is resolved here, from the sidecar manager's
 /// live port claim, and nowhere else in this file. Pinning the derivation to the single
 /// dial site is what keeps this facade from re-growing a second, drifting copy of "which
-/// port is the provider on" — the copy that, when it disagreed with the manager, sent
+/// port is the provider on", the copy that, when it disagreed with the manager, sent
 /// the document bytes and the provider's minted `ext_token` to whatever unrelated
 /// process happened to hold the manifest's declared port. See
 /// [`crate::sidecar::manager::ForwardTarget`].
@@ -166,7 +166,7 @@ pub(in crate::document_parse) async fn provider_call_typed(
 /// [`provider_call_typed`] flattened for the HTTP handlers.
 ///
 /// Both transport reasons collapse to the SAME 502 `provider_unreachable` the route
-/// contract has always returned — the typed split is new information for in-process
+/// contract has always returned, the typed split is new information for in-process
 /// callers, not a change to a shipped wire response.
 ///
 /// Route-only: the three HTTP handlers are its only callers, and [`parse_capability`]

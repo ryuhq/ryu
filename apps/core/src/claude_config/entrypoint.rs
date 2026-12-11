@@ -4,7 +4,7 @@
 //! defaults (`sdk-cli`, `sdk-ts`, …) burn the 5-hour window faster than
 //! interactive clients. Ryu labels its own launches `ryu` unless the user
 //! configured a different value in Ryu or in Claude's `settings.json` `env`
-//! (Claude Code does not read that key from settings — callers must inject it).
+//! (Claude Code does not read that key from settings, callers must inject it).
 
 use std::path::{Path, PathBuf};
 
@@ -24,8 +24,8 @@ pub fn is_inherited_host_entrypoint(value: &str) -> bool {
 ///
 /// Precedence (matches T3 Code's `mergeClaudeProcessEnvironment`):
 /// 1. `settings.json` → `env.CLAUDE_CODE_ENTRYPOINT` under `config_dir`
-/// 2. `ryu_configured` — explicit value from Ryu (ACP agent settings `env`, …)
-/// 3. [`DEFAULT`] — replaces inherited host values such as `sdk-cli` or
+/// 2. `ryu_configured`, explicit value from Ryu (ACP agent settings `env`, …)
+/// 3. [`DEFAULT`], replaces inherited host values such as `sdk-cli` or
 ///    `claude-desktop`
 pub fn resolve(config_dir: Option<&Path>, ryu_configured: Option<&str>) -> String {
     if let Some(dir) = config_dir {

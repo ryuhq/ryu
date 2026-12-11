@@ -39,7 +39,7 @@ export function AppearanceTab() {
 	// Appearance is the longest pane in the app: eleven groups and ~1,200 lines
 	// of controls in a single scroll, where finding "line numbers" meant knowing
 	// it was a diff-viewer setting and then scrolling past ninety others. The
-	// Apple answer to a pane this size is not a longer scroll — it is a short
+	// Apple answer to a pane this size is not a longer scroll, it is a short
 	// index that pushes one page per topic, so that is what this is.
 	//
 	// Theme and colour stay on the index rather than behind a row: they are what
@@ -48,7 +48,7 @@ export function AppearanceTab() {
 	//
 	// The bodies below are the same nodes as before, moved verbatim. If you add a
 	// group, add it here AND to `APPEARANCE_SUBPAGE_BY_GROUP` in
-	// `settings-index.ts` — that map is what lets settings search reveal a row
+	// `settings-index.ts`, that map is what lets settings search reveal a row
 	// that is currently behind a closed page.
 	const themeIntro = <AppearanceThemeIntro state={state} />;
 	const layoutPage = <AppearanceLayoutPage state={state} />;

@@ -2,71 +2,17 @@
 //! Origins are redirected to loopback and plaintext credential refusal is checked
 //! before secrets are removed. Existing native HTTP suites separately prove secret
 //! projection; this matrix never forwards provider secrets to a plaintext fixture.
-use super::*;
-use axum::{
-    body::Body,
-    extract::State,
-    http::{Request, StatusCode},
-    response::{IntoResponse, Response},
-    Json, Router,
+use super::web_capabilities_runtime_fixture::{web_fixture, Shared, WebFixture};
+use super::web_capabilities_runtime_providers::{
+    cases, raw_item, secret_env, CLOUDFLARE_ACCOUNT, PACKAGES, PAGE,
 };
+use super::*;
+use axum::Router;
 use std::sync::Arc;
 
 const CHILD: &str = "RYU_WEB_CAPABILITIES_REGISTRY_CHILD";
 const TEST_NAME: &str = "sidecar::mcp::tests::web_capabilities_runtime::hydrated_web_providers_dispatch_canonical_requests_and_failures";
 const TOKEN: &str = "web-runtime-synthetic-token";
-const PAGE: &str = "https://fixture.invalid/page";
-const PACKAGES: &[(&str, &str)] = &[
-    (
-        "brave",
-        include_str!(
-            "../../../../../../generated/ryu-runtime/plugins-store/plugins/brave/manifest.json"
-        ),
-    ),
-    (
-        "exa",
-        include_str!(
-            "../../../../../../generated/ryu-runtime/plugins-store/plugins/exa/manifest.json"
-        ),
-    ),
-    (
-        "tavily",
-        include_str!(
-            "../../../../../../generated/ryu-runtime/plugins-store/plugins/tavily/manifest.json"
-        ),
-    ),
-    (
-        "firecrawl",
-        include_str!(
-            "../../../../../../generated/ryu-runtime/plugins-store/plugins/firecrawl/manifest.json"
-        ),
-    ),
-    (
-        "serper",
-        include_str!(
-            "../../../../../../generated/ryu-runtime/plugins-store/plugins/serper/manifest.json"
-        ),
-    ),
-    (
-        "parallel",
-        include_str!(
-            "../../../../../../generated/ryu-runtime/plugins-store/plugins/parallel/manifest.json"
-        ),
-    ),
-    (
-        "deepseek",
-        include_str!(
-            "../../../../../../generated/ryu-runtime/plugins-store/plugins/deepseek/manifest.json"
-        ),
-    ),
-];
-
-#[derive(Default)]
-struct WebFixture {
-    requests: Vec<Value>,
-    unavailable: bool,
-}
-type Shared = Arc<tokio::sync::Mutex<WebFixture>>;
 
 #[tokio::test]
 async fn hydrated_web_providers_dispatch_canonical_requests_and_failures() {
@@ -84,16 +30,8 @@ async fn hydrated_web_providers_dispatch_canonical_requests_and_failures() {
             .env("RYU_EXEC_APPROVAL_MODE", "off")
             .env_remove("RYU_PLUGIN_ENV_ALLOWLIST")
             .env_remove("RYU_GATEWAY_REMOTE");
-        for provider in [
-            "BRAVE",
-            "EXA",
-            "TAVILY",
-            "FIRECRAWL",
-            "SERPER",
-            "PARALLEL",
-            "DEEPSEEK",
-        ] {
-            process.env(format!("RYU_{provider}_API_KEY"), TOKEN);
+        for (package, _) in PACKAGES {
+            process.env(secret_env(package), TOKEN);
         }
         for proxy in [
             "HTTP_PROXY",
@@ -152,7 +90,7 @@ async fn hydrated_web_providers_dispatch_canonical_requests_and_failures() {
                     assert!(template
                         .as_str()
                         .unwrap()
-                        .contains(&format!("env:RYU_{}_API_KEY", package.to_uppercase())));
+                        .contains(&format!("env:{}", secret_env(package))));
                 }
             }
             let slug = config["slug"].as_str().unwrap().to_owned();
@@ -175,7 +113,28 @@ async fn hydrated_web_providers_dispatch_canonical_requests_and_failures() {
         hydrated.push(manifest);
     }
     let manifests = Arc::new(TokioRwLock::new(hydrated));
-    let registry = Arc::new(McpRegistry::empty().with_self_build(manifests.clone(), store.clone()));
+    // `cloudflare-search` takes its account, a path parameter, and its search
+    // engine from plain preferences. The gateway name and the provider key alias
+    // stay unset, so their `pref:` tokens drop and the tool's own body default
+    // supplies the gateway. No other package in this matrix reads a preference.
+    let preferences_dir = tempfile::tempdir().unwrap();
+    let preferences = crate::server::preferences::PreferencesStore::open(
+        preferences_dir.path().join("preferences.sqlite"),
+    )
+    .unwrap();
+    preferences
+        .set("cloudflare-search.account-id", CLOUDFLARE_ACCOUNT)
+        .await
+        .unwrap();
+    preferences
+        .set("cloudflare-search.provider", "linkup")
+        .await
+        .unwrap();
+    let registry = Arc::new(
+        McpRegistry::empty()
+            .with_self_build(manifests.clone(), store.clone())
+            .with_preferences(preferences),
+    );
     for manifest in manifests.read().await.iter() {
         for runnable in &manifest.runnables {
             if let Some(slug) = runnable
@@ -194,7 +153,7 @@ async fn hydrated_web_providers_dispatch_canonical_requests_and_failures() {
     for (package, verb, _, arguments, expected_request) in cases()
         .into_iter()
         .filter(|(_, verb, _, _, _)| *verb == "web.search")
-        .take(7)
+        .take(PACKAGES.len())
     {
         crate::plugins::binding::set_active_config(crate::plugins::binding::BindingConfig {
             overrides: [(verb.to_owned(), format!("@ryu/{package}"))]
@@ -217,27 +176,21 @@ async fn hydrated_web_providers_dispatch_canonical_requests_and_failures() {
         assert_eq!(request["authorization"], Value::Null);
         assert_eq!(request["provider_key"], Value::Null);
     }
-    assert_eq!(state.lock().await.requests.len(), 7);
+    assert_eq!(state.lock().await.requests.len(), PACKAGES.len());
     // Explicitly approve only this child's synthetic provider variables through
     // the supported operator policy. Approval does not override HTTPS refusal.
-    let allowlist = [
-        "BRAVE",
-        "EXA",
-        "TAVILY",
-        "FIRECRAWL",
-        "SERPER",
-        "PARALLEL",
-        "DEEPSEEK",
-    ]
-    .map(|provider| format!("RYU_{provider}_API_KEY"))
-    .join(",");
+    let allowlist = PACKAGES
+        .iter()
+        .map(|(package, _)| secret_env(package))
+        .collect::<Vec<_>>()
+        .join(",");
     std::env::set_var("RYU_PLUGIN_ENV_ALLOWLIST", &allowlist);
     let before_https_refusal = state.lock().await.requests.len();
     // Real registry rejects every explicitly approved credential over plaintext.
     for (package, verb, _, arguments, _) in cases()
         .into_iter()
         .filter(|(_, verb, _, _, _)| *verb == "web.search")
-        .take(7)
+        .take(PACKAGES.len())
     {
         crate::plugins::binding::set_active_config(crate::plugins::binding::BindingConfig {
             overrides: [(verb.to_owned(), format!("@ryu/{package}"))]
@@ -378,211 +331,4 @@ async fn hydrated_web_providers_dispatch_canonical_requests_and_failures() {
         store.set_enabled(&id, &grants).await.unwrap();
     }
     server.abort();
-}
-
-fn cases() -> Vec<(&'static str, &'static str, &'static str, Value, Value)> {
-    let mut cases = Vec::new();
-    for (package, path, body, query) in [
-        (
-            "brave",
-            "/brave/brave.search/res/v1/web/search",
-            Value::Null,
-            serde_json::json!({"q":"fixture","count":"2"}),
-        ),
-        (
-            "exa",
-            "/exa/exa.search/search",
-            serde_json::json!({"query":"fixture","numResults":2,"contents":{"text":true}}),
-            Value::Null,
-        ),
-        (
-            "tavily",
-            "/tavily/tavily.search/search",
-            serde_json::json!({"query":"fixture","max_results":2,"search_depth":"basic"}),
-            Value::Null,
-        ),
-        (
-            "firecrawl",
-            "/firecrawl/firecrawl.search/v2/search",
-            serde_json::json!({"query":"fixture","limit":2}),
-            Value::Null,
-        ),
-        (
-            "serper",
-            "/serper/serper.search/search",
-            serde_json::json!({"q":"fixture","num":2}),
-            Value::Null,
-        ),
-        (
-            "parallel",
-            "/parallel/parallel.search/v1/search",
-            serde_json::json!({"objective":"fixture","search_queries":["fixture"],"mode":"basic"}),
-            Value::Null,
-        ),
-        (
-            "deepseek",
-            "/deepseek/deepseek.search/v1/tools/search",
-            serde_json::json!({"query":"fixture","count":2}),
-            Value::Null,
-        ),
-    ] {
-        cases.push((package, "web.search", "search", serde_json::json!({"query":"fixture","limit":2}), serde_json::json!({"method":if package == "brave" {"GET"} else {"POST"},"path":path,"body":body,"query":query})));
-    }
-    // Omitted canonical limit follows each shipped provider's declared defaults.
-    let defaults = cases.clone();
-    for (package, verb, slug, _, mut request) in defaults {
-        match package {
-            "brave" => {
-                request["query"].as_object_mut().unwrap().remove("count");
-            }
-            "exa" => request["body"]["numResults"] = serde_json::json!(10),
-            "tavily" => request["body"]["max_results"] = serde_json::json!(10),
-            "serper" => request["body"]["num"] = serde_json::json!(10),
-            "firecrawl" => {
-                request["body"].as_object_mut().unwrap().remove("limit");
-            }
-            "parallel" => {}
-            "deepseek" => request["body"]["count"] = serde_json::json!(10),
-            _ => unreachable!(),
-        }
-        cases.push((
-            package,
-            verb,
-            slug,
-            serde_json::json!({"query":"fixture"}),
-            request,
-        ));
-    }
-    for (package, path, body) in [
-        (
-            "tavily",
-            "/tavily/tavily.extract/extract",
-            // Tavily's extract `format` accepts the canonical `text` value.
-            serde_json::json!({"urls":[PAGE],"format":"text"}),
-        ),
-        (
-            "serper",
-            "/serper/serper.scrape/",
-            serde_json::json!({"url":PAGE,"includeMarkdown":true}),
-        ),
-        (
-            "parallel",
-            "/parallel/parallel.extract/v1/extract",
-            serde_json::json!({"urls":[PAGE],"advanced_settings":{"full_content":true}}),
-        ),
-        (
-            "firecrawl",
-            "/firecrawl/firecrawl.scrape/v2/scrape",
-            serde_json::json!({"url":PAGE}),
-        ),
-        (
-            "deepseek",
-            "/deepseek/deepseek.fetch/v1/tools/fetch",
-            // Canonical `format` is dropped: DeepSeek always answers in markdown.
-            serde_json::json!({"url":PAGE}),
-        ),
-    ] {
-        cases.push((
-            package,
-            "web.extract",
-            "extract",
-            serde_json::json!({"url":PAGE,"format":"text"}),
-            serde_json::json!({"method":"POST","path":path,"body":body,"query":null}),
-        ));
-    }
-    cases.push(("firecrawl", "web.crawl", "crawl", serde_json::json!({"url":PAGE,"depth":0,"limit":1}), serde_json::json!({"method":"POST","path":"/firecrawl/firecrawl.crawl_start/v2/crawl","body":{"url":PAGE,"maxDiscoveryDepth":0,"limit":1},"query":null})));
-    cases
-}
-
-fn raw_item(package: &str, verb: &str) -> Value {
-    if verb == "web.search" {
-        match package {
-            "brave" | "firecrawl" => {
-                serde_json::json!({"title":"Fixture page","url":PAGE,"description":"Fixture text"})
-            }
-            "exa" => serde_json::json!({"title":"Fixture page","url":PAGE,"text":"Fixture text"}),
-            "tavily" => {
-                serde_json::json!({"title":"Fixture page","url":PAGE,"content":"Fixture text"})
-            }
-            "serper" => {
-                serde_json::json!({"title":"Fixture page","link":PAGE,"snippet":"Fixture text"})
-            }
-            "parallel" => {
-                serde_json::json!({"title":"Fixture page","url":PAGE,"excerpts":["Fixture text"]})
-            }
-            "deepseek" => {
-                serde_json::json!({"title":"Fixture page","url":PAGE,"summary":"Fixture text"})
-            }
-            _ => unreachable!(),
-        }
-    } else {
-        match package {
-            "tavily" => serde_json::json!({"url":PAGE,"raw_content":"Fixture text"}),
-            "serper" => serde_json::json!({"text":"Fixture text","markdown":"Fixture text"}),
-            "parallel" => serde_json::json!({"url":PAGE,"full_content":"Fixture text"}),
-            "deepseek" => serde_json::json!({"title":"Fixture page","content":"Fixture text"}),
-            "firecrawl" => {
-                serde_json::json!({"metadata":{"sourceURL":PAGE,"title":["Fixture page"]},"markdown":"Fixture text"})
-            }
-            _ => unreachable!(),
-        }
-    }
-}
-
-async fn web_fixture(State(state): State<Shared>, request: Request<Body>) -> Response {
-    let (parts, body) = request.into_parts();
-    let bytes = axum::body::to_bytes(body, 1024 * 1024).await.unwrap();
-    let body = if bytes.is_empty() {
-        Value::Null
-    } else {
-        serde_json::from_slice(&bytes).unwrap()
-    };
-    let query = parts
-        .uri
-        .query()
-        .map(|query| {
-            serde_json::to_value(
-                url::form_urlencoded::parse(query.as_bytes())
-                    .into_owned()
-                    .collect::<std::collections::BTreeMap<_, _>>(),
-            )
-            .unwrap()
-        })
-        .unwrap_or(Value::Null);
-    let mut guard = state.lock().await;
-    guard.requests.push(serde_json::json!({"method":parts.method.as_str(),"path":parts.uri.path(),"query":query,"body":body,"authorization":parts.headers.get("authorization").and_then(|value| value.to_str().ok()),"provider_key":parts.headers.get("x-api-key").or_else(|| parts.headers.get("x-subscription-token")).and_then(|value| value.to_str().ok())}));
-    if guard.unavailable {
-        return (
-            StatusCode::SERVICE_UNAVAILABLE,
-            Json(serde_json::json!({"error":"fixture unavailable"})),
-        )
-            .into_response();
-    }
-    drop(guard);
-    let path = parts.uri.path();
-    let package = path.split('/').nth(1).unwrap();
-    let extract = path.contains(".extract") || path.contains(".scrape") || path.contains(".fetch");
-    let item = raw_item(
-        package,
-        if extract || path.contains(".crawl") {
-            "web.extract"
-        } else {
-            "web.search"
-        },
-    );
-    let payload = if path.contains(".crawl_start") {
-        serde_json::json!({"success":true,"id":"fixture-job"})
-    } else if path.contains(".crawl_status") {
-        serde_json::json!({"success":true,"status":"completed","total":1,"data":[item]})
-    } else {
-        match package {
-            "brave" => serde_json::json!({"web":{"results":[item]}}),
-            "serper" | "deepseek" if extract => item,
-            "serper" => serde_json::json!({"organic":[item]}),
-            "firecrawl" if extract => serde_json::json!({"success":true,"data":item}),
-            "firecrawl" => serde_json::json!({"success":true,"data":{"web":[item]}}),
-            _ => serde_json::json!({"results":[item]}),
-        }
-    };
-    Json(payload).into_response()
 }

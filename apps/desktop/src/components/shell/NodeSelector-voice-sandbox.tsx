@@ -54,7 +54,7 @@ import {
  * These share ONE poll (Audio engines, Voice Recognition preference, sandbox backends,
  * a sidecar sample), so three layers cost one request, not four. Each renders as the same submenu.
  *
- * The sandbox backend answers "which sandbox am I actually using" — it defaults
+ * The sandbox backend answers "which sandbox am I actually using", it defaults
  * to wasmtime and is distinct from the Running Sandboxes list below, which is
  * the live runs, not the runtime choice.
  */
@@ -66,7 +66,7 @@ export function VoiceAndSandboxSection({
 	enabled: boolean;
 }) {
 	// The Audio default is device-local (localStorage), so it is not reactive on its
-	// own — mirror it into state and re-read whenever any surface writes it.
+	// own, mirror it into state and re-read whenever any surface writes it.
 	const tl = useLiteralMessages();
 	const [ttsPrefs, setTtsPrefs] = useState(getDesktopTtsPrefs);
 	useEffect(
@@ -317,7 +317,7 @@ export function VoiceAndSandboxSection({
 	};
 
 	// Voice Recognition is a fixed, always-valid list, so it shows on any reachable
-	// node — its visibility is deliberately NOT tied to the Audio/sandbox probes.
+	// node, its visibility is deliberately NOT tied to the Audio/sandbox probes.
 	if (!enabled) {
 		return null;
 	}
@@ -450,7 +450,7 @@ export function VoiceAndSandboxSection({
 						active: entry.engine === sttPrefs.engine,
 						detail,
 						select: () => pickStt(entry),
-						// Only the engine that is NOT selected is removable — dropping
+						// Only the engine that is NOT selected is removable, dropping
 						// the one transcription is bound to would break voice input.
 						uninstall:
 							entry.engine === sttPrefs.engine || !item

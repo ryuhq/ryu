@@ -3,7 +3,7 @@
 // This is the host-lifecycle mirror that lets a widget's ephemeral UI state
 // (filters, selection, running tally) survive a remount of the SAME tool row
 // within a session. It is a plain zustand store keyed by `toolCallId`, so it is
-// DOM-free and exercised directly via getState()/get()/set() — no render needed.
+// DOM-free and exercised directly via getState()/get()/set(), no render needed.
 
 import { beforeEach, describe, expect, it } from "bun:test";
 import { useWidgetStateStore } from "./widget-state-store.ts";

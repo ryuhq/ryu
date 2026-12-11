@@ -1,7 +1,7 @@
 //! Built-in orchestration discovery tool (`orchestrator.discover_agents`).
 //!
 //! Delegation itself already exists: [`super::delegate`]'s `delegate.fanout`
-//! routes a subtask to any agent by `agent_id`. What was missing is *discovery* —
+//! routes a subtask to any agent by `agent_id`. What was missing is *discovery*,
 //! a way for an orchestrator agent to find out **which** agents exist and **what**
 //! each is for, so it can pick a specialist by capability instead of having to
 //! already know its id. This provider closes that gap: `discover_agents` returns
@@ -9,8 +9,8 @@
 //! an optional free-text `query` filter over name + description.
 //!
 //! The pair is deliberate and keeps the model's mental model sharp:
-//!   1. `orchestrator.discover_agents` — find the right specialist by description.
-//!   2. `delegate.fanout` (with that `agent_id`) — hand it the subtask.
+//!   1. `orchestrator.discover_agents`: find the right specialist by description.
+//!   2. `delegate.fanout` (with that `agent_id`), hand it the subtask.
 //!
 //! Per the Core-vs-Gateway rule this is **Core**: it reads the local agent config
 //! store to decide *what can run*. Offered only to agents whose
@@ -70,7 +70,7 @@ pub fn tools() -> Vec<RegistryTool> {
 
 /// Dispatch an `orchestrator` tool call. `store` is an owned clone of the shared
 /// [`AgentStore`] (cheap; `Arc` inside). `caller_id` is the agent making the call
-/// — it is excluded from results so an orchestrator never delegates to itself.
+/// it is excluded from results so an orchestrator never delegates to itself.
 pub async fn dispatch(
     tool: &str,
     arguments: Value,
@@ -109,8 +109,8 @@ async fn discover_agents(
         .filter(|n| *n > 0)
         .unwrap_or(DEFAULT_LIMIT);
 
-    // Only surface agents the user has actually installed — the same set the
-    // agent picker shows — so the model never delegates to a catalog-only agent
+    // Only surface agents the user has actually installed, the same set the
+    // agent picker shows, so the model never delegates to a catalog-only agent
     // that isn't really available on this node.
     let installed = store.installed_ids().await?;
     let agents = store.list().await?;

@@ -81,7 +81,7 @@ pub(in crate::server) fn local_content_cipher(
     })
 }
 
-/// `POST /api/local-content/seal` — `{purpose, value}` → `{sealed}` (`encb:v1:`).
+/// `POST /api/local-content/seal`: `{purpose, value}` → `{sealed}` (`encb:v1:`).
 pub(in crate::server) async fn local_content_seal(
     axum::Extension(caller): axum::Extension<Option<crate::identity_verify::VerifiedCaller>>,
     Json(request): Json<LocalContentRequest>,
@@ -113,7 +113,7 @@ pub(in crate::server) async fn local_content_seal(
     }
 }
 
-/// `POST /api/local-content/open` — `{purpose, value: sealed}` → `{value}`.
+/// `POST /api/local-content/open`: `{purpose, value: sealed}` → `{value}`.
 /// Only values this store sealed open; plaintext is refused (the client keeps
 /// its own legacy-file migration).
 pub(in crate::server) async fn local_content_open(
@@ -256,7 +256,7 @@ pub(in crate::server) async fn fork_conversation(
     // the whole transcript into a new conversation the caller then owns and can
     // read freely, so leaving it ungated handed out any user's history verbatim.
     // READ on the source is the right gate (forking only reads it), and the FORKER
-    // — not the source's owner — owns the copy.
+    // not the source's owner, owns the copy.
     if let Err(resp) = require_resource_read(
         state.conversations.get_access_meta(&id).await,
         caller.as_ref(),

@@ -1,6 +1,6 @@
 /* @jsxImportSource @opentui/react */
 // Renderer tests for the terminal's declarative-view tier (src/ui/DeclarativeView.tsx)
-// — the third renderer of the SAME `ViewSpec` the desktop and the island draw. They
+// the third renderer of the SAME `ViewSpec` the desktop and the island draw. They
 // pin the two things a host renderer must get right: it draws the spec's data, and
 // its keyboard is the contract an app's actions are invoked through (numbered
 // command row, Enter = primary, y/n confirm gate, silent while unfocused).
@@ -260,8 +260,8 @@ test("a data-table spec renders its column headers and rows", async () => {
 
 test("a data-table column's declared align is honoured in the grid", async () => {
 	// `ViewColumn.align` is part of the shared vocabulary (the desktop maps it to a
-	// text-align class). A monospace grid is where it reads hardest — a right-aligned
-	// numeric column is why the field exists — so the terminal must not drop it.
+	// text-align class). A monospace grid is where it reads hardest, a right-aligned
+	// numeric column is why the field exists, so the terminal must not drop it.
 	testSetup = await testRender(
 		<Harness>
 			<DeclarativeView
@@ -443,7 +443,7 @@ test("the shared terminal TextInput accepts characters and submits its value", a
 test("an unknown view kind degrades to a readable line instead of crashing", async () => {
 	testSetup = await testRender(
 		<Harness>
-			{/* A kind from a newer app than this shell — Core forwards it verbatim. */}
+			{/* A kind from a newer app than this shell, Core forwards it verbatim. */}
 			<DeclarativeView
 				focused={true}
 				spec={{ view: "kanban-board", lanes: [] }}
@@ -460,7 +460,7 @@ test("an unknown view kind degrades to a readable line instead of crashing", asy
 // A known kind whose required collection is MISSING. `spec` is opaque to Core, so
 // this shape reaches the renderer straight from any manifest; every projection in
 // the renderer assumes those arrays exist, and a terminal has no per-pane error
-// boundary — an unguarded `spec.items.map` takes the whole shell down through the
+// boundary, an unguarded `spec.items.map` takes the whole shell down through the
 // root boundary. Each entry below crashed before `validateView` gated the renderer.
 type MalformedSpecFixture = [name: string, spec: RawViewSpec];
 const MALFORMED_SPECS: MalformedSpecFixture[] = [

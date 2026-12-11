@@ -211,9 +211,8 @@ export function useSidebarChatRows({
 		projectTargets: railProjects,
 		canMakePrivate,
 		pullRequestsEnabled,
-		schedulingEnabled: pluginApps.some(
-			(app) => app.id === "@ryu/calendar" && app.enabled
-		),
+		// Routines are a built-in page now, not the Calendar app's.
+		schedulingEnabled: true,
 		target: toTarget(activeNode),
 		sideChatsEnabled,
 	});

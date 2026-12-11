@@ -9,7 +9,7 @@ use crate::server::*;
 ///
 /// Only `firewall`, `routing`, and `budgets` are writable from Core. Provider
 /// credentials require an environment-variable change (to avoid ever round-
-/// tripping sensitive API keys through Core). All fields are optional — the
+/// tripping sensitive API keys through Core). All fields are optional, the
 /// patch is merged over the existing persisted config.
 ///
 /// The structs mirror the relevant sections of `apps/gateway/src/config.rs`.
@@ -34,7 +34,7 @@ pub(in crate::server) struct GatewayConfigPatch {
 /// Subset of the gateway's `FirewallConfig` exposed for Core writes.
 ///
 /// Scalar fields are declared first and the array-of-tables (`custom_patterns`)
-/// last so the serialized `[firewall]` table always emits values before tables —
+/// last so the serialized `[firewall]` table always emits values before tables,
 /// avoiding the toml crate's `ValueAfterTable` error when the merged config is
 /// re-serialized (`write_gateway_toml`).
 #[derive(serde::Deserialize, serde::Serialize)]

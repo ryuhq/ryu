@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils.ts";
 import styles from "./NodePanelNav.module.css";
 
 /**
- * One settings section — the same `SettingsSection` header/caption and
+ * One settings section: the same `SettingsSection` header/caption and
  * `settings-group` card the App Settings screens use, so the dialog reads as
  * part of Settings rather than a lookalike.
  */
@@ -142,7 +142,7 @@ export function PanelRow({
 	onClick?: () => void;
 	/** On/off state of an independent toggle row (`aria-pressed`). */
 	pressed?: boolean;
-	/** A second control beside the row (share, uninstall) — never nested in it. */
+	/** A second control beside the row (share, uninstall), never nested in it. */
 	sideAction?: ReactNode;
 	tint?: SettingsTint;
 	tone?: RowTone;

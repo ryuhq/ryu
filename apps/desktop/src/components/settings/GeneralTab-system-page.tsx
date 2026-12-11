@@ -22,11 +22,11 @@ export function useGeneralTabSystemControls(
 	canManageDesktopLifecycle: boolean
 ) {
 	// Tray visibility is persisted in the desktop process (tauri-plugin-store) so
-	// it can be read at startup before Core is up. Disabled by default — the
+	// it can be read at startup before Core is up. Disabled by default, the
 	// icon shows in the tray / menu bar unless the user opts out.
 	const [hideTrayIcon, setHideTrayIcon] = useState(false);
 	// "Stay in the tray when closed" lives in the same desktop-process store and
-	// is ON by default, so seed it optimistically to true — reading it back false
+	// is ON by default, so seed it optimistically to true, reading it back false
 	// for a frame would flash the toggle off on every open.
 	const [closeToTray, setCloseToTray] = useState(true);
 	useEffect(() => {
@@ -46,7 +46,7 @@ export function useGeneralTabSystemControls(
 	}, [canManageDesktopLifecycle]);
 
 	// "Launch at login" is an OS registration (macOS LaunchAgent, Windows Run key,
-	// Linux ~/.config/autostart), so the OS — not a local mirror — is the source
+	// Linux ~/.config/autostart), so the OS (not a local mirror) is the source
 	// of truth: seed the toggle from the plugin. "Start hidden" is a local desktop
 	// preference read during startup, and only applies to a login-launched
 	// instance, so a manual launch is always visible.

@@ -4,19 +4,19 @@ import visualStyles from "../../marketplace-visual.module.css";
 // packages/marketplace/src/catalog/chrome/dither-banner.tsx
 //
 // The listing hero's background wash. Extracted out of `apps-catalog-section.tsx`
-// so every realm's detail hero paints the same thing — the Apps/Plugins hero was
+// so every realm's detail hero paints the same thing, the Apps/Plugins hero was
 // the only one that had it, which is why an app opened with real art and an MCP
 // server or an engine opened with a flat grey slab.
 //
 // Three tiers, in order:
 //
-//  1. **The listing's own `icon_dither`** — the generative wash its CARD already
+//  1. **The listing's own `icon_dither`**, the generative wash its CARD already
 //     shows. Using it here is why hero and card never disagree.
-//  2. **An explicit `banner`** — a flat `background`, a raster `imageUrl`,
+//  2. **An explicit `banner`**: a flat `background`, a raster `imageUrl`,
 //     author-declared `colors`, `style: "animated-gradient"` with its shader
 //     field, or `style: "dither"` with a grain overlay. Outranks tier 1: it is
 //     the author saying "the hero is not just my icon, bigger".
-//  3. **A flat fallback** — `icon_background`/`accent_color`, else the muted
+//  3. **A flat fallback**: `icon_background`/`accent_color`, else the muted
 //     surface.
 //
 // Tier 1 is the reason the store stopped looking generic: with no `banner` (which
@@ -31,7 +31,7 @@ import visualStyles from "../../marketplace-visual.module.css";
 // "image") that describes what the author declared, and honouring it as a switch
 // would mean an item with `style: "flat"` and only an `imageUrl` paints nothing at
 // all. `animated-gradient` is the ONE exception and is documented as such on the
-// type — a WebGL renderer is not something a surface should acquire because a key
+// type, a WebGL renderer is not something a surface should acquire because a key
 // happened to be present.
 //
 // ---------------------------------------------------------------------------
@@ -39,30 +39,30 @@ import visualStyles from "../../marketplace-visual.module.css";
 // ---------------------------------------------------------------------------
 //
 // It renders through WebGL, and browsers cap simultaneous contexts (~16), evicting
-// the OLDEST to satisfy a new request. So instances do not merely cost — past a
+// the OLDEST to satisfy a new request. So instances do not merely cost, past a
 // point they KILL each other, and this app already has that crash on file (Sentry
 // RUST-2A, "WebGL context is lost" via `transferToImageBitmap`). A 60-card grid
 // each running a field would exhaust the cap on first paint.
 //
 // The rule, enforced by the `live` prop rather than by documentation:
 //
-//  * **LIVE — the detail hero, and nothing else.** `ListingHero` is the one caller
+//  * **LIVE: the detail hero, and nothing else.** `ListingHero` is the one caller
 //    that passes `live`, and it passes it unconditionally from the inside, so no
 //    call site can forget or over-claim it. A dozen desktop sections mount that
-//    hero, but every one of them mounts it inside a `*Detail*` pane — one band at
-//    the top of one pane — so the real ceiling is one context per SIMULTANEOUSLY
+//    hero, but every one of them mounts it inside a `*Detail*` pane, one band at
+//    the top of one pane, so the real ceiling is one context per SIMULTANEOUSLY
 //    OPEN detail pane, which split view can multiply but only up to the number of
 //    panes (≤4 in a 4-way split). Sections with two or three `ListingHero` calls
 //    (`EnginesCatalogSection`, `ToolsLibrary`, `InstalledSection`) are alternate
 //    BRANCHES of one detail component, not a list, so they mount one at a time.
 //    Every live context is therefore the thing the viewer is looking at. Putting a
-//    hero inside a repeated row would break that arithmetic — the invariant to
+//    hero inside a repeated row would break that arithmetic, the invariant to
 //    preserve is "one per pane", not "one per component".
-//  * **STATIC — everywhere else, by construction.** `live` defaults to false, so
+//  * **STATIC: everywhere else, by construction.** `live` defaults to false, so
 //    cards, grids, list rows and any future caller get a painted div with no
 //    canvas, no context and no rAF, without having to know any of this. Today the
-//    card path does not read `banner` at all — `entry.banner` is handed only to
-//    `ListingHero` — so the grid is safe by absence as well as by default; the
+//    card path does not read `banner` at all, `entry.banner` is handed only to
+//    `ListingHero`, so the grid is safe by absence as well as by default; the
 //    default is what keeps it safe the day a card does start painting one. The
 //    static paint is a CSS approximation derived from the SAME preset table the
 //    shader reads (`animatedGradientCss`), so a card and its hero are recognisably
@@ -71,7 +71,7 @@ import visualStyles from "../../marketplace-visual.module.css";
 // The static paint is also the FLOOR, not just the alternative: it is painted on
 // the wrapper underneath the canvas, so an evicted context, a refused one, or a
 // shader chunk that fails to load leaves it standing instead of a black hole.
-// `prefers-reduced-motion` drops to it too — subscribed, not sampled, so flipping
+// `prefers-reduced-motion` drops to it too, subscribed, not sampled, so flipping
 // the OS setting unmounts the canvas mid-session. Upstream offers no reduced-motion
 // guidance and the obvious reading (`speed: 0`) still holds a context and still
 // composites; stopped means stopped.
@@ -106,7 +106,7 @@ import type {
 import { normalizeDither } from "./dither.ts";
 
 /** The icon tile inside the hero washes in the OPPOSITE direction to the banner
- *  behind it, so the two do not blend into one flat field — the tile has to read
+ *  behind it, so the two do not blend into one flat field, the tile has to read
  *  as a tile sitting on the hero, not as a hole in it. */
 export const OPPOSITE_DIRECTION = {
 	up: "down",
@@ -130,7 +130,7 @@ interface ResolvedNoise {
 /** The grain overlay for a banner, or null when it declares none.
  *
  *  ONE overlay serves both `style: "dither"` (which turns it on with the defaults
- *  above) and an `animated-gradient` that wants grain over the shader — adding a
+ *  above) and an `animated-gradient` that wants grain over the shader, adding a
  *  second noise implementation for the new style would give the same manifest key
  *  two different textures depending on which branch painted it. */
 function resolveNoise(banner?: CatalogBanner | null): ResolvedNoise | null {
@@ -162,13 +162,13 @@ interface ResolvedGradient {
 	preset: AnimatedGradientPreset;
 }
 
-/** The animated-gradient spec a listing declared, scrubbed — or null, which sends
+/** The animated-gradient spec a listing declared, scrubbed, or null, which sends
  *  the hero back down the tier list to the derived wash.
  *
  *  ALL-OR-NOTHING on the colours, matching what `colors` already does one branch
  *  down and for the same reason: the three stops are one ramp, so keeping the
  *  survivors of a rejected palette paints something the author never declared.
- *  The numbers are deliberately NOT filtered here — they are forwarded raw and
+ *  The numbers are deliberately NOT filtered here, they are forwarded raw and
  *  clamped by `resolveAnimatedGradient`, so the shader and the static CSS can
  *  never disagree about what a hostile value became. */
 function resolveGradient(
@@ -197,7 +197,7 @@ export default function DitherBanner({
 	dither?: CardDither | null;
 	fallback?: string | null;
 	/** Allow an `animated-gradient` banner to hold a WebGL context. DEFAULT FALSE
-	 *  — see the header: only the detail hero opts in, so every other surface is
+	 *  see the header: only the detail hero opts in, so every other surface is
 	 *  static by construction. Has no effect on any other banner style. */
 	live?: boolean;
 }) {
@@ -207,7 +207,7 @@ export default function DitherBanner({
 	const imageUrl = safeHttpUrl(banner?.imageUrl);
 	// One bad stop drops the whole ramp: the stops are joined into a single
 	// `linear-gradient(…)` string, so keeping the survivors would paint a gradient
-	// the author never declared — and dropping to the derived wash is the documented
+	// the author never declared, and dropping to the derived wash is the documented
 	// degradation.
 	const declaredColors = banner?.colors?.length ? banner.colors : null;
 	const colors = declaredColors?.every((c) => safeCssBackground(c))
@@ -221,8 +221,8 @@ export default function DitherBanner({
 	// `gradient` and not `banner.style === "animated-gradient"`: a spec whose
 	// palette was rejected has to fall THROUGH to the derived wash, and a request
 	// that survived has to outrank it. Leaving the new style out of this test is
-	// how a listing that declares only `{ style, gradient }` — no `background`, no
-	// `colors` — would paint its icon dither instead of what it asked for.
+	// how a listing that declares only `{ style, gradient }`, no `background`, no
+	// `colors`, would paint its icon dither instead of what it asked for.
 	const explicitBanner =
 		background || imageUrl || colors || gradient || banner?.style === "dither";
 

@@ -41,7 +41,7 @@ export default function SkillsCatalogSection({
 }: {
 	/** Seed the search box (e.g. carried over from the store-wide search). */
 	initialQuery?: string;
-	/** Open this item's preview on arrival — the id of a card clicked on the
+	/** Open this item's preview on arrival, the id of a card clicked on the
 	 *  Store's Home shelves. */
 	initialSelectedId?: string;
 } = {}) {
@@ -85,7 +85,7 @@ export default function SkillsCatalogSection({
 	} = host.useSkillsCatalog(initialQuery);
 
 	// The shell's "installed only" switch (the retired "Added" tab, inverted),
-	// pushed into this section's own filter — the one the data layer understands.
+	// pushed into this section's own filter, the one the data layer understands.
 	useSyncInstalledOnly(setInstalledOnly);
 
 	// A Home shelf card opens this section with its item already selected. One
@@ -131,7 +131,7 @@ export default function SkillsCatalogSection({
 
 	// Per-card lifecycle without a per-id hook: the hook's install() acts on the
 	// SELECTED skill, so a card's Install selects its skill and defers the call
-	// until the selection lands (non-racy — the effect fires only once selectedId
+	// until the selection lands (non-racy, the effect fires only once selectedId
 	// matches). Enable/disable are ID-based (setSkillEnabled), so they run inline.
 	const [pending, setPending] = useState<{ id: string } | null>(null);
 
@@ -231,7 +231,7 @@ export default function SkillsCatalogSection({
 					activeCount: (org ? 1 : 0) + (installedOnly ? 1 : 0),
 				}}
 				// `Boolean`, NOT `!= null`. Closing the preview calls `select("")`, and
-				// every host's `select` stores what it is given — so `!= null` stayed
+				// every host's `select` stores what it is given, so `!= null` stayed
 				// true on an EMPTY id: the dialog re-opened itself on close, with no
 				// selection to render ("No skill selected"), and no further click could
 				// dismiss it. Every other section already tests truthiness; this was the
@@ -239,7 +239,7 @@ export default function SkillsCatalogSection({
 				hasSelection={Boolean(selectedId)}
 				list={
 					<>
-						{/* The Packs shelf rides above the searchable grid — packs are the
+						{/* The Packs shelf rides above the searchable grid, packs are the
 						    curated "get a whole collection at once" surface, skills the
 						    individual rows. It renders nothing when the host has no pack
 						    seam (a read-only web host before packs federate). */}

@@ -7,7 +7,6 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@ryu/ui/components/tooltip.tsx";
-import { notePinnedSummaryToggle } from "./pinned-summary/pinned-summary-open-request.ts";
 
 export function PinnedSummaryToggleButton({
 	open,
@@ -26,11 +25,8 @@ export function PinnedSummaryToggleButton({
 						aria-label={label}
 						aria-pressed={open}
 						className="shrink-0 aria-pressed:text-foreground"
-						onClick={() => {
-							notePinnedSummaryToggle(open);
-							onToggle();
-						}}
-						size="icon-sm"
+						onClick={onToggle}
+						size="icon"
 						variant="ghost-muted"
 					>
 						<HugeiconsIcon className="size-4" icon={LayoutListIcon} />

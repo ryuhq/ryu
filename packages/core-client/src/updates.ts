@@ -77,7 +77,7 @@ export function updateCheckFailed(verdict: UpdateCheck): boolean {
 	return (
 		Boolean(verdict.error) ||
 		// A placeholder `latest` (= `current`) when no release fell inside the
-		// caller's updates window — not a clean "up to date".
+		// caller's updates window, not a clean "up to date".
 		verdict.cutoff_unresolved === true ||
 		!(verdict.update_available || verdict.latest)
 	);

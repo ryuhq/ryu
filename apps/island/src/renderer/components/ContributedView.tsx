@@ -1,7 +1,7 @@
 import { useConfirmDialog } from "@ryu/ui/hooks/use-confirm-dialog.tsx";
 // The island SHELL around a plugin-contributed declarative view: `@ryu/blocks`'s
 // `IslandViewPanel` renders the spec (import-type-only on `@ryu/app-host`), and this
-// component owns everything that needs a privileged seam —
+// component owns everything that needs a privileged seam,
 //   - **source fetch**: a `list-detail` spec with a declarative `source` is fetched
 //     at mount (and after every successful action) through the main process's
 //     authenticated Core client (`plugins:coreHttp` IPC; the renderer cannot reach
@@ -10,7 +10,7 @@ import { useConfirmDialog } from "@ryu/ui/hooks/use-confirm-dialog.tsx";
 //   - **actions**: `action.http` runs the declarative CRUD tier over the same IPC
 //     seam (with the optional `action.confirm` prompt first); anything else is
 //     relayed to the owning app as a grant-gated `view.action` intent over the
-//     plugin host bridge (`pluginHostInvoke`) — exactly the desktop
+//     plugin host bridge (`pluginHostInvoke`), exactly the desktop
 //     `PluginViewPage` split, adapted to island transport.
 //
 // apps/island may import `@ryu/app-host` at runtime (it already bundles the host
@@ -108,7 +108,7 @@ export function ContributedView({ view }: { view: PluginView }) {
 
 	const runAction = useCallback(
 		async (action: ViewAction, ctx: ViewActionContext) => {
-			// the v1 declarative confirm gate — a spec-declared destructive-action prompt.
+			// the v1 declarative confirm gate, a spec-declared destructive-action prompt.
 			if (action.confirm && !(await confirm(action.confirm))) {
 				return;
 			}

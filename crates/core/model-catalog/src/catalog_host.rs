@@ -74,7 +74,7 @@ pub(crate) fn try_ryu_dir() -> Option<PathBuf> {
 }
 
 /// Test-only host backed by a process-wide temp data dir, installed on first use
-/// (idempotent — `set_global_host` is first-wins). Tests that touch a data-dir
+/// (idempotent, `set_global_host` is first-wins). Tests that touch a data-dir
 /// path (`installed`, `capabilities`, `aa`, `models_dev` caches) call this first
 /// so they never hit a real `~/.ryu` and never panic on a missing host. Mirrors
 /// the `ryu-downloads` crate's own `TestHost` pattern.
@@ -144,7 +144,7 @@ pub(crate) fn format_compat(fmt: ModelFormat) -> (bool, Option<String>) {
 /// The active-model weight reference (stem or repo id) a given engine should
 /// serve, when the user's active-model selection targets that engine. Returns
 /// `None` when no selection is set, the selection is for another engine, or the
-/// preferences store can't be opened — so providers fall through to their env /
+/// preferences store can't be opened, so providers fall through to their env /
 /// default tier. This is the runtime-switch source feeding each provider's
 /// `start()`, sitting *below* an explicit `with_model` override.
 pub async fn active_model_ref_for_engine(engine: &str) -> Option<String> {

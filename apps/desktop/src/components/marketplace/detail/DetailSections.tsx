@@ -71,10 +71,10 @@ export function BundleContents({
 				) : null}
 			</div>
 			{detail.bundleMembers.length > 0 ? (
-				<ul className="flex flex-col">
+				<ul className="flex flex-col gap-1.5">
 					{detail.bundleMembers.map((member) => (
 						<li
-							className="flex min-h-12 min-w-0 items-center justify-between gap-3 border-border border-b py-2 last:border-b-0"
+							className="flex min-h-12 min-w-0 items-center justify-between gap-3 rounded-lg bg-muted/50 px-3 py-2"
 							key={`${member.kind}:${member.id}`}
 						>
 							<div className="min-w-0">
@@ -118,10 +118,10 @@ export function MarketplacePreviewDetails({
 	// Every listing has a reviews surface, even when optional metadata is absent.
 
 	return (
-		<section className="border-border border-t pt-4">
+		<section>
 			<button
 				aria-expanded={open}
-				className="flex w-full items-center justify-between gap-3 text-start text-muted-foreground text-sm transition-colors hover:text-foreground"
+				className="-mx-3 flex w-[calc(100%+1.5rem)] items-center justify-between gap-3 rounded-lg px-3 py-2 text-start text-muted-foreground text-sm transition-colors hover:bg-muted/60 hover:text-foreground"
 				onClick={() => setOpen((value) => !value)}
 				type="button"
 			>

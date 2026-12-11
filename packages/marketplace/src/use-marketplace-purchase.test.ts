@@ -1,7 +1,7 @@
 // Unit tests for the paid-path purchase decision. `purchaseAction` is the pure
 // branch `buy()` runs after the checkout hand-off returns: it decides whether the
 // org already owns the item, whether checkout can start, or whether the result is
-// unusable. The ordering is load-bearing — an already-owned result carries an
+// unusable. The ordering is load-bearing, an already-owned result carries an
 // empty `url`, so the ownership check MUST win over the missing-url check, or an
 // owned item would be misreported as "could not start checkout".
 

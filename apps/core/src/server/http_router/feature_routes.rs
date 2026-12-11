@@ -10,7 +10,7 @@ use crate::server::*;
 /// [@ryu/approvals]`). Pre-installed, so the gate is transparent on a fresh install.
 /// Static `events`/`mode` are registered before `:id` so they match first.
 ///
-/// Only the HTTP surface is gated — the in-process `state.approvals`
+/// Only the HTTP surface is gated. The in-process `state.approvals`
 /// [`ApprovalEngine`] keeps serving the scheduler `require_approval` jobs, workflow
 /// approval nodes, and the self-healing fix queue.
 pub(in crate::server) fn approvals_routes(app_store: &PluginStore) -> Router<ServerState> {
@@ -75,11 +75,11 @@ pub(in crate::server) fn mention_target_routes(app_store: &PluginStore) -> Route
 /// A governance-shell leaf. Learning `requires` the `skills` app because it writes
 /// synthesized skills, so the graph refuses to disable Skills out from under it.
 /// Pre-installed ([`crate::plugins::builtins::CORE_PREINSTALLED`]), so on any install with
-/// no prior record — fresh or upgraded — the seed enables it and the gate is
+/// no prior record (fresh or upgraded) the seed enables it and the gate is
 /// transparent. It is NOT transparent for a user who deliberately disabled the app;
 /// that is the point of the gate.
 ///
-/// Only the HTTP surface is gated — the scheduler keeps running its
+/// Only the HTTP surface is gated. The scheduler keeps running its
 /// `JobTarget::LearningCycle` job, whose `run_skills_pass` leg is gated purely on
 /// `learning.skills-enabled` (default ON) and so synthesizes skills from real
 /// conversations regardless of this record; the in-process `state.experience`
@@ -119,24 +119,24 @@ pub(in crate::server) fn learning_routes(app_store: &PluginStore) -> Router<Serv
 // prefs, and the config/status handlers all live in the sidecar. Core raises
 // `core#run.failed` (`crate::run_failures`) and the sidecar applies its verdicts
 // through the run-recovery kernel capabilities (`app_runs`). The former Core-side
-// `simulate-failure` debug hook is dropped (the real bus path — flip a conversation
-// to `failed` — still raises the event through `run_failures::spawn_bus_listener`).
+// `simulate-failure` debug hook is dropped (the real bus path, flipping a conversation
+// to `failed`, still raises the event through `run_failures::spawn_bus_listener`).
 
 // The `/api/clips/*` surface moved OUT-OF-PROCESS to the `ryu-clips` sidecar
 // (`@ryu/clips`), served via the manifest `public_mount` (generic ext-proxy
-// loader). There is no in-process `clips_routes` fn or `CoreClipsHost` shim — the
+// loader). There is no in-process `clips_routes` fn or `CoreClipsHost` shim. The
 // sidecar reads `RYU_SHADOW_URL` itself and degrades the two `ClipsHost` kernel
 // couplings (yt-dlp URL ingest + `Clips`-Space filing) cleanly.
 
 // Recipes `/api/recipes/*` is served OUT-OF-PROCESS by the `ryu-recipes` sidecar
-// (manifest `public_mount`, generic ext-proxy loader — the enabled-gate the old
+// (manifest `public_mount`, generic ext-proxy loader; the enabled-gate the old
 // `recipes_routes` AppGate applied now runs in `public_mount_proxy`). There is no
 // in-process route merge, no `recipes` cargo feature, and NO `ryu-recipes`
 // dependency. Two lanes reach the one shared MCP registry: the workflow executor's
 // `Recipe`/`GhostAction` nodes call Core's built-in `GHOST_RUN_TOOL` directly, and
 // the sidecar proxies back through `/api/host/capability/ghost.*` (`recipes_host`
 // → `recipes_host::CoreRecipesHost`, which also holds the recorder subprocess).
-// NOTE: the executor lane is NOT enabled-gated — a `Recipe` node replays even with
+// The executor lane is NOT enabled-gated: a `Recipe` node replays even with
 // the app disabled. Pre-existing (the gate only ever covered the HTTP surface).
 
 /// The `/api/predict/*` surface, gated on the **Predict App** being enabled.
@@ -145,7 +145,7 @@ pub(in crate::server) fn learning_routes(app_store: &PluginStore) -> Router<Serv
 /// (NOT in [`crate::plugins::builtins::CORE_PREINSTALLED`]): enabling it flips the
 /// system-wide predictive-typing brain ON (`main.rs` seeds
 /// `predict::set_enabled(rec.enabled)` at boot), which sends text from arbitrary apps
-/// to a model. The codebase ships it OFF by design, so the gate is fail-closed here —
+/// to a model. The codebase ships it OFF by design, so the gate is fail-closed here:
 /// a disabled/never-installed Predict app returns 503 on the whole `/api/predict/*`
 /// surface, matching the already-off brain. This is correct AND breaks no working
 /// install: the brain is not pre-installed, so any install where predict actually works
@@ -159,7 +159,7 @@ pub(in crate::server) fn learning_routes(app_store: &PluginStore) -> Router<Serv
 /// enabled flag + preferences + agent-bound-model + default-model + Gateway
 /// side-model call, over `ServerState`), applies the App gate as a `route_layer`,
 /// and nests the resulting state-baked `Router<()>` at `/api/predict` (axum
-/// registers the bare prefix, so `/api/predict` itself matches — byte-identical to
+/// registers the bare prefix, so `/api/predict` itself matches, byte-identical to
 /// the old direct mounts of `/api/predict/{config,complete}`).
 pub(in crate::server) fn predict_routes(state: &ServerState) -> Router<ServerState> {
     let host = std::sync::Arc::new(crate::predict_host::CorePredictHost::new(state.clone()));
@@ -180,14 +180,14 @@ pub(in crate::server) fn predict_routes(state: &ServerState) -> Router<ServerSta
 ///
 /// Governance-shell leaf: the `voice` module stays in-crate (the chat/island paths
 /// call it in-process). Only the protected STT/TTS routes are gated; the PUBLIC
-/// realtime voice WS (`/api/voice/ws`) stays on the public router, ungated — a browser
+/// realtime voice WS (`/api/voice/ws`) stays on the public router, ungated, because a browser
 /// WS upgrade authenticates in-handler, so live voice mode connects regardless of the
 /// app's enabled bit. Pre-installed, so the gate is transparent on a fresh install.
 pub(in crate::server) fn voice_routes(app_store: &PluginStore) -> Router<ServerState> {
     Router::new()
-        // STT — proxies audio to whisper.cpp.
+        // STT: proxies audio to whisper.cpp.
         .route("/api/voice/transcribe", post(voice::transcribe))
-        // Speech Processing — optional post-ASR cleanup, served by the dedicated
+        // Speech Processing: optional post-ASR cleanup, served by the dedicated
         // lazy S1-mini llama.cpp sidecar.
         .route(
             "/api/voice/speech-processing-engines",
@@ -201,7 +201,7 @@ pub(in crate::server) fn voice_routes(app_store: &PluginStore) -> Router<ServerS
             "/api/voice/speech-processing",
             post(voice::speech_processing),
         )
-        // TTS — OuteTTS (built-in) or `?engine=` via the universal Ryu TTS sidecar.
+        // TTS: OuteTTS (built-in) or `?engine=` via the universal Ryu TTS sidecar.
         .route("/api/voice/speak", post(voice::speak))
         .route("/api/voice/tts-engines", get(voice::tts_engines))
         .route(
@@ -229,7 +229,7 @@ pub(in crate::server) fn voice_routes(app_store: &PluginStore) -> Router<ServerS
 ///
 /// Governance-shell leaf: the `media`/`gifs` modules stay in-crate. Only the producers
 /// (image/video/gif) are gated; the shared no-cloud blob store (`/api/media/upload` +
-/// `/api/media/:file`) stays UNGATED kernel storage in the main protected chain — it
+/// `/api/media/:file`) stays UNGATED kernel storage in the main protected chain, since it
 /// still serves TTS audio and legacy media URLs. New user uploads (chat / editor /
 /// `ui.uploadFile`) go to `/api/uploads` → the Uploads system space instead.
 pub(in crate::server) fn media_routes(app_store: &PluginStore) -> Router<ServerState> {
@@ -361,7 +361,7 @@ pub(in crate::server) fn side_chat_routes(app_store: &PluginStore) -> Router<Ser
 /// Retrieval is the RAG capability's HTTP surface (it operates on `state.retrieval`),
 /// so it reuses the existing `RAG_PLUGIN_ID` rather than minting a new app. The
 /// per-handler tenancy/permission gates (`retrieval/search` refuses a tokenless caller
-/// on a bound node) are unchanged — this adds only the plugin-enabled precondition.
+/// on a bound node) are unchanged; this adds only the plugin-enabled precondition.
 /// Pre-installed, so the gate is transparent on a fresh install.
 pub(in crate::server) fn retrieval_routes(app_store: &PluginStore) -> Router<ServerState> {
     Router::new()

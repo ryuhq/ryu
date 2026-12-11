@@ -1,7 +1,7 @@
 // apps/desktop/src/lib/mission-control/turn-groups.ts
 //
 // Turns a conversation's message stream into the "what did this chat actually
-// DO" digest that Mission Control renders — one card per TURN (a user request
+// DO" digest that Mission Control renders, one card per TURN (a user request
 // plus every assistant/tool message that answers it), the way a stacked-PR tool
 // summarises a diff into logical changes rather than a wall of commits.
 //
@@ -118,7 +118,7 @@ class TouchLedger {
 	}
 
 	/** Writes first (that's the interesting work), then by touch count, then path
-	 *  — a total order, so the same digest always renders in the same order. */
+	 *  a total order, so the same digest always renders in the same order. */
 	list(): MissionFileTouch[] {
 		return [...this.byPath.values()].sort((a, b) => {
 			const byKind = TOUCH_RANK[b.kind] - TOUCH_RANK[a.kind];
@@ -335,7 +335,7 @@ function splitTurns(messages: MissionStreamMessage[]): TurnDraft[] {
 
 /** The assistant's prose, split at the first tool call: what it said it was
  *  about to do (the rationale) versus what it reported afterwards (the
- *  outcome). A turn with no tool calls is all outcome — it only answered. */
+ *  outcome). A turn with no tool calls is all outcome, it only answered. */
 function splitProse(parts: MissionStreamPart[]) {
 	const before: string[] = [];
 	const after: string[] = [];
@@ -366,7 +366,7 @@ function splitProse(parts: MissionStreamPart[]) {
 			before.push(text);
 		}
 	}
-	// No tool calls means nothing was "planned then done" — the prose is the answer.
+	// No tool calls means nothing was "planned then done", the prose is the answer.
 	if (!seenTool) {
 		return {
 			outcome: before.join("\n\n"),
@@ -421,7 +421,7 @@ function buildTurn(draft: TurnDraft, index: number): MissionTurn {
 	return { ...base, headline: buildHeadline(base) };
 }
 
-/** True when the turn produced nothing worth its own card — an empty assistant
+/** True when the turn produced nothing worth its own card, an empty assistant
  *  message, or a user message the agent never answered. */
 function isEmptyTurn(turn: MissionTurn): boolean {
 	return (

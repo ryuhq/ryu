@@ -258,10 +258,12 @@ function SecretDetail({
 						<Badge variant={statusCopy.variant}>{statusCopy.label}</Badge>
 					) : null}
 					{storedType === "secret" ? null : (
-						<Badge variant="outline">{VALUE_TYPE_COPY[storedType].label}</Badge>
+						<Badge variant="secondary">
+							{VALUE_TYPE_COPY[storedType].label}
+						</Badge>
 					)}
 					{secret.source === "control-plane" ? (
-						<Badge variant="outline">Shared</Badge>
+						<Badge variant="secondary">Shared</Badge>
 					) : null}
 				</div>
 			</DialogHeader>
@@ -412,7 +414,7 @@ function SecretDetail({
 			<VaultUsedBy name={secret.name} target={target} />
 
 			<section aria-labelledby="vault-detail-versions" className="space-y-2">
-				<h3 className="font-semibold text-sm" id="vault-detail-versions">
+				<h3 className="font-medium text-sm" id="vault-detail-versions">
 					Versions
 				</h3>
 				{versionsQuery.error ? (
@@ -426,10 +428,10 @@ function SecretDetail({
 				) : versionsQuery.isLoading ? (
 					<p className="text-muted-foreground text-xs">Loading versions…</p>
 				) : (
-					<ul className="divide-y divide-border">
+					<ul className="flex flex-col gap-0.5">
 						{(versionsQuery.data ?? []).map((version) => (
 							<li
-								className="flex items-center justify-between gap-3 py-2"
+								className="flex items-center justify-between gap-3 rounded-lg bg-muted/40 px-3 py-2"
 								key={version.version}
 							>
 								<div className="min-w-0 text-xs">
@@ -441,7 +443,7 @@ function SecretDetail({
 											</span>
 										) : null}
 										{version.destroyed ? (
-											<Badge variant="outline">Destroyed</Badge>
+											<Badge variant="secondary">Destroyed</Badge>
 										) : null}
 									</p>
 									<p className="truncate text-muted-foreground">
@@ -472,7 +474,7 @@ function SecretDetail({
 			</section>
 
 			{isDeleted && canWrite ? (
-				<div className="flex items-center justify-between gap-6 border-border border-t pt-4">
+				<div className="flex items-center justify-between gap-6 rounded-lg bg-muted/40 px-3 py-2.5">
 					<p className="text-muted-foreground text-xs">
 						{tl("Deleted {when}. Restore it to use it again.", {
 							when: tl(formatWhen(secret.deletedAt)),

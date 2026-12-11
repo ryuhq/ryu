@@ -3,24 +3,24 @@
 //! Long-term memory ([`crate::MemoryStore::record_full`]) is a growing set of
 //! discrete facts that are *recalled* by relevance. Working memory is the other
 //! shape: ONE small document per `(owner, scope, id)` that the agent keeps
-//! up to date and that is injected, whole, into its context on every turn — the
+//! up to date and that is injected, whole, into its context on every turn, the
 //! user's name, the goal of the current task, the decisions made so far.
 //!
 //! Two modes, chosen by how the scratchpad is described:
 //!
-//! * **Template** ([`WorkingMemoryMode::Template`]) — free-form Markdown seeded
+//! * **Template** ([`WorkingMemoryMode::Template`]): free-form Markdown seeded
 //!   from a template. An update *replaces* the whole document, so the agent
 //!   rewrites the template with the fields filled in.
-//! * **Schema** ([`WorkingMemoryMode::Schema`]) — a JSON object described by a
+//! * **Schema** ([`WorkingMemoryMode::Schema`]): a JSON object described by a
 //!   JSON Schema. An update is a JSON **merge patch** (RFC 7386: objects merge
 //!   recursively, `null` deletes a key, everything else replaces), and the merged
 //!   result is validated against the schema before it is stored.
 //!
 //! Scope:
 //!
-//! * [`WorkingMemoryScope::Thread`] — `id` is a conversation / thread id; the
+//! * [`WorkingMemoryScope::Thread`]: `id` is a conversation / thread id; the
 //!   scratchpad lives and dies with one conversation.
-//! * [`WorkingMemoryScope::Resource`] — `id` is a caller-chosen resource key
+//! * [`WorkingMemoryScope::Resource`]: `id` is a caller-chosen resource key
 //!   (a user, a customer, a project); the scratchpad is shared by every thread
 //!   that names the same resource.
 //!

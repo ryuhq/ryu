@@ -110,13 +110,32 @@ function readCreatedAt(msg: NativeSdkValue): number | null {
  * messages with no `createdAt` at all, and imported ACP threads
  * (apps/core/src/native_history.rs) carry no per-message time either.
  */
-function turnTimeMs(turn: DayGroupableTurn): number | null {
+export function turnTimeMs(turn: DayGroupableTurn): number | null {
 	const fromUser = readCreatedAt(turn.userMsg);
 	if (fromUser !== null) {
 		return fromUser;
 	}
 	for (const msg of turn.assistantMsgs ?? []) {
 		const ms = readCreatedAt(msg);
+		if (ms !== null) {
+			return ms;
+		}
+	}
+	return null;
+}
+
+/**
+ * When the first dated turn after `turnIndex` began, or `null` when this is
+ * the newest dated turn. Undated turns in between are skipped, so a turn's
+ * window always closes on a real instant.
+ */
+export function nextTurnTimeMs(
+	turns: readonly DayGroupableTurn[],
+	turnIndex: number
+): number | null {
+	for (let index = turnIndex + 1; index < turns.length; index++) {
+		const turn = turns[index];
+		const ms = turn ? turnTimeMs(turn) : null;
 		if (ms !== null) {
 			return ms;
 		}

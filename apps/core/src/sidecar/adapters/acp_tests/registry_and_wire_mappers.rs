@@ -5,7 +5,7 @@ use super::*;
 #[test]
 fn openclaw_and_hermes_are_acp_agents() {
     // Both speak ACP natively (openclaw acp / hermes acp), so they must bind
-    // as ACP — not the stale OpenAI-compat localhost ports they used before.
+    // as ACP, not the stale OpenAI-compat localhost ports they used before.
     let reg = AcpAgentRegistry::new();
     for id in &["openclaw", "hermes"] {
         let entry = reg.find_by_prefix(id).expect("entry present");
@@ -151,7 +151,11 @@ fn registry_acp_spawn_cmds_invoke_their_runner() {
         AgentTransport::Acp { spawn_cmd } => spawn_cmd.clone(),
         AgentTransport::OpenAiCompat { .. } => unreachable!("expected ACP"),
     };
-    assert!(spawn("acp:cline").contains("npx -y cline@latest"));
+    // Every runner is given the exact version the agent lock file pins.
+    let pins = |package: &str| crate::sidecar::agents::acp_registry::pins::npm_pin(package);
+    let cline = pins("cline").expect("cline row");
+    assert!(spawn("acp:cline").contains(&format!("npx -y cline@{}", cline.version)));
+    assert!(!spawn("acp:cline").contains("@latest"));
     assert!(spawn("acp:fast-agent").contains("uvx fast-agent-acp"));
     assert!(spawn("acp:minion").contains("uvx minion-code"));
 }
@@ -168,7 +172,7 @@ fn registry_does_not_duplicate_curated_agents() {
     ids.dedup();
     assert_eq!(count, ids.len(), "agent ids must be unique");
     // The registry's claude-acp/codex-acp/gemini/pi-acp packages must not have
-    // been added as new ids — those live as the curated acp:claude etc.
+    // been added as new ids, those live as the curated acp:claude etc.
     for dup in &["acp:claude-agent", "acp:gemini-cli", "acp:pi-acp"] {
         assert!(
             reg.find_by_prefix(dup).map(|e| e.id.as_str()) != Some(dup),
@@ -180,8 +184,8 @@ fn registry_does_not_duplicate_curated_agents() {
 #[test]
 fn every_acp_spawn_cmd_parses_at_spawn_time() {
     // The spawn command is handed to `AcpSpawn::from_str` (shell_words::split)
-    // before the subprocess launches. A malformed command — e.g. an unbalanced
-    // quote in the uvx/hermes invocations — would only surface at runtime, so
+    // before the subprocess launches. A malformed command, e.g. an unbalanced
+    // quote in the uvx/hermes invocations, would only surface at runtime, so
     // assert here that every ACP entry's command parses cleanly. This is the
     // same parse the real spawn path runs.
     for entry in &AcpAgentRegistry::new().entries {
@@ -392,8 +396,8 @@ fn tool_update_event_carries_late_arriving_raw_input() {
     // The shape that motivates the field: pi-acp opens a tool call while the
     // model is still streaming its arguments (`rawInput: {}`) and fills them
     // in on a later update. Dropping this leaves every rich renderer that
-    // reads `part.input` — the plan card, the to-do checklist, the subagent
-    // card — pinned to the empty opening frame with no error anywhere.
+    // reads `part.input`, the plan card, the to-do checklist, the subagent
+    // card, pinned to the empty opening frame with no error anywhere.
     let update = ToolCallUpdate::new(
         "c5",
         ToolCallUpdateFields::new()

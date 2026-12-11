@@ -1,4 +1,4 @@
-// Cross-layout contract tests for the eight layout interfaces — Board, Inbox,
+// Cross-layout contract tests for the eight layout interfaces, Board, Inbox,
 // Graph, Timeline, Messenger, Terminal, Arena and Desk. Every renderer gets
 // the same small fixture that covers each thread status (working, needs
 // attention, your turn, waiting on the agent, not started), a team, a

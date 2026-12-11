@@ -1,4 +1,4 @@
-//! User-upload kernel surface — files land in the **Uploads** system space.
+//! User-upload kernel surface: files land in the **Uploads** system space.
 //!
 //! Chat attachments, page/editor media, and the host `ui.uploadFile` bridge all
 //! persist here (content-addressed Spaces blobs), not in the legacy

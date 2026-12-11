@@ -1,4 +1,4 @@
-//! Local Speech Processing engine — a dedicated llama.cpp instance for cleanup.
+//! Local Speech Processing engine, a dedicated llama.cpp instance for cleanup.
 //!
 //! The speech-processing engine runs alongside Chat, Voice Recognition, and
 //! Embeddings. It serves the small S1-mini text normalizer on its own loopback

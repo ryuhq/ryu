@@ -37,7 +37,7 @@ installConsoleCapture();
 // Before the first render, not in an App effect: the CSS base state is the
 // blurred backdrop (it has to be, for apps/web), while the desktop default is
 // OFF. Running this a frame later would flash a dimmed, blurred backdrop on any
-// dialog that mounts with the app — see @ryu/ui hooks/use-dialog-overlay-blur.ts.
+// dialog that mounts with the app, see @ryu/ui hooks/use-dialog-overlay-blur.ts.
 initDialogOverlayBlur();
 initPopupOverlayBlur();
 initWindowTransparency();

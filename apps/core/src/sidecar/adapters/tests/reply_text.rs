@@ -82,7 +82,7 @@ async fn channel_turns_share_conversation_in_store() {
 }
 
 /// AC1: `run_reply_text` builds a valid `ChatStreamRequest` that the existing
-/// streaming machinery accepts — verified indirectly by asserting the function
+/// streaming machinery accepts, verified indirectly by asserting the function
 /// signature compiles and a call with an empty agent id doesn't panic.
 #[tokio::test]
 async fn run_reply_text_accepts_no_agent_id() {
@@ -100,7 +100,7 @@ async fn run_reply_text_accepts_no_agent_id() {
     let skills = ryu_skills::SkillRegistry::empty();
     let traces = ryu_tracing::TraceStore::open_in_memory().unwrap();
 
-    // No agent_id — falls back to the default route (which will error because
+    // No agent_id: falls back to the default route (which will error because
     // no LLM is configured). The important thing is it doesn't panic.
     let result = run_reply_text(
         "test-conv-1".to_string(),
@@ -118,7 +118,7 @@ async fn run_reply_text_accepts_no_agent_id() {
         traces,
     )
     .await;
-    // Either an Ok(empty-or-error-text) or an Err — both are acceptable here;
+    // Either an Ok(empty-or-error-text) or an Err, both are acceptable here;
     // what matters is no panic occurred.
     let _ = result;
 }

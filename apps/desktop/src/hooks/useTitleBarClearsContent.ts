@@ -2,7 +2,7 @@
 //
 // When the titlebar auto-hides (or fullscreen forces the same treatment), the
 // top chrome is not painted and nothing under it needs to reserve room below
-// it — panels that normally start below the bar can take the full height. This
+// it, panels that normally start below the bar can take the full height. This
 // has to stay in lockstep with `effectiveAutoHide` in TitleBar, so it lives in
 // one place: Layout's pane clearance, the workspace right/bottom docks, and the
 // docked Ask Ryu rail all consume it.

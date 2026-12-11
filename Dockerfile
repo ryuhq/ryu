@@ -106,12 +106,16 @@ FROM debian:trixie-slim AS runtime-base
 # libstdc++6 (it may, making this a no-op) and whether the Linux ORT static bundle
 # actually needs it. Listed anyway because the failure mode if it is missing is the
 # container refusing to start at all, and one apt name is cheap insurance.
+# libgomp1: the bundled llama-server (llama.cpp ubuntu-x64 build) links
+# libgomp.so.1 (OpenMP) and will not load without it. A scan of every ELF file in
+# that archive found it is the only system library slim lacks.
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates \
       curl \
       libssl3 \
       libdbus-1-3 \
       libstdc++6 \
+      libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
 # The application is never a host administrator. Keep the runtime UID

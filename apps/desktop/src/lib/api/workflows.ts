@@ -9,7 +9,7 @@
 // Note: unlike the agent endpoints these live under `/workflows`, NOT `/api/*`
 // (see apps/core/src/server/mod.rs). We also bypass the shared `request` helper
 // for create/run because Core returns its validation/run error in the JSON body
-// (`{ success: false, error }`), and we want to surface that exact message —
+// (`{ success: false, error }`), and we want to surface that exact message,
 // the generic helper throws only the status code.
 
 import {
@@ -27,6 +27,7 @@ import type {
 } from "@ryuhq/core-client/workflows.ts";
 import type { z } from "zod";
 import { type ApiTarget, authenticatedFetch } from "./client.ts";
+import { appDisabledFromBody } from "./client-api-error.ts";
 import {
 	type GatewayJsonValue,
 	gatewayJsonValueSchema,
@@ -62,7 +63,7 @@ export type WorkflowNode = WorkflowNodeRecord;
 
 /** A persisted workflow definition as returned by Core. */
 export interface Workflow {
-	/** Whether this workflow can be driven from a chat composer — it has a root
+	/** Whether this workflow can be driven from a chat composer, it has a root
 	 *  `Input` node, so a typed message is consumed as the run's initial input.
 	 *  Server-computed (`GET /workflows` stamps it); `false` for definitions
 	 *  that were never fetched from the list (e.g. freshly created). */
@@ -121,12 +122,17 @@ export interface RunWorkflowOptions {
 async function errorFromResponse(resp: Response, path: string): Promise<Error> {
 	try {
 		const text = await resp.text();
+		// Workflows app off: the typed error, so a caller can offer Enable or skip.
+		const disabled = appDisabledFromBody(resp.status, text);
+		if (disabled) {
+			return disabled;
+		}
 		const body = workflowErrorSchema.safeParse(text ? JSON.parse(text) : null);
 		if (body.success && body.data.error) {
 			return new Error(body.data.error);
 		}
 	} catch {
-		// Non-JSON body — fall through to the status-based message.
+		// Non-JSON body: fall through to the status-based message.
 	}
 	return new Error(`${path} failed: ${resp.status}`);
 }

@@ -4,18 +4,18 @@
 //
 // THIS IS ATTRIBUTION, NOT VERIFIED AUTHENTICATION. Core authenticates the
 // *connection* with the shared `RYU_TOKEN` (a machine secret); everyone past
-// that boundary is equally trusted and — because the data model is single-tenant
-// (conversations/memory carry no `user_id`) — sees the same data. The identity a
+// that boundary is equally trusted and, because the data model is single-tenant
+// (conversations/memory carry no `user_id`), sees the same data. The identity a
 // client declares (`x-ryu-user-id`/`x-ryu-user-name`/`x-ryu-client-id`/…) is a
 // self-asserted display label so a node operator can SEE who is connected. It
 // carries no privilege and grants no isolation. A truly *verified* tier would
 // have to verify a token against the control plane on every request, which would
-// break Core's local-first / headless-first principle — so it is deliberately
+// break Core's local-first / headless-first principle, so it is deliberately
 // out of scope here (see CLAUDE.md §1).
 //
 // The registry is in-memory and TTL-based: every authenticated request `touch`es
 // the caller's entry with the current time, and `list_active` returns entries
-// seen within the TTL window (pruning the rest). No persistence — presence is a
+// seen within the TTL window (pruning the rest). No persistence, presence is a
 // live view, not history.
 
 use std::collections::HashMap;
@@ -117,7 +117,7 @@ impl ConnectionRegistry {
             last_seen: now,
         });
         entry.last_seen = now;
-        // Refresh the mutable display fields — a client may rename or relabel
+        // Refresh the mutable display fields, a client may rename or relabel
         // mid-session, and we always want the latest for the panel.
         if id.user_name.is_some() {
             entry.user_name = id.user_name.clone();

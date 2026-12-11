@@ -1,6 +1,6 @@
 // apps/desktop/src/hooks/useLlmProviders.ts
 //
-// Backs the standalone "LLM Providers" settings page — a Zed-style surface that
+// Backs the standalone "LLM Providers" settings page, a Zed-style surface that
 // lists every provider Pi can reach, lets the user store BYOK credentials for
 // many at once, pick one active, toggle per-provider routing, and discover
 // models dynamically. It sits alongside `usePiConfig` (which backs the older,
@@ -220,12 +220,12 @@ export function useLlmProviders(): UseLlmProvidersResult {
 		},
 		[target, scope]
 	);
-	// Discovery is not a cache mutation — it's a live lookup the caller awaits.
+	// Discovery is not a cache mutation, it's a live lookup the caller awaits.
 	const discover = useCallback(
 		(input: DiscoverModelsInput) => discoverModels(target, input),
 		[target]
 	);
-	// A connectivity probe — like discovery, a live lookup, not a cache write.
+	// A connectivity probe: like discovery, a live lookup, not a cache write.
 	const check = useCallback(
 		(input: CheckProviderInput) => checkProvider(target, input),
 		[target]

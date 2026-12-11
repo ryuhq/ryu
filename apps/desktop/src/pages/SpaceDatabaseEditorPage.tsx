@@ -51,9 +51,9 @@ import { useSpaceDatabaseViews } from "./SpaceDatabaseEditorPage.views.tsx";
  *
  * Persistence split:
  *  - NON-collaborative (no/unreachable node): the grid keeps its original
- *    behaviour — local state + a debounced full-JSON `PUT` that re-embeds in Core.
+ *    behaviour, local state + a debounced full-JSON `PUT` that re-embeds in Core.
  *  - COLLABORATIVE (room synced): cell/row/column edits route to the Yjs doc (Core
- *    persists the CRDT and rebroadcasts). The per-edit full-JSON PUT is DISABLED —
+ *    persists the CRDT and rebroadcasts). The per-edit full-JSON PUT is DISABLED,
  *    Core owns materializing the source back for the embed/RAG readers. Only a
  *    title change still flushes (with a source snapshot derived from the live Yjs
  *    doc, so it never fights the CRDT).
@@ -201,7 +201,7 @@ export default function SpaceDatabaseEditorPage({
 	if (collaborative) {
 		// "Live" must mean the socket is actually up. The room stays collaborative
 		// across a drop on purpose (edits keep accumulating in the Y.Doc and upload
-		// on reconnect), so the connection state — not `collaborative` — decides
+		// on reconnect), so the connection state (not `collaborative`) decides
 		// what the user is told. Saying "Live" while offline is what made a dead
 		// grid look healthy.
 		if (collabStatus === "reconnecting" || collabStatus === "connecting") {
@@ -245,7 +245,7 @@ export default function SpaceDatabaseEditorPage({
 
 	return (
 		<div className="flex h-full flex-col overflow-hidden">
-			<div className="flex shrink-0 items-center gap-3 border-b px-4 py-2">
+			<div className="flex shrink-0 items-center gap-3 px-4 py-2">
 				<Input
 					aria-label="Database title"
 					disabled={readOnly}
@@ -376,7 +376,7 @@ export default function SpaceDatabaseEditorPage({
 											count: String(queryResult.rows.length),
 										})}
 							</p>
-							<div className="max-h-72 overflow-auto rounded-xl border border-border">
+							<div className="max-h-72 overflow-auto rounded-xl bg-grouped-card">
 								<table className="w-full text-start text-sm">
 									<thead className="sticky top-0 bg-muted">
 										<tr>

@@ -11,7 +11,7 @@
 //! Mirrors the gateway's `CircuitBreakers` shape: a `DashMap`
 //! keyed by provider name, wrapped in an `Arc` so the (immutable) provider
 //! structs can hold a handle and write into it. It is a metrics sink, not a
-//! decision maker — providers stay dumb, the pipeline stays the governor.
+//! decision maker, providers stay dumb, the pipeline stays the governor.
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -35,7 +35,7 @@ pub struct RateLimitInfo {
 }
 
 impl RateLimitInfo {
-    /// Whether any field is populated — used to skip recording empty signals.
+    /// Whether any field is populated, used to skip recording empty signals.
     pub fn is_some(&self) -> bool {
         self.remaining.is_some()
             || self.limit.is_some()
@@ -292,7 +292,7 @@ mod tests {
                 ..Default::default()
             },
         );
-        // A later success reports only `remaining` — `limit` must survive.
+        // A later success reports only `remaining`, `limit` must survive.
         q.record_success(
             "p",
             &RateLimitInfo {
@@ -337,7 +337,7 @@ mod tests {
     #[test]
     fn snapshot_reset_in_secs_saturates_to_zero_for_past_reset() {
         let q = ProviderQuotas::new();
-        // A reset instant in the past must not underflow — saturating_sub → 0.
+        // A reset instant in the past must not underflow, saturating_sub → 0.
         q.record_rate_limited("p", Some(1), Some(1));
         let snap = q.snapshot();
         assert_eq!(snap["p"]["reset_in_secs"], json!(0));

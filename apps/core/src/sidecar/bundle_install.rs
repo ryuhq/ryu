@@ -1,6 +1,6 @@
 //! Safe install of a `local` sidecar **bundle** asset (see
 //! `LocalProcessSpec::bundles`): a `tar.gz` release asset that holds a program which
-//! cannot ship as one executable file — the motivating case is a macOS `.app`
+//! cannot ship as one executable file, the motivating case is a macOS `.app`
 //! (Electron) bundle, whose main executable sits next to frameworks, helper apps and
 //! the symlinks those frameworks rely on.
 //!
@@ -73,7 +73,7 @@ fn safe_relative(path: &Path) -> anyhow::Result<PathBuf> {
 }
 
 /// Refuse to touch `root/rel` when any existing component between `root` and the
-/// entry itself is a symlink — writing through one could land outside `root`.
+/// entry itself is a symlink, writing through one could land outside `root`.
 fn ensure_no_symlink_ancestors(root: &Path, rel: &Path) -> anyhow::Result<()> {
     let mut cursor = root.to_path_buf();
     let components: Vec<_> = rel.components().collect();
@@ -319,7 +319,7 @@ pub(crate) fn extract_bundle_tar_gz(
 
 /// Verify, extract and atomically install a bundle archive into `dest_dir`, stamping
 /// it with `version`. Returns the absolute path of `entrypoint` inside the installed
-/// bundle. Blocking (hashing + extraction) — call from `spawn_blocking`.
+/// bundle. Blocking (hashing + extraction), call from `spawn_blocking`.
 pub(crate) fn install_bundle(
     archive: &Path,
     expected_sha256: &str,

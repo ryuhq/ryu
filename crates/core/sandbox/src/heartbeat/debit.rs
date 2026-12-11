@@ -4,7 +4,7 @@ use super::*;
 
 /// Issue a single final metering debit for a completed one-shot run's un-ticked
 /// tail (rounded-up seconds). Call it after [`deregister_for_final_debit`] so
-/// the periodic ticker can no longer fire for the run — this charges the
+/// the periodic ticker can no longer fire for the run, this charges the
 /// remainder the ticker missed (typically a sub-[`TICK_INTERVAL`] run the ticker
 /// never saw).
 ///

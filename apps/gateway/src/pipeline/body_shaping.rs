@@ -11,7 +11,7 @@ use super::*;
 pub(crate) const ANTHROPIC_BETA_FIELD: &str = "ryu_anthropic_beta";
 
 /// Whether `provider` speaks the Anthropic Messages dialect, and is therefore an
-/// intended reader of [`ANTHROPIC_BETA_FIELD`] — and, either way, one that builds
+/// intended reader of [`ANTHROPIC_BETA_FIELD`], and, either way, one that builds
 /// its own whitelist payload rather than forwarding the body verbatim.
 ///
 /// `bedrock` is neither a typo nor optional: it is `AnthropicProvider` re-exposed
@@ -38,7 +38,7 @@ pub(super) fn speaks_anthropic_dialect(provider: &str) -> bool {
 ///
 /// Called per fallback ATTEMPT, not hoisted next to [`apply_prompt_cache`]:
 /// `AnthropicProvider` takes the body by reference and builds its own whitelist
-/// payload, so the field is still in *ours* after an Anthropic attempt — a
+/// payload, so the field is still in *ours* after an Anthropic attempt, a
 /// fallback onto `openai` for attempt 2 has to re-decide. Do not lift it out of
 /// the loop.
 pub(super) fn strip_anthropic_beta_for(body: &mut Value, provider: &str) {
@@ -310,7 +310,7 @@ pub(super) fn restore_node_openrouter_preferences(
 /// Resolve the node's prompt-cache policy against this request and stamp the
 /// resulting markers onto the outgoing payload.
 ///
-/// Called immediately before provider dispatch — after routing has picked the
+/// Called immediately before provider dispatch, after routing has picked the
 /// model (the marker dialect depends on it) and after any budget/firewall stage
 /// that could still rewrite `messages`, so the breakpoints land on the bytes
 /// that are actually sent.

@@ -1,6 +1,6 @@
 // Self-bootstrap for the TUI: if the target node is a local loopback address and
 // no Core is answering there, resolve (or download) the `ryu-core` binary, spawn it
-// bound to that address, and wait for it to come up — the same "just works"
+// bound to that address, and wait for it to come up, the same "just works"
 // behaviour the desktop app gives, and a mirror of apps/cli/src/bootstrap.rs.
 //
 // No-op when Core is already healthy, the target is remote, or RYU_TUI_NO_BOOTSTRAP
@@ -31,7 +31,7 @@ import { CORE_IDENTITY_CONFLICT_HINT } from "./coreIdentity.ts";
 import { probeCore } from "./nodes.ts";
 import { checksumFromText } from "./self-update.ts";
 
-// Public GitHub Releases base — same assets the desktop and one-line installer use.
+// Public GitHub Releases base, same assets the desktop and one-line installer use.
 const RELEASE_BASE = "https://github.com/amajorai/ryu/releases/latest/download";
 const HEALTH_POLL_MS = 400;
 const HEALTH_TIMEOUT_MS = 30_000;
@@ -120,7 +120,7 @@ function resolveBinary(bin: Bin): string | null {
 	return null;
 }
 
-/** The installed `ryu-core` binary, or null. Resolution only — never downloads,
+/** The installed `ryu-core` binary, or null. Resolution only, never downloads,
  *  so a command that must not side-effect (`ryu acp`) can fail clearly instead. */
 export function resolveCoreBinary(): string | null {
 	return resolveBinary("core");
@@ -332,7 +332,7 @@ function spawnCore(bin: string, bind: string): void {
 		}
 	}
 	env[CORE_LOG_PATH_ENV] = logPath(cliDataDir(), "ryu-core.log");
-	// unref so the TUI process can exit independently — Core keeps running as the node.
+	// unref so the TUI process can exit independently, Core keeps running as the node.
 	const proc = Bun.spawn({
 		cmd: [bin, `--bind=${bind}`],
 		stdin: "ignore",
@@ -422,7 +422,7 @@ export async function ensureCoreRunning(
 		return;
 	}
 
-	// Core spawns the Gateway itself from <data dir>/bin, so it must be installed too —
+	// Core spawns the Gateway itself from <data dir>/bin, so it must be installed too,
 	// otherwise Core boots without the governance layer (routing/firewall/budgets).
 	try {
 		await ensureBinary("gateway", report);

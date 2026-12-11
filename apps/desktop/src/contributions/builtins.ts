@@ -12,28 +12,28 @@
 // (`/agents` vs `/agents/.+/edit`, `/workflows` vs `/workflows/.+`, `/spaces` vs
 // `/spaces/:id`, `/library` vs `/library/:section`, `/meetings` vs
 // `/meetings/:id`), so no path matches both. Exacts therefore go in the O(1) map
-// (checked first) and patterns in an ordered list — behavior-identical to the
+// (checked first) and patterns in an ordered list, behavior-identical to the
 // interleaved chain, only relative pattern order matters (and is preserved here).
 //
 // Deliberately NOT registered here (all are wired elsewhere so this stays a pure
 // behavior-preserving mirror of the old chain):
-//   - `/plugin/<id>` — registered per enabled companion by
+//   - `/plugin/<id>`: registered per enabled companion by
 //     `usePluginContributionRoutes`, so a disabled plugin's route disappears
 //     (resolves null → blank) exactly as #446 item 4 wants.
-//   - The Home dashboard — registered by `useAppShellRoutes` at whatever path
+//   - The Home dashboard: registered by `useAppShellRoutes` at whatever path
 //     `@ryu/dashboards` declares in `contributes.sidebar_buttons[].target`. The
 //     component is a shell page (no companion bundle), but the feature is the app's,
 //     so the app decides both the path AND whether the route exists at all. It used
 //     to be a frozen `exact("/home", …)` here: the sidebar button was already
 //     app-registered and correctly hid itself when the (not pre-installed) app was
-//     disabled, while the route stayed live — the exact disagreement
+//     disabled, while the route stayed live, the exact disagreement
 //     `companion-alias.ts` exists to prevent. See `app-shell-routes.ts`.
 //   - `/profile`: the account profile and stats live in the App Settings dialog
 //     (Profile / Stats tabs), and the user menu's "Profile" opens the public web
 //     profile. `/graph` + `/spaces/:id/graph` (the knowledge graph) ARE registered
 //     below: the Space doc editor's "Graph" button already opened the per-space path,
 //     which used to resolve to blank. (`/skills/new` + `/skills/:id/edit` ARE also
-//     handled below — the W7 frontend extraction landed the SKILL.md editor as the
+//     handled below, the W7 frontend extraction landed the SKILL.md editor as the
 //     @ryu/skill-editor companion; both previously resolved to blank.)
 //
 // No COMPANION ID is named here. This file used to carry twelve hardcoded aliases of the
@@ -41,7 +41,7 @@
 // (activity, approvals/inbox, calendar, learning, mail, meetings, monitors, quests,
 // skill-editor, timeline, webhooks, workflows). They duplicated the
 // `usePluginContributionRoutes` seam AND kept resolving after their app was disabled
-// — a companion id baked into shell code cannot know the app is gone. They are
+// a companion id baked into shell code cannot know the app is gone. They are
 // replaced by `CompanionAliasRoute` below: one generic catch-all that looks the
 // companion up in the LIVE contributions feed, so an app that is not enabled
 // contributes no companion, matches nothing, and its short path renders blank
@@ -100,14 +100,14 @@ export function seedBuiltinRoutes(): void {
 		});
 
 	// ── Exact routes (matched first via the O(1) map) ─────────────────────────
-	// No Home/dashboard route here — see the note above about app-owned shell
+	// No Home/dashboard route here, see the note above about app-owned shell
 	// pages: `@ryu/dashboards` declares its own path and `useAppShellRoutes`
 	// mints it from the feed.
 	registerShellExactRoutes(exact);
 	registerStoreLibraryExactRoutes(exact);
 
 	// ── Pattern routes (ordered; each `$`-anchored regex uses [^/]+ per segment,
-	// so deeper paths only match their own pattern — relative order among them is
+	// so deeper paths only match their own pattern, relative order among them is
 	// preserved to mirror the old chain exactly) ─
 	const pattern = (
 		test: RegExp | { startsWith: string },
@@ -126,7 +126,7 @@ export function seedBuiltinRoutes(): void {
 	registerLibraryPatternRoutes(pattern);
 	registerShellPatternRoutes(pattern);
 	// The legacy short paths (`/calendar`, `/timeline`, `/inbox`, `/mail`, …), minted
-	// from the contributions feed instead of a hardcoded table — registered LAST so
+	// from the contributions feed instead of a hardcoded table, registered LAST so
 	// every shell route above still wins, and so this only ever sees paths that used
 	// to fall through to blank. An app that is disabled contributes no companion, so
 	// its short path resolves to nothing exactly as the `/plugin/<id>` seam intends.

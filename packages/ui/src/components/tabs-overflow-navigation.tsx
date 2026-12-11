@@ -69,11 +69,7 @@ function TabsOverflowNavigation({
 							size="icon-sm"
 							variant="ghost"
 						>
-							<HugeiconsIcon
-								aria-hidden
-								icon={ArrowLeft01Icon}
-								strokeWidth={2}
-							/>
+							<HugeiconsIcon aria-hidden icon={ArrowLeft01Icon} />
 						</Button>
 						<Button
 							aria-controls={listId}
@@ -84,11 +80,7 @@ function TabsOverflowNavigation({
 							size="icon-sm"
 							variant="ghost"
 						>
-							<HugeiconsIcon
-								aria-hidden
-								icon={ArrowRight01Icon}
-								strokeWidth={2}
-							/>
+							<HugeiconsIcon aria-hidden icon={ArrowRight01Icon} />
 						</Button>
 					</div>
 				</>

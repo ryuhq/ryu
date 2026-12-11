@@ -1,9 +1,9 @@
 //! Small, framework-neutral helpers for Ryu-managed sidecar boundaries.
 //!
 //! Domain sidecars still own their routes, stores, and liveness semantics. This
-//! crate keeps the repeated security/process substrate—fail-closed bearer checks,
+//! crate keeps the repeated security/process substrate, fail-closed bearer checks,
 //! Core-compatible data-directory resolution, and profile-aware sibling-sidecar
-//! ports—in one place.
+//! ports, in one place.
 
 pub mod branding;
 pub mod dll_search;
@@ -149,7 +149,8 @@ fn profile_suffix() -> String {
         .map(|value| value.trim().to_ascii_lowercase())
         .filter(|value| !value.is_empty())
         .unwrap_or_else(|| RELEASE_PROFILE.to_owned());
-    profile_port_offset_for_known(&profile);
+    // Validates the profile name (panics on an unknown one); the offset itself is unused here.
+    let _ = profile_port_offset_for_known(&profile);
     profile_suffix_for(&profile)
 }
 

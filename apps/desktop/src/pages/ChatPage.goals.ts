@@ -326,7 +326,7 @@ export function useChatGoals({
 	// with Core's server-stamped `created_at`; live turns (which arrive over the SSE
 	// stream without a timestamp) get a client stamp the first time they're seen.
 	// Kept out of useChat's own message state so nothing extra is POSTed back to Core
-	// on the next turn — `processedMessages` reads from here to render the toolbar.
+	// on the next turn, `processedMessages` reads from here to render the toolbar.
 	const messageSentAtRef = useRef<Map<string, number>>(new Map());
 	return {
 		handleRetryError,

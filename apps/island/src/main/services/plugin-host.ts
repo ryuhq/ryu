@@ -92,7 +92,7 @@ function codeForStatus(status: number): PluginHostErrorCode {
 /** Project a wire view contribution to {@link PluginView}. Requires a string `id`
  *  and a `view` discriminant; the `spec` is forwarded verbatim (the host renderer
  *  runs `validateView` and degrades unknown/malformed specs, so the main process
- *  stays a dumb pipe here — exactly like the desktop client's `views: json.views`). */
+ *  stays a dumb pipe here, exactly like the desktop client's `views: json.views`). */
 function toPluginView(w: z.infer<typeof pluginViewWireSchema>): PluginView {
 	return w;
 }
@@ -114,7 +114,7 @@ function toPluginCompanion(
 }
 
 /**
- * `GET /api/plugins/contributions` — the enabled plugins' declarative
+ * `GET /api/plugins/contributions`: the enabled plugins' declarative
  * contributions, projected to the two surfaces the island host renders: companion
  * apps (sandboxed UI bundles) and declarative `views` (host-rendered Raycast tier).
  * Never rejects to the caller.
@@ -157,7 +157,7 @@ export async function pluginContributions(): Promise<PluginContributionsResult> 
 }
 
 /**
- * `GET /api/plugins/:id/ui-bundle` — an enabled plugin's bundled UI code. `code`
+ * `GET /api/plugins/:id/ui-bundle`: an enabled plugin's bundled UI code. `code`
  * is null when the plugin has no bundle / is not enabled (Core answers 404). The
  * host holds the token; the plugin frame never does. Never rejects to the caller.
  */
@@ -194,7 +194,7 @@ export async function pluginUiBundle(
 }
 
 /**
- * `POST /api/plugins/:id/host` — invoke ONE app host-bridge method
+ * `POST /api/plugins/:id/host`: invoke ONE app host-bridge method
  * (`model.complete` / `agent.run` / `storage.*`) for an enabled, grant-approved
  * plugin. Returns a discriminated result rather than throwing: `ipcMain.handle`
  * cannot serialize a thrown error's `.code`, so the renderer transport
@@ -313,7 +313,7 @@ async function sendCoreHttp(
  * Start a streaming `agent.run` (`POST /api/plugins/:id/host/stream`). Returns a
  * handle immediately; reply tokens and the terminal event are delivered through
  * `sink`. Aborting is done via {@link abortPluginHostStream}. Never rejects to the
- * caller — a failure is signalled through `sink.end` with `reason: "error"`.
+ * caller, a failure is signalled through `sink.end` with `reason: "error"`.
  */
 export function startPluginHostStream(
 	pluginId: string,

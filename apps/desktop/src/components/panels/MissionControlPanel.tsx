@@ -2,13 +2,13 @@
 // grouped into one card per turn instead of a wall of messages.
 //
 // The chat transcript answers "what was said". This answers "what changed, and
-// why" — the same move a stacked-PR tool makes when it summarises a diff into
+// why": the same move a stacked-PR tool makes when it summarises a diff into
 // logical changes with a rationale under each, except the rationale here is not
 // generated: it is the assistant's own prose from before it touched anything.
 // See `lib/mission-control/turn-groups.ts` for why that distinction matters.
 //
 // Everything is derived client-side from the live message stream, which Core
-// also persists into the sealed `parts` column — so the panel reads the same on
+// also persists into the sealed `parts` column, so the panel reads the same on
 // a running turn and on a chat reopened next week, with no fetch, no model call
 // and no dependency on the Mission Control app being installed. The app adds
 // cross-chat history on top (see `pages/MissionControlPage.tsx`); it is not
@@ -73,7 +73,7 @@ const STATUS_META = {
 	{ className: string; icon: typeof CheckmarkCircle02Icon; label: string }
 >;
 
-/** Chips beyond this are collapsed into a "+N" count — a turn that grepped
+/** Chips beyond this are collapsed into a "+N" count: a turn that grepped
  *  thirty times should read as one line, not thirty. */
 const MAX_CHIPS = 4;
 
@@ -149,8 +149,8 @@ function CommandRow({ command }: { command: MissionCommand }) {
 	);
 }
 
-/** A labelled prose block. `Why` is the load-bearing one — it is the whole
- *  reason this panel exists — so it gets the accent rule, not a muted aside. */
+/** A labelled prose block. `Why` is the load-bearing one (it is the whole
+ *  reason this panel exists), so it gets the accent rule, not a muted aside. */
 function ProseBlock({
 	accent,
 	body,
@@ -164,13 +164,15 @@ function ProseBlock({
 		return null;
 	}
 	return (
-		<div
-			className={cn(
-				"border-s-2 ps-2.5",
-				accent ? "border-primary/40" : "border-border"
-			)}
-		>
-			<div className="text-detail text-muted-foreground">{label}</div>
+		<div>
+			<div
+				className={cn(
+					"text-xs",
+					accent ? "font-medium text-foreground" : "text-muted-foreground"
+				)}
+			>
+				{label}
+			</div>
 			<p className="whitespace-pre-wrap text-xs leading-relaxed">{body}</p>
 		</div>
 	);
@@ -295,7 +297,7 @@ function TodoSection({ todos }: { todos: MissionTodo[] }) {
 							aria-hidden="true"
 							className={cn(
 								"mt-1.5 size-1.5 shrink-0 rounded-full",
-								todo.status === "in_progress" ? "bg-primary" : "bg-border"
+								todo.status === "in_progress" ? "bg-primary" : "bg-track"
 							)}
 						/>
 						<span className="min-w-0 flex-1">{todo.content}</span>
@@ -314,7 +316,7 @@ function TodoSection({ todos }: { todos: MissionTodo[] }) {
 export function MissionControlPanel({
 	messages,
 }: {
-	/** The conversation's message stream. Undefined outside a chat — the tab is
+	/** The conversation's message stream. Undefined outside a chat: the tab is
 	 *  also reachable from the dock's "+" menu, where there may be none. */
 	messages?: MissionStreamMessage[];
 }) {

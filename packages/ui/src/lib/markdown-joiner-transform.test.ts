@@ -1,7 +1,7 @@
 // Unit tests for the MarkdownJoiner state machine that backs the streaming
 // markdown transform. It buffers partial markdown constructs (bold, links, lists,
 // MDX tags, code fences) so a split-across-chunks token is not emitted half-formed,
-// then releases the joined text. Fully synchronous — no stream/timer involved.
+// then releases the joined text. Fully synchronous, no stream/timer involved.
 
 import { describe, expect, test } from "bun:test";
 import { MarkdownJoiner } from "./markdown-joiner-transform.ts";

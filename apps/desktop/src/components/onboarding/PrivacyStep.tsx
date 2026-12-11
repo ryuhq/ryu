@@ -2,12 +2,12 @@
 // Settings → Privacy panel leads with (product analytics, community stats, crash
 // reports, diagnostics export) driven through the *same* Core preferences and
 // runtime gates, so whatever the user picks here is already persisted by the
-// time onboarding finishes — there is no separate onboarding privacy state to
+// time onboarding finishes, there is no separate onboarding privacy state to
 // reconcile later.
 //
 // Defaults match the §6 consent table: product analytics, community stats, and
 // crash reports are opt-out (ON by default), diagnostics export is opt-in (OFF).
-// Consent is still informed here — each row explains exactly what it sends — and
+// Consent is still informed here (each row explains exactly what it sends) and
 // every toggle flips the live runtime gate so a choice takes effect immediately.
 //
 // This unit owns the onboarding explanation and controls only, exactly like

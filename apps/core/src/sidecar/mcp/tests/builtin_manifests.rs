@@ -14,7 +14,7 @@ fn ghost_manifest_registers_with_mcp_subcommand() {
     // RYU_GHOST_BIN (the profile-scoped path Core seeds in main.rs) overrides
     // the bare `ghost` command at lowering time. It has to point at a file that
     // EXISTS: registration probes the lowered command, so an override at a
-    // made-up path is skipped — see [`GhostBinPresent`].
+    // made-up path is skipped, see [`GhostBinPresent`].
     let ghost = GhostBinPresent::new();
     let ghost_manifest = GhostBinPresent::manifest();
 
@@ -35,14 +35,14 @@ fn ghost_manifest_registers_with_mcp_subcommand() {
     );
 }
 
-/// The other half of the same seam: with NO usable `ghost` binary — the state
-/// every stock node is actually in — the declaration is skipped rather than
+/// The other half of the same seam: with NO usable `ghost` binary, the state
+/// every stock node is actually in, the declaration is skipped rather than
 /// registered, so the model is never offered ~29 `ghost.*` tools that ENOENT.
 #[test]
 fn ghost_manifest_is_skipped_when_no_ghost_binary_exists() {
     let _lock = lock_mcp_env();
     let previous = std::env::var("RYU_GHOST_BIN").ok();
-    // An override at a path that does not exist must NOT rescue it — the probe
+    // An override at a path that does not exist must NOT rescue it, the probe
     // asks the filesystem, not the env var.
     std::env::set_var(
         "RYU_GHOST_BIN",
@@ -80,7 +80,7 @@ fn agentbrowser_manifest_registers_via_npx() {
         .expect("agentbrowser built-in manifest present");
     // The lowering is asserted probe-free, so the shape is pinned on every host:
     // the command is the RUNNER (`npx`) and the package rides in the args. That is
-    // exactly why registration's binary probe reads `command` verbatim — probing
+    // exactly why registration's binary probe reads `command` verbatim, probing
     // `agent-browser`, which is fetched lazily on first spawn, would refuse every
     // lazy-package-runner declaration there is.
     let decl = manifest
@@ -145,7 +145,7 @@ fn contains_server_includes_builtin_and_ghost() {
     assert!(!reg.contains_server(GHOST_SERVER));
     // Ghost now arrives via its plugin manifest's `mcp_servers` (the activation
     // seam), not `builtin_servers()`. The guard is what makes its declared
-    // command resolvable — registration probes it.
+    // command resolvable, registration probes it.
     let _ghost = GhostBinPresent::new();
     register_as_enabled(&reg, &GhostBinPresent::manifest(), &[]);
     assert!(reg.contains_server(GHOST_SERVER));

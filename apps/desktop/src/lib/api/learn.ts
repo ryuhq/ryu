@@ -108,7 +108,7 @@ export function setConversationLearningExclusion(
 /**
  * Distill a skill from a specific conversation right now. `force: true` is a
  * deliberate user action ("make a skill from this chat"), so it bypasses the
- * skills opt-in — but never the inbox-approval gate: an activated skill is
+ * skills opt-in, but never the inbox-approval gate: an activated skill is
  * node-global context, so the proposal lands in the approval inbox (the outcome's
  * `reason` says so) unless the user disabled `learning.require-approval`.
  */

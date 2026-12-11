@@ -1,6 +1,6 @@
 //! Provider-facing video-job value types.
 //!
-//! Job-based (async) generation — cloud video runs for minutes — returns a
+//! Job-based (async) generation (cloud video runs for minutes) returns a
 //! [`VideoJob`] snapshot from [`crate::Provider::submit_video_bound`] or
 //! [`crate::VideoPollOrigin::poll`]
 //! instead of blocking the request. The gateway-side `MediaJob`/`MediaJobStore`

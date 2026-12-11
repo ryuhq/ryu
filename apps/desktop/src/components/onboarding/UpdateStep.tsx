@@ -138,7 +138,7 @@ export function UpdateStepView({
 				</div>
 			</div>
 
-			<div className="flex items-center justify-between gap-6 border-border border-t pt-4">
+			<div className="flex items-center justify-between gap-6 rounded-xl bg-muted/40 p-4">
 				<div className="min-w-0">
 					<p className="font-medium text-sm">{APP_UPDATE_DOWNLOAD_TITLE}</p>
 					<p className="text-detail text-muted-foreground">

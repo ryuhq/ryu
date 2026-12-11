@@ -57,7 +57,7 @@ describe("CREDIT_POOLS", () => {
 	it("gives every pool a DISTINCT label", () => {
 		// Not cosmetic: `useCreditGrants` indexes label → pool id, and the campaigns
 		// API aggregates a wallet's grants BY LABEL. Two pools sharing one would
-		// merge two segregated balances into a single row — segregation broken in
+		// merge two segregated balances into a single row, segregation broken in
 		// the one place a user looks, with nothing raised anywhere.
 		const labels = ALL_CREDIT_POOLS.map((pool) => pool.label);
 		expect(new Set(labels).size).toBe(labels.length);
@@ -157,7 +157,7 @@ describe("isCreditPoolId", () => {
 		expect(isCreditPoolId("bedrock")).toBe(true);
 		expect(isCreditPoolId("vertex")).toBe(true);
 		expect(isCreditPoolId("openai-credits")).toBe(true);
-		// The gateway's own-key slots are providers, never pool ids — a grant
+		// The gateway's own-key slots are providers, never pool ids, a grant
 		// carrying one would be money no debit can ever reach.
 		expect(isCreditPoolId("openai")).toBe(false);
 		expect(isCreditPoolId("nope")).toBe(false);

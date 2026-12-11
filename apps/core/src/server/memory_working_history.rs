@@ -1,4 +1,4 @@
-//! `GET /api/memory/working/history?scope=thread|resource&id=…[&limit=N]` — the
+//! `GET /api/memory/working/history?scope=thread|resource&id=…[&limit=N]`: the
 //! caller's own recent versions of one working-memory document.
 //!
 //! Every write snapshots the stored document, capped at

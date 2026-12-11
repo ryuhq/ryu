@@ -2,7 +2,7 @@
 //
 // Typed client for the caller's OWN campaign grants (`GET /api/campaigns/mine`)
 // on the identity/control-plane server (:3000, BACKEND_URL), authenticated with
-// the Better-Auth session bearer — the same transport credits.ts uses, but a
+// the Better-Auth session bearer, the same transport credits.ts uses, but a
 // DIFFERENT mount (`/api/campaigns`, not `/api/credits`), so it does not share
 // that module's `BASE`.
 //
@@ -10,13 +10,13 @@
 // "Ryu Frontier" grant may only pay for turns that pool's supply actually
 // serves; it can never leak into the cheap pool or into a pass-through provider
 // (see `@ryu/auth/lib/credit-pools`). The wallet's single `balanceMicroUsd`
-// already INCLUDES every active grant — the response below is a DECOMPOSITION of
+// already INCLUDES every active grant, the response below is a DECOMPOSITION of
 // that total, never an addition to it, so nothing here may be summed with the
 // wallet balance.
 //
 // ABSENCE IS A NORMAL STATE, not an error. Most accounts hold no grant at all,
 // and an older control plane does not serve this route yet. Both must look
-// identical to the caller — hence `fetchMyCampaigns` resolves `null` for any
+// identical to the caller, hence `fetchMyCampaigns` resolves `null` for any
 // non-OK response instead of throwing, and every consumer renders exactly the
 // pre-grant UI when it gets nothing. A user with no grants must never see an
 // empty scaffold, a spinner or a toast for a feature they do not have.
@@ -29,17 +29,17 @@ import { BACKEND_URL, getActiveToken } from "@/lib/auth-client.ts";
  * One pool's remaining restricted balance, in the server's wire shape.
  *
  * FLAT, and deliberately so: `/api/campaigns/mine` emits
- * `{ poolLabel, remainingMicroUsd, expiresAt, isFreeProvider }` — there is no nested
+ * `{ poolLabel, remainingMicroUsd, expiresAt, isFreeProvider }`, there is no nested
  * `pool: { id, label }` object and no pool ID on the wire at all. This type
  * previously modelled the nested form, which made `normalizePools` reject every
  * real row; because that normalizer is fail-quiet the Credits card just rendered
  * its pre-grant layout and nothing anywhere reported a problem. Keep this
- * mirroring the wire exactly — the view model (with a resolved pool id) is built
+ * mirroring the wire exactly, the view model (with a resolved pool id) is built
  * one layer up, in `useCreditGrants`.
  *
  * `poolLabel` is the ONLY name shown to a user: pools are named for a
  * speed/capability tier ("Ryu Fast" / "Ryu Frontier"), never for the vendor
- * behind them, and the server is the authority on that label — it may know pools
+ * behind them, and the server is the authority on that label, it may know pools
  * this build does not. `expiresAt` is present only when the grants aggregated
  * into this row actually expire.
  */
@@ -71,7 +71,7 @@ function authToken(): string | null {
 	try {
 		return getActiveToken();
 	} catch {
-		// No storage — treated as signed out.
+		// No storage: treated as signed out.
 		return null;
 	}
 }
@@ -88,7 +88,7 @@ const BASE = `${BACKEND_URL.replace(/\/$/, "")}/api/campaigns`;
  *
  *  - A zero or negative remainder is an EXPECTED state (the server aggregates a
  *    pool's still-`active` grants, and a fully-spent grant sums to 0). It is
- *    dropped quietly — a spent-out grant is not a balance, and showing it would
+ *    dropped quietly, a spent-out grant is not a balance, and showing it would
  *    leave a permanent "$0.00" line nobody can clear.
  *  - A row whose SHAPE is wrong is a bug on one side of the wire, and swallowing
  *    it is exactly what hid the nested-vs-flat mismatch this function used to
@@ -144,7 +144,7 @@ function normalizePools(input: CampaignPoolsInput): CampaignPoolBalance[] {
 /**
  * The caller's grant balances, or `null` when there is nothing to show: signed
  * out, no session token, a control plane that does not serve the route (404), or
- * any other non-OK status. Callers treat `null` and `[]` identically — see the
+ * any other non-OK status. Callers treat `null` and `[]` identically, see the
  * absence rule in this module's header. Only a transport failure rejects, and
  * the hooks that call this swallow that too.
  */

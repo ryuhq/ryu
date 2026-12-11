@@ -98,7 +98,7 @@ function AliasDisplay({ alias }: { alias: AgentEmailAliasSummary }) {
 	return (
 		<div className="flex flex-col gap-2">
 			<div className="flex flex-wrap items-center gap-2">
-				<span className="min-w-0 flex-1 select-all truncate font-mono text-sm">
+				<span className="min-w-0 flex-1 select-all truncate text-sm">
 					{alias.address}
 				</span>
 				<Badge variant={alias.status === "active" ? "secondary" : "outline"}>
@@ -218,7 +218,7 @@ function ClaimForm({
 				<div aria-live="polite" className="flex flex-col gap-2">
 					{notice.check.available ? (
 						<p className="text-sm">
-							<span className="font-mono">{notice.check.address}</span> is
+							<span className="font-medium">{notice.check.address}</span> is
 							available.
 						</p>
 					) : (

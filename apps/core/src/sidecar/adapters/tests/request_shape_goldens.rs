@@ -132,9 +132,9 @@ fn append_system_suffix_puts_the_summary_last_and_is_inert_without_one() {
 /// carries (operating contract + self-operation guide + docs hint). Every
 /// turn pays for these before the user says anything. Set ~10% above the size
 /// when last measured (Everyday: 9,543 bytes, the larger of the two modes;
-/// Developer: 7,221 — both grew 196 bytes for the batch-independent-reads
+/// Developer: 7,221, both grew 196 bytes for the batch-independent-reads
 /// sentence that pairs with the Gateway's concurrent read-only tool calls);
-/// raising it is a deliberate decision — trim first, and bump only with a
+/// raising it is a deliberate decision, trim first, and bump only with a
 /// reason in the change that grows a layer.
 const STATIC_SYSTEM_LAYER_BUDGET_BYTES: usize = 10_300;
 

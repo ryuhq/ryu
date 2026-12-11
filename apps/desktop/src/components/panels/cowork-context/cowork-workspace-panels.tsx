@@ -6,9 +6,9 @@ import {
 } from "@ryu/blocks/desktop/agent-elements/tools/tool-timing.tsx";
 import { useLiteralMessages } from "@ryu/i18n/react";
 import { DirectionalIcon } from "@ryu/ui/components/directional-icon.tsx";
-import { cn } from "@ryu/ui/lib/utils.ts";
 import { useEffect, useMemo, useState } from "react";
 import { MessageList } from "@/components/agent-elements/message-list.tsx";
+import { PanelEmpty } from "@/src/components/panels/panel-empty.tsx";
 import { SubagentAvatar } from "@/src/components/panels/subagent-identity.tsx";
 import { compactAgo } from "@/src/lib/time.ts";
 import { SourceItemRow } from "./cowork-rows.tsx";
@@ -131,7 +131,7 @@ function SubagentTranscript({
 
 	return (
 		<div className="flex h-full flex-col" data-testid="subagent-detail">
-			<div className="flex h-12 shrink-0 items-center gap-2 border-border border-b px-3">
+			<div className="flex h-12 shrink-0 items-center gap-2 px-3">
 				<button
 					aria-label="Back to subagents"
 					className="grid size-7 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground active:scale-95 motion-reduce:transition-none"
@@ -156,7 +156,7 @@ function SubagentTranscript({
 				/>
 			</div>
 			{empty && (
-				<div className="shrink-0 border-border border-t px-3 py-2 text-muted-foreground text-xs">
+				<div className="m-2 shrink-0 rounded-lg bg-muted/50 px-3 py-2 text-muted-foreground text-xs">
 					{running
 						? "No steps reported yet. The answer appears here when the task finishes."
 						: subagent.errored
@@ -211,9 +211,9 @@ export function SubagentsWorkspacePanel({
 
 	if (subagents.length === 0) {
 		return (
-			<div className="flex h-full items-center justify-center p-4 text-center text-muted-foreground text-xs">
+			<PanelEmpty>
 				Subagents will appear here when this chat delegates work.
-			</div>
+			</PanelEmpty>
 		);
 	}
 
@@ -274,23 +274,17 @@ export function SourcesWorkspacePanel({
 	const sources = useMemo(() => extractSources(messages), [messages]);
 	if (sources.length === 0) {
 		return (
-			<div className="flex h-full items-center justify-center p-4 text-center text-muted-foreground text-xs">
+			<PanelEmpty>
 				Sources will appear here as this chat reads files, links and connectors.
-			</div>
+			</PanelEmpty>
 		);
 	}
 
 	return (
 		<div className="h-full overflow-y-auto px-4 py-5">
-			<div className="flex flex-col">
-				{sources.map((source, index) => (
-					<section
-						className={cn(
-							"flex flex-col gap-2 py-4 first:pt-0 last:pb-0",
-							index > 0 && "border-border border-t"
-						)}
-						key={source.id}
-					>
+			<div className="flex flex-col gap-6">
+				{sources.map((source) => (
+					<section className="flex flex-col gap-2" key={source.id}>
 						<WorkspaceListHeading
 							count={source.items.length}
 							icon={source.icon}

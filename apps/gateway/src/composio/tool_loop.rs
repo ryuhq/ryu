@@ -60,7 +60,7 @@ impl ComposioClient {
         for round in 0..self.config.max_rounds {
             let tool_calls = match response["choices"][0]["message"]["tool_calls"].as_array() {
                 Some(tc) if !tc.is_empty() => tc.clone(),
-                _ => break, // no tool calls — done
+                _ => break, // no tool calls: done
             };
 
             info!(round, count = tool_calls.len(), "Composio tool-call round");

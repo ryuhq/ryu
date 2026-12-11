@@ -3,7 +3,7 @@
 // Whether the shell draws the compact agent rail in place of collapsed
 // navigation, plus the one side effect that makes narrow windows feel like a
 // messaging app: crossing below the compact breakpoint folds a docked sidebar
-// into the rail, and widening again restores it — but only when the fold was
+// into the rail, and widening again restores it, but only when the fold was
 // ours, so a sidebar the user closed on purpose stays closed.
 
 import { useSidebar } from "@ryu/ui/components/sidebar.tsx";

@@ -1,20 +1,20 @@
 //! SQLite-backed persistence for the kernel notification-delivery store.
 //!
-//! Four tables live in `~/.ryu/notify.db` — the shared notification-delivery
+//! Four tables live in `~/.ryu/notify.db`, the shared notification-delivery
 //! state that USED to live inside the monitors crate but is **kernel** (an
 //! adjudicated not-a-capability), so it stays compiled into Core and keeps
 //! serving `notifications_api`, `policy_alerts`, `workflow`, and `approvals`
 //! even after the monitor ENGINE moves out-of-process:
 //!
-//!   - `notifications` — the app-inbox feed: user-scoped pings a workflow (or any
+//!   - `notifications`: the app-inbox feed: user-scoped pings a workflow (or any
 //!     Core subsystem) pushes to a specific member. `ack_required` marks a HITL
 //!     notification whose ack resumes a suspended workflow run.
-//!   - `policy_alert_dedupe` — one row per gateway `dedupe_key`, with the last
+//!   - `policy_alert_dedupe`: one row per gateway `dedupe_key`, with the last
 //!     time it fired; a short cooldown debounces the same stamp re-read on every
 //!     tool-loop iteration so a single turn delivers a policy alert once.
-//!   - `alert_delivery` — a single JSON row holding the node-level fan-out
+//!   - `alert_delivery`: a single JSON row holding the node-level fan-out
 //!     channels + email recipients that policy alerts deliver to.
-//!   - `push_tokens` — Expo push tokens registered by mobile devices, so a
+//!   - `push_tokens`: Expo push tokens registered by mobile devices, so a
 //!     triggered alert / user notification can fan out to them, with the
 //!     locale each device registered so pushes are rendered in its language.
 //!
@@ -31,8 +31,8 @@
 //! stays owed; it never stops the store from opening. Writes fail closed when
 //! the master key is unavailable.
 //!
-//! Placement (Core vs Gateway): this stores *what was delivered to whom* — it
-//! opens delivery sockets, it does not decide policy — so it is Core kernel.
+//! Placement (Core vs Gateway): this stores *what was delivered to whom*, it
+//! opens delivery sockets, it does not decide policy, so it is Core kernel.
 
 use anyhow::{anyhow, Context, Result};
 use rusqlite::{params, Connection, OptionalExtension};

@@ -40,7 +40,6 @@ export function OnboardingSetupStep(props: OnboardingSetupStepProps) {
 				title="Set your local default"
 			>
 				<LanePicker
-					allowedAgentIds={props.allowedAgentIds}
 					busy={props.busy}
 					cloud={false}
 					error={props.laneSaveError}
@@ -115,7 +114,6 @@ export function OnboardingSetupStep(props: OnboardingSetupStepProps) {
 				title="Set your cloud default"
 			>
 				<LanePicker
-					allowedAgentIds={props.allowedAgentIds}
 					allowedProviderIds={props.allowedProviderIds}
 					busy={props.busy}
 					cloud

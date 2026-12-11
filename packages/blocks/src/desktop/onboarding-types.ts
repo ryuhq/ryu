@@ -1,21 +1,6 @@
 import type { GlyphValue } from "@ryu/ui/components/glyph.ts";
 import type { ReactNode } from "react";
 
-/** A detectable CLI agent as the picker needs it. Mirrors the container's
- *  `AgentCatalogEntry` (only the fields the view renders). */
-export interface OnboardingAgentOption {
-	description: string | null;
-	/** Whether the agent's CLI binary was found on PATH. */
-	detected: boolean | null;
-	id: string;
-	/** Install command shown when the agent is not found. */
-	installHint: string | null;
-	/** Brand logo node, resolved by the container (the shared block can't reach
-	 *  the desktop's `AgentCatalogLogo`). Rendered next to the name when present. */
-	logo?: ReactNode;
-	name: string;
-}
-
 /** An optional external skill collection offered during node onboarding. */
 export interface OnboardingSkillPackOption {
 	description: string;
@@ -42,13 +27,12 @@ export interface OnboardingLocalError {
 
 /** Which step of the wizard to render. `installing`/`starting`/`finishing`/
  *  `done` all share the same shell with an indeterminate (or full) progress
- *  bar; `agents`, `skills`, `features`, and `mic` are the interactive steps. */
+ *  bar; `skills`, `features`, and `mic` are the interactive steps. */
 export type OnboardingStep =
 	| "starting"
 	| "choose"
 	| "connect"
 	| "installing"
-	| "agents"
 	| "skills"
 	| "features"
 	| "mic"
@@ -60,16 +44,6 @@ export type OnboardingStep =
 export interface OnboardingViewProps {
 	/** Custom default-agent avatar selected earlier in this first-run flow. */
 	agentAvatarGlyph?: GlyphValue;
-	/** Agents found on the user's system (detected on PATH), shown under the
-	 *  "Found on your system" header on the `agents` step and pre-selected. */
-	agents?: OnboardingAgentOption[];
-	/** A retry of the agent lookup is in flight (the notice shows a busy Retry). */
-	agentsRetrying?: boolean;
-	/** The agent lookup FAILED (node unreachable, unauthorized, timed out), so
-	 *  the rows on screen are the curated fallback and nothing could be detected.
-	 *  Shows an inline notice with a Retry instead of hiding the step — a failed
-	 *  lookup degrades this step's content, it never removes the step. */
-	agentsUnavailable?: boolean;
 	/** The single feature shown on the current `features` step (one per step). */
 	currentFeature?: OnboardingFeatureOption;
 	/** 1-based position of the current feature step (e.g. 2 of 4). */
@@ -110,29 +84,24 @@ export interface OnboardingViewProps {
 	onChooseLocal?: () => void;
 	/** Pick the managed (Ryu Cloud) path on the `choose` step. */
 	onChooseManaged?: () => void;
-	/** Pick "connect to an existing node" on the `choose` step — opens the
+	/** Pick "connect to an existing node" on the `choose` step, opens the
 	 *  `connect` form rather than committing to anything. */
 	onChooseRemote?: () => void;
 	onClearAllSkillPacks?: () => void;
 	/** Submit the `connect` form: probe `url`, then adopt it as the active node.
 	 *  `token` is optional (a node with auth off accepts an empty one). */
 	onConnectRemote?: (url: string, token: string) => void;
-	onContinueAgents?: () => void;
 	onContinueMic?: () => void;
 	onContinueSkillPacks?: () => void;
 	/** Open the desktop-app download page (webapp, local unreachable). */
 	onDownloadDesktop?: () => void;
 	/** Keep the current feature on and advance to the next step. */
 	onEnableFeature?: () => void;
-	/** Re-run the agent lookup from the `agents` step's failure notice. */
-	onRetryAgents?: () => void;
 	onRetrySkillPacks?: () => void;
 	onSelectAllSkillPacks?: () => void;
-	onSkipAgents?: () => void;
 	/** Turn the current feature off (hides its sidebar section) and advance. */
 	onSkipFeature?: () => void;
 	onSkipMic?: () => void;
-	onToggleAgent?: (id: string) => void;
 	onToggleSkillPack?: (id: string) => void;
 	/** 0–100 progress for the auto-advancing steps, derived from the phase by the
 	 *  container. Drives the real Progress bar on starting/installing/finishing. */
@@ -141,8 +110,6 @@ export interface OnboardingViewProps {
 	remoteChecking?: boolean;
 	/** Why the last connect attempt failed, shown under the form. Null clears it. */
 	remoteError?: string | null;
-	/** Ids of the currently-selected agents. */
-	selected?: ReadonlySet<string>;
 	/** The optional skill collections currently selected for installation. */
 	selectedSkillPackIds?: ReadonlySet<string>;
 	/** Optional external skill collections available for this node. */
@@ -157,9 +124,6 @@ export interface OnboardingViewProps {
 	step: OnboardingStep;
 	/** Supporting line under the title (login-style PageHeader). */
 	subtitle?: string;
-	/** A curated set of popular agents the user can opt into, shown under the
-	 *  "Suggested" header on the `agents` step (not pre-selected). */
-	suggestedAgents?: OnboardingAgentOption[];
 	/** Main heading (login-style PageHeader title). On the auto-advancing
 	 *  `starting`/`installing`/`finishing` steps this is the rotating loading
 	 *  copy, swapped in place via TextSwap in the shell. */

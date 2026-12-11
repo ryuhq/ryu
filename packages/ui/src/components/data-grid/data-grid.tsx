@@ -177,7 +177,7 @@ export function DataGrid<TData>({
 			>
 				{/* `minWidth` is load-bearing, not cosmetic. The scroll container is a
 				    `grid`, so a rowgroup with no explicit width resolves against the
-				    container's CONTENT box rather than its scroll width — the header and
+				    container's CONTENT box rather than its scroll width, the header and
 				    the body then size themselves independently, and once the columns
 				    total wider than the viewport the two stop agreeing on where each
 				    column starts. That is the header/row misalignment. The add-row below

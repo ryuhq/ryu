@@ -42,7 +42,7 @@ export interface BtwOverlayProps {
 	mentionItems?: MentionItem[];
 	/** Ask another ephemeral side question from the shared composer. */
 	onAsk?: (question: string) => void;
-	/** Dismiss the overlay (the answer is discarded — never enters history). */
+	/** Dismiss the overlay (the answer is discarded, never enters history). */
 	onClose: () => void;
 	onComposerMenuSelect?: (item: ComposerMenuItem) => void;
 	/** Stop the client request while keeping the question available for retry. */

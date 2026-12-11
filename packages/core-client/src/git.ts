@@ -105,7 +105,7 @@ const NOT_REPO: GitStatus = {
 
 /**
  * Fetch git status for `cwd` from Core. Returns `{is_repo:false}` when the
- * folder is not a git repo or when Core is unreachable — callers should treat
+ * folder is not a git repo or when Core is unreachable, callers should treat
  * any non-repo result as "hide the header" rather than an error.
  */
 export async function fetchGitStatus(
@@ -276,7 +276,7 @@ export type ApplyResult = ApplySuccess | ConflictError;
 /**
  * Apply a completed run's changes: commit + merge into base (mode='merge') or
  * commit + push + open a PR (mode='pr'). Returns a conflict error (HTTP 409)
- * when the merge cannot complete cleanly — the worktree is still cleaned up.
+ * when the merge cannot complete cleanly, the worktree is still cleaned up.
  */
 export async function applyWorktree(
 	target: ApiTarget,

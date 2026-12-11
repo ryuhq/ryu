@@ -9,7 +9,7 @@ import { motion, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 /**
- * NumberTicker — a slot-machine number animation in the spirit of
+ * NumberTicker: a slot-machine number animation in the spirit of
  * beui.dev/components/motion/number. Each digit lives in its own vertical
  * column of 0-9 that springs into place; on first view the columns roll up from
  * zero with a staggered entry, and on value changes the digits spin to their
@@ -18,7 +18,7 @@ import { useEffect, useRef, useState } from "react";
  */
 interface NumberTickerProps {
 	/**
-	 * Apply a motion-blur on the roll-in. Default false — the blur can read as
+	 * Apply a motion-blur on the roll-in. Default false, the blur can read as
 	 * the digits floating out of baseline alignment with a prefix like "$".
 	 */
 	blur?: boolean;

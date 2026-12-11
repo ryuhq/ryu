@@ -221,7 +221,7 @@ function BouncyAccordionRow({
 							className={cn(
 								"min-w-0 flex-1 text-foreground text-sm",
 								appearance === "faq" &&
-									"type-comfortable font-medium leading-6",
+									"text-comfortable font-medium leading-6",
 								classNames?.title
 							)}
 						>
@@ -271,9 +271,9 @@ function BouncyAccordionRow({
 					>
 						<div
 							className={cn(
-								"type-comfortable text-muted-foreground leading-6",
+								"text-comfortable text-muted-foreground leading-6",
 								appearance === "faq" &&
-									"type-comfortable px-1 text-muted-foreground",
+									"text-comfortable px-1 text-muted-foreground",
 								classNames?.description
 							)}
 						>

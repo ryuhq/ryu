@@ -113,7 +113,7 @@ impl McpRegistry {
             .unwrap_or_default();
         // An app id's action segment is plugin-chosen and can look benign while
         // its manifest-fixed alias target is risky (`gmail.send_email`), so the
-        // gate must classify the RESOLVED target — plugin naming must not launder
+        // gate must classify the RESOLVED target, plugin naming must not launder
         // a risky call past `smart`. Native app-tool ids must use the same path:
         // their manifest metadata is just as authoritative as an `app.` id's.
         let (gate_id, action_needs_approval) = self.approval_target_for_tool(tool_id).await;
@@ -225,7 +225,7 @@ impl McpRegistry {
         // An approval is a promise that approving makes the action happen. A
         // `skills.<slug>` CATALOG id cannot keep that promise: it is a discovery
         // row merged into `tool_search`, never a function, and every path to it
-        // ends in `skills_tool::dispatch`'s fallthrough refusal — including the
+        // ends in `skills_tool::dispatch`'s fallthrough refusal, including the
         // approval engine's own re-run through `call_tool_with_identity_no_gate`.
         // So gating one queues a pending item in the user's inbox whose only
         // possible outcome is the same error the model would have received
@@ -233,7 +233,7 @@ impl McpRegistry {
         //
         // It is reachable with ordinary skill names, not adversarial ones:
         // `approvals::policy::classify_risk` substring-matches the action segment
-        // (the part after the last `.` — for `skills.deploy-to-staging` that is
+        // (the part after the last `.`, for `skills.deploy-to-staging` that is
         // the whole slug) against RISKY_PATTERNS, so `deploy-to-staging`,
         // `send-weekly-digest` and `delete-stale-branches` all classify risky under
         // the default `smart` mode; under `manual` every slug queues. Newly
@@ -242,9 +242,9 @@ impl McpRegistry {
         //
         // Skipping the gate here is not a privilege grant: it removes the approval
         // for a call that had no privilege to begin with, and the refusal below is
-        // unchanged. Everything after this block — plugin PreToolUse hooks, the
+        // unchanged. Everything after this block, plugin PreToolUse hooks, the
         // identity consult, the TOOL-allowlist check inside `no_gate`, the
-        // skills-unavailable envelope — still runs in the same order for these ids,
+        // skills-unavailable envelope, still runs in the same order for these ids,
         // so an agent whose tool allowlist excludes the `skills` server still gets
         // "not in this agent's allowlist" rather than the refusal, exactly as before.
         //
@@ -252,7 +252,7 @@ impl McpRegistry {
         // approving one still lands in the dispatch fallthrough and still returns
         // the refusal. This stops new ones being created; it does not migrate old.
         //
-        // (Independent of the `?agent=` skill scoping on the SEARCH path — that is
+        // (Independent of the `?agent=` skill scoping on the SEARCH path, that is
         // which skill rows a plane may see; this is what happens when a model calls
         // one. Same ids, different mechanisms.)
         if approval_gate_applies(&gate_id) {

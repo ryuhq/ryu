@@ -139,7 +139,7 @@ pub(super) async fn fit_openai_history(
     }
 
     // The ring's denominator and the reply reservation, when an app-level budget
-    // is configured. Left at 0 (unknown) otherwise — the panel then reports
+    // is configured. Left at 0 (unknown) otherwise, the panel then reports
     // attribution without a percentage rather than inventing a window.
     if let Some(cfg) = ctx_window {
         breakdown.set_window(cfg.max_tokens);
@@ -150,7 +150,7 @@ pub(super) async fn fit_openai_history(
     // final (post-trim) and the remaining layers are still separate values. The
     // ACP arm finishes its own further down, because its skills block and style
     // are folded in there. `mem::take` rather than a move so the ACP arm still
-    // owns the builder — a conditional move would not compile.
+    // owns the builder, a conditional move would not compile.
     //
     // Tool definitions are NOT charged on this plane: the governed chat tool loop
     // is permanently off (`chat_tools_enabled = false`), so no tool schema is sent.

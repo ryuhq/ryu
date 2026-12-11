@@ -114,14 +114,16 @@ function MenuFooterLink({ href, label }: { href: string; label: string }) {
 }
 
 function PrimaryProductLinks({
+	cloudPageLive,
 	hiddenProductIds,
 }: {
+	cloudPageLive: boolean;
 	hiddenProductIds: readonly string[];
 }) {
 	return (
 		<div className="w-max p-2">
 			<div className="grid auto-cols-[minmax(9rem,max-content)] grid-flow-col gap-x-12">
-				{productMenuGroupsFor(hiddenProductIds).map((group) => (
+				{productMenuGroupsFor(hiddenProductIds, cloudPageLive).map((group) => (
 					<ProductLinkGroup group={group} key={group.title} />
 				))}
 				<ProductLinkGroup group={FEATURE_NAV_GROUP} />
@@ -138,9 +140,12 @@ function PrimaryProductLinks({
 }
 
 export function ProductsMenu({
+	cloudPageLive = false,
 	hiddenProductIds,
 	pathname,
 }: {
+	/** Cloud links to /cloud, live once `cloud.nodes` is on (cloud-route.ts). */
+	cloudPageLive?: boolean;
 	hiddenProductIds: readonly string[];
 	pathname: string;
 }) {
@@ -155,7 +160,10 @@ export function ProductsMenu({
 				{productsLabel}
 			</MotionNavigationMenuTrigger>
 			<MotionNavigationMenuContent highlightClassName={MENU_PILL_CLASS}>
-				<PrimaryProductLinks hiddenProductIds={hiddenProductIds} />
+				<PrimaryProductLinks
+					cloudPageLive={cloudPageLive}
+					hiddenProductIds={hiddenProductIds}
+				/>
 			</MotionNavigationMenuContent>
 		</>
 	);

@@ -4,7 +4,7 @@
 // Developer Mode, which unlocks debug-in-prod tools: the Agentation visual
 // annotation toolbar, a console-output ring buffer on the crash screen, one-click
 // diagnostics export, and a live view of the captured console. All toggles and
-// actions are gated behind the master switch — flipping it off hides everything
+// actions are gated behind the master switch, flipping it off hides everything
 // immediately.
 
 import { useLiteralMessages } from "@ryu/i18n/react";
@@ -37,7 +37,7 @@ export function DeveloperTab() {
 	const [consoleActive, setConsoleActive] = useState(isConsoleCaptureActive);
 	const activeNode = useActiveNode();
 	// Prerelease-only daily wipe. `supported` is decided in Rust from the running
-	// build's PROFILE, never from the release-channel preference — that one is a
+	// build's PROFILE, never from the release-channel preference, that one is a
 	// user-settable updater feed, and a stable user pointing it at "Canary" must
 	// not be offered a delete of their real data folder.
 	const midnightWipe = useMidnightWipe();

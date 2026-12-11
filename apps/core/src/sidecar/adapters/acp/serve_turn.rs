@@ -72,7 +72,7 @@ pub(super) async fn admit_turn(
     // long-running / long-idle chat doesn't die when an access token
     // expired since the last turn. Scoped to the managed Pi's own
     // isolated auth.json (never the user's CLI creds) and strictly
-    // best-effort — failures are logged inside and never block the
+    // best-effort, failures are logged inside and never block the
     // turn. Cheap when nothing is near expiry (a plain file read).
     if is_managed_pi {
         if let Some(captured) = captured_pi_account.as_ref() {

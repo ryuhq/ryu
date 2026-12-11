@@ -60,7 +60,7 @@ export function useMessageListFollow({
 	// Which user message is currently in inline-edit mode (null = none).
 	const [editingId, setEditingId] = useState<string | null>(null);
 	const [isMounted, setIsMounted] = useState(false);
-	// Whether the reader is at the live edge of the transcript — driven by the
+	// Whether the reader is at the live edge of the transcript, driven by the
 	// beUI scroller's `onFollowChange`. `false` is when the scroll-to-end button
 	// appears.
 	const [following, setFollowing] = useState(true);

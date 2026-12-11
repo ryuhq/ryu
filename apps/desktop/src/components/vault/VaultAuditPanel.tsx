@@ -109,7 +109,7 @@ export function VaultAuditPanel({ target }: { target: ApiTarget }) {
 					{vaultErrorMessage(verifyMutation.error, "Could not verify.", tl)}
 				</p>
 			) : null}
-			<SettingsCard className="divide-y p-0">
+			<SettingsCard className="p-0">
 				{auditQuery.isLoading ? (
 					<SkeletonRows inset="panel" rows={4} />
 				) : auditQuery.error ? (
@@ -121,7 +121,7 @@ export function VaultAuditPanel({ target }: { target: ApiTarget }) {
 						)}
 					</p>
 				) : auditQuery.data?.events.length ? (
-					<ul className="divide-y">
+					<ul className="flex flex-col py-1.5">
 						{auditQuery.data.events.map((event) => (
 							<li
 								className="flex items-start justify-between gap-4 px-4 py-3"
@@ -129,7 +129,7 @@ export function VaultAuditPanel({ target }: { target: ApiTarget }) {
 							>
 								<div className="min-w-0">
 									<p className="flex flex-wrap items-center gap-2 text-sm">
-										<code className="font-mono">{event.action}</code>
+										<code className="font-sans">{event.action}</code>
 										{event.outcome === "ok" ? null : (
 											<Badge variant="destructive">{event.outcome}</Badge>
 										)}

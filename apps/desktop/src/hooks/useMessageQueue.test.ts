@@ -3,7 +3,7 @@
 // It is the rule the "messages queue forever after a turn errors" trap lived
 // in: `useChat` parks at `"error"` and never walks back to `"ready"`, so a
 // drain that waited for a ready-transition stranded every message typed after a
-// failure — with a "send now" button whose `stop()` had nothing to stop. The
+// failure, with a "send now" button whose `stop()` had nothing to stop. The
 // hook itself needs React; this predicate does not, so the rule that decides
 // whether a turn is dispatched is covered here directly.
 

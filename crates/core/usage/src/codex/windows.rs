@@ -106,7 +106,7 @@ pub(super) fn classified_window(
 }
 
 /// The meter a window's reported duration identifies, or `None` when it reports
-/// no duration (or an unfamiliar one — a future window length must not silently
+/// no duration (or an unfamiliar one, a future window length must not silently
 /// masquerade as Session or Weekly).
 pub(super) fn exact_kind(window: Option<&serde_json::Value>) -> Option<WindowKind> {
     match window_seconds(window)? {
@@ -161,7 +161,7 @@ pub(super) fn spark_windows(
     };
     // The entry names the model it limits ("GPT-5.3-Codex-Spark"); carry that so a
     // client can attach these two windows to that model's row. Fall back to the
-    // meter label when the entry names it in neither field — better a coarse model
+    // meter label when the entry names it in neither field, better a coarse model
     // name than losing the scoping.
     let model = ["limit_name", "metered_feature"]
         .iter()
@@ -184,7 +184,7 @@ pub(super) fn spark_windows(
     .collect()
 }
 
-/// True when an `additional_rate_limits` entry is the Spark limit — matched on
+/// True when an `additional_rate_limits` entry is the Spark limit, matched on
 /// either `limit_name` ("GPT-5.3-Codex-Spark") or `metered_feature`,
 /// case-insensitively, so a wording change on either field still resolves it.
 pub(super) fn is_spark_entry(entry: &serde_json::Value) -> bool {
@@ -234,7 +234,7 @@ pub(super) fn available_count(source: &serde_json::Value) -> Option<f64> {
 /// Every still-available credit's `expires_at`, soonest-first.
 ///
 /// `status` is optional upstream, so a credit is kept when it's explicitly
-/// `"available"` *or* carries no status at all — only an explicitly non-available
+/// `"available"` *or* carries no status at all, only an explicitly non-available
 /// state (`"consumed"` / `"expired"`) is dropped. Filtering hard on
 /// `== "available"` would blank the whole expiry list for responses that omit
 /// status even though `available_count` reported credits.

@@ -10,7 +10,7 @@
 // Selected registry evaluators ride the `evaluators` array; custom Code
 // evaluators are split into `code_evaluators` (Core runs them locally). Run
 // history reuses `fetchGatewayAudit`. Both are gateway concerns (measurement),
-// so nothing here re-implements policy — it only displays it.
+// so nothing here re-implements policy, it only displays it.
 
 import {
 	AgentEvalsView as AgentEvalsViewBlock,

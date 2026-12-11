@@ -144,7 +144,7 @@ export function InputBarInfoStrip({
 								: "composer-info-dismiss"
 						}
 						aria-label="Close"
-						className="size-6 shrink-0"
+						className="size-7 shrink-0 rounded-lg"
 						onClick={handleInfoBarClose}
 						size="icon"
 						type="button"
@@ -152,9 +152,8 @@ export function InputBarInfoStrip({
 					>
 						<HugeiconsIcon
 							aria-hidden="true"
-							className="h-3.5 w-3.5"
+							className="size-4"
 							icon={Cancel01Icon}
-							strokeWidth={2}
 						/>
 					</Button>
 				)}

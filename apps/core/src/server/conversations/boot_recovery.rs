@@ -20,8 +20,8 @@ impl ConversationStore {
     ///     owner out of their own chats whenever the control plane is unreachable
     ///     and their JWT cannot be minted. The marker is NOT written, so this reruns
     ///     (and does the real work) if the node later joins an org.
-    ///   - **Node ORG-BOUND**: attribute every untenanted row to the LOCAL OWNER —
-    ///     the signed-in account in the vault — because those chats were had by
+    ///   - **Node ORG-BOUND**: attribute every untenanted row to the LOCAL OWNER,
+    ///     the signed-in account in the vault, because those chats were had by
     ///     whoever was sitting at this node before it was shared. Idempotent via the
     ///     `conv_meta` marker.
     ///   - **Node ORG-BOUND with no local account**: there is nobody to attribute
@@ -90,8 +90,8 @@ impl ConversationStore {
     /// Close the books, at boot, on turns this node died in the middle of.
     ///
     /// A turn's status is written by the streaming loop at exactly two terminal
-    /// points (`completed` / `failed`), so a process that is killed mid-stream —
-    /// crash, force-quit, OOM, power loss — leaves the conversation parked at
+    /// points (`completed` / `failed`), so a process that is killed mid-stream,
+    /// crash, force-quit, OOM, power loss, leaves the conversation parked at
     /// `running` forever and its assistant row holding only what had been flushed.
     /// Nothing downstream can tell that row apart from a finished answer that just
     /// happens to stop mid-sentence. At startup a `running` row means its producer

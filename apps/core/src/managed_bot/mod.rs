@@ -1,9 +1,9 @@
-//! Managed-bot pairing — how a Telegram child bot's token reaches THIS node
+//! Managed-bot pairing: how a Telegram child bot's token reaches THIS node
 //! without the user ever opening @BotFather.
 //!
 //! Telegram Bot API 9.6 ("managed bots") lets a *manager* bot create bots owned by
-//! a user. Every 9.6 surface — `can_manage_bots`, `request_managed_bot`,
-//! `Update.managed_bot`, `getManagedBotToken` — lands on the MANAGER, which for Ryu
+//! a user. Every 9.6 surface, `can_manage_bots`, `request_managed_bot`,
+//! `Update.managed_bot`, `getManagedBotToken`, lands on the MANAGER, which for Ryu
 //! is the hosted `apps/cloud-bot` service, not this node and not the child bot. The
 //! child bot is served by the EXISTING, untouched Rust adapter
 //! (`crates/gateway/channels/src/telegram.rs`), which only ever wants one thing:
@@ -11,7 +11,7 @@
 //! token arrives**, and this module is the node's half of it:
 //!
 //! 1. `POST {manager}/managed-bot/pair` mints a `(nonce, claim_secret)` pair.
-//!    The nonce is PUBLIC — it rides a deep link and a QR the user may put on
+//!    The nonce is PUBLIC, it rides a deep link and a QR the user may put on
 //!    screen. The claim_secret NEVER leaves the node and is required to claim, so a
 //!    shoulder-surfed nonce alone yields nothing.
 //! 2. The user opens the deep link, presses Start, taps the `request_managed_bot`
@@ -20,7 +20,7 @@
 //!    claim_secret as a bearer until it answers `ready`, then writes the token into
 //!    the SAME place a hand-pasted token goes.
 //!
-//! **Placement.** Core owns no channel-config storage — the channel bot config
+//! **Placement.** Core owns no channel-config storage, the channel bot config
 //! lives in the control plane (`packages/api` → Mongo `channelConfig`, secrets
 //! sealed per value). This module therefore *drives* the existing write path
 //! (`POST /api/channels`, `PATCH /api/channels/:id`) as an HTTP client with the
@@ -32,7 +32,7 @@
 //!
 //! **Secret hygiene.** A bot token is a full credential and the claim_secret is the
 //! only thing standing between a public nonce and that credential. Both are wrapped
-//! in [`Secret`], which has a redacting `Debug` and — on purpose — no `Serialize`
+//! in [`Secret`], which has a redacting `Debug` and (on purpose) no `Serialize`
 //! and no `Display`: a secret cannot reach a response body, a log line or the
 //! OpenAPI schema by accident, only through an explicit [`Secret::expose`] at the
 //! two call sites that must send it. Manager responses are never echoed into an
@@ -103,7 +103,7 @@ impl Secret {
 
     /// The raw value. Every call site is a place where the secret leaves the
     /// process on purpose (an `Authorization` header, or the `secrets` map written
-    /// to the control plane) — there should never be a third kind.
+    /// to the control plane), there should never be a third kind.
     pub fn expose(&self) -> &str {
         &self.0
     }
@@ -167,7 +167,7 @@ pub struct ManagedBot {
 
 /// What the desktop shows a human before a managed token becomes their bot.
 ///
-/// Public identifiers only — the token never leaves the node, so this is the whole
+/// Public identifiers only: the token never leaves the node, so this is the whole
 /// basis for the decision. `owner_telegram_user_id` is the load-bearing field: the
 /// manager binds a pairing to whoever opens the deep link first, so an owner that is
 /// not the account the person at this desktop just used means the pairing was taken
@@ -194,10 +194,10 @@ impl ConfirmationView {
 pub enum ClaimStatus {
     /// The user has not created the bot yet. Keep polling.
     Pending,
-    /// The token is ready — returned exactly ONCE by the manager.
+    /// The token is ready, returned exactly ONCE by the manager.
     Ready(Box<ManagedBot>),
     /// The one-shot claim was already spent. NOT an expiry: the managed-bot record
-    /// survives a claim, so the token is still reachable through `refresh` — which
+    /// survives a claim, so the token is still reachable through `refresh`, which
     /// is the only way to recover a claim whose HTTP response was lost in flight.
     AlreadyClaimed,
     /// Unknown or expired nonce (HTTP 404). Terminal: stop polling.

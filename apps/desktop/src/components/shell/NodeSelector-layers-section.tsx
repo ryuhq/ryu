@@ -36,9 +36,9 @@ import { WebSearchAccessMenu } from "./WebSearchAccessMenu.tsx";
  * (override > sole provider > declared default > lowest id).
  *
  * Deliberately unlike the Engines block:
- *   - no `available` list — the read model already reports only ENABLED apps,
+ *   - no `available` list: the read model already reports only ENABLED apps,
  *     and installing a provider is the Store's job, not the dropdown's;
- *   - no `running` dot — a binding is a preference with no process behind it,
+ *   - no `running` dot, a binding is a preference with no process behind it,
  *     and a grey dot on something that cannot run reads as broken;
  *   - non-selectable capabilities are absent entirely (the hook drops them):
  *     Core will not auto-pick between them, so a picker would be a lie.
@@ -59,7 +59,7 @@ export function LayersSection({
 	} = useCapabilityLayers(target, enabled);
 	const rows = orderCapabilityLayers(layers);
 	// Hoisted out of `TunnelLayer` so the block knows whether it has ANY row
-	// before drawing its header — a Core with no mesh plane and no capability
+	// before drawing its header, a Core with no mesh plane and no capability
 	// providers must render nothing, not a "Toolkits" heading over emptiness.
 	const tunnel = useTunnel(target);
 
@@ -93,7 +93,7 @@ export function LayersSection({
 		// Re-clicking the row that is ALREADY serving the capability is a no-op, the
 		// same way re-picking Chat is. Writing here would turn
 		// Core's auto-pick into an explicit pin with no visible change and no way
-		// back — the dropdown has no "Auto" row to undo it with.
+		// back, the dropdown has no "Auto" row to undo it with.
 		if (provider.id === entry.bound) {
 			return;
 		}
@@ -155,15 +155,15 @@ export function LayersSection({
 							detail: providerDetail(provider, entry.providers),
 							// A provider that serves NOTHING is shown but NOT selectable.
 							// Selecting one resolves the capability to it and then finds
-							// nothing to serve, so every tool in the layer disappears —
+							// nothing to serve, so every tool in the layer disappears,
 							// silently, with no error anywhere. Better to say why it
 							// cannot be picked than to let the layer go dark.
 							//
 							// "Serves nothing" is `canServe`, not `!servesVerbs`: verbs are
 							// one of two serving surfaces, and gating on them alone marked
 							// every route-backed provider dead. `document.parse` is served
-							// entirely by route, so all five of its parsers — including the
-							// bound default — rendered disabled with "serves no verbs yet"
+							// entirely by route, so all five of its parsers, including the
+							// bound default, rendered disabled with "serves no verbs yet"
 							// while parsing worked fine, and the layer could not be swapped
 							// from here at all.
 							disabled: !canServe(provider),
@@ -182,7 +182,7 @@ export function LayersSection({
 					selectionMode="swap"
 					// No version badge. The only version available here is the
 					// CAPABILITY CONTRACT version from `provides[].version`, which every
-					// manifest in the repo declares as "1.0.0" — so every row would badge
+					// manifest in the repo declares as "1.0.0", so every row would badge
 					// an identical, information-free "v1.0.0" in the same slot where the
 					// engine rows above show a real build. The provider app's own version
 					// would be meaningful, but the read model does not carry it.

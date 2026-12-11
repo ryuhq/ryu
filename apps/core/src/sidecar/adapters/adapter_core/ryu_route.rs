@@ -21,7 +21,7 @@ pub(crate) fn ryu_agent_route_with_user_jwt(
         return None;
     }
     // Prefer Core's own managed Pi binary (~/.ryu/bin/pi). This is a separate
-    // install from any Pi the user has on PATH — same relationship as OpenClaw to Pi.
+    // install from any Pi the user has on PATH, same relationship as OpenClaw to Pi.
     if let Some(cmd) = acp::ryu_pi_acp_cmd_for_agent(
         user_jwt,
         Some(agent_id),
@@ -42,7 +42,7 @@ pub(crate) fn ryu_agent_route_with_user_jwt(
         if let acp::AgentTransport::Acp { ref spawn_cmd } = pi_entry.transport {
             // Same config invariants the managed-binary path enforces (valid
             // zero-key defaultModel + Pi-side skills off + gateway models.json
-            // pin) — this fallback Pi reads the same isolated config dir.
+            // pin), this fallback Pi reads the same isolated config dir.
             if let Err(e) = crate::pi_config::ensure_managed_defaults() {
                 tracing::error!(error = %e, "ryu fallback: refusing stale managed Pi configuration");
                 return None;
@@ -126,6 +126,6 @@ pub(crate) fn ryu_agent_route_with_user_jwt(
         }
     }
 
-    // No Pi available at all — fall back to the plain-LLM default.
+    // No Pi available at all, fall back to the plain-LLM default.
     Some(default_agent_route(provider_reg))
 }

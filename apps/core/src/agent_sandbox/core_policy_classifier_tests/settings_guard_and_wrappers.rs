@@ -36,7 +36,8 @@ fn custom_codex_commands_admitted_by_the_settings_guard_take_the_runner() {
             panic!("custom Codex command must stay a stdio launch");
         };
         let codex = is_codex_stdio(&stdio);
-        let stdio = crate::sidecar::adapters::acp_direct_spawn::resolve_direct_stdio(stdio);
+        let stdio =
+            crate::sidecar::adapters::acp_direct_spawn::resolve_direct_stdio(stdio).unwrap();
         let confined = confine_classified_codex_stdio(stdio, codex).unwrap();
         assert_eq!(
             confined.command,

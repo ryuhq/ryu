@@ -3,20 +3,20 @@
 //! One impl lives here, behind the [`CredentialSource`] trait and dispatched
 //! through the [`super::CredentialBackend`] enum:
 //!
-//! - [`ManualImport`] — the **default** and the only capture backend: the user
+//! - [`ManualImport`]: the **default** and the only capture backend: the user
 //!   pastes a cookie/token, Core seals it via the Unit 0 cipher, and the
-//!   connection is `AUTHENTICATED`. No hosted page, no live re-fetch — the creds
+//!   connection is `AUTHENTICATED`. No hosted page, no live re-fetch, the creds
 //!   live in the vault.
 //!
 //! Two backends that used to be registered here are gone, for the same reason:
 //! a backend whose methods cannot really run must not be *selectable*, because a
 //! caller then picks it and only discovers at login time that it errors.
 //!
-//! - **`browser-tool`** — a browser-session capture source needs a browser
+//! - **`browser-tool`**: a browser-session capture source needs a browser
 //!   engine / CDP / cookie jar, and Core ships none (`ghost` is AX-tree + input
-//!   + screenshot, `shadow` is screen/audio capture + OCR — neither exposes
+//!   + screenshot, `shadow` is screen/audio capture + OCR, neither exposes
 //!   browser storage). Every method returned `NotImplemented`.
-//! - **`composio`** — a *dead vault backend*, not a dead integration. Composio
+//! - **`composio`**: a *dead vault backend*, not a dead integration. Composio
 //!   connects an account **on first tool execution** and keeps the secret
 //!   **server-side**, so there is no blob for the vault to seal, re-fetch, or
 //!   health-check: `begin_login` / `import` / `fetch_state` could only ever
@@ -35,7 +35,7 @@
 //! real capture backend would take.
 //!
 //! Per `CLAUDE.md` "nothing hardcoded": the trait is the swap point and the
-//! backend is selected per domain through the registry — no domain is
+//! backend is selected per domain through the registry, no domain is
 //! special-cased and no backend is wired in inline.
 
 use anyhow::{Context, Result};
@@ -46,7 +46,7 @@ use ryu_crypto::global_cipher;
 
 /// The default backend: user-provided credential state, sealed at rest.
 ///
-/// The login flow is [`LoginKind::Manual`] — there is no hosted page; the user
+/// The login flow is [`LoginKind::Manual`], there is no hosted page; the user
 /// completes login out-of-band and hands Core the resulting cookie/token, which
 /// [`ManualImport::import`] seals. There is no live re-fetch, so
 /// [`ManualImport::fetch_state`] reads the already-sealed state from the vault.

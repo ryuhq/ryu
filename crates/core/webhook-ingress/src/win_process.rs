@@ -3,7 +3,7 @@
 //! Copied verbatim from `apps/core/src/win_process.rs` (a 40-LoC pure
 //! `#[cfg(windows)]` utility). A `Command`-builder extension trait is the wrong
 //! shape to invert through the async host, and it has no shared crate home, so a
-//! small UTIL duplication is the right call — see the extraction adjudication.
+//! small UTIL duplication is the right call, see the extraction adjudication.
 //!
 //! Call `.no_window()` on any `std`/`tokio` `Command` before `spawn()`/`output()`.
 

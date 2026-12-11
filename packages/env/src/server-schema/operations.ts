@@ -7,7 +7,7 @@ export const operationsServerEnv = {
 	// @ryu/mail. This is the brand site, NOT the app (FRONTEND_URL).
 	RYU_BRAND_URL: z.string().optional(),
 	// Cloudflare DNS provisioning for per-tenant mail subdomains
-	// (`<slug>.<RYU_MAIL_DOMAIN>` — deliverability isolation). Both optional:
+	// (`<slug>.<RYU_MAIL_DOMAIN>`, deliverability isolation). Both optional:
 	// absent ⇒ subdomain provisioning is off and inboxes stay on the base
 	// domain (@ryu/mail's isCloudflareConfigured() gates it). The token needs
 	// DNS-edit scope on the zone that owns RYU_MAIL_DOMAIN.
@@ -47,7 +47,7 @@ export const operationsServerEnv = {
 	// emails). Optional: unset denies everyone (see marketplace.ts).
 	RYU_MARKETPLACE_ADMIN_EMAILS: z.string().optional(),
 	// Catalog / marketplace federation upstreams (packages/api federation.ts).
-	// All optional — each falls back to the live public default.
+	// All optional: each falls back to the live public default.
 	RYU_HF_API_URL: z.string().optional(),
 	RYU_HF_HOST: z.string().optional(),
 	SKILLS_SH_API_URL: z.string().optional(),
@@ -63,18 +63,18 @@ export const operationsServerEnv = {
 	// simulate is allowed ONLY in non-production (NODE_ENV !== "production");
 	// "true"/"1" force-enables it (e.g. a prod-like staging that must never touch
 	// Hetzner); "false"/"0" force-disables it (fail closed even in dev). It never
-	// enables LIVE infra — that is RYU_HETZNER_LIVE + HCLOUD_TOKEN. In real
+	// enables LIVE infra, that is RYU_HETZNER_LIVE + HCLOUD_TOKEN. In real
 	// production leave this unset so an unarmed deploy fails closed instead of
 	// fabricating a node that does not exist.
 	RYU_CLOUD_SIMULATE: z.string().optional(),
 	// ADDITIONAL destroy gate. Live server DESTROY is the scariest automated
 	// action (a webhook replay could delete a node with user data), so it is
-	// NEVER wired to fire on its own — the live-delete seam is hardcoded off in
+	// NEVER wired to fire on its own, the live-delete seam is hardcoded off in
 	// code. This flag exists as the documented, human-set confirmation input
 	// for that seam; on its own it does nothing. Default OFF.
 	RYU_HETZNER_DESTROY_CONFIRM: z.string().optional(),
 	// Hetzner Cloud API token, read from the CONTROL-PLANE HOST env only (never
-	// the vault — the vault serves provider keys to the fleet, this is Ryu's
+	// the vault, the vault serves provider keys to the fleet, this is Ryu's
 	// own infra credential). Optional: absent ⇒ live provisioning cannot run
 	// even if RYU_HETZNER_LIVE is set (the router logs and no-ops).
 	HCLOUD_TOKEN: z.string().optional(),

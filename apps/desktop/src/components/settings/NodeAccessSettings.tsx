@@ -36,8 +36,8 @@ import { rotatedTokenDescription } from "./NodeAccessSettings-rotate-toast.ts";
  * Core mints a node-admittance token on first boot, so the local API is
  * authenticated by default rather than open to every process on the machine.
  * Surfaces that run as their own process read that token off disk. Two classes
- * cannot — a browser page (the hosted webapp, the extension) and a desktop on
- * ANOTHER machine — so they pair with a device code that a human approves here.
+ * cannot, a browser page (the hosted webapp, the extension) and a desktop on
+ * ANOTHER machine, so they pair with a device code that a human approves here.
  *
  * This panel is that approval surface, plus the token itself for the cases where
  * copying it by hand is the right answer (a headless node reached over SSH).
@@ -51,7 +51,7 @@ const PENDING_POLL_MS = 3000;
 /**
  * Whether this build is running inside Tauri (the desktop shell) rather than a
  * plain browser tab. The webapp ships the SAME UI through Tauri API shims, so the
- * distinction cannot come from the bundle — only from the host.
+ * distinction cannot come from the bundle, only from the host.
  *
  * It decides which half of this panel is useful: a desktop reads the node token
  * off local disk and APPROVES other devices; a browser tab can do neither, so it
@@ -248,7 +248,7 @@ export function NodeAccessSettings() {
 			// this hits the browser shim; in the desktop shell the command does not
 			// exist, but that branch is unreachable there (`inBrowser` is false).
 			// `onCode` is a live callback rather than JSON because the shim runs
-			// in-process — there is no IPC boundary to serialize across.
+			// in-process, there is no IPC boundary to serialize across.
 			const paired = await invoke<boolean>("pair_local_node", {
 				name: node.name,
 				onCode: (code: string) => setPairingCode(code),

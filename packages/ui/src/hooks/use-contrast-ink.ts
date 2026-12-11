@@ -10,7 +10,7 @@
 // candidate has the larger luminance gap from the surface.
 //
 // The values are read from `getComputedStyle(document.documentElement)` because
-// `applyVariant` writes the active preset as INLINE styles on `<html>` — the
+// `applyVariant` writes the active preset as INLINE styles on `<html>`, the
 // stylesheet is not the source of truth at runtime. Same reason for the
 // observer: a preset switch is an attribute mutation on that element, with no
 // React render to hang the recompute off.
@@ -23,7 +23,7 @@ function resolve(el: HTMLElement, name: string): string | null {
 }
 
 /**
- * Returns a CSS colour value — `var(--foreground)` or `var(--background)` —
+ * Returns a CSS colour value, `var(--foreground)` or `var(--background)`,
  * for text/icons drawn on top of `surfaceVar`.
  *
  * Falls back to `--primary-foreground` (SSR, or a colour we cannot parse) so

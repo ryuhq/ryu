@@ -5,14 +5,14 @@
 // `GET /api/plugins/contributions`) into a typed shape the desktop can render.
 //
 // Core stores each field as an untyped `serde_json::Value` and never validates
-// its inner shape — so this parser is deliberately defensive: unknown field
+// its inner shape, so this parser is deliberately defensive: unknown field
 // `type`s fall back to a plain text input, missing labels fall back to the pref
 // key, and malformed entries are dropped rather than throwing. Each tab record
 // arrives tagged with a `plugin` id (added by the contributions handler) so we
 // can group tabs back under the plugin that owns them.
 //
 // Every field binds to a single preference key (`pref_key`), read/written
-// through Core's generic KV store (`GET/PUT /api/preferences/:key`) — the same
+// through Core's generic KV store (`GET/PUT /api/preferences/:key`), the same
 // substrate the advisor/double-check/goal built-ins already use. Values are
 // stored as bare strings (booleans as `"true"`/`"false"`), matching the
 // existing preference conventions in `lib/api/preferences.ts`.
@@ -56,7 +56,7 @@ export interface PluginSettingsField {
 	prefKey: string;
 	/**
 	 * Granularity for a `number` field's stepper. NOT declared in the Rust
-	 * `SettingsFieldContribution` — it survives only because `settings_tabs`
+	 * `SettingsFieldContribution`, it survives only because `settings_tabs`
 	 * forwards the manifest's verbatim JSON, so a manifest that carries one is
 	 * honoured and one that doesn't falls back to the browser's default step.
 	 */
@@ -67,11 +67,11 @@ export interface PluginSettingsField {
 
 /**
  * Which settings dialog a tab belongs in.
- * - `"node"` — affects the whole node/gateway (shared by every user on it); rendered
+ * - `"node"`: affects the whole node/gateway (shared by every user on it); rendered
  *   in the Gateway (node) settings dialog. This is the default for a tab that does
  *   not declare a scope, matching the historical behaviour (tabs always wrote
  *   node-scoped preferences via the active node).
- * - `"user"` — per-user / desktop-client-local (like appearance); rendered in the
+ * - `"user"`: per-user / desktop-client-local (like appearance); rendered in the
  *   App Settings dialog and does not affect other users on the same node.
  */
 export type SettingsScope = "node" | "user";
@@ -83,7 +83,7 @@ export interface PluginSettingsTab {
 	/**
 	 * Whether the owning plugin is currently ENABLED (Core's `app_enabled`).
 	 *
-	 * Settings tabs are served for every INSTALLED plugin, enabled or not — you
+	 * Settings tabs are served for every INSTALLED plugin, enabled or not, you
 	 * configure a plugin in order to make it worth enabling, so gating the tab on
 	 * enablement hid it exactly when it was wanted. False means the values still
 	 * save (they are plain preferences) but nothing reads them until the plugin is
@@ -106,7 +106,7 @@ export interface PluginSettingsTab {
 	 * the desktop resolves it to a component (first-party built-in apps) or a
 	 * sandboxed UI (through an explicit companion reference) rather than rendering `fields`. This is how
 	 * an app whose settings can't be expressed as simple fields (a full custom UI)
-	 * still registers through its manifest. Opaque here — the settings renderer owns
+	 * still registers through its manifest. Opaque here, the settings renderer owns
 	 * the vocabulary.
 	 */
 	view?: string;
@@ -253,8 +253,8 @@ export interface ScopedEntityTabs {
 
 /**
  * Filter tabs to one {@link SettingsScope} and split them across the two nav
- * headers a settings dialog renders — **Apps** (entities with a companion) and
- * **Plugins** (the rest) — grouped by owning entity id, preserving order.
+ * headers a settings dialog renders, **Apps** (entities with a companion) and
+ * **Plugins** (the rest), grouped by owning entity id, preserving order.
  *
  * `isApp` decides the header: an *app* is a plugin that contributes a companion
  * surface (`AppInfo.companion != null`); a *plugin* is one that does not. The
@@ -300,7 +300,7 @@ export function isEntitySection(value: string): boolean {
 export interface SettingsDestination {
 	/** `"gateway"` = the node dialog, `"app"` = the App Settings dialog. */
 	dialog: "app" | "gateway";
-	/** `app:<id>` / `plugin:<id>` — must match what the nav would have built. */
+	/** `app:<id>` / `plugin:<id>`: must match what the nav would have built. */
 	section: string;
 }
 
@@ -311,7 +311,7 @@ export interface SettingsDestination {
  * The returned `section` must be a value {@link splitScopedTabs} +
  * `buildEntityNavGroups` would also have produced for this plugin, because the
  * dialogs look it up in exactly that map and fall back to their default section
- * when it misses — a wrong prefix or scope is a silent no-op, not an error. Both
+ * when it misses, a wrong prefix or scope is a silent no-op, not an error. Both
  * are derived here from the same tabs and the same `isApp` predicate the nav
  * uses, so the two cannot drift.
  *
@@ -319,7 +319,7 @@ export interface SettingsDestination {
  * `"node"`, so that is where a plugin's ordinary fields (an API key among them)
  * land, and it is the tab someone hunting for credentials wants.
  *
- * Returns `null` when the plugin contributes no settings tab at all — the caller
+ * Returns `null` when the plugin contributes no settings tab at all, the caller
  * should then render no affordance rather than one that opens a default page.
  */
 export function resolveSettingsDestination(

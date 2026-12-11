@@ -22,8 +22,8 @@ export const SIDEBAR_MAX_WIDTH = 480;
 /**
  * Collapse the sidebar when the rail drag was HEADED below this width, even if
  * the pointer lifted before reaching it. Sits under the minimum so only a
- * deliberate inward gesture — a real flick, or a drag that already fought the
- * rubber-band past the min — can trigger it.
+ * deliberate inward gesture, a real flick, or a drag that already fought the
+ * rubber-band past the min, can trigger it.
  */
 export const SIDEBAR_COLLAPSE_PROJECTION = 140;
 

@@ -3,7 +3,7 @@
 // Emoji reactions for one conversation's messages: a single bulk read, an
 // optimistic toggle, and a realtime applier for other people's reactions.
 //
-// One query per CONVERSATION, not per message — a long thread would otherwise
+// One query per CONVERSATION, not per message, a long thread would otherwise
 // open hundreds of requests to render a chip row that is empty on most rows.
 
 import {
@@ -96,7 +96,7 @@ export function applyReactionDelta(
 		if (op === "remove") {
 			return buckets;
 		}
-		// Appended, never inserted — Core orders by FIRST-reaction time, so a new
+		// Appended, never inserted: Core orders by FIRST-reaction time, so a new
 		// emoji belongs at the end. Sorting here would reshuffle the row under the
 		// reader's cursor.
 		return [...buckets, { messageId, emoji, count: 1, reactedByMe: mine }];

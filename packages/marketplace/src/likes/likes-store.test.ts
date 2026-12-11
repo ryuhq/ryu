@@ -62,7 +62,7 @@ describe("LikesStore optimistic toggle", () => {
 
 		store.toggle("@ryu/crm");
 
-		// No await: the view has already moved. This is the whole requirement —
+		// No await: the view has already moved. This is the whole requirement,
 		// the fill must not wait on a round trip.
 		expect(store.getView("@ryu/crm")).toMatchObject({ count: 11, liked: true });
 	});
@@ -74,7 +74,7 @@ describe("LikesStore optimistic toggle", () => {
 
 		store.toggle("@ryu/crm");
 		await tick();
-		// The server says 12 — someone else liked it in the meantime. The optimistic
+		// The server says 12, someone else liked it in the meantime. The optimistic
 		// 11 must be replaced, not added to.
 		harness.pending[0]?.resolve({
 			namespace: "@ryu/crm",
@@ -124,7 +124,7 @@ describe("LikesStore optimistic toggle", () => {
 		harness.pending[1]?.reject(new Error("network"));
 		await tick();
 
-		// Back to the last CONFIRMED state (liked, 11) — not to the pre-first-click
+		// Back to the last CONFIRMED state (liked, 11), not to the pre-first-click
 		// state, and not to an invented 10.
 		expect(store.getView("@ryu/crm")).toMatchObject({
 			count: 11,
@@ -143,7 +143,7 @@ describe("LikesStore rapid double-click", () => {
 		await tick(); // the like is now genuinely in flight
 		store.toggle("@ryu/crm"); // unlike, while the like is still unresolved
 
-		// Only the first request has been issued — the second click rewrote the
+		// Only the first request has been issued, the second click rewrote the
 		// intent instead of racing a parallel write.
 		expect(harness.calls).toHaveLength(1);
 		expect(harness.calls[0]).toEqual({ namespace: "@ryu/crm", verb: "like" });
@@ -185,7 +185,7 @@ describe("LikesStore rapid double-click", () => {
 		store.seed("@ryu/crm", 10, false);
 
 		// The accidental double-click. Both land before the worker reads the
-		// intent, so the net change is nothing and nothing is sent — not a like
+		// intent, so the net change is nothing and nothing is sent, not a like
 		// followed by a corrective unlike.
 		store.toggle("@ryu/crm");
 		store.toggle("@ryu/crm");
@@ -261,7 +261,7 @@ describe("LikesStore seeding", () => {
 		await new Promise((resolve) => setTimeout(resolve, 40));
 
 		expect(harness.reads).toHaveLength(0);
-		// Correct on the very first read of the view — nothing to flip into.
+		// Correct on the very first read of the view, nothing to flip into.
 		expect(store.getView("@ryu/crm")).toMatchObject({
 			count: 42,
 			liked: true,

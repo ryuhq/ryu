@@ -80,8 +80,8 @@ export function RegularTab({
 		useTabDragProps(tab.id);
 	const busy = useTabBusy(tab);
 	const prefetchColdChat = useColdChatTabPrefetch(tab);
-	// A pane in the currently-visible split must not be unloadable — it's on
-	// screen — so the Unload item is disabled for it.
+	// A pane in the currently-visible split must not be unloadable, it's on
+	// screen, so the Unload item is disabled for it.
 	const activeSplit = findSplit(tabs, splits, activeTabId);
 	const inActiveSplit = !!tab.splitId && tab.splitId === activeSplit?.id;
 	const tabLayout = useTabLayout();
@@ -89,7 +89,7 @@ export function RegularTab({
 	const tabOverrideEnabled = useNodeTabOverride();
 	const defaultNode = useNodeStore((s) => s.defaultNode);
 	const overrideName = useNodeStore((s) => s.tabOverrides[tab.id]);
-	// Only flag tabs pinned to a node other than the current default — a pin
+	// Only flag tabs pinned to a node other than the current default, a pin
 	// matching the default is a no-op.
 	const hasNodeOverride =
 		tabOverrideEnabled && !!overrideName && overrideName !== defaultNode;
@@ -199,7 +199,7 @@ export function RegularTab({
 					{showBefore && <DropIndicator side="start" />}
 					{showAfter && <DropIndicator side="end" />}
 					<MorphingTabSurface floatingTabs={floatingTabs} isActive={isActive} />
-					{/* Icon zone — page icon morphs to close X on tab hover */}
+					{/* Icon zone: page icon morphs to close X on tab hover */}
 					<button
 						aria-label={t(
 							"shell.close-tab",
@@ -233,7 +233,7 @@ export function RegularTab({
 						/>
 					</button>
 
-					{/* Title — activates the tab (and reloads it if unloaded); a
+					{/* Title: activates the tab (and reloads it if unloaded); a
 					    double-click starts an inline rename for a renamable tab. The
 					    editor is a sibling of the activation button so the input is
 					    never nested in a native interactive element. */}
@@ -281,7 +281,7 @@ export function RegularTab({
 				</ContextMenuItem>
 				<GroupSubmenu tab={tab} />
 				<SplitSubmenu tab={tab} />
-				{/* Verbs for the thing the tab is SHOWING (the chat, the space, …) —
+				{/* Verbs for the thing the tab is SHOWING (the chat, the space, …),
 				    shell flags plus whatever apps anchor to it. Copy transcript lives
 				    there now rather than being a hardcoded chat-only row here. */}
 				<TabEntityMenuSection tab={tab} />

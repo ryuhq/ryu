@@ -87,7 +87,7 @@ async fn secrets_are_isolated_per_plugin() {
 }
 
 /// An empty (or whitespace-only) value CLEARS the secret rather than storing a
-/// blank one — an empty secret would read as "set" in the UI while the `env:`
+/// blank one, an empty secret would read as "set" in the UI while the `env:`
 /// resolver treats it as absent.
 #[tokio::test]
 async fn an_empty_value_deletes_rather_than_storing_a_blank_secret() {

@@ -19,7 +19,7 @@ fn catalog_app_predicate_counts_only_the_three_destination_keys() {
     assert!(manifest_declares_destination(&manifest(json!({
         "runnables": [{ "id": "ui", "name": "UI", "kind": "companion" }]
     }))));
-    // (b) a dock panel — in ANY panel mode, `native` included.
+    // (b) a dock panel, in ANY panel mode, `native` included.
     assert!(manifest_declares_destination(&manifest(json!({
         "contributes": { "dock_panels": [
             { "id": "p", "title": "P", "placement": "bottom", "panel": "native" }
@@ -43,7 +43,7 @@ fn catalog_app_predicate_counts_only_the_three_destination_keys() {
             { "id": "home", "title": "Memory", "target": "/library/memory" }
         ] }
     }))));
-    // A sidecar is not evidence — the docling/markitdown/mineru/unstructured
+    // A sidecar is not evidence, the docling/markitdown/mineru/unstructured
     // shape. Their real manifests are asserted in the sibling test below; here
     // the point is that the process spec is never even consulted.
     assert!(!manifest_declares_destination(&manifest(json!({
@@ -152,7 +152,7 @@ fn catalog_card_carries_org_verification() {
     assert_eq!(e["publisher_trust"], json!("gold"));
     assert_eq!(e["publisher_trust_source"], json!("ryu_staff"));
 
-    // A manifest Core does NOT ship stays unbadged — the check is provenance,
+    // A manifest Core does NOT ship stays unbadged, the check is provenance,
     // never the `@ryu/` string, which anything writing to `~/.ryu/plugins` can
     // put in a manifest.
     let sideloaded = PluginManifest {
@@ -179,7 +179,7 @@ fn catalog_card_carries_org_verification() {
     }
     assert!(e.get("org_verified_tier").is_none());
 
-    // A remote card's own verification survives the projector — including a
+    // A remote card's own verification survives the projector, including a
     // `false` (a revoked check must propagate), while absent stays absent so a
     // source that never computes it is not flattened to "not verified".
     let verified = json!({
@@ -248,7 +248,7 @@ fn hosted_theme_preview_rides_through_the_projector() {
     assert_eq!(e["theme_preview"], preview);
     assert_eq!(e["category"], "Themes");
 
-    // A card without the palette emits no key — an ordinary plugin's card is
+    // A card without the palette emits no key, an ordinary plugin's card is
     // byte-identical, and the client keeps its last-resort glyph.
     let plain = json!({ "id": "@acme/tool", "name": "Tool" });
     let e = plugin_marketplace_item_to_entry(&plain, "ryu-marketplace").unwrap();
@@ -283,7 +283,7 @@ fn marketplace_item_projects_remix_policy_and_credit() {
 }
 
 /// The community trust contract, end to end through the projector. `origin`
-/// must survive as **snake_case** — the store's notice keys on
+/// must survive as **snake_case**, the store's notice keys on
 /// `entry.origin === "community"`, and a dropped/renamed field would render an
 /// unreviewed third-party listing with no warning at all.
 #[test]
@@ -319,7 +319,7 @@ fn community_card_projects_its_unreviewed_trust_fields() {
 }
 
 /// A community MARKETPLACE entry's grouping stamp must survive the projector,
-/// snake_case end to end — the store's "Community Marketplaces" section files
+/// snake_case end to end, the store's "Community Marketplaces" section files
 /// each row under its marketplace's sub-heading by these two keys.
 #[test]
 fn a_marketplace_entry_card_keeps_its_grouping_stamp() {
@@ -347,7 +347,7 @@ fn a_marketplace_entry_card_keeps_its_grouping_stamp() {
 }
 
 /// `descriptor_only` is now card-declared, with the legacy integrations.sh id
-/// as the fallback — a first-party card must NOT become browse-only by accident.
+/// as the fallback, a first-party card must NOT become browse-only by accident.
 #[test]
 fn descriptor_only_prefers_the_card_then_falls_back_to_the_source_id() {
     let plain = json!({ "id": "acme/widget" });

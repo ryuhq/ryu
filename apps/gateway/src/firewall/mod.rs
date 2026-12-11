@@ -1,6 +1,6 @@
-// The pure regex detection engine — the curated pattern builders, the
+// The pure regex detection engine, the curated pattern builders, the
 // `DetectionKind` / `FirewallMatch` scan types, the Unicode-normalization
-// pre-pass, and the Luhn / credit-card / public-IPv4 validators — plus the
+// pre-pass, and the Luhn / credit-card / public-IPv4 validators, plus the
 // command-injection scanner were extracted to the `ryu-gw-firewall` crate
 // ("engine moves, wiring stays"). `FirewallScanner`, `FirewallBackend`, and
 // `FirewallRegistry` (which hold `FirewallConfig` and drive the alert/inspector/

@@ -12,7 +12,7 @@ import type {
  * The status pill for one row. SIX visually distinct states, because collapsing
  * them to on/off is exactly the lie this surface exists to remove: an agent
  * running a model on this laptop and an agent streaming your prompts to
- * Anthropic unfiltered are not both "not governed" — and a preference that was
+ * Anthropic unfiltered are not both "not governed", and a preference that was
  * saved four seconds ago is not yet the state of a process that started an hour
  * ago.
  *
@@ -21,14 +21,14 @@ import type {
  * it is a one-way one: a write we just made is definitely not in force yet for an
  * already-running instance, but its absence does NOT prove the displayed state is
  * in force (the same preference is writable from the agent editor, and Core
- * exposes no per-agent live-instance state — see the module header of
+ * exposes no per-agent live-instance state, see the module header of
  * `AgentEgressSection.tsx` for exactly what Core would have to serve). That is why
  * the standing {@link AgentEgress.takesEffect} sentence is rendered on the row
  * whether or not this flag is set: the badge sharpens the claim in the one case we
  * can prove, and the sentence covers the rest.
  *
  * A row whose `takesEffect` is `null` has no spawn step to wait for, so a write
- * there IS the current state and the badge must not hedge — hedging everywhere is
+ * there IS the current state and the badge must not hedge, hedging everywhere is
  * how a caveat stops being read.
  */
 export function describeEgressBadge(
@@ -138,7 +138,7 @@ export function describeToolBadge(
 	}
 	if (row.tools.enabled) {
 		// The flagship's tools do not come from this switch, so it does not get the
-		// same pill as an agent whose bridge is on — a shared label would imply a
+		// same pill as an agent whose bridge is on, a shared label would imply a
 		// shared control, and there is no control here to find.
 		return row.tools.mechanism === "pi-extension"
 			? {

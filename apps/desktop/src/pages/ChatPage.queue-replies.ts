@@ -83,7 +83,7 @@ export function useChatQueueAndReplies({
 	// Intercept the `/btw` slash command: ask an ephemeral side question about the
 	// current conversation. Returns true when the input was a `/btw` command (and
 	// should not be sent as a normal message). The question/answer never enter the
-	// chat history — they live only in the overlay. Available even while a turn is
+	// chat history, they live only in the overlay. Available even while a turn is
 	// streaming (the side question is independent of the main run).
 	const maybeHandleBtwCommand = useCallback(
 		(raw: string) => {
@@ -98,7 +98,7 @@ export function useChatQueueAndReplies({
 			}
 			const question = text.slice("/btw".length).trim();
 			if (!question) {
-				// `/btw` alone is a no-op (nothing to ask) — but still swallow it so it
+				// `/btw` alone is a no-op (nothing to ask), but still swallow it so it
 				// isn't sent to the agent as a literal message.
 				return true;
 			}

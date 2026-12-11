@@ -10,7 +10,7 @@
 // opens the full Inbox, where the read/unread/archived views live.
 //
 // Rows are actionable: approve/reject an approval, accept/dismiss a task
-// suggestion, or archive a notification, without leaving the tray — the same
+// suggestion, or archive a notification, without leaving the tray, the same
 // mutations the full Inbox drives (useApprovals / useQuests / useNotifications),
 // so the two surfaces never disagree. The affirmative action is a labelled pill,
 // not a bare tick: this is the one surface in the app where mistaking "reject"
@@ -62,7 +62,7 @@ export const KIND_ICON = {
 } satisfies Record<ApprovalKind, IconSvgElement>;
 
 /**
- * Short "2m"/"3h"/"5d" stamp — the tray has no room for a full timestamp.
+ * Short "2m"/"3h"/"5d" stamp: the tray has no room for a full timestamp.
  * English keeps that compact form; other locales get their own short units.
  */
 export function shortAgo(

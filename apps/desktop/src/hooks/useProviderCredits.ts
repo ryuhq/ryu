@@ -7,7 +7,7 @@
 //
 // The gate matters more here than for agents. The picker lists ~16 providers and
 // the badge mounts per row, so without `supportsProviderCredits` opening the
-// picker would fire a request per provider — most of them only to be told
+// picker would fire a request per provider, most of them only to be told
 // "unsupported". With it, at most three ever poll.
 //
 // `refetchOnWindowFocus` is safe to leave on: query-core runs it through

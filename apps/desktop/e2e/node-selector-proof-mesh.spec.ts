@@ -19,7 +19,7 @@ test("shows connected clients, mesh peers, engines, sandbox lifecycle and cloud 
 	await openSelector(page, "compact", "mesh=on");
 	let { menu } = await openCompactMenu(page);
 	await menu
-		.getByRole("menuitem", { name: /Engines, voice, toolkits/ })
+		.getByRole("menuitem", { name: /Engines, voice and toolkits/ })
 		.click();
 	await expect(page.getByRole("dialog", { name: "Computer" })).toBeVisible();
 	let dialog = page.getByRole("dialog");
@@ -105,7 +105,7 @@ test("shows connected clients, mesh peers, engines, sandbox lifecycle and cloud 
 		result: "ok",
 	});
 
-	// Engines open as their own page — Chat is listed there, not folded away.
+	// Engines open as their own page, Chat is listed there, not folded away.
 	await dialog.getByRole("button", { name: "Back to Computer" }).click();
 	await dialog.getByRole("button", { name: /^Engines & models/ }).click();
 	await expect(dialog.getByRole("button", { name: /^Chat\b/ })).toBeVisible();
@@ -197,7 +197,7 @@ test("shows connected clients, mesh peers, engines, sandbox lifecycle and cloud 
 	).toHaveCount(0);
 
 	await menu
-		.getByRole("menuitem", { name: /Engines, voice, toolkits/ })
+		.getByRole("menuitem", { name: /Engines, voice and toolkits/ })
 		.click();
 	dialog = page.getByRole("dialog");
 	await dialog.getByRole("button", { name: /^Voice & sandbox/ }).click();

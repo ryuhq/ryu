@@ -40,10 +40,10 @@ function noneMatching(filter: KindFilter): string {
 	return tr("No matching apps or plugins.");
 }
 
-/** `ryu list` / `ryu ls` — installed apps and plugins (id, name, kind, enabled).
+/** `ryu list` / `ryu ls`, installed apps and plugins (id, name, kind, enabled).
  *  `--kind` narrows to one classification; unset = both, which is the pre-flag
  *  behavior and so cannot break a script that predates it. `--json` keeps emitting
- *  the raw AppInfo records (filtered, never reshaped) — a consumer that wants the
+ *  the raw AppInfo records (filtered, never reshaped), a consumer that wants the
  *  classification derives it from `runnables` exactly as the KIND column does. */
 export const listCommand: Command = {
 	name: "list",
@@ -76,7 +76,7 @@ export const listCommand: Command = {
 	},
 };
 
-/** `ryu catalog` / `ryu search [q]` — installable apps AND plugins from the remote
+/** `ryu catalog` / `ryu search [q]`, installable apps AND plugins from the remote
  *  registry. One Core endpoint returns both, so both have always been listed here;
  *  the KIND column is what finally makes them distinguishable, and `--kind` is the
  *  narrowing a scripted caller needs. */
@@ -129,7 +129,7 @@ export const catalogCommand: Command = {
 	},
 };
 
-/** `ryu add <id>` / `ryu install <id>` — the shadcn-style install command. Takes
+/** `ryu add <id>` / `ryu install <id>`, the shadcn-style install command. Takes
  *  the id of an app OR a plugin: `POST /api/plugins/:id/install` is the single
  *  lifecycle route for both, so there is nothing to branch on here. */
 async function runLifecyclePreview(
@@ -203,7 +203,7 @@ export const addCommand: Command = {
 	},
 };
 
-/** `ryu enable <id>` — apps and plugins alike (one Core route for both). */
+/** `ryu enable <id>`: apps and plugins alike (one Core route for both). */
 export const enableCommand: Command = {
 	name: "enable",
 	summary: "Enable an installed app or plugin",
@@ -288,7 +288,7 @@ export const uninstallCommand: Command = {
 	},
 };
 
-/** `ryu init <name> [--template <t>]` — scaffold a new app or plugin project.
+/** `ryu init <name> [--template <t>]`, scaffold a new app or plugin project.
  *
  *  Templates are NOT reimplemented here. `create-ryu-app` is the source of truth
  *  for what an app/plugin skeleton looks like, and `ctx.scaffold` shells out to it
@@ -325,7 +325,7 @@ export const initCommand: Command = {
 			);
 			return ok ? 0 : 1;
 		}
-		// The scaffolder prints its own "created …/ next steps:" block — forward it
+		// The scaffolder prints its own "created …/ next steps:" block, forward it
 		// rather than paraphrasing, so `ryu init` and `bunx create-ryu-app` never
 		// tell a user two different things about the project they just made.
 		if (result.stdout) {

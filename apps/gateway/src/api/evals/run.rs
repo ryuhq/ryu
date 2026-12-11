@@ -11,7 +11,7 @@ use super::*;
 // registry evaluators requested per-case or run-level in `evaluators`
 // (evaluators that cannot run over a text dataset report `executed: false`).
 //
-// The model/provider for each replay flows through the existing router — nothing
+// The model/provider for each replay flows through the existing router, nothing
 // is hardcoded. When `dataset` is empty or absent the built-in 3-case dataset
 // is used so the desktop "Run evals" panel has something meaningful on first run.
 
@@ -61,7 +61,7 @@ pub(super) struct RunEvalsResponse {
 /// Replays each prompt in `dataset` through the full gateway pipeline (firewall,
 /// routing, provider call) and returns per-case scores plus an aggregate summary.
 ///
-/// Scoring is independent of whether passive evals are enabled — an explicit
+/// Scoring is independent of whether passive evals are enabled, an explicit
 /// eval run always scores. Cases may run concurrently up to the request's
 /// bounded `max_concurrency`, while results are restored to input order.
 pub async fn run_evals(
@@ -93,7 +93,7 @@ pub async fn run_evals(
             .into_response();
     }
 
-    // Authenticate via the same path as chat — this is a normal metered call.
+    // Authenticate via the same path as chat, this is a normal metered call.
     // The master key is NOT required; any valid API key (including anonymous
     // when auth is disabled) can run evals.
     let raw_key = headers

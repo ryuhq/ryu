@@ -86,7 +86,7 @@ pub(in crate::document_parse) async fn read_blob_bytes(
 
 /// Whether the host has a Python interpreter to bootstrap a sidecar venv from.
 ///
-/// Probed only on the failure path — a bound provider that will not start is either
+/// Probed only on the failure path, a bound provider that will not start is either
 /// a broken install or a host with no Python, and only the second one has an
 /// instruction the user can act on.
 pub(in crate::document_parse) async fn host_python_missing() -> bool {
@@ -100,7 +100,7 @@ pub(in crate::document_parse) async fn host_python_missing() -> bool {
         .is_err()
 }
 
-/// Wake the provider sidecar if it is lazy, and hold it for this hop — the typed twin
+/// Wake the provider sidecar if it is lazy, and hold it for this hop, the typed twin
 /// of [`wake_provider`].
 ///
 /// Used by BOTH submit and poll, deliberately. Polling is the documented mechanism
@@ -155,7 +155,7 @@ pub(in crate::document_parse) async fn hold_provider(
 /// so inlining a large document is not merely wasteful, it is unrepresentable. The
 /// provider runs on this machine and already has `${RYU_DIR}` in its allow-list, so it
 /// opens the file itself. Core resolves the sha (never the provider), which keeps
-/// the shard layout — and therefore a future object-store backend — Core's
+/// the shard layout (and therefore a future object-store backend) Core's
 /// business alone. Blobs are sealed at rest, so the path handed over is a
 /// decrypted owner-only copy under `tmp/document-parse/`, deleted when the job
 /// ends (see [`DecryptedBlobInput`]).
@@ -182,7 +182,7 @@ pub async fn submit_blob(
 
     if let Some(floor_name) = floor_name {
         // The address validated but the blob is not there (or does not open or
-        // verify). That is this node's storage, not a missing parser — same
+        // verify). That is this node's storage, not a missing parser, same
         // reasoning as [`blob_input_path`].
         let bytes = read_blob_bytes(blob_sha256).await?;
         let mut outcome = builtin_parse(&floor_name, &bytes)?;
@@ -254,7 +254,7 @@ pub async fn submit_blob(
     })
 }
 
-/// Poll a job from [`submit_blob`]. `Ok(None)` means still running — not an error and
+/// Poll a job from [`submit_blob`]. `Ok(None)` means still running, not an error and
 /// not an empty document.
 pub async fn job_outcome(
     state: &ServerState,

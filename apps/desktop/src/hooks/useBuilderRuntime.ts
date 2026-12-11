@@ -29,7 +29,7 @@ import {
 import { useAgents } from "./useAgents.ts";
 import { useEngineModels } from "./useEngineModels.ts";
 
-/** The agent a builder pane defaults to — the flagship `ryu`, which reliably runs
+/** The agent a builder pane defaults to, the flagship `ryu`, which reliably runs
  *  the in-process tool loop the `*_builder.*` tools need. */
 export const DEFAULT_BUILDER_AGENT = "ryu";
 
@@ -45,7 +45,7 @@ function isAcpAgent(agentId: string, agents: AgentSummary[]): boolean {
 	}
 	const agent = agents.find((a) => a.id === agentId);
 	if (!agent) {
-		// Unknown id — default to ACP (no gateway required) to avoid false blocks.
+		// Unknown id: default to ACP (no gateway required) to avoid false blocks.
 		return true;
 	}
 	if (agent.transport) {
@@ -100,7 +100,7 @@ export function useBuilderRuntime(storageKey: string): BuilderRuntime {
 	);
 
 	// Prefer the in-session pick, then the persisted per-agent choice, then the
-	// engine's first option — so the picker shows what will actually be sent.
+	// engine's first option, so the picker shows what will actually be sent.
 	const effectiveModel =
 		[selectedModel, getAgentModel(agentId)].find(
 			(id) => id && modelOptions.some((m) => m.id === id)

@@ -1,4 +1,4 @@
-// The argv dispatcher: the seam that makes `ryu` behave like `gh`/`docker` —
+// The argv dispatcher: the seam that makes `ryu` behave like `gh`/`docker`,
 // interactive when bare, a one-shot command when a subcommand is given.
 //
 // Flow (see index.tsx): parse process.argv → if it names a subcommand (and not
@@ -63,7 +63,7 @@ const VALUE_FLAGS = new Map<string, ValueFlag>([
  *  `--file`, `--node`, `--kind`, `--template`) each consume the following token, or take it inline
  *  after an `=`. The first non-flag token is the command; the rest are its
  *  positional args. Unknown `--flags` are ignored so they never masquerade as
- *  positional args. A value flag given with no value stays null — its owner then
+ *  positional args. A value flag given with no value stays null, its owner then
  *  applies its own default (or reports a usage error), so a truncated argv can
  *  never silently pick up the NEXT token as its value. */
 export function parseArgs(argv: string[]): ParsedArgs {
@@ -129,7 +129,7 @@ export function parseArgs(argv: string[]): ParsedArgs {
 			const name = eq === -1 ? tok : tok.slice(0, eq);
 			const key = VALUE_FLAGS.get(name);
 			if (!key) {
-				// Unknown long flag — ignore (do not treat as a positional/command).
+				// Unknown long flag: ignore (do not treat as a positional/command).
 			} else if (eq === -1) {
 				flags[key] = argv[i + 1] ?? null;
 				i++;
@@ -137,7 +137,7 @@ export function parseArgs(argv: string[]): ParsedArgs {
 				flags[key] = tok.slice(eq + 1);
 			}
 		} else if (tok.startsWith("-")) {
-			// Unknown short flag — ignore (do not treat as a positional/command).
+			// Unknown short flag: ignore (do not treat as a positional/command).
 		} else {
 			if (commandIndex === -1) {
 				commandIndex = i;
@@ -231,7 +231,7 @@ export interface RunOverrides {
 	promptLine?: LinePrompter;
 	/** Fake stdin for `ryu secrets set NAME -`. */
 	readStdin?: () => Promise<string | null>;
-	/** Fake scaffolder for `ryu init` — see {@link ScaffoldRunner}. */
+	/** Fake scaffolder for `ryu init`, see {@link ScaffoldRunner}. */
 	scaffold?: ScaffoldRunner;
 	/** Fake child-process runner for `ryu secrets run`. */
 	spawn?: ProcessRunner;
@@ -241,7 +241,7 @@ export interface RunOverrides {
 }
 
 /** Run one non-interactive `ryu` command and resolve to its exit code. Never
- *  throws — every failure is rendered to stderr and mapped to a code (2 = usage,
+ *  throws, every failure is rendered to stderr and mapped to a code (2 = usage,
  *  1 = runtime). Overrides let bun tests inject a capturing IO + a fake CoreApi. */
 export async function runCli(
 	argv: string[],
@@ -307,7 +307,7 @@ export async function runCli(
 		troubleshootHost: overrides.troubleshootHost,
 	};
 
-	// Built-ins are matched FIRST and always win — this is the feature-parity
+	// Built-ins are matched FIRST and always win, this is the feature-parity
 	// guarantee: an installed app whose id collides with a built-in (e.g. `list`,
 	// `chat`) can never shadow it. App-contributed commands run ONLY on the miss
 	// below (see runAppCommand / the extension seam note at the bottom).
@@ -352,7 +352,7 @@ async function runAppCommand(ctx: CliContext, appId: string): Promise<number> {
 	// Resolve the app set to check whether `appId` is a command-contributing app.
 	// If the node is unreachable (fetchApps throws), we cannot confirm it is an app
 	// command, so we degrade to the EXACT pre-app "unknown command" behavior (exit 2)
-	// rather than surfacing a network error — this keeps `ryu <unknown>` node-less in
+	// rather than surfacing a network error, this keeps `ryu <unknown>` node-less in
 	// spirit and preserves the historical contract for a genuinely unknown token.
 	let apps: Awaited<ReturnType<typeof ctx.api.fetchApps>>;
 	try {
@@ -363,7 +363,7 @@ async function runAppCommand(ctx: CliContext, appId: string): Promise<number> {
 	}
 	// Only an ENABLED, present (installed or built-in) app contributes commands. A
 	// disabled/absent app id falls straight through to the same "unknown command"
-	// message + exit 2 as before — never a call to its sidecar.
+	// message + exit 2 as before, never a call to its sidecar.
 	const app = apps.find(
 		(a) => a.id === appId && a.enabled && (a.installed || a.builtIn)
 	);

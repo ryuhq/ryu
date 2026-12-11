@@ -3,15 +3,15 @@
 //
 // Why a store and not `useHotkey` inside ChatPage: every chat tab stays mounted
 // at once (Layout keeps them all alive so switching tabs doesn't remount a live
-// stream), and split view shows two — while the hotkey provider keeps exactly one
+// stream), and split view shows two, while the hotkey provider keeps exactly one
 // handler per action id, last-writer-wins (`registerHandler` in
 // `packages/hotkeys/src/react.tsx`). Registering the shortcut inside each
 // ChatPage would hand the slot to whichever effect happened to run last, which is
 // not necessarily the tab the user is looking at: pressing Stop could abort a
 // background tab's stream while the visible one kept going.
 //
-// So the ACTIVE tab writes its live handlers here — the same mirroring
-// `ChatPage` already does for its conversation id via `useIsActiveTab` — and
+// So the ACTIVE tab writes its live handlers here, the same mirroring
+// `ChatPage` already does for its conversation id via `useIsActiveTab`, and
 // Layout binds the actual hotkeys once, reading from this slot.
 //
 // `owner` is a per-instance token so a deactivating tab only clears the slot when
@@ -21,12 +21,12 @@
 // Only actions the CHAT owns belong here. The `global: true` actions
 // (`voice.push-to-talk`, `dictation.toggle`, `island.summon`) are OS-level, are
 // registered natively by Tauri/the island, and are deliberately skipped by the
-// React dispatcher — they must not be routed through this slot.
+// React dispatcher, they must not be routed through this slot.
 
 import { create } from "zustand";
 
 interface ChatHotkeyHandlers {
-	/** True while this tab has a reply in flight — gates `chat.stop`. Read from
+	/** True while this tab has a reply in flight, gates `chat.stop`. Read from
 	 *  the chat's EFFECTIVE status, so a resumed turn (which streams outside
 	 *  `useChat`) still counts as streaming. */
 	isStreaming: boolean;

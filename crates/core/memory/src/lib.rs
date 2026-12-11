@@ -1,10 +1,10 @@
-//! Long-term memory primitive — the SQLite-backed [`MemoryStore`], the
+//! Long-term memory primitive: the SQLite-backed [`MemoryStore`], the
 //! multi-level scope model, and scoped recall/CRUD.
 //!
 //! Extracted from `apps/core/src/server/memory.rs` as an in-process capability
-//! crate (mirrors `ryu-crypto`/`ryu-search`). The two Core couplings — the
+//! crate (mirrors `ryu-crypto`/`ryu-search`). The two Core couplings, the
 //! `~/.ryu` default db path and the bind-time owner backfill's org/account
-//! resolution — invert through plain constructor injection
+//! resolution, invert through plain constructor injection
 //! ([`MemoryStore::open`] takes `node_bound` + `owner`), so this crate has ZERO
 //! dependency on `apps/core`; the Core wiring lives in
 //! `apps/core/src/memory_host.rs`.
@@ -13,22 +13,22 @@
 //!
 //! Ryu assembles two kinds of context for each chat request:
 //!
-//! * **Short-term memory** — the recent turns of the *current* conversation.
+//! * **Short-term memory**: the recent turns of the *current* conversation.
 //!   This is derived directly from U10's conversation store
 //!   (`ConversationStore::get_recent_messages`) and assembled into a prompt
 //!   prefix. It needs no separate storage.
-//! * **Long-term memory** — durable facts carried *across* conversations. This is
+//! * **Long-term memory**: durable facts carried *across* conversations. This is
 //!   **opt-in** per the privacy-by-default principle: nothing is recorded or
 //!   recalled unless the request explicitly enables it.
 //!
-//! Long-term facts carry a **scope level** — [`MemoryScope`] — describing how
+//! Long-term facts carry a **scope level** ([`MemoryScope`]) describing how
 //! broadly they apply:
 //!
-//! * `Agent`   — facts for one agent (`scope_id` = the agent id).
-//! * `User`    — facts about the user, visible across agents (broadest personal level).
-//! * `Node`    — facts scoped to this Core node / machine.
-//! * `Project` — facts scoped to one working folder (`scope_id` = the folder path).
-//! * `Org`     — facts shared across an organization (`scope_id` = the org id).
+//! * `Agent`: facts for one agent (`scope_id` = the agent id).
+//! * `User`: facts about the user, visible across agents (broadest personal level).
+//! * `Node`: facts scoped to this Core node / machine.
+//! * `Project`: facts scoped to one working folder (`scope_id` = the folder path).
+//! * `Org`: facts shared across an organization (`scope_id` = the org id).
 //!   Unlike the other three, an org fact is gated on the CALLER's org, so it is the
 //!   one level whose visibility depends on who is asking. It is deliberately NOT in
 //!   the default read set (see `effective_levels`): an agent must opt in.
@@ -37,7 +37,7 @@
 //! (`crate::agents::MemorySlot.read_levels`); the retrieval layer
 //! (`crate::server::retrieval`) enforces the level + active-project filter at
 //! recall time. Each fact is also classified by [`MemoryCategory`] and carries an
-//! `importance`, optional `when_to_use` hint, and free-form `tags` — all editable
+//! `importance`, optional `when_to_use` hint, and free-form `tags`, all editable
 //! from the desktop Memory Library.
 //!
 //! Placement rationale (Core vs Gateway, see CLAUDE.md §1): memory is part of
@@ -111,7 +111,7 @@ pub const LOCAL_USER: &str = "local";
 /// Derive memory's owning `user_id` from the shared [`ResourceKey`] composition
 /// layer. Memory's `user_id` column is `NOT NULL` and shares by SCOPE (it has no
 /// `org_id`), so the collapse here is user-only: an attributed key yields its
-/// user; an unattributed one falls back to the [`LOCAL_USER`] sentinel — exactly
+/// user; an unattributed one falls back to the [`LOCAL_USER`] sentinel, exactly
 /// the value the write path used before `ResourceKey` existed, so no stored row
 /// changes. This is the "constructors accept-or-derive a ResourceKey internally"
 /// seam for the memory plane; [`MemoryStore::record`] still takes a `user_id: &str`.

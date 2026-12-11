@@ -10,7 +10,6 @@ import {
 	Alert02Icon,
 	DashboardSquare01Icon,
 	PlusSignIcon,
-	SparklesIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useLiteralMessages } from "@ryu/i18n/react";
@@ -179,7 +178,7 @@ export default function HomePage() {
 				<EmptyDescription>{error}</EmptyDescription>
 			</EmptyHeader>
 			<EmptyContent>
-				<Button onClick={handleRetry} size="sm" variant="ghost">
+				<Button onClick={handleRetry} size="sm" variant="outline">
 					Try again
 				</Button>
 			</EmptyContent>
@@ -220,8 +219,7 @@ export default function HomePage() {
 				<EmptyContent>
 					<div className="flex flex-wrap items-center justify-center gap-2">
 						<Button onClick={handleGenerateWithAi} size="sm" variant="outline">
-							<HugeiconsIcon icon={SparklesIcon} size={16} /> Build a work view
-							for me
+							Build a work view for me
 						</Button>
 						<Button onClick={() => setAddOpen(true)} size="sm" variant="ghost">
 							<HugeiconsIcon icon={PlusSignIcon} size={16} /> Add a widget

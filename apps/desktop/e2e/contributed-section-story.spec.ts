@@ -11,7 +11,7 @@
 //   • `subtitleTransform: "basename"` shows the PROJECT (`ryu-closed`), not the
 //     absolute folder path;
 //   • an `itemTarget` carrying an allowlisted query parameter opens a
-//     conversation — `openTab("/chat", { conversationId })` — which is otherwise
+//     conversation, `openTab("/chat", { conversationId })`, which is otherwise
 //     unreachable from a manifest, since `/chat` is the only registered route.
 
 import { expect, test } from "@playwright/test";
@@ -33,7 +33,7 @@ test.describe("app-contributed sidebar section — real component in isolation",
 		await expect(page.getByText("Working")).toBeVisible();
 		await expect(page.getByText("Fix the flaky auth test")).toBeVisible();
 		await expect(page.getByText("Draft the release notes")).toBeVisible();
-		// `run_status: "completed"` — filtered out, so Done can list it instead.
+		// `run_status: "completed"`: filtered out, so Done can list it instead.
 		await expect(page.getByText("Ship the sidebar")).toHaveCount(0);
 	});
 

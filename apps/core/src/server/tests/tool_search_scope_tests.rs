@@ -23,7 +23,7 @@ async fn the_search_scope_is_the_agents_own_skill_list_not_its_tool_list() {
         .await
         .expect("create unscoped agent");
 
-    // The scoped agent's own two skills — the value threaded into
+    // The scoped agent's own two skills, the value threaded into
     // `search_scoped`, which is what keeps `tool_search` from listing every
     // enabled skill on the node to an agent that was given two.
     assert_eq!(

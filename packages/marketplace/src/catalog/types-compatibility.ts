@@ -12,7 +12,7 @@
  *  here rather than imported so this package keeps no dependency on the SDK; the
  *  `satisfies Record<Surface, string>` on `SURFACE_LABELS` is what stops the two
  *  drifting silently, which is exactly how that map ended up defining `browser`
- *  and `tui` — two tokens that were never real surfaces.
+ *  and `tui`, two tokens that were never real surfaces.
  *
  *  `unknown` is not a surface anyone declares: it is the landing pad Core
  *  deserializes an unrecognised token onto so a manifest from a newer Ryu loads
@@ -61,7 +61,7 @@ export interface CatalogImplementationSummary {
 /** The `engines` block: a semver requirement per host surface. Mirrors Core's
  *  `EnginesReq`.
  *
- *  `ryu` is the CORE floor under its legacy name — every manifest in the wild
+ *  `ryu` is the CORE floor under its legacy name, every manifest in the wild
  *  spells it that way, and Core's `Surface::engines_key()` maps `core` onto it.
  *  When naming the offending key in UI copy, use `engines_key`-equivalent wording
  *  (`ryu` for core), never the bare surface token, or the message points at a key
@@ -103,7 +103,7 @@ export type UnmetRequirement =
 /** The result of checking {@link HostFloors} against the running hosts. */
 export interface CompatibilityVerdict {
 	/** True when nothing BLOCKING is unmet. Advisory `unknown` entries do not
-	 *  clear this — a plugin whose only problem is an unobservable surface stays
+	 *  clear this, a plugin whose only problem is an unobservable surface stays
 	 *  installable. */
 	compatible: boolean;
 	/** Every unsatisfied floor, blocking and advisory alike. */
@@ -146,11 +146,11 @@ function compareTriples(
 
 /** Does `present` satisfy the semver requirement `required`?
  *
- *  Deliberately a SUBSET of semver's range grammar — the comparator forms Core's
+ *  Deliberately a SUBSET of semver's range grammar, the comparator forms Core's
  *  `VersionReq` actually sees in practice (`>=x`, `>x`, `<x`, `<=x`, `=x`, a bare
  *  version meaning `>=`, and comma-separated conjunctions). Returns `null` for
  *  anything it cannot parse, and every caller treats `null` as "cannot decide,
- *  do not claim incompatible" — the client is a DISPLAY refinement, and Core
+ *  do not claim incompatible", the client is a DISPLAY refinement, and Core
  *  remains the authority that actually refuses the install. */
 function satisfies(present: string, required: string): boolean | null {
 	const have = releaseTriple(present);
@@ -197,7 +197,7 @@ function satisfies(present: string, required: string): boolean | null {
  *  Why a client-side pass exists at all: Core observes only its own version and
  *  the Gateway's, so it reports a desktop/island/mobile floor as advisory
  *  `unknown`. The desktop DOES know its own version (Tauri's `getVersion()`), so
- *  overlaying it turns that advisory into a real refusal — the whole point of
+ *  overlaying it turns that advisory into a real refusal, the whole point of
  *  declaring a per-surface floor.
  *
  *  Strictly a refinement: a floor this function cannot parse, or a surface it has
@@ -243,7 +243,7 @@ export function evaluateCompatibility(
 		if (ok === false) {
 			unmet.push({ code: "too_old", present, required, surface });
 		} else if (ok === null) {
-			// Undecidable locally — defer to the server rather than invent a verdict.
+			// Undecidable locally: defer to the server rather than invent a verdict.
 			const fromServer = serverVerdict?.unmet?.find(
 				(u) => u.surface === surface && u.code !== "host_api_too_old"
 			);
@@ -269,7 +269,7 @@ export function evaluateCompatibility(
 
 /** The entries that actually prevent an install (advisory `unknown` excluded).
  *
- *  Shared so no caller has to re-derive which codes block — getting that wrong in
+ *  Shared so no caller has to re-derive which codes block, getting that wrong in
  *  one place is how an advisory turns into a spurious refusal. The user-facing
  *  sentence lives in `surface-labels.ts` (`describeIncompatibility`), which owns
  *  the surface display names. */

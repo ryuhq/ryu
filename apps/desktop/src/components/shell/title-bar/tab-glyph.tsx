@@ -2,6 +2,7 @@ import {
 	Activity01Icon,
 	AudioWave01Icon,
 	Calendar04Icon,
+	CalendarClockIcon,
 	Chat01Icon,
 	CheckmarkBadge02Icon,
 	CpuIcon,
@@ -12,6 +13,7 @@ import {
 	InboxIcon,
 	LibraryIcon,
 	Message01Icon,
+	Package01Icon,
 	PackageIcon,
 	PieChartIcon,
 	PotionIcon,
@@ -42,24 +44,24 @@ import {
 	subscribeTabIcons,
 } from "@/src/contributions/tab-icon-registry.ts";
 
-// Tab icons for the routes that are their own page — the glyph half of
+// Tab icons for the routes that are their own page, the glyph half of
 // `PATH_TITLES` in TabsContext. The two multi-section shells (the Library and
 // the Customize store) do NOT take their glyph from here: every route in a
 // shell is one page, so `pathIcon` answers all of them from `SHELL_ICONS` below
 // before this map is consulted. A per-section key added back would be dead for
-// that route and would re-state the mistake it encodes — the shell's one name
+// that route and would re-state the mistake it encodes, the shell's one name
 // under a section's icon, the "keeps the sidebar entry's icon" half of the bug
 // this seam closes.
 //
 // Some keys below are bare routes that are THEMSELVES shell routes. They are
 // unreachable for their own path (the family branch answers first) and stay
-// only for their DETAIL subpaths — separate pages that reach a glyph through
+// only for their DETAIL subpaths, separate pages that reach a glyph through
 // `pathIcon`'s leading-segment fallback, so deleting the alias would silently
 // drop every one of them to the chat icon. Exactly six such subpath families
 // exist (`/agents/:id/edit`, `/channels/:id`, `/identities/profile/:id`,
 // `/skills/:id/edit`, `/spaces/:id` + its doc/db/wb/app variants,
-// `/workflows/:id`), so exactly six aliases are kept. The rest — `/apps`,
-// `/engines`, `/extensions`, `/fleet`, `/models`, `/tools` — have no subpath
+// `/workflows/:id`), so exactly six aliases are kept. The rest, `/apps`,
+// `/engines`, `/extensions`, `/fleet`, `/models`, `/tools`, have no subpath
 // route in `builtins.ts` and were deleted rather than left as rows nothing can
 // read; re-add one only together with the route that reaches it.
 // Each glyph mirrors the matching sidebar entry (AppSidebar's SECTION_ICONS +
@@ -68,7 +70,7 @@ import {
 export const PATH_ICONS = new Map<string, IconSvgElement>([
 	// No Home/dashboard entry: that page's path is declared by `@ryu/dashboards`
 	// (`contributes.sidebar_buttons[].target`), and its tab icon comes from the same
-	// contribution via `usePluginContributionTabIcons` — which `resolveTabIcon`
+	// contribution via `usePluginContributionTabIcons`, which `resolveTabIcon`
 	// consults before this map. A path key here would go stale the moment the app
 	// moved itself.
 	["/chat", Chat01Icon],
@@ -91,6 +93,7 @@ export const PATH_ICONS = new Map<string, IconSvgElement>([
 	["/review", PieChartIcon],
 	["/activity", Pulse01Icon],
 	["/calendar", Calendar04Icon],
+	["/routines", CalendarClockIcon],
 	["/inbox", InboxIcon],
 	["/approvals", InboxIcon],
 	["/downloads", Download01Icon],
@@ -98,6 +101,9 @@ export const PATH_ICONS = new Map<string, IconSvgElement>([
 	["/settings", Settings01Icon],
 	["/share", Share01Icon],
 	["/vault", ShieldKeyIcon],
+	// An app page (`/plugin/<companion id>`): the Library Apps glyph, so an app
+	// whose manifest declares no icon of its own does not read as a chat.
+	["/plugin", Package01Icon],
 ]);
 
 /** One glyph per multi-section shell, the exact counterpart of the one title
@@ -121,9 +127,9 @@ export function pathIcon(path: string): IconSvgElement {
 	// A shell route takes its family's glyph, before any per-path lookup: every
 	// section of the Library / the Customize store is the same page under the
 	// same name, so it must also be the same icon. Keying the glyph on the
-	// section instead is what let one tab read "Library" under a wrench, and —
+	// section instead is what let one tab read "Library" under a wrench, and,
 	// since the tab now switches its own path as the user moves through the
-	// family — made a single tab's glyph mutate while its name stood still.
+	// family, made a single tab's glyph mutate while its name stood still.
 	const shell = shellRoute(base);
 	if (shell) {
 		return SHELL_ICONS[shell.family];
@@ -152,7 +158,7 @@ export function isAgentsTab(path: string): boolean {
 }
 
 // Renders a tab's leading glyph: spinner while busy; an entity GlyphValue when
-// set (chat / space / page / agent / meeting / plugin — same as the sidebar);
+// set (chat / space / page / agent / meeting / plugin, same as the sidebar);
 // else an app-registered Iconify/Hugeicons id from the tab-icon registry
 // (manifest contributions + `shell.registerTabIcon`), UNLESS the tab sits on a
 // shell route; else the static Ryu logo for the agent editor; else the path's
@@ -185,7 +191,7 @@ export function TabGlyph({
 	);
 	// A registered rule may NOT repaint a shell route: `resolveTabIcon` matches by
 	// path PREFIX, and Core's own `builtin:spaces` rule (`pathPrefix: "/spaces"`)
-	// therefore covers bare `/spaces` — a Library alias. Without this guard the
+	// therefore covers bare `/spaces`, a Library alias. Without this guard the
 	// one Library tab would still swap its glyph book↔vault as the user moved
 	// between the Spaces section and any other, under a name that never changes:
 	// the section-keyed icon this seam removes, re-entering through the registry.

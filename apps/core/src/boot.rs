@@ -289,15 +289,15 @@ pub(crate) async fn core_main() {
     // into ServerState below.
     let reactor_preferences = preferences.clone();
 
-    // NOTE: chat auto-rename is NOT wired here. Core titles a conversation from
+    // Chat auto-rename is not wired here. Core titles a conversation from
     // its first user message when it persists the turn, and the LLM rename on top
     // of that belongs to the `@ryu/chat-title` turn-hook plugin (pre-installed),
     // which owns the cadence, the toggle and the model. The background titler that
     // used to run from this file could only reach an active *local* engine, so it
     // no-opped on cloud-only nodes and left every chat on its placeholder.
     // Room-keyed realtime fan-out registry (Phase 1). Built ONCE here and shared
-    // (Clone is Arc-backed) between the conversation store — which publishes a live
-    // `Events` frame on every persisted turn — and `ServerState` below, which the
+    // (Clone is Arc-backed) between the conversation store (which publishes a live
+    // `Events` frame on every persisted turn) and `ServerState` below, which the
     // `/api/realtime/ws` handler subscribes against. Both MUST be the same instance
     // or publishes reach a registry no socket is listening to.
     let realtime = ryu_realtime::RoomRegistry::new();
@@ -366,7 +366,7 @@ pub(crate) async fn core_main() {
         // Same env source the protected router resolves below.
         // The ACTIVE token (minted or operator-provisioned): the public realtime-WS
         // handler enforces it in-handler, and a self-minted one is exactly as valid
-        // there as a provisioned one. NOT `shared_fleet_token` — that is the
+        // there as a provisioned one. Not `shared_fleet_token`, which is the
         // narrower "same secret across the fleet" notion the mesh needs.
         node_token: crate::node_token::active_token(),
     };
@@ -383,8 +383,11 @@ pub(crate) async fn core_main() {
     // Start the opt-in cross-device conversation sync loop (M10). A no-op every
     // tick until the user opts in (env `RYU_SYNC_ENABLED` or the
     // `cloud-sync-enabled` pref). OFF by default per the local-first rule, so
-    // this never alters default behaviour or blocks startup.
-    server::sync::spawn_sync_loop(sync_conversations, sync_spaces, sync_preferences);
+    // this never alters default behaviour or blocks startup. Sealed mode
+    // (`crate::network_mode`) never starts it, whatever the opt-in says.
+    if !crate::network_mode::is_sealed() {
+        server::sync::spawn_sync_loop(sync_conversations, sync_spaces, sync_preferences);
+    }
 
     // Start the opt-out anonymous community-savings beacon. It remains inactive
     // whenever the user opts out (`community-stats-enabled=false` or

@@ -5,7 +5,7 @@
 use super::*;
 
 impl ConversationStore {
-    /// Add an agent as a participant in a conversation. Idempotent — adding an
+    /// Add an agent as a participant in a conversation. Idempotent, adding an
     /// agent that is already in the list is a no-op. Creates the conversation row
     /// if it does not yet exist.
     pub async fn add_participant(
@@ -16,7 +16,7 @@ impl ConversationStore {
     ) -> Result<Vec<String>> {
         let now = now_millis();
         let conn = self.conn.lock().await;
-        // Ensure the conversation row exists — through the choke point, so a council
+        // Ensure the conversation row exists, through the choke point, so a council
         // chat created by adding its first participant is born owned.
         upsert_conversation_row(
             &conn,
@@ -52,7 +52,7 @@ impl ConversationStore {
         Ok(participants)
     }
 
-    /// Remove an agent from a conversation's participant list. Idempotent — if
+    /// Remove an agent from a conversation's participant list. Idempotent, if
     /// the agent is not present the list is returned unchanged.
     pub async fn remove_participant(
         &self,
@@ -99,7 +99,7 @@ impl ConversationStore {
 
     /// Stamp the verified human owner (and the node's org) onto a conversation,
     /// creating the row if this is a brand-new chat. **This is the write that makes
-    /// the per-resource ACL non-vacuous** — before it existed every row was created
+    /// the per-resource ACL non-vacuous**, before it existed every row was created
     /// with NULL tenancy, which `resource_access` reads as "the untenanted local
     /// row" and grants to everyone.
     ///
@@ -151,7 +151,7 @@ impl ConversationStore {
         Ok(id)
     }
 
-    /// The conversation a `/btw` side entry (or subagent child run) hangs off — the
+    /// The conversation a `/btw` side entry (or subagent child run) hangs off, the
     /// session-lookup's twin, for gating the btw routes on the parent's tenancy.
     pub async fn conversation_id_for_btw(&self, btw_id: &str) -> Result<Option<String>> {
         let conn = self.conn.lock().await;
@@ -169,7 +169,7 @@ impl ConversationStore {
     /// Load the tenancy quartet (owner / org / visibility / team) for a
     /// conversation, for the realtime WS gateway's access decision. Returns
     /// `Ok(None)` when the conversation row does not exist (an as-yet-uncreated
-    /// chat — conversations are upserted lazily on the first message). These
+    /// chat, conversations are upserted lazily on the first message). These
     /// columns are plaintext (only `title` and message `content` are sealed at
     /// rest), so a raw `SELECT` compares correctly against a verified caller's id.
     pub async fn get_access_meta(

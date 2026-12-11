@@ -65,7 +65,7 @@ function ImportResult({ result }: { result: LoginImportResult }) {
 					)}
 				</p>
 			) : null}
-			<p className="rounded-lg border p-3">
+			<p className="rounded-lg bg-warning/10 p-3 text-status-warning">
 				{tl(
 					"Delete the export file now. It holds your passwords as plain text, and Ryu does not delete or change it."
 				)}
@@ -115,7 +115,7 @@ function ImportPreview({
 							{ count: preview.counts.duplicate }
 						)}
 					</p>
-					<ul className="max-h-48 divide-y overflow-y-auto rounded-lg border">
+					<ul className="max-h-48 overflow-y-auto rounded-lg bg-muted/50 py-1">
 						{duplicates.slice(0, LOGIN_IMPORT_LIST_LIMIT).map((row) => (
 							<li className="flex items-center gap-3 px-3 py-2" key={row.row}>
 								<Checkbox

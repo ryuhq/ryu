@@ -5,8 +5,8 @@ import { isNativeText } from "@ryu/ui/lib/native-primitive-observation.ts";
 // Local "Recents" + "Pinned" for the composer's model/agent picker. Same
 // localStorage-map pattern as `acp-selections.ts`: these are personal, sticky UI
 // hints, not agent-owned state and not synced to Core. A "target" is one of:
-//   - an agent  (`agent:<id>` — covers Auto, the Ryu agent, and external agents)
-//   - a model   (`pm:<providerId>:<modelId>` — a provider + model pick)
+//   - an agent  (`agent:<id>`: covers Auto, the Ryu agent, and external agents)
+//   - a model   (`pm:<providerId>:<modelId>`, a provider + model pick)
 // Both Recents and Pinned store these ref-keys; the picker resolves each back to a
 // live row (label / logo / apply handler) at render, dropping refs that no longer
 // resolve (an uninstalled agent, a vanished model).
@@ -75,7 +75,7 @@ function writeList(key: string, list: string[]): void {
 	try {
 		localStorage.setItem(key, JSON.stringify(list));
 	} catch {
-		// Storage unavailable — favorites simply won't persist this session.
+		// Storage unavailable: favorites simply won't persist this session.
 	}
 }
 

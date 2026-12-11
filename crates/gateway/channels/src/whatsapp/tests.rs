@@ -440,7 +440,7 @@ async fn latest_inbound_is_remembered_per_chat_and_bounded() {
         Some("wamid.1")
     );
 
-    // The newest id wins — the indicator must attach to the live message.
+    // The newest id wins, the indicator must attach to the live message.
     channel.remember_inbound("1555", "wamid.3".into()).await;
     assert_eq!(
         channel.latest_inbound("1555").await.as_deref(),

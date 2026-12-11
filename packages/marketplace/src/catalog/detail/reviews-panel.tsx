@@ -55,7 +55,7 @@ const REVIEWS_PAGE_SIZE = 20;
 const MAX_BODY_CHARS = 4000;
 const MAX_TITLE_CHARS = 120;
 
-/** The default rating a fresh form opens on — deliberately the top of the scale is
+/** The default rating a fresh form opens on, deliberately the top of the scale is
  *  NOT the default; an unset rating (0) forces a deliberate pick. */
 const UNRATED = 0;
 
@@ -87,7 +87,7 @@ const EMPTY_STATE: ReviewsState = {
  * `kind`/`id` address the item on the control plane. `service` is the injected
  * review client; when the host provides none this component is not rendered at all
  * (the tab is omitted upstream), so `service` is required here rather than
- * optional — an always-empty Reviews tab would be worse than no tab.
+ * optional, an always-empty Reviews tab would be worse than no tab.
  */
 export default function ReviewsPanel({
 	id,
@@ -163,7 +163,7 @@ function ListingReviews({
 		[id, kind, service]
 	);
 
-	// Reload when the selected listing changes — the panel is remounted per
+	// Reload when the selected listing changes, the panel is remounted per
 	// selection in the side pane, but the dialog preview reuses it.
 	useEffect(() => {
 		setWriting(false);
@@ -411,7 +411,7 @@ function WriteReviewForm({
 				body: body.trim() || undefined,
 			})
 			.then(() => onSaved())
-			// The server's message is the useful one here — it distinguishes "verified
+			// The server's message is the useful one here, it distinguishes "verified
 			// purchasers only" from a transport failure, and only it knows which.
 			.catch((e) => {
 				setError(errorText(e, "Could not save your review."));

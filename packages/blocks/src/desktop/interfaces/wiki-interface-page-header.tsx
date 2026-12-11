@@ -21,7 +21,7 @@ function TabButton({ tab }: { tab: TabSpec }) {
 					"relative h-10 cursor-pointer rounded-t-[2px] px-2 text-sm outline-none transition-colors after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
 					tab.selected
 						? "text-foreground after:bg-foreground"
-						: "text-primary hover:after:bg-border"
+						: "text-primary hover:after:bg-track"
 				)}
 				onClick={tab.onSelect}
 				type="button"

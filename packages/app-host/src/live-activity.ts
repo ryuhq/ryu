@@ -1,4 +1,4 @@
-// The **live-activity vocabulary** — the Dynamic-Island half of Ryu's desktop
+// The **live-activity vocabulary**: the Dynamic-Island half of Ryu's desktop
 // shell. A live activity is a small, always-live card a surface renders for
 // something in progress: an agent run, a download, a pending approval, a
 // recording. It mirrors the mobile `AgentActivity` status lifecycle
@@ -8,10 +8,10 @@
 //
 // Two halves live here, mirroring `views.ts`:
 //
-// 1. The **runtime shape** — {@link LiveActivity}, the object built-in adapters
+// 1. The **runtime shape**: {@link LiveActivity}, the object built-in adapters
 //    publish into the desktop store and surfaces render. Pure types + tiny
 //    helpers, shared by every per-surface renderer.
-// 2. The **declarative contribution** — {@link LiveActivityContribution}, the
+// 2. The **declarative contribution**: {@link LiveActivityContribution}, the
 //    opaque `spec` of a manifest `contributes.live_activities` entry. Like a
 //    `sidebar_sections` entry it carries a {@link ViewSource} the shell polls
 //    and a field-map; unlike a section it maps ROWS to live-activity cards
@@ -41,7 +41,7 @@ export const LIVE_ACTIVITY_STATUSES = [
 export type LiveActivityStatus = (typeof LIVE_ACTIVITY_STATUSES)[number];
 
 /** What activating a live activity does. `route` opens a client tab (the common
- *  case — "jump back into the chat"); `view` opens one of the owning plugin's
+ *  case, "jump back into the chat"); `view` opens one of the owning plugin's
  *  declarative views. */
 export type LiveActivityAction =
 	| { kind: "route"; path: string }
@@ -54,11 +54,11 @@ export interface LiveActivity {
 	accent?: string;
 	/** What tapping the card does. */
 	action?: LiveActivityAction;
-	/** The owning app/plugin id — `"shell"` for a built-in adapter, otherwise the
+	/** The owning app/plugin id, `"shell"` for a built-in adapter, otherwise the
 	 *  plugin whose `contributes.live_activities` minted it. Used to group/collapse
 	 *  the dock by source. */
 	appId: string;
-	/** Secondary line — the latest step / progress caption. */
+	/** Secondary line: the latest step / progress caption. */
 	detail: string;
 	/** Glyph id resolved by the host's Icon primitive. */
 	icon?: string;
@@ -78,7 +78,7 @@ export interface LiveActivity {
 
 /** A pure predicate helpers use to decide which rows become live cards. */
 export interface LiveActivityFilter {
-	/** Keep only activities that are "live" — everything except a settled
+	/** Keep only activities that are "live", everything except a settled
 	 *  `done`/`error`. Surfaces use this to drop terminal cards from the dock. */
 	live: boolean;
 }
@@ -128,8 +128,8 @@ export interface LiveActivityAudioSpec {
 
 /**
  * The opaque `spec` of a manifest `contributes.live_activities` contribution (the
- * Rust `LiveActivityContribution`). Mirrors `SidebarSectionSpec`'s shape — a
- * {@link ViewSource} supplies the live rows, a field-map turns each into a card —
+ * Rust `LiveActivityContribution`). Mirrors `SidebarSectionSpec`'s shape, a
+ * {@link ViewSource} supplies the live rows, a field-map turns each into a card,
  * plus the two activity-specific keys `map.status`/`map.progress`.
  */
 export interface LiveActivitySpec {
@@ -206,7 +206,7 @@ function rawNumber(row: LiveActivityRow, key?: string): number | undefined {
 
 /** Resolve a wire status value to a {@link LiveActivityStatus}, honouring the
  *  contribution's `statusMap` first, then the literal status string, then a
- *  fallback of `running` (a row the map cannot classify is still an activity —
+ *  fallback of `running` (a row the map cannot classify is still an activity,
  *  the status vocabulary is the surface's, not the backend's). */
 export function statusFromRow(
 	row: LiveActivityRow,

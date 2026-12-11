@@ -92,7 +92,7 @@ export function useHomeAssistantSurface({
 	viewMode,
 	widgets,
 }: HomeAssistantSurfaceInput) {
-	// Live handle on the widgets for the assistant's send-time context resolver —
+	// Live handle on the widgets for the assistant's send-time context resolver,
 	// a dashboard refreshes itself, so the resolver must read the CURRENT board,
 	// not the one captured when the effect published.
 	const widgetsRef = useRef(widgets);
@@ -100,7 +100,7 @@ export function useHomeAssistantSurface({
 	const snapshot = useMemo(() => dashboardSnapshot(widgets), [widgets]);
 	// ── The dashboard as an assistant surface ────────────────────────────────
 	// "Build with AI" is the global Ask Ryu assistant docked as this dashboard's
-	// builder — `dashboard_builder.*` tools, live board as page context — not a chat pane of
+	// builder (`dashboard_builder.*` tools, live board as page context) not a chat pane of
 	// Home's own. It registers only while `builderOpen`, because a takeover
 	// replaces the generic assistant, and merely *looking at* Home is not a
 	// request to give up general chat. Choosing "Build" is an explicit request, so

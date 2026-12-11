@@ -193,7 +193,7 @@ export default function ResizableSettingsLayout({
 				    so the draggable divider only shows a hairline on hover or drag. */}
 					<ResizableHandle
 						appearance="transparent"
-						className="transition-colors duration-(--duration-fast) hover:bg-border data-[separator=active]:bg-border"
+						className="transition-colors duration-(--duration-fast) hover:bg-track data-[separator=active]:bg-track"
 					/>
 					<ResizablePanel
 						className="min-w-0 overflow-hidden"

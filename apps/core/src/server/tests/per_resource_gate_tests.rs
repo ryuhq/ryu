@@ -76,14 +76,14 @@ fn web_delegated_candidate_refuses_on_an_unbound_node() {
 /// This exists because the same omission happened three times in a row while
 /// gating these by hand: `acl_get_resource`, `acl_list_resources` and
 /// `acl_principals` were each shipped ungated and caught one at a time. They
-/// are not ordinary reads — between them they disclose who has access to what,
+/// are not ordinary reads, between them they disclose who has access to what,
 /// which resources have been customised, and the entire org roster with names
 /// and emails. A source scan catches the next one on the way in, which
 /// eyeballing a route list demonstrably does not.
 ///
 /// `acl_vocabulary` is deliberately EXEMPT: it lists the permission ids this
 /// node understands, which is a static capability description carrying no
-/// tenant data — the equivalent of an OpenAPI schema.
+/// tenant data, the equivalent of an OpenAPI schema.
 #[test]
 fn every_acl_read_handler_enforces_a_permission() {
     let src = crate::server::tests::source_text::server_source();
@@ -97,7 +97,7 @@ fn every_acl_read_handler_enforces_a_permission() {
             .unwrap_or_else(|| panic!("{handler} no longer exists; update this guard"));
         // Scan to the END OF THE FUNCTION, not a fixed byte window. A window
         // large enough to cover the body also ran past it into this very test
-        // module — whose own source contains the literal being searched for —
+        // module, whose own source contains the literal being searched for,
         // so the guard passed with the gate deleted. Verified by mutation
         // after the fix: removing the gate reddens this.
         let after = &src[start..];
@@ -210,7 +210,7 @@ fn per_resource_gates_never_name_a_resource_kind_by_literal() {
 #[test]
 fn principals_degrade_to_empty_teams_and_members_but_never_empty_roles() {
     // An unbound personal node has no org directory, and an unreachable control
-    // plane looks identical. Roles are LOCAL, so they must survive both — a
+    // plane looks identical. Roles are LOCAL, so they must survive both, a
     // picker with no targets at all is an unusable editor, not a safe default.
     let payload = acl_principals_payload(Vec::new(), Vec::new(), Vec::new());
     assert_eq!(payload["teams"].as_array().unwrap().len(), 0);
@@ -240,7 +240,7 @@ fn a_member_row_is_always_selectable_even_with_no_name_or_email() {
     // Neither: the id, never a blank row the admin cannot tell apart.
     assert_eq!(members[2]["name"], "u3");
     assert_eq!(members[2]["email"], "");
-    // The id stays the user id in every case — it is what an overwrite targets.
+    // The id stays the user id in every case, it is what an overwrite targets.
     assert_eq!(members[1]["id"], "u2");
 }
 

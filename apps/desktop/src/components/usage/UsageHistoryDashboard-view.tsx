@@ -226,7 +226,7 @@ export function UsageHistoryView({
 							}
 						/>
 					))}
-					<details className="px-3 py-2" key="custom-location">
+					<details className="motion-details px-3 py-2" key="custom-location">
 						<summary className="cursor-pointer text-sm">
 							Custom location or provider metadata export
 						</summary>

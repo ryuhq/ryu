@@ -280,7 +280,7 @@ export function useChatSend({
 				return;
 			}
 			forceCoreNextRef.current = false;
-			// The folder this turn is about to run in — read from the store, exactly
+			// The folder this turn is about to run in, read from the store, exactly
 			// as the transport body does a moment later, so the row the sidebar shows
 			// and the `cwd` Core stamps onto the conversation are the same value.
 			const sendFolder =
@@ -312,7 +312,7 @@ export function useChatSend({
 			// Chats started in a project belong to that project from their first
 			// message, not from whenever the list next refreshes. Core stamps the
 			// same folder from this turn's `cwd`; recording it locally is what keeps
-			// the row from sitting in the loose "Chats" bucket in the meantime — and
+			// the row from sitting in the loose "Chats" bucket in the meantime, and
 			// it also catches a draft opened before the user switched folders.
 			if (!ghostChatActive) {
 				const folderTargetId = convIdRef.current ?? draftConvId.current;
@@ -323,7 +323,7 @@ export function useChatSend({
 
 			// Name the thread after what the user just asked, right now. Core derives
 			// the identical title when it persists this turn, so this only removes the
-			// wait — without it the row reads "New Chat" for the whole first reply
+			// wait, without it the row reads "New Chat" for the whole first reply
 			// (the list is only re-fetched once the turn completes). The chat-title
 			// plugin replaces it with a model-written name after that reply lands.
 			// Temporary chats are absent from the list, so the seed is a no-op for them.
@@ -428,7 +428,7 @@ export function useChatSend({
 			targetAgentIdRef.current = null;
 			teamIdRef.current = null;
 			workflowIdRef.current = null;
-			// Our turn is sent — clear any lingering "typing" presence immediately.
+			// Our turn is sent, clear any lingering "typing" presence immediately.
 			stopTyping();
 		},
 		[

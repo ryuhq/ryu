@@ -1,5 +1,5 @@
 import proofStyles from "./node-layer-story.module.css";
-// Standalone browser story for the REAL `NodeLayerMenu` — the submenu shell every
+// Standalone browser story for the REAL `NodeLayerMenu`, the submenu shell every
 // layer of the node selector renders through (services, Chat, the
 // run-alongside engines, Audio + its nested voice picker, Voice Recognition,
 // Speech Processing, and sandbox backend).

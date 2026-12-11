@@ -4,11 +4,11 @@
 use super::*;
 use crate::i18n::{messages, Message};
 
-/// `POST /api/voice/speak` — synthesize Audio from text. Engine selection mirrors
+/// `POST /api/voice/speak`: synthesize Audio from text. Engine selection mirrors
 /// `/api/voice/transcribe`'s `?engine=` pattern: `"outetts"` runs the built-in
 /// `llama-tts` path, `"gateway"` / `"audiocpp"` their slots, and any other engine
 /// id is proxied to the universal Ryu Audio sidecar's `/generate`. Nothing is
-/// hardcoded — the available engines are whatever the sidecar registry serves.
+/// hardcoded, the available engines are whatever the sidecar registry serves.
 ///
 /// The body's `Content-Type` is the real container (`audio/wav`, `audio/mpeg`,
 /// `audio/ogg`, `audio/flac`, or the Gateway provider's MIME). `x-ryu-tts-engine`
@@ -106,7 +106,7 @@ pub async fn speak(
     }
 
     // The cross-surface default engine (Kokoro 82M) is a swappable registry default,
-    // not a hardcoded literal — resolved here so one env var re-points every surface.
+    // not a hardcoded literal, resolved here so one env var re-points every surface.
     let requested_engine = req
         .engine
         .as_deref()

@@ -116,7 +116,7 @@ export function AgentSchedulesPanel({
 				? null
 				: schedules.map((entry, index) => (
 						<SettingsCard
-							className="flex flex-col gap-4 border-border border-b py-4 last:border-b-0"
+							className="mt-2 flex flex-col gap-4 rounded-xl bg-muted/40 p-4 first:mt-0"
 							key={entry.id}
 						>
 							<div className="flex items-start gap-3">
@@ -261,7 +261,7 @@ export function AgentSchedulesPanel({
 								/>
 							</div>
 
-							<div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t pt-3">
+							<div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
 								<label
 									className="flex items-center gap-2 text-sm"
 									htmlFor={`agent-schedule-enabled-${entry.id}`}

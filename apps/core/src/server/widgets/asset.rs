@@ -15,7 +15,7 @@ use serde_json::{json, Value};
 use super::{err_reply, store, WidgetInstance};
 use crate::server::ServerState;
 
-// ── GET /api/widgets/asset — governed remote-asset proxy ─────────────────────
+// ── GET /api/widgets/asset: governed remote-asset proxy ─────────────────────
 //
 // A widget renders inside a null-origin sandbox whose CSP pins `connect-src
 // 'none'`: it cannot `fetch()`/beacon, and its ONLY egress channel is passive
@@ -29,7 +29,7 @@ use crate::server::ServerState;
 //      → the authoritative `origin_server` (never a client-supplied `server=`).
 //   2. the target host MUST be in that origin server's widget-resource
 //      `resource_domains` allowlist (a forged `template` can only pick another
-//      allowlist ON THE SAME SERVER — it can never widen beyond it).
+//      allowlist ON THE SAME SERVER, it can never widen beyond it).
 //   3. the shared Ryu egress primitive rejects private/loopback/link-local/metadata
 //      targets even if an allowlist entry names one, and pins the resolved address.
 //   4. a content-type allowlist (image/font/audio/video only) + size cap +
@@ -44,7 +44,7 @@ const WIDGET_ASSET_TIMEOUT: Duration = Duration::from_secs(15);
 
 #[derive(Debug, Deserialize)]
 pub struct WidgetAssetQuery {
-    /// Minted widget instance id — the capability + provenance handle. Resolves
+    /// Minted widget instance id, the capability + provenance handle. Resolves
     /// the authoritative origin server; never client-supplied server identity.
     #[serde(alias = "instanceId")]
     instance: String,
@@ -57,7 +57,7 @@ pub struct WidgetAssetQuery {
     url: String,
 }
 
-/// `GET /api/widgets/asset` — the governed remote-asset egress lane (see the
+/// `GET /api/widgets/asset`: the governed remote-asset egress lane (see the
 /// module comment above). Fail-closed at every step.
 #[utoipa::path(
     get,
@@ -170,7 +170,7 @@ pub async fn widget_asset(
         );
     }
 
-    // 7. Content-type allowlist: passive media only — never html/js (a widget can
+    // 7. Content-type allowlist: passive media only, never html/js (a widget can
     //    never turn this lane into a remote-code loader; script-src is nonce-only
     //    regardless, so this is belt-and-suspenders).
     let content_type = resp
@@ -296,7 +296,7 @@ pub(crate) fn parse_resource_domains(meta: &Value) -> Vec<String> {
 
 /// Normalize an allowlist entry (`https://cdn.example.com`, `cdn.example.com`,
 /// `cdn.example.com:443/x`) to its bare lowercase host, or `None`. Wildcards are
-/// rejected (exact-host match only — fail-closed, mirroring the client sanitizer).
+/// rejected (exact-host match only, fail-closed, mirroring the client sanitizer).
 pub(super) fn normalize_allow_host(entry: &str) -> Option<String> {
     let e = entry.trim();
     if e.is_empty() {
@@ -319,7 +319,7 @@ pub(super) fn normalize_allow_host(entry: &str) -> Option<String> {
 }
 
 /// Passive-media content types only. `application/octet-stream` is permitted (CDNs
-/// serve fonts/images as it) — safe because the frame's `script-src` is nonce-only,
+/// serve fonts/images as it), safe because the frame's `script-src` is nonce-only,
 /// so a mislabeled script can never execute regardless of what this returns.
 pub(super) fn content_type_is_allowed(ct: &str) -> bool {
     let m = ct
@@ -375,7 +375,7 @@ pub struct ResourceReadBody {
     uri: String,
 }
 
-/// `POST /api/mcp/resources/read` — resolve a widget resource by uri (used on
+/// `POST /api/mcp/resources/read`: resolve a widget resource by uri (used on
 /// session reload to re-resolve `widget.html` from the resource cache).
 #[utoipa::path(
     post,

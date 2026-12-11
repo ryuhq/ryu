@@ -4,7 +4,7 @@
 // `crates/core/sidecar-runtime/src/layout.rs` (what lives where under the
 // root). Resolution order, identical to Core:
 //
-//   1. `RYU_DIR` — the explicit relocation override (non-empty).
+//   1. `RYU_DIR`: the explicit relocation override (non-empty).
 //   2. The Storage pointer `<os config>/ryu<sfx>/data-path.json` (`data_dir`).
 //   3. The profile default `~/.ryu<sfx>` (`""` for release, `-<profile>` else).
 //
@@ -50,7 +50,7 @@ export function osConfigDir(
 	return xdg?.startsWith("/") ? xdg : join(home, ".config");
 }
 
-/** `<os config>/ryu<sfx>/data-path.json` — the Storage relocation pointer. */
+/** `<os config>/ryu<sfx>/data-path.json`: the Storage relocation pointer. */
 export function dataPathPointerFile(
 	env: DataDirEnvironment = process.env,
 	home: string = homedir()
@@ -107,12 +107,12 @@ export function ryuHomeDir(
 
 // ── Layout (mirror of crates/core/sidecar-runtime/src/layout.rs) ─────────────
 
-/** `<root>/state/<rel>` — Core JSON state (e.g. `nodes.json`). */
+/** `<root>/state/<rel>`: Core JSON state (e.g. `nodes.json`). */
 export function statePath(root: string, ...rel: string[]): string {
 	return join(root, "state", ...rel);
 }
 
-/** `<root>/secrets/<file>` — a key, token or credential file. */
+/** `<root>/secrets/<file>`: a key, token or credential file. */
 export function secretPath(root: string, file: string): string {
 	return join(root, "secrets", file);
 }
@@ -122,22 +122,22 @@ export function logPath(root: string, file: string): string {
 	return join(root, "logs", file);
 }
 
-/** `<root>/bin` — Core/Gateway runtime and small standalone tools. */
+/** `<root>/bin`: Core/Gateway runtime and small standalone tools. */
 export function binDir(root: string): string {
 	return join(root, "bin");
 }
 
-/** `<root>/plugins` — installed plugin packages. */
+/** `<root>/plugins`: installed plugin packages. */
 export function pluginsDir(root: string): string {
 	return join(root, "plugins");
 }
 
-/** `<root>/services/<name>` — first-party service state (shadow, ghost, …). */
+/** `<root>/services/<name>`: first-party service state (shadow, ghost, …). */
 export function serviceDir(root: string, name: string): string {
 	return join(root, "services", name);
 }
 
-/** `<root>/plugin-data/<id with / → +>` — one plugin's/app's own data. */
+/** `<root>/plugin-data/<id with / → +>`, one plugin's/app's own data. */
 export function pluginDataDir(root: string, pluginId: string): string {
 	return join(root, "plugin-data", pluginId.replaceAll("/", "+"));
 }

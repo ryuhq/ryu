@@ -164,7 +164,7 @@ export async function fetchActiveEngine(
  * `POST /api/engine/active`. Core stops whatever engine was resident and starts
  * the requested one, then re-points the gateway's `local` provider at it.
  * `gatewayRefreshed` is `false` when the swap succeeded but the follow-up
- * gateway refresh failed — the engine is active, but routing may be stale until
+ * gateway refresh failed, the engine is active, but routing may be stale until
  * the gateway recovers. `unchanged` is `true` when the requested engine was
  * already resident (a no-op swap).
  */

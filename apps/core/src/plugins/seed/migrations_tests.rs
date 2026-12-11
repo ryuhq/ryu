@@ -1,18 +1,18 @@
 use super::*;
 
 /// The v1 subject: a compiled-in built-in whose sidecar declares a `host_api`
-/// grant that is also in its `permission_grants` — the exact shape
+/// grant that is also in its `permission_grants`, the exact shape
 /// [`backfill_host_api_grants`] repairs. Its grant is `tools.invoke`.
 ///
 /// This used to be `@ryu/recipes`, which is the app the v1 regression was
 /// actually reported against. Recipes moved into [`DEMOTED_FROM_PREINSTALLED_V5`],
-/// and v5 REMOVES those records outright — so every test here that inserts a
+/// and v5 REMOVES those records outright, so every test here that inserts a
 /// record and then reads it back through the full `run_one_time_migrations`
 /// would be asserting against a row v5 had just deleted. Monitors is the nearest
 /// equivalent that survives the whole chain: it is in the legacy disabled-seed set, but
 /// v3 refuses to touch an ENABLED record and these tests install it enabled.
 pub(super) const MONITORS: &str = crate::plugins::builtins::MONITORS_PLUGIN_ID;
-/// The `host_api` grant [`MONITORS`] declares — what v1 must put back.
+/// The `host_api` grant [`MONITORS`] declares, what v1 must put back.
 pub(super) const MONITORS_HOST_GRANT: &str = "tools.invoke";
 
 /// The v1 step on its own (no version gate): it puts the declared host grant
@@ -69,7 +69,7 @@ async fn backfills_a_host_api_grant_onto_a_pre_existing_record() {
 }
 
 /// The property that makes running this at boot safe: it happens ONCE. A user who
-/// revokes a grant afterwards must keep it revoked across every later restart —
+/// revokes a grant afterwards must keep it revoked across every later restart,
 /// a reconcile that re-asserted the grant on every boot would silently override
 /// them forever, which is why this is version-gated rather than unconditional.
 #[tokio::test]
@@ -94,7 +94,7 @@ async fn a_later_revocation_is_never_undone_by_a_second_run() {
     );
 }
 
-/// A disk manifest must never self-approve — that is the entire point of the
+/// A disk manifest must never self-approve, that is the entire point of the
 /// Gateway grant gate, and a migration that ignored it would be a way to bypass
 /// the capability grammar by shipping a manifest that declares its own host_api.
 #[tokio::test]
@@ -109,7 +109,7 @@ async fn a_non_compiled_in_plugin_is_never_backfilled() {
     store.set_enabled(evil, &[]).await.unwrap();
 
     // A manifest that declares a sidecar host_api grant AND the matching
-    // permission_grant — i.e. it has done everything a built-in does.
+    // permission_grant, i.e. it has done everything a built-in does.
     let mut manifest = crate::plugin_manifest::PluginManifestLoader::load_builtins()
         .into_iter()
         .find(|m| m.id == MONITORS)
@@ -135,7 +135,7 @@ pub(super) const OPT_IN_BUILTIN: &str = crate::plugins::builtins::HEALING_PLUGIN
 /// THE consent-surface regression (v2). Learning was not pre-installed until its two
 /// consent switches moved onto its app-registered settings tab, so essentially
 /// every pre-existing install has a `@ryu/learning` record at `enabled = false`
-/// — and an app-registered tab only renders while its app is enabled. The seed
+/// and an app-registered tab only renders while its app is enabled. The seed
 /// loop cannot fix it (`Ok(Some(_)) => continue`), so those users lose the
 /// off-switch for a capture path the kernel keeps running regardless of the record.
 #[tokio::test]
@@ -176,10 +176,10 @@ async fn the_learning_consent_surface_is_restored_on_a_pre_existing_disabled_rec
 /// The property that makes v2 safe, mirroring
 /// `a_later_revocation_is_never_undone_by_a_second_run`: the version gate. A user
 /// who disables Learning AFTER the migration must stay disabled across every later
-/// restart — a boot reconcile would take the off-switch away permanently, the same
+/// restart, a boot reconcile would take the off-switch away permanently, the same
 /// class of bug the migration repairs.
 ///
-/// This FAILS if the version gating is removed — but note it takes BOTH gates to
+/// This FAILS if the version gating is removed, but note it takes BOTH gates to
 /// turn it red, because they are redundant for v2: dropping only the
 /// `current >= STORE_SCHEMA_VERSION` early return still leaves `current < 2` false
 /// on the second run, and dropping only `current < 2` still hits the early return.

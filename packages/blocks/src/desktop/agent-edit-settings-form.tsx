@@ -10,17 +10,26 @@ import {
 } from "@ryu/ui/components/tabs";
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { buildAgentActivityPanel } from "./agent-edit-activity-panel.tsx";
 import { AgentBehaviorPanel } from "./agent-edit-behavior-panel.tsx";
 import { AgentConnectionsPanel } from "./agent-edit-connections-panel.tsx";
 import { AgentFormActions } from "./agent-edit-form-actions.tsx";
 import type { AgentSettingsFormProps } from "./agent-edit-form-types.ts";
-import { AgentModelPanel } from "./agent-edit-model-panel.tsx";
+import {
+	AgentModelPanel,
+	hasAgentModelDetails,
+} from "./agent-edit-model-panel.tsx";
+import {
+	AgentPermissionsPanel,
+	hasAgentPermissions,
+} from "./agent-edit-permissions-panel.tsx";
 import { ProfileCardSection, ProfileHeader } from "./agent-edit-profile.tsx";
 import { AgentSettingsSearchBox } from "./agent-edit-settings-search-box.tsx";
 import { AgentToolsPanel } from "./agent-edit-tools-panel.tsx";
 import { AgentTriggersPanel } from "./agent-edit-triggers-panel.tsx";
 import {
 	AGENT_ACCOUNT_ACCESS_SETTING_ID,
+	AGENT_MODEL_PICKER_SETTING_IDS,
 	AGENT_SETTINGS_ENTRIES,
 	type AgentSettingsEntry,
 	type AgentSettingsTab,
@@ -51,14 +60,8 @@ export function AgentSettingsForm(props: AgentSettingsFormProps) {
 		initialSettingId,
 		agentSetupComposer,
 		promptStudioPanel,
-		evalsPanel,
-		calendarPanel,
-		historyPanel,
 		healthPanel,
 		healthBadge,
-		observabilityPanel,
-		optimizationsPanel,
-		passportPanel,
 		versionHistoryPanel,
 		onPersonaDisplayNameChange,
 		personaDisplayName,
@@ -84,14 +87,14 @@ export function AgentSettingsForm(props: AgentSettingsFormProps) {
 	// Single tab strip for the whole editor: the config sections plus the
 	// folded-in Prompt Studio / Evals / Calendar views. Controlled so the
 	// "Open Prompt Studio" shortcut can switch tabs programmatically.
-	// Opens on Behavior — what the agent does is the first question, not which
+	// Opens on Behavior: what the agent does is the first question, not which
 	// engine serves it.
 	const [activeTab, setActiveTab] = useState<AgentSettingsTab>(
 		initialTab ?? "behavior"
 	);
 	// Sixty-odd settings behind nine pills: the same "which tab is it under"
 	// problem the settings dialogs already solved with a row-level index. Same
-	// answer here — `agent-settings-search.ts` indexes the ROWS, and picking a hit
+	// answer here, `agent-settings-search.ts` indexes the ROWS, and picking a hit
 	// switches to its tab and flashes it.
 	const [settingsQuery, setSettingsQuery] = useState("");
 	const [capabilityQuery, setCapabilityQuery] = useState("");
@@ -106,9 +109,16 @@ export function AgentSettingsForm(props: AgentSettingsFormProps) {
 		engineOptions.find((option) => option.id === chatModel)?.label ?? chatModel;
 	const hasMergedSetup = Boolean(agentSetupComposer);
 	const showStandaloneModelPanel = showModelPanel && !hasMergedSetup;
-	// Simple mode keeps three tabs. Without the merged composer, the model
-	// picker sits inside Behavior instead of earning a fourth tab.
+	// Simple mode keeps its essentials. Without the merged composer, the model
+	// picker sits inside Behavior instead of earning a tab of its own.
 	const showModelTab = showStandaloneModelPanel && !simple;
+	// A merged composer carries the model and engine picker, but the rest of the
+	// model panel (sign-in, sessions, budget, routing, an engine's own config) has
+	// no other home. It keeps a Model tab in the advanced tier, without the
+	// picker, so nothing in it is offered twice and nothing in it is lost.
+	const showModelDetailsTab =
+		showModelPanel && hasMergedSetup && !simple && hasAgentModelDetails(props);
+	const showPermissionsTab = hasAgentPermissions(props);
 	// The simple editor drops the Connections tab, so Account access moves
 	// under Identity there and the copy names that place.
 	const simpleAccountAccess =
@@ -119,7 +129,10 @@ export function AgentSettingsForm(props: AgentSettingsFormProps) {
 	// Each panel is built once and placed into the tab strip below. New and
 	// existing agents share the same editor: a short form, not a wizard.
 
-	const modelPanel = <AgentModelPanel props={props} />;
+	const modelPanel = (
+		<AgentModelPanel props={props} withoutPicker={hasMergedSetup} />
+	);
+	const permissionsPanel = <AgentPermissionsPanel props={props} />;
 
 	const triggersPanel = (
 		<AgentTriggersPanel
@@ -168,70 +181,7 @@ export function AgentSettingsForm(props: AgentSettingsFormProps) {
 		</section>
 	);
 
-	// Evals / Calendar / History are all read-only views of what the agent has
-	// already done, so they share one "Activity" tab with an inner strip instead
-	// of spending three pills of the top-level tab bar.
-	const activityViews: { content: ReactNode; id: string; label: string }[] = [];
-	if (passportPanel) {
-		activityViews.push({
-			content: passportPanel,
-			id: "passport",
-			label: "Agent passport",
-		});
-	}
-	if (observabilityPanel) {
-		activityViews.push({
-			content: observabilityPanel,
-			id: "observability",
-			label: "Observability",
-		});
-	}
-	if (evalsPanel) {
-		activityViews.push({
-			content: evalsPanel,
-			id: "evals",
-			label: "Quality tests",
-		});
-	}
-	if (optimizationsPanel) {
-		activityViews.push({
-			content: optimizationsPanel,
-			id: "optimizations",
-			label: "Optimizations",
-		});
-	}
-	if (historyPanel) {
-		activityViews.push({
-			content: historyPanel,
-			id: "history",
-			label: "Run history",
-		});
-	}
-	if (calendarPanel) {
-		activityViews.push({
-			content: calendarPanel,
-			id: "calendar",
-			label: "Calendar",
-		});
-	}
-
-	const firstActivityView = activityViews[0];
-	const activityPanel = firstActivityView ? (
-		<Tabs defaultValue={firstActivityView.id} spacing="comfortable">
-			<TabsList variant="line">
-				{activityViews.map((view) => (
-					<TabsTrigger key={view.id} value={view.id}>
-						{view.label}
-					</TabsTrigger>
-				))}
-			</TabsList>
-			{activityViews.map((view) => (
-				<TabsContent key={view.id} layout="agent-activity" value={view.id}>
-					{view.content}
-				</TabsContent>
-			))}
-		</Tabs>
-	) : null;
+	const activityPanel = buildAgentActivityPanel(props);
 
 	// Two tiers, like the agent profiles in Grok, Notion, and Meta: a few
 	// essentials everyone needs (what it does, what it can use, when it runs),
@@ -260,6 +210,16 @@ export function AgentSettingsForm(props: AgentSettingsFormProps) {
 			id: "tools",
 			label: "Tools & knowledge",
 		},
+		...(showPermissionsTab
+			? [
+					{
+						content: permissionsPanel,
+						hint: "What it may do without asking, and which folders are trusted.",
+						id: "permissions" as const,
+						label: "Permissions",
+					},
+				]
+			: []),
 		{
 			content: triggersPanel,
 			hint: "When it should run on its own, without you asking.",
@@ -270,6 +230,16 @@ export function AgentSettingsForm(props: AgentSettingsFormProps) {
 	const advancedTabs: EditorTab[] = simple
 		? []
 		: [
+				...(showModelDetailsTab
+					? [
+							{
+								content: modelPanel,
+								hint: "Sign-in, sessions, budget, and routing for the engine that runs it.",
+								id: "model" as const,
+								label: "Model",
+							},
+						]
+					: []),
 				{
 					content: connectionsPanel,
 					hint: "Apps it acts through, the accounts it may use, and where you can reach it.",
@@ -380,9 +350,13 @@ export function AgentSettingsForm(props: AgentSettingsFormProps) {
 	const activeHint = editorTabs.find((tab) => tab.id === activeTab)?.hint ?? "";
 
 	// A hit filed under an absent tab would switch to a pill that isn't there
-	// and leave the editor showing nothing. Drop those instead of a dead row.
-	const visibleHits = settingsHits.filter((hit) =>
-		availableTabIds.has(hit.tab)
+	// and leave the editor showing nothing. Drop those instead of a dead row. The
+	// same goes for the picker's rows when the composer carries the picker: the
+	// Model tab is there, the rows are not.
+	const visibleHits = settingsHits.filter(
+		(hit) =>
+			availableTabIds.has(hit.tab) &&
+			!(hasMergedSetup && AGENT_MODEL_PICKER_SETTING_IDS.has(hit.id))
 	);
 
 	// Switch to the hit's tab, then flash the row. The reveal polls, because the
@@ -407,7 +381,7 @@ export function AgentSettingsForm(props: AgentSettingsFormProps) {
 		/>
 	);
 
-	// Search only earns its place once the advanced tier is there; four
+	// Search only earns its place once the advanced tier is there; the
 	// essentials tabs are short enough to scan.
 	const settingsSearch = simple ? null : (
 		<AgentSettingsSearchBox

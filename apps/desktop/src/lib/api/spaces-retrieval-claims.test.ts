@@ -29,7 +29,7 @@ import {
 //
 // Two Rust facts hold the claim up, and they live in different crates:
 //
-//   1. `spaces::Space` still SERIALIZES `system` on every listed Space — with
+//   1. `spaces::Space` still SERIALIZES `system` on every listed Space, with
 //      `#[serde(default)]`, which is what lets the client treat an absent field
 //      as `false` against an older node instead of greying out everything.
 //   2. `SpaceStore::delete_space` still REFUSES a system Space. The moment that
@@ -71,7 +71,7 @@ describe("the system-Space flag the delete action is gated on", () => {
 	it("still makes Core REFUSE to delete a system Space", () => {
 		// Without this bail the disabled item is inventing a restriction. With it,
 		// an ENABLED item could only ever produce the "Couldn't delete this space"
-		// toast — which is the bug the disable exists to remove.
+		// toast, which is the bug the disable exists to remove.
 		const del = rustItemBody(
 			spacesRs,
 			SPACES_RS,
@@ -93,7 +93,7 @@ describe("the system-Space flag the delete action is gated on", () => {
 //     answers when an agent searches it", while an agent's automatic recall on a
 //     chat turn went through a code path that had never heard of the column.
 //  2. UNDERclaim (caught here, by this file's own negative anchor): the copy was
-//     narrowed to "direct search only" — and then Core grew
+//     narrowed to "direct search only", and then Core grew
 //     `ryu_rag::SpaceRecall`, a delegate that answers `RetrievalOptions::space_ids`
 //     out of `SpaceStore::search_ext`, which is precisely the function that reads
 //     the column. The chat turn started honouring the mode, and copy telling the
@@ -205,7 +205,7 @@ describe("what the retrieval mode is claimed to govern", () => {
 		// The invariant that survives the delegation, and the reason delegation was
 		// chosen over mirroring: two entity graphs that can disagree would be a worse
 		// defect than the one the delegate closed. The RAG crate must therefore never
-		// grow graph tables or a traversal of its own — it asks `spaces.db`.
+		// grow graph tables or a traversal of its own, it asks `spaces.db`.
 		//
 		// Comments are stripped first because the crate's docs legitimately NAME
 		// these tables to explain where the graph lives; scanning raw source would

@@ -3,8 +3,8 @@
 // The client-side half of the host-floor gate.
 //
 // Core is the authority that actually refuses an install, but it can only observe
-// its own version and the Gateway's. Every other surface — desktop, island,
-// mobile, extension, web, a separately-installed CLI — is reported as an advisory
+// its own version and the Gateway's. Every other surface, desktop, island,
+// mobile, extension, web, a separately-installed CLI, is reported as an advisory
 // `unknown`. `evaluateCompatibility` is what lets a client that DOES know its own
 // version turn that advisory into a real refusal, which is the entire reason a
 // per-surface floor is worth declaring.
@@ -150,7 +150,7 @@ describe("evaluateCompatibility", () => {
 	});
 
 	/** The client is a display refinement, not the authority. A range grammar it
-	 *  cannot parse must fall through to whatever Core said — never a made-up
+	 *  cannot parse must fall through to whatever Core said, never a made-up
 	 *  refusal, and never a made-up pass. */
 	test("an unparseable requirement defers to the server rather than inventing a verdict", () => {
 		const v = evaluateCompatibility({ ryu: "^weird" }, { core: "0.1.12" });
@@ -268,7 +268,7 @@ describe("describeIncompatibility", () => {
 		expect(describeIncompatibility(null)).toBeNull();
 	});
 
-	/** Core is shown as "Ryu", matching the `engines.ryu` key an author writes —
+	/** Core is shown as "Ryu", matching the `engines.ryu` key an author writes,
 	 *  never "Headless node", which is meaningless to someone on a desktop app. */
 	test("core is named Ryu and both versions are shown", () => {
 		expect(

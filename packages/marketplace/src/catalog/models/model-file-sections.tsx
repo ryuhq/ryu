@@ -34,7 +34,7 @@ import {
 
 /**
  * The detail panel's file list, split into three reads: an "Installed" section,
- * "Download options" (the model's own quantizations), and "Add-ons" — auxiliary
+ * "Download options" (the model's own quantizations), and "Add-ons", auxiliary
  * files like vision adapters and draft/MTP heads that pair with a base model.
  *
  * The download options are collapsed into a single select that preselects the
@@ -215,7 +215,7 @@ export function FileRow({
 	};
 
 	// Auxiliary files (vision adapter / draft head) aren't model quants, so they
-	// get their role label and an explanatory tooltip — never a quality meter.
+	// get their role label and an explanatory tooltip, never a quality meter.
 	const renderLabel = () => {
 		if (role) {
 			return (

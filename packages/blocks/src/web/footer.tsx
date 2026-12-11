@@ -219,9 +219,11 @@ function FooterColumnSection({ column }: { column: FooterColumn }) {
  * stay on one line.
  */
 function FooterColumns({
+	cloudPageLive,
 	hiddenHrefs,
 	hiddenProductIds,
 }: {
+	cloudPageLive: boolean;
 	hiddenHrefs: readonly string[];
 	hiddenProductIds: readonly string[];
 }) {
@@ -231,14 +233,17 @@ function FooterColumns({
 			aria-label={tl("Footer")}
 			className="grid grid-cols-1 py-8 md:grid-cols-3 md:gap-x-8 md:gap-y-10 md:py-16 xl:grid-cols-6"
 		>
-			{footerColumnsFor(hiddenProductIds, hiddenHrefs).map((column) => (
-				<FooterColumnSection column={column} key={column.title} />
-			))}
+			{footerColumnsFor(hiddenProductIds, hiddenHrefs, cloudPageLive).map(
+				(column) => (
+					<FooterColumnSection column={column} key={column.title} />
+				)
+			)}
 		</nav>
 	);
 }
 
 export default function Footer({
+	cloudPageLive = false,
 	cookieSettings,
 	githubStargazersCount,
 	hiddenHrefs = NO_HIDDEN_HREFS,
@@ -246,6 +251,11 @@ export default function Footer({
 	languagePicker,
 	soundToggle,
 }: {
+	/**
+	 * Ryu Cloud's /cloud page is live (`cloud.nodes`): the Ryu Cloud link goes
+	 * there instead of the product page (cloud-route.ts).
+	 */
+	cloudPageLive?: boolean;
 	cookieSettings?: ReactNode;
 	githubStargazersCount?: number | null;
 	/**
@@ -265,6 +275,7 @@ export default function Footer({
 			<div className={footerContainerClass}>
 				<FooterLead />
 				<FooterColumns
+					cloudPageLive={cloudPageLive}
 					hiddenHrefs={hiddenHrefs}
 					hiddenProductIds={hiddenProductIds}
 				/>

@@ -5,7 +5,7 @@
 // This file is a FRAGMENT, not an ES module: Core splices it into an async IIFE
 // (apps/core/src/plugin_host/hook_program.rs `build_hook_program`) and it `return`s a hook
 // directive. That is why a top-level `return` is correct here, and why
-// plugins-store/*/*/hooks is excluded from Biome — a module parser rejects it.
+// plugins-store/*/*/hooks is excluded from Biome: a module parser rejects it.
 //
 // WHAT THIS PLUGIN DOES
 // ---------------------
@@ -22,7 +22,7 @@
 // -------------------------------------
 // `sideModel` is a single toolless completion that can only opine about the words it
 // is handed. "Unfinished work another turn could complete" is usually a claim about
-// the WORKSPACE — a failing test, a half-written file, a TODO that was promised. The
+// the WORKSPACE: a failing test, a half-written file, a TODO that was promised. The
 // sub-agent actually reads the files / runs the checks (read-only), so "I fixed it"
 // is verified against the real state instead of taken on faith.
 //
@@ -31,11 +31,11 @@
 // `/auto-continue on` writes a KV record keyed by conversation id; `/auto-continue
 // off` deletes it. The manifest's `match.stateful` gate reads that same record in
 // Rust BEFORE spawning the sandbox, so an unarmed conversation costs one KV read, not
-// a sandbox spawn — and, because presence IS the switch, a fresh conversation is
+// a sandbox spawn. And because presence IS the switch, a fresh conversation is
 // off by default. This plugin spends the user's tokens unattended, so it must be a
 // thing they asked for.
 //
-// THE TWO BOUNDS — both hard stops, not heuristics. A self-prompt loop with no exit
+// THE BOUNDS, all hard stops, not heuristics. A self-prompt loop with no exit
 // spends the user's tokens while they are not even watching:
 //
 //   1. CAP: at most MAX_CONSECUTIVE (5) auto-continuations per user message. Past
@@ -44,12 +44,12 @@
 //      request, not this plugin's budget.
 //   2. NO PROGRESS: if the last two non-empty assistant replies are byte identical,
 //      the model is restating itself and another nudge will not move it. Only
-//      NON-EMPTY replies are compared — a tool-only turn persists empty `content`,
+//      NON-EMPTY replies are compared: a tool-only turn persists empty `content`,
 //      and two empty strings compare equal, which would kill the loop at the exact
 //      point where continuing is most useful.
 //   3. THE VERDICT ITSELF: only a scanner that explicitly says "there IS unfinished
-//      work another turn can do" continues. Anything else — done, blocked, or
-//      unparseable — stops, so the loop cannot talk itself into going on.
+//      work another turn can do" continues. Anything else (done, blocked, or
+//      unparseable) stops, so the loop cannot talk itself into going on.
 
 // First line of every injected message: the user-visible "Ryu wrote this, you
 // didn't" marker AND the streak marker the count below scans for.
@@ -70,7 +70,7 @@ if (!convId) {
 	return { kind: "none" };
 }
 
-// `/auto-continue off|stop|on|start` — the per-conversation switch, checked before
+// `/auto-continue off|stop|on|start` is the per-conversation switch, checked before
 // the stateful gate is believed so it works even from inside a loop already running
 // away (the gate runs before the sandbox, but the KV it reads may be stale in the
 // same request if the user typed the command in the turn that just finished).
@@ -105,7 +105,7 @@ if (/^\/auto-continue(?:\s|$)/u.test(typed)) {
 
 // Belt and braces with the manifest's `match.stateful` pre-gate: that gate exists to
 // avoid the sandbox spawn, this check is what makes the hook correct if it ever runs
-// for another reason. Presence IS the switch — the record only ever says "armed".
+// for another reason. Presence IS the switch; the record only ever says "armed".
 let armed = false;
 const raw = await host.storage.get(convId);
 if (raw !== null && raw !== undefined && String(raw).trim() !== "") {

@@ -133,7 +133,7 @@ export function hydrateProjectDockTabs(): Record<string, ProjectDockTab[]> {
 				label: tab.label,
 				side: tab.side,
 				pinned: true,
-				// Restored pins have no owning chat — they are project-shared.
+				// Restored pins have no owning chat, they are project-shared.
 				ownerTabId: "",
 			};
 		});

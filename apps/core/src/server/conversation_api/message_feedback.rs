@@ -92,7 +92,7 @@ pub(in crate::server) struct MessageFeedbackBody {
     pub(in crate::server) allow_latest_fallback: bool,
 }
 
-/// `POST /api/conversations/:id/messages/:message_id/feedback` — record a thumbs
+/// `POST /api/conversations/:id/messages/:message_id/feedback`: record a thumbs
 /// 👍/👎 on an assistant reply. Persists the vote on the message (so the button
 /// stays lit across reloads) and fans it out to the continual-learning reward and
 /// RAG-memory sinks, each independently consent-gated (see
@@ -187,7 +187,7 @@ pub(in crate::server) async fn set_message_feedback_handler(
     .into_response()
 }
 
-/// `GET /api/conversations/:id/feedback` — the rated messages of a conversation as
+/// `GET /api/conversations/:id/feedback`: the rated messages of a conversation as
 /// a `{ message_id: "up" | "down" }` map (un-rated messages omitted). Lets a
 /// reloaded transcript restore its thumbs state without inflating the message read.
 #[utoipa::path(
@@ -252,7 +252,7 @@ pub(in crate::server) struct MarkConversationReadResponse {
     pub(in crate::server) receipts: Vec<conversations::MessageReadReceipt>,
 }
 
-/// `POST /api/conversations/:id/read` — persist the caller's read markers for
+/// `POST /api/conversations/:id/read`: persist the caller's read markers for
 /// the supplied messages and fan out newly-created markers to other live viewers.
 #[utoipa::path(
     post,

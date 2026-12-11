@@ -85,7 +85,7 @@ pub(super) fn load_credits_env(config: &mut GatewayConfig) {
     // when the credits wallet is live for the deployment. The debit endpoint
     // shares the control-plane API, so inherit the resolved
     // control_plane.base_url ONLY when `[credits] base_url` was left at its
-    // default — an explicit gateway.toml value (or GATEWAY_CREDITS_URL below)
+    // default, an explicit gateway.toml value (or GATEWAY_CREDITS_URL below)
     // wins, preserving the "TOML primary, env overrides" convention.
     if config.credits.base_url == default_control_plane_url() {
         config.credits.base_url = config.control_plane.base_url.clone();

@@ -2,13 +2,13 @@
 //!
 //! A process-global HF access token used to raise Hub rate limits and unlock
 //! gated/private repos for both the model catalog (search + detail) and the
-//! GGUF downloader. The token is resolved **preferences-first** — the user sets
+//! GGUF downloader. The token is resolved **preferences-first**, the user sets
 //! it in desktop Settings, persisted to `~/.ryu/preferences.db` under the key
-//! [`HF_TOKEN_PREF_KEY`] — then falls back to the `HF_TOKEN` environment
+//! [`HF_TOKEN_PREF_KEY`], then falls back to the `HF_TOKEN` environment
 //! variable for headless setups.
 //!
 //! Placement note (Core vs Gateway): this is a user-supplied credential for
-//! fetching weights — *what the user picked*, not org policy — so it lives in
+//! fetching weights (*what the user picked*, not org policy) so it lives in
 //! Core. The token is never logged and is attached only to Hugging Face hosts,
 //! over HTTPS.
 

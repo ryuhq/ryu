@@ -2,7 +2,7 @@
 //!
 //! The concrete providers cannot name the gateway's `GatewayError` (it carries a
 //! `PolicyAlert`, which drags `budget` + `config` + the axum `IntoResponse` HTTP
-//! semantics — the gateway trust/response layer that must not leave the app). So
+//! semantics, the gateway trust/response layer that must not leave the app). So
 //! the `Provider` trait returns this narrow, self-contained error carrying only
 //! the two signals a provider actually produces, and `apps/gateway` maps it 1:1
 //! to `GatewayError` at the pipeline call boundary via `impl From<ProviderError>
@@ -136,7 +136,7 @@ mod tests {
         };
         let s = e.to_string();
         assert_eq!(s, "Provider rate limited: openai");
-        // The Display form is a summary — it does not leak the numeric back-off.
+        // The Display form is a summary, it does not leak the numeric back-off.
         assert!(!s.contains("30"));
         assert!(!s.contains("12345"));
     }

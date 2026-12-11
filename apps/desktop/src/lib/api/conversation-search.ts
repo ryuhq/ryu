@@ -38,7 +38,7 @@ export interface MessageSearchResult {
  * Semantic search over past chat messages. Returns `{ hits: [], indexed: true }`
  * for an empty/whitespace query. Resolves to `null` on any transport failure
  * (Core unreachable, or an older binary without the route) so the caller can
- * fall back silently — search is a soft enhancement to the command palette.
+ * fall back silently, search is a soft enhancement to the command palette.
  */
 export async function searchConversations(
 	target: ApiTarget,

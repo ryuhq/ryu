@@ -4,7 +4,7 @@
 //! ISO week (Monday 00:00 UTC), the current calendar month, or the lifetime of
 //! the counter. Every window is identified by its start instant in Unix
 //! seconds, so a counter row is `(scope, id, window, window_start)` and a new
-//! window simply starts a new row — nothing has to be "reset" at midnight.
+//! window simply starts a new row, nothing has to be "reset" at midnight.
 
 use serde::{Deserialize, Serialize};
 

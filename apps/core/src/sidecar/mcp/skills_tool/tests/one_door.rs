@@ -3,8 +3,8 @@ use super::*;
 
 // ── One search door: skill rows, the loader, and the refusal ──────────────
 
-/// `skills.search` keeps returning **bare** ids — that is what the injected L1
-/// index shows and what every existing caller parses — even though it now ranks
+/// `skills.search` keeps returning **bare** ids, that is what the injected L1
+/// index shows and what every existing caller parses, even though it now ranks
 /// through the `kind = Skill` filtered view of the one catalog.
 #[tokio::test]
 async fn search_still_returns_bare_ids_not_catalog_ids() {
@@ -26,12 +26,12 @@ async fn search_still_returns_bare_ids_not_catalog_ids() {
 /// A body-less plugin skill (`register_app_skill` before the skill is
 /// materialised on disk) is offered by **none** of the four model-facing doors:
 /// the progressive-disclosure L1 index, the always-on/full-body injection,
-/// `skills.search`, and `skills.load` — which alone still sees it, so it can
+/// `skills.search`, and `skills.load`, which alone still sees it, so it can
 /// say why instead of answering `ok:true` with an empty instruction string.
 ///
 /// The four are asserted together on purpose. The search doors and the injected
 /// blocks live on opposite sides of the `apps/core` ↔ `ryu-skills` boundary, and
-/// the first cut of this rule only reached the two doors this module owns — so
+/// the first cut of this rule only reached the two doors this module owns, so
 /// the loudest surface, the index that tells the model to call `skills.load`
 /// with the id, kept advertising exactly what `load` had started refusing. This
 /// test fails if the two sides drift apart again.
@@ -44,7 +44,7 @@ async fn a_body_less_plugin_skill_is_offered_by_no_door() {
         Some("App-registered skill (skill_id: summarize)".into()),
     );
 
-    // Doors 1 and 2 — the injected blocks (`ryu-skills`). Nothing loadable is
+    // Doors 1 and 2, the injected blocks (`ryu-skills`). Nothing loadable is
     // enabled, so both must say "no skills" rather than emit an empty section.
     assert!(
         reg.progressive_block(&[]).is_none(),
@@ -55,7 +55,7 @@ async fn a_body_less_plugin_skill_is_offered_by_no_door() {
         "full-body injection must not emit a bodyless `## Skill:` section"
     );
 
-    // Door 3 — `skills.search`.
+    // Door 3: `skills.search`.
     let searched = dispatch("search", json!({ "query": "summarize" }), &reg, &[])
         .await
         .expect("search ok");
@@ -64,7 +64,7 @@ async fn a_body_less_plugin_skill_is_offered_by_no_door() {
         "a skill with nothing to load must not be offered: {searched}"
     );
 
-    // Door 4 — `skills.load`, the one that still resolves the record so the
+    // Door 4: `skills.load`, the one that still resolves the record so the
     // refusal can name the actual reason.
     let loaded = dispatch("load", json!({ "id": "app__summarize" }), &reg, &[])
         .await
@@ -79,7 +79,7 @@ async fn a_body_less_plugin_skill_is_offered_by_no_door() {
     );
 
     // Once the same id has a real body on disk it is a normal skill at all four
-    // doors — the guard is about the empty body, not about the `app__` prefix.
+    // doors, the guard is about the empty body, not about the `app__` prefix.
     let materialised = registry_with(vec![skill(
         "app__summarize",
         "Summarize",
@@ -171,7 +171,7 @@ async fn the_catalog_id_form_does_not_bypass_the_skill_allowlist() {
 }
 
 /// **The execution boundary.** A model that mistakes a `skills.<slug>` catalog
-/// row for a callable tool routes here — this is the backstop, since a request
+/// row for a callable tool routes here, this is the backstop, since a request
 /// carrying the `"*"` tool-policy wildcard passes the gateway's `is_allowed`
 /// gate. It must refuse, and name `skills.load`.
 #[tokio::test]
@@ -239,7 +239,7 @@ async fn an_out_of_scope_agent_cannot_pre_claim_an_unregistered_app_skill_id() {
         err.contains("reserved for skills contributed by plugins"),
         "{err}"
     );
-    // The refusal must not claim the id exists — it does not.
+    // The refusal must not claim the id exists, it does not.
     assert!(!err.contains("already exists"), "{err}");
     assert!(
         !env.skills_dir

@@ -1,7 +1,7 @@
-//! Parakeet v3 voice (STT) engine — ONNX-based, runs **alongside** whisper.cpp.
+//! Parakeet v3 voice (STT) engine, ONNX-based, runs **alongside** whisper.cpp.
 //!
 //! Why a separate engine: parakeet is an NVIDIA FastConformer-TDT model that runs
-//! on ONNX Runtime, not GGML — whisper.cpp cannot load it. We embed the Rust
+//! on ONNX Runtime, not GGML, whisper.cpp cannot load it. We embed the Rust
 //! `transcribe-rs` library (the same engine Handy uses) in-process to run it.
 //! Because ONNX Runtime is a heavy native dependency, the actual inference is
 //! gated behind the `voice-parakeet` cargo feature; the model download, catalog,
@@ -9,7 +9,7 @@
 //! the feature is the only step needed to light it up.
 //!
 //! Unlike whisper (an external `whisper-server` process Core proxies over HTTP),
-//! parakeet is a library with no server, so there is no process to spawn — the
+//! parakeet is a library with no server, so there is no process to spawn, the
 //! "engine" is an in-process, lazily-loaded model. The Sidecar lifecycle here
 //! maps to *model loaded in memory* (start = ensure downloaded + load; stop =
 //! unload). It is opt-in (not in `startup_order`), matching the voice-engine
@@ -19,7 +19,7 @@
 //! `voice-parakeet` cannot transcribe at all, so this lifecycle refuses to start
 //! and reports [`HealthStatus::Unhealthy`] naming the missing feature (see
 //! [`FEATURE_MISSING`]). It used to download the model, `warn!` once, and then
-//! mark itself loaded — which made `health_check()` say `Healthy`, `is_running()`
+//! mark itself loaded, which made `health_check()` say `Healthy`, `is_running()`
 //! say `true`, and the desktop's `VoiceInputSettings` print "Running" for an
 //! engine whose every transcription 500s. A capability the binary does not have
 //! must be visibly absent, not silently broken.
@@ -38,7 +38,7 @@ use crate::sidecar::{BoxFuture, HealthStatus, Sidecar};
 /// surface (sidecar list, Store row, `/api/voice/*` error body). Names the exact
 /// remedy: pick whisper, or rebuild with the feature.
 ///
-/// Only compiled where inference is absent — with it built, nothing references
+/// Only compiled where inference is absent, with it built, nothing references
 /// it. That is a lean build, or Intel macOS: ONNX Runtime ships no
 /// `x86_64-apple-darwin` build, so `ryu-stt` declares transcribe-rs for every
 /// other target and the feature compiles no engine there (the release still
@@ -66,7 +66,7 @@ pub struct ParakeetManager {
     /// overlay. (`DownloadCenter` is itself a cheap `Arc` wrapper.)
     ///
     /// `main.rs` wires this on every build, but only the `voice-parakeet` arm of
-    /// [`Sidecar::start`] reads it — a lean build refuses before downloading
+    /// [`Sidecar::start`] reads it, a lean build refuses before downloading
     /// anything, so the field is legitimately write-only there.
     #[cfg_attr(
         not(all(
@@ -170,7 +170,7 @@ impl Sidecar for ParakeetManager {
     /// `Healthy` only when inference is compiled in *and* the model is loaded.
     ///
     /// On a lean build this is always `Unhealthy` and says why. `start()` already
-    /// refuses, so `loaded` can never be true there — but stating it in the health
+    /// refuses, so `loaded` can never be true there, but stating it in the health
     /// arm too means the "Running" claim cannot be resurrected by any future flag
     /// write, and the reason travels to whatever renders the status.
     fn health_check(&self) -> BoxFuture<HealthStatus> {
@@ -221,7 +221,7 @@ impl Sidecar for ParakeetManager {
 }
 
 // The parakeet in-process ONNX inference engine (`preload`/`unload`/`transcribe`)
-// now lives in the extracted `ryu-stt` crate (`ryu_stt::parakeet`) — the
+// now lives in the extracted `ryu-stt` crate (`ryu_stt::parakeet`), the
 // genuinely in-process STT hot path, never IPC. This module keeps only the
 // Sidecar *lifecycle* (download + load/unload + health), which is Core sidecar
 // infra: `start`/`stop` above call `ryu_stt::parakeet::{preload,unload}`, and the
@@ -235,7 +235,7 @@ mod tests {
     /// The lean-build honesty contract. This is the arm that regressed: `start()`
     /// used to download the model, `warn!`, and still store `loaded = true`, so a
     /// binary with no ONNX inference reported `Healthy`/running while every
-    /// transcription 500'd. Only compiled where it can actually be false — with
+    /// transcription 500'd. Only compiled where it can actually be false, with
     /// the feature on there is no lean arm to assert.
     #[cfg(not(all(
         feature = "voice-parakeet",

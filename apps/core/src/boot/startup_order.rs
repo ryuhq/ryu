@@ -18,19 +18,19 @@ pub(super) fn default_startup_order() -> Vec<String> {
         // Ryu TTS sidecar auto-starts when installed so the default TTS engine
         // (Kokoro 82M) is live out of the box. `start_all` skips it when it was
         // never provisioned (no venv / model), so this has no cost on nodes that
-        // don't have the sidecar — TTS falls back to on-demand OuteTTS there.
+        // don't have the sidecar, TTS falls back to on-demand OuteTTS there.
         "ryutts".into(),
         // Parakeet (the default STT engine, `default_stt_engine()`) auto-starts for
         // the same reason: its model is downloaded unconditionally during onboarding,
         // so a node that has the bits should have the engine loaded rather than
         // reporting itself dead. Being absent here is what made the Voice settings
-        // row read "Not running — install + start it from Services first" on every
-        // install forever: nothing ever called `start()`, so `loaded` stayed false —
+        // row read "Not running, install + start it from Services first" on every
+        // install forever: nothing ever called `start()`, so `loaded` stayed false,
         // while transcription silently worked anyway, because `transcribe_wav_bytes`
         // preloads on first use. Listing it here makes `running` mean what it says
         // and warms the first dictation. `start_all` skips it when the model is not
         // installed, and a lean build (no `voice-parakeet`) refuses in `start()` and
-        // reports the missing feature — neither reports a false "Running".
+        // reports the missing feature, neither reports a false "Running".
         "parakeet".into(),
         // audio.cpp is a selectable native STT/TTS runtime. It is only started
         // when its version marker is present, so the optional alternate costs
@@ -62,7 +62,7 @@ pub(super) fn default_startup_order() -> Vec<String> {
         // apfel (Apple Foundation Models). Like docker-model-runner it never
         // auto-spawns (`start_all` skips non-resident local engines), but it MUST
         // be in startup_order so `seed_installed_from_disk` re-seeds a persisted
-        // install on restart — otherwise a Mac that chose Apple Intelligence would
+        // install on restart, otherwise a Mac that chose Apple Intelligence would
         // lose the selection across Core restarts.
         "apfel".into(),
         "mesh-llm".into(),

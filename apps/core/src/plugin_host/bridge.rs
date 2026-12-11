@@ -108,7 +108,7 @@ mod workflow_script_bridge;
 const GRANT_RUN_AGENT: &str = "hook:run-agent";
 /// Additional explicit grant required before `host.runAgent` / `host.runFanout`
 /// may launch a MUTATING preset (`code_write`: write files, apply patches, run
-/// commands). Deliberately NOT on the Gateway's default allowlist — only reviewed
+/// commands). Deliberately NOT on the Gateway's default allowlist, only reviewed
 /// first-party owners (or an operator allowlist override) can hold it, so a
 /// marketplace plugin holding plain `hook:run-agent` cannot escalate to a
 /// write-capable sub-agent by passing `preset: "code_write"`.
@@ -143,7 +143,7 @@ const SUBSCRIPTION_LIVE_READ_INTERVAL: std::time::Duration = std::time::Duration
 const GRANT_LEARNING_FEEDBACK: &str = "learning:crud";
 /// Grant required to call `host.synthesizeSkill` (the Learning context-menu seam).
 const GRANT_LEARNING_SYNTHESIZE: &str = "learning:crud";
-/// Grant required to call `host.runHook` — run one of the CALLING plugin's own
+/// Grant required to call `host.runHook`, run one of the CALLING plugin's own
 /// declared turn hooks on demand. Its own grant, not a reuse of `hook:side-model`
 /// or similar: this is the one capability whose effect is "everything that hook is
 /// allowed to do", so it has to be approved as its own line in the install dialog.
@@ -195,7 +195,7 @@ fn project_catalog_provider(provider: &Value) -> Value {
 /// Map a kernel-contracts host-API method name (dotted, e.g. `"model.complete"`,
 /// `"storage.get"`, `"spaces.createDoc"`) to the closed `host.<...>` path
 /// [`PluginHookBridge::handle`] matches (`handle_inner` strips the `host.` prefix).
-/// A method absent here is NOT bridge-dispatchable — the caller can never forward a
+/// A method absent here is NOT bridge-dispatchable, the caller can never forward a
 /// verbatim path into a different capability namespace.
 ///
 /// This is the SAME set the HTTP app-host relay (`server::plugin_bridge_api`) maps;

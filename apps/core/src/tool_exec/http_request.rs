@@ -41,7 +41,7 @@ pub fn http_egress_domain(url: &str) -> Option<String> {
         .and_then(|u| u.host_str().map(str::to_owned))
 }
 
-/// True for a loopback / link-local / private / CGNAT / 0.0.0.0-8 IPv4 — the SSRF
+/// True for a loopback / link-local / private / CGNAT / 0.0.0.0-8 IPv4, the SSRF
 /// sinks (cloud metadata `169.254.169.254`, `127.0.0.1`, internal LAN) a plugin
 /// granted a *public* domain must never reach.
 pub(super) fn is_internal_v4(v4: &std::net::Ipv4Addr) -> bool {
@@ -52,8 +52,8 @@ pub(super) fn is_internal_ip(ip: &std::net::IpAddr) -> bool {
     ryu_egress::is_blocked_ip(*ip)
 }
 
-/// SSRF guard for the `http` plugin tool: reject a `url` whose host is — or
-/// resolves to — an internal address, so a grant for a *public* domain can't be
+/// SSRF guard for the `http` plugin tool: reject a `url` whose host is, or
+/// resolves to, an internal address, so a grant for a *public* domain can't be
 /// turned into a request to an internal service via DNS. Skipped only when the
 /// granted host literal is itself internal (an explicit, install-validated intent
 /// to reach `localhost`/a private host). Rebinding-resistant: rejects if ANY
@@ -61,14 +61,14 @@ pub(super) fn is_internal_ip(ip: &std::net::IpAddr) -> bool {
 /// Screen a URL against SSRF before egress. On success returns the exact
 /// addresses the request MUST be pinned to (`Some((host, addrs))`), or `None`
 /// when no pinning is needed (a deliberate internal/localhost grant, or a
-/// literal-IP URL host — neither involves a DNS lookup the attacker can race).
+/// literal-IP URL host, neither involves a DNS lookup the attacker can race).
 ///
 /// The `Some` case is load-bearing: the caller MUST build the reqwest client
 /// with `.resolve_to_addrs(&host, &addrs)`. Otherwise reqwest re-resolves DNS
 /// independently at `send()`, and an attacker who controls the granted domain's
 /// DNS can answer THIS guard's lookup with a public IP (passes screening) and
 /// reqwest's lookup, milliseconds later with TTL 0, with an internal one
-/// (169.254.169.254 metadata, 127.0.0.1, RFC1918) — a TOCTOU/DNS-rebinding
+/// (169.254.169.254 metadata, 127.0.0.1, RFC1918), a TOCTOU/DNS-rebinding
 /// bypass that leaks the response body to the caller. Pinning makes the check
 /// and the connect use one shared resolution, closing the window.
 pub(super) async fn http_ssrf_guard(
@@ -206,7 +206,7 @@ pub(super) fn build_rest_request(
     }
     // 0b. Pre-resolved SECRET headers (server-side sourced from env/vault). These
     //     never touch `remaining` (the model-visible args map), so they never
-    //     appear in the path/query/body and never in the input schema — the whole
+    //     appear in the path/query/body and never in the input schema, the whole
     //     point of the secret-header seam. Pushed onto the same header vec.
     for (name, value) in resolved_secret_headers {
         headers.push((name.clone(), value.clone()));
@@ -267,7 +267,7 @@ pub(super) fn http_unavailable(reason: impl Into<String>) -> Value {
 ///   still → `Ok({status,body})` so meaningful data reaches the agent.
 /// - `unwrap_body=true`: a 2xx response returns `body_or_text` VERBATIM (no
 ///   `{status,body}` envelope) so a tool can surface the raw upstream JSON. A
-///   non-2xx response, and a `fail_open` 401/403, keep their envelopes — only a
+///   non-2xx response, and a `fail_open` 401/403, keep their envelopes, only a
 ///   success is unwrapped. `false` = today's behavior (every response wraps).
 ///
 /// The audit exit is INDEPENDENT of the caller-visible `Result`: a converted

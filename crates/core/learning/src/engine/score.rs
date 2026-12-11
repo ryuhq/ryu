@@ -47,7 +47,7 @@ pub async fn sweep_into_buffer(ctx: &LearningCtx) -> Result<usize> {
                 continue;
             }
         };
-        // NOTE: only plaintext conversation content is ingested here — the
+        // Only plaintext conversation content is ingested here. The
         // identity vault and encrypted-field stores are separate and never flow
         // through `messages`.
         let mut last_user: Option<String> = None;

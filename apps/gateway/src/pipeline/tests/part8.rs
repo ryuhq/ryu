@@ -446,11 +446,11 @@ fn companion_sanitize_messages_redacts_pii_in_parts_content() {
 /// AC4: a non-companion request body passes through pre_process message
 /// extraction unmodified (the companion branch must be strictly gated on the
 /// `companion_source` flag). This is a unit-level check on the sanitization
-/// helpers — the scanner used is in default (warn-and-continue) mode.
+/// helpers, the scanner used is in default (warn-and-continue) mode.
 #[test]
 fn non_companion_clean_text_is_byte_identical_after_extraction() {
     // extract_text_for_scanning must return the same text regardless of the
-    // companion flag — it reads messages, not modifies them.
+    // companion flag, it reads messages, not modifies them.
     let body = serde_json::json!({
         "model": "gpt-4o",
         "messages": [
@@ -462,7 +462,7 @@ fn non_companion_clean_text_is_byte_identical_after_extraction() {
 }
 
 /// DegradedMode::Fallback with an arbitrary provider name round-trips
-/// correctly — the header value is always prefixed with "fallback:".
+/// correctly, the header value is always prefixed with "fallback:".
 #[test]
 fn degraded_mode_fallback_header_value_prefix_is_stable() {
     for provider in ["openai", "local", "openrouter", "core"] {

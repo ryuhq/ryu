@@ -29,8 +29,8 @@ pub(crate) fn derive_cache_miss_tokens(
 /// streamed (see `build_stats_part`).
 const UNSTREAMED_REPLY_WINDOW: std::time::Duration = std::time::Duration::from_millis(20);
 
-/// Wall-clock an ACP turn spent waiting on its tools — running them and any
-/// permission prompt in between — rather than generating. ACP reports tokens
+/// Wall-clock an ACP turn spent waiting on its tools, running them and any
+/// permission prompt in between, rather than generating. ACP reports tokens
 /// for the whole turn, so dividing them by the full turn time made a turn that
 /// ran a two-minute build look like a 2 tok/s model.
 #[derive(Default)]
@@ -168,8 +168,8 @@ pub(crate) fn build_stats_value(
     // Generation window: first output token → stream end. TTFT: request sent →
     // first output token (text or reasoning).
     //
-    // A reply that arrived in one piece — the gateway's buffered tool loop, or
-    // any upstream that does not stream — has a ~0 ms generation window, and
+    // A reply that arrived in one piece, the gateway's buffered tool loop, or
+    // any upstream that does not stream, has a ~0 ms generation window, and
     // dividing by it reported absurd speeds. Its tokens were produced during
     // the wait, so the whole request time is the honest window.
     let ttft_ms = first_token_at.map(|t| t.duration_since(stream_open).as_millis() as u64);

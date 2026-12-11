@@ -91,7 +91,7 @@ fn the_probe_honors_command_env_before_deciding_a_binary_is_missing() {
 
 /// The probe's rules, asserted directly: `PATH` lookup for a bare name, a FILE
 /// check for anything carrying a separator (that is what `Command::new` does with
-/// a path — it does not consult `PATH`), and blank is never spawnable.
+/// a path, it does not consult `PATH`), and blank is never spawnable.
 ///
 /// The lazy-package-runner idiom is the load-bearing case: `agentbrowser` declares
 /// `npx -y agent-browser mcp`, so the thing probed must be `npx` (present, fetches
@@ -135,18 +135,18 @@ fn the_probe_answers_for_path_names_paths_and_blanks() {
 
 /// Rung 2, the point of this seam: a bare `command` that is absent from `PATH` but
 /// present in the Ryu-managed bin dir registers, and the config stores the ABSOLUTE
-/// path — which is what makes the probe's file branch (and `Command::new`) find it.
+/// path, which is what makes the probe's file branch (and `Command::new`) find it.
 ///
 /// Without this, a manifest could never reach a binary Ryu itself installed:
 /// `ensure_local_sidecar_present` writes to `<data dir>/bin`, which is deliberately
 /// not on `PATH`, so declaring a `command_env` and hoping something seeded it was the
-/// only working shape. App-agnostic by construction — the only input is the manifest's
+/// only working shape. App-agnostic by construction, the only input is the manifest's
 /// `command`.
 ///
 /// The discriminator is the **absolute stored path**, not mere registration. Presence
 /// alone would prove nothing: Ryu's own installer appends `<data dir>/bin` to the
 /// user's `PATH`, so on a developer box the bare name frequently resolves through rung
-/// 3 as well — and that is precisely the host this suite runs on. Rung 3 stores the
+/// 3 as well, and that is precisely the host this suite runs on. Rung 3 stores the
 /// bare name verbatim; only rung 2 can produce the absolute path, so asserting it
 /// is what separates the two on every host.
 #[test]
@@ -280,7 +280,7 @@ fn a_command_carrying_a_path_separator_is_never_rewritten() {
 
 /// Fail-closed, with the new rung in place: a bare command that is on neither `PATH`
 /// nor the managed bin dir, with no `command_env`, still resolves to nothing and is
-/// still SKIPPED rather than registered — the guard that keeps a model from being
+/// still SKIPPED rather than registered, the guard that keeps a model from being
 /// offered tools whose every call ENOENTs.
 ///
 /// (`register_manifest_mcp_servers` also logs a warning naming the command and the bin

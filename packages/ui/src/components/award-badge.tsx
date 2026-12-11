@@ -13,17 +13,17 @@ import { cn } from "../lib/utils.ts";
 import styles from "./award-badge.module.css";
 
 /**
- * A Product Hunt award badge — the embeddable one, redrawn as an SVG so it
+ * A Product Hunt award badge, the embeddable one, redrawn as an SVG so it
  * renders at any size without a network hop to producthunt.com (and without
  * handing them a request log of everyone who loads our landing page).
  *
  * The badge tilts toward the pointer on a `matrix3d`, and a stack of blurred
- * colour bands sweeps across it under `mix-blend-mode: overlay` — the holographic
+ * colour bands sweeps across it under `mix-blend-mode: overlay`, the holographic
  * sheen the real badge has. Both stop under `prefers-reduced-motion`: the badge
  * is decoration, and decoration is the first thing that should stop moving when
  * a user asks for less of it.
  *
- * It is a link, so it needs `href`. Without one it renders as a static badge —
+ * It is a link, so it needs `href`. Without one it renders as a static badge,
  * which is what an unclaimed award is.
  */
 
@@ -44,7 +44,7 @@ const TITLES = {
 	"product-of-the-week": "Product of the Week",
 } satisfies Record<AwardBadgeType, string>;
 
-/** Gold, silver, bronze — the badge's own placement colours. */
+/** Gold, silver, bronze: the badge's own placement colours. */
 const PLACE_FILLS = ["#f3e3ac", "#dddddd", "#f1cfa6"] as const;
 const DEFAULT_PLACE_INDEX = 1;
 

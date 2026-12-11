@@ -2,15 +2,15 @@ import { create } from "zustand";
 import { readProductMode } from "@/src/lib/product-mode.ts";
 
 // The named sections of the Gateway settings dialog. Kept here (not in
-// GatewayDialog.tsx) so external openers — the command palette, deep links, the
-// Settings page — can request a specific section without importing the dialog
+// GatewayDialog.tsx) so external openers, the command palette, deep links, the
+// Settings page, can request a specific section without importing the dialog
 // component (which would pull the whole gateway UI into those entry points).
 // Node/gateway-level sections. Beyond the gateway-policy sections this dialog has
 // always owned, it also hosts the node-level CORE-INFRA tabs that used to live in
 // the App Settings dialog (they configure the whole node, not the per-user desktop
 // client, and are not apps): connections, email/alerts, privacy, storage, updates,
 // health, and the Danger Zone. App settings (meetings, memory, quests, predict, …)
-// are NOT static sections — apps register them via the manifest and they render
+// are NOT static sections, apps register them via the manifest and they render
 // dynamically under the Apps/Plugins headers (`app:<id>` / `plugin:<id>` values).
 export type GatewaySection =
 	| "overview"

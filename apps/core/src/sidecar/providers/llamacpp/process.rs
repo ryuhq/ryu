@@ -9,7 +9,7 @@ use crate::win_process::NoWindow;
 
 /// Startup options for the llama-server process.
 pub struct LlamaCppStartOptions {
-    /// Port to bind (default 8080 — matches `local_engine_base_url("llamacpp")`).
+    /// Port to bind (default 8080, matches `local_engine_base_url("llamacpp")`).
     pub port: u16,
     /// Path to the GGUF model file to serve. When `None`, llama-server starts
     /// without a model and responds to completions requests with an error; this
@@ -59,7 +59,7 @@ impl Default for LlamaCppStartOptions {
         let mmproj_path = model_path.as_deref().and_then(mmproj_for_model);
         Self {
             // Profile-aware base port (release 8080, dev 9080, …). The client that
-            // dials this — `active_engine::local_engine_url("llamacpp")` — computes
+            // dials this, `active_engine::local_engine_url("llamacpp")`, computes
             // the SAME `profile::port(8080)`, so spawn and client never diverge.
             port: crate::profile::port(8080),
             model_path,

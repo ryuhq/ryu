@@ -2,7 +2,7 @@
 //
 // `banner-presets` exists so the agent-banner picker and the marketplace's
 // listing banners offer the same gradients. That only holds while the picker's
-// gradient rows ARE the shared `ANIMATED_GRADIENT_PRESETS` rows — the moment a
+// gradient rows ARE the shared `ANIMATED_GRADIENT_PRESETS` rows, the moment a
 // ramp is hand-rolled here, the two halves fork silently and nothing else in the
 // tree notices. So the first test is a bijection, and the rest guard the two
 // behaviours a picker depends on: an unknown stored id must not reach a
@@ -97,7 +97,7 @@ describe("bannerGradientCss", () => {
 			return;
 		}
 		// The stop rotation is anchored on the preset's most saturated colour, so
-		// asking for hue 200 has to put a stop AT 200 — an off-by-anchor bug shows
+		// asking for hue 200 has to put a stop AT 200, an off-by-anchor bug shows
 		// up here as a ramp that rotated by some other amount.
 		const css = bannerGradientCss(preset, 200) ?? "";
 		expect(css).toContain("hsl(200 ");

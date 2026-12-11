@@ -15,8 +15,8 @@ import { cn } from "../lib/utils.ts";
 
 /**
  * The offset between two consecutive lines. Exported so a surface that splits
- * its cascade across more than one `StaggerReveal` — a header block and the
- * content block under it, say — can carry on counting in the same units rather
+ * its cascade across more than one `StaggerReveal`, a header block and the
+ * content block under it, say, can carry on counting in the same units rather
  * than inventing a second rhythm.
  */
 export const STAGGER_STEP_MS = 40;
@@ -49,7 +49,7 @@ interface StaggerRevealProps {
 	 *
 	 * The default (clone) is right for lines that are DOM elements, but a line
 	 * that is a *component* only animates if it forwards BOTH `className` and
-	 * `style` to its own root — and one that forwards neither, or forwards
+	 * `style` to its own root, and one that forwards neither, or forwards
 	 * `className` to some inner node, fails silently: the line just appears. Turn
 	 * this on wherever the lines are components (settings cards, sliders,
 	 * selects) rather than auditing each one.
@@ -65,7 +65,7 @@ interface StaggerRevealProps {
  * Staggered blurred-rise entrance for a stack of elements. Each direct child
  * reveals on mount, offset by `step` ms, with a built-in
  * `prefers-reduced-motion` guard. Children are cloned (no wrapper elements) so
- * their layout, `w-full`, and keys are preserved — drop it directly inside the
+ * their layout, `w-full`, and keys are preserved, drop it directly inside the
  * flex/grid column whose children should reveal.
  */
 export function StaggerReveal({

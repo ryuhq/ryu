@@ -40,7 +40,7 @@ export function ActivationTaskStep({
 			width="wide"
 		>
 			<section className="flex flex-col gap-3">
-				<h2 className="font-semibold text-sm">{draft.title}</h2>
+				<h2 className="font-medium text-sm">{draft.title}</h2>
 				<p className="whitespace-pre-wrap text-pretty rounded-xl bg-muted px-4 py-3 text-muted-foreground text-sm">
 					{draft.prompt}
 				</p>

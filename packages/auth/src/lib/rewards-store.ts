@@ -1,12 +1,12 @@
 /**
- * Rewards store catalog — the single source of truth for what a user can buy
+ * Rewards store catalog: the single source of truth for what a user can buy
  * with points, and how much each item costs.
  *
  * THIS IS THE THING THE POINTS ECONOMY EXISTS FOR. The points earned by usage,
  * streaks, milestones and quests are spendable currency; this catalog is the
  * store they're spent in. It deliberately SUPERSEDES the feature-unlock sink
  * (`features.ts`'s progressive tier): instead of spending points to switch on
- * cosmetic settings, points now buy real value — provider credits, desktop
+ * cosmetic settings, points now buy real value, provider credits, desktop
  * access, plan time, nodes. The feature-unlock rows are not deleted here (they
  * stay for users who already spent there), but every NEW earning surface
  * advertises this store as where points go.
@@ -17,15 +17,15 @@
  *
  * ITEM KINDS AND THEIR FULFILMENT. The router that serves this catalog decides
  * how each kind materializes, and the kinds are the contract it switches on:
- *  - `credit` — a pool-restricted `CreditGrant` into the wallet of an org the
+ *  - `credit`: a pool-restricted `CreditGrant` into the wallet of an org the
  *    user chooses at redemption time (the same reward-received dialog quests
  *    use). Fulfilled automatically.
- *  - `plan_time` / `desktop_access` — a non-renewing personal plan window
+ *  - `plan_time` / `desktop_access`: a non-renewing personal plan window
  *    (`desktop_access` is the cheapest plan that includes the desktop app, Plus).
  *    The redemption row itself carries the window, and entitlement resolution
  *    overlays it exactly like a redeemed subscription gift. Fulfilled
  *    automatically.
- *  - `node_time` — a managed node provisioned into an org the user chooses,
+ *  - `node_time`: a managed node provisioned into an org the user chooses,
  *    scheduled for removal when the window ends. Fulfilled automatically.
  */
 
@@ -59,7 +59,7 @@ const usd = (dollars: number): number => Math.round(dollars * 1_000_000);
 
 /**
  * The catalog. Provider credits are cheap-ish so there's always something
- * reachable; the entitlement items are deliberately expensive — the user said
+ * reachable; the entitlement items are deliberately expensive, the user said
  * plans and nodes "must have a lot of credits".
  */
 export const REWARDS_STORE: readonly StoreItemDef[] = [

@@ -8,18 +8,18 @@
  * returns the same ranked cards, so it is reproducible and tunable.
  *
  * Three psychology levers, scored and ranked, returned lever-diverse:
- *  1. INVESTMENT / sunk-cost (magnitude) — "You've started N conversations."
- *  2. FRICTION / loss-aversion (cap-proximity) — "You hit the {cap} limit N×."
- *  3. FEATURE-DESIRE (gated-attempts) — "You reached for {feature} N×."
+ *  1. INVESTMENT / sunk-cost (magnitude), "You've started N conversations."
+ *  2. FRICTION / loss-aversion (cap-proximity), "You hit the {cap} limit N×."
+ *  3. FEATURE-DESIRE (gated-attempts), "You reached for {feature} N×."
  *
  * Phasing: V1 implements the INVESTMENT lever fully (fed entirely by today's
  * `userStats` / `userUsageDaily`). The friction + desire branches are wired but
- * read `capHits` / `gatedAttempts`, which do not exist as events yet — they
+ * read `capHits` / `gatedAttempts`, which do not exist as events yet, they
  * default to empty and yield nothing, so V2 lights them up with ZERO rewrite of
  * this selector. Auto-optimization (bandit / A-B on the weights) is explicitly
  * future: same selector, weights learned instead of hand-set.
  *
- * Open-core note: this is closed-product marketing logic — it belongs in the
+ * Open-core note: this is closed-product marketing logic, it belongs in the
  * control plane, never in OSS core/gateway.
  */
 
@@ -59,7 +59,7 @@ export interface UsageSnapshot {
 	readonly requestCount: number;
 	/**
 	 * Sessions STARTED (framed to the user as "conversations"). This counts starts,
-	 * not completions — do NOT add a completion counter.
+	 * not completions, do NOT add a completion counter.
 	 */
 	readonly sessionCount: number;
 	/** Consecutive-day streak (available today; reserved for future scoring). */
@@ -116,7 +116,7 @@ export interface UpsellWeights {
  * The default selector weights. Milestones at 100 / 500 / 1000 apply uniformly to
  * every investment metric; the milestone bonus dominates, own-magnitude is a
  * minor tiebreak. `minScore` is set so a metric must cross at least one milestone
- * to surface (raw magnitude alone rarely qualifies) — this is the "weak usage →
+ * to surface (raw magnitude alone rarely qualifies), this is the "weak usage →
  * no cards" guarantee. All hand-set now; learned later (V-future), same selector.
  */
 export const UPSELL_WEIGHTS: UpsellWeights = {
@@ -176,7 +176,7 @@ const investmentCandidates = (
 		});
 	}
 
-	// Only surface agent-time once it rounds to a whole hour or more — a "0 hours"
+	// Only surface agent-time once it rounds to a whole hour or more, a "0 hours"
 	// pitch reads as broken, and sub-hour runtimes are not a real investment hook.
 	const agentHours = Math.round(snapshot.agentSeconds / SECONDS_PER_HOUR);
 	if (agentHours >= 1) {
@@ -300,7 +300,7 @@ const rank = (candidates: ScoredCard[], w: UpsellWeights): UpsellCard[] => {
 	}
 
 	// Fill pass: top up remaining slots by score regardless of lever (so a single
-	// dominant lever — e.g. investment-only in V1 — still returns 2-3 cards).
+	// dominant lever (e.g. investment-only in V1) still returns 2-3 cards).
 	for (const c of eligible) {
 		if (chosen.length >= w.maxCards) {
 			break;
@@ -315,7 +315,7 @@ const rank = (candidates: ScoredCard[], w: UpsellWeights): UpsellCard[] => {
 
 /**
  * Select the top 2-3 conversion cards for a usage snapshot. PURE and
- * deterministic — inject `nowMs` (the clock) so tests are reproducible; the
+ * deterministic, inject `nowMs` (the clock) so tests are reproducible; the
  * client recomputes this at show-time from live stats, so the cards shift
  * naturally week to week as usage changes (no weekly recompute job).
  *

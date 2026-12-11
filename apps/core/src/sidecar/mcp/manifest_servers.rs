@@ -16,30 +16,30 @@ pub enum McpTransportKind {
 ///
 /// Resolution order for the program, highest priority first:
 ///
-/// 1. **`command_env`** — when the declaration names an env var and that var is set to
+/// 1. **`command_env`**: when the declaration names an env var and that var is set to
 ///    a non-empty value (e.g. a path a downloader or `bun dev` wrote to `RYU_GHOST_BIN`),
 ///    it OVERRIDES `command`. Applied **unconditionally**, without checking that the
 ///    target exists: a stale override must fail loudly, naming the bad path, rather than
 ///    silently falling through to some other binary. (It is also what keeps
 ///    `ghost_manifest_is_skipped_when_no_ghost_binary_exists` deterministic on a host
 ///    that happens to have a real `~/.ryu/bin/ghost`.)
-/// 2. **The managed bin dir** — a *bare* `command` (no path separator) that exists at
+/// 2. **The managed bin dir**, a *bare* `command` (no path separator) that exists at
 ///    [`manifest_sidecar::managed_bin_path`] is lowered to that absolute path. This is
 ///    the generic, app-agnostic seam: every Ryu-managed binary is installed to
 ///    `<data dir>/bin` by `ensure_local_sidecar_present`, which is NOT on `PATH`, so
 ///    without this rung a manifest could only reach its own sidecar binary by declaring
 ///    a `command_env` that something else had to remember to seed. Nothing app-specific
-///    lives here — no plugin id, no port, no capability string; the manifest's `command`
+///    lives here, no plugin id, no port, no capability string; the manifest's `command`
 ///    is the only input.
-/// 3. **`command` verbatim** — resolved by `PATH` at spawn (`Command::new`), which is
+/// 3. **`command` verbatim**: resolved by `PATH` at spawn (`Command::new`), which is
 ///    what the lazy-package-runner idiom (`npx`/`bunx`/`uvx`) needs.
 ///
 /// Rung 2 is what makes [`mcp_command_is_present`] answer `true` for a managed binary:
 /// the lowered command carries a separator, so the probe takes its `Path::is_file()`
-/// branch. That is also why the probe itself needs no change — it runs on the
+/// branch. That is also why the probe itself needs no change, it runs on the
 /// **resolved** command, per the rules on [`register_manifest_mcp_servers`].
 ///
-/// `version`/`catalog_id` are always `None` — a plugin-declared server is versioned by
+/// `version`/`catalog_id` are always `None`, a plugin-declared server is versioned by
 /// its owning plugin, not the MCP catalog.
 pub fn mcp_server_config_from_decl(
     decl: &crate::plugin_manifest::McpServerDecl,
@@ -50,7 +50,7 @@ pub fn mcp_server_config_from_decl(
         .and_then(|var| std::env::var(var).ok())
         .map(|v| v.trim().to_owned())
         .filter(|v| !v.is_empty());
-    // A remote declaration has no command to resolve at all — the three rungs
+    // A remote declaration has no command to resolve at all, the three rungs
     // above are about locating a *binary*, and there isn't one. Resolving `None`
     // through them would produce `Some("")` and a spawn of the empty program.
     let declared = decl.command.as_deref().unwrap_or("");
@@ -78,19 +78,19 @@ pub fn mcp_server_config_from_decl(
 }
 
 /// The Gateway grant a Community-tier plugin must hold (**approved**) before Core
-/// will register — and therefore spawn — the MCP servers its manifest declares.
+/// will register (and therefore spawn) the MCP servers its manifest declares.
 ///
 /// A manifest `mcp_servers` entry is a verbatim `command` + `args` + `env` that the
 /// next tool listing hands to `Command::new` (see `client.rs`). That is the same
 /// arbitrary-code-execution class as [`crate::sidecar::manifest_sidecar::GRANT_SIDECAR_PROCESS`]
 /// (`sidecar:process`) and `runtime:external`, so it is gated the same way instead
-/// of riding on the mere presence of a `~/.ryu/plugins/<id>/manifest.json` — which
+/// of riding on the mere presence of a `~/.ryu/plugins/<id>/manifest.json`, which
 /// is user-writable and validated for nothing but semver + id uniqueness.
 ///
 /// Like its two siblings this grant is deliberately **not** on the Gateway's
 /// default allowlist (`mcp` is a reserved namespace there, so it can never be
 /// owner-scope self-approved either). A Community plugin gets it only when an
-/// operator adds it to `RYU_MARKETPLACE_GRANT_ALLOWLIST` — the same explicit,
+/// operator adds it to `RYU_MARKETPLACE_GRANT_ALLOWLIST`, the same explicit,
 /// out-of-band decision running an unsandboxed process already requires.
 pub const GRANT_MCP_SERVER: &str = "mcp:server";
 
@@ -104,7 +104,7 @@ pub const GRANT_MCP_SERVER: &str = "mcp:server";
 /// `approved_grants` MUST be the Gateway-approved set
 /// ([`crate::plugins::PluginRecord::approved_grants`]), never the manifest's
 /// declared, unvalidated `permission_grants`. Fail-closed. Pure, so the gate is
-/// unit-tested without a live enable — mirrors
+/// unit-tested without a live enable, mirrors
 /// [`crate::sidecar::manifest_sidecar::may_run_sidecar`] exactly.
 pub fn may_register_mcp_servers(
     tier: crate::plugin_manifest::PluginTier,
@@ -128,7 +128,7 @@ pub fn may_register_mcp_servers(
 /// **Gated** by [`may_register_mcp_servers`]: a Community-tier manifest without the
 /// approved [`GRANT_MCP_SERVER`] grant registers nothing and returns an empty vec.
 /// The gate lives HERE rather than at the call sites so every path into the
-/// registry — enable, the `onStartup` re-register, and any future one — inherits it
+/// registry (enable, the `onStartup` re-register, and any future one) inherits it
 /// (registration is what makes the declared command spawnable, so it is the real
 /// choke point).
 ///
@@ -143,16 +143,16 @@ pub fn may_register_mcp_servers(
 /// registering a declaration whose command does not exist hands the model a block of
 /// tools that every call ENOENTs on. `ghost` is the live instance: it is Core-tier
 /// and pre-installed, so registration used to be unconditional, and Ghost's binary is
-/// only ever fetched by its own downloader — whose `archive_url()` has no default, so
+/// only ever fetched by its own downloader, whose `archive_url()` has no default, so
 /// no end user has it. Every agent on a stock node therefore carried ~29 `ghost.*`
 /// tools that could not run. A model cannot tell "this tool is broken" from "I called
 /// it wrong", so it retries; an absent tool it simply routes around.
 ///
 /// So each declaration is probed with [`mcp_command_is_present`] and skipped (warn,
-/// fail-soft — never an error, never a boot failure) when its command cannot be
+/// fail-soft, never an error, never a boot failure) when its command cannot be
 /// resolved. Three properties an implementer must keep:
 ///
-/// * The probe runs on the **resolved** command — `mcp_server_config_from_decl` applies
+/// * The probe runs on the **resolved** command, `mcp_server_config_from_decl` applies
 ///   `command_env` first (`RYU_GHOST_BIN`), then lowers a bare name that exists in the
 ///   Ryu-managed bin dir to its absolute path. So neither an operator pointing at a
 ///   binary outside `PATH` nor a Ryu-installed sidecar binary (which lands in
@@ -163,11 +163,11 @@ pub fn may_register_mcp_servers(
 ///   `npx -y agent-browser mcp`: the command is `npx`, which exists, and the package
 ///   is fetched lazily on first spawn. Probing `agent-browser` would break the whole
 ///   lazy-package-runner idiom (`npx`/`bunx`/`uvx`/`pipx`). Because the probe reads
-///   `command` verbatim it gets this right with no exemption list — and if `npx`
+///   `command` verbatim it gets this right with no exemption list, and if `npx`
 ///   itself is absent, skipping is still correct.
 /// * A skip is **re-evaluated**, not remembered: the next boot's `onStartup` pass and
 ///   any re-enable run this again, so installing the binary and restarting Core (or
-///   toggling the app) is all it takes. Nothing re-probes mid-process — an acceptable
+///   toggling the app) is all it takes. Nothing re-probes mid-process, an acceptable
 ///   cost for a lookup on a path that must stay synchronous and cheap.
 /// * "Resolvable" must mean **spawnable by the code that actually spawns it**
 ///   (`client::connect` → `Command::new(&cmd.command)`), not merely "a file with that
@@ -178,11 +178,11 @@ pub fn may_register_mcp_servers(
 ///   the spawn, and every registry spawn reaches `client` through
 ///   [`McpServerConfig::to_target`], which calls it on its stdio branch. Break that
 ///   rewrite and this gate
-///   silently starts passing commands that cannot spawn — the exact failure it exists
+///   silently starts passing commands that cannot spawn, the exact failure it exists
 ///   to prevent, for exactly the `npx` case above.
 ///
 /// One consequence: a skipped name is not *owned* either, so it stays claimable. That
-/// is not a new hole — claiming it still requires the `mcp:server` grant, which is
+/// is not a new hole, claiming it still requires the `mcp:server` grant, which is
 /// off the Gateway's default allowlist and can never be owner-scope self-approved.
 pub fn register_manifest_mcp_servers(
     registry: &McpRegistry,

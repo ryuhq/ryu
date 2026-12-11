@@ -185,7 +185,7 @@ function SettingsPane() {
 
 			{/* The judgement call, rendered rather than argued: a bare card holding a
 			    textarea PLUS the affordances that belong to it (a status line, a
-			    submit button) — the Memory tab's "Add to memory" shape. `bare` drops
+			    submit button), the Memory tab's "Add to memory" shape. `bare` drops
 			    the card's padding as well as its fill, so this is where you can see
 			    whether the button and status still sit on the same rhythm as the
 			    carded rows above them. */}

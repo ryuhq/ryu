@@ -208,7 +208,7 @@ export function useAgentEditVersions(
 	// Hand the docked Ask Ryu panel over to the agent builder while this page is
 	// focused: it drives the `agent_builder.*` tools (with the allow/deny
 	// permission prompt) and refreshes the config form after each change. This
-	// replaced the old inline builder chat pane — the left rail now shows the badge.
+	// replaced the old inline builder chat pane, the left rail now shows the badge.
 	useAssistantBuilder({
 		kind: "agent",
 		onChanged: (id) => onAgentChanged(id),

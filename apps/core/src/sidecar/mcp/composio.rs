@@ -1,7 +1,7 @@
 //! Composio dispatch adapter for the unified tool catalog (#474).
 //!
-//! The composio-specific logic — key resolution, base-URL pinning, the
-//! `POST /tools/execute/{slug}` request, and connection-required detection —
+//! The composio-specific logic: key resolution, base-URL pinning, the
+//! `POST /tools/execute/{slug}` request, and connection-required detection,
 //! lives in the extracted [`ryu_composio::execute`] crate module. This file is
 //! the thin Core-side adapter that (1) re-exports the id/config surface the MCP
 //! registry resolves against, and (2) turns the crate's typed
@@ -11,7 +11,7 @@
 //! **Why the envelope construction stays in Core (adjudication):** the
 //! `__ryu_elicitation__` shape is single-sourced by the identity-vault builder
 //! [`crate::identity::to_envelope`] over a Core [`crate::tool_exec::Elicitation`]
-//! — the same builder the vault (domain-keyed) detector funnels through. Keeping
+//! the same builder the vault (domain-keyed) detector funnels through. Keeping
 //! it here preserves that one-builder invariant; the crate stays free of any
 //! Core type. This is glue, not composio business logic.
 //!

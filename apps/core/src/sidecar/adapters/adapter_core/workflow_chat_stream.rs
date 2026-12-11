@@ -8,7 +8,7 @@ use super::*;
 /// `crate::server`): only workflows for which
 /// [`crate::workflow::accepts_chat_input`] holds are routed here, so a message
 /// can never be silently swallowed by a workflow with no entry `Input` node.
-/// This is the workflow analog of [`route_team_chat_stream`] — it persists the
+/// This is the workflow analog of [`route_team_chat_stream`], it persists the
 /// user turn once, decides *what runs* (Core), and streams the outcome into the
 /// same conversation.
 ///
@@ -17,7 +17,7 @@ use super::*;
 /// The executor runs the whole DAG in one `await` (persisting per-node state to
 /// the file-backed run store after every node), so progress is observed by
 /// POLLING [`crate::workflow::store::load_run`] while the run executes in a
-/// spawned task — no executor changes needed. A `data-ryu-workflow` part is
+/// spawned task, no executor changes needed. A `data-ryu-workflow` part is
 /// re-emitted on every observed status change, sharing a stable `id`
 /// (`"workflow-run"`), so the AI SDK client reconciles it in place: the desktop
 /// shows ONE live checklist that updates as steps complete, not a stack of
@@ -81,7 +81,7 @@ pub async fn route_workflow_chat_stream(
 
     // Fire the run in the background; the stream below polls its persisted state.
     // The oneshot carries the executor's verdict so a refusal to run (invalid
-    // graph, nesting depth — no record is ever written to the store) is
+    // graph, nesting depth, no record is ever written to the store) is
     // reported instead of polling forever.
     let run_id = format!("run_{}", uuid::Uuid::new_v4().simple());
     let mut input = std::collections::HashMap::new();
@@ -197,7 +197,7 @@ pub async fn route_workflow_chat_stream(
             } else {
                 // No run record on disk yet. The executor either is still
                 // creating it (first poll) or refused to run at all (invalid
-                // graph / nesting depth — no record is ever written). The
+                // graph / nesting depth, no record is ever written). The
                 // oneshot reports the latter; otherwise keep polling.
                 match outcome_rx.try_recv() {
                     Ok(Err(e)) => {

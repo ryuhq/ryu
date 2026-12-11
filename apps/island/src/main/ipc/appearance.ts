@@ -5,7 +5,7 @@ import { getNotchGeometry } from "../notch.ts";
 // fresh Core read, so the renderer always styles for the window it is in (Core
 // may hold a newer value mid-rebuild, or have refused the startup read). A change
 // to the window *mode* recreates + reloads the window (see `main/index.ts`), so
-// the renderer never needs a live change event here — its next mount re-reads.
+// the renderer never needs a live change event here, its next mount re-reads.
 
 import { ipcMain } from "electron";
 import type { IslandBackground } from "../../shared/appearance.ts";

@@ -1,4 +1,4 @@
-// Island (the Electron companion overlay) install + launch — Tauri command binding.
+// Island (the Electron companion overlay) install + launch, Tauri command binding.
 //
 // Island is a device-local Electron process (loopback :7989), not a Core sidecar, so
 // Core owns its global-download-backed bundle install while Desktop owns launch and
@@ -12,7 +12,7 @@ import { invokeWhenReady } from "../tauri-ready.ts";
 /**
  * Ensure the Island companion is installed, then launch it. Resolves to the launched
  * bundle path (or `"dev"` in development, where turbo owns Island). Rejects on an
- * unsupported platform or a failed download/launch — callers should treat that as
+ * unsupported platform or a failed download/launch, callers should treat that as
  * non-fatal (Island is a companion, not required for the app to function).
  */
 export const installAndLaunchIsland = (): Promise<string> =>

@@ -71,7 +71,7 @@ export function SpaceSidebarRow({
 	appIcon?: string;
 	listDocuments: (spaceId: string) => Promise<SpaceDocument[]>;
 	/** Open the add-to-space dialog for THIS space (upload / new page / new
-	 *  database) — the hover "+" every other section's rows made people expect. */
+	 *  database), the hover "+" every other section's rows made people expect. */
 	onAdd: () => void;
 	onOpen: () => void;
 	onOpenDoc: (doc: SpaceDocument, forceNew?: boolean) => void;
@@ -95,7 +95,7 @@ export function SpaceSidebarRow({
 	const updateTabsIconWhere = useTabSelector(
 		(state) => state.updateTabsIconWhere
 	);
-	// Contributed `space`-anchored rows — see the note in AgentsSection.
+	// Contributed `space`-anchored rows: see the note in AgentsSection.
 	const spaceContributedRows = useContributedRowsFor("space", "space_id");
 	const [expanded, setExpanded] = useState(false);
 	const [iconDialogOpen, setIconDialogOpen] = useState(false);
@@ -198,7 +198,7 @@ export function SpaceSidebarRow({
 							visibility={space.visibility}
 						/>
 						{/* Count and "+" share one slot, swapped on hover the same way the
-						    glyph above swaps to its chevron — an h-8 row has no width for
+						    glyph above swaps to its chevron, an h-8 row has no width for
 						    both, and overlaying keeps the row from reflowing under the
 						    pointer. The button stays mounted (opacity-driven, not
 						    `hidden`) so it is still reachable by keyboard. */}
@@ -266,7 +266,7 @@ export function SpaceSidebarRow({
 					)}
 					<ContextMenuSeparator />
 					{/* A Ryu-owned system Space (Artifacts, Meetings, Uploads…) is a node
-					    singleton Core refuses to delete — `SpaceStore::delete_space`
+					    singleton Core refuses to delete, `SpaceStore::delete_space`
 					    bails on `system = 1`, so offering the action here could only ever
 					    produce the "Couldn't delete this space" toast. Disabled rather
 					    than hidden: a menu that silently loses a row reads as a bug, and

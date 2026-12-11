@@ -56,12 +56,12 @@ import {
 
 // The ingress-kind label map + title-caser moved to `lib/api/mesh.ts`, next to
 // the wire contract whose spelling they have to match (and where they can be
-// unit-tested — this repo has no component-test harness). The webhook-ingress
+// unit-tested, this repo has no component-test harness). The webhook-ingress
 // *decisions* (which control renders, which toast is true) moved to
 // `./integrations-ingress.ts` for the same reason; read its header for why the
 // public-URL input is gated on the OFFERED backends rather than the selected one.
 
-/** Raise an {@link IngressToast} — the level→sileo mapping, in one place. */
+/** Raise an {@link IngressToast}, the level→sileo mapping, in one place. */
 function raiseIngressToast(toast: IngressToast): void {
 	if (toast.level === "warning") {
 		sileo.warning({ title: toast.title, description: toast.description });
@@ -89,7 +89,7 @@ export function IntegrationsTab() {
 	// The BYO public base URL the `own-relay` backend needs (`webhook.ingress.url`
 	// pref). Until this input existed the pref had no writer anywhere in the tree,
 	// so picking "Self-hosted relay" saved a backend that could never resolve a
-	// URL — `start()`/`public_url()` bail on an empty base and inbound webhooks
+	// URL, `start()`/`public_url()` bail on an empty base and inbound webhooks
 	// (Composio triggers, workflow webhooks) stop arriving after the next restart.
 	const [ingressUrl, setIngressUrlValue] = useState("");
 	// The value currently PERSISTED in the pref, tracked separately from what is
@@ -139,7 +139,7 @@ export function IntegrationsTab() {
 				}
 			})
 			.catch(reportLoadError);
-		// Ingress backend is a soft dependency — an older Core 404s here, which
+		// Ingress backend is a soft dependency, an older Core 404s here, which
 		// we swallow and leave `ingressChoices` null so the section stays hidden.
 		fetchIngressBackend(target)
 			.then((cfg) => {
@@ -150,7 +150,7 @@ export function IntegrationsTab() {
 				}
 			})
 			.catch(() => {
-				// No ingress plane on this node — leave the section hidden.
+				// No ingress plane on this node, leave the section hidden.
 			});
 		getPreference(target, INGRESS_URL_PREF)
 			.then((val) => {
@@ -180,7 +180,7 @@ export function IntegrationsTab() {
 			await setIngressBackend(target, kind);
 			// Reaching here means Core's own-relay gate PASSED, so the "no public URL
 			// saved" warning that used to live here can no longer be true in its
-			// primary case — see `ingressSelectedToast` for what replaced it and why
+			// primary case, see `ingressSelectedToast` for what replaced it and why
 			// the saved value (not the typed one) is what the branch reads.
 			raiseIngressToast(
 				ingressSelectedToast(kind, ingressUrlLoaded, savedIngressUrl, tl)
@@ -201,7 +201,7 @@ export function IntegrationsTab() {
 
 	// Save the BYO public base URL. Core reads `webhook.ingress.url` raw
 	// (`prefs.get(key)` → `Option<String>` handed to `from_prefs`), exactly like
-	// `mesh-login-server`, so the bare string is written — no JSON wrapping. The
+	// `mesh-login-server`, so the bare string is written, no JSON wrapping. The
 	// ingress is built once at Core start, so this applies on the next restart.
 	const handleSaveIngressUrl = async () => {
 		setSavingIngressUrl(true);
@@ -213,7 +213,7 @@ export function IntegrationsTab() {
 				sileo.error({ title: "Failed to save the public URL" });
 				return;
 			}
-			// Core stored the trimmed form, so that — not the raw input — is now the
+			// Core stored the trimmed form, so that (not the raw input) is now the
 			// persisted value the selection gate will read.
 			setIngressUrlValue(trimmed);
 			setSavedIngressUrl(trimmed);
@@ -224,7 +224,7 @@ export function IntegrationsTab() {
 			// eventual selection with the reason; while it IS active nothing re-validates
 			// a write (the gate runs only on the backend POST), so a bad value saved here
 			// surfaces at the next Core start. Closing that belongs in Core, on the pref
-			// write — not in a second copy of the rule.
+			// write, not in a second copy of the rule.
 			raiseIngressToast(ingressUrlSavedToast(trimmed, ingressBackend, tl));
 		} catch {
 			// Keep the previous saved value so the dirty marker leaves Save enabled.
@@ -282,7 +282,7 @@ export function IntegrationsTab() {
 		}
 	};
 
-	// Close this dialog before opening the Gateway dialog — both are large
+	// Close this dialog before opening the Gateway dialog, both are large
 	// modals, so stacking them would trap focus in two places at once.
 	const handleOpenGatewayKeys = () => {
 		closeSettings(false);
@@ -298,7 +298,7 @@ export function IntegrationsTab() {
 	// Both derived in `./integrations-ingress.ts` so they are unit-testable:
 	// whether Save has anything to write (see `ingressUrlDirty` for why the typed
 	// value is never auto-persisted), and whether the URL input is offered at all
-	// — keyed to the backends Core OFFERS (`available`), not the one selected.
+	// keyed to the backends Core OFFERS (`available`), not the one selected.
 	const urlDirty = ingressUrlDirty(ingressUrl, savedIngressUrl);
 	const showIngressUrl = offersOwnRelay(ingressChoices);
 

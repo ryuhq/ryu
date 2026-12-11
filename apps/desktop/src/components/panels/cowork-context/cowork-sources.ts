@@ -211,7 +211,7 @@ function itemForTool(tool: string, part: StreamPart): SourceItem | null {
 
 /**
  * Append an item to its group, keeping first-seen order. A repeat of the same id
- * is dropped — EXCEPT when the newcomer carries a real title for a link the
+ * is dropped, EXCEPT when the newcomer carries a real title for a link the
  * input-derived row could only name by its URL, which upgrades the row in place
  * (the fetch's own `<title>` beats `https://…` as a label).
  */

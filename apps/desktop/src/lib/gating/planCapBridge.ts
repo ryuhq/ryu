@@ -4,7 +4,7 @@
 // entity-creation stores and flows (free-tier gating plan, 2026-07-11).
 //
 // Open-core rule: these caps live ONLY in the closed desktop layer, never in
-// `apps/core`/`apps/gateway` source. They are SYMBOLIC and MANAGED-PATH-ONLY —
+// `apps/core`/`apps/gateway` source. They are SYMBOLIC and MANAGED-PATH-ONLY,
 // a self-hoster who never signs in to the control plane (no billing auth) stays
 // completely uncapped by design.
 //
@@ -82,7 +82,7 @@ export function syncPlanCapState(
 
 /**
  * The effective numeric limit for `field` on the MANAGED path. Off the managed
- * path (not signed in to the control plane) everything is uncapped — self-host /
+ * path (not signed in to the control plane) everything is uncapped, self-host /
  * local-Core-without-billing stays free of caps by design. When the plan has not
  * been resolved yet, fail open ({@link Number.POSITIVE_INFINITY}).
  */

@@ -114,7 +114,7 @@ pub(in crate::server) struct PairBody {
     attestation: Option<String>,
 }
 
-/// `POST /api/device-tools/devices/pair` — register this device's P-256 key.
+/// `POST /api/device-tools/devices/pair`: register this device's P-256 key.
 /// Signed with the key being registered (proof of possession). The local
 /// owner of an unbound node gets a `pending` device that the host owner must
 /// approve on this machine (a cloud JWT does not change that); a verified user
@@ -227,7 +227,7 @@ pub(in crate::server) async fn device_tools_pair(
     }
 }
 
-/// `POST /api/device-tools/devices/:device_id/approve-pair` — the host owner
+/// `POST /api/device-tools/devices/:device_id/approve-pair`: the host owner
 /// activates a pending device. Only from this machine: a phone holding the
 /// node token cannot approve itself remotely.
 #[utoipa::path(post, path = "/api/device-tools/devices/{device_id}/approve-pair", tag = "Device tools",
@@ -264,7 +264,7 @@ pub(in crate::server) async fn device_tools_approve_pair(
     }
 }
 
-/// `GET /api/device-tools/catalog` — the closed catalog, the caller's caps and
+/// `GET /api/device-tools/catalog`: the closed catalog, the caller's caps and
 /// whether the flag is on for this caller.
 #[utoipa::path(get, path = "/api/device-tools/catalog", tag = "Device tools",
     summary = "Device-tool catalog and flag state",
@@ -295,7 +295,7 @@ pub(in crate::server) async fn device_tools_catalog(
     .into_response()
 }
 
-/// `POST /api/device-tools/presence` (signed) — the foreground lease.
+/// `POST /api/device-tools/presence` (signed): the foreground lease.
 #[utoipa::path(post, path = "/api/device-tools/presence", tag = "Device tools",
     summary = "Refresh a phone's foreground lease", request_body = serde_json::Value,
     responses((status = 200, description = "OK", body = serde_json::Value)))]
@@ -345,7 +345,7 @@ pub(in crate::server) struct ClaimBody {
     phase: Option<String>,
 }
 
-/// `POST /api/device-tools/claim` (signed) — claim a device call once and
+/// `POST /api/device-tools/claim` (signed): claim a device call once and
 /// receive its frozen input.
 #[utoipa::path(post, path = "/api/device-tools/claim", tag = "Device tools",
     summary = "Claim a pending device call", request_body = serde_json::Value,

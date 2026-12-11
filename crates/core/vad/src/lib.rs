@@ -3,15 +3,15 @@
 //!
 //! ## Two layers
 //!
-//! - [`VadGate`] — pure logic over probabilities. Hysteresis (separate speech /
+//! - [`VadGate`]: pure logic over probabilities. Hysteresis (separate speech /
 //!   silence thresholds) debounces onset; a silence *hangover* past confirmed
 //!   speech marks end-of-turn. This is what turns a noisy per-frame signal into
 //!   the clean `SpeechStart` / `SpeechEnd` events the session acts on. Always
 //!   compiled; fully tested.
-//! - [`SpeechProbe`] — turns one 16 kHz / 256-sample (16 ms) hop into a `0.0..=1.0`
+//! - [`SpeechProbe`]: turns one 16 kHz / 256-sample (16 ms) hop into a `0.0..=1.0`
 //!   speech probability. Two backends:
 //!     - **Energy** (default, always available): normalized RMS. Good enough to
-//!       make voice mode work — auto turn-taking + barge-in — with zero model deps.
+//!       make voice mode work (auto turn-taking + barge-in) with zero model deps.
 //!     - **TEN VAD** (`voice-vad` feature): the ONNX model, noise-robust. Wired as
 //!       a seam here; see [`tenvad`]. Falls back to Energy when the feature is off
 //!       or the model isn't present, so the loop never breaks.
@@ -21,7 +21,7 @@
 //!
 //! ## Extraction seam
 //!
-//! VAD is a per-frame HOT-path primitive — in-process FOREVER, never IPC. The one
+//! VAD is a per-frame HOT-path primitive, in-process FOREVER, never IPC. The one
 //! thing this crate cannot own is the active `~/.ryu` **data dir** the Silero model
 //! resolves against (dynamic; the user can relocate the data folder at runtime).
 //! That is injected through the narrow [`VadHost`] trait, installed once at boot via
@@ -36,7 +36,7 @@ use std::sync::{Arc, OnceLock};
 /// Silero model resolves against. Core implements this and installs it at boot via
 /// [`set_global_host`], before the first voice session can construct a [`Vad`].
 pub trait VadHost: Send + Sync {
-    /// The active `~/.ryu` data dir (dynamic — the user can relocate it at runtime).
+    /// The active `~/.ryu` data dir (dynamic, the user can relocate it at runtime).
     fn ryu_dir(&self) -> PathBuf;
 }
 
@@ -52,7 +52,7 @@ pub fn set_global_host(host: Arc<dyn VadHost>) {
 }
 
 /// Fetch the installed host. Strict by design: panics if [`set_global_host`] was not
-/// called (only reachable post-boot — the model path + download spec are resolved at
+/// called (only reachable post-boot, the model path + download spec are resolved at
 /// voice-session start / onboarding, never before Core wires the host).
 fn host() -> Arc<dyn VadHost> {
     host_slot()
@@ -131,7 +131,7 @@ impl VadGate {
         self.in_speech
     }
 
-    /// Reset to the resting (no-speech) state — e.g. at the start of a new turn.
+    /// Reset to the resting (no-speech) state, e.g. at the start of a new turn.
     pub fn reset(&mut self) {
         self.in_speech = false;
         self.speech_run_ms = 0.0;
@@ -233,7 +233,7 @@ pub struct Vad {
 
 impl Vad {
     /// Build the VAD, preferring Silero when built + the model is present, else the
-    /// energy backend. Never fails — degradation is silent (logged once).
+    /// energy backend. Never fails, degradation is silent (logged once).
     pub fn new() -> Self {
         let probe = Self::best_probe();
         tracing::info!("voice VAD backend: {}", probe.label());
@@ -324,7 +324,7 @@ pub const SILERO_MODEL_SHA256: &str =
     "a35ebf52fd3ce5f1469b2a36158dba761bc47b973ea3382b3186ca15b1f5af28";
 
 /// Resolved path of the Silero VAD model on disk (`models/vad/silero_vad_v4.onnx`). Resolves the
-/// data dir through the installed [`VadHost`] (panics if the host is not yet set —
+/// data dir through the installed [`VadHost`] (panics if the host is not yet set,
 /// only reachable post-boot).
 pub fn silero_model_path() -> std::path::PathBuf {
     ryu_sidecar_runtime::layout::models_dir(

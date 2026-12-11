@@ -1,4 +1,4 @@
-//! Plugin-bundled Agent Skills — folder-convention materialization.
+//! Plugin-bundled Agent Skills: folder-convention materialization.
 //!
 //! A plugin may ship one or more Agent Skills under `<plugin_root>/skills/`,
 //! dir-per-skill (`skills/<slug>/SKILL.md`, the exact layout the skills scanner
@@ -11,15 +11,15 @@
 //! ## Ownership without a schema change
 //!
 //! `PluginRecord` has no skills column, so ownership is tracked with an inert
-//! marker file — [`OWNER_MARKER`] (`~/.claude/skills/<slug>/.ryu-plugin-owner`,
+//! marker file, [`OWNER_MARKER`] (`~/.claude/skills/<slug>/.ryu-plugin-owner`,
 //! containing the owning plugin id). The skills scanner keys on `SKILL.md` and
 //! ignores every other file, so the marker never appears as a skill. This makes
 //! the two sharp edges safe:
 //!
-//! - **copy-if-absent** — a destination `<slug>` that already exists and is NOT
+//! - **copy-if-absent**: a destination `<slug>` that already exists and is NOT
 //!   owned by this plugin is never overwritten (a user's hand-installed skill of
 //!   the same name is preserved; the plugin's copy is skipped + logged).
-//! - **owned-only removal** — uninstall deletes a `<slug>` only when its marker
+//! - **owned-only removal**: uninstall deletes a `<slug>` only when its marker
 //!   names this plugin, so it can never delete a user's skill.
 //!
 //! Skill bodies come from the installed package tree. A catalog-only manifest
@@ -105,7 +105,7 @@ pub fn install_plugin_skills(plugin_id: &str) -> Vec<String> {
     installed
 }
 
-/// Deactivate a plugin's bundled skills (disable seam) — flip each owned slug
+/// Deactivate a plugin's bundled skills (disable seam), flip each owned slug
 /// inactive but LEAVE the files on disk, mirroring how a disabled plugin's record
 /// persists. Returns the deactivated slugs.
 pub fn deactivate_plugin_skills(plugin_id: &str) -> Vec<String> {
@@ -120,7 +120,7 @@ pub fn deactivate_plugin_skills(plugin_id: &str) -> Vec<String> {
     done
 }
 
-/// Remove a plugin's bundled skills from disk (uninstall seam) — delete only the
+/// Remove a plugin's bundled skills from disk (uninstall seam), delete only the
 /// `~/.claude/skills/<slug>` directories whose owner marker names this plugin, and
 /// deactivate each. A user's hand-installed skill of the same name (no marker, or
 /// a marker naming a different plugin) is never touched. Returns removed slugs.
@@ -179,7 +179,7 @@ fn marker_owner(dir: &Path) -> Option<String> {
 /// The direct `<slug>/SKILL.md` skill directories under `<plugin_root>/skills`.
 ///
 /// The plugin convention is dir-per-skill one level deep (`skills/<slug>/SKILL.md`),
-/// so this is a single shallow scan — intentionally NOT the deep container walk
+/// so this is a single shallow scan, intentionally NOT the deep container walk
 /// `from_source::find_skills` does for arbitrary fetched repos, because a plugin's
 /// own tree is authored to the convention.
 fn discover_skill_dirs(root: &Path) -> Vec<PathBuf> {

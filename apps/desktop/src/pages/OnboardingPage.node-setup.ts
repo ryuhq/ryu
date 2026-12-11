@@ -4,7 +4,6 @@ import { sileo } from "sileo";
 import { z } from "zod";
 import { getActiveUserId } from "@/lib/auth-client.ts";
 import { track } from "@/src/lib/analytics.ts";
-import { installAgent } from "@/src/lib/api/agents.ts";
 import { type ApiTarget, toTarget } from "@/src/lib/api/client.ts";
 import {
 	type SaveNodeOnboardingStateInput,
@@ -19,7 +18,6 @@ import {
 	USER_PERSONALIZATION_PREF_KEY,
 	type UserPersonalization,
 } from "@/src/lib/api/preferences.ts";
-import { triggerAgentsRefresh } from "@/src/lib/core-refresh.ts";
 import { markDesktopOnboardingComplete } from "@/src/lib/desktop-onboarding-state.ts";
 import {
 	ONBOARDING_CHAT_ROUTE_STATE,
@@ -42,7 +40,6 @@ type OnboardingNodeSetupInput = Pick<
 	| "companyKnowledgeEnabled"
 	| "nodeSetupKind"
 	| "onboardingSkills"
-	| "setAllowedAgentIds"
 	| "setCloudSelection"
 	| "setCompanyContext"
 	| "setCompanyKnowledgeEnabled"
@@ -79,7 +76,6 @@ export function useOnboardingNodeSetup({
 	nodeSetupKind,
 	onboardingSkills,
 	phase,
-	setAllowedAgentIds,
 	setCloudSelection,
 	setCompanyContext,
 	setCompanyKnowledgeEnabled,
@@ -322,43 +318,36 @@ export function useOnboardingNodeSetup({
 		},
 		[getActiveNode, submitting]
 	);
-	// Install the user's Add Agents choices before the lane pickers render. This
-	// keeps the picker scope honest: onboarding can only offer Ryu plus the agents
-	// the user just selected, while the rest of the app remains unconstrained.
-	const goToFeatures = useCallback(
-		(installIds: string[]) => {
-			setAllowedAgentIds(["ryu", ...installIds.filter((id) => id !== "ryu")]);
-			setSubmitting(true);
-			setPhase("installing");
-			void (async () => {
-				const active = getActiveNode();
-				const node = isLocalNode(active) ? await refreshLocalNode() : active;
-				const target = toTarget(node);
-				await Promise.allSettled(
-					installIds.map((id) => installAgent(target, id))
-				);
-				triggerAgentsRefresh();
-				const [local, cloud] = await Promise.all([
-					getLaneAgentSelection(target, "local"),
-					getLaneAgentSelection(target, "cloud"),
-				]);
-				setLocalSelection(
-					local.agent_id || local.model ? local : defaultLocalAgentSelection()
-				);
-				setCloudSelection(cloud);
-				setSubmitting(false);
-				setPhase(nodeOnboardingPending ? "node-setup" : "local-default");
-			})().catch(() => {
-				setSubmitting(false);
-				setPhase(nodeOnboardingPending ? "node-setup" : "local-default");
-			});
-		},
-		[getActiveNode, nodeOnboardingPending]
-	);
+	// Read the node's saved lane defaults, then open node setup (or the local
+	// default on a node that is already set up). Onboarding adds no agent here or
+	// anywhere else: the lane pickers offer Ryu, and a bot's provider is chosen,
+	// and added, in the bot editor.
+	const goToNodeDefaults = useCallback(() => {
+		setSubmitting(true);
+		setPhase("installing");
+		void (async () => {
+			const active = getActiveNode();
+			const node = isLocalNode(active) ? await refreshLocalNode() : active;
+			const target = toTarget(node);
+			const [local, cloud] = await Promise.all([
+				getLaneAgentSelection(target, "local"),
+				getLaneAgentSelection(target, "cloud"),
+			]);
+			setLocalSelection(
+				local.agent_id || local.model ? local : defaultLocalAgentSelection()
+			);
+			setCloudSelection(cloud);
+			setSubmitting(false);
+			setPhase(nodeOnboardingPending ? "node-setup" : "local-default");
+		})().catch(() => {
+			setSubmitting(false);
+			setPhase(nodeOnboardingPending ? "node-setup" : "local-default");
+		});
+	}, [getActiveNode, nodeOnboardingPending]);
 	return {
 		finish,
 		finishNodeOnly,
-		goToFeatures,
+		goToNodeDefaults,
 		handleNodeSetupContinue,
 		loadOnboardingSkills,
 	};

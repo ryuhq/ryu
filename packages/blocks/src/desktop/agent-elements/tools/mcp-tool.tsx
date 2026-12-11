@@ -13,7 +13,6 @@ import { memo, useMemo } from "react";
 import { useChatDisplayPrefs } from "../chat-display-prefs.tsx";
 import { areToolPropsEqual, getToolStatus } from "../utils/format-tool.ts";
 import { unwrapMcpOutput } from "../utils/unwrap-mcp-output.ts";
-import { ToolApprovalFooter } from "./tool-approval-footer.tsx";
 import { mcpToolLabel } from "./tool-mcp-name.ts";
 import type { McpToolInfo } from "./tool-registry.ts";
 
@@ -169,7 +168,7 @@ function formatMcpArgs(input: any): string {
 	return parts.join("  ");
 }
 
-function formatOutputForDisplay(output: any): string {
+function formatOutputForDisplay(output: unknown): string {
 	const unwrapped = unwrapMcpOutput(output);
 	if (isNativeText(unwrapped)) {
 		return unwrapped.length > 3000
@@ -224,7 +223,7 @@ export const McpTool = memo(function McpTool({
 		return formatOutputForDisplay(part.output);
 	}, [part.output]);
 
-	// An MCP result is a JSON payload or a plain string — never markdown. It used
+	// An MCP result is a JSON payload or a plain string, never markdown. It used
 	// to be wrapped in a fence and sent through the markdown renderer purely to
 	// reach a highlighter; `ToolResultOutput` highlights it directly, so the
 	// payload can no longer be reinterpreted as markup on the way to the screen.
@@ -237,11 +236,6 @@ export const McpTool = memo(function McpTool({
 			trimmed.startsWith("{") || trimmed.startsWith("[") ? "json" : "text";
 		return { code: displayOutput, language };
 	}, [displayOutput]);
-
-	// The chat tool loop (DA7) attaches an `approval` object to the part input
-	// when a requested tool needs the user's go-ahead. When present, render the
-	// shared approval footer so the user can approve or skip the call.
-	const approval = part.input?.approval ?? part.args?.approval;
 
 	if (isInterrupted && !part.output) {
 		return (
@@ -270,7 +264,6 @@ export const McpTool = memo(function McpTool({
 					</ToolResultOutput>
 				)}
 			</ToolResult>
-			{approval && <ToolApprovalFooter isPending={isPending} {...approval} />}
 		</div>
 	);
 }, areToolPropsEqual);

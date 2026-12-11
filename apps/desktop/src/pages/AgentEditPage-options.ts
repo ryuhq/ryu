@@ -98,15 +98,22 @@ export function isInstalledChatModel(
 	);
 }
 
+/**
+ * Why saving is off, or null when it is not. A chosen provider that is not
+ * added yet names its own state (`providerSaveBlock`, already translated:
+ * still being set up, set it up first, ask an admin, blocked, not available),
+ * so the message says what to do in the engine list right above it.
+ */
 export function saveBlockedMessage(
 	installedAgentEngineCount: number,
-	selectedUninstalledAgent: boolean
+	selectedUninstalledAgent: boolean,
+	providerSaveBlock: string | null
 ): string | null {
 	if (installedAgentEngineCount === 0) {
 		return "No agents are installed yet, so there's nothing to run this agent. Install an agent to turn on saving.";
 	}
 	if (selectedUninstalledAgent) {
-		return "This agent is not installed yet. Add it from the agent catalog before selecting it here.";
+		return providerSaveBlock;
 	}
 	return null;
 }

@@ -1,4 +1,4 @@
-//! The on-disk layout of the Ryu data dir — the single place that decides what
+//! The on-disk layout of the Ryu data dir, the single place that decides what
 //! lives where under `<data dir>`.
 //!
 //! Every process that touches the data dir (Core, Gateway, Desktop, satellite
@@ -146,27 +146,27 @@ pub fn models_dir(root: &Path, modality: Modality) -> PathBuf {
     models_root(root).join(modality.dir_name())
 }
 
-/// `<root>/models/<modality>/<name>` — a model family/engine subfolder.
+/// `<root>/models/<modality>/<name>`: a model family/engine subfolder.
 #[must_use]
 pub fn model_family_dir(root: &Path, modality: Modality, family: &str) -> PathBuf {
     models_dir(root, modality).join(family)
 }
 
-/// `<root>/models/chat/snapshots` — multi-file (safetensors / MLX) chat models,
+/// `<root>/models/chat/snapshots`: multi-file (safetensors / MLX) chat models,
 /// one `<slug>/` per Hub repo.
 #[must_use]
 pub fn chat_snapshots_dir(root: &Path) -> PathBuf {
     models_dir(root, Modality::Chat).join("snapshots")
 }
 
-/// `<root>/models/hf` — the one shared `HF_HOME` for every Python runtime, so
+/// `<root>/models/hf`: the one shared `HF_HOME` for every Python runtime, so
 /// Hub downloads never land in `~/.cache/huggingface`.
 #[must_use]
 pub fn hf_home(root: &Path) -> PathBuf {
     models_root(root).join("hf")
 }
 
-/// `<root>/models/torch` — the shared `TORCH_HOME`.
+/// `<root>/models/torch`: the shared `TORCH_HOME`.
 #[must_use]
 pub fn torch_home(root: &Path) -> PathBuf {
     models_root(root).join("torch")
@@ -190,7 +190,7 @@ pub fn engines_root(root: &Path) -> PathBuf {
     root.join(top::ENGINES)
 }
 
-/// `<root>/engines/<group>/<engine>` — one folder per engine; its archive is
+/// `<root>/engines/<group>/<engine>`: one folder per engine; its archive is
 /// extracted inside so two engines' shared libraries never mix.
 #[must_use]
 pub fn engine_dir(root: &Path, group: EngineGroup, engine: &str) -> PathBuf {
@@ -199,7 +199,7 @@ pub fn engine_dir(root: &Path, group: EngineGroup, engine: &str) -> PathBuf {
 
 // ── bin/ ─────────────────────────────────────────────────────────────────────
 
-/// `<root>/bin` — Core/Gateway runtime generations and small standalone tools.
+/// `<root>/bin`: Core/Gateway runtime generations and small standalone tools.
 #[must_use]
 pub fn bin_dir(root: &Path) -> PathBuf {
     root.join(top::BIN)
@@ -214,7 +214,7 @@ pub fn plugin_dir_name(plugin_id: &str) -> String {
     plugin_id.replace('/', "+")
 }
 
-/// `<root>/plugins` — installed plugin packages.
+/// `<root>/plugins`: installed plugin packages.
 #[must_use]
 pub fn plugins_dir(root: &Path) -> PathBuf {
     root.join(top::PLUGINS)
@@ -226,7 +226,7 @@ pub fn plugin_data_root(root: &Path) -> PathBuf {
     root.join(top::PLUGIN_DATA)
 }
 
-/// `<root>/plugin-data/<dir>` — the data dir owned by one plugin/app. Deleted
+/// `<root>/plugin-data/<dir>`: the data dir owned by one plugin/app. Deleted
 /// by uninstall-with-data.
 #[must_use]
 pub fn plugin_data_dir(root: &Path, plugin_id: &str) -> PathBuf {
@@ -235,13 +235,13 @@ pub fn plugin_data_dir(root: &Path, plugin_id: &str) -> PathBuf {
 
 // ── runtimes/ services/ ──────────────────────────────────────────────────────
 
-/// `<root>/runtimes/<name>` — agent/tool runtimes (pi, acp-npm, codex-home, …).
+/// `<root>/runtimes/<name>`: agent/tool runtimes (pi, acp-npm, codex-home, …).
 #[must_use]
 pub fn runtime_dir(root: &Path, name: &str) -> PathBuf {
     root.join(top::RUNTIMES).join(name)
 }
 
-/// `<root>/services/<name>` — first-party service state (ghost, shadow, mesh, …).
+/// `<root>/services/<name>`: first-party service state (ghost, shadow, mesh, …).
 #[must_use]
 pub fn service_dir(root: &Path, name: &str) -> PathBuf {
     root.join(top::SERVICES).join(name)
@@ -255,7 +255,7 @@ pub fn db_dir(root: &Path) -> PathBuf {
     root.join(top::DB)
 }
 
-/// `<root>/db/<file>` — a Core SQLite database (e.g. `conversations.db`).
+/// `<root>/db/<file>`: a Core SQLite database (e.g. `conversations.db`).
 #[must_use]
 pub fn db_file(root: &Path, file: &str) -> PathBuf {
     db_dir(root).join(file)
@@ -267,13 +267,13 @@ pub fn state_dir(root: &Path) -> PathBuf {
     root.join(top::STATE)
 }
 
-/// `<root>/state/<rel>` — Core JSON state or a structured state subdir.
+/// `<root>/state/<rel>`: Core JSON state or a structured state subdir.
 #[must_use]
 pub fn state_path(root: &Path, rel: &str) -> PathBuf {
     state_dir(root).join(rel)
 }
 
-/// `<root>/files/<rel>` — user content (blobs, media, voice, source-history).
+/// `<root>/files/<rel>`: user content (blobs, media, voice, source-history).
 #[must_use]
 pub fn files_path(root: &Path, rel: &str) -> PathBuf {
     root.join(top::FILES).join(rel)
@@ -285,7 +285,7 @@ pub fn secrets_dir(root: &Path) -> PathBuf {
     root.join(top::SECRETS)
 }
 
-/// `<root>/secrets/<file>` — a key, token or credential file.
+/// `<root>/secrets/<file>`: a key, token or credential file.
 #[must_use]
 pub fn secret_path(root: &Path, file: &str) -> PathBuf {
     secrets_dir(root).join(file)
@@ -315,7 +315,7 @@ pub fn tmp_dir(root: &Path) -> PathBuf {
     root.join(top::TMP)
 }
 
-/// `<root>/tmp/<owner>` — scratch space owned by one component.
+/// `<root>/tmp/<owner>`: scratch space owned by one component.
 #[must_use]
 pub fn tmp_dir_for(root: &Path, owner: &str) -> PathBuf {
     tmp_dir(root).join(owner)

@@ -1,5 +1,5 @@
 // Builds the grouped, filtered candidate list for the composer "@" menu, and
-// applies a chosen mention back into the composer text. Pure functions — the
+// applies a chosen mention back into the composer text. Pure functions, the
 // menu component owns keyboard/dismiss state, ChatPage owns the data sources.
 // See docs/rfc-mention-composer.md.
 

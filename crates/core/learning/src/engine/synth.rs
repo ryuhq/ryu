@@ -69,11 +69,11 @@ impl SynthOutcome {
 /// approval (or write + activate it directly when the approval gate is off).
 /// Consent-gated: runs only when the skills opt-in is on OR `force` is set by a
 /// deliberate per-conversation user action ("make a skill from this chat"). With
-/// skills off and `force` false this is a no-op — conversation content is never
+/// skills off and `force` false this is a no-op, conversation content is never
 /// processed and no global skill is written, so collection can't precede consent.
 /// Always respects per-conversation exclude.
 ///
-/// `force` bypasses ONLY the skills opt-in — never the approval inbox. An
+/// `force` bypasses ONLY the skills opt-in, never the approval inbox. An
 /// activated skill is node-global system-prompt context for every user and agent,
 /// and `force` is reachable via `POST /api/learn/synthesize` with just the
 /// per-conversation READ ACL, so the write + activate must always go through the
@@ -94,7 +94,7 @@ pub async fn synthesize_skill(
     requested_by: Option<&str>,
 ) -> Result<SynthOutcome> {
     // Gated by the *skills* opt-in (default OFF), not the training
-    // opt-in — distilling a local skill never sends conversation text off-device.
+    // opt-in, distilling a local skill never sends conversation text off-device.
     if !(force || resolve_skills_enabled(ctx.host()).await) {
         return Ok(SynthOutcome::skipped(
             "skill learning is disabled; pass force for an explicit one-off",
@@ -156,14 +156,14 @@ pub async fn synthesize_skill(
         revises: revises.clone(),
     };
     let skill_md = build_skill_md(&name, &description, &instructions, &provenance);
-    // Validate before writing — a malformed skill must never reach the library.
+    // Validate before writing: a malformed skill must never reach the library.
     ryu_skills::parse_skill_md(&slug, &skill_md)
         .map_err(|e| anyhow::anyhow!("synthesized skill failed validation: {e}"))?;
 
     // Gate synthesis behind the approval inbox: the loop *proposes* a skill and
     // the user approves it before it joins the active library (the Hermes
     // `skills.write_approval` stage→review→approve model). This applies to a
-    // `force` synth too — force bypasses the opt-in, never the inbox (H13): the
+    // `force` synth too, force bypasses the opt-in, never the inbox (H13): the
     // route is reachable with only the per-conversation READ ACL, and an
     // activated skill is node-global context. A revision of an existing skill
     // always goes to the inbox, even with the pref off: replacing a skill is

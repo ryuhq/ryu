@@ -7,9 +7,9 @@
 // actions (those are later slices of `docs/encryption-at-rest.md`).
 //
 // The point of the tab is honesty about a MIXED posture. Encryption landed in
-// slices — chats, memory, the identity vault, plugin secrets, Spaces documents
+// slices, chats, memory, the identity vault, plugin secrets, Spaces documents
 // and the Core record stores are sealed; preferences, app data and the device
-// token are only partly sealed — so a single
+// token are only partly sealed, so a single
 // "Encrypted ✓" badge would misreport the node. Every store gets its own row,
 // and the file-fallback key (key stored next to the data it protects) is called
 // out as the degraded custody it is. Each row's name and explanation come from
@@ -77,7 +77,7 @@ function storeBadge(
 	}
 }
 
-/** "412 of 480 rows" — only when Core could actually measure the store. */
+/** "412 of 480 rows", only when Core could actually measure the store. */
 function coverageLine(store: StoreCoverage, tl: LiteralMessage): string | null {
 	if (store.total === null || store.total === 0) {
 		return null;

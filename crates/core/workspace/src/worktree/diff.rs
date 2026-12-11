@@ -40,7 +40,7 @@ pub struct WorktreeDiff {
 ///
 /// `worktree_path` is the absolute path to the worktree directory.
 /// `base_branch` is the branch the worktree was forked from (e.g. `HEAD` of the
-/// main checkout at the time `git worktree add` was run — the merge-base is used
+/// main checkout at the time `git worktree add` was run, the merge-base is used
 /// to compute only the run's own changes, not the full history divergence).
 ///
 /// Returns a zero-change [`WorktreeDiff`] on any git failure so callers can
@@ -71,7 +71,7 @@ pub fn worktree_diff(worktree_path: &Path, base_ref: &str) -> WorktreeDiff {
         .no_window()
         .output();
 
-    // 1. Unified diff: the full change set — committed commits on this branch
+    // 1. Unified diff: the full change set, committed commits on this branch
     //    relative to `base_ref`, PLUS any newly-staged working-tree changes
     //    (including files the agent created but never committed).
     //    `git diff <base_ref>` in three-dot form finds the merge-base so the
@@ -95,7 +95,7 @@ pub fn worktree_diff(worktree_path: &Path, base_ref: &str) -> WorktreeDiff {
     let committed_stat = run_git_output(cwd, &["diff", &format!("{base_ref}...HEAD"), "--numstat"]);
     let staged_stat = run_git_output(cwd, &["diff", "--cached", "--numstat"]);
 
-    // Track files by path (last write wins — staged supercedes committed).
+    // Track files by path (last write wins, staged supercedes committed).
     let mut file_map: std::collections::HashMap<String, FileSummary> = Default::default();
 
     for stat_block in [committed_stat, staged_stat].into_iter().flatten() {
@@ -123,7 +123,7 @@ pub fn worktree_diff(worktree_path: &Path, base_ref: &str) -> WorktreeDiff {
                 }
                 let status = parts[0].trim();
                 let path = parts[1].trim().to_string();
-                // Rename: "R<score>\told_path\tnew_path" — already captured by numstat.
+                // Rename: "R<score>\told_path\tnew_path": already captured by numstat.
                 let kind = match status.chars().next() {
                     Some('A') => FileChangeKind::Added,
                     Some('D') => FileChangeKind::Deleted,

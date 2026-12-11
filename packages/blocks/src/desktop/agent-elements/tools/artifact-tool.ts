@@ -79,7 +79,7 @@ import type { HostArtifact } from "../artifact-host-context.tsx";
  * unit-testable without dragging in the whole tool row renderer.
  */
 
-/** Extract the `artifact` object out of a part's input — either a bare
+/** Extract the `artifact` object out of a part's input, either a bare
  *  `artifact` key or the payload itself. Defensive against missing/loose shapes. */
 /** Live SDK selection is a lazy consumed observation; the complete HostArtifact
  * codec above is reserved for real transport, not transcript object admission. */

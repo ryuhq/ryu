@@ -1,11 +1,11 @@
-//! Model catalog — the orchestration logic behind Ryu's "browse and install a
+//! Model catalog: the orchestration logic behind Ryu's "browse and install a
 //! model" experience. **All logic lives here in Core** so every surface
 //! (desktop, mobile, CLI, extension) reuses the exact same search, ranking,
 //! device-fit, stats, and install behaviour through one HTTP API. Clients are
 //! pure GUI layers.
 //!
 //! Placement rationale (Core vs Gateway, see CLAUDE.md §1): discovering *which*
-//! model to run and downloading its weights is "what runs" — orchestration —
+//! model to run and downloading its weights is "what runs", orchestration,
 //! so it belongs in Core. The Gateway still governs every model *call*
 //! (routing, budgets, policy); this module never makes inference calls.
 //!

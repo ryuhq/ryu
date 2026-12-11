@@ -13,7 +13,7 @@ import { useAssistantStore } from "@/src/store/useAssistantStore.ts";
 
 /**
  * Scan messages (newest first) for the latest still-unresolved tool-permission
- * request an agent emitted (a `data-ryu-permission` part) — how the agent builder
+ * request an agent emitted (a `data-ryu-permission` part), how the agent builder
  * gates `agent_builder.configure_agent`. Top-level to keep the panel lean.
  */
 function findActivePermission(
@@ -52,7 +52,7 @@ export function useAssistantPermission({
 	interfaceLevel: ReturnType<typeof useInterfaceLevel>;
 	messages: UIMessage[];
 }) {
-	// Active tool-permission prompt (Zed-style allow/deny) — passed into the
+	// Active tool-permission prompt (Zed-style allow/deny), passed into the
 	// shared composer surface whenever the agent builder gates
 	// `agent_builder.configure_agent`. It is also available in generic chat.
 	const permissionScope = JSON.stringify([

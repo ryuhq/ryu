@@ -2,7 +2,7 @@
 //
 // Guards the invariant behind the "clicking an open chat opens a SECOND broken
 // tab" report: a chat tab that acquires its conversation id after it was opened
-// (every blank "New chat" — the id only exists after the first send) must become
+// (every blank "New chat", the id only exists after the first send) must become
 // findable by that id. When it doesn't, `openTab`'s dedup misses, a duplicate tab
 // mounts on the same thread, and the two mounts share one `useChat({ id })`
 // instance and clobber each other. The same binding is what session restore

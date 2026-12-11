@@ -15,7 +15,7 @@
 //! `put` is a single `INSERT … ON CONFLICT DO UPDATE`, so a write is atomic and
 //! durable once Postgres commits it. The table is created on first use. The
 //! connection is opened lazily and replaced when it closes; TLS follows the
-//! URL's `sslmode` (`disable`, `prefer` — the default — or `require`) against
+//! URL's `sslmode` (`disable`, `prefer` (the default) or `require`) against
 //! the platform trust store, matching Core's other Postgres clients.
 
 use std::sync::Arc;

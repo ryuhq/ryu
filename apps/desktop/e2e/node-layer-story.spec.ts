@@ -1,6 +1,6 @@
 // Real-browser spec for the node-layer submenu story (`e2e/harness/
-// node-layer-story.{html,tsx}`), which mounts the REAL `NodeLayerMenu` — the shell
-// every layer of the node selector renders through — with mock props.
+// node-layer-story.{html,tsx}`), which mounts the REAL `NodeLayerMenu`, the shell
+// every layer of the node selector renders through, with mock props.
 //
 // The component's contract (from NodeLayerMenu.tsx):
 //   • each layer is a submenu trigger showing the layer name + a trailing detail;

@@ -3,19 +3,19 @@
 // The shared publisher check: one component and one Lucide mark on every surface,
 // so the card and detail hero cannot disagree about publisher trust.
 //
-// THREE AXES, ONE CARD — the distinction this file exists to protect. A listing
+// THREE AXES, ONE CARD, the distinction this file exists to protect. A listing
 // carries three independent trust facts and they are routinely confused:
 //
-//   `reviewed`     — did Ryu vet this LISTING's code? A GitHub topic-discovered
+//   `reviewed`: did Ryu vet this LISTING's code? A GitHub topic-discovered
 //                    listing is `reviewed: false` and gets the amber "Not
 //                    reviewed by Ryu" alert (see community-trust-notice.tsx),
 //                    which this badge can legitimately sit beside.
-//   `verification` — did this listing's manifest SIGNATURE verify? That is
+//   `verification`: did this listing's manifest SIGNATURE verify? That is
 //                    INSTALL TRUST. It lives on the web marketplace's own card
 //                    (apps/web/src/lib/marketplace-api.ts), where it owns the
 //                    bare wire word `verified` and renders a destructive
 //                    "Signature invalid" chip when it is false.
-//   `orgVerified`  — is the PUBLISHING ORGANIZATION identity-verified? That is
+//   `orgVerified`: is the PUBLISHING ORGANIZATION identity-verified? That is
 //                    what THIS badge shows, and nothing else.
 //
 // They are orthogonal. A verified organization can publish an unreviewed
@@ -23,14 +23,14 @@
 // and an anonymous individual can publish a reviewed one. Both combinations
 // render both signals. Anyone tempted to collapse them into one "trusted" flag
 // should note that doing so silently upgrades one of those cases and silently
-// downgrades the other — and that folding axis 3 onto axis 2's wire word would
+// downgrades the other, and that folding axis 3 onto axis 2's wire word would
 // brand every listing from an unverified publisher as cryptographically
 // tampered, which is precisely why the org fields carry an `org_` prefix.
 //
 // That is also why this badge is deliberately UNLIKE the community notice: the
 // notice is a full-width amber alert placed in the reading path before any
 // install control, this is a small inline publisher-trust mark beside the name.
-// Different shape, different colour, different placement — they can sit on the
+// Different shape, different colour, different placement, they can sit on the
 // same card without reading as a contradiction.
 //
 // THREE THINGS IN THIS REPO ARE ALSO CALLED "VERIFIED", which is why every
@@ -54,7 +54,7 @@ import { publisherTrustCopy } from "./verified-badge-copy.ts";
  *
  *  NOTE the collision this map is written to survive: the tier vocabulary
  *  includes "community", which means "a community organization we have
- *  identity-checked" — NOT `origin === "community"`, which means "discovered
+ *  identity-checked", NOT `origin === "community"`, which means "discovered
  *  from a public GitHub topic and reviewed by nobody". Rendering the bare tier
  *  word would put the string "Community" on a card next to an amber "Not
  *  reviewed by Ryu" alert and invite exactly the wrong reading, so the tier is
@@ -96,13 +96,13 @@ export function trustLabel(
 }
 
 /**
- * The publisher check, rendered beside a listing's NAME (never on its icon —
+ * The publisher check, rendered beside a listing's NAME (never on its icon,
  * the icon is the app's identity, this is the publisher's).
  *
  * Renders nothing unless the caller passes `orgVerified`. The gate is the FLAG,
  * not the tier: a payload carrying `org_verified_tier` with `org_verified: false`
  * shows nothing, because the tier alone is a claim about a privilege the server
- * never granted — the same posture `mandatory` takes on `CatalogEntry`.
+ * never granted, the same posture `mandatory` takes on `CatalogEntry`.
  */
 export default function VerifiedBadge({
 	orgVerified,
@@ -123,7 +123,7 @@ export default function VerifiedBadge({
 	publisherTrust?: PublisherTrustLevel | null;
 	/** Server-derived evidence for the publisher mark. */
 	verificationDetails?: VerificationDetails | null;
-	/** The org's verification tier, when known. Only a qualifier — see
+	/** The org's verification tier, when known. Only a qualifier, see
 	 *  {@link verifiedLabel}; an unrecognized value still renders the check. */
 	tier?: string | null;
 	/** Which surface the icon is painted on.

@@ -3,13 +3,13 @@
 
 use crate::server::*;
 
-/// `POST /api/apps/:id/update` — update an installed plugin by **re-installing the
+/// `POST /api/apps/:id/update`: update an installed plugin by **re-installing the
 /// target version from the catalog**, not by trusting the already-loaded manifest.
 ///
 /// # Security (the gap this closes)
 ///
 /// The old handler bumped the store version off `find_manifest` (the in-memory,
-/// already-loaded manifest) and called `set_version` — it never re-fetched the
+/// already-loaded manifest) and called `set_version`, it never re-fetched the
 /// target version, never re-ran the ed25519 signature verify, and never re-checked the
 /// `ui_code_sha256` integrity gate. An update
 /// could therefore swap in UNVERIFIED code. This handler treats an update as a
@@ -17,10 +17,10 @@ use crate::server::*;
 ///
 /// 1. **Installed?** else 404.
 /// 2. **Re-verify by re-resolving** the target from the catalog via
-///    [`resolve_plugin_from_catalog`] — the SAME path `install` uses, which runs
+///    [`resolve_plugin_from_catalog`], the SAME path `install` uses, which runs
 ///    `verify_manifest_signature` (ed25519) + the fail-closed `ui_code_sha256` gate
 ///    (inside `install_descriptor`). A tampered bundle, a bad signature, or an
-///    unreachable verify gateway all fail HERE — before any mutation,
+///    unreachable verify gateway all fail HERE, before any mutation,
 ///    so the OLD version stays fully intact.
 /// 3. **Downgrade / no-op gate** ([`plan_update`]) before any mutation.
 /// 4. **Resolve + install any NEW dependencies** the new version declares, reusing
@@ -35,7 +35,7 @@ use crate::server::*;
 ///
 /// Behaviour change (intended): a plugin with no resolvable catalog entry (e.g. one
 /// side-loaded via `install-bundle` with no marketplace listing) can no longer be
-/// updated through this endpoint — the catalog re-pull is the trust boundary and is
+/// updated through this endpoint, the catalog re-pull is the trust boundary and is
 /// mandatory.
 ///
 /// # Release channels
@@ -48,7 +48,7 @@ use crate::server::*;
 /// from an update, because semver ranks every prerelease BELOW its stable release
 /// (`1.2.0-beta.1 < 1.2.0`): moving a stable install onto `beta` is a downgrade by
 /// precedence and step 3 would refuse it. An explicit switch therefore carries its
-/// own authority — it does not need `force`, the request already said what to do —
+/// own authority, it does not need `force`, the request already said what to do,
 /// and the response reports `channel_switch` plus the version delta so the client
 /// can show that the new train is behind the old one. The pin is persisted whether
 /// or not the version actually moved, so a switch onto a train that happens to be
@@ -139,7 +139,7 @@ pub(in crate::server) async fn update_app_handler(
     //    signature verify + the fail-closed ui_code integrity gate + optional
     //    account-aware Marketplace behavior (buyer bearer forwarded), all inside
     //    `install_descriptor`.
-    //    Nothing is mutated yet — a verify failure leaves the OLD version intact.
+    //    Nothing is mutated yet, a verify failure leaves the OLD version intact.
     //    Resolution is channel-scoped: a train with no build errors out here (the
     //    resolve reports which channel was asked for) rather than falling back.
     let buyer_token = buyer_bearer_from_headers(&headers);
@@ -310,7 +310,7 @@ pub(in crate::server) async fn update_app_handler(
             // fetched at spawn (see `plugins::isolation`), so a capture only
             // refreshes when the plugin is re-resolved from a source. A failure
             // here leaves the previous capture in place rather than clearing it to
-            // untrusted — the install did succeed, and the stale-but-real capture
+            // untrusted, the install did succeed, and the stale-but-real capture
             // is a better record than none.
             let captured_provenance =
                 crate::plugins::lifecycle::capture_provenance(&manifest, &resolved_provenance);
@@ -326,14 +326,14 @@ pub(in crate::server) async fn update_app_handler(
             // Derived ext-API tools go STALE across an update and nothing else here
             // would notice: this handler reloads manifests but never re-runs
             // `activate_plugin`, so the rows lowered from the OLD spec would keep
-            // being served against the NEW manifest's declared routes — tools whose
+            // being served against the NEW manifest's declared routes, tools whose
             // paths the update may have renamed or withdrawn, i.e. tools that pass
             // search and describe and then 404 at the proxy.
             //
             // CLEAR, not clear-and-re-lower. Re-arming in place is not available from
             // here: the `OpenApiImport` is built in `apply_sidecars`, which this path
             // does not run, so re-lowering would mean duplicating that arming block
-            // and its trust gate — a second door onto the same plane. Clearing instead
+            // and its trust gate, a second door onto the same plane. Clearing instead
             // re-arms the per-sidecar latch, and the NEXT Healthy edge re-lowers:
             // immediately when the update restarts the process, otherwise within one
             // 30s health poll. Serving zero derived tools for that window is strictly
@@ -342,12 +342,12 @@ pub(in crate::server) async fn update_app_handler(
             // What the re-lowering reads is BOTH halves new, and that took work to be
             // true. The *document* comes from the sidecar that is actually running, but
             // the mount and declared routes it is intersected against are manifest
-            // facts, and the armed `OpenApiImport` snapshotted the OLD ones — so a
+            // facts, and the armed `OpenApiImport` snapshotted the OLD ones, so a
             // re-lowering used to pair the new spec with the withdrawn manifest. It no
             // longer does: `OpenApiImport` holds `state.app_manifests` and re-reads
             // them at import time, and `reload_manifests_inner` above has already
             // replaced their contents by the time this clear runs. That ordering
-            // (reload, THEN clear) is load-bearing — reversed, a Healthy edge landing
+            // (reload, THEN clear) is load-bearing, reversed, a Healthy edge landing
             // in between would re-lower against the pre-update manifest and latch it.
             //
             // The clear is plugin-scoped while the store is sidecar-keyed, which is
@@ -369,7 +369,7 @@ pub(in crate::server) async fn update_app_handler(
             // as pending for the user to accept.
             let agent_identity =
                 reconcile_app_agent_identities(&state.agent_store, &manifest).await;
-            // Live contributions refresh — same lossy `system:plugins` nudge as
+            // Live contributions refresh: same lossy `system:plugins` nudge as
             // the enable/disable handlers, so an updated plugin's new contributions
             // reach subscribed shells immediately.
             state.realtime.broadcast_event(
@@ -399,7 +399,7 @@ pub(in crate::server) async fn update_app_handler(
             }
             if switching_channel {
                 // Named explicitly so a client can say "moved to beta, which is
-                // currently 1.2.0-beta.3 — older than the 1.2.0 you had" instead of
+                // currently 1.2.0-beta.3, older than the 1.2.0 you had" instead of
                 // rendering a version that silently went backwards.
                 payload["channel_switch"] = json!({
                     "from": record.channel,

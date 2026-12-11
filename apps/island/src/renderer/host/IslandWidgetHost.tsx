@@ -3,7 +3,7 @@
 // It provides `WidgetHostContext` for the island transcript, so a
 // `data-tool-widget-available` part mounts the SAME `AppWidget` the desktop chat
 // mounts. Without this provider `useWidgetHost()` returns null and a widget
-// degrades to a plain tool row — which is what the island did before.
+// degrades to a plain tool row, which is what the island did before.
 //
 // What differs from the desktop is only the plumbing, not the renderer:
 //
@@ -86,7 +86,7 @@ const services: WidgetHostServices = {
 /**
  * Wrap the island transcript so widget parts mount. Reads the Core origin from
  * the island's settings (the asset proxy's base); until it resolves, the origin
- * is empty and a widget mounting in that window simply proxies nothing — it is
+ * is empty and a widget mounting in that window simply proxies nothing, it is
  * captured once per widget mount, and settings land long before a turn streams.
  */
 export function IslandWidgetHost({ children }: { children: ReactNode }) {

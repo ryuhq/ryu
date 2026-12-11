@@ -59,7 +59,7 @@ export function SidebarSideChats({
 		);
 	}
 	return (
-		<div className="relative ms-2 border-border border-s ps-2">
+		<div className="relative ms-2 ps-2">
 			<SidebarMenu>
 				{entries.map((entry) => {
 					const answerPreview = entry.answer.split(/\r?\n/)[0]?.trim() ?? "";
@@ -81,10 +81,6 @@ export function SidebarSideChats({
 								onClick={() => onOpen(entry)}
 								type="button"
 							>
-								<span
-									aria-hidden="true"
-									className="absolute -start-[5px] top-3 size-2 rounded-full bg-primary ring-2 ring-sidebar"
-								/>
 								<HugeiconsIcon
 									className="mt-0.5 size-3.5 shrink-0 text-muted-foreground"
 									icon={MessageQuestionIcon}

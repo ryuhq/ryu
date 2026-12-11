@@ -80,7 +80,7 @@ fn adapter_named_path_refuses_a_tool_the_manifest_did_not_declare() {
 #[test]
 fn adapter_cannot_re_enter_the_capability_facade() {
     // A provider that declared a facade verb as a callable tool would loop the
-    // facade back into itself — the manifest-driven infinite loop the
+    // facade back into itself, the manifest-driven infinite loop the
     // declarative arm already refuses for `binding.tool`.
     let bridge = adapter_bridge("firecrawl.crawl_start", &["web.crawl"]);
     let denied = bridge.resolve_target(

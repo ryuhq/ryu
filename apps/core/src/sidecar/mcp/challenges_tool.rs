@@ -4,7 +4,7 @@
 //! The control plane's `/api/challenges` router owns the challenge catalogue,
 //! entries, and the `ryu_agent` submission channel. A challenge on that channel
 //! accepts a submission only from a session issued through a Ryu agent client's
-//! device flow — exactly the session Core holds after the user signs in from Ryu
+//! device flow, exactly the session Core holds after the user signs in from Ryu
 //! Desktop or the CLI. This module is the agent-facing projection over those
 //! routes, so "agent-only" challenges work end to end from a chat.
 //!

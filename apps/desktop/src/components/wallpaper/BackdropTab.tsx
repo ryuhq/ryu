@@ -15,6 +15,7 @@ import {
 	BACKDROP_CATEGORIES,
 	backdropDescription,
 } from "@ryu/ui/components/backdrop/definitions.ts";
+import { Button } from "@ryu/ui/components/button.tsx";
 import { Input } from "@ryu/ui/components/input.tsx";
 import { cn } from "@ryu/ui/lib/utils.ts";
 import { useState } from "react";
@@ -59,12 +60,7 @@ function BackdropTile({
 			title={backdropDescription(definition, tl)}
 			type="button"
 		>
-			<span
-				className={cn(
-					"relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-muted ring-offset-2 ring-offset-background",
-					selected && "ring-2 ring-primary"
-				)}
-			>
+			<span className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-muted ring-offset-2 ring-offset-background">
 				<Backdrop
 					definition={definition}
 					live={hovered}
@@ -146,7 +142,7 @@ export function BackdropTab({
 		<div className="space-y-4">
 			{selected && preference.backdrop ? (
 				<section
-					className="grid gap-4 rounded-2xl border border-border p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]"
+					className="grid gap-4 rounded-xl bg-muted/50 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]"
 					data-testid="backdrop-customize"
 				>
 					<div className="relative aspect-video overflow-hidden rounded-xl bg-muted">
@@ -193,21 +189,17 @@ export function BackdropTab({
 				role="tablist"
 			>
 				{categoryTabs.map((item) => (
-					<button
+					<Button
 						aria-selected={category === item}
-						className={cn(
-							"rounded-full border px-2.5 py-1 text-xs transition-colors",
-							category === item
-								? "border-primary bg-primary text-primary-foreground"
-								: "border-border bg-background hover:bg-muted"
-						)}
 						key={item}
 						onClick={() => setCategory(item)}
 						role="tab"
+						size="sm"
 						type="button"
+						variant={category === item ? "secondary" : "ghost"}
 					>
 						{backdropCategoryLabel(item, tl)}
-					</button>
+					</Button>
 				))}
 			</div>
 
@@ -246,20 +238,16 @@ export function BackdropTab({
 						role="group"
 					>
 						{marketplaceCategories.map((item) => (
-							<button
+							<Button
 								aria-pressed={marketplaceCategory === item}
-								className={cn(
-									"rounded-full border px-2.5 py-1 text-xs transition-colors",
-									marketplaceCategory === item
-										? "border-primary bg-primary text-primary-foreground"
-										: "border-border bg-background hover:bg-muted"
-								)}
 								key={item}
 								onClick={() => setMarketplaceCategory(item)}
+								size="sm"
 								type="button"
+								variant={marketplaceCategory === item ? "secondary" : "ghost"}
 							>
 								{backdropCategoryLabel(item, tl)}
-							</button>
+							</Button>
 						))}
 					</div>
 				</div>

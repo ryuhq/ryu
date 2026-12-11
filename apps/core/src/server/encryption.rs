@@ -3,12 +3,12 @@
 //! The read-only status surface behind the desktop's Gateway settings →
 //! **Encryption** tab. Two things, both honest:
 //!
-//! 1. **Key custody** — which of the three paths (`RYU_MASTER_KEY` env → OS
+//! 1. **Key custody**: which of the three paths (`RYU_MASTER_KEY` env → OS
 //!    keychain → `~/.ryu/master.key` file fallback) the *running* process
 //!    actually resolved, from [`ryu_crypto::key_custody`]. The file fallback puts
 //!    the key next to the data it protects, so it is reported as a degraded
 //!    posture rather than a silent equivalent.
-//! 2. **Per-store coverage** — what is sealed today, store by store, with live
+//! 2. **Per-store coverage**: what is sealed today, store by store, with live
 //!    row counts where they can be measured cheaply. Encryption-at-rest landed as
 //!    slices (`docs/encryption-at-rest.md` §8): chat content, long-term memory,
 //!    identity-vault state, plugin secrets, Spaces documents and the Core record
@@ -20,7 +20,7 @@
 //!    can assert that nothing sealed is reported as plaintext.
 //!
 //! Deliberately read-only and secret-free: no key material in any form (not the
-//! key, not a prefix, not a hash), and no rotation/re-encrypt actions — those are
+//! key, not a prefix, not a hash), and no rotation/re-encrypt actions, those are
 //! later slices of the same doc, not part of showing the posture.
 
 use axum::{extract::State, http::StatusCode, response::IntoResponse, Json};
@@ -70,7 +70,7 @@ fn source_history_state() -> ryu_workspace::source_history::SourceHistoryState {
 /// `GET /api/encryption/status`
 ///
 /// The node's at-rest encryption posture: master-key custody plus a per-store
-/// coverage table. Fails closed like the stores do — when the master key cannot
+/// coverage table. Fails closed like the stores do, when the master key cannot
 /// be loaded at all, `key.available` is `false` and carries the error, because in
 /// that state the sealed stores refuse to open rather than writing plaintext.
 #[utoipa::path(

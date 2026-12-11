@@ -450,7 +450,7 @@ export function AgentOptimizationsView({
 					))}
 
 					{history.length > 0 ? (
-						<details className="flex flex-col gap-2">
+						<details className="motion-details flex flex-col gap-2">
 							<summary className="cursor-pointer text-muted-foreground text-sm">
 								{tl("Earlier suggestions ({count})", {
 									count: String(history.length),

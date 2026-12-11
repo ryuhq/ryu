@@ -22,7 +22,7 @@ export function indexAssistantParts(
 	// same numbered list shown in the sources footer. Read from the FULL part
 	// list, before any detail filtering: the chips are numbered against this
 	// list, so extracting from a filtered one would point `[2]` at a source
-	// that is no longer there. Citations survive Detail level "None" — they
+	// that is no longer there. Citations survive Detail level "None", they
 	// are part of the reply, not a tool row.
 	const citations = extractCitations(parts);
 	const taskPartIds = new Set(
@@ -41,7 +41,7 @@ export function indexAssistantParts(
 	// of each one can be dropped below. Core deliberately emits both: the
 	// structured `data-ryu-failover` part for anything that can read data
 	// frames, and the same `note` as an ordinary text block because
-	// `/api/chat/stream` is not desktop-only — the TUI, the native app and the
+	// `/api/chat/stream` is not desktop-only, the TUI, the native app and the
 	// island all POST to it and none of them renders `data-*`. So the twin
 	// stays on the wire (removing it would silently strip the explanation from
 	// those surfaces); it is suppressed HERE, where the structured part is

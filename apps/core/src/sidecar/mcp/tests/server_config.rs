@@ -57,8 +57,8 @@ fn load_survives_missing_config() {
     std::env::set_var("RYU_MCP_CONFIG", &missing);
     let reg = McpRegistry::load();
     std::env::remove_var("RYU_MCP_CONFIG");
-    // `builtin_servers()` is now empty — ghost/agentbrowser moved to their
-    // plugin manifests and are added later by the activation seam — so a
+    // `builtin_servers()` is now empty, ghost/agentbrowser moved to their
+    // plugin manifests and are added later by the activation seam, so a
     // missing config yields no hardcoded stdio servers. The always-present
     // built-in providers (web_fetch, …) still resolve.
     assert!(
@@ -156,13 +156,13 @@ fn config_parses_mcp_servers_map() {
 /// The regression this file's per-entry parse exists for: a Claude-Desktop
 /// remote entry (`{"type":"http","url":…}`, no `command`) pasted next to a
 /// normal stdio server used to fail the whole-map deserialize, and every
-/// caller's error arm is a `warn!` + fall through — so the user's entire
+/// caller's error arm is a `warn!` + fall through, so the user's entire
 /// server list silently disappeared.
 #[test]
 fn mcp_config_with_one_bad_entry_keeps_the_others() {
     // The bad entry is a genuinely malformed one (`args` must be an array).
-    // It used to be `{"type":"http","url":…}` — the shape that motivated the
-    // per-entry split — but that entry now PARSES, so keeping it here would
+    // It used to be `{"type":"http","url":…}`, the shape that motivated the
+    // per-entry split, but that entry now PARSES, so keeping it here would
     // have quietly turned this test into a tautology asserting nothing. The
     // invariant under test is unchanged and independent of which dialects we
     // understand: an entry we cannot parse costs the user that ONE entry,
@@ -194,7 +194,7 @@ fn mcp_config_with_one_bad_entry_keeps_the_others() {
 }
 
 /// The entry shape a user pastes out of Claude Desktop / Cursor now parses
-/// AND lowers to a live HTTP target — `command` optional, `type`/`url`/
+/// AND lowers to a live HTTP target, `command` optional, `type`/`url`/
 /// `headers` understood, auth carried as a request header rather than being
 /// silently dropped into `env`.
 ///

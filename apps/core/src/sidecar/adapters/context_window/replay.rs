@@ -61,14 +61,14 @@ pub async fn apply_openai(
         .collect();
     // Fired before the `auto_compact` check: in trim mode these turns are dropped
     // outright, and an observer must see that too. No conversation id on this plane
-    // — the OpenAI-compat request carries a client-supplied array, not a Ryu
+    // the OpenAI-compat request carries a client-supplied array, not a Ryu
     // conversation, so there is genuinely none to hand the hook.
     fire_before_compact_hooks(None, &convo);
     if !cfg.auto_compact {
         return None;
     }
     let summary = summarize(&convo, cfg).await?;
-    // Hook applied OUTSIDE `summarize` on purpose — see `apply_compact_hooks`: the
+    // Hook applied OUTSIDE `summarize` on purpose, see `apply_compact_hooks`: the
     // cache stays a pure memo of the model's summary, never a plugin's rewrite.
     Some(apply_compact_hooks(None, &convo, summary).await)
 }
@@ -181,7 +181,7 @@ pub async fn budgeted_short_term_replay(
         fire_before_compact_hooks(Some(conversation_id.to_string()), &convo);
         if cfg.auto_compact {
             if let Some(summary) = summarize(&convo, cfg).await {
-                // Hook applied OUTSIDE `summarize` on purpose — see
+                // Hook applied OUTSIDE `summarize` on purpose, see
                 // `apply_compact_hooks`: the cache stays a pure memo of the model's
                 // summary, never a plugin's rewrite.
                 let summary =

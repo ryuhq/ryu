@@ -3,19 +3,19 @@
 //! Two response caches, each a swappable capability with an in-memory built-in
 //! and a Redis/Valkey backend, plus an embedding cache:
 //!
-//! - [`exact`] — the exact-match TTL cache ([`Cache`] / [`CacheBackend`] /
+//! - [`exact`]: the exact-match TTL cache ([`Cache`] / [`CacheBackend`] /
 //!   [`CacheRegistry`]), keyed by a deterministic `(org, model, messages)` hash.
-//! - [`semantic`] — the embedding-similarity cache ([`SemanticCache`] /
+//! - [`semantic`]: the embedding-similarity cache ([`SemanticCache`] /
 //!   [`SemanticCacheBackend`] / [`SemanticCacheRegistry`]), plus the shared
 //!   embedding helpers [`embed_text`] / [`cosine_similarity`] (also used by the
 //!   gateway smart router).
-//! - [`redis`] — [`RedisExactCache`] and [`RedisSemanticCache`] (brute-force or
+//! - [`redis`]: [`RedisExactCache`] and [`RedisSemanticCache`] (brute-force or
 //!   RediSearch KNN search), registered under the `"redis"` backend id when
 //!   `RYU_GATEWAY_REDIS_URL` is set, configured by [`RedisCacheConfig`].
-//! - [`embedding`] — the `/v1/embeddings` cache ([`EmbeddingCache`]) keyed by
+//! - [`embedding`]: the `/v1/embeddings` cache ([`EmbeddingCache`]) keyed by
 //!   provider scope, model, output parameters, and normalized input hash, with
 //!   a bounded LRU memory store or a Redis store.
-//! - [`stats`] — per-backend hit/miss/store/eviction/error counters.
+//! - [`stats`]: per-backend hit/miss/store/eviction/error counters.
 //!
 //! The config value-types ([`CacheConfig`], [`SemanticCacheConfig`],
 //! [`RedisCacheConfig`], [`EmbeddingCacheConfig`]) live here so the crate is

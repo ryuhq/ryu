@@ -1,10 +1,10 @@
-//! MLX-VLM provider — Apple-Silicon vision/omni inference (`mlx_vlm.server`).
+//! MLX-VLM provider: Apple-Silicon vision/omni inference (`mlx_vlm.server`).
 //!
 //! This is the multimodal sibling of the `mlx` (mlx-lm) provider. It serves the
 //! same OpenAI-compatible `/v1/chat/completions` surface, so it is a swappable
 //! resident chat engine (a `Provider`, mutually exclusive with mlx-lm/llamacpp),
 //! and adds image/audio/video *input* on top. NOTE: forwarding image content
-//! blocks through Core's openai_compat adapter is a separate wire-up — today the
+//! blocks through Core's openai_compat adapter is a separate wire-up, today the
 //! engine serves text end-to-end and vision is latent until that path lands.
 
 pub mod installer;
@@ -24,7 +24,7 @@ use process::default_port;
 
 /// Default model MLX-VLM serves when none is configured. Like mlx-lm/vLLM/SGLang,
 /// the server binds to a specific model, so activation needs *a* model to start.
-/// MLX-VLM needs MLX-format VLM weights — the idiomatic source is the
+/// MLX-VLM needs MLX-format VLM weights, the idiomatic source is the
 /// `mlx-community/*` org on the Hub, so the default is a small 4-bit Qwen-VL.
 /// Not a lock: override with the `RYU_MLX_VLM_MODEL` env var (any MLX-format Hub
 /// repo id), or `with_model(...)`.
@@ -209,7 +209,7 @@ impl Sidecar for MlxVlmManager {
 
     fn uninstall(&self, delete_data: bool) -> crate::sidecar::BoxFuture<anyhow::Result<()>> {
         Box::pin(async move {
-            // MLX-VLM is a Python package — uninstall via pip.
+            // MLX-VLM is a Python package, uninstall via pip.
             let python = installer::python_cmd()
                 .await
                 .unwrap_or_else(|_| "python3".to_string());

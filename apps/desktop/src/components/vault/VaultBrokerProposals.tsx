@@ -134,7 +134,7 @@ export function BrokerProposals({ target }: { target: ApiTarget }) {
 			caption="Agents propose new services or credentials here, and ask before their first use of a password-manager reference. Nothing is brokered until someone approves."
 			title="Pending proposals"
 		>
-			<SettingsCard className="divide-y p-0">
+			<SettingsCard className="px-0 py-1.5">
 				{focusedMissing ? (
 					<p className="p-4 text-muted-foreground text-sm" role="status">
 						The proposal from that notification was already decided or has
@@ -167,7 +167,7 @@ export function BrokerProposals({ target }: { target: ApiTarget }) {
 								aria-current={focused ? "true" : undefined}
 								className={cn(
 									"flex items-center justify-between gap-4 px-4 py-3",
-									focused && "bg-accent/50 ring-2 ring-primary ring-inset"
+									focused && "bg-primary/10"
 								)}
 								data-proposal-id={proposal.id}
 								key={proposal.id}
@@ -178,7 +178,7 @@ export function BrokerProposals({ target }: { target: ApiTarget }) {
 										<span className="font-medium text-sm">
 											{proposal.message || tl("Broker proposal")}
 										</span>
-										<Badge variant="outline">{proposal.environment}</Badge>
+										<Badge variant="secondary">{proposal.environment}</Badge>
 										{proposal.credentialUse ? (
 											<Badge variant="secondary">
 												{proposal.credentialUse.provider}

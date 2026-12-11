@@ -1,7 +1,5 @@
-// apps/desktop/src/components/onboarding/MigrationSetup.tsx
-//
 // Onboarding step: bring an existing agent over from OpenClaw, Hermes, Muse,
-// Dots, Mastra, or LangChain. Known home folders are detected on the node; any
+// or Dots. Known home folders are detected on the node; any
 // other source is picked as a folder. Core scans, previews, and performs every
 // write through the shared setup importer, so this step imports exactly what
 // `ryu migrate` and Import agent setup would. Source folders are never changed.
@@ -77,7 +75,7 @@ function SourceRow({
 	const logo = migrationSourceLogo(scan.source);
 	const warnings = scanWarnings(scan, tl);
 	return (
-		<div className="flex flex-col gap-2 border-border border-b py-3 last:border-b-0">
+		<div className="flex flex-col gap-2 rounded-xl bg-muted/40 p-3">
 			<div className="flex items-start gap-3">
 				<Checkbox
 					checked={checked}
@@ -98,7 +96,7 @@ function SourceRow({
 						) : null}
 					</span>
 					<span
-						className="block truncate font-mono text-muted-foreground/70 text-xs"
+						className="block truncate text-muted-foreground/70 text-xs"
 						title={scan.root}
 					>
 						{scan.root}
@@ -111,7 +109,7 @@ function SourceRow({
 				</label>
 			</div>
 			{warnings.length > 0 ? (
-				<details className="ps-7 text-detail">
+				<details className="motion-details ps-7 text-detail">
 					<summary className="cursor-pointer text-status-warning">
 						{tl(
 							"{warningCount, plural, one {{warningCountLabel} thing} other {{warningCountLabel} things}} to set up again",

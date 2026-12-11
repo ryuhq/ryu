@@ -9,7 +9,7 @@ describe("isFullscreenState", () => {
 		expect(isFullscreenState(3)).toBe(true);
 		// QUNS_PRESENTATION_MODE
 		expect(isFullscreenState(4)).toBe(true);
-		// QUNS_APP (fullscreen Windows Store / UWP app — "anything fullscreen")
+		// QUNS_APP (fullscreen Windows Store / UWP app, "anything fullscreen")
 		expect(isFullscreenState(7)).toBe(true);
 	});
 

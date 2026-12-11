@@ -6,7 +6,7 @@ import { proofEvidencePath } from "./proof-evidence-path.ts";
 
 // Drives the real SpaceDatabaseEditorPage (local, non-collaborative path) through
 // the spreadsheet features: formula columns, conditional formatting, the fill
-// handle, undo, the selection status bar, AutoFilter, and row insertion — and
+// handle, undo, the selection status bar, AutoFilter, and row insertion, and
 // checks that saved sources never contain computed formula results.
 
 const savedDocumentSchema = z.object({ source: z.string(), title: z.string() });
@@ -238,7 +238,7 @@ test("Space database table behaves like a spreadsheet", async ({ page }) => {
 		)
 		.toEqual(["2", "4", "20", "40"]);
 
-	// Saves keep formula inputs only — computed results are never persisted.
+	// Saves keep formula inputs only, computed results are never persisted.
 	await expect
 		.poll(() => savedSources.length, { timeout: 10_000 })
 		.toBeGreaterThan(0);

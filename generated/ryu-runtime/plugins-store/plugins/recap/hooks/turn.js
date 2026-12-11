@@ -5,11 +5,11 @@
 // This file is a FRAGMENT, not an ES module: Core splices it into an async IIFE
 // (apps/core/src/plugin_host/hook_program.rs `build_hook_program`) and it `return`s a hook
 // directive. That is why a top-level `return` is correct here, and why
-// plugins-store/*/*/hooks is excluded from Biome — a module parser rejects it.
+// plugins-store/*/*/hooks is excluded from Biome, a module parser rejects it.
 //
 // What this is: the end-of-turn recap. A long agent turn scrolls past faster than
 // anyone reads it, so a side model turns everything the agent said SINCE THE LAST
-// USER MESSAGE into a few lines — what it did, what it touched, what is still open.
+// USER MESSAGE into a few lines, what it did, what it touched, what is still open.
 // It is a `note`, so it is surfaced beside the answer and never enters the history
 // the model sees on the next turn (a recap fed back as context is just duplicated
 // tokens the model then re-summarizes).
@@ -18,7 +18,7 @@
 //   1. `ctx.transcript` is TEXT ONLY (`HookMessage` is `{role, content}`), so the
 //      recap describes what the agent SAID it did. Tool rows are not visible here,
 //      and the `post_tool_use` phase that does see them carries no conversation id
-//      and never fires for an ACP agent running its own tools in its own process —
+//      and never fires for an ACP agent running its own tools in its own process,
 //      so a tool ledger would be empty for exactly the agents most people run.
 //   2. Short turns are skipped on a character count, before the model call. A
 //      three-line answer is already its own recap; recapping it would cost a
@@ -182,7 +182,7 @@ function recapFormatFor(level) {
 }
 
 /**
- * Everything the agent said since the last user message — i.e. this turn, including
+ * Everything the agent said since the last user message, i.e. this turn, including
  * the extra assistant turns a `continue` directive looped through.
  *
  * Bounded from the END: when a turn is enormous the last words are the ones that say

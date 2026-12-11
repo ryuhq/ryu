@@ -220,7 +220,7 @@ export interface IntegrationBrand {
 	domain: string | null;
 	/** Integration kinds available from the directory (mcp/api/graphql/cli). */
 	feeds: string[];
-	/** Stable slug (lowercase, non-alphanumerics stripped) — also the detail id. */
+	/** Stable slug (lowercase, non-alphanumerics stripped), also the detail id. */
 	id: string;
 	/** A logo URL (raster). */
 	logo: string | null;

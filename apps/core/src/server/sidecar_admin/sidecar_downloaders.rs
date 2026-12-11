@@ -32,7 +32,7 @@ pub(in crate::server) async fn run_sidecar_downloader(
             .map(|_| "installed".to_string()),
         "llamacpp-embed" => {
             // The embeddings engine shares the llama.cpp binary. Installing it
-            // only ensures that binary — the embedding *model* (a GGUF) is a
+            // only ensures that binary, the embedding *model* (a GGUF) is a
             // model download owned by onboarding (`install_local_stack`), not
             // by the engine catalog, mirroring how the chat model is handled.
             LlamaCppDownloader::new()
@@ -149,7 +149,7 @@ pub(in crate::server) async fn run_sidecar_downloader(
         }
         // apfel is adopt-a-binary (Apple Foundation Models): PATH-detect an
         // existing install, else best-effort `brew install apfel`. Nothing to
-        // download — Apple FM ships with the OS.
+        // download, Apple FM ships with the OS.
         "apfel" => downloads
             .register_indeterminate(
                 "engine:apfel".to_string(),
@@ -183,7 +183,7 @@ pub(in crate::server) async fn run_sidecar_downloader(
         //
         // This is the EXPLICIT install path. `POST /api/mesh/config` still does
         // not download inline (a 38 MB transfer inside the toggle handler would
-        // hang past any client timeout) — it backgrounds the same helper, so
+        // hang past any client timeout), it backgrounds the same helper, so
         // both routes install identically.
         "tailscale" => crate::sidecar::tailscale::downloader::install_mesh_client(&downloads).await,
         "tailcat" => crate::sidecar::tailcat_downloader::install_tailcat(&downloads).await,

@@ -41,7 +41,7 @@ pub fn register_keyframes(
     tx.commit().map_err(|e| ShadowError::StorageError {
         msg: format!("Commit failed: {e}"),
     })?;
-    // NOTE: Tier update intentionally NOT done here.
+    // Tier update intentionally NOT done here.
     // The Swift caller (RetentionCoordinator.finalizeKeyframes) updates the tier
     // to 'warm' only AFTER successfully deleting the source video file.
     // This prevents orphaned video files if deletion fails.
@@ -120,7 +120,7 @@ pub fn update_video_segment_tier(file_path: String, tier: String) -> Result<(), 
 /// Mirrors `insert_video_segment`. Used by the pure-Rust keyframe writer, which
 /// saves a JPEG of the screen directly (no MP4/ffmpeg) so the timeline scrubber
 /// has frames to show out of the box. `source_segment` is a free-form provenance
-/// tag — direct keyframes pass `"direct"` since they have no backing MP4.
+/// tag; direct keyframes pass `"direct"` since they have no backing MP4.
 pub fn insert_keyframe(
     display_id: u32,
     ts: u64,

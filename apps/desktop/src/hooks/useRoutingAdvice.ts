@@ -1,13 +1,13 @@
 // apps/desktop/src/hooks/useRoutingAdvice.ts
 //
-// What the next turn would actually run, given how much headroom is left —
+// What the next turn would actually run, given how much headroom is left,
 // Core's threshold fallback verdict for the agent/model the composer currently
 // has selected. Backs the composer info bar.
 //
 // Refetched whenever the selection changes AND on every turn (the composer calls
 // `refresh()` after sending), which is what the feature promises: "check my
 // balance each time I send". That is affordable because the *signals* are cached
-// in Core with per-source TTLs, not because the check is skipped — the request
+// in Core with per-source TTLs, not because the check is skipped, the request
 // is a preference read plus arithmetic against a cached snapshot.
 //
 // Failure is silent by design. A routing check that cannot be made must not
@@ -33,7 +33,7 @@ export interface RoutingAdviceState {
  * The fallback verdict for `agentId` + `model`, or `null` when there is nothing
  * to say (no rules configured, unknown signals, or the query failed).
  *
- * `atConversationStart` gates the heavier agent-swapping rules — pass true when
+ * `atConversationStart` gates the heavier agent-swapping rules, pass true when
  * the composer would open a thread rather than continue one.
  */
 export function useRoutingAdvice(

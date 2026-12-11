@@ -19,7 +19,7 @@ use ryu_activity::{default_metadata, default_source, ActivityItem, ActivityLevel
 const DEFAULT_LIMIT: u32 = 100;
 const MAX_LIMIT: u32 = 500;
 
-/// `GET /api/activity?limit=N&before=EPOCH` — recent feed items, newest first.
+/// `GET /api/activity?limit=N&before=EPOCH`: recent feed items, newest first.
 #[utoipa::path(
     get,
     path = "/api/activity",
@@ -88,7 +88,7 @@ pub struct CreateActivityBody {
     pub metadata: serde_json::Value,
 }
 
-/// `POST /api/activity` — record a manual feed item.
+/// `POST /api/activity`: record a manual feed item.
 #[utoipa::path(
     post,
     path = "/api/activity",
@@ -136,7 +136,7 @@ enum ActivityStreamFrame {
     Item { item: ActivityItem },
 }
 
-/// `GET /api/activity/stream` — SSE: a full snapshot on connect, then a frame per
+/// `GET /api/activity/stream`: SSE: a full snapshot on connect, then a frame per
 /// newly-recorded item. Snapshot-first (mirrors `GET /api/runs/stream`) so a
 /// late/lagged client self-heals.
 #[utoipa::path(

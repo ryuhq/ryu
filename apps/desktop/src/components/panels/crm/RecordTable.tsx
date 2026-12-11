@@ -1,10 +1,10 @@
 import type { ValueBag } from "@/src/lib/api/crm.ts";
-// The record grid — the surface people judge a CRM by.
+// The record grid: the surface people judge a CRM by.
 //
 // Renders one saved view over one object: the view decides which fields are
 // columns, in what order, filtered and sorted how. Sorting is done SERVER-side by
 // re-running the query with a new `sorts` list rather than sorting the loaded page
-// locally, because a local sort of page 1 silently lies about a 4,000-row object —
+// locally, because a local sort of page 1 silently lies about a 4,000-row object,
 // it reorders the fifty rows you happen to have, not the object.
 //
 // Cell edits are optimistic with rollback, and commit through `updateRecord`, which
@@ -84,7 +84,7 @@ export function RecordTable({
 	const slug = subject.object.slug;
 
 	// A view switch is a different query, so both the sort override and the page
-	// reset with it — carrying either across would show page 3 of a view the user
+	// reset with it, carrying either across would show page 3 of a view the user
 	// just opened, or sort by a field the new view does not display.
 	useEffect(() => {
 		setSorts(view?.sorts ?? []);
@@ -264,8 +264,8 @@ export function RecordTable({
 					{view && (
 						<Button
 							onClick={() => {
-								// Exports what the VIEW currently resolves to, server-side —
-								// not the loaded page — so a 4,000-row object exports 4,000
+								// Exports what the VIEW currently resolves to, server-side,
+								// not the loaded page, so a 4,000-row object exports 4,000
 								// rows rather than the fifty on screen.
 								void client
 									.exportView(view.id)

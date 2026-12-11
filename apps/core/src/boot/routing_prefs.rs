@@ -96,7 +96,7 @@ pub(super) async fn seed_agent_routing_prefs(
     // Per-agent MCP tool-bridge opt-OUTs. Independent of the egress toggle above
     // (they used to share one preference, so declining credential routing also
     // silently stripped every Ryu tool). Seeded the same way, but note the
-    // asymmetry: this map holds only opt-OUTs — an absent preference is the
+    // asymmetry: this map holds only opt-OUTs, an absent preference is the
     // enabled-by-default case and needs no seeding at all, which is exactly what a missing
     // key here leaves behind. See `agent_routing`'s module docs.
     if let Ok(Some(value)) = preferences

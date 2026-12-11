@@ -8,7 +8,7 @@ use super::*;
 ///
 /// `enabled` defaults true: the no-signal fast path is preserved (plain chat
 /// streams directly), so enabling it costs nothing until a request opts in via
-/// `x-ryu-tools` / `x-ryu-tool-search`. Nothing hardcoded — every knob is a
+/// `x-ryu-tools` / `x-ryu-tool-search`. Nothing hardcoded: every knob is a
 /// swappable default.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ToolsConfig {

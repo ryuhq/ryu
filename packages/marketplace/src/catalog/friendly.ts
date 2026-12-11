@@ -72,7 +72,7 @@ export interface SizeBadgeInfo {
 	tooltip: string;
 }
 
-// Split on dashes, underscores, slashes, whitespace, and dots — but NOT a dot
+// Split on dashes, underscores, slashes, whitespace, and dots, but NOT a dot
 // sitting between two digits, so version numbers like "2.5" / "3.1" stay intact.
 const SEPARATOR_RE = /[-_\s/]+|(?<!\d)\.|\.(?!\d)/;
 // One param-size token: optional MoE prefix (a=active, e=effective), a number,
@@ -233,7 +233,7 @@ export function parseModelSize(
 	for (const m of matches) {
 		const [, prefixRaw, num, unit] = m;
 		// `([ae]?)` always captures (possibly ""), and `(\d+…)([bm])` only match
-		// together, so num/unit are present whenever this loop runs — the guard is
+		// together, so num/unit are present whenever this loop runs, the guard is
 		// only here to satisfy `noUncheckedIndexedAccess`.
 		if (num === undefined || unit === undefined) {
 			continue;
@@ -327,7 +327,7 @@ export interface GgufRole {
 
 /**
  * Classify a GGUF file that is *not* a quantization of the main model but an
- * auxiliary component that pairs with one — a vision adapter (`mmproj`) or a
+ * auxiliary component that pairs with one, a vision adapter (`mmproj`) or a
  * multi-token-prediction / draft head. Returns `null` for ordinary model quants.
  */
 export function ggufFileRole(filename: string): GgufRole | null {

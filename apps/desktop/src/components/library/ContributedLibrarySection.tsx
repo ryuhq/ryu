@@ -8,7 +8,7 @@ import { pluginSidebarSpec } from "@/src/lib/api/plugin-contribution-specs.ts";
 // that declares "here is my collection, here is where its rows live, here is the
 // route a row opens" has already said everything the Library needs. Asking it to
 // say it a second time in a second vocabulary would mean an app could ship a
-// sidebar section and a Library tab that disagree — and the sidebar list is the
+// sidebar section and a Library tab that disagree, and the sidebar list is the
 // one that keeps growing, which is exactly the pile-up the Library exists to
 // absorb. One declaration, two surfaces.
 //

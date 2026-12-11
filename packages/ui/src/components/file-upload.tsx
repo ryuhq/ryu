@@ -10,7 +10,7 @@
 // There is no uncontrolled mode and no internal "start the upload" timer. The
 // component renders `items` and reports intent (`onFilesAdded`, `onRetry`,
 // `onRemove`); whoever owns the transfer owns the state. That split is what keeps
-// {@link FileUploadItem.progress} honest — a component that drove its own progress
+// {@link FileUploadItem.progress} honest, a component that drove its own progress
 // could only do it with a timer, and a timer-driven bar is a picture of an upload
 // rather than a report on one.
 //
@@ -55,7 +55,7 @@ export interface FileUploadItem {
 	error?: string;
 	id: string;
 	name: string;
-	/** A secondary line under the name — used for an outcome the status alone
+	/** A secondary line under the name, used for an outcome the status alone
 	 *  cannot express (e.g. "stored, but nothing here can read this format"). */
 	note?: ReactNode;
 	/** `0`–`1`, or `null` for "in flight, fraction unknown" (indeterminate). */
@@ -112,7 +112,7 @@ function FileUploadRow({
 	const tl = useLiteralMessages();
 	const inFlight = item.status === "uploading";
 	// Base UI reads `null` as indeterminate, which is exactly the distinction
-	// `progress: null` carries — so it maps straight through rather than being
+	// `progress: null` carries, so it maps straight through rather than being
 	// flattened to a 0 that would render as a stalled bar.
 	const value =
 		item.progress === null || item.progress === undefined
@@ -143,7 +143,7 @@ function FileUploadRow({
 					// `Progress.Root` stays for the ARIA (`progressbar`, `aria-valuenow`,
 					// and `aria-valuenow` correctly ABSENT when indeterminate), but the
 					// fill is rendered by hand, because Base UI draws an indeterminate
-					// indicator at FULL width — a bar that reads as "finished" on a file
+					// indicator at FULL width, a bar that reads as "finished" on a file
 					// that has not started. Unknown progress gets the design system's
 					// sweeping band instead (same treatment as `TrayProgressLine`), which
 					// is the one shape that cannot be mistaken for a percentage.
@@ -307,7 +307,7 @@ export function FileUpload({
 						e.target.value = "";
 					}}
 					// The zone's own `onClick` opens this input by calling `.click()` on
-					// it — and that synthetic click BUBBLES back to the zone, which would
+					// it, and that synthetic click BUBBLES back to the zone, which would
 					// open it again, forever. The input is a child of its own trigger, so
 					// the recursion is structural; this is the stop.
 					onClick={(e) => e.stopPropagation()}

@@ -80,7 +80,7 @@ pub struct OrgMembership {
 
 /// One team membership embedded in the JWT payload (`teams: [{ id, org, role }]`).
 /// Better Auth's `teamMember` row carries no role of its own, so `role` is the
-/// user's role in the team's owning org — the same raw Better Auth role string as
+/// user's role in the team's owning org, the same raw Better Auth role string as
 /// [`OrgMembership::role`], mapped via [`OrgRole::from_ba_str`].
 #[derive(Debug, Clone)]
 pub struct TeamMembership {
@@ -106,13 +106,13 @@ pub struct VerifiedClaims {
     /// Every org the user belongs to, as embedded by the `definePayload` hook.
     pub orgs: Vec<OrgMembership>,
     /// Every team the user belongs to, across all of their orgs. Empty for
-    /// tokens minted before teams were embedded — absence means "no team
+    /// tokens minted before teams were embedded, absence means "no team
     /// memberships", never an error.
     pub teams: Vec<TeamMembership>,
     /// Rollout flags the control plane evaluated ON for this user when the token
     /// was minted (the `ryu_flags` claim: the catalog's `coreClaim` flags in
     /// `packages/auth/src/lib/feature-flags.ts`). Empty for tokens minted
-    /// without it, so absence means "every flag off" — fail closed. Stale for at
+    /// without it, so absence means "every flag off", fail closed. Stale for at
     /// most the token lifetime (Better Auth's JWT default is 15 minutes).
     pub feature_flags: BTreeSet<String>,
     /// The organization `feature_flags` was evaluated for (the `ryu_flags_org`

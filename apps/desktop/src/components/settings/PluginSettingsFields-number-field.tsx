@@ -13,7 +13,7 @@ import { SettingsItem } from "./shared/settings-items.tsx";
  * Check a `number` field's raw input against the bounds it declared, returning
  * either the string to persist or the reason it was rejected.
  *
- * Two things this deliberately does NOT do. It does not persist `Number(raw)` —
+ * Two things this deliberately does NOT do. It does not persist `Number(raw)`,
  * preferences are bare strings and the trimmed input already IS the canonical
  * form, so round-tripping through a float would rewrite `1.50` as `1.5` behind
  * the user's back. And it treats an emptied box as "unset", not as zero:
@@ -66,7 +66,7 @@ export function NumberField({
 	const save = async (input: HTMLInputElement) => {
 		// `badInput` is load-bearing. A `type="number"` input runs the DOM's value
 		// sanitization algorithm, so unparseable text ("abc", "1.2.3") never
-		// reaches React — `e.target.value` arrives as `""`, indistinguishable from
+		// reaches React, `e.target.value` arrives as `""`, indistinguishable from
 		// the user clearing the box, and would quietly persist as "unset".
 		// `validity.badInput` is the only thing that tells the two apart. The
 		// element is reset directly because React's `value` may already equal
@@ -98,7 +98,7 @@ export function NumberField({
 		}
 		const result = validateNumberInput(value, field, tl);
 		if ("error" in result) {
-			// Don't nag when the text never changed — a stored value that violates
+			// Don't nag when the text never changed, a stored value that violates
 			// bounds the plugin tightened later would otherwise toast on every blur.
 			if (value !== committed) {
 				toast.error(
@@ -122,7 +122,7 @@ export function NumberField({
 				setCommitted(previous);
 			}
 		} catch {
-			// A throwing transport (no node URL configured) still has to roll back —
+			// A throwing transport (no node URL configured) still has to roll back,
 			// saveField only toasts on a clean non-ok response.
 			setValue(previous);
 			setCommitted(previous);

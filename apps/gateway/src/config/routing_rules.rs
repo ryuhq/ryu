@@ -7,7 +7,7 @@ use super::*;
 /// constrain its dimension, so the default pool allows everything.
 ///
 /// The pool narrows *routing decisions only*. A model the caller requested
-/// explicitly — and the original model a fail-open router keeps — is governed
+/// explicitly (and the original model a fail-open router keeps) is governed
 /// by the ordinary model allowlists, not by this pool.
 ///
 /// Pools compose by intersection: the global `routing.smart_routing` pool is the
@@ -110,7 +110,7 @@ impl SmartRoutingConfig {
     ///   auxiliary calls, not routing targets, so the pool leaves them alone.
     ///
     /// A router left with too few targets simply reports inactive, which keeps
-    /// the requested model — the module's usual fail-open outcome.
+    /// the requested model, the module's usual fail-open outcome.
     pub fn restricted_to(&self, allows: impl Fn(&str) -> bool) -> Self {
         let mut next = self.clone();
         // Already applied by the caller; dropping them keeps the restricted
@@ -143,7 +143,7 @@ impl SmartRoutingConfig {
     ///
     /// - `Llm` needs a non-empty `classifier_model`. [`de_classifier_model`]
     ///   resolves a blank one to the classify tier as it comes off the wire, so
-    ///   in practice this arm only trips on a config built in Rust — the check
+    ///   in practice this arm only trips on a config built in Rust, the check
     ///   stays as the last line of defence, not as the thing an operator hits.
     /// - `Embedding` needs an embedder (its own `embedding_model` or the semantic
     ///   cache's), validated at call time; here we only require rules.

@@ -1,7 +1,7 @@
 // packages/marketplace/src/catalog/pack-types.ts
 //
 // Structural types for the Skills catalog's **packs** surface. A pack is a named
-// collection of skills — a repo whose `SKILL.md` dirs are the members (the
+// collection of skills, a repo whose `SKILL.md` dirs are the members (the
 // "repo is a pack" model skills.sh uses), or a custom user-defined pack (a
 // manifest of skills.sh ids + repo URLs). These declare ONLY the fields the
 // shared section renders, mirroring `types.ts`: desktop passes its concrete

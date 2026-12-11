@@ -123,8 +123,8 @@ pub fn spawn_acp_task(
         resolve_provider_account_identity(is_managed_pi, provider_account_identity_override);
     // Resolved concrete agent id for this turn (== the effective/bridge agent id).
     // Folded into the pool key below so the session is keyed by (conversation,
-    // agent, spawn_cmd, cwd): switching agents mid-conversation — including the
-    // Plane B agent-auto case (spec §2.3) — starts a FRESH session for the newly
+    // agent, spawn_cmd, cwd): switching agents mid-conversation, including the
+    // Plane B agent-auto case (spec §2.3), starts a FRESH session for the newly
     // chosen agent while the previous agent's instance is kept warm in the pool.
     // Keying on the agent id (not just spawn_cmd) is what separates two agent
     // records that happen to share a binary/spawn command but differ in config.

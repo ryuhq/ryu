@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `DELETE /api/mcp/servers/:name` — remove a user-owned server from mcp.json.
+/// `DELETE /api/mcp/servers/:name`: remove a user-owned server from mcp.json.
 pub(in crate::server) async fn delete_mcp_server(
     State(state): State<ServerState>,
     Extension(caller): Extension<Option<crate::identity_verify::VerifiedCaller>>,
@@ -73,7 +73,7 @@ pub(in crate::server) async fn active_mcp_source(
     Some(source)
 }
 
-/// `GET /api/mcp/catalog?query=&limit=&cursor=` — browse the active MCP source
+/// `GET /api/mcp/catalog?query=&limit=&cursor=`: browse the active MCP source
 /// (the official registry by default). Source-aware (#464): mirrors the model and
 /// skill catalog list handlers.
 #[utoipa::path(
@@ -120,7 +120,7 @@ pub(in crate::server) async fn mcp_catalog_list(
     }
 }
 
-/// `GET /api/mcp/catalog/detail?id=<server-name>` — the chosen server's packages
+/// `GET /api/mcp/catalog/detail?id=<server-name>`: the chosen server's packages
 /// and remotes, so a client can review the launch command before installing.
 #[utoipa::path(
     get,
@@ -205,7 +205,7 @@ pub(in crate::server) fn resolved_mcp_entry(
 /// (`latest_versions(None)`), so its updates must be applied there too.
 pub(in crate::server) const MCP_UPDATES_SOURCE_ID: &str = "mcp-registry";
 
-/// `GET /api/mcp/updates` — installed MCP servers whose recorded catalog version
+/// `GET /api/mcp/updates`: installed MCP servers whose recorded catalog version
 /// trails the registry's current version. Only servers installed **through the
 /// catalog** carry a version + catalog id (captured at install), so manually
 /// added or pre-existing servers never report an update. The registry is fetched

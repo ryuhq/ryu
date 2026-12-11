@@ -60,7 +60,7 @@ mod tests;
 
 pub use handlers::*;
 
-/// `GET /api/approvals/events` — SSE feed of approval events (created / decided).
+/// `GET /api/approvals/events`: SSE feed of approval events (created / decided).
 #[utoipa::path(
     get,
     path = "/api/approvals/events",

@@ -21,7 +21,7 @@ use super::*;
 ///   - neither: the arg's scalar value is emitted as ONE guarded token (same
 ///     leading-`-` guard + length cap as [`render_command_arg`]).
 ///
-/// No shell is ever involved — the result is a plain argv array.
+/// No shell is ever involved, the result is a plain argv array.
 pub(super) fn expand_arg_specs(
     specs: &[crate::plugin_manifest::schema::ArgSpec],
     args: &Value,
@@ -48,7 +48,7 @@ pub(super) fn expand_arg_specs(
                 argv.push(t.clone());
             }
         } else if spec.split.as_deref() == Some("shell") {
-            // Shell-split one string arg into variadic argv — quotes honored,
+            // Shell-split one string arg into variadic argv, quotes honored,
             // never handed to a shell (metacharacters stay literal args).
             let s = raw.and_then(Value::as_str).unwrap_or_default().trim();
             if s.is_empty() {
@@ -88,7 +88,7 @@ pub(super) fn expand_arg_specs(
                 }
             }
         } else {
-            // Plain single token — same guards as a `command_args` interpolation.
+            // Plain single token: same guards as a `command_args` interpolation.
             match raw {
                 Some(v) => {
                     let rendered = scalar_to_string(v).ok_or_else(|| {
@@ -122,12 +122,12 @@ pub(super) fn expand_arg_specs(
     Ok(argv)
 }
 
-/// Exec an allowlisted local CLI as a declarative `command` plugin tool —
+/// Exec an allowlisted local CLI as a declarative `command` plugin tool,
 /// Gateway-governed and bin-grant-gated. The exact `run_http_tool` bracket: the
 /// **grant check runs first** (deterministic, no I/O), then the Core-controlled
 /// **allowlist resolution** (the control), then arg templating into an argv ARRAY
 /// (never a shell string), then the SAME budget + exec-approval scan + audit the
-/// PTC/http paths use, and only then the spawn — under a hard timeout with a
+/// PTC/http paths use, and only then the spawn, under a hard timeout with a
 /// bounded stdout read and a concurrent stderr drain.
 ///
 /// `grants` is the owning plugin's grant set; it must contain

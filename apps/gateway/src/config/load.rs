@@ -190,7 +190,7 @@ pub(super) fn load_service_env(config: &mut GatewayConfig) {
         config.treg.max_response_bytes = limit;
     }
 
-    // Firewall (data-plane, per-machine) — env overrides following the
+    // Firewall (data-plane, per-machine): env overrides following the
     // gateway's GATEWAY_* env convention (GATEWAY_BIND, GATEWAY_MASTER_KEY).
     // `gateway.toml [firewall]` is the primary config; these let the local
     // stack toggle/configure the firewall without a config file.

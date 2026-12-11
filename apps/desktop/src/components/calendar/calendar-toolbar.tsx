@@ -15,7 +15,7 @@ export function CalendarToolbar({
 	hasSystemJobs,
 	label,
 	loading,
-	onNewAutomation,
+	onNewRoutine,
 	onNext,
 	onPrevious,
 	onRefresh,
@@ -28,7 +28,7 @@ export function CalendarToolbar({
 	hasSystemJobs: boolean;
 	label: string;
 	loading: boolean;
-	onNewAutomation: () => void;
+	onNewRoutine?: () => void;
 	onNext: () => void;
 	onPrevious: () => void;
 	onRefresh: () => void;
@@ -39,7 +39,7 @@ export function CalendarToolbar({
 	view: CalendarView;
 }) {
 	return (
-		<div className="flex min-h-10 shrink-0 flex-wrap items-center gap-1 border-border border-b px-2 py-1">
+		<div className="flex min-h-10 shrink-0 flex-wrap items-center gap-1 px-2 py-1.5">
 			<Button
 				aria-label="Previous"
 				onClick={onPrevious}
@@ -102,10 +102,12 @@ export function CalendarToolbar({
 				>
 					<HugeiconsIcon className="size-4" icon={Refresh01Icon} />
 				</Button>
-				<Button onClick={onNewAutomation} size="sm" variant="outline">
-					<HugeiconsIcon className="size-4" icon={PlusSignIcon} />
-					New automation
-				</Button>
+				{onNewRoutine ? (
+					<Button onClick={onNewRoutine} size="sm" variant="outline">
+						<HugeiconsIcon className="size-4" icon={PlusSignIcon} />
+						New routine
+					</Button>
+				) : null}
 			</div>
 		</div>
 	);

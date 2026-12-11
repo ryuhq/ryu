@@ -18,7 +18,7 @@ export interface WorkflowNodeProgress {
 }
 
 export interface WorkflowRunProgress {
-	/** Stable part id — every frame re-emits this so the SDK reconciles in place. */
+	/** Stable part id: every frame re-emits this so the SDK reconciles in place. */
 	id: string;
 	nodes: WorkflowNodeProgress[];
 	runId: string;

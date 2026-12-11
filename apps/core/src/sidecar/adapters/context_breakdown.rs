@@ -1,7 +1,7 @@
 //! Per-category attribution of what fills the model's context window.
 //!
 //! The composer ring already answers *how full* the window is; this module
-//! answers *what filled it* — the breakdown desktop renders in its Context
+//! answers *what filled it*, the breakdown desktop renders in its Context
 //! panel (skills, MCP tool definitions, memory, conversation history, …), the
 //! same thing `claude`'s `/context` and opencode's context view show.
 //!
@@ -14,10 +14,10 @@
 //!
 //! Attribution is exact only where Core owns the prompt:
 //!
-//! * **openai-compat plane** — Core assembles `req.messages`, the system block
+//! * **openai-compat plane**: Core assembles `req.messages`, the system block
 //!   and the tool list, so the segments account for essentially the whole
 //!   prompt.
-//! * **ACP plane** — the agent subprocess (Pi) makes its own provider calls and
+//! * **ACP plane**: the agent subprocess (Pi) makes its own provider calls and
 //!   serializes its own tool schemas. Core knows the preamble it handed over and
 //!   the tools it offered the bridge, and nothing else. With progressive skill
 //!   disclosure on, the agent also loads skill bodies mid-turn that Core never
@@ -44,7 +44,7 @@ pub use segment::{ContextSegment, SegmentDetail};
 
 /// How many conversations keep a remembered breakdown. This is a display cache
 /// for the panel, not state anything depends on, so a small bound with
-/// oldest-first eviction is enough — a conversation evicted here simply shows no
+/// oldest-first eviction is enough, a conversation evicted here simply shows no
 /// breakdown until its next turn.
 const MAX_REMEMBERED: usize = 64;
 
@@ -64,7 +64,7 @@ pub enum ContextPlane {
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ContextBreakdown {
-    /// Sum of `segments` — what Core could account for.
+    /// Sum of `segments`: what Core could account for.
     pub attributed: usize,
     /// Which plane produced the prompt (see [`ContextPlane`]).
     pub plane: ContextPlane,
@@ -82,7 +82,7 @@ pub struct ContextBreakdown {
 ///
 /// The system prompt is built by successive `merge_system_prompt` calls that
 /// collapse every layer into one string, so per-layer cost cannot be recovered
-/// afterwards — each layer is measured AT its merge site by pushing it here.
+/// afterwards, each layer is measured AT its merge site by pushing it here.
 /// The plane is NOT a constructor argument: the shared system-prompt layers
 /// (memory, persona, auto-recall) are measured before `agent_route` has decided
 /// which plane runs, so it is supplied at [`BreakdownBuilder::finish`] instead.
@@ -98,7 +98,7 @@ impl BreakdownBuilder {
         Self::default()
     }
 
-    /// Record a pre-computed token count. Zero-token categories are dropped —
+    /// Record a pre-computed token count. Zero-token categories are dropped,
     /// the panel lists what is actually consuming the window, not every feature
     /// that could have.
     pub fn add(&mut self, kind: &'static str, label: impl Into<String>, tokens: usize) {
@@ -106,7 +106,7 @@ impl BreakdownBuilder {
     }
 
     /// Adding the same `kind` twice SUMS into the existing row rather than
-    /// appending a second one — the ACP plane charges conversation history from
+    /// appending a second one, the ACP plane charges conversation history from
     /// two places (the replayed window and the current turn), and the panel must
     /// show one "Conversation history" row, not two. First label/detail wins.
     pub fn add_detailed(

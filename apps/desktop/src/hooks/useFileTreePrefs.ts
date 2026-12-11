@@ -41,7 +41,7 @@ export interface FileTreePrefs {
 	/**
 	 * Theme applied while the app is in dark mode, or `TREE_THEME_INHERIT` to
 	 * keep the app's own surface colors. Not a `@pierre/trees` constructor
-	 * option — it becomes `--trees-theme-*` CSS variables on the host, see
+	 * option, it becomes `--trees-theme-*` CSS variables on the host, see
 	 * `useFileTreeThemeStyles`.
 	 */
 	darkTheme: string;
@@ -137,7 +137,7 @@ function write(next: FileTreePrefs) {
  *
  * `lightTheme`/`darkTheme` are deliberately NOT here: they are host CSS
  * variables, not constructor options. Call sites remount the tree (keyed on
- * these options) when a constructor-time option changes — keying on the raw
+ * these options) when a constructor-time option changes, keying on the raw
  * prefs instead would throw away expansion/scroll state on every theme change.
  */
 export function fileTreePrefsToOptions(prefs: FileTreePrefs) {

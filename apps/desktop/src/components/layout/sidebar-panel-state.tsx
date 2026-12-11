@@ -10,7 +10,7 @@ import {
 } from "./sidebar-sections.ts";
 
 // The unread/pinned/archived keys moved to `useConversationFlagsStore` with the
-// state they persist — the tab context menus toggle the same flags, and a second
+// state they persist, the tab context menus toggle the same flags, and a second
 // copy of the keys is the same live desync as a second copy of the state.
 // The section order key + its reconciliation live in `sidebar-sections.ts`
 // (loadSectionOrder/saveSectionOrder), next to the section vocabulary they
@@ -30,12 +30,12 @@ const CHROME_ORDER_KEY = "ryu:sidebar-chrome-order";
 // a nav entry that leads to a dead page. Ids mirror
 // `apps/core/src/plugins/builtins.rs`.
 export const SECTION_PLUGIN_OWNER = {
-	// meetings/canvas/whiteboard are NOT here anymore — each is a fully app-registered
+	// meetings/canvas/whiteboard are NOT here anymore, each is a fully app-registered
 	// `sidebar_sections` contribution (com.ryu.{meetings,canvas,whiteboard}), so its
 	// visibility follows the contributions feed (served only when the app is enabled),
 	// not a hardcoded owner gate.
 	//
-	// The ids come from `SURFACE_PLUGIN_OWNER` (sidebar-sections.ts) — the ONE table
+	// The ids come from `SURFACE_PLUGIN_OWNER` (sidebar-sections.ts), the ONE table
 	// naming which app owns each compiled-in surface. This map only says which
 	// sidebar KEY maps onto which of those surfaces; the Library states the same
 	// thing for its own keys against the same table.
@@ -44,7 +44,7 @@ export const SECTION_PLUGIN_OWNER = {
 
 // Pin/archive/unread state is local-first: persisted in localStorage rather than
 // Core (no schema for it server-side yet). This means it does not sync across
-// devices — when cross-device sync is wanted, the home for these flags is Core.
+// devices, when cross-device sync is wanted, the home for these flags is Core.
 export function loadIdSet(key: string): Set<string> {
 	try {
 		const stored = localStorage.getItem(key);
@@ -70,7 +70,7 @@ const TRAILING_SEPARATORS_RE = /[\\/]+$/;
 /** Leaf folder name from a workspace path, used as a project's default label.
  *
  *  Trailing separators are dropped first. A path only reaches the sidebar as the
- *  spelling its producer used — the picker, Core, or an imported thread's cwd —
+ *  spelling its producer used, the picker, Core, or an imported thread's cwd,
  *  and `"/x/y/".split(sep).pop()` is the empty string, which renders as a project
  *  with no name at all. Comparison is `folderKey`'s job; this is the display half
  *  of the same problem. */
@@ -92,7 +92,7 @@ export function projectName(
 }
 
 /** Adapt a hugeicons glyph into the lucide-shaped IconComponent the TabsSubtle
- *  tab item expects — it renders its icon by calling it with
+ *  tab item expects, it renders its icon by calling it with
  *  `size`/`strokeWidth`/`className`, which HugeiconsIcon takes as props. */
 function hugeiconTabIcon(icon: IconSvgElement): IconComponent {
 	return function TabIcon({
@@ -134,6 +134,7 @@ type BuiltinChromeKey =
 	| "new-chat"
 	| "search"
 	| "library"
+	| "routines"
 	| "compute"
 	| "share"
 	| "memory"
@@ -159,18 +160,18 @@ export type DynamicChromeKey = `plugin:${string}`;
 export type ChromeKey = BuiltinChromeKey | DynamicChromeKey;
 
 // Marketplace, Apps, and Extensions folded into the Customize (Store) shell as
-// sections — they no longer get their own sidebar buttons. The keys stay in
+// sections, they no longer get their own sidebar buttons. The keys stay in
 // ChromeKey/CHROME_LABELS so any persisted user layout referencing them is
-// filtered out gracefully rather than crashing. Fleet was retired entirely —
+// filtered out gracefully rather than crashing. Fleet was retired entirely,
 // its cross-node view lives in the node selector and the Store's Installed
-// section — so its key is gone and any stale reference falls out via isChromeKey.
+// section, so its key is gone and any stale reference falls out via isChromeKey.
 //
 // Tasks/Timeline/Activity/Calendar left the same way, for a stronger reason: they
 // are no longer built-in pages at all. Each is a Ryu App (com.ryu.{quests,timeline,
 // activity,calendar}) whose route already mounts `PluginCompanionPage` (see
 // `contributions/builtins.ts`), and `AppsSection` lists enabled Core-tier Apps
 // from `GET /api/plugins` plus their contribution feed. A hardcoded button here
-// was a second, dumber copy of that list — it rendered whether or not the App was
+// was a second, dumber copy of that list, it rendered whether or not the App was
 // installed, and an id prefix is not provenance because user plugins can claim it.
 // The server-derived tier is the only shelf classifier.
 export const CHROME_ORDER: ChromeKey[] = [
@@ -179,6 +180,8 @@ export const CHROME_ORDER: ChromeKey[] = [
 	"new-chat",
 	"search",
 	"library",
+	// Every agent's routines, calendar and runs: a built-in page, not an App.
+	"routines",
 	"compute",
 	"share",
 	// "memory" is represented by the owning app's Apps-shelf tile.
@@ -197,6 +200,7 @@ export const CHROME_LABELS = {
 	"new-chat": "New chat",
 	search: "Search",
 	library: "Library",
+	routines: "Routines",
 	compute: "Compute",
 	share: "Share",
 	memory: "Memory",
@@ -232,7 +236,7 @@ export const FOOTER_CHROME: ReadonlySet<ChromeKey> = new Set([
 
 // The header chrome rendered as a vertical stack of nav buttons, below the
 // logo + node-selector row. These reorder *among themselves* (drag, the
-// per-button menu, or the customize dialog) — never into the content sections
+// per-button menu, or the customize dialog), never into the content sections
 // below, since they ride a separate drag state. The logo + node-selector row
 // stays fixed (it is a horizontal row, not a stacked button).
 export const HEADER_BUTTON_CHROME: ChromeKey[] = [
@@ -242,6 +246,7 @@ export const HEADER_BUTTON_CHROME: ChromeKey[] = [
 	"share",
 	"store",
 	"library",
+	"routines",
 	// "memory" is represented by the owning app's Apps-shelf tile.
 ];
 

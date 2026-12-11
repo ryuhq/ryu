@@ -76,7 +76,7 @@ export function useSidebarLayout({
 	}, []);
 
 	// Reset the full sidebar layout: default order, no page caps, and only the
-	// opt-in sections/chrome hidden — matching a fresh install rather than
+	// opt-in sections/chrome hidden, matching a fresh install rather than
 	// revealing every optional surface.
 	const handleResetSidebar = () => {
 		reorderSections([...DEFAULT_SECTION_ORDER]);

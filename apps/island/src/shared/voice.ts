@@ -22,7 +22,7 @@ export const VOICE_PREF_KEY = "voice-input";
  * slot, routed by the node's STT modality mapping rather than a local sidecar).
  *
  * MIRRORS the desktop's `VoiceEngine` in `apps/desktop/src/lib/api/preferences.ts`.
- * The two must move together — the island reads the same stored preference the
+ * The two must move together, the island reads the same stored preference the
  * desktop writes, so an engine one side does not know is one it will silently
  * rewrite on the next save.
  */
@@ -56,7 +56,7 @@ export type VoiceInputMode = "toggle" | "push-to-talk";
  * so the main process can hand it straight to `globalShortcut.register`.
  * `mode` picks toggle vs. hold-to-talk (see {@link VoiceInputMode}).
  * `model` is the engine's bundled model id; it is informational today (Core's
- * transcribe endpoint takes no model parameter — each engine serves a single
+ * transcribe endpoint takes no model parameter, each engine serves a single
  * bundled model) but is carried so a future per-engine model picker is additive.
  */
 export interface VoiceInputPrefs {

@@ -1,13 +1,13 @@
 // Unit tests for the dither validator and the two contrast helpers beside it.
 //
-// `normalizeDither` is a safety boundary — `fillOf` THROWS on an unknown palette
+// `normalizeDither` is a safety boundary, `fillOf` THROWS on an unknown palette
 // name, so a typo'd colour in one untrusted manifest would take down a whole
 // catalog list with a render error. The tests below pin that it always degrades to
 // null or a paintable spec, never to something that reaches `fillOf` unchecked.
 //
 // `ditherDissolves` / `opaqueDither` are the LEGIBILITY half. Every packaged
 // manifest now declares the standard `{from: <hue>, to: "transparent", direction:
-// "down"}` wash, which covers only its near end — so any surface with a hardcoded
+// "down"}` wash, which covers only its near end, so any surface with a hardcoded
 // light foreground must either follow the theme (`AppIcon`) or force the ramp
 // opaque (the detail hero). These tests exist because that regression is invisible
 // in one theme: a white glyph on a dissolved wash reads perfectly on a dark card
@@ -82,7 +82,7 @@ describe("opaqueDither", () => {
 	});
 
 	test("cannot offset a named palette colour, so it returns it untouched", () => {
-		// No arithmetic on a name — the caller keeps whatever contrast it had.
+		// No arithmetic on a name, the caller keeps whatever contrast it had.
 		const named = normalizeDither({ from: "purple", to: "transparent" });
 		expect(named).not.toBeNull();
 		expect(opaqueDither(named)).toEqual(named);

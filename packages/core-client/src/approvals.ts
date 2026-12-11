@@ -1,4 +1,4 @@
-// apps/desktop/src/lib/api/approvals.ts (minus the SSE stream — the shared
+// apps/desktop/src/lib/api/approvals.ts (minus the SSE stream, the shared
 // client mirrors the desktop surface without the multiplexed event channel,
 // the same split as the quests client)
 //

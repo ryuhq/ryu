@@ -75,7 +75,7 @@ pub(super) fn rows() -> [SeedSpec; 18] {
             // reads. Ships a prebuilt companion UI. `@ryu/learning` was a wave-2
             // route-gate governance shell (gating `/api/learn/*` + `/api/experience/*`)
             // that `requires` the `skills` app; the W7 frontend extraction upgrades it
-            // in place to ALSO carry the companion runnable — the `requires` edge stays
+            // in place to ALSO carry the companion runnable, the `requires` edge stays
             // (skills is pre-installed, so `seed_order` seeds it first). Core-tier, so it
             // must NOT declare `sidecar:process` (the Gateway denies that grant at
             // enable).
@@ -110,7 +110,7 @@ pub(super) fn rows() -> [SeedSpec; 18] {
             // A grants-only spec (no companion UI). It is here because its
             // context-menu row ("Rename with AI") dispatches through the HTTP host
             // relay, and THAT path authorises against the stored
-            // `approved_grants` — not, as the sandbox hook path does, against the
+            // `approved_grants`, not, as the sandbox hook path does, against the
             // manifest's declared `permission_grants`. Without a spec the seed
             // enables this plugin with `grants: &[]`, so its hook kept working
             // while the menu row would have 403'd on every existing profile. The
@@ -126,9 +126,9 @@ pub(super) fn rows() -> [SeedSpec; 18] {
         },
         SeedSpec {
             id: crate::plugins::builtins::APPROVALS_PLUGIN_ID,
-            // Its sandboxed frame renders the unified Inbox — pending HITL approvals
+            // Its sandboxed frame renders the unified Inbox, pending HITL approvals
             // (approve/reject), the per-user notification feed (read + the workflow-resume
-            // ack gate), the quest task check-offs, and Shadow's proactive suggestions —
+            // ack gate), the quest task check-offs, and Shadow's proactive suggestions,
             // via the `approvals:crud` bridge capability (host-direct, monitors pattern):
             // the host calls the existing `/api/approvals/*`, `/api/notifications/*`
             // (host-resolved user id), and Shadow's `/proactive` + `/api/feedback`. The
@@ -136,7 +136,7 @@ pub(super) fn rows() -> [SeedSpec; 18] {
             // grants. Ships a prebuilt companion UI. `@ryu/approvals` was a wave-2
             // gate-only governance shell (gating `/api/approvals/*`); the W7 frontend
             // extraction upgrades it in place to ALSO carry the companion runnable.
-            // It ALSO holds `shell:integrate` — the generic shell-primitive lane
+            // It ALSO holds `shell:integrate`, the generic shell-primitive lane
             // (`docs/renderer-host-slice-1.md`): the "open in chat" action opens a new
             // chat tab through the route-allowlisted `shell.openTab` (replacing the old
             // bespoke `suggestions.openInChat` verb), and the frame subscribes to the
@@ -157,9 +157,9 @@ pub(super) fn rows() -> [SeedSpec; 18] {
             // (Shadow's captured lanes + keyframe preview + Dayflow work journal) via
             // the `timeline:read` bridge capability. Host-direct (the monitors pattern),
             // but device-LOCAL: the host calls Shadow (:3030) WITHOUT a node token (the
-            // `shadow.ts` INVARIANT — captured screen/input is machine-pinned), the same
+            // `shadow.ts` INVARIANT, captured screen/input is machine-pinned), the same
             // host-direct-to-Shadow shape the approvals inbox uses for `/proactive`.
-            // It ALSO holds `shell:integrate` — the generic shell-primitive lane
+            // It ALSO holds `shell:integrate`, the generic shell-primitive lane
             // (docs/renderer-host-slice-1.md) its Weekly-Review + Settings opens now
             // route through (`shell.openTab`, replacing the bespoke
             // `timeline.openReview`/`timeline.openSettings` verbs). Ships a prebuilt
@@ -170,11 +170,11 @@ pub(super) fn rows() -> [SeedSpec; 18] {
         },
         SeedSpec {
             id: crate::plugins::builtins::SKILL_EDITOR_PLUGIN_ID,
-            // Its sandboxed frame authors a user-owned Agent Skill (`SKILL.md`) — the
-            // front-matter form fields + a markdown body + server-backed version history —
+            // Its sandboxed frame authors a user-owned Agent Skill (`SKILL.md`), the
+            // front-matter form fields + a markdown body + server-backed version history,
             // via the `skills:crud` bridge capability (host-direct, monitors pattern): the
             // host calls the existing `/api/skills` authoring endpoints (the desktop
-            // `skills.ts` client). It ALSO holds `shell:integrate` — the generic
+            // `skills.ts` client). It ALSO holds `shell:integrate`, the generic
             // shell-primitive lane (`docs/renderer-host-slice-1.md`): the decoupled frame
             // subscribes to the live host theme (`shell.subscribeTheme`), so it re-themes
             // on a light/dark toggle instead of holding a mount-time snapshot. It has no
@@ -189,14 +189,14 @@ pub(super) fn rows() -> [SeedSpec; 18] {
             id: crate::plugins::builtins::TUITION_PLUGIN_ID,
             // Its sandboxed frame runs the study session, the skills graph and the
             // review queue, driving the `ryu-tuition` sidecar through ONE generic
-            // `tuition.request` forwarder — so twenty-four sidecar routes cost one
+            // `tuition.request` forwarder, so twenty-four sidecar routes cost one
             // bridge verb and a route added later costs none. Ships a prebuilt
             // companion UI. Core-tier, so it must NOT declare `sidecar:process` (the
             // Gateway denies that grant at enable); the sidecar is spawned by the
             // manifest loader.
             //
-            // `hook:side-model` is what lets the SIDECAR call back for a completion —
-            // item generation and rubric marking, the app's only two model edges — and
+            // `hook:side-model` is what lets the SIDECAR call back for a completion,
+            // item generation and rubric marking, the app's only two model edges, and
             // must be approved here as well as in `host_api.grants` or both 403 at
             // runtime. `storage:kv` is the Study-mode handoff: the turn hook has no
             // HTTP and cannot reach the sidecar, so it queues candidates in Core's KV
@@ -217,7 +217,7 @@ pub(super) fn rows() -> [SeedSpec; 18] {
             // the sidecar publishes a ranked headline snapshot and the `pre_user_turn`
             // hook reads it, so "ground this message in the news" costs no HTTP from a
             // sandbox that has none. `hook:side-model` covers the brief prose and the
-            // neutral cluster titles — the only two places a model touches this app.
+            // neutral cluster titles, the only two places a model touches this app.
             grants: &[
                 "news:crud",
                 "hook:side-model",
@@ -247,7 +247,7 @@ pub(super) fn rows() -> [SeedSpec; 18] {
             id: crate::plugins::builtins::OUTREACH_PLUGIN_ID,
             // Outreach is a pure Companion composition layer. It uses the host's
             // durable app storage, shared model lane, existing Mail transport,
-            // secret-free runtime catalog, live theme, and toast primitives — no
+            // secret-free runtime catalog, live theme, and toast primitives, no
             // second CRM, SMTP service, scheduler, or provider client.
             grants: &[
                 "storage:kv",

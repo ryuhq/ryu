@@ -323,7 +323,7 @@ export function FileTreePanel({
 					/>
 				</div>
 			) : null}
-			{/* Inline controls — the simple subset. Full option set lives in
+			{/* Inline controls: the simple subset. Full option set lives in
 			    Settings › Appearance › File tree. */}
 			<div
 				className="flex h-10 shrink-0 items-center gap-1 border-border border-b px-2"
@@ -379,7 +379,7 @@ export function FileTreePanel({
 			{/* @pierre/trees virtualizes at height:100% with a flex-1/min-h-0 inner
 			    scroller, so every ancestor needs a definite height. Keyed on the
 			    constructor-time OPTIONS (not the whole prefs blob) so display options
-			    take effect — theme is applied as host CSS variables instead, and
+			    take effect, theme is applied as host CSS variables instead, and
 			    keying on it would throw away expansion/scroll state on every switch.
 			    The theme styles (including the app's color scheme, which the
 			    tree's shadow `:host` would otherwise take from the OS) go on the

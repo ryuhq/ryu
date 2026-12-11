@@ -103,7 +103,7 @@ export function isToolPart(part: StreamPart): boolean {
 	);
 }
 
-/** One thing a source was actually used ON — a file, a link, a command. */
+/** One thing a source was actually used ON, a file, a link, a command. */
 export interface SourceItem {
 	/** Secondary line: the full path, the URL, the search root. */
 	detail?: string;

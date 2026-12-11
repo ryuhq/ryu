@@ -94,7 +94,7 @@ pub(in crate::server) async fn run_chat_with_hooks_attached(
         // any hook error is a no-op and the original prompt is sent. Runs inside
         // the stream so the `sideModel` round-trip streams a note rather than
         // stalling before any bytes reach the client.
-        // Set when a `pre_user_turn` hook returns `Handled` — the turn is answered
+        // Set when a `pre_user_turn` hook returns `Handled`, the turn is answered
         // without a model call. `None` on every ordinary turn.
         let mut handled_text: Option<String> = None;
         if has_pre {
@@ -149,9 +149,9 @@ pub(in crate::server) async fn run_chat_with_hooks_attached(
         }
 
         // `Handled`: a hook answered the turn itself, so NO model call is made. The
-        // reply is framed exactly like a streamed one — a client cannot tell the
+        // reply is framed exactly like a streamed one, a client cannot tell the
         // difference, and must not, or it renders a turn that never opens or never
-        // closes — and is persisted like any assistant message so a reload is
+        // closes, and is persisted like any assistant message so a reload is
         // faithful. Fail-open stays intact: a persist error costs the transcript
         // row, never the response the user is already reading.
         if admission.is_cancelled() {
@@ -168,7 +168,7 @@ pub(in crate::server) async fn run_chat_with_hooks_attached(
             // writer of the user message, and a handled turn skips it entirely, so
             // persisting just the assistant reply would reload the conversation as
             // an answer to a prompt that is not there. Passing the post-hook text
-            // means a `Replace` that rewrote the prompt is what gets stored — the
+            // means a `Replace` that rewrote the prompt is what gets stored, the
             // transcript shows what actually ran, matching the note the Replace arm
             // already streams.
             let user_text = current

@@ -49,7 +49,7 @@ export function BudgetScopeSection({
 	onRemove: (id: string) => Promise<void>;
 	/** When false the caller lacks `gateway.configure`; edit/remove disabled. */
 	canConfigure: boolean;
-	/** Node target — threaded to each row's edit dialog for the model picker. */
+	/** Node target: threaded to each row's edit dialog for the model picker. */
 	target: ApiTarget;
 }) {
 	const [removingId, setRemovingId] = useState<string | null>(null);

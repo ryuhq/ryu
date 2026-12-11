@@ -57,27 +57,27 @@ pub struct ProvidersConfig {
     /// Deliberately its own slot rather than a second `local`, because `local` is
     /// aimed by Core at the resident **chat** engine: sharing one slot would make
     /// the guardrail inspector, the LLM-judge evaluators, and smart routing
-    /// contend for — and be circuit-broken alongside — the user's chat model, and
+    /// contend for (and be circuit-broken alongside) the user's chat model, and
     /// would pin the classifier to whatever chat engine happens to be resident.
     ///
     /// **`Some` is the normal state on a Ryu node, and `None` means "standalone
     /// gateway".** This used to read "`None` is the normal state (the sidecar is
-    /// lazy…)" — an inversion worth spelling out, because three units reasoned from
+    /// lazy…)", an inversion worth spelling out, because three units reasoned from
     /// it. The sidecar *process* is indeed lazy, but Core publishes
     /// `RYU_CLASSIFY_LLM_URL` **unconditionally** (`gateway_spawn_env` does not gate
-    /// it on the sidecar being installed or running — deliberately, so a classifier
+    /// it on the sidecar being installed or running, deliberately, so a classifier
     /// installed later needs no gateway respawn), so every Core-spawned gateway
     /// fills this slot and registers a `classify` provider at boot.
     ///
     /// The consequence to design against: a *cold* tier is `Some(slot)` +
     /// connection-refused, NOT `None`. It surfaces as a `ProviderError` from
-    /// `provider.complete`, not as the absent-provider branch — see
+    /// `provider.complete`, not as the absent-provider branch, see
     /// [`crate::providers::ProviderRegistry::new`] and
     /// `firewall/inspector.rs`. Both are graceful (fail open), but only the `None`
     /// branch names the provider in its warning.
     pub classify: Option<ClassifyProviderConfig>,
     pub openrouter: Option<OpenRouterProviderConfig>,
-    /// LiteLLM proxy (https://docs.litellm.ai/docs/simple_proxy) — an
+    /// LiteLLM proxy (https://docs.litellm.ai/docs/simple_proxy): an
     /// operator-run OpenAI-compatible router. Registered as the `litellm`
     /// provider and selectable as the routing layer (`backends.router =
     /// "litellm"`). Opt-in: present only when configured or when
@@ -87,11 +87,11 @@ pub struct ProvidersConfig {
     pub core: Option<CoreProviderConfig>,
     pub modal: Option<ModalProviderConfig>,
     pub genai: Option<GenAiProviderConfig>,
-    /// Replicate (https://replicate.com) — cloud image/video generation via an
+    /// Replicate (https://replicate.com): cloud image/video generation via an
     /// async prediction API (create → poll → output URL). Opt-in: constructed
     /// only when an API key is present.
     pub replicate: Option<ReplicateProviderConfig>,
-    /// Fal (https://fal.ai) — cloud image/video/audio generation via a queued
+    /// Fal (https://fal.ai): cloud image/video/audio generation via a queued
     /// request API (submit → poll status → result). Opt-in.
     pub fal: Option<FalProviderConfig>,
     pub recraft: Option<RecraftProviderConfig>,
@@ -100,25 +100,25 @@ pub struct ProvidersConfig {
     pub minimax: Option<MiniMaxProviderConfig>,
     pub runway: Option<RunwayProviderConfig>,
     pub topaz: Option<TopazProviderConfig>,
-    /// Cloudflare Workers AI — the cheap open-model supply behind the
+    /// Cloudflare Workers AI: the cheap open-model supply behind the
     /// `cloudflare` credit pool (see [`crate::credit_pools`]). OpenAI-compatible
     /// dialect, so it needs no impl of its own; see the registration in
     /// [`crate::providers::ProviderRegistry::new`]. Opt-in: absent unless both
     /// `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` are set, because the
     /// base URL is account-scoped and there is no sane hardcoded default.
     pub cloudflare: Option<CloudflareProviderConfig>,
-    /// AWS Bedrock — the frontier supply behind the `bedrock` credit pool.
+    /// AWS Bedrock: the frontier supply behind the `bedrock` credit pool.
     /// Speaks the Anthropic Messages dialect (NOT OpenAI-compatible for Claude);
     /// see the registration for why. Opt-in: absent unless a bearer token and a
     /// region (or explicit base URL) are set, because the endpoint is
     /// region-scoped.
     pub bedrock: Option<BedrockProviderConfig>,
-    /// Google Cloud Vertex AI — the supply behind the `vertex` credit pool,
+    /// Google Cloud Vertex AI, the supply behind the `vertex` credit pool,
     /// reached through Vertex's OpenAI-compatible Chat Completions surface.
     /// Opt-in: absent unless a bearer token plus a project and a location (or an
     /// explicit base URL) are set, because the endpoint embeds all three.
     pub vertex: Option<VertexProviderConfig>,
-    /// The DONATED OpenAI allowance behind the `openai-credits` credit pool —
+    /// The DONATED OpenAI allowance behind the `openai-credits` credit pool,
     /// deliberately a SECOND slot rather than reusing [`Self::openai`].
     ///
     /// Both speak the same dialect against the same endpoint, so the temptation
@@ -132,7 +132,7 @@ pub struct ProvidersConfig {
     /// themselves.
     pub openai_credits: Option<OpenAiProviderConfig>,
     /// Ryu's OWN first-party Anthropic account behind the `anthropic-credits`
-    /// credit pool — a second slot beside [`Self::anthropic`] for the same
+    /// credit pool, a second slot beside [`Self::anthropic`] for the same
     /// reason `openai_credits` sits beside `openai`. The `anthropic` slot carries
     /// a caller's own key and stays untagged; this slot carries Ryu's key, so
     /// every request it serves debits a pool-restricted grant and burns down

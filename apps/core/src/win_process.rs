@@ -1,8 +1,8 @@
 //! Suppress the console window that Windows attaches to spawned child processes.
 //!
 //! Ryu Core is launched by the GUI desktop shell. Every console (`CONSOLE`
-//! subsystem) child it spawns — the gateway, llama.cpp, ACP agents, `git`,
-//! `taskkill`, `powershell`, etc. — would otherwise pop its own black
+//! subsystem) child it spawns, the gateway, llama.cpp, ACP agents, `git`,
+//! `taskkill`, `powershell`, etc. would otherwise pop its own black
 //! command-prompt window (and some linger). `CREATE_NO_WINDOW` tells Windows to
 //! spawn the child without a console window; on non-Windows it is a no-op.
 //!

@@ -20,7 +20,7 @@
 //! | Persisted | Becomes | Id |
 //! |---|---|---|
 //! | `monitor-<mid>.json`, target `{type:"monitor", monitor_id: mid}` | `{type:"app_job", plugin_id:"@ryu/monitors", job_id: mid}`, `owner_app: "@ryu/monitors"` | kept: `monitor-<mid>` (same file, history, `created_at`, `last_*`, side files) |
-//! | another live job with that target (a user-created `job_<uuid>`) | deleted by the normalizer when `monitor-<mid>` exists, otherwise swept by the next authoritative reconcile | — |
+//! | another live job with that target (a user-created `job_<uuid>`) | deleted by the normalizer when `monitor-<mid>` exists, otherwise swept by the next authoritative reconcile |, |
 //! | a tombstoned `monitor-<mid>` | not resurrected; the reconcile recreates the job at `app-<hex32>` with empty history | `app-<hex32 sha256("@ryu/monitors\0" + mid)>` |
 //! | a new job from any app | `{type:"app_job", plugin_id, job_id}` | `app-<hex32 sha256(plugin_id + "\0" + job_id)>` |
 //!

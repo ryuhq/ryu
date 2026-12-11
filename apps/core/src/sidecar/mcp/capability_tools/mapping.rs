@@ -8,7 +8,7 @@ use super::*;
 ///
 /// Rules, in order:
 /// * A canonical argument with a mapping to a **non-empty** name is renamed.
-/// * A mapping to the **empty string** drops the argument — the provider cannot
+/// * A mapping to the **empty string** drops the argument, the provider cannot
 ///   express it, and forwarding it verbatim would be a silent schema violation.
 /// * A mapping ending in `[]` renames *and* wraps the value in a single-element
 ///   array (`"url" -> "urls[]"`). This is the one shape mismatch common enough to
@@ -22,7 +22,7 @@ pub fn map_args(binding: &CapabilityToolBinding, arguments: Value) -> Value {
     map_args_with_defaults(binding, binding.arg_defaults.clone(), arguments)
 }
 
-/// [`map_args`] with the provider defaults supplied — the form dispatch uses, so
+/// [`map_args`] with the provider defaults supplied, the form dispatch uses, so
 /// `pref:` tokens can be resolved against the preferences store first.
 pub fn map_args_with_defaults(
     binding: &CapabilityToolBinding,
@@ -59,7 +59,7 @@ pub fn map_args_with_defaults(
                     };
                     out.insert(name.to_owned(), wrapped);
                 }
-                // `"[]"` alone names no field — treat as a drop rather than
+                // `"[]"` alone names no field, treat as a drop rather than
                 // inventing an empty key.
                 Some(_) => {}
                 None => {
@@ -77,7 +77,7 @@ pub fn map_args_with_defaults(
 /// Expand a provider's `arg_template`, returning the produced fields and the set of
 /// canonical arguments it consumed.
 ///
-/// Substitution rules, kept deliberately small — this is a shape adapter, not a
+/// Substitution rules, kept deliberately small, this is a shape adapter, not a
 /// language, and a manifest that can run logic is a far larger trust surface:
 /// * a string that is EXACTLY `"{arg}"` becomes that argument's value, TYPE PRESERVED
 ///   (so a numeric argument stays a number rather than becoming `"5"`);
@@ -170,7 +170,7 @@ pub(super) fn expand_arg_template(
 /// the rename (so the manifest keys its bounds by canonical name).
 ///
 /// Clamping rather than erroring: the caller asked for "up to N" results, and getting
-/// fewer is a normal outcome — a failed search is not. Without this, swapping to a
+/// fewer is a normal outcome, a failed search is not. Without this, swapping to a
 /// provider with a lower ceiling turns a valid request into an upstream 4xx, and the
 /// swap stops being transparent.
 pub(super) fn clamp_args(binding: &CapabilityToolBinding, arguments: Value) -> Value {
@@ -205,7 +205,7 @@ pub(super) fn clamp_args(binding: &CapabilityToolBinding, arguments: Value) -> V
 }
 
 /// Read a dotted path (`"data.items"`) out of a JSON value. A path segment that is
-/// missing yields `None` rather than an error — a provider that omits an optional
+/// missing yields `None` rather than an error, a provider that omits an optional
 /// field must not fail the whole call.
 pub(super) fn dotted<'a>(value: &'a Value, path: &str) -> Option<&'a Value> {
     let mut cur = value;
@@ -234,19 +234,19 @@ pub fn map_response(binding: &CapabilityToolBinding, provider_id: &str, raw: Val
         Some(path) => match dotted(&raw, path) {
             Some(found) => found.clone(),
             // The declared results path is ABSENT. That is not "the provider found
-            // nothing" — a provider that found nothing still returns its envelope
+            // nothing", a provider that found nothing still returns its envelope
             // with an empty array. It means the payload is not a result set at all,
             // which is exactly what `tool_exec` returns on the failure paths:
             // `{available:false, reason, hint}` when `fail_open` swallows a 401/403
             // (a bad or missing API key), and `{status, body}` for any other
             // non-2xx. Mapping those to `results: []` would report a broken key as
-            // "no search results" — an invisible, plausible-looking lie. Pass the
+            // "no search results", an invisible, plausible-looking lie. Pass the
             // payload straight through instead so the caller sees what happened.
             None => return json!({ "provider": provider_id, "raw": raw }),
         },
         // No `results` path: the whole body is the single result (Serper's scrape).
         // That makes the path-absence check above unusable, so detect the same two
-        // `tool_exec` failure envelopes directly — otherwise a rejected key maps to
+        // `tool_exec` failure envelopes directly, otherwise a rejected key maps to
         // one content-less "result" instead of surfacing the failure.
         None if is_failure_envelope(&raw) => {
             return json!({ "provider": provider_id, "raw": raw });

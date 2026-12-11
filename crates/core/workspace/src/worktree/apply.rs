@@ -166,7 +166,7 @@ pub fn apply_worktree(
                 }
             }
 
-            // Run `gh pr create` — requires `gh` to be authed. Use `--head` to
+            // Run `gh pr create`, requires `gh` to be authed. Use `--head` to
             // point at the worktree branch and `--base` at the effective base.
             let gh_out = Command::new("gh")
                 .args([

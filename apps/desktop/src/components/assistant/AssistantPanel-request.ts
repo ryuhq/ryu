@@ -13,7 +13,7 @@ export const BUILDER_PLACEHOLDER = "Describe what to build…";
 /** Persisted default-agent key, shared with the home chat composer so picking an
  *  agent in either place keeps them in sync. */
 export const DEFAULT_AGENT_KEY = "ryu_default_agent";
-/** The driving-agent key for builder mode — remembered independently of the
+/** The driving-agent key for builder mode, remembered independently of the
  *  generic assistant agent and defaulting to the flagship `ryu`. */
 export const BUILDER_AGENT_KEY = "ryu_assistant_builder_agent";
 
@@ -31,7 +31,7 @@ export function tabContextTitle(title: string, path: string): string {
 /**
  * Resolve the published context to plain text at SEND time.
  *
- * An item's `getText` wins over its `text` snapshot — that is the whole point of
+ * An item's `getText` wins over its `text` snapshot, that is the whole point of
  * the lazy form: a dashboard's widgets refresh on their own, so the snapshot the
  * page pushed when it mounted describes a board that no longer exists. A
  * resolver that throws degrades to its snapshot rather than failing the send.
@@ -78,7 +78,7 @@ export function contextBlock(
  * Build the chat-stream request body for one turn. In builder mode it injects the
  * builder preamble + drives the `*_builder.*` tools with `persist: false`; in
  * generic mode it carries the workspace cwd and persists normally. Top-level so
- * the transport closure — and the panel — stay lean.
+ * the transport closure (and the panel) stay lean.
  */
 export function buildChatRequestBody(params: {
 	builderBodyFields: () => BuilderBodyFields;
@@ -86,7 +86,7 @@ export function buildChatRequestBody(params: {
 	genericBodyFields: () => BuilderBodyFields;
 	outgoing: UIMessage[];
 	session: AssistantBuilderSession | null;
-	/** The session's chat id — an app surface's per-thread id. */
+	/** The session's chat id, an app surface's per-thread id. */
 	sessionConvId: string;
 	targetId: string | null;
 }) {

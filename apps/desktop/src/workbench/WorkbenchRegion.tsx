@@ -63,8 +63,8 @@ function WorkbenchItemSlot({
 }
 
 /**
- * An empty Center group: offers a new view, and — when another Center group
- * exists — closes the pane so an emptied split never strands blank space.
+ * An empty Center group: offers a new view, and, when another Center group
+ * exists, closes the pane so an emptied split never strands blank space.
  */
 export function EmptyCenterGroup({ group }: { group: WorkbenchGroup }) {
 	const { dispatch, state } = useDesktopWorkbench();

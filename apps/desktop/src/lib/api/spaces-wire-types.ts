@@ -17,7 +17,7 @@ export interface SpaceWire {
 	/** Optional only for tolerance against an older Core; current Core always
 	 *  serializes it (`spaces::Space.retrieval_mode`, no `skip_serializing_if`). */
 	retrieval_mode?: string;
-	/** `spaces::Space.system` — `#[serde(default)]` on the Rust side, so treat an
+	/** `spaces::Space.system`: `#[serde(default)]` on the Rust side, so treat an
 	 *  absent field as "not a system space". See {@link Space.system}. */
 	system?: boolean;
 	team_id?: string | null;
@@ -30,13 +30,13 @@ export interface SpaceWire {
  * `spaces::Document` (`crates/core/spaces/src/lib.rs`).
  *
  * `mime` / `byte_size` are `skip_serializing_if = "Option::is_none"` on the Rust
- * side — present for `kind = 'file'` rows and absent otherwise, which is why both
+ * side, present for `kind = 'file'` rows and absent otherwise, which is why both
  * are optional here rather than nullable.
  *
- * ## `index` — joined onto file rows by Core, one read for the whole list
+ * ## `index`: joined onto file rows by Core, one read for the whole list
  *
  * Core records per-document extraction state (`FileIndexRecord` in
- * `apps/core/src/space_file_index.rs`) and serialises it under the key `index` —
+ * `apps/core/src/space_file_index.rs`) and serialises it under the key `index`,
  * the same key, holding the same object, on all three responses that carry it:
  * `POST /api/spaces/:id/files`, `POST /api/uploads`, and now this list. That is why
  * {@link toFileIndex} is the single reader for all of them.
@@ -47,14 +47,14 @@ export interface SpaceWire {
  * about it. Core stamping `unattempted` on those rows would make this client badge
  * every page in the Space "Name only".
  *
- * The join is Core-side because it has to be — the rows come from `ryu-spaces`
+ * The join is Core-side because it has to be, the rows come from `ryu-spaces`
  * (which has no dependency on `apps/core` and must keep none) while the state lives
  * in Core's own `space-file-index.db`. This client used to close the gap by fanning
  * out one `…/documents/:doc_id/index` request per file row, eight at a time, against
  * a Space (Uploads) whose length is bounded by nothing. That fan-out is gone.
  *
  * If Core ever re-spells the key or flattens the object, THIS is the single place to
- * re-point — {@link toDocument} is its only reader.
+ * re-point, {@link toDocument} is its only reader.
  */
 export interface DocumentWire {
 	byte_size?: number | null;

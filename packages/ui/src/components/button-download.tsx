@@ -18,7 +18,7 @@ export default function DownloadButton({
 	onClick,
 	className,
 }: DownloadButtonProps) {
-	// While downloading, the button *is* the progress bar — its background fills
+	// While downloading, the button *is* the progress bar, its background fills
 	// from the start edge to `progress` via the shared `progress` Button variant.
 	if (downloadStatus === "downloading") {
 		return (

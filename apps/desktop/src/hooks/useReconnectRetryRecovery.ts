@@ -502,6 +502,12 @@ export function useReconnectRetryRecovery({
 			return;
 		}
 		outageActive.current = false;
+		// The node is back: drop "Connection lost" now. retryPending shows its own
+		// status only when it actually retries, so a still-running turn must not
+		// leave the outage notice up for good.
+		setState((previous) =>
+			previous.phase === "offline" ? EMPTY_RECONNECT_RETRY_STATE : previous
+		);
 		void retryPending();
 	}, [activeNodeOnline, browserOnline, captureOutage, enabled, retryPending]);
 

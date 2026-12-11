@@ -1,5 +1,5 @@
 /* @jsxImportSource @opentui/react */
-// Gateway overlay body — the TUI mirror of the desktop GatewayDialog
+// Gateway overlay body, the TUI mirror of the desktop GatewayDialog
 // (apps/desktop/src/components/gateway/GatewayDialog.tsx). It renders an inset
 // sub-nav grouped exactly like desktop (Overview; Policy: Routing, Guardrails,
 // Budgets, Keys, Identities, Channels; Observability: Audit, Evals) beside a

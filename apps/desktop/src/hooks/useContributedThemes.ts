@@ -1,7 +1,7 @@
 // Bridge between marketplace-installed themes (`contributes.themes`, served by
 // Core at `GET /api/plugins/contributions`) and the shell's theme picker.
 //
-// A theme is not its own catalog kind here — it is an ordinary plugin that
+// A theme is not its own catalog kind here: it is an ordinary plugin that
 // contributes one, the same shape VS Code and Zed use. That means a theme
 // inherits install / uninstall / enable, versioning, signing, the Store detail
 // page and the trust scorecard without any of it being rebuilt for themes.
@@ -72,8 +72,8 @@ function sameVariants(a: ThemeVariant[], b: ThemeVariant[]): boolean {
 export function usePluginThemeSync(): void {
 	// The RAW query, not `usePluginContributions()`: that helper collapses "not
 	// loaded yet" and "loaded, none" into the same EMPTY payload, and writing the
-	// in-flight one through would evict every installed theme — taking the user's
-	// selection with it — on each cold start and on every failed fetch. Only a
+	// in-flight one through would evict every installed theme (taking the user's
+	// selection with it) on each cold start and on every failed fetch. Only a
 	// SUCCESSFUL read is authoritative enough to clear the cache.
 	const { data, isSuccess } = usePluginContributionsQuery();
 	const themes = data?.themes;

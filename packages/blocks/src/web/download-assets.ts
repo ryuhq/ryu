@@ -3,7 +3,7 @@
  *
  * Kept free of JSX and `@ryu/ui` imports on purpose: this is the part with real
  * logic (which file a given machine should get), so it has to be unit-testable
- * without a React or design-system resolver — a pure module.
+ * without a React or design-system resolver, a pure module.
  * The presentational `download.tsx` re-exports everything here; OS/arch
  * detection lives in `download-platform.ts` and is re-exported from here.
  */
@@ -145,7 +145,7 @@ export function findCoreReleaseWithAsset(
  * and sorts *before* `Ryu_0.1.1_x64-setup.exe`, so the Windows download on the
  * marketing site handed people the Island installer.
  *
- * This is not a Windows special-case — Linux x64's `/amd64\.deb$/i` matches
+ * This is not a Windows special-case, Linux x64's `/amd64\.deb$/i` matches
  * `ryu-island-linux-amd64.deb` too, and only escapes the same fate because the
  * AppImage pattern happens to be tried first. `ryu-browser-<os>-<arch>` assets
  * are already planned in `.github/workflows/release.yml`, so exclude the whole
@@ -220,7 +220,7 @@ export function findReleaseAsset(
  * Newest release that actually CARRIES the asset for this platform/arch.
  *
  * A GitHub release exists the moment it is tagged, but its binaries are uploaded
- * by a build that can take many minutes — so "latest release" is routinely a
+ * by a build that can take many minutes, so "latest release" is routinely a
  * release with no desktop assets yet, and linking to it hands the user a dead
  * download. Walk newest-to-oldest and return the first release that really has
  * the file, so a still-building version transparently falls back to the last
@@ -246,7 +246,7 @@ export function findReleaseWithAsset(
 /**
  * What a download row can actually offer right now.
  *
- * The four cases are genuinely different and must not be collapsed — conflating
+ * The four cases are genuinely different and must not be collapsed, conflating
  * "we don't ship this" with "we haven't loaded the release list" is what turns a
  * transient GitHub blip into a download page with nothing on it:
  *
@@ -254,7 +254,7 @@ export function findReleaseWithAsset(
  *               comes from, which during a release window is NOT the newest tag.
  * - `building`  the newest release is tagged but this build hasn't been uploaded
  *               yet, and no older release has it either. Nothing to link at, but
- *               it is coming — say so instead of "not available".
+ *               it is coming, say so instead of "not available".
  * - `unavailable` searched every release we hold and none ships this target.
  * - `unknown`   we could not read the release list at all. Never disable on
  *               this: link out to the releases page so the visitor can still
@@ -303,7 +303,7 @@ export function resolveDownloadState(
 		};
 	}
 	// Nothing anywhere carries this target. Only call that "building" when NO
-	// release we hold has shipped any desktop asset — then the builds genuinely
+	// release we hold has shipped any desktop asset, then the builds genuinely
 	// have not landed yet and every platform is equally missing.
 	//
 	// Gating on the newest release alone would be wrong: Windows ARM and Linux
@@ -338,8 +338,8 @@ export function getAssetUrl(
  * `nightly` and `canary` are rolling prerelease tags that are re-cut constantly,
  * so either can be the newest entry the API returns. Left in the main list, the
  * menu labels the download "nightly" and the download page lists rolling tags
- * under "Previous releases". They are still fetched — the Developers section
- * offers them deliberately — just never treated as the stable release.
+ * under "Previous releases". They are still fetched, the Developers section
+ * offers them deliberately, just never treated as the stable release.
  */
 export function isStableRelease(release: Release): boolean {
 	return !(release.draft || release.prerelease);
@@ -380,11 +380,11 @@ export function findChannelRelease(
  * Fetch releases from GitHub API with retry logic.
  * Handles rate limiting and network errors with exponential backoff.
  *
- * Returns every non-draft release, prereleases included — the caller decides
+ * Returns every non-draft release, prereleases included, the caller decides
  * which list it wants (`stableReleases` for the download rows,
  * `findChannelRelease` for the nightly/canary channels).
  *
- * Prefer `loadReleases()` from UI code — it shares one request across every
+ * Prefer `loadReleases()` from UI code, it shares one request across every
  * download menu on the page.
  */
 export async function fetchReleasesWithRetry(
@@ -424,8 +424,8 @@ export const RELEASES_ROUTE = "/api/releases";
 
 /**
  * Ask the page's own origin for the trimmed releases list. `null` means "not
- * answered here" — another origin without the route (desktop, storyboard, the
- * Vite proof harness), an SPA fallback page, or the route failing upstream — and
+ * answered here", another origin without the route (desktop, storyboard, the
+ * Vite proof harness), an SPA fallback page, or the route failing upstream, and
  * the caller then asks GitHub directly, exactly as before the route existed.
  */
 async function fetchSiteReleases(): Promise<Release[] | null> {
@@ -456,7 +456,7 @@ let releasesPromise: Promise<Release[]> | null = null;
  * Shared releases fetch for every download surface on the page.
  *
  * A marketing page mounts `DownloadMenu` several times (hero, CTA band,
- * sections, story) and each one used to fire its own request on mount — whether
+ * sections, story) and each one used to fire its own request on mount, whether
  * or not the menu was ever opened. Unauthenticated GitHub allows 60 requests an
  * hour per IP; past that every row silently degrades to the releases page,
  * which looks exactly like the menu being broken. One in-flight promise, cached

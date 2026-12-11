@@ -3,7 +3,7 @@
 // Backs the Integrations Store tab. Same TanStack Query shape as the other
 // catalogs: the brand list paginates server-side via Core's offset `next_cursor`
 // (useInfiniteQuery), the search box is debounced, and Core owns every filter
-// decision. There is no install/enable here — a brand is a front door, not an
+// decision. There is no install/enable here, a brand is a front door, not an
 // installable unit; lifecycle lives in the related Skills/MCP/Plugins a brand
 // points at.
 

@@ -223,7 +223,7 @@ function lastAuthor(item: InboxItem): string {
 	return item.leadAgent?.name ?? item.actorLabel;
 }
 
-/** "Updated Tue, Oct 13, 4:05 PM" — the absolute time the list abbreviates. */
+/** "Updated Tue, Oct 13, 4:05 PM", the absolute time the list abbreviates. */
 function fullDate(iso: string): string {
 	const date = new Date(iso);
 	if (Number.isNaN(date.getTime())) {
@@ -275,7 +275,7 @@ function AgentChips({ item }: { item: InboxItem }) {
 
 /**
  * Reading pane while nothing is open: the keyboard cursor's thread, previewed
- * the way a mail client's reading pane shows a message — subject, who and
+ * the way a mail client's reading pane shows a message, subject, who and
  * when, the latest message in full, one way in, and the thread's details.
  * It follows J/K, so triage reads like flipping through mail.
  */

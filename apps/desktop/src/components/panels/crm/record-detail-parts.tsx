@@ -113,7 +113,7 @@ export function TimelineEntry({
 
 /** Search the target object and link a record.
  *
- * Its own component so each relation group keeps its own query state — one shared
+ * Its own component so each relation group keeps its own query state, one shared
  * search box across every group would make typing in "People" filter "Deals" too.
  * Debounced, and it queries the SERVER rather than filtering a preloaded list,
  * because the target object can be arbitrarily large.

@@ -87,7 +87,7 @@ export function VaultTokenRolesPanel({ target }: { target: ApiTarget }) {
 						No token roles yet.
 					</p>
 				) : (
-					<ul className="divide-y">
+					<ul className="flex flex-col py-1.5">
 						{roles.map((role) => (
 							<VaultListRow
 								actions={
@@ -117,10 +117,10 @@ export function VaultTokenRolesPanel({ target }: { target: ApiTarget }) {
 									<>
 										<span className="font-medium">{role.name}</span>
 										{role.orphan ? (
-											<Badge variant="outline">Orphan</Badge>
+											<Badge variant="secondary">Orphan</Badge>
 										) : null}
 										{role.renewable === false ? (
-											<Badge variant="outline">Not renewable</Badge>
+											<Badge variant="secondary">Not renewable</Badge>
 										) : null}
 									</>
 								}

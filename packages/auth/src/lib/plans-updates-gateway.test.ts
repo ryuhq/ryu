@@ -49,7 +49,7 @@ describe("updatesWindowEndMs — the lifetime updates window", () => {
 
 	it("ignores a non-finite bonus-year count rather than minting a NaN date", () => {
 		// A NaN here would become `new Date(NaN).toISOString()` upstream, which
-		// THROWS — so the guard degrades to "no bonus", never to a broken window.
+		// THROWS, so the guard degrades to "no bonus", never to a broken window.
 		expect(updatesWindowEndMs([FIRST_BUY], Number.NaN)).toBe(
 			Date.UTC(2027, 0, 1)
 		);
@@ -160,7 +160,7 @@ describe("decideUpdateEligibility — which builds a lifetime owner may install"
 
 	it("reports windowLapsed without withholding a release from inside the window", () => {
 		// The case that must keep working: a lapsed owner still receives EVERY
-		// build their window covers — the lapse only drives the renew prompt.
+		// build their window covers, the lapse only drives the renew prompt.
 		const v = decideUpdateEligibility({ ...base, nowMs: CUTOFF + 10 * DAY });
 		expect(v.eligible).toBe(true);
 		expect(v.reason).toBe("within-window");

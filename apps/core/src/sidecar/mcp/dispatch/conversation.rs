@@ -311,7 +311,7 @@ impl McpRegistry {
     // Built-in skills provider (progressive disclosure): discover + load Agent
     // Skills on demand. Allowlist-gated like the other built-ins (offered by
     // default to an unrestricted agent such as the flagship `ryu`). Returns
-    // instruction text, never executes it — a skill stays instruction text.
+    // instruction text, never executes it, a skill stays instruction text.
     pub(super) async fn dispatch_skills_tool(
         &self,
         call: Dispatch<'_>,
@@ -338,15 +338,15 @@ impl McpRegistry {
                 "error": "skills are not available on this node"
             }));
         };
-        // The calling agent's per-agent SKILL allowlist — a different list from
+        // The calling agent's per-agent SKILL allowlist, a different list from
         // the `allowlist` argument, which is the TOOL allowlist checked above.
         // Without it `skills.load` matched on the globally-enabled set, so an
         // agent could load by id a skill its allowlist kept out of the injected
         // index. Resolved here (lazily, only for a `skills.*` call) from the
         // same store the approval gate reads `approval_tools` from.
         //
-        // Fail-open to the empty list — which `enabled_for` defines as "all
-        // enabled" — on every degraded path: no agent id (workflows, monitors,
+        // Fail-open to the empty list, which `enabled_for` defines as "all
+        // enabled", on every degraded path: no agent id (workflows, monitors,
         // the approval engine), no agent store, unknown id, or a store error.
         // A skill is instruction text with no secrets, so this list scopes an
         // agent to its own skills; failing closed would silently strip skills

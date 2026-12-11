@@ -25,8 +25,8 @@ impl McpConfigFile {
     ///
     /// Per-entry rather than one `BTreeMap<String, McpServerConfig>` deserialize
     /// because the all-or-nothing shape silently deleted the user's ENTIRE server
-    /// list. The config dialect we advertise compatibility with — Claude
-    /// Desktop's — also carries *remote* entries shaped
+    /// list. The config dialect we advertise compatibility with, Claude
+    /// Desktop's, also carries *remote* entries shaped
     /// `{"type":"http","url":"https://…"}`, which have no `command` at all.
     /// Pasting a config with one of those used to make serde fail the whole map,
     /// and every caller's error arm is a `warn!` + fall through: the user's
@@ -34,7 +34,7 @@ impl McpConfigFile {
     /// was a log line nobody reads.
     ///
     /// Keep it per-entry even after the remote (`url`/`transport`/`headers`)
-    /// fields land. The invariant is not "we understand every entry" — it is that
+    /// fields land. The invariant is not "we understand every entry", it is that
     /// an entry we *cannot* understand costs the user that one entry, never the
     /// file. Collapsing this back into a single deserialize re-arms the bug for
     /// whatever the next unrecognized dialect turns out to be.

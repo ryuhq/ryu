@@ -3,7 +3,7 @@
 // Typed client for the Core ghost-recipes surface (`/api/recipes/*`): the
 // record / list / show / run / delete flow that gives Ryu's workflow system
 // ghost-os parity. A recipe is a parameterized, recorded native-desktop
-// automation — a frontier model records it once, a small model (or a workflow)
+// automation, a frontier model records it once, a small model (or a workflow)
 // replays it forever. All logic is in Core; this is a thin transport layer over
 // the shared {@link request} plumbing (base URL + bearer come from the node).
 
@@ -290,10 +290,10 @@ export interface LearnedEvent {
 	y?: number | null;
 }
 
-/** Result of stopping a recording — the captured AX-enriched action sequence. */
+/** Result of stopping a recording, the captured AX-enriched action sequence. */
 export interface RecordingStopResult {
 	/** Editable recipe draft Core scaffolds from the events. Older Core builds
-	 * omit it — fall back to {@link draftRecipeFromEvents} then. */
+	 * omit it, fall back to {@link draftRecipeFromEvents} then. */
 	draft?: Recipe;
 	event_count: number;
 	events: LearnedEvent[];

@@ -186,15 +186,15 @@ impl ScopeDefault {
 pub enum DefaultSource {
     /// The conversation's own override (`agent_controls` / composer pin).
     Session,
-    /// `project:<p>/agent:<a>` — this bot inside this project.
+    /// `project:<p>/agent:<a>`: this bot inside this project.
     ProjectAgent,
-    /// `agent:<a>` — this bot everywhere.
+    /// `agent:<a>`: this bot everywhere.
     Agent,
     /// The agent card's own bound model.
     AgentBinding,
-    /// `project:<p>` — everything in this project.
+    /// `project:<p>`: everything in this project.
     Project,
-    /// `global` — the node-wide default a user sets in Settings › Models.
+    /// `global`: the node-wide default a user sets in Settings › Models.
     Settings,
     /// The node's lane selection (Gateway › Defaults).
     Global,

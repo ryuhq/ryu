@@ -129,8 +129,8 @@ export function useChatMessagePipeline({
 	);
 
 	// What the transcript actually renders. In the merged agent view the older
-	// threads sit above the live one; everything else in this page — the context
-	// meter, "does this thread have messages", the transcript copy — deliberately
+	// threads sit above the live one; everything else in this page, the context
+	// meter, "does this thread have messages", the transcript copy, deliberately
 	// keeps reading `processedMessages`, because those messages are NOT in the
 	// model's context and do not belong to the live conversation.
 	const renderedMessages = useMemo(
@@ -368,7 +368,7 @@ export function useChatMessagePipeline({
 			),
 			teams: teams.map((t) => ({ id: t.id, name: t.name })),
 			// Only chat-triggerable workflows (a root Input node, per Core) are
-			// offered — a workflow that never reads the typed message would
+			// offered, a workflow that never reads the typed message would
 			// silently ignore it.
 			workflows: workflows
 				.filter((w) => w.chatInput)

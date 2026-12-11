@@ -5,16 +5,16 @@
 // This file is a FRAGMENT, not an ES module: Core splices it into an async IIFE
 // (apps/core/src/plugin_host/mod.rs `build_hook_program`) and it `return`s a hook
 // directive. That is why a top-level `return` is correct here, and why
-// apps-store/*/hooks is excluded from Biome — a module parser rejects it.
+// apps-store/*/hooks is excluded from Biome, a module parser rejects it.
 //
 // THE ONLY CHANNEL TO THE SIDECAR IS KV, AND THIS IS ITS CONTRACT
 //
 // The corpus lives in the `ryu-news` sidecar, and this sandbox has no HTTP and no
-// capability call — deny-by-default, by design. `host.storage` is the whole seam:
+// capability call, deny-by-default, by design. `host.storage` is the whole seam:
 // the sidecar POSTs `{method:"storage.set", args:{key, value}}` to
 // `/api/host/rpc` at the end of every poll, and this hook reads that one key. Both
 // sides omit `namespace`, which Core resolves to the literal `"default"`
-// (apps/core/src/plugin_host/bridge.rs) — they agree because neither one names it,
+// (apps/core/src/plugin_host/bridge.rs), they agree because neither one names it,
 // so do not add a namespace on one side alone.
 //
 //   key    "headlines.snapshot"
@@ -24,13 +24,13 @@
 //       "version": 1,
 //       "generated_at": "2026-08-10T09:12:00Z",  // RFC3339, UTC
 //       "ttl_secs": 5400,                        // how long this stays usable
-//       "stopwords": ["the", "and", …],          // see below — owned by the sidecar
+//       "stopwords": ["the", "and", …],          // see below, owned by the sidecar
 //       "items": [                               // ALREADY RANKED, best first
 //         {
 //           "id": "ar_3402",
 //           "title": "Regulator opens inquiry into the merger",
 //           "source": "Reuters",
-//           "url": "https://…",                  // the RAW url — what the user clicks
+//           "url": "https://…",                  // the RAW url, what the user clicks
 //           "published_at": "2026-08-10T08:55:00Z",
 //           "story_id": "st_9f2c",
 //           "source_count": 8,
@@ -53,8 +53,8 @@
 //
 // CHEAP AND SILENT IS THE POINT
 //
-// No model call, no agent, one KV read. And it returns `{kind:"none"}` — attaching
-// nothing at all — when the flag is off, when the snapshot is missing, unparseable or
+// No model call, no agent, one KV read. And it returns `{kind:"none"}`, attaching
+// nothing at all, when the flag is off, when the snapshot is missing, unparseable or
 // stale, when the message has too little content to match on, or when nothing
 // matches. A grounding hook that always injects something turns every message into a
 // news query, which is both worse answers and a user who turns the toggle off.
@@ -109,7 +109,7 @@ if (ageSecs > ttlSecs) {
 	return { kind: "none" };
 }
 
-// Floor for a snapshot written before `stopwords` shipped. Deliberately short — the
+// Floor for a snapshot written before `stopwords` shipped. Deliberately short, the
 // real list belongs to the sidecar.
 const FALLBACK_STOPWORDS = [
 	"the",
@@ -199,7 +199,7 @@ function tokenize(text) {
 }
 
 const messageTokens = tokenize(message);
-// One content word is not a question about the news — "thanks", "ok, go on" and a
+// One content word is not a question about the news, "thanks", "ok, go on" and a
 // bare filename all reduce to nothing worth matching, and matching them is exactly
 // how this feature becomes noise.
 if (messageTokens.length < 2) {
@@ -236,7 +236,7 @@ for (const item of snap.items) {
 	if (overlap < requiredOverlap) {
 		continue;
 	}
-	// Snapshot order is rank order — first match wins, no scoring here.
+	// Snapshot order is rank order, first match wins, no scoring here.
 	matched.push(item);
 	if (matched.length >= MAX_ITEMS) {
 		break;

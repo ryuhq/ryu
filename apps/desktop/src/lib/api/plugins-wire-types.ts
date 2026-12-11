@@ -82,7 +82,7 @@ export interface AppManifestWire {
 	installed_version: string | null;
 	layers?: CatalogLayer[];
 	local_only: boolean;
-	/** Required for Core — Disable/Uninstall are refused (403, no force). */
+	/** Required for Core: Disable/Uninstall are refused (403, no force). */
 	mandatory?: boolean;
 	mcp_servers?: Record<
 		string,
@@ -101,8 +101,8 @@ export interface AppManifestWire {
 	/** How finished this listing is ("alpha", "beta", …). Absent/"stable" = no badge. */
 	stability?: string | null;
 	/** True when the user has this ENABLED but Safe Mode is holding it back this
-	 *  boot. `enabled` stays the user's own choice — Safe Mode is a read mask, not
-	 *  a write — so without this the card would show "enabled" beside a panel that
+	 *  boot. `enabled` stays the user's own choice, Safe Mode is a read mask, not
+	 *  a write, so without this the card would show "enabled" beside a panel that
 	 *  is gone. Absent on a node predating Safe Mode. */
 	suppressed_by_safe_mode?: boolean;
 	/** Display-only per-surface support levels from Core. */

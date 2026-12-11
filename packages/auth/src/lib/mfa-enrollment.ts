@@ -3,7 +3,7 @@
  *
  * Every signed-in account must hold a strong second factor: an authenticator
  * app (TOTP, Better Auth's `twoFactorEnabled`) or at least one passkey. Email
- * codes do not count — they share the inbox that password resets and magic
+ * codes do not count, they share the inbox that password resets and magic
  * links already trust, so they add no independent factor.
  *
  * The decision is pure and lives here so the API context, the Better Auth

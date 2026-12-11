@@ -119,7 +119,7 @@ fn the_shipped_browser_layer_serves_the_whole_verb_set() {
     assert!(verb_by_id("browser.eval").is_none());
 
     // Every `chromium.*` target must be a runnable the app actually registers,
-    // and each declared route must exist on the sidecar — a binding pointing at a
+    // and each declared route must exist on the sidecar, a binding pointing at a
     // slug or path that is not there 404s at call time and nowhere else.
     let browser = all
         .iter()
@@ -178,7 +178,7 @@ fn the_layers_settings_app_loads_and_every_field_targets_a_real_argument() {
     // Three silent failure modes at once, none of which any other test can see:
     //
     // 1. A malformed fixture. `load_builtins()` SKIPS a manifest it cannot parse,
-    //    and every guard test iterates that same set — so a skipped manifest is
+    //    and every guard test iterates that same set, so a skipped manifest is
     //    indistinguishable from a clean pass.
     // 2. A `pref_key` typo. The key is a plain string on both sides; a mismatch
     //    means the facade reads a key nothing ever writes and the knob does

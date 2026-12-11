@@ -1,5 +1,5 @@
 // Main-process auto-update orchestration via electron-updater, plus the shared
-// `auto-updates` Core preference (read AND write — the toggle is cross-surface).
+// `auto-updates` Core preference (read AND write, the toggle is cross-surface).
 //
 // Unlike `services/appearance.ts` (read-only; the desktop owns its writes), the
 // island's Updates settings section both reads and writes this pref, so the

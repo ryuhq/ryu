@@ -1,4 +1,4 @@
-//! llmfit sidecar — hardware-aware LLM model recommendations.
+//! llmfit sidecar: hardware-aware LLM model recommendations.
 //!
 //! llmfit is a terminal tool that recommends LLM models based on your
 //! system's RAM, CPU, and GPU. It detects hardware, scores models across

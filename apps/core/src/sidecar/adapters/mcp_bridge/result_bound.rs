@@ -5,13 +5,13 @@ use super::*;
 /// meta-tool. External/registry/Composio results are untrusted (poisoned
 /// web/tool output can impersonate the transcript), so they are boundary-wrapped
 /// and stripped. The meta-tools (`tool_search`/`describe`) emit Ryu-generated
-/// JSON envelopes the desktop and the next round parse, so they are EXCLUDED —
+/// JSON envelopes the desktop and the next round parse, so they are EXCLUDED,
 /// wrapping would corrupt that discovery contract. Default-ON (opt-out via
 /// [`untrusted::set_enabled`]).
 ///
 /// **This is the ACP plane's model edge, and it is the only place the ACP tool
 /// result is neutralized.** The widget channel ([`widget_payload`]) deliberately
-/// does NOT neutralize — see that function's doc comment for the full trace. Keep
+/// does NOT neutralize, see that function's doc comment for the full trace. Keep
 /// the boundary here; do not push it back onto widget delivery. `pub(crate)` so
 /// the OpenAI-compat tool loop (`adapters/mod.rs`) folds through the SAME edge
 /// instead of growing a divergent copy.

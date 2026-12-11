@@ -1,6 +1,6 @@
 use super::*;
 
-/// A message that is ONLY a mention carries no prompt — nothing to route.
+/// A message that is ONLY a mention carries no prompt, nothing to route.
 #[test]
 fn mention_only_message_is_dropped() {
     let msg = channel_msg("<@UBOT>");
@@ -32,7 +32,7 @@ fn backoff_grows_exponentially_and_is_capped() {
     assert_eq!(backoff_for(3), Duration::from_secs(12));
     assert_eq!(backoff_for(4), Duration::from_secs(24));
     assert_eq!(backoff_for(5), Duration::from_secs(48));
-    // Capped from here on — never unbounded, never a tight loop.
+    // Capped from here on, never unbounded, never a tight loop.
     assert_eq!(backoff_for(6), RECONNECT_MAX_BACKOFF);
     assert_eq!(backoff_for(MAX_RECONNECT_ATTEMPTS), RECONNECT_MAX_BACKOFF);
     assert_eq!(backoff_for(u32::MAX), RECONNECT_MAX_BACKOFF);
@@ -51,7 +51,7 @@ fn backoff_is_never_shorter_than_the_base_and_jitter_stays_bounded() {
     }
 }
 
-/// The attempt budget is finite — that is what turns a permanent failure
+/// The attempt budget is finite, that is what turns a permanent failure
 /// (an app token without `connections:write`) into a reported error instead
 /// of an infinite retry loop.
 #[test]
@@ -131,7 +131,7 @@ fn mrkdwn_leaves_a_channel_reference_alone() {
 #[test]
 fn mrkdwn_maps_block_constructs_slack_lacks() {
     assert_eq!(to_mrkdwn("## Results"), "*Results*");
-    // Emphasis inside a heading is dropped, not nested — Slack cannot render
+    // Emphasis inside a heading is dropped, not nested, Slack cannot render
     // nested asterisks.
     assert_eq!(to_mrkdwn("# A **bold** title"), "*A bold title*");
     assert_eq!(to_mrkdwn("- one\n  - two"), "• one\n  • two");

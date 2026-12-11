@@ -3,8 +3,8 @@
 // Core owns the meeting brain; this wires the renderer to it. start/finalize are
 // invoke/return; meeting events from Core's SSE stream are pushed to the live
 // renderer on `IPC.meetings.event`. Auto-detection prompts (`detected` events)
-// are consent-gated — they only reach the renderer when the proactive grant is
-// in place, mirroring the suggestion engine — while events that respond to a
+// are consent-gated, they only reach the renderer when the proactive grant is
+// in place, mirroring the suggestion engine, while events that respond to a
 // user's own action (started/status/finalized) always pass through.
 
 import { type BrowserWindow, ipcMain } from "electron";
@@ -49,7 +49,7 @@ export function registerMeetingsIpc(
 
 	const controller = new AbortController();
 	subscribeMeetingEvents((event: IslandMeetingEvent) => {
-		// A `detected` prompt is proactive — gate it on consent. Everything else
+		// A `detected` prompt is proactive, gate it on consent. Everything else
 		// responds to the user's own start/stop, so it always passes through.
 		if (event.type === "detected" && !shouldRunEngine()) {
 			return;

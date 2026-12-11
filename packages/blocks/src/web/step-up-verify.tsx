@@ -102,7 +102,7 @@ export default function StepUpVerify({
 				/>
 			) : freeText ? (
 				// A backup code is mixed-case and hyphenated (`xxxxx-xxxxx`), and the
-				// slot grid normalizes to upper-case alphanumerics — it would quietly
+				// slot grid normalizes to upper-case alphanumerics, it would quietly
 				// mangle every one of them. Same reason the sign-in 2FA page keeps
 				// backup codes on a plain field.
 				<Field data-invalid={Boolean(error)}>

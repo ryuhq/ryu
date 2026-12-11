@@ -27,10 +27,8 @@ export const renderComposerSettingsRow =
 				<span className="flex w-full items-center gap-2.5">
 					{deco && (
 						<HugeiconsIcon
-							className={cn("shrink-0", deco.className)}
+							className={cn("size-4 shrink-0", deco.className)}
 							icon={deco.icon}
-							size={16}
-							strokeWidth={2}
 						/>
 					)}
 					<span className={cn("flex-1 truncate", deco?.className)}>
@@ -39,10 +37,8 @@ export const renderComposerSettingsRow =
 					{item.tag ? <ItemTag tag={item.tag} /> : null}
 					{isActive && (
 						<HugeiconsIcon
-							className="shrink-0 text-muted-foreground"
+							className="shrink-0 text-muted-foreground size-4"
 							icon={Tick02Icon}
-							size={16}
-							strokeWidth={2}
 						/>
 					)}
 				</span>

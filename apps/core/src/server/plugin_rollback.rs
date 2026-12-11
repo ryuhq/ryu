@@ -127,7 +127,7 @@ pub(super) async fn discard(plugin_id: &str) {
     }
 }
 
-/// `POST /api/plugins/:id/rollback` — restore the version the last update
+/// `POST /api/plugins/:id/rollback`: restore the version the last update
 /// replaced.
 #[utoipa::path(
     post,

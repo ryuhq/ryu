@@ -57,6 +57,8 @@
   "Form unpublished. Its public link no longer accepts responses.": "양식 게시가 취소되었습니다. 공개 링크에서 더 이상 응답을 받지 않습니다.",
   "Forms": "양식",
   "Forms could not connect": "양식을 연결할 수 없습니다",
+  "Forms could not finish that request. Try again.": "양식에서 요청을 완료하지 못했습니다. 다시 시도하세요.",
+  "Forms isn't running right now. Try again in a moment.": "양식이 현재 실행되고 있지 않습니다. 잠시 후 다시 시도하세요.",
   "Helper text": "도움말 텍스트",
   "Insert a question": "질문 삽입",
   "Insert anything": "무엇이든 삽입",

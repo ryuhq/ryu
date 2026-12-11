@@ -3,14 +3,14 @@ import type {
 	VideoGenerationPartData,
 } from "@ryu/blocks/desktop/agent-elements/message-list.tsx";
 // Standalone browser story for the INLINE MEDIA GENERATION surfaces in the real
-// transcript — `data-image-generation` and `data-video-generation` parts, drawn
+// transcript, `data-image-generation` and `data-video-generation` parts, drawn
 // by `AssistantGeneratedImage` / `AssistantGeneratedVideo` in
 // `packages/blocks/src/desktop/agent-elements/message-list.tsx` on top of
 // `@ryu/ui/components/motion/{image,video}-generation.tsx`.
 //
 // Why this exists: until now video had no generation component at all (it fell
 // through to a "Download attachment (video/mp4)" anchor), and NEITHER media type
-// had a retry — a failed generation was a dead end on screen. Both halves are
+// had a retry, a failed generation was a dead end on screen. Both halves are
 // only observable through the transcript, because the retry affordance is
 // rendered by the component but WIRED by the surface: the part carries the
 // prompt, MessageList turns it into a call, and the producer re-runs the
@@ -24,7 +24,7 @@ import type {
 //     rather than the download-link fallback.
 //
 // The story stands in for Core: `onRetryGeneration` flips the named message to
-// `generating`, then settles it `complete` a beat later — the exact shape
+// `generating`, then settles it `complete` a beat later, the exact shape
 // ChatPage's `runVideoGeneration` / `runImageGeneration` produce. The settled
 // clip URL is a stub: the harness ships no encoder, so nothing here decodes, and
 // the spec asserts the state machine and the rendered element, never playback.
@@ -100,7 +100,7 @@ function Story() {
 	const [retries, setRetries] = useState(0);
 
 	// The stand-in producer. Mirrors ChatPage: rewrite the SAME assistant message
-	// in place — back to the in-flight frame first, then settled — with no second
+	// in place (back to the in-flight frame first, then settled) with no second
 	// user echo and no new bubble.
 	const handleRetryGeneration = useCallback(
 		(messageId: string, kind: "image" | "video", prompt: string) => {

@@ -35,7 +35,7 @@ export function FeatureStep({
 						})}
 					</p>
 				) : null}
-				<p className="font-semibold text-sm">{currentFeature.name}</p>
+				<p className="font-medium text-sm">{currentFeature.name}</p>
 				<p className="text-pretty text-muted-foreground text-sm">
 					{currentFeature.description}
 				</p>

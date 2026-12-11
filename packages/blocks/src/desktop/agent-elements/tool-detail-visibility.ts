@@ -2,22 +2,22 @@ import {
 	isNativeObjectLike,
 	isNativeText,
 } from "@ryu/ui/lib/native-primitive-observation.ts";
-// What the transcript still renders at Detail level "None" — the rung of the
+// What the transcript still renders at Detail level "None", the rung of the
 // ladder that shows no tool calls and no file edits at all, leaving a pure
 // messaging view. See `ChatDisplayPrefs.hideToolDetail` for the product rules.
 //
 // Pure (no React; shared native scalar observations only) so `bun test` can cover it, for the same reason as
 // planning-visibility.ts: this predicate does not merely decide how a row looks,
 // it decides whether a TURN renders at all. Getting it wrong has a specific and
-// ugly failure mode — a turn kept because this said "has content" that then
+// ugly failure mode, a turn kept because this said "has content" that then
 // renders nothing leaves an EMPTY `MessageScrollerItem` in the transcript, which
 // still occupies a scroll slot and still carries a content-visibility
 // placeholder. A blank gap between two messages reads as a rendering bug, which
 // is exactly what None is supposed to remove.
 //
 // So the same module answers both questions with one set of rules:
-//   • per part — `isHiddenAtNoDetail`, used by the message list's render loop;
-//   • per message — `hasVisibleContentAtNoDetail`, used to drop turns and to
+//   • per part: `isHiddenAtNoDetail`, used by the message list's render loop;
+//   • per message, `hasVisibleContentAtNoDetail`, used to drop turns and to
 //     decide whether the live "Thinking" row still belongs.
 // Keep them in step with the render loop in `message-list.tsx`
 // (`AssistantParts`): everything it can draw for a NON-tool part is listed in
@@ -26,12 +26,13 @@ import {
 // One thing this module deliberately cannot see: the `_interrupted` flag. It is
 // stamped on the MESSAGE, not into `parts`, so an interrupted turn is counted as
 // visible by the caller (`isInterruptedMessage` in message-list.tsx) rather than
-// here. That split is the point — turn status is not part content.
+// here. That split is the point, turn status is not part content.
 
 import { z } from "zod";
 import { isConfirmCardPart } from "./confirm/confirm-card-model.ts";
 import { consentRequestKind } from "./tools/consent-tool.ts";
 import { isFeedbackDraftPart } from "./tools/feedback-tool.ts";
+import { isShoppingShortlistPart } from "./tools/shopping-tool.ts";
 import { hasTurnEndCards } from "./turn-end-cards.ts";
 import { nativeSdkSchemaAdmits } from "./utils/native-sdk-admission.ts";
 import type { NativeSdkValue } from "./utils/native-sdk-observation.ts";
@@ -61,7 +62,7 @@ function isRecord(value: NativeSdkValue): value is VisibilityPartObservation {
  * Any part the transcript draws as a TOOL row: an AI SDK v5 `tool-<Name>` part,
  * a `dynamic-tool` part (ACP bridges and MCP servers arrive this way), or the
  * `data-tool-widget-available` part carrying the live app widget minted for a
- * completed tool call. The widget is tool detail too — it exists only because a
+ * completed tool call. The widget is tool detail too, it exists only because a
  * tool ran.
  */
 export function isToolLikePart(part: NativeSdkValue): boolean {
@@ -94,8 +95,8 @@ export function isFailedToolPart(part: NativeSdkValue): boolean {
 	return isNativeText(part.errorText) && part.errorText.trim().length > 0;
 }
 
-/** A card that asks the user something (a consent request or a feedback
- *  draft), typed or carried by a `dynamic-tool` name. */
+/** A card that asks the user something (a consent request, a feedback draft
+ *  or a shopping shortlist), typed or carried by a `dynamic-tool` name. */
 function isConsentPart(part: NativeSdkValue): boolean {
 	if (!(isRecord(part) && isNativeText(part.type))) {
 		return false;
@@ -103,7 +104,8 @@ function isConsentPart(part: NativeSdkValue): boolean {
 	const toolName = isNativeText(part.toolName) ? part.toolName : undefined;
 	return (
 		consentRequestKind(part.type, toolName) !== null ||
-		isFeedbackDraftPart(part.type, toolName)
+		isFeedbackDraftPart(part.type, toolName) ||
+		isShoppingShortlistPart(part.type, toolName)
 	);
 }
 
@@ -112,11 +114,12 @@ function isConsentPart(part: NativeSdkValue): boolean {
  *
  * Every tool part except a failed one. `tool-TaskOutput` is hidden even when it
  * failed, because the render loop drops it unconditionally at every level (its
- * content belongs to the parent Task row) — counting it as visible here would
+ * content belongs to the parent Task row), counting it as visible here would
  * produce exactly the empty turn this module exists to prevent.
  *
- * Consent requests (`consent.connect_app` / `consent.install_plugin`) and the
- * feedback draft (`feedback.draft`) always show: they are a question to the
+ * Consent requests (`consent.connect_app` / `consent.install_plugin`), the
+ * feedback draft (`feedback.draft`) and the shopping shortlist
+ * (`shopping.shortlist`) always show: they are a question to the
  * user, not tool detail, and the agent is waiting on the answer.
  */
 export function isHiddenAtNoDetail(part: NativeSdkValue): boolean {

@@ -3,7 +3,7 @@ import { channelOf } from "@ryuhq/core-client/node-compat.ts";
 import { isRyuStandaloneApp, STANDALONE_APP_ID } from "@/src/lib/product.ts";
 import { PLAYGROUND_BUILD, playgroundCoreUrl } from "./playground.ts";
 
-/** Default Core base URL — swappable via `VITE_CORE_URL` at build time. The
+/** Default Core base URL, swappable via `VITE_CORE_URL` at build time. The
  *  Codespaces playground build uses the page's own origin instead (see
  *  `./playground.ts`); every other build ignores that branch. */
 const configuredCoreUrl =

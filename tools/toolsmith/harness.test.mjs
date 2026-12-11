@@ -6,7 +6,7 @@
 // "certified".
 //
 // The static scan is tested separately in `purity.test.mjs`, and the manifest-seat
-// checks in `manifest.test.mjs` — one test file per module, beside the module.
+// checks in `manifest.test.mjs`, one test file per module, beside the module.
 
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -186,7 +186,7 @@ test("a turn hook with no ctx fixture still gets an object, not undefined", asyn
 
 test("runCase fails a body whose two runs disagree", async () => {
 	// Every ambient nondeterminism source a body could reach is shadowed, and the
-	// stubs are rebuilt per run — so the only way to make a body observably flaky
+	// stubs are rebuilt per run, so the only way to make a body observably flaky
 	// is from OUTSIDE, through the fixture. A getter on `input` is evaluated once
 	// per `structuredClone`, i.e. once per run, which is exactly the "same call,
 	// different answer" the double-execution check exists to catch.

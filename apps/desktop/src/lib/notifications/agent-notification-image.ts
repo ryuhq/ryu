@@ -223,7 +223,7 @@ function cacheKey(plan: AvatarPlan): string {
  * Render a sender's avatar as a circular PNG data URL for an OS notification,
  * or `null` when no canvas is available. A remote image that fails to load or
  * taints the canvas degrades to the monogram, so a notification never waits
- * on — or loses — its picture because of the network.
+ * on (or loses) its picture because of the network.
  */
 export function agentNotificationImage(
 	sender: NotificationSender

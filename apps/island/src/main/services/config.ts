@@ -1,10 +1,10 @@
 // Main-process configuration for the Core and Shadow service clients.
 //
 // Core (:7980) defaults to the local sidecar but is user-repointable at a remote
-// node — compute is swappable across nodes. Shadow (:3030) is NOT: it captures
+// node, compute is swappable across nodes. Shadow (:3030) is NOT: it captures
 // THIS physical machine's screen/input/OCR, so it is permanently pinned to the
 // local sidecar. Any persisted or patched `shadowBaseUrl` is ignored (see
-// `normalize` / `saveSettings`) — repointing it would surface a remote/headless
+// `normalize` / `saveSettings`), repointing it would surface a remote/headless
 // box's activity in your companion as if it were yours. An optional bearer token
 // (Core's `RYU_TOKEN`) is attached to every Core request when present. Settings
 // persist as JSON under Electron's `userData` directory.
@@ -214,7 +214,7 @@ function normalize(
 	// `resolveLocalNodeToken` is the last resort, after an explicitly configured
 	// token and an inherited `RYU_TOKEN`. Core authenticates its local API by
 	// default now, and the island is its own Electron process rather than a child
-	// of Core — so without the file fallback it inherits nothing and every Core
+	// of Core, so without the file fallback it inherits nothing and every Core
 	// call 401s.
 	//
 	// The resolved base URL is passed so the MINTED token can only be sent to a
@@ -381,8 +381,8 @@ export function saveSettings(patch: IslandSettingsPatch): IslandSettings {
  *
  * `X-Ryu-Surface` identifies this client as the island so Core can filter plugin
  * listings and contributions to the ones that declare island support. Without it
- * Core sees an unknown caller and — correctly, since an unknown caller must never
- * be filtered to nothing — returns the UNFILTERED set, so the island was showing
+ * Core sees an unknown caller and, correctly, since an unknown caller must never
+ * be filtered to nothing, returns the UNFILTERED set, so the island was showing
  * plugins that explicitly do not support it. Mirrors the desktop's
  * `identityHeaders()` and the mobile/cli/web clients. */
 interface CoreRequestHeaders {
@@ -467,7 +467,7 @@ export function shadowApiToken(): string | null {
 			return cachedShadowToken;
 		}
 	} catch {
-		// Unreadable token file — the client sends nothing and degrades.
+		// Unreadable token file: the client sends nothing and degrades.
 	}
 	return null;
 }

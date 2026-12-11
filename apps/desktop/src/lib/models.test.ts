@@ -2,8 +2,8 @@
 //
 // Tests for the composer model picker's resolution: which model list an agent
 // shows, and the per-agent "last picked" persistence. `modelsForAgent` has a
-// precedence ladder — Core-served catalog > bundled offline fallback > the
-// agent's own bound model > a generic "Auto" — and the engine is resolved from
+// precedence ladder, Core-served catalog > bundled offline fallback > the
+// agent's own bound model > a generic "Auto", and the engine is resolved from
 // the id ("acp:claude" → "claude") or the agent row. A wrong branch here shows
 // the user the wrong models for their engine.
 //
@@ -15,8 +15,8 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator";
 // `isRegistered` is the registrator's OWN state, and it is the only thing
 // `register()` actually checks before throwing. The previous guard tested
 // `globalThis.window`, which is a different question: bun runs every file in this
-// package in ONE process, so the registrator module — and its private
-// `#registered` flag — is shared across files while `globalThis.window` is not a
+// package in ONE process, so the registrator module, and its private
+// `#registered` flag, is shared across files while `globalThis.window` is not a
 // reliable proxy for it. The result was "Happy DOM has already been globally
 // registered" thrown from whichever file happened to be evaluated second,
 // failing 25 tests across 9 files that all pass individually.

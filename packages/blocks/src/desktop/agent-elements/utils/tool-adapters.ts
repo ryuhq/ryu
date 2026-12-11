@@ -171,7 +171,7 @@ export function mapToolInvocationToStep(
 				step.bashOutput = result;
 				step.bashSuccess = true;
 			} else if (isNativeObjectLike(result)) {
-				// Flatten output — may be a plain string, or an ACP array of content blocks.
+				// Output may be a plain string or an ACP array of content blocks.
 				const rawOutput = result?.output ?? result?.stdout;
 				const stdout = isNativeText(rawOutput)
 					? rawOutput

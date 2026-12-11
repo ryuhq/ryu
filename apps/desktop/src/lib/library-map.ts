@@ -103,7 +103,7 @@ function fromPair(value: CoordinateInput): LngLat | null {
 	return validPoint(finiteNumber(parsed.data[1]), finiteNumber(parsed.data[0]));
 }
 
-/** `"lat,lng"` — the order people type into a location field. */
+/** `"lat,lng"`: the order people type into a location field. */
 function fromString(value: CoordinateInput): LngLat | null {
 	const parsed = z.string().safeParse(value);
 	if (!parsed.success) {

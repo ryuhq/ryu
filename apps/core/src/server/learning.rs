@@ -8,7 +8,7 @@
 //!
 //! These handlers stay IN CORE (rather than the crate's own `api::routes`) because
 //! two checks are kernel-owned: the per-conversation read ACL on
-//! `/api/learn/synthesize` (a client-supplied conversation is distilled — a READ)
+//! `/api/learn/synthesize` (a client-supplied conversation is distilled, a READ)
 //! and the Learning-App enable gate on the whole surface (`learning_routes`).
 
 use axum::{
@@ -22,7 +22,7 @@ use crate::learning::learning_ctx_for_caller;
 
 use super::ServerState;
 
-/// `GET /api/learn/config` — resolved, secret-free learning config.
+/// `GET /api/learn/config`: resolved, secret-free learning config.
 #[utoipa::path(
     get,
     path = "/api/learn/config",
@@ -41,7 +41,7 @@ pub async fn config(
     Json(ryu_learning::resolve_config(&*ctx.host).await).into_response()
 }
 
-/// `GET /api/experience/list` — most-recent captured turns (cap 200).
+/// `GET /api/experience/list`: most-recent captured turns (cap 200).
 #[utoipa::path(
     get,
     path = "/api/experience/list",
@@ -92,7 +92,7 @@ pub async fn list(
     }
 }
 
-/// `POST /api/learn/sweep` — capture new turns from the conversation store.
+/// `POST /api/learn/sweep`: capture new turns from the conversation store.
 #[utoipa::path(
     post,
     path = "/api/learn/sweep",
@@ -114,7 +114,7 @@ pub async fn sweep(
     }
 }
 
-/// `POST /api/learn/score` — PRM-score unscored samples (cap 256/call).
+/// `POST /api/learn/score`: PRM-score unscored samples (cap 256/call).
 #[utoipa::path(
     post,
     path = "/api/learn/score",
@@ -136,7 +136,7 @@ pub async fn score(
     }
 }
 
-/// `POST /api/learn/synthesize` — distill a skill from a conversation and propose
+/// `POST /api/learn/synthesize`: distill a skill from a conversation and propose
 /// it in the approval inbox (direct activation only when the approval gate is
 /// off). Body: `{ "conversation_id": "...", "force": false }`. `force` is set
 /// only by a deliberate per-conversation user action; without it the call is a
@@ -189,7 +189,7 @@ pub async fn synthesize(
     }
 }
 
-/// `POST /api/learn/cycle` — sweep + score + assemble the reward-filtered SFT
+/// `POST /api/learn/cycle`: sweep + score + assemble the reward-filtered SFT
 /// dataset. Dry run by default; `{ "execute": true }` dispatches the fine-tune.
 #[utoipa::path(
     post,
@@ -227,7 +227,7 @@ pub async fn cycle(
     }
 }
 
-/// `POST /api/learn/merge` — merge a completed learning adapter into a
+/// `POST /api/learn/merge`: merge a completed learning adapter into a
 /// registered model artifact. Serving activation remains an explicit Core model
 /// switch. Body: `{ "adapter_name": "..." }` (or `adapter_path`).
 #[utoipa::path(
@@ -253,7 +253,7 @@ pub async fn merge(
     }
 }
 
-/// `POST /api/learn/exclude` — per-conversation opt-out. Body:
+/// `POST /api/learn/exclude`: per-conversation opt-out. Body:
 /// `{ "conversation_id": "...", "excluded": true }`. Sets the pref AND flips any
 /// already-buffered rows so an excluded chat is dropped from training retroactively.
 #[utoipa::path(
@@ -282,7 +282,7 @@ pub async fn exclude(
     if let Err(resp) = super::require_conversation_read_by_id(&state, &caller, cid).await {
         return resp;
     }
-    // Flip already-buffered rows FIRST and surface any failure — the retroactive
+    // Flip already-buffered rows FIRST and surface any failure, the retroactive
     // training-exclusion guarantee depends on this UPDATE, so a swallowed error
     // (e.g. a busy WAL) must not be reported as success. Only persist the pref
     // once the rows are consistent.
@@ -298,7 +298,7 @@ pub async fn exclude(
         .into_response()
 }
 
-/// `GET /api/learn/exclude/:conversation_id` — read one conversation's
+/// `GET /api/learn/exclude/:conversation_id`: read one conversation's
 /// exclusion state for the sidebar toggle. The same conversation read ACL used
 /// by synthesis applies because the id is a client-supplied resource selector.
 #[utoipa::path(

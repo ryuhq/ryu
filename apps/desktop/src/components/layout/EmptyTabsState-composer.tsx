@@ -35,7 +35,7 @@ import {
 import { useCreateAgentDialog } from "@/src/store/useCreateAgentDialog.ts";
 
 /**
- * The real chat composer, surfaced on the launchpad — literally the same composer
+ * The real chat composer, surfaced on the launchpad, literally the same composer
  * the Ask Ryu dock and the builder panes render, built by the one shared
  * `useComposerSlot`: agent/model/thinking pickers, the "+" dropdown, staged image
  * attachments, live voice input (STT), and voice mode. It used to re-wire those
@@ -57,7 +57,7 @@ export function LaunchpadComposer() {
 	const pluginContributions = usePluginContributions();
 
 	// The launchpad is always a BRAND NEW chat, so it runs the same seed chain a
-	// fresh ChatPage does — minus the conversation link, which does not exist yet.
+	// fresh ChatPage does, minus the conversation link, which does not exist yet.
 	// The pick rides `initialAgent` into the tab it opens, so whatever resolves
 	// here is what that chat starts on.
 	const [agentId, setAgentId] = useState<string | null>(() =>
@@ -71,7 +71,7 @@ export function LaunchpadComposer() {
 	);
 
 	// Last link in the chain: the node-wide default (`default-agent-selection`).
-	// Async, so it fills a hole rather than seeding — see `shouldAdoptNodeDefault`.
+	// Async, so it fills a hole rather than seeding, see `shouldAdoptNodeDefault`.
 	const nodeDefaultAgentId = useNodeDefaultAgentId();
 	useEffect(() => {
 		if (shouldAdoptNodeDefault(agentIdRef.current, nodeDefaultAgentId)) {
@@ -79,7 +79,7 @@ export function LaunchpadComposer() {
 			setSelectedModel(getAgentModel(nodeDefaultAgentId));
 		}
 	}, [nodeDefaultAgentId]);
-	// Temporary chat, picked BEFORE the thread exists — the launchpad is the
+	// Temporary chat, picked BEFORE the thread exists, the launchpad is the
 	// new-chat surface, which is the only place ChatPage offers the toggle too. It
 	// rides the tab seed so the spawned chat opens already unsaved.
 	const [ghost, setGhost] = useState(false);
@@ -151,7 +151,7 @@ export function LaunchpadComposer() {
 	);
 
 	// The launchpad owns its agent/model pick (persisted to localStorage) but
-	// nothing else — those five bindings are all the shared composer needs.
+	// nothing else, those five bindings are all the shared composer needs.
 	const runtime = useMemo(
 		() => ({
 			agentId,

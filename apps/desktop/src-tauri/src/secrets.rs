@@ -1,4 +1,4 @@
-// BYOK provider-key vault — one secret round-trip via the native OS credential store.
+// BYOK provider-key vault: one secret round-trip via the native OS credential store.
 //
 // Plugin chosen: keyring v3 crate (not a Tauri plugin) with platform-specific backends.
 // Backends: Windows Credential Manager, macOS Keychain, and Linux Secret Service.
@@ -14,7 +14,7 @@
 // Blockers / caveats for the full vault:
 //   - keyring v4 requires a newer compiler than the repository pin, so v3 remains required.
 //   - No per-key metadata (description, created-at) without a separate store entry.
-//   - No cross-device sync — keys stay on this machine.  Cloud sync is a future concern.
+//   - No cross-device sync: keys stay on this machine.  Cloud sync is a future concern.
 
 use keyring::Entry;
 use tauri::Emitter as _;
@@ -62,7 +62,7 @@ pub async fn set_provider_key(provider: String, key: String) -> Result<(), Strin
 }
 
 /// Read back a previously stored provider key.  Returns `None` when no key has been stored
-/// for this provider (not an error — callers must guard against missing values).
+/// for this provider (not an error, callers must guard against missing values).
 #[tauri::command]
 pub async fn get_provider_key(provider: String) -> Result<Option<String>, String> {
     tokio::task::spawn_blocking(move || {
@@ -73,7 +73,7 @@ pub async fn get_provider_key(provider: String) -> Result<Option<String>, String
     .map_err(|error| error.to_string())?
 }
 
-/// Delete a stored provider key.  Idempotent — deleting a non-existent entry is not an error.
+/// Delete a stored provider key.  Idempotent, deleting a non-existent entry is not an error.
 #[tauri::command]
 pub async fn delete_provider_key(provider: String) -> Result<(), String> {
     tokio::task::spawn_blocking(move || {

@@ -1,4 +1,4 @@
-//! llmfit downloader — installs via `cargo install llmfit`.
+//! llmfit downloader: installs via `cargo install llmfit`.
 
 use std::path::PathBuf;
 
@@ -83,7 +83,7 @@ impl LlmFitDownloader {
             );
         }
 
-        // cargo install puts binaries in ~/.cargo/bin/ — copy to ~/.ryu/bin/.
+        // cargo install puts binaries in ~/.cargo/bin/, copy to ~/.ryu/bin/.
         let cargo_bin = dirs::home_dir()
             .unwrap_or_else(|| PathBuf::from("."))
             .join(".cargo")

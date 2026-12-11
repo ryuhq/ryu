@@ -23,7 +23,7 @@ import { nativeErrorStatusSchema } from "./plugins-catalog-response-contracts.ts
 import type { AppInfo, AppToggleResult } from "./plugins-client-types.ts";
 import { parseLifecycleError } from "./plugins-lifecycle-errors.ts";
 
-/** `POST /api/plugins/:id/install` — record the app as installed (disabled). */
+/** `POST /api/plugins/:id/install`: record the app as installed (disabled). */
 export async function installApp(
 	target: ApiTarget,
 	id: string,
@@ -127,7 +127,7 @@ export async function installStandaloneApp(
 	return installed;
 }
 
-/** `POST /api/plugins/:id/update` — reinstall an installed plugin at the newest
+/** `POST /api/plugins/:id/update`: reinstall an installed plugin at the newest
  *  manifest version from its catalog source. Used by the download center's
  *  "Available updates" section when the installed version trails the catalog. */
 export async function updateInstalledPlugin(
@@ -186,11 +186,11 @@ export async function updateInstalledPluginAtVersion(
 	return toAppRecord(json.app);
 }
 
-/** `POST /api/plugins/:id/enable` — validate grants via Gateway then enable app.
+/** `POST /api/plugins/:id/enable`: validate grants via Gateway then enable app.
  *  Any plugin listed in the manifest's `requires.apps` is auto-enabled first (in
  *  dependency order). Fails closed when the Gateway is unreachable (never silently
  *  falls back) and with a 409 {@link DependencyError} when the graph is
- *  unsatisfiable — nothing is enabled in that case. */
+ *  unsatisfiable, nothing is enabled in that case. */
 export async function enableApp(
 	target: ApiTarget,
 	id: string,
@@ -223,7 +223,7 @@ export async function enableApp(
 	};
 }
 
-/** `POST /api/plugins/:id/grants` — set an ENABLED app's approved grants to an
+/** `POST /api/plugins/:id/grants`: set an ENABLED app's approved grants to an
  *  explicit subset (per-grant revocation / restore). Escalation-guarded + Gateway-
  *  re-validated Core-side; fails closed if the Gateway is unreachable. Returns the
  *  new approved-grant set. */
@@ -250,7 +250,7 @@ export async function setPluginGrants(
 	return json.approved_grants ?? [];
 }
 
-/** `POST /api/plugins/:id/disable` — disable app and clear approved grants.
+/** `POST /api/plugins/:id/disable`: disable app and clear approved grants.
  *
  *  REFUSED with 409 + a `blocked_by_dependents` {@link DependencyError} when other
  *  ENABLED plugins depend on this one; the error names them so the UI can say
@@ -281,9 +281,9 @@ export async function disableApp(
 	};
 }
 
-/** `POST /api/plugins/:id/uninstall` — disable the plugin and remove its record.
+/** `POST /api/plugins/:id/uninstall`: disable the plugin and remove its record.
  *
- *  REFUSED with 409 when it is a built-in (`code:"built_in"` — built-ins can only
+ *  REFUSED with 409 when it is a built-in (`code:"built_in"`, built-ins can only
  *  be disabled) or has ENABLED dependents (a `blocked_by_dependents`
  *  {@link DependencyError}); pass `{ cascade: true }` to disable the whole dependent
  *  chain first, then remove. The refusal is a typed {@link AppLifecycleError}

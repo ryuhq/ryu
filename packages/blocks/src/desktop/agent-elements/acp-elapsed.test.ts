@@ -1,7 +1,7 @@
 // The regression this file exists for: an ACP turn's elapsed meter kept counting
 // on turns that had already finished. Core only seals a turn with a `done:true`
-// usage frame on the happy path — a failed turn, a Stop, or a Core restart
-// leaves `done:false` on disk — so "not done" cannot mean "still running". The
+// usage frame on the happy path, a failed turn, a Stop, or a Core restart
+// leaves `done:false` on disk, so "not done" cannot mean "still running". The
 // footer needs a second brake: whether this turn is the LIVE one.
 
 import { describe, expect, test } from "bun:test";

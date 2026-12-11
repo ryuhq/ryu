@@ -116,7 +116,7 @@ pub(in crate::server) async fn write_goal_record(
     Ok(())
 }
 
-/// `GET /api/conversations/:id/goal` — read the goal plugin's persisted state.
+/// `GET /api/conversations/:id/goal`: read the goal plugin's persisted state.
 #[utoipa::path(
     get,
     path = "/api/conversations/{id}/goal",
@@ -148,7 +148,7 @@ pub(in crate::server) struct SetGoalBody {
     pub(in crate::server) goal: String,
 }
 
-/// `PUT /api/conversations/:id/goal` — set or replace the persisted goal.
+/// `PUT /api/conversations/:id/goal`: set or replace the persisted goal.
 #[utoipa::path(
     put,
     path = "/api/conversations/{id}/goal",
@@ -197,7 +197,7 @@ pub(in crate::server) async fn set_goal_handler(
     }
 }
 
-/// `DELETE /api/conversations/:id/goal` — clear the persisted goal.
+/// `DELETE /api/conversations/:id/goal`: clear the persisted goal.
 #[utoipa::path(
     delete,
     path = "/api/conversations/{id}/goal",
@@ -277,7 +277,7 @@ pub(in crate::server) async fn set_goal_status_handler(
     Json(goal_state_from_record(Some(record))).into_response()
 }
 
-/// `POST /api/conversations/:id/goal/pause` — persist a paused goal.
+/// `POST /api/conversations/:id/goal/pause`: persist a paused goal.
 #[utoipa::path(
     post,
     path = "/api/conversations/{id}/goal/pause",
@@ -294,7 +294,7 @@ pub(in crate::server) async fn pause_goal_handler(
     set_goal_status_handler(state, caller, id, "paused").await
 }
 
-/// `POST /api/conversations/:id/goal/resume` — persist an active goal.
+/// `POST /api/conversations/:id/goal/resume`: persist an active goal.
 #[utoipa::path(
     post,
     path = "/api/conversations/{id}/goal/resume",
@@ -319,7 +319,7 @@ pub(in crate::server) const BTW_EFFORT_PREF: &str = "btw-effort";
 
 /// Preference key for auto-recall (U17): before each chat turn, automatically
 /// retrieve relevant prior knowledge (long-term memory + past chat messages) and
-/// inject it into the prompt. DEFAULT ON — an unset pref means enabled; only an
+/// inject it into the prompt. DEFAULT ON, an unset pref means enabled; only an
 /// explicit `false`/`0`/`off`/`no` disables it. Env fallback
 /// `RYU_AUTO_RECALL_ENABLED`.
 pub(in crate::server) const AUTO_RECALL_ENABLED_PREF: &str = "auto-recall-enabled";

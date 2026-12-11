@@ -6,7 +6,7 @@ import { isNativeFunction } from "@ryu/ui/lib/native-primitive-observation.ts";
 // drives voice input (hooks/useVoiceRecorder.ts) and the default speaker is
 // applied to playback elements via `setSinkId` where the webview supports it.
 //
-// Choices are stored locally (per-device, not per-account) — which physical mic
+// Choices are stored locally (per-device, not per-account), which physical mic
 // or speaker to use is a property of *this machine*, so localStorage is the right
 // home rather than Core/server state.
 
@@ -41,7 +41,7 @@ function write(key: string, value: string | null): void {
 			localStorage.removeItem(key);
 		}
 	} catch {
-		// Storage unavailable — selection simply won't persist.
+		// Storage unavailable: selection simply won't persist.
 	}
 }
 
@@ -66,7 +66,7 @@ export function setDefaultSpeakerId(deviceId: string | null): void {
 /**
  * Prompt for microphone permission once. Device *labels* are only exposed by
  * `enumerateDevices` after a getUserMedia grant, so the settings picker calls
- * this before listing. Tracks are stopped immediately — we only want the grant.
+ * this before listing. Tracks are stopped immediately, we only want the grant.
  */
 const MIC_PERMISSION_TIMEOUT_MS = 15_000;
 let pendingMicPermission: Promise<boolean> | null = null;
@@ -129,7 +129,7 @@ export function supportsSinkId(): boolean {
 /**
  * Route a media element to the saved default speaker. No-op (returns false) when
  * the webview lacks `setSinkId` (common in WebView2/WKWebView) or no speaker is
- * selected — callers should treat output routing as best-effort.
+ * selected, callers should treat output routing as best-effort.
  */
 export async function applyDefaultSpeaker(
 	element: HTMLMediaElement

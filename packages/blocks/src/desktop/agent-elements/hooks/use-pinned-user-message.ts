@@ -33,7 +33,7 @@ function getUserMessageText(message: UIMessage): string {
  * The pin bar is `sticky` but sits IN FLOW at the top of the scroller viewport,
  * so mounting it pushes every anchor below it down by the bar's own height. With
  * a single threshold, an anchor sitting within one bar-height of the line gets
- * un-elected the instant the bar it just elected appears — which unmounts the
+ * un-elected the instant the bar it just elected appears, which unmounts the
  * bar, which lifts the anchor back over the line, which re-elects it. That
  * ping-pong is synchronous inside the measuring effect, so React's nested-update
  * counter runs away and the app dies with "Maximum update depth exceeded"

@@ -51,7 +51,7 @@ export async function preferLocalCoreIfReachable(): Promise<boolean> {
  * reachable; otherwise fall back to the hosted auth Core (`cloud`). Callers
  * surface the node-selector nudge via {@link shouldNudgeLocalMissing}.
  *
- * Desktop is a no-op — it already runs against the local sidecar.
+ * Desktop is a no-op, it already runs against the local sidecar.
  */
 export async function preferLocalOrCloud(): Promise<PreferLocalResult> {
 	if (import.meta.env.VITE_RYU_SURFACE !== "webapp") {

@@ -25,7 +25,7 @@ pub struct ConversationSummary {
     /// Run lifecycle status: "running" | "completed" | "failed" | "interrupted" |
     /// null. "interrupted" is written only by
     /// [`ConversationStore::reconcile_interrupted_runs`] at boot or a live Kill
-    /// Switch pause, for a turn Core could not finish — it is a TERMINAL state,
+    /// Switch pause, for a turn Core could not finish, it is a TERMINAL state,
     /// so anything counting live runs must keep testing for "running" specifically.
     pub run_status: Option<String>,
     /// All agent ids participating in this conversation (multi-agent, #414).
@@ -50,7 +50,7 @@ pub struct ConversationSummary {
     #[serde(default = "default_private_visibility")]
     pub visibility: String,
     /// First line of the newest message, capped at [`PREVIEW_MAX_CHARS`]. Only
-    /// populated when the caller asked for previews (`?preview=1`) — the
+    /// populated when the caller asked for previews (`?preview=1`), the
     /// messaging-style sidebar rows need it, every other lister does not, and
     /// filling it costs a correlated subquery plus one decrypt per row.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -132,7 +132,7 @@ pub struct BtwEntry {
 
 /// One `(message_id, emoji)` bucket of a conversation's reactions, aggregated
 /// across users. `reacted_by_me` is resolved for the viewer passed to
-/// [`ConversationStore::list_reactions`] — the caller's own identity comes from
+/// [`ConversationStore::list_reactions`], the caller's own identity comes from
 /// the verified JWT at the route, never from a request body.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct MessageReaction {
@@ -212,7 +212,7 @@ impl SessionStatus {
 /// Extends the conversation store from spec unit #15: reuses the same
 /// [`ConversationStore`] (same SQLite file, same connection) and adds a
 /// runnable binding (which agent/workflow/tool/skill is being run) plus a
-/// lifecycle status. Message CRUD is unchanged — use [`ConversationStore`]
+/// lifecycle status. Message CRUD is unchanged, use [`ConversationStore`]
 /// methods on the `conversation_id` directly.
 ///
 /// Per the Core-vs-Gateway rule: session state is *what runs* (orchestration),

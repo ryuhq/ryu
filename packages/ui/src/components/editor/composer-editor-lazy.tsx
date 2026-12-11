@@ -58,7 +58,7 @@ function ComposerEditorFallback({
 		<div
 			aria-busy="true"
 			className={cn(
-				"max-h-[240px] min-h-[40px] overflow-hidden whitespace-pre-wrap break-words px-0 py-1.5 text-[14px] leading-[1.6] outline-none",
+				"max-h-[240px] min-h-[40px] overflow-hidden whitespace-pre-wrap break-words px-0 py-1.5 text-sm leading-[1.6] outline-none",
 				markdown ? "text-foreground" : "text-muted-foreground",
 				disabled && "opacity-50"
 			)}

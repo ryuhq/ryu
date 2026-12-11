@@ -4,16 +4,16 @@
 use super::{downloader, frame_models};
 use crate::sidecar::providers::llamacpp;
 
-/// How the active diffusion model was chosen — decides which companion files
+/// How the active diffusion model was chosen, decides which companion files
 /// (text encoders / VAE) `sd-server` needs, if any.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum ModelKind {
-    /// `RYU_SD_MODEL` override — a single explicit file, no companions.
+    /// `RYU_SD_MODEL` override: a single explicit file, no companions.
     EnvOverride,
-    /// The bundled default image model (Qwen Image 2.1) — Qwen3-VL text and
+    /// The bundled default image model (Qwen Image 2.1), Qwen3-VL text and
     /// vision encoders plus the matching VAE.
     DefaultImage,
-    /// A user-selected Qwen Image 2.1 quantization — it reuses the bundled
+    /// A user-selected Qwen Image 2.1 quantization, it reuses the bundled
     /// Qwen3-VL encoders and VAE.
     KnownImage,
     /// The bundled Lite default (SDXL base single-file checkpoint), chosen when
@@ -22,12 +22,12 @@ pub(super) enum ModelKind {
     /// An explicitly selected SDXL base checkpoint (the image default before
     /// Qwen Image 2.1, same file as [`ModelKind::LiteImage`]).
     Sdxl,
-    /// The default video model (Wan2.1) — umt5-xxl / VAE, provisioned lazily.
+    /// The default video model (Wan2.1), umt5-xxl / VAE, provisioned lazily.
     KnownVideo,
-    /// A user-installed Wan image-to-video or first/last-frame transformer —
+    /// A user-installed Wan image-to-video or first/last-frame transformer,
     /// its companions (umt5-xxl, VAE, CLIP-vision H) are provisioned lazily.
     FrameVideo(frame_models::WanFrameModel),
-    /// Some other installed diffusion GGUF — single `-m`, no companions.
+    /// Some other installed diffusion GGUF, single `-m`, no companions.
     Other,
 }
 
@@ -48,7 +48,7 @@ pub(super) fn memory_device() -> crate::model_catalog::device::DeviceInfo {
 ///    then `models/video/sdcpp/`, then a catalog install in `models/chat/`).
 /// 3. The bundled default: an installed Standard stack that fits this node's
 ///    RAM, else an installed Lite checkpoint, else the path of the tier this
-///    node would install (missing — `start` explains how to get it).
+///    node would install (missing, `start` explains how to get it).
 pub(super) async fn resolved_model() -> (std::path::PathBuf, ModelKind) {
     if let Ok(p) = std::env::var("RYU_SD_MODEL") {
         return (std::path::PathBuf::from(p), ModelKind::EnvOverride);
@@ -120,9 +120,9 @@ pub(super) fn default_image_path(kind: ModelKind) -> std::path::PathBuf {
     }
 }
 
-/// Why local text-to-image cannot work on this node at all — no `RYU_SD_MODEL`,
+/// Why local text-to-image cannot work on this node at all, no `RYU_SD_MODEL`,
 /// no selected or bundled model on disk, and this node's hardware fits no
-/// image tier — so the image route can answer with the cloud alternative
+/// image tier, so the image route can answer with the cloud alternative
 /// instead of a generic "engine not reachable". `None` whenever a local model
 /// exists or could be installed.
 pub async fn local_image_unavailable_reason() -> Option<String> {

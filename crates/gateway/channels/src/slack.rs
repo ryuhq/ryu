@@ -1,11 +1,11 @@
 //! Slack channel adapter (Socket Mode).
 //!
 //! Registers a Slack app via its app-level token and opens a Socket Mode
-//! WebSocket through `apps.connections.open` — no public webhook URL required,
+//! WebSocket through `apps.connections.open`, no public webhook URL required,
 //! mirroring the Telegram adapter's long-poll design.
 //!
-//! The adapter owns exactly two things (see [`crate`]): the **transport** — this
-//! socket, its ack envelopes and its reconnect budget — and Slack's **verbs**:
+//! The adapter owns exactly two things (see [`crate`]): the **transport**, this
+//! socket, its ack envelopes and its reconnect budget, and Slack's **verbs**:
 //! `chat.postMessage`, `reactions.add`, the external-upload flow, and the
 //! assistant thread status that stands in for a typing indicator. Everything
 //! between them (the access gate, media ingest, the Core call, reply delivery)
@@ -21,8 +21,8 @@
 //!
 //! - `chat_id` stays the **bare channel id**. It is what the group allowlist is
 //!   configured with, so packing a thread into it would silently stop matching.
-//! - `message_id` carries the triggering `ts` and — only when the message was
-//!   already inside a thread — its parent anchor, packed the same way. A Slack
+//! - `message_id` carries the triggering `ts` and, only when the message was
+//!   already inside a thread, its parent anchor, packed the same way. A Slack
 //!   timestamp is `<seconds>.<micros>`, digits and a dot, so the `:` separator is
 //!   unambiguous and a bare ts round-trips to `(ts, None)`.
 //!
@@ -34,7 +34,7 @@
 //! # mrkdwn
 //!
 //! Slack does not render CommonMark. Its "mrkdwn" flavour uses `*bold*`,
-//! `_italic_`, `~strike~` and `<url|label>`, and has no headings and no tables —
+//! `_italic_`, `~strike~` and `<url|label>`, and has no headings and no tables,
 //! so a reply posted raw shows literal asterisks where the agent meant emphasis.
 //! [`to_mrkdwn`] does that translation for [`Channel::send_rich`]; it is a small
 //! single-pass converter rather than a Markdown parser, because the alternative
@@ -83,8 +83,8 @@ const RECONNECT_BASE_BACKOFF: Duration = Duration::from_secs(3);
 const RECONNECT_MAX_BACKOFF: Duration = Duration::from_secs(60);
 /// How many consecutive failed opens/connects we tolerate before giving up.
 ///
-/// Without a cap a permanent failure — an app token missing `connections:write`,
-/// Socket Mode switched off, a revoked token — hammered `apps.connections.open`
+/// Without a cap a permanent failure, an app token missing `connections:write`,
+/// Socket Mode switched off, a revoked token, hammered `apps.connections.open`
 /// forever at a fixed 3s and the operator saw nothing but log spam. Exhausting
 /// the budget now reports a terminal error through the status reporter (so the
 /// bot's dot in the UI shows the real reason) and returns `Err` from `run`.
@@ -95,8 +95,8 @@ const MAX_RECONNECT_ATTEMPTS: u32 = 10;
 /// The gate used to be "any subtype at all ⇒ ignore", which was right for joins
 /// and edits but silently discarded every file upload: Slack tags a message
 /// carrying an attachment `file_share`. Listing what is allowed (rather than
-/// what is denied) keeps the original conservatism — an unrecognised system
-/// subtype is still ignored — while letting media through.
+/// what is denied) keeps the original conservatism, an unrecognised system
+/// subtype is still ignored, while letting media through.
 const ALLOWED_SUBTYPES: &[&str] = &[
     "bot_message",
     "file_share",
@@ -115,14 +115,14 @@ const ACTIVE_THREAD_IDLE_TTL: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 const MAX_ACTIVE_THREADS: usize = 4096;
 
 pub struct SlackChannel {
-    /// Core route, access policy, pairing store, command cache — everything the
+    /// Core route, access policy, pairing store, command cache, everything the
     /// shared path needs, owned once instead of copied field-by-field.
     runtime: ChannelRuntime,
     app_token: String,
     bot_token: String,
     /// This bot's own Slack user id, learned once at startup via `auth.test`.
     /// It is what a channel mention (`<@U…>`) is matched against. Empty when
-    /// `auth.test` failed — the mention gate then fails OPEN (see [`decide_reply`]).
+    /// `auth.test` failed, the mention gate then fails OPEN (see [`decide_reply`]).
     bot_user_id: OnceLock<String>,
     /// Threads the bot is already answering in, so a follow-up in the same thread
     /// does not need to re-@mention it. Keyed by the packed conversation key,

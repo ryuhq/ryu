@@ -6,11 +6,11 @@
 // This file is a FRAGMENT, not an ES module: Core splices it into an async IIFE
 // (crates/core/tool-exec `build_capability_adapter_program`) and it `return`s the
 // canonical result. That is why a top-level `return` is correct here, and why
-// plugins-store/*/*/adapters is excluded from Biome — a module parser rejects it.
+// plugins-store/*/*/adapters is excluded from Biome, a module parser rejects it.
 
 // Honcho's write is a MESSAGE on a session, and every message carries the
 // peer that produced it. That peer id is per-install configuration and it has
-// to sit INSIDE messages[] — a nested position `arg_template` cannot reach,
+// to sit INSIDE messages[], a nested position `arg_template` cannot reach,
 // because a template substitutes only from the CALLER's arguments and never
 // sees a resolved `pref:`. That gap is exactly why this provider was read-only;
 // `defaults` arrives with the tokens already resolved, which closes it.
@@ -25,7 +25,7 @@ if (!ws || !user) {
 }
 // A settings field's `default` is UI-only and is never written to the
 // preferences store, so an unset value DROPS its argument and hard-fails the
-// call. Fall back here, in code — the one place a default actually applies.
+// call. Fall back here, in code, the one place a default actually applies.
 const session = defaults.session_id || "ryu";
 // An assistant turn is not the user's utterance. Attributing it to the user's
 // peer would poison the representation Honcho derives about them, so Ryu speaks
@@ -45,7 +45,7 @@ let res = await callTool(body);
 // Documented success is a 201 ARRAY of created messages. Repair ONLY the failure an
 // upsert can actually fix: a missing session or peer on a fresh install. These
 // tools are fail_open, so a bad key arrives as {available,reason,hint} and every
-// other non-2xx as {status,body} — retrying on "anything that is not an array"
+// other non-2xx as {status,body}, retrying on "anything that is not an array"
 // would turn one bad key into FOUR requests on a path that runs every turn.
 // Honcho answers 404 for an absent path resource and 422 for a validation error;
 // both are included because a nonexistent peer could plausibly be reported either
@@ -59,7 +59,7 @@ if (res && (res.status === 404 || res.status === 422)) {
 	res = await callTool(body);
 }
 if (!Array.isArray(res)) {
-	// Not a result set — a fail_open envelope or a non-2xx. Pass it through rather
+	// Not a result set, a fail_open envelope or a non-2xx. Pass it through rather
 	// than reporting a write that did not happen as a success.
 	return { raw: res };
 }

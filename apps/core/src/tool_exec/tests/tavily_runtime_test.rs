@@ -66,7 +66,7 @@ async fn shipped_tavily_runnables_reach_core_http_runtime_and_preserve_contracts
     );
 
     // Resolve the actual manifest template with a deterministic test value, then
-    // prove Core projects it only into the outgoing header—not model arguments.
+    // prove Core projects it only into the outgoing header, not model arguments.
     for config in [&search, &extract] {
         let source = config["secret_headers"]["Authorization"]
             .as_str()

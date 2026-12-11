@@ -53,7 +53,7 @@ import { useReducedMotion } from "./reduced-motion.ts";
 
 /**
  * Social-timeline interface: every thread is a post, newest activity first,
- * and opening a post shows its conversation as the reply chain — laid out
+ * and opening a post shows its conversation as the reply chain, laid out
  * as a three-column timeline (navigation rail, timeline, sidebar).
  */
 export function FeedInterface({

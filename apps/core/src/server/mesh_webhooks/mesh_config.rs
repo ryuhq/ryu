@@ -266,7 +266,7 @@ pub(in crate::server) async fn mesh_config(
             }
         }
     } else {
-        // Best-effort stop — a daemon that never started is not an error for a
+        // Best-effort stop: a daemon that never started is not an error for a
         // disable request. Stop BOTH adapters so disabling after a backend
         // preference change cannot leave the old listener alive.
         for backend in [
@@ -297,7 +297,7 @@ pub(in crate::server) async fn mesh_config(
     let mut value = serde_json::to_value(status).unwrap_or_default();
     if let Some(err) = start_error {
         // Non-contract fields: `MeshStatus` doesn't carry them, but the desktop
-        // reads them to warn without treating the (persisted) enable as a failure —
+        // reads them to warn without treating the (persisted) enable as a failure,
         // and, when `can_install` is true, to offer the install instead of a
         // dead-end toast. Emitted only alongside `start_error`, which is already the
         // precedent for exactly this shape, so the OpenAPI contract is unchanged.

@@ -77,7 +77,7 @@ pub(super) async fn open_upstream(
             Ok((buffered, billable_tool_calls)) => {
                 // Tools have fully executed by the time the loop returns, so
                 // the tool-call (Composio) debit fires here rather than at
-                // stream end — the synthesized SSE carries only the final
+                // stream end, the synthesized SSE carries only the final
                 // turn and would drop the count (#496). The token debit still
                 // fires at stream end on the real usage frame.
                 spawn_tool_call_debit(&state, &ctx, billable_tool_calls);

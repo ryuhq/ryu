@@ -38,6 +38,26 @@ export const STUDENT_PROGRAM_FLAG = "programs.students" as const;
 export const STARTUP_PROGRAM_FLAG = "programs.startups" as const;
 
 /**
+ * Stable keys for the Ryu Cloud paid services, one per service, in launch
+ * order. Each one turns on that service's marketing surfaces: its line in
+ * the home page Cloud section, its card and headline words on /cloud, and
+ * its price rows. `cloud.nodes` (the always-on node) opens the home section
+ * and the /cloud page itself; the other two only add to them. Turn a key on
+ * only once its service takes payments (no-placeholder rule, 7 Dec 2026).
+ */
+export const CLOUD_NODES_FLAG = "cloud.nodes" as const;
+export const CLOUD_INBOXES_FLAG = "cloud.inboxes" as const;
+export const CLOUD_SANDBOXES_FLAG = "cloud.sandboxes" as const;
+/**
+ * Stable key for the free node trial: its public copy (the trial offer on the
+ * home page and /cloud) and, on the server, every new trial start
+ * (packages/api lib/cloud-trial). Off refuses new starts; trials already
+ * running go on. Turn it on only once the trial works end to end; it
+ * needs `cloud.nodes` on.
+ */
+export const CLOUD_TRIAL_FLAG = "cloud.trial" as const;
+
+/**
  * Stable key for community Challenges: the /challenges pages, their nav and
  * Resources-menu links, the sitemap entries, and registering or submitting
  * an entry. Off, the pages answer 404 and the API refuses participation;

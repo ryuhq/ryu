@@ -22,8 +22,8 @@ export function useCoreStatusPoll(botProduct: boolean): void {
 			// Poll the health check for as long as the app is open, rather than
 			// giving up at the first verdict. `coreStatus` used to latch: the loop
 			// returned on its first "running" or on the timeout, so a Core that came
-			// up LATER — which is now the normal case, since onboarding's "run
-			// locally" pick is what installs and starts it — left the store stuck on
+			// up LATER, which is now the normal case, since onboarding's "run
+			// locally" pick is what installs and starts it, left the store stuck on
 			// "stopped" and stranded the user on Preflight next render.
 			//
 			// The grace window only decides when a still-absent Core is reported as

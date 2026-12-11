@@ -55,7 +55,7 @@ fn cache_backends(state: &crate::state::AppState) -> Value {
 }
 
 /// Public, ungated community-savings aggregate (mirrors `/metrics` registration
-/// but exposes ONLY safe totals — no per-provider maps, no quota, no keys).
+/// but exposes ONLY safe totals, no per-provider maps, no quota, no keys).
 /// Core's community-stats beacon reads this to fan out anonymous savings to the
 /// control plane. Opt-out on the Core side; the gateway endpoint itself is public.
 pub async fn community_savings(State(state): State<SharedState>) -> Json<Value> {
@@ -86,7 +86,7 @@ pub async fn community_savings(State(state): State<SharedState>) -> Json<Value> 
     }))
 }
 
-/// Live admission-queue depth for the gated local engine — in-flight vs queued
+/// Live admission-queue depth for the gated local engine, in-flight vs queued
 /// (with interactive/background split). The router applies the shared admin
 /// gate used by `/metrics`. Core proxies "N/M slots busy · K queued" in the
 /// desktop engine panel (Layer 2 observability).

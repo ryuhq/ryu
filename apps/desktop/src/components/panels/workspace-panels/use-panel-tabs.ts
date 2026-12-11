@@ -45,7 +45,7 @@ export function usePanelTabs(initial: PanelTab[]) {
 		});
 	};
 
-	// Close every tab except `uid`, and make `uid` active — the window tabs'
+	// Close every tab except `uid`, and make `uid` active, the window tabs'
 	// "Close others" behavior.
 	const closeOthers = (uid: string) => {
 		setTabs((prev) => prev.filter((t) => t.uid === uid));

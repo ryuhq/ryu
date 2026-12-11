@@ -8,7 +8,7 @@ import type { CatalogEntry, PluginCatalogDetail } from "./types.ts";
 
 /** Below this, a description is a fragment rather than an explanation. */
 const MIN_DESCRIPTION_CHARS = 40;
-/** Below this, a README is a stub — a title and an install line. */
+/** Below this, a README is a stub, a title and an install line. */
 const MIN_README_CHARS = 400;
 
 /** Semver with an optional `v` prefix and optional pre-release/build metadata. */

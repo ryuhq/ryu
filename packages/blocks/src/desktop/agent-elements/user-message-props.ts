@@ -34,7 +34,7 @@ export interface UserMessageProps {
 	 */
 	enableImagePreview?: boolean;
 	/**
-	 * Where this row sits in its sender RUN — consecutive messages from the same
+	 * Where this row sits in its sender RUN, consecutive messages from the same
 	 * speaker with no reply and no day boundary between them. Computed by the
 	 * transcript across sibling scroll items (`userRunPositions` in
 	 * message-list.tsx), because a run spans turns and therefore cannot be a

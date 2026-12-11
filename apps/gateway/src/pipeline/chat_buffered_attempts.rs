@@ -138,11 +138,11 @@ pub(super) async fn run_buffered_attempts(
         // queue rejects with `engine_overloaded` (retryable) rather than piling
         // on the engine's internal FIFO.
         //
-        // IMPORTANT — re-entrancy: the unified tool loop runs while we'd hold the
+        // IMPORTANT: re-entrancy: the unified tool loop runs while we'd hold the
         // permit, and a tool (e.g. `delegate.fanout`) can route a child request
         // back to this same local provider. Gating those would deadlock (parent
         // holds the slot while the engine idles, waiting on the child). So we gate
-        // only NON-tool-loop completions — exactly the plain-chat traffic where
+        // only NON-tool-loop completions, exactly the plain-chat traffic where
         // batching + priority matter most; the tool-loop path stays ungated.
         // Raw passthrough (`x-ryu-raw-tools`) forces the plain branch; otherwise
         // unified (catalog + signal) wins, then legacy Composio, then plain.
@@ -161,10 +161,10 @@ pub(super) async fn run_buffered_attempts(
         let _admission = acquire_engine_slot(&state, &ctx, provider.name(), runs_tool_loop).await?;
 
         // 8. Forward (retry baked into provider). Precedence (#475):
-        //   a) unified search-based tool loop — when the tools client is wired
+        //   a) unified search-based tool loop, when the tools client is wired
         //      (CORE_URL set) AND the request carries the tool signal
         //      (x-ryu-tools present OR x-ryu-tool-search: on);
-        //   b) else legacy Composio tool loop — when Composio is configured;
+        //   b) else legacy Composio tool loop, when Composio is configured;
         //   c) else a plain completion.
         let (original_provider_options, original_models) =
             apply_node_openrouter_preferences(&state, &ctx, provider.name(), &mut body, true);

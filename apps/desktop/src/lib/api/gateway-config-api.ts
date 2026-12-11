@@ -61,7 +61,7 @@ export async function fetchGatewayConfig(
 			agents: budgets.agents ?? {},
 			session: budgets.session ?? DEFAULT_SESSION_BUDGET,
 		},
-		// Passed through EXACTLY as served — no `smart_routing` (or `modality_map`,
+		// Passed through EXACTLY as served, no `smart_routing` (or `modality_map`,
 		// or `eval_routing`) default folded in. Coalescing here would erase the
 		// difference between "the gateway does not serve this section" and "it
 		// serves it, switched off", and because the PUT replaces `routing`
@@ -74,7 +74,7 @@ export async function fetchGatewayConfig(
 			...firewall,
 			// Coalesced for the same reason as the three below: the guardrails card
 			// binds a Select straight to this, and a `value={undefined}` Select renders
-			// as an uncontrolled placeholder — which would then save an omitted tier.
+			// as an uncontrolled placeholder, which would then save an omitted tier.
 			alert: firewall.alert ?? "silent",
 			custom_patterns: firewall.custom_patterns ?? [],
 			inspector: firewall.inspector ?? { ...DEFAULT_INSPECTOR },
@@ -119,7 +119,7 @@ export async function fixGatewayDoctor(
 /**
  * Write a concrete id into any `inspector` whose `model` is blank/whitespace.
  *
- * Generic over the two shapes that carry an inspector — the node base
+ * Generic over the two shapes that carry an inspector, the node base
  * ({@link GatewayFirewallConfig}, `inspector?: InspectorConfig`) and an overlay
  * ({@link GatewayFirewallOverlay}, `inspector?: InspectorConfig | null`, where
  * `null` means "inherit, do not override"). A nullish inspector is returned
@@ -170,7 +170,7 @@ function withResolvedOverlayStore(
  * as it passes (`push_config` → `maybe_start_classify_tier` →
  * `patch_selects_classify_tier`, apps/core/src/sidecar/gateway.rs) to decide whether
  * to start `llamacpp-classify`. That predicate used to bail on an empty model, so a
- * blank meant "do not start the local classifier" — and THEN the gateway's
+ * blank meant "do not start the local classifier", and THEN the gateway's
  * `de_inspector_model` resolved the same blank to the classify id and routed it at
  * the `classify` provider, whose port had nothing behind it. The inspector failed
  * open: the card said enabled, the action said Block, every turn was allowed. It
@@ -181,14 +181,14 @@ function withResolvedOverlayStore(
  * on a current node this function is NOT what makes the sidecar start. What it still
  * buys, and why it belongs on the transport rather than being deleted as redundant:
  * `PUT /api/gateway/config` is a generic authenticated proxy, so the Core on the far
- * side is whatever version that node runs — an older one still declines a blank —
+ * side is whatever version that node runs, an older one still declines a blank,
  * and writing a concrete id keeps what is PERSISTED equal to what the card displays.
  * The two halves are deliberately asymmetric: Core's covers every other client of
  * that proxy, this one covers every Core version.
  *
  * The value written is {@link CLASSIFY_MODEL_ID}, which is byte-identical to what
  * the "Use it" button and {@link DEFAULT_INSPECTOR} already write, so this
- * introduces no divergence the UI did not already have — including the documented
+ * introduces no divergence the UI did not already have, including the documented
  * KNOWN LIMIT on {@link fetchClassifyWeightsPresent} (a node whose registry id is
  * overridden resolves a different id inside the gateway; both ids still reach the
  * one `classify` provider via the router's builtin `gemma-3-270m` prefix).
@@ -199,7 +199,7 @@ function withResolvedOverlayStore(
  * persisted equal to what the card displays; it does not buy a sidecar start.
  *
  * Pure and exported for the tests: a patch with no firewall sections comes back
- * unchanged (by identity), and no input object is ever mutated — these patches are
+ * unchanged (by identity), and no input object is ever mutated, these patches are
  * React draft state.
  */
 /** Legacy draft inputs may omit inspector fields before Gateway deserialization. */
@@ -251,8 +251,8 @@ export function withResolvedInspectorModels<T extends GatewayConfigPatchInput>(
  *
  * "Forwards" is not "ignores": Core inspects the body first to lazily start the
  * classify sidecar, which is why every patch passes through
- * {@link withResolvedInspectorModels} here — the one seam every firewall save in
- * the app funnels into — rather than at each card's save handler.
+ * {@link withResolvedInspectorModels} here, the one seam every firewall save in
+ * the app funnels into, rather than at each card's save handler.
  *
  * Rejects on Core-unreachable or a non-2xx relay from the gateway.
  */

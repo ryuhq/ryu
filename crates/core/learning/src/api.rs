@@ -9,7 +9,7 @@
 //!
 //! NOTE ON ACL: Core's in-process copy of these handlers additionally enforces the
 //! per-conversation read ACL on `/api/learn/synthesize` (a client-supplied
-//! conversation id is distilled — a READ) and gates the whole surface on the
+//! conversation id is distilled, a READ) and gates the whole surface on the
 //! Learning App being enabled. Those checks are kernel-owned (identity + plugin
 //! store) and stay in Core; this crate's surface is the plain engine passthrough
 //! the out-of-process sidecar would serve once a broker-back identity hop exists.
@@ -39,7 +39,7 @@ pub fn routes(ctx: LearningCtx) -> Router<()> {
         .with_state(ctx)
 }
 
-/// `GET /api/learn/config` — resolved, secret-free learning config.
+/// `GET /api/learn/config`: resolved, secret-free learning config.
 #[utoipa::path(
     get,
     path = "/api/learn/config",
@@ -51,7 +51,7 @@ pub async fn config(State(ctx): State<LearningCtx>) -> impl IntoResponse {
     Json(engine::resolve_config(&*ctx.host).await)
 }
 
-/// `GET /api/experience/list` — most-recent captured turns (cap 200).
+/// `GET /api/experience/list`: most-recent captured turns (cap 200).
 #[utoipa::path(
     get,
     path = "/api/experience/list",
@@ -80,7 +80,7 @@ pub async fn list(State(ctx): State<LearningCtx>) -> Response {
     }
 }
 
-/// `POST /api/learn/sweep` — capture new turns from the conversation store.
+/// `POST /api/learn/sweep`: capture new turns from the conversation store.
 #[utoipa::path(
     post,
     path = "/api/learn/sweep",
@@ -96,7 +96,7 @@ pub async fn sweep(State(ctx): State<LearningCtx>) -> Response {
     }
 }
 
-/// `POST /api/learn/score` — PRM-score unscored samples (cap 256/call).
+/// `POST /api/learn/score`: PRM-score unscored samples (cap 256/call).
 #[utoipa::path(
     post,
     path = "/api/learn/score",
@@ -112,12 +112,12 @@ pub async fn score(State(ctx): State<LearningCtx>) -> Response {
     }
 }
 
-/// `POST /api/learn/synthesize` — distill a skill from a conversation and propose
+/// `POST /api/learn/synthesize`: distill a skill from a conversation and propose
 /// it in the approval inbox (direct activation only when the approval gate is
 /// off). Body: `{ "conversation_id": "...", "force": false }`. `force` is set
 /// only by a deliberate per-conversation user action; without it the call is a
 /// no-op when the skills opt-in is off (consent gate). `force` never bypasses the
-/// approval inbox — an activated skill is node-global context, and this route is
+/// approval inbox, an activated skill is node-global context, and this route is
 /// reachable with only the per-conversation READ ACL (H13).
 #[utoipa::path(
     post,
@@ -140,7 +140,7 @@ pub async fn synthesize(State(ctx): State<LearningCtx>, Json(body): Json<Value>)
     }
 }
 
-/// `POST /api/learn/cycle` — sweep + score + assemble the reward-filtered SFT
+/// `POST /api/learn/cycle`: sweep + score + assemble the reward-filtered SFT
 /// dataset. Dry run by default; `{ "execute": true }` dispatches the fine-tune.
 #[utoipa::path(
     post,
@@ -165,7 +165,7 @@ pub async fn cycle(State(ctx): State<LearningCtx>, Json(body): Json<Value>) -> R
     }
 }
 
-/// `POST /api/learn/merge` — merge a completed learning adapter into a
+/// `POST /api/learn/merge`: merge a completed learning adapter into a
 /// registered model artifact. Body: `{ "adapter_name": "..." }` (or
 /// `adapter_path`). Serving activation remains an explicit Core model switch.
 #[utoipa::path(
@@ -183,7 +183,7 @@ pub async fn merge(State(ctx): State<LearningCtx>, Json(body): Json<Value>) -> R
     }
 }
 
-/// `POST /api/learn/exclude` — per-conversation opt-out. Body:
+/// `POST /api/learn/exclude`: per-conversation opt-out. Body:
 /// `{ "conversation_id": "...", "excluded": true }`. Sets the pref AND flips any
 /// already-buffered rows so an excluded chat is dropped from training retroactively.
 #[utoipa::path(
@@ -202,7 +202,7 @@ pub async fn exclude(State(ctx): State<LearningCtx>, Json(body): Json<Value>) ->
         .get("excluded")
         .and_then(Value::as_bool)
         .unwrap_or(true);
-    // Flip already-buffered rows FIRST and surface any failure — the retroactive
+    // Flip already-buffered rows FIRST and surface any failure, the retroactive
     // training-exclusion guarantee depends on this UPDATE, so a swallowed error
     // (e.g. a busy WAL) must not be reported as success. Only persist the pref
     // once the rows are consistent.
@@ -238,7 +238,7 @@ fn bad_request(msg: &str) -> Response {
 mod tests {
     //! Handler-level coverage. Handlers are called directly (no tower) with a
     //! state-baked [`LearningCtx`] over the in-memory [`crate::test_support::MockHost`]
-    //! and a tempfile-backed store — fully hermetic.
+    //! and a tempfile-backed store, fully hermetic.
 
     use super::*;
     use crate::engine::{LearningCtx, LEARNING_ENABLED_PREF, LEARNING_EXCLUDE_PREFIX};

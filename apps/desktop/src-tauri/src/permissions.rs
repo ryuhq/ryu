@@ -1,5 +1,5 @@
 // macOS permission gates for the automation stack (Ghost, Shadow). These live in
-// the desktop app — not Core or the sidecars — on purpose: the desktop app is the
+// the desktop app (not Core or the sidecars) on purpose: the desktop app is the
 // signed, user-installed entry point, and the only process in the spawn chain
 // (app → Core → ghost/shadow sidecars) that can reliably show the system
 // permission dialogs. Because macOS attributes Screen Recording / Accessibility /
@@ -12,7 +12,7 @@
 // and Privacy settings row call. `check_*` never prompts (safe to poll);
 // `request_*` surfaces the system prompt and registers the app in System
 // Settings. A freshly granted permission only takes effect after the app
-// restarts — the UI tells the user.
+// restarts, the UI tells the user.
 
 use ghost_permissions::Capability;
 

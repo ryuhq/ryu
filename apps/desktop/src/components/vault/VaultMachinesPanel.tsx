@@ -138,7 +138,7 @@ export function VaultMachinesPanel({ target }: { target: ApiTarget }) {
 						No machine identities yet.
 					</p>
 				) : (
-					<ul className="divide-y">
+					<ul className="flex flex-col py-1.5">
 						{machines.map((machine) => (
 							<VaultListRow
 								actions={
@@ -194,9 +194,11 @@ export function VaultMachinesPanel({ target }: { target: ApiTarget }) {
 								title={
 									<>
 										<span className="font-medium">{machine.name}</span>
-										<Badge variant="outline">{machineKindLabel(machine)}</Badge>
+										<Badge variant="secondary">
+											{machineKindLabel(machine)}
+										</Badge>
 										{machine.disabled ? (
-											<Badge variant="outline">Disabled</Badge>
+											<Badge variant="secondary">Disabled</Badge>
 										) : null}
 									</>
 								}

@@ -17,7 +17,7 @@ pub(super) enum PairingState {
     /// This state exists because the nonce is public by design: it rides a QR the
     /// user may hold up to a camera, so whoever opens the deep link FIRST binds the
     /// pairing. Without a confirmation step, someone who reads the nonce off a
-    /// screen share can create a bot they own and have this node adopt it —
+    /// screen share can create a bot they own and have this node adopt it,
     /// handing them a live credential inside the user's chats. Only the person at
     /// the desktop can tell "@the_bot_I_just_made" from a stranger's, so the token
     /// waits here for them to say so.
@@ -29,7 +29,7 @@ pub(super) enum PairingState {
         bot_id: i64,
         bot_username: String,
     },
-    /// The one-shot claim is spent but the token is not in a channel config yet —
+    /// The one-shot claim is spent but the token is not in a channel config yet,
     /// the local write failed, or the claim's HTTP response was lost in flight and
     /// the manager answered `claimed` on the retry. Either way the recovery is
     /// `refresh`, never a second claim. Carries nothing: the refresh answer names
@@ -58,7 +58,7 @@ pub(super) struct Pending {
 /// caller shares: [`PendingStore::remember`] evicts expired entries, and with one
 /// global map any caller working from a different clock base evicts the others'
 /// rows. In production every caller passes [`now_ms`], so that could only ever bite
-/// tests — which it did, three of them, but only under the parallel runner, which is
+/// tests, which it did, three of them, but only under the parallel runner, which is
 /// the worst possible way to learn it. The node keeps exactly one instance
 /// ([`pending`]); a test owns its own.
 #[derive(Default)]
@@ -73,7 +73,7 @@ pub struct PendingStore {
 /// to protect a window shorter than most restarts. The cost is explicit: a Core
 /// restart mid-pairing loses the claim_secret and the user re-pairs. Once the claim
 /// SUCCEEDS the secret is re-persisted into the channel config's sealed `secrets`
-/// map, so rotation — the part that must outlive a restart — does.
+/// map, so rotation (the part that must outlive a restart) does.
 pub(super) static PENDING: OnceLock<PendingStore> = OnceLock::new();
 
 pub(super) fn pending() -> &'static PendingStore {
@@ -110,7 +110,7 @@ pub enum PollDecision {
     /// No such pairing, or it expired and was dropped. Expiry is enforced here on
     /// every read, so an expired row is unusable rather than merely un-listed.
     Unknown,
-    /// Polled too recently — answer `waiting` without touching the manager.
+    /// Polled too recently: answer `waiting` without touching the manager.
     Throttled,
     /// Ask the manager. `use_refresh` is true when a previous claim already spent
     /// the one-shot token and the local write is what failed.
@@ -125,7 +125,7 @@ pub enum PollDecision {
     /// they created before it becomes their assistant's identity. Answered from
     /// local state, so re-polling neither re-claims nor lands anything.
     NeedsConfirmation(ConfirmationView),
-    /// Already confirmed AND landed. Terminal — the idempotent re-claim answer.
+    /// Already confirmed AND landed. Terminal, the idempotent re-claim answer.
     Landed {
         channel_id: String,
         bot_id: i64,
@@ -150,7 +150,7 @@ pub fn take_confirmed(nonce: &str) -> Option<(ManagedBot, Secret, ChannelIntent)
 }
 
 /// The human said no (or cancelled): drop the pairing and hand back the secret so
-/// the caller can tell the manager to forget — and revoke — the bot too.
+/// the caller can tell the manager to forget (and revoke) the bot too.
 ///
 /// `None` for a pairing that already LANDED, which is not a cancel but a stale one:
 /// forgetting a landed record on the manager revokes the token now sealed in the
@@ -175,7 +175,7 @@ pub fn forget(nonce: &str) {
     pending().forget(nonce);
 }
 
-/// The client-safe view of a pending pairing: nonce, deep link, expiry — never the
+/// The client-safe view of a pending pairing: nonce, deep link, expiry, never the
 /// claim_secret.
 pub fn public_view(nonce: &str) -> Option<(String, String)> {
     pending().public_view(nonce)
@@ -232,7 +232,7 @@ impl PendingStore {
         }
         // Held for confirmation: no expiry check and no throttle stamp. The bot
         // EXISTS by now, so timing the user out here would leave them owning a bot
-        // Telegram gives them no way to delete — the decision has to stay open.
+        // Telegram gives them no way to delete, the decision has to stay open.
         if let PairingState::AwaitingConfirmation { bot } = &entry.state {
             return PollDecision::NeedsConfirmation(ConfirmationView::of(bot));
         }
@@ -277,13 +277,13 @@ impl PendingStore {
 
     /// Drop the pairing and return its claim_secret, so the caller can tell the
     /// manager to forget the record. A user may cancel before the bot exists and may
-    /// refuse one that already does — but NOT one that already landed.
+    /// refuse one that already does, but NOT one that already landed.
     ///
     /// That exclusion is the whole reason this is a state-aware take. Cancelling on
     /// the manager revokes the bot's token, and once a pairing has landed that token
     /// is sealed in a channel config the gateway is running: revoking it leaves a
     /// channel that 401s forever with no refresh path. It is reachable by accident,
-    /// not just by a confused user — a confirm whose response is lost looks exactly
+    /// not just by a confused user, a confirm whose response is lost looks exactly
     /// like an unfinished pairing to the client that retried it.
     pub fn take_for_cancel(&self, nonce: &str) -> Option<Secret> {
         let mut map = self.map.lock().ok()?;

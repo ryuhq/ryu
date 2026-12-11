@@ -139,7 +139,7 @@ pub(super) fn start_span(
 /// The request's outbound firewall applied to exported span content, so a
 /// completion the client only ever sees redacted (or blocked) never reaches
 /// the collector raw: Block withholds the content, Sanitize sanitizes it, and
-/// everything else gets the unconditional outbound redaction — the same
+/// everything else gets the unconditional outbound redaction, the same
 /// decision `apply_outbound_json_dlp` makes for the client response.
 pub(super) fn dlp_content_guard(state: &AppState, ctx: &RequestContext) -> ContentGuard {
     let scanner = state.resolved_scanner(ctx);

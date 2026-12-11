@@ -6,7 +6,7 @@ import type { z } from "zod";
 // `sseStreamHandler` in @ryu/api exposes). Lives in @ryuhq/protocol because both
 // the web app (apps/web) and the desktop app (apps/desktop) depend on this
 // package and it is intentionally framework-free (no React, no Tauri, no DOM
-// specifics) — a surface layers its own hook/store on top.
+// specifics), a surface layers its own hook/store on top.
 //
 // Transport follows the repo convention (see apps/desktop/src/lib/api/
 // eventStream.ts and packages/core-client/src/events.ts): SSE is consumed with
@@ -128,7 +128,7 @@ export interface SseMessage<T> {
 /**
  * Thrown by {@link openSse} when the CONNECT fails (non-2xx, or a 2xx with no
  * body). Carries the HTTP `status` so a reconnect loop can tell a transient
- * failure from a permanent refusal — a 409 that will keep being a 409 does not
+ * failure from a permanent refusal, a 409 that will keep being a 409 does not
  * deserve the same retry cadence as a restarting server. The `message` is
  * unchanged from the plain `Error` this replaced.
  */
@@ -158,7 +158,7 @@ function parseFrame(frame: string): { event: string; data: string } | null {
 	const dataLines: string[] = [];
 	for (const line of frame.split("\n")) {
 		if (line.startsWith(":")) {
-			// Comment line (e.g. keepalive) — carries no payload.
+			// Comment line (e.g. keepalive), carries no payload.
 			continue;
 		}
 		if (line.startsWith(EVENT_PREFIX)) {
@@ -178,7 +178,7 @@ function parseFrame(frame: string): { event: string; data: string } | null {
  * {@link SseMessage} per frame; keepalive comments and payload-less frames are
  * skipped. Ends when the stream closes or `signal` aborts. Throws an
  * {@link SseConnectError} (carrying the HTTP status) on a non-2xx connect so the
- * caller can decide whether — and how fast — to reconnect.
+ * caller can decide whether (and how fast) to reconnect.
  *
  *   for await (const msg of openSse(url, { token, decode: redemptionEventSchema.parse })) {
  *     handle(msg.data);

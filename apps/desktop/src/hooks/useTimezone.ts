@@ -4,7 +4,7 @@
 //
 // The formatters read the store at call time, so a component only needs one of
 // these hooks when it must re-render the *moment* the zone changes rather than
-// on its next natural render — the sidebar and the Appearance preview do.
+// on its next natural render, the sidebar and the Appearance preview do.
 //
 // `useTimezoneRevision` itself lives beside the store in
 // `@ryu/ui/lib/timezone.ts` so `@ryu/blocks` (the chat transcript) can reach it

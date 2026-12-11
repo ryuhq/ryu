@@ -6,13 +6,13 @@ use super::*;
 /// Module-level rather than a `fn`-local const because the nested sub-step
 /// fan-out canonicalizes against the SAME list via [`nested_step_tool_name`].
 /// Two copies would drift, and the drift would surface only as nested rows with
-/// no title — no error, no failing test.
+/// no title, no error, no failing test.
 ///
 /// `TaskOutput` is the odd entry: no agent titles a call that, and the desktop
 /// deliberately SUPPRESSES `tool-TaskOutput` from the message list while
 /// `CoworkContextPanel` reads it as a subagent's final answer. It lives here so
 /// Core's own synthetic `<parent>:out` part shares one source of truth with
-/// every other tool name — [`acp_tool_ui_name`] does not need it, since that
+/// every other tool name, [`acp_tool_ui_name`] does not need it, since that
 /// path mints the name directly.
 pub(crate) const KNOWN_TOOLS: [&str; 15] = [
     "Bash",
@@ -38,11 +38,11 @@ pub(crate) const KNOWN_TOOLS: [&str; 15] = [
 /// Returns `(tool_name, dynamic)` with the same meaning as [`acp_tool_ui_name`].
 ///
 /// The case fold is load-bearing, not cosmetic. Pi's built-in tools are
-/// LOWERCASE (`read`, `bash`, `edit`, `write` — observed in a live
+/// LOWERCASE (`read`, `bash`, `edit`, `write`, observed in a live
 /// `before_agent_start` tool set) while [`KNOWN_TOOLS`] and the desktop's tool
 /// registry key on the capitalized Claude-style spellings. Passing a step's name
 /// through verbatim would mint `tool-read`, which no renderer knows, so the
-/// nested row would render blank-titled — visible only in the UI, invisible to
+/// nested row would render blank-titled, visible only in the UI, invisible to
 /// every test on this side of the wire.
 ///
 /// An unrecognized name (an MCP tool, a producer-specific verb) stays a
@@ -64,11 +64,11 @@ pub(crate) struct NestedStep {
     /// Part type name: a canonical [`KNOWN_TOOLS`] spelling, or the producer's
     /// own name when it is not a known tool.
     pub(crate) name: String,
-    /// `dynamic` flag — BOTH frames of the child part must carry the same one.
+    /// `dynamic` flag: BOTH frames of the child part must carry the same one.
     pub(crate) dynamic: bool,
     /// Tool arguments; `null` while the producer has not filled them in yet.
     pub(crate) input: Value,
-    /// The step's status verbatim, defaulting to `in_progress` when unstated —
+    /// The step's status verbatim, defaulting to `in_progress` when unstated,
     /// an unstated status means "still running", never "done".
     pub(crate) status: String,
     /// The step can no longer change, so its output frame (which CLOSES the row)
@@ -143,7 +143,7 @@ pub(crate) fn acp_tool_ui_name(kind: &str, title: &str, input: &Value) -> (Strin
         // so when the specific-key arms above don't match (a non-Claude input
         // schema), map on the protocol `kind` alone. This keeps an ACP agent's
         // edits/reads/commands/searches on their rich renderers (diff card,
-        // terminal, search group) instead of dropping to a generic row — the
+        // terminal, search group) instead of dropping to a generic row, the
         // edit's actual diff still arrives via the ACP `Diff` content block
         // (see `extract_diff_output`).
         "execute" => ("Bash".to_owned(), false),
@@ -152,8 +152,8 @@ pub(crate) fn acp_tool_ui_name(kind: &str, title: &str, input: &Value) -> (Strin
         "fetch" => ("WebFetch".to_owned(), false),
         "search" => ("WebSearch".to_owned(), false),
         // Built-in artifact surface (`artifact.render`). ACP exposes no stable
-        // machine tool name either, so detect it by its unique payload shape — a
-        // nested `artifact` object, or a top-level `kind` + `content` pair — and
+        // machine tool name either, so detect it by its unique payload shape, a
+        // nested `artifact` object, or a top-level `kind` + `content` pair, and
         // emit a stable name the desktop matches to render the inline card.
         _ if input.get("artifact").is_some_and(Value::is_object)
             || (input.get("kind").is_some_and(Value::is_string)
@@ -186,6 +186,9 @@ pub(crate) fn acp_tool_ui_name(kind: &str, title: &str, input: &Value) -> (Strin
         // Built-in feedback draft card (`feedback.draft`), matched by its qualified
         // name only, for the same reason: no other tool may become a report card.
         _ if title.ends_with("feedback.draft") => ("feedback.draft".to_owned(), true),
+        // Built-in shopping shortlist (`shopping.shortlist`), matched by name for the
+        // same reason: only Core's validated call may become a card with store links.
+        _ if title.ends_with("shopping.shortlist") => ("shopping.shortlist".to_owned(), true),
         // Built-in suggested next task (`tasks.suggest`), matched by name for the
         // same reason: only Core's own tool may become a Start card.
         _ if title.ends_with("tasks.suggest") => ("tasks.suggest".to_owned(), true),
@@ -200,7 +203,7 @@ pub(crate) fn acp_tool_ui_name(kind: &str, title: &str, input: &Value) -> (Strin
 /// kept so a later update carrying the call's arguments can correct that frame
 /// instead of minting a second one.
 pub(crate) struct OpenToolCall {
-    /// ACP `kind` and `title` verbatim — the two inputs to [`acp_tool_frame`]
+    /// ACP `kind` and `title` verbatim, the two inputs to [`acp_tool_frame`]
     /// that an update never repeats, so they have to be remembered here.
     pub(crate) kind: String,
     pub(crate) title: String,

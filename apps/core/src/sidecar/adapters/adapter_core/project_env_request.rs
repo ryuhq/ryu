@@ -105,7 +105,7 @@ pub(crate) fn request_environment_variables(req: &ChatStreamRequest) -> Vec<(Str
         .unwrap_or_default()
 }
 
-/// Default for [`ChatStreamRequest::persist`] — normal turns persist.
+/// Default for [`ChatStreamRequest::persist`]: normal turns persist.
 pub(crate) fn default_persist() -> bool {
     true
 }

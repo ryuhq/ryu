@@ -1,4 +1,4 @@
-// The Tools section of the unified Library (`/tools`, `/library/tools`) — the MCP
+// The Tools section of the unified Library (`/tools`, `/library/tools`), the MCP
 // servers registered on the active node and the tools they expose.
 //
 // It used to live in the Store, which was the wrong shelf: the Store is where you
@@ -8,8 +8,8 @@
 // you own.
 //
 // Organisation is by SERVER, not one flat list. Previously the page rendered two
-// undifferentiated lumps — every server, then every tool from every server mixed
-// together — so with a handful of servers registered there was no way to see which
+// undifferentiated lumps, every server, then every tool from every server mixed
+// together, so with a handful of servers registered there was no way to see which
 // tools came from where, or that a group of tools was dark because its server was
 // disabled. A tool's server is the fact that decides whether it can run at all, so
 // it is the axis worth grouping on: each server is a collapsible group carrying its
@@ -71,7 +71,7 @@ type ToolsView = "server" | "flat";
  *  This is not a theoretical case: a server can be removed from `mcp.json` while
  *  its tools are still in the live snapshot, and Core also exposes some tools that
  *  are not backed by a user-registered entry. Those tools used to vanish from the
- *  page the moment grouping was introduced — they belong to no group — so they get
+ *  page the moment grouping was introduced (they belong to no group) so they get
  *  an explicit one instead of being silently dropped. */
 const UNGROUPED_LABEL = "Other tools";
 
@@ -124,7 +124,7 @@ export default function ToolsLibrary() {
 	// Group the filtered tools by server. A server matched by the query keeps its
 	// group even when none of its own tools matched (searching "github" should show
 	// the github server), and a server whose tools matched is kept even if its name
-	// did not — so a match on either side of the relation surfaces the pair.
+	// did not, so a match on either side of the relation surfaces the pair.
 	const groups = useMemo<ServerGroup[]>(() => {
 		const byServer = new Map<string, McpTool[]>();
 		for (const tool of filtered.tools) {
@@ -139,7 +139,7 @@ export default function ToolsLibrary() {
 		return (
 			servers
 				.filter((s) => matchedServerNames.has(s.name) || byServer.has(s.name))
-				// Enabled first, then unavailable last, then by name — the order the
+				// Enabled first, then unavailable last, then by name, the order the
 				// user cares about when scanning for "what can actually run".
 				.sort((a, b) => {
 					if (a.enabled !== b.enabled) {
@@ -161,7 +161,7 @@ export default function ToolsLibrary() {
 		);
 	}, [servers, filtered]);
 
-	// Tools with no registered server — see UNGROUPED_LABEL.
+	// Tools with no registered server, see UNGROUPED_LABEL.
 	const ungrouped = useMemo(() => {
 		const known = new Set(servers.map((s) => s.name));
 		return filtered.tools
@@ -174,7 +174,7 @@ export default function ToolsLibrary() {
 		[filtered.tools]
 	);
 
-	// A query means "find this tool" — grouping would hide matches behind headers,
+	// A query means "find this tool", grouping would hide matches behind headers,
 	// so searching always flattens regardless of the chosen view.
 	const searching = query.trim().length > 0;
 	const effectiveView: ToolsView = searching ? "flat" : view;
@@ -244,7 +244,7 @@ export default function ToolsLibrary() {
 			detailTitle={selectedServer?.name ?? selectedTool?.name ?? "Tool"}
 			filter={{
 				// The allowlist is a real filter on what is shown, so it gets the
-				// active-count badge — an agent filter left on is otherwise invisible
+				// active-count badge, an agent filter left on is otherwise invisible
 				// and reads as "this agent has no tools".
 				activeCount: agentFilter ? 1 : 0,
 				label: "Filter & add",

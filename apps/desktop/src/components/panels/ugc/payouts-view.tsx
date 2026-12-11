@@ -52,7 +52,7 @@ const PAYOUT_STATUS_FILTERS: Array<{ label: string; value: string }> = [
 ];
 
 /** The money-adjacent confirm. `approve` and `paid` are both one-way transitions
- *  the sidecar refuses to undo, so neither fires from a bare click — the repo's
+ *  the sidecar refuses to undo, so neither fires from a bare click, the repo's
  *  irreversible-action idiom (an `AlertDialog` naming the exact consequence). */
 interface PendingPayoutAction {
 	payout: Payout;

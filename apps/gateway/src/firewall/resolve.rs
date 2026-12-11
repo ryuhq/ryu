@@ -4,7 +4,7 @@
 //! cascade** resolved per request:
 //!
 //! ```text
-//! node  (base)   gateway-local config.firewall — the box admin's baseline
+//! node  (base)   gateway-local config.firewall, the box admin's baseline
 //!   ▼
 //! floor          Ryu's platform floor, hosted fleet only (`platform_floor`)
 //!   ▼
@@ -19,7 +19,7 @@
 //!    `custom_patterns` **union** (append).
 //! 3. Apply the agent overlay the same way.
 //! 4. `locked_fields` **union upward**: a field locked at any *broader* scope
-//!    cannot be loosened by a narrower one — on conflict the *stricter* value
+//!    cannot be loosened by a narrower one, on conflict the *stricter* value
 //!    wins. A narrower scope may still *tighten* a locked field. "Stricter" is
 //!    per-field but always one idea (more protection / more notification):
 //!    `true` for a bool, higher severity for `policy`, more inspection for
@@ -45,14 +45,14 @@ use crate::firewall::FirewallScanner;
 
 /// The one field an org/agent overlay may neither set nor lock: it is a
 /// process-global flag written ONLY by the node-base [`FirewallScanner::new`],
-/// and the tool loop reads that global — never the resolved per-scope config —
+/// and the tool loop reads that global, never the resolved per-scope config,
 /// so a per-scope override would be a silent no-op (hierarchical-policy spec §10,
 /// FIX 2). [`normalize_overlay`] strips it from every org/agent overlay.
 const NODE_ONLY_WRAP_FIELD: &str = "wrap_untrusted_tool_results";
 
 /// Every field name [`apply_overlay`] consults its `locked` set for. Passed as
 /// the whole lock set when applying the REQUEST scope, which is what makes that
-/// scope additive-only by construction rather than by review — see
+/// scope additive-only by construction rather than by review, see
 /// [`FirewallResolver::resolve_with_request`]. Kept next to `apply_overlay` in
 /// spirit: adding a lockable dial there means adding it here, or the new dial
 /// silently becomes loosenable from a request header.
@@ -71,7 +71,7 @@ const ALL_LOCKABLE_FIELDS: &[&str] = &[
 
 /// The org + per-agent firewall overlays a hosted control plane cascades and
 /// hands the gateway on a resolved request (see `policy::EffectivePolicy`). The
-/// gateway does NOT re-cascade the org side — it only adds the node base (below)
+/// gateway does NOT re-cascade the org side, it only adds the node base (below)
 /// and the agent leaf. `None`/empty ⇒ the standalone path, which reads overlays
 /// from the resolver's local store instead.
 #[derive(Debug, Clone, Default)]

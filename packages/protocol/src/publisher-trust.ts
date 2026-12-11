@@ -4,16 +4,16 @@
  * behind this publication?
  *
  * The marks:
- *   gold   — Ryu first-party, or a Business/Enterprise organization with a
+ *   gold:   Ryu first-party, or a Business/Enterprise organization with a
  *            Stripe-verified identity AND a verified domain that a Ryu admin has
  *            ALSO approved. Every half is required at display time: an approval
  *            on an org that later drops off Business, or whose Stripe identity
  *            lapses, stops showing gold.
- *   blue   — an organization with an active paid Ryu subscription (Plus, Pro,
+ *   blue:   an organization with an active paid Ryu subscription (Plus, Pro,
  *            Max, Teams, Business, …) that has proved who it is through Stripe
  *            identity OR a DNS-verified domain. Automatic; no review. Payment
  *            alone is not enough: anyone can pay and name an org after a brand.
- *   dotted — everyone else. Kept as a distinct LEVEL because install warnings
+ *   dotted: everyone else. Kept as a distinct LEVEL because install warnings
  *            and publisher-health key off it, but the badge renders nothing for
  *            it: only paying publishers get a checkmark.
  */

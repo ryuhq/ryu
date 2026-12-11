@@ -32,7 +32,7 @@ pub(in crate::server) async fn get_preference(
     }
     // The node-wide default selection has a built-in value (flagship agent on the
     // bundled local Gemma), served HERE rather than seeded into the store: every
-    // client — the composer's seed chain, the Defaults dialog, plugins — reads the
+    // client (the composer's seed chain, the Defaults dialog, plugins) reads the
     // preference through this one route, so a read-default reaches all of them
     // while still letting a cleared preference genuinely return to the default.
     let default_value = |key: &str| -> Option<String> {
@@ -186,7 +186,7 @@ pub(in crate::server) fn workspace_trust_response(
     }
 }
 
-/// `POST /api/keybindings/entry` — set or remove one plugin shortcut
+/// `POST /api/keybindings/entry`: set or remove one plugin shortcut
 /// (`plugin:<id>` entries only) in one locked read-modify-write of the
 /// `keybindings` preference, and return the stored document as `{ value }`.
 pub(in crate::server) async fn edit_keybinding_entry(
@@ -220,7 +220,7 @@ pub(in crate::server) async fn edit_keybinding_entry(
     }
 }
 
-/// `POST /api/workspace-trust/trust` — add folders to the trusted list in one
+/// `POST /api/workspace-trust/trust`: add folders to the trusted list in one
 /// locked read-modify-write and return the stored list.
 pub(in crate::server) async fn trust_workspaces(
     State(state): State<ServerState>,
@@ -231,7 +231,7 @@ pub(in crate::server) async fn trust_workspaces(
     )
 }
 
-/// `POST /api/workspace-trust/untrust` — remove one folder from the trusted
+/// `POST /api/workspace-trust/untrust`: remove one folder from the trusted
 /// list in one locked read-modify-write and return the stored list.
 pub(in crate::server) async fn untrust_workspace(
     State(state): State<ServerState>,

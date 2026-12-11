@@ -48,7 +48,7 @@ async fn fail_closed_when_gateway_unreachable() {
 #[tokio::test]
 async fn inline_delegate_takes_clean_context_gateway_path() {
     // An inline ephemeral sub-agent (no registered agent_id) must run through
-    // the Gateway completion path — proven here by the fail-closed error when
+    // the Gateway completion path, proven here by the fail-closed error when
     // the gateway is unreachable. This exercises the inline branch of
     // `call_sub_agent` end-to-end without a live gateway.
     let _lock = crate::sidecar::gateway::lock_gateway_env();

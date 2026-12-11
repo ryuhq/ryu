@@ -17,6 +17,8 @@
 @import "./globals/transitions-reveals.css";
 @import "./globals/accessibility.css";
 @import "./globals/typography.css";
+@import "./springs.css";
+@import "./fold-outs.css";
 
 @source "../../../apps/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";

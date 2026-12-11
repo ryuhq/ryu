@@ -37,7 +37,7 @@ export const ISLAND_STATE_ORDER: readonly IslandState[] = [
 /**
  * Which surface the `expanded` state shows:
  * - `panel`   the companion panel (chat + the proactive inbox; Store + Settings
- *             were removed — they live in the desktop app now)
+ *             were removed, they live in the desktop app now)
  * - `command` the Cmd+K-style command palette + mini-chat (the merged command bar)
  *
  * Both share the same `expanded` footprint; this picks the content. The command
@@ -143,8 +143,8 @@ export const useIslandState = create<IslandStore>((set) => ({
 		}),
 	openChatWithPrefill: (text) =>
 		set({ state: "expanded", expandedView: "panel", chatPrefill: text }),
-	// The command surface (palette list + mini-chat) needs the full panel height —
-	// unlike the panel's empty composer bar, it always has rows to show — so open it
+	// The command surface (palette list + mini-chat) needs the full panel height,
+	// unlike the panel's empty composer bar, it always has rows to show, so open it
 	// tall. The panel chat re-derives `expandedTall` from its own history on mount.
 	openCommand: () =>
 		set({ state: "expanded", expandedView: "command", expandedTall: true }),

@@ -13,7 +13,7 @@ import { rawStatusResponseSchema } from "./gateway-status-response-contracts.ts"
  * Live upstream quota / rate-limit snapshot for one provider, as folded into
  * `/metrics` under `provider_quota` by the gateway. Every field may be `null`
  * (never observed / not reported by the upstream). `resetInSecs` is a live
- * countdown computed server-side at snapshot time — tick it down client-side
+ * countdown computed server-side at snapshot time, tick it down client-side
  * between polls for a smooth display.
  */
 export interface ProviderQuota {

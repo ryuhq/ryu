@@ -51,7 +51,7 @@ export const trayTriggerClass =
  * shown until the always-mounted panel is measured. The CreateMenu comment that
  * says the open box "has to be declared, not measured" is about feeding the
  * animated size back into the thing being animated (a loop); here the panel's
- * height depends only on its own content — never on the container — so measuring
+ * height depends only on its own content (never on the container) so measuring
  * it and writing the container's height is one-way and settles.
  */
 export const TRAY_MORPH_INITIAL_H = 240;
@@ -61,7 +61,7 @@ export const TRAY_MORPH_MAX_WIDTH = 368;
 export const TRAY_VIEWPORT_GUTTER = 8;
 
 /**
- * How far the 40px box hangs past the 28px trigger slot on each pinned edge —
+ * How far the 40px box hangs past the 28px trigger slot on each pinned edge,
  * the 6px bottom and left overhang the box carried while it was an absolutely
  * positioned child of the slot, now applied to the portaled box's fixed
  * coordinates so it lands in exactly the same place.
@@ -77,19 +77,19 @@ export const MORPH_SLOT_OFFSET = 6;
  * caps at the scroller's max.
  *
  * The box is PORTALED out and positioned `fixed` over the trigger's slot,
- * because the tray is 23rem — wider than the sidebar it lives in — and two of
+ * because the tray is 23rem (wider than the sidebar it lives in) and two of
  * the sidebar's hosts clip it flat at that width: Layout's hover-peek panel
  * (`overflow-hidden` + a transform) and, once a background is customized,
  * `html[data-ryu-bg-active] [data-slot="sidebar-inner"]` (`overflow: clip`).
- * `position: fixed` alone is not enough — the hover-peek panel also carries a
+ * `position: fixed` alone is not enough, the hover-peek panel also carries a
  * transform, which makes it the containing block for fixed descendants, so the
  * box has to leave the subtree entirely. (The docked sidebar clips nothing,
  * which is why this only ever looked broken on some setups.)
  *
  * The BUTTON stays in the host surface DOM so it keeps its tab order and
  * tooltip; only the box travels.
- * It fades out on open the way `.t-morph-plus` used to, so the panel — which
- * now sits over it rather than around it — hands off cleanly.
+ * It fades out on open the way `.t-morph-plus` used to, so the panel, which
+ * now sits over it rather than around it, hands off cleanly.
  */
 export function TrayMorph({
 	badge,
@@ -102,7 +102,7 @@ export function TrayMorph({
 	renderTrigger,
 }: {
 	badge?: ReactNode;
-	/** The tray panel body — TrayHeader, TrayScroll/TrayEmpty, TrayFooter. */
+	/** The tray panel body, TrayHeader, TrayScroll/TrayEmpty, TrayFooter. */
 	children: ReactNode;
 	icon: IconSvgElement;
 	label: string;
@@ -121,7 +121,7 @@ export function TrayMorph({
 	const [portalTarget, setPortalTarget] = useState<Element | null>(null);
 	const direction = useDirection();
 
-	// Close on outside pointerdown or Escape — the morph has no backdrop, and
+	// Close on outside pointerdown or Escape, the morph has no backdrop, and
 	// there is no Base UI popover here that would own this for us. The box is
 	// portaled, so "inside" is the trigger slot OR the box; testing the slot
 	// alone would read every click on a row as an outside click.
@@ -156,7 +156,7 @@ export function TrayMorph({
 
 	// Measure the panel one-way: the box's open height tracks the panel's
 	// content height, which nothing animates, so the observer settles. Keyed on
-	// `portalTarget` because the panel does not exist until the portal has one —
+	// `portalTarget` because the panel does not exist until the portal has one,
 	// on an empty dep list this runs against a null ref on the first commit and
 	// never again, which silently pins every tray to the fallback height and
 	// guillotines any list taller than it.
@@ -345,7 +345,7 @@ export function TrayMorph({
 						data-placement={anchor?.placement ?? "sidebar"}
 						// Marks "a panel the sidebar owns is open, outside the sidebar's own
 						// DOM". Layout's hover-peek sidebar reads it so moving the pointer
-						// onto this tray — which now counts as leaving the peek panel —
+						// onto this tray, which now counts as leaving the peek panel,
 						// doesn't slide the sidebar away underneath it.
 						data-sidebar-overlay={open ? "open" : undefined}
 						// The sidebar's start corner and the panel's `start-0` pin both

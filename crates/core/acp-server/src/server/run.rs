@@ -163,8 +163,8 @@ fn permission_tool_call(request_id: &str, tool_call: Value) -> ToolCallUpdate {
 }
 
 /// Relay a Core tool-approval pause to the client and Core's answer back.
-/// Anything other than an explicit option choice — the client cancels, errors,
-/// or the turn is cancelled meanwhile — is sent to Core as a denial.
+/// Anything other than an explicit option choice, the client cancels, errors,
+/// or the turn is cancelled meanwhile, is sent to Core as a denial.
 async fn forward_permission(
     state: &State,
     cx: &ConnectionTo<Client>,

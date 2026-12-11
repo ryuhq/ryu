@@ -9,7 +9,7 @@ use crate::server::*;
 // `/api/skills/activate` handlers now live in the extracted `ryu-skills` crate
 // (`ryu_skills::api`, merged in `skills_routes`). The `catalog`/`updates`/
 // `install-from-source` handlers stay Core-side (download-center + catalog_source
-// + buyer-token coupled) — see their definitions further below.
+// + buyer-token coupled), see their definitions further below.
 
 // ── App lifecycle handlers (M3 / U033) ───────────────────────────────────────
 
@@ -68,13 +68,13 @@ pub(in crate::server) async fn plugin_host_access_refusal_in(
         .host_access_refusal(manifest, version, provenance)
 }
 
-/// `GET /api/plugins/isolation` — which installed plugins run sandboxed, which
+/// `GET /api/plugins/isolation`: which installed plugins run sandboxed, which
 /// run with full host access, and on whose authority.
 ///
 /// Answers the question nothing else in Core could: a manifest's declared
 /// `permissions` block is enforced on the JS sandbox lane and only *recorded* on the
 /// native sidecar lane, so "this plugin declares permissions" has never implied
-/// "those permissions are enforced". Each report separates the two facts —
+/// "those permissions are enforced". Each report separates the two facts,
 /// `enforcement` is about the lane's mechanism, `host_access` is about trust.
 #[utoipa::path(
     get,
@@ -103,7 +103,7 @@ pub(in crate::server) async fn plugins_isolation_handler(
         // An installed plugin whose manifest is not loaded must still appear. It is
         // precisely the row someone auditing isolation would want to see, and
         // dropping it would make `summary.total` count what was reported rather than
-        // what is installed — a report that silently under-reports.
+        // what is installed, a report that silently under-reports.
         let Some(manifest) = manifests.iter().find(|m| m.id == record.id) else {
             manifests_missing += 1;
             let trust = policy.resolve_trust(&record.id, record.provenance.as_ref());
@@ -156,7 +156,7 @@ pub(in crate::server) async fn plugins_isolation_handler(
     Json(json!({
         "plugins": reports,
         "summary": {
-            // Every INSTALLED plugin, including any whose manifest is not loaded —
+            // Every INSTALLED plugin, including any whose manifest is not loaded,
             // those are counted separately rather than dropped.
             "total": reports.len(),
             "fully_sandboxed": sandboxed,
@@ -183,7 +183,7 @@ pub(in crate::server) async fn plugins_isolation_handler(
     .into_response()
 }
 
-/// `GET /api/plugins/revocations` — the node's local plugin revocation list.
+/// `GET /api/plugins/revocations`: the node's local plugin revocation list.
 pub(in crate::server) async fn list_plugin_revocations_handler(
     State(state): State<ServerState>,
 ) -> axum::response::Response {
@@ -207,7 +207,7 @@ pub(in crate::server) struct RevokePluginBody {
     pub(in crate::server) force: bool,
 }
 
-/// `POST /api/plugins/revocations` — revoke an installed plugin on this node.
+/// `POST /api/plugins/revocations`: revoke an installed plugin on this node.
 ///
 /// A revoked plugin reads as disabled to every runtime consumer (hooks, adapters,
 /// sidecars, MCP servers, Pi extensions, routes) and the lifecycle refuses to
@@ -297,7 +297,7 @@ pub(in crate::server) struct UnrevokePluginBody {
     pub(in crate::server) entry: String,
 }
 
-/// `DELETE /api/plugins/revocations` — remove one revocation entry. The plugin
+/// `DELETE /api/plugins/revocations`: remove one revocation entry. The plugin
 /// is not re-activated automatically; enable it again (or restart Core).
 pub(in crate::server) async fn unrevoke_plugin_handler(
     State(state): State<ServerState>,

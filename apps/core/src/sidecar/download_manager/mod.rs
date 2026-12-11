@@ -39,28 +39,28 @@ pub(crate) fn ryu_dir() -> PathBuf {
     crate::paths::ryu_dir()
 }
 
-/// `<data dir>/bin` — small standalone tools. Inference engines live under
+/// `<data dir>/bin`: small standalone tools. Inference engines live under
 /// `engines/<group>/<engine>/` instead (see [`engine_dir`]).
 pub(crate) fn bin_dir() -> PathBuf {
     layout::bin_dir(&ryu_dir())
 }
 
-/// `<data dir>/engines/<group>/<engine>` — one folder per inference engine.
+/// `<data dir>/engines/<group>/<engine>`: one folder per inference engine.
 pub(crate) fn engine_dir(group: layout::EngineGroup, engine: &str) -> PathBuf {
     layout::engine_dir(&ryu_dir(), group, engine)
 }
 
-/// `<data dir>/models/<modality>` — the weights folder for one modality.
+/// `<data dir>/models/<modality>`: the weights folder for one modality.
 pub(crate) fn models_dir(modality: layout::Modality) -> PathBuf {
     layout::models_dir(&ryu_dir(), modality)
 }
 
-/// `<data dir>/models/<modality>/<family>` — one engine's/family's weights.
+/// `<data dir>/models/<modality>/<family>`: one engine's/family's weights.
 pub(crate) fn model_family_dir(modality: layout::Modality, family: &str) -> PathBuf {
     layout::model_family_dir(&ryu_dir(), modality, family)
 }
 
-/// `<data dir>/tmp/downloads` — staging for archives and partial downloads.
+/// `<data dir>/tmp/downloads`: staging for archives and partial downloads.
 pub(crate) fn tmp_dir() -> PathBuf {
     layout::tmp_dir_for(&ryu_dir(), "downloads")
 }

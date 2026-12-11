@@ -232,10 +232,8 @@ export function UniversalPickerBody({
 									spacing="comfortable"
 								>
 									<HugeiconsIcon
-										className="shrink-0 text-muted-foreground"
+										className="shrink-0 text-muted-foreground size-4"
 										icon={Store01Icon}
-										size={16}
-										strokeWidth={2}
 									/>
 									<span className="flex-1 truncate">Add more agents</span>
 								</DropdownMenuItem>
@@ -265,10 +263,8 @@ export function UniversalPickerBody({
 								<span className="flex-1 truncate">{team.name}</span>
 								{team.isActive && (
 									<HugeiconsIcon
-										className="shrink-0 text-muted-foreground"
+										className="shrink-0 text-muted-foreground size-4"
 										icon={Tick02Icon}
-										size={16}
-										strokeWidth={2}
 									/>
 								)}
 							</DropdownMenuItem>
@@ -288,10 +284,8 @@ export function UniversalPickerBody({
 						spacing="comfortable"
 					>
 						<HugeiconsIcon
-							className="shrink-0 text-muted-foreground"
+							className="shrink-0 text-muted-foreground size-4"
 							icon={Add01Icon}
-							size={16}
-							strokeWidth={2}
 						/>
 						<span className="flex-1 truncate">Create new agent</span>
 					</DropdownMenuItem>

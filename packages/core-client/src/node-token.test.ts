@@ -35,7 +35,7 @@ afterEach(() => {
 
 describe("ryuHomeDir", () => {
 	it("gives each non-release profile its own directory", () => {
-		// A `bun dev` stack must not read the INSTALLED release node's token —
+		// A `bun dev` stack must not read the INSTALLED release node's token,
 		// that is the profile collision `RYU_PROFILE` exists to prevent.
 		process.env.XDG_CONFIG_HOME = join(tmpdir(), "ryu-no-pointer-here");
 		process.env.APPDATA = process.env.XDG_CONFIG_HOME;
@@ -118,7 +118,7 @@ describe("resolveLocalNodeToken", () => {
 		process.env.RYU_TOKEN = "from-env";
 		expect(resolveLocalNodeToken(LOCAL)).toBe("from-env");
 
-		// The explicit per-surface override beats everything — this is how a TUI
+		// The explicit per-surface override beats everything, this is how a TUI
 		// is pointed at a REMOTE node whose token is not on this disk.
 		process.env.RYU_CORE_TOKEN = "explicit-override";
 		expect(resolveLocalNodeToken(LOCAL)).toBe("explicit-override");

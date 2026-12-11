@@ -6,12 +6,12 @@
 //! had no HTTP read surface, so the desktop could not show spend (P2 #1).
 //!
 //! Auth: the SAME admin gate as `GET /v1/config` and `GET /v1/audit`
-//! ([`crate::api::config::require_local_admin`]) — per-identity spend is
+//! ([`crate::api::config::require_local_admin`]), per-identity spend is
 //! tenant-scoped and sensitive, unlike the ungated aggregate `/metrics`. The
 //! master key always passes; otherwise only a loopback peer under the
 //! zero-config dev posture (the Core-proxy path).
 //!
-//! There is no per-org *spend* number here — org budgets are a control-plane
+//! There is no per-org *spend* number here, org budgets are a control-plane
 //! wallet, and what the node caches is the balance the last debit reported, not
 //! a running total. The three charged-spend scopes the built-in enforcer keeps
 //! (users / agents / sessions) are what this returns; the remaining balance is
@@ -55,7 +55,7 @@ fn filter_scope(
     }
 }
 
-/// `GET /v1/budget/spend` — live per-scope charged spend in micro-USD.
+/// `GET /v1/budget/spend`: live per-scope charged spend in micro-USD.
 ///
 /// Returns `{ users, agents, sessions }` maps of id → lifetime charged micro-USD,
 /// plus the configured limits so the desktop can render
@@ -156,7 +156,7 @@ fn normalized_tool_provider(value: Option<&str>) -> Result<&'static str, &'stati
     }
 }
 
-/// `POST /v1/budget/charge` — record a tool charge that was executed outside
+/// `POST /v1/budget/charge`: record a tool charge that was executed outside
 /// the Gateway's OpenAI tool loop. This remains a narrow internal endpoint: it
 /// accepts the legacy Composio count shape plus the provider-neutral Treg
 /// attribution shape, and delegates category filtering, local counters, markup,
@@ -352,11 +352,11 @@ pub struct WalletQuery {
     pub org_id: Option<String>,
 }
 
-/// `GET /v1/wallet` — the org's remaining Ryu $ balance, as last reported by the
+/// `GET /v1/wallet`: the org's remaining Ryu $ balance, as last reported by the
 /// control plane on a metered call.
 ///
 /// This exists so Core's threshold fallback rules ("under $5, use the cheap
-/// model") have a number to test. Core cannot read the wallet itself — it holds
+/// model") have a number to test. Core cannot read the wallet itself, it holds
 /// no control-plane session, the balance is an org-level billing fact, and the
 /// desktop reads it with the user's own Better-Auth token. The Gateway, however,
 /// relearns the authoritative figure on every billed request via its debit hook.
@@ -366,9 +366,9 @@ pub struct WalletQuery {
 /// `balance_micro_usd` is **null** when no debit has resolved a balance on this
 /// node yet (or when several orgs are cached and no `org_id` was given). Null
 /// means *unknown*, and Core's evaluator treats an unknown signal as a reason to
-/// abstain — never as "you are out of money".
+/// abstain, never as "you are out of money".
 ///
-/// Auth: the same local-admin gate as [`get_spend`] — a wallet balance is
+/// Auth: the same local-admin gate as [`get_spend`], a wallet balance is
 /// tenant-scoped billing data, not an aggregate metric.
 pub async fn get_wallet(
     State(state): State<SharedState>,

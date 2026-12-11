@@ -34,7 +34,7 @@ impl AcpTurnState {
         // A live `usage_update` frame (`done: false`) carries the
         // agent's true context occupancy. The turn-end frame's `used`
         // is only a cumulative-token fallback for agents that send no
-        // live frames, so it must not overwrite a live reading — it
+        // live frames, so it must not overwrite a live reading, it
         // pushed the context ring to session-cumulative totals (and
         // past 100%).
         let turn_end_frame = u.get("done").and_then(Value::as_bool) == Some(true);
@@ -102,7 +102,7 @@ impl AcpTurnState {
         }
         let duration_ms = self.turn_start.elapsed().as_millis() as u64;
         let round2 = |x: f64| (x * 100.0).round() / 100.0;
-        // `None`, not 0.0, when the agent reported no output tokens —
+        // `None`, not 0.0, when the agent reported no output tokens,
         // most ACP agents populate none of `PromptResponse.usage`
         // (`unstable_end_turn_token_usage`), and
         // a hard zero rendered as a literal "0 tok/s" in the transcript
@@ -223,7 +223,7 @@ impl AcpTurnState {
         // derives its opaque `agent_baseline` row by subtracting what
         // Core injected from what the agent says the prompt cost.
         // `used` (the agent's own window occupancy) is the better input
-        // than `promptTokens` here — an ACP agent reports occupancy for
+        // than `promptTokens` here, an ACP agent reports occupancy for
         // the whole session, not one request.
     }
 }

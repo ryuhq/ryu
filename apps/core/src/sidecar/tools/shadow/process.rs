@@ -28,12 +28,13 @@ pub(crate) const STOP_GRACE: Duration = Duration::from_secs(25);
 /// Ask the Shadow on `port` to stop over its bearer-gated `GET /stop`.
 ///
 /// The request carries the API token, so it goes only to a listener that has
-/// just proved the token and the capture consent gate (`check_peer`), like
-/// every other request with the token. That Core spawned a child for this port
-/// is no evidence of who listens on it: another process can hold the port
-/// while the child is alive. Any other listener gets the two challenges and
-/// no request with the token. Returns whether the request was sent; when it
-/// was not, the caller ends the child through its process handle.
+/// just proved the token and the capture consent gate (`check_peer`). That
+/// Core spawned a child for this port is no evidence of who listens on it:
+/// another process can hold the port while the child is alive. Any other
+/// listener gets the two challenges and no request with the token here: Core
+/// holds the handle of this child and needs no request to end it. Returns
+/// whether the request was sent; when it was not, the caller ends the child
+/// through its process handle.
 pub(super) async fn request_http_stop(port: u16) -> bool {
     let Ok(client) = reqwest::Client::builder()
         .timeout(Duration::from_secs(2))
@@ -98,7 +99,7 @@ impl ShadowProcess {
         Self::apply_llm_env(&mut command);
         // Isolate Shadow's on-disk state per profile: `services/shadow` and
         // `models/vision/shadow` under the profile-aware data dir, so a dev and a
-        // release Shadow never share — and thus never corrupt — each other's memory /
+        // release Shadow never share (and thus never corrupt) each other's memory /
         // timeline / search-index DBs. Shadow reads both (apps/shadow/src/paths.rs);
         // an operator-exported `SHADOW_DATA_DIR` wins via `super::data_dir`.
         command
@@ -137,7 +138,7 @@ impl ShadowProcess {
         // Shared-secret bearer for Shadow's HTTP surface (apps/shadow/src/server.rs
         // gates everything except /health): read-or-create the persisted token and
         // inject it so the spawned Shadow and Core's clients (`sidecar/mcp/shadow`,
-        // `ShadowManager::stop`) always agree — even when an operator overrode
+        // `ShadowManager::stop`) always agree, even when an operator overrode
         // `SHADOW_DATA_DIR`. An operator-exported `SHADOW_API_TOKEN` wins (Shadow
         // prefers the env var too).
         if std::env::var_os("SHADOW_API_TOKEN").is_none() {

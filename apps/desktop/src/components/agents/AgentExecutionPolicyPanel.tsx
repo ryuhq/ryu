@@ -29,8 +29,17 @@ const SAFETY_LABELS = {
 	autonomous: "Autonomous",
 } satisfies Record<AgentSafetyProfile, string>;
 
+/**
+ * Lifecycle and safety profile of one agent.
+ *
+ * `embedded` renders the card alone, for the Permissions tab of the agent
+ * editor, whose "Safety profile" section supplies the heading and the caption.
+ * Without it the panel is a section of its own, titled "Lifecycle & safety".
+ * The controls and what they save are the same either way.
+ */
 export function AgentExecutionPolicyPanel({
 	disabled,
+	embedded = false,
 	isNew,
 	lifecycleStatus,
 	onLifecycleStatusChange,
@@ -41,6 +50,7 @@ export function AgentExecutionPolicyPanel({
 	safetyProfile,
 }: {
 	disabled: boolean;
+	embedded?: boolean;
 	isNew: boolean;
 	lifecycleStatus: AgentLifecycleStatus;
 	onLifecycleStatusChange: (status: AgentLifecycleStatus) => void;
@@ -65,86 +75,97 @@ export function AgentExecutionPolicyPanel({
 							? "Only deterministic plans verified and certified by Core may run tools. Direct tool calls are blocked."
 							: null;
 
+	const lifecycleBadge = (
+		<Badge variant={lifecycleStatus === "active" ? "secondary" : "outline"}>
+			{LIFECYCLE_LABELS[lifecycleStatus]}
+		</Badge>
+	);
+	const card = (
+		<SettingsCard className="flex flex-col gap-4">
+			<div className="grid gap-4 sm:grid-cols-2">
+				<label className="flex flex-col gap-1.5 text-sm">
+					<span className="flex items-center justify-between gap-2">
+						<span className="font-medium">Lifecycle</span>
+						{embedded ? lifecycleBadge : null}
+					</span>
+					<NativeSelect
+						aria-label="Agent lifecycle"
+						disabled={disabled || postureSaving}
+						onChange={(event) =>
+							onLifecycleStatusChange(
+								/* SAFETY: NativeSelect forwards this authored select event; its options are exactly draft, trial and active. This is a native UI selection, not a decoder for arbitrary synthetic events. */ event
+									.target.value as AgentLifecycleStatus
+							)
+						}
+						value={lifecycleStatus}
+					>
+						<NativeSelectOption value="draft">Draft</NativeSelectOption>
+						<NativeSelectOption value="trial">Trial</NativeSelectOption>
+						<NativeSelectOption disabled={activeDisabled} value="active">
+							{isNew ? tl("Active (after Trial save)") : tl("Active")}
+						</NativeSelectOption>
+					</NativeSelect>
+				</label>
+
+				<label className="flex flex-col gap-1.5 text-sm">
+					<span className="font-medium">Safety profile</span>
+					<NativeSelect
+						aria-label="Agent safety profile"
+						disabled={disabled || postureSaving}
+						onChange={(event) =>
+							onSafetyProfileChange(
+								/* SAFETY: This NativeSelect renders only SAFETY_LABELS keys, checked against AgentSafetyProfile by satisfies. This is a native UI selection, not a decoder for arbitrary synthetic events. */ event
+									.target.value as AgentSafetyProfile
+							)
+						}
+						value={safetyProfile}
+					>
+						{Object.entries(SAFETY_LABELS).map(([value, label]) => (
+							<NativeSelectOption key={value} value={value}>
+								{label}
+							</NativeSelectOption>
+						))}
+					</NativeSelect>
+				</label>
+			</div>
+
+			{warning ? (
+				<div className="flex items-start gap-2 text-detail text-muted-foreground">
+					<HugeiconsIcon
+						className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+						icon={lifecycleStatus === "active" ? Shield01Icon : Alert02Icon}
+					/>
+					<span>{warning}</span>
+				</div>
+			) : null}
+
+			{lifecycleStatus === "trial" ? (
+				<p className="text-muted-foreground text-xs">
+					Effective safety: <strong>Read-only</strong>. The saved profile is
+					preserved for when you promote the agent.
+				</p>
+			) : null}
+			{postureError ? (
+				<ErrorLine
+					message={postureError}
+					onRetry={
+						onPostureRetry && !postureSaving ? onPostureRetry : undefined
+					}
+				/>
+			) : null}
+		</SettingsCard>
+	);
+	if (embedded) {
+		return card;
+	}
+
 	return (
 		<SettingsSection
 			caption="Lifecycle controls availability; safety controls what an available agent may do. Core enforces both at dispatch time."
-			headerAction={
-				<Badge variant={lifecycleStatus === "active" ? "secondary" : "outline"}>
-					{LIFECYCLE_LABELS[lifecycleStatus]}
-				</Badge>
-			}
+			headerAction={lifecycleBadge}
 			title="Lifecycle & safety"
 		>
-			<SettingsCard className="flex flex-col gap-4">
-				<div className="grid gap-4 sm:grid-cols-2">
-					<label className="flex flex-col gap-1.5 text-sm">
-						<span className="font-medium">Lifecycle</span>
-						<NativeSelect
-							aria-label="Agent lifecycle"
-							disabled={disabled || postureSaving}
-							onChange={(event) =>
-								onLifecycleStatusChange(
-									/* SAFETY: NativeSelect forwards this authored select event; its options are exactly draft, trial and active. This is a native UI selection, not a decoder for arbitrary synthetic events. */ event
-										.target.value as AgentLifecycleStatus
-								)
-							}
-							value={lifecycleStatus}
-						>
-							<NativeSelectOption value="draft">Draft</NativeSelectOption>
-							<NativeSelectOption value="trial">Trial</NativeSelectOption>
-							<NativeSelectOption disabled={activeDisabled} value="active">
-								{isNew ? tl("Active (after Trial save)") : tl("Active")}
-							</NativeSelectOption>
-						</NativeSelect>
-					</label>
-
-					<label className="flex flex-col gap-1.5 text-sm">
-						<span className="font-medium">Safety profile</span>
-						<NativeSelect
-							aria-label="Agent safety profile"
-							disabled={disabled || postureSaving}
-							onChange={(event) =>
-								onSafetyProfileChange(
-									/* SAFETY: This NativeSelect renders only SAFETY_LABELS keys, checked against AgentSafetyProfile by satisfies. This is a native UI selection, not a decoder for arbitrary synthetic events. */ event
-										.target.value as AgentSafetyProfile
-								)
-							}
-							value={safetyProfile}
-						>
-							{Object.entries(SAFETY_LABELS).map(([value, label]) => (
-								<NativeSelectOption key={value} value={value}>
-									{label}
-								</NativeSelectOption>
-							))}
-						</NativeSelect>
-					</label>
-				</div>
-
-				{warning ? (
-					<div className="flex items-start gap-2 text-detail text-muted-foreground">
-						<HugeiconsIcon
-							className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-							icon={lifecycleStatus === "active" ? Shield01Icon : Alert02Icon}
-						/>
-						<span>{warning}</span>
-					</div>
-				) : null}
-
-				{lifecycleStatus === "trial" ? (
-					<p className="text-muted-foreground text-xs">
-						Effective safety: <strong>Read-only</strong>. The saved profile is
-						preserved for when you promote the agent.
-					</p>
-				) : null}
-				{postureError ? (
-					<ErrorLine
-						message={postureError}
-						onRetry={
-							onPostureRetry && !postureSaving ? onPostureRetry : undefined
-						}
-					/>
-				) : null}
-			</SettingsCard>
+			{card}
 		</SettingsSection>
 	);
 }

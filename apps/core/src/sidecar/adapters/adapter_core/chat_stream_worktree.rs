@@ -56,7 +56,7 @@ pub(super) async fn allocate_turn_worktree(
                         .get_mut(conv_id)
                         .and_then(|run| match run.guard.take() {
                             Some(g) if g.path.exists() => Some(g),
-                            // Stale guard (dir vanished) — drop it and create fresh.
+                            // Stale guard (dir vanished), drop it and create fresh.
                             _ => None,
                         })
                 } else {

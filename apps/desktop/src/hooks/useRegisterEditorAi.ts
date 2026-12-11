@@ -37,7 +37,7 @@ const CORE_RELEASE_PORT = 7980;
  * branches, which is correct only on the release profile: `RYU_PROFILE` offsets
  * every port by a multiple of 1000, so a dev Core on 8980 has its Gateway on
  * 8981, canary 9980/9981, nightly 10980/10981. Editor AI was therefore
- * release-correct and dead everywhere else — the Cmd+J menu and the copilot ghost
+ * release-correct and dead everywhere else, the Cmd+J menu and the copilot ghost
  * text both dialling a port nothing was listening on. That is almost certainly
  * why "the editor AI is broken" was believable enough to reach a blocker register
  * as a missing-route bug.
@@ -45,7 +45,7 @@ const CORE_RELEASE_PORT = 7980;
  * The relationship that actually holds, and the one Core and the Gateway both
  * encode (`apps/core/src/profile.rs` `port(7980)`, `apps/gateway/src/profile.rs`
  * `port(7981)`): **the Gateway is Core's port plus one, on every profile.** So
- * the offset never has to be known here — the node URL already carries it.
+ * the offset never has to be known here, the node URL already carries it.
  *
  * Falls back to the release pair only when the URL has no usable port to derive
  * from, which is the one case where there is nothing to infer.
@@ -54,7 +54,7 @@ export function deriveGatewayBase(nodeUrl: string): string {
 	try {
 		const u = new URL(nodeUrl);
 		// An empty `u.port` means the URL used the scheme default (80/443), i.e. a
-		// hosted node behind a proxy rather than a local Core — there is no Core
+		// hosted node behind a proxy rather than a local Core, there is no Core
 		// port to add one to, so the release pair is the only sane guess.
 		const corePort = Number.parseInt(u.port, 10);
 		u.port = String(
@@ -88,7 +88,7 @@ async function resolveDefaultAgent(
 	target: ApiTarget
 ): Promise<ResolvedEditorAgent> {
 	const selection = await getLaneAgentSelection(target, "local");
-	// A selection may name an agent, a bare model, or both. A named model wins —
+	// A selection may name an agent, a bare model, or both. A named model wins,
 	// it is the more specific of the two and needs no lookup.
 	const agentId = selection.agent_id.trim() || undefined;
 	if (selection.model.trim()) {
@@ -107,8 +107,8 @@ async function resolveDefaultAgent(
  * Loads the saved editor-AI preference for the active node and registers it with
  * `@ryu/ui` so the Plate editor's inline AI routes through the Gateway.
  *
- * When the preference is absent — which is the normal state, since nothing in the
- * product ever asks the user to configure this — the editor inherits the NODE-WIDE
+ * When the preference is absent, which is the normal state, since nothing in the
+ * product ever asks the user to configure this, the editor inherits the NODE-WIDE
  * DEFAULT AGENT instead of switching itself off. Failing closed there is what
  * produced "Editor AI is not configured. Turn it on in Settings → Editor and pick
  * a model." on a node that had a perfectly good default agent the whole time, and
@@ -158,7 +158,7 @@ export function useRegisterEditorAi(): void {
 					});
 					return;
 				} catch {
-					// Corrupt blob — fall through to the default agent rather than
+					// Corrupt blob: fall through to the default agent rather than
 					// leaving the editor dead because one preference failed to parse.
 				}
 			}

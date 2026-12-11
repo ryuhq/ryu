@@ -4,7 +4,7 @@ import { z } from "zod";
 // tier). A plugin declares `contributes.views[]` in its manifest; Core serves them
 // via `GET /api/plugins/contributions` tagged with the owning plugin id, and this
 // page resolves one by `pluginId`+`viewId` and renders its `spec` with the host's
-// own `@ryu/ui` components through `DeclarativeView`. No plugin code runs — the app
+// own `@ryu/ui` components through `DeclarativeView`. No plugin code runs, the app
 // returned DATA, the shell owns the pixels.
 //
 // This page also OWNS what an action means:
@@ -128,7 +128,7 @@ export default function PluginViewPage({
 
 	const handleAction = useCallback(
 		async (action: ViewAction, ctx: ViewActionContext) => {
-			// the v1 declarative confirm gate — a spec-declared destructive-action prompt.
+			// the v1 declarative confirm gate, a spec-declared destructive-action prompt.
 			if (action.confirm && !(await confirm(action.confirm))) {
 				return;
 			}

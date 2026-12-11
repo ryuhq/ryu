@@ -7,7 +7,7 @@ import { z } from "zod";
 /** A widget's optional CSP hints (spec §1.1 `WidgetCsp`). Defined locally so this
  *  module is self-contained. `resource_domains` is the widget's declared remote
  *  passive-asset hosts; the mount rewrites matching URLs through the Core proxy
- *  (governed egress). `connect_domains` remains IGNORED — active fetch never opens
+ *  (governed egress). `connect_domains` remains IGNORED, active fetch never opens
  *  (`connect-src 'none'`); a widget that needs data calls a tool via the bridge. */
 export interface WidgetCsp {
 	connect_domains?: string[];
@@ -69,7 +69,7 @@ export const WIDGET_SCRIPT_ELEMENT_CSP = "script-src-elem 'unsafe-inline'";
  * widget declared remote `resource_domains`, the mount passes it here and rewrites
  * matching asset URLs to that proxy, so `img-src`/`font-src`/`media-src` add exactly
  * that ONE Core origin (in addition to `data:`). The raw remote host is NEVER in the
- * CSP — a widget's passive assets can only load THROUGH the governed proxy, which
+ * CSP, a widget's passive assets can only load THROUGH the governed proxy, which
  * allowlists and audits every fetch server-side. Omit `proxyOrigin` (no declared
  * assets) and the CSP is the original `data:`-only egress lock, unchanged.
  */

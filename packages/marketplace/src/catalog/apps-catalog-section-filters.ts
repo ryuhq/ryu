@@ -2,34 +2,34 @@ import { isUnstableRelease } from "./stability.ts";
 import type { AppCatalogItem } from "./types.ts";
 
 /** Which slice of the plugin catalog a section instance browses. An "app" claims a
- *  UI DESTINATION — somewhere the user navigates TO that does not exist while the
+ *  UI DESTINATION, somewhere the user navigates TO that does not exist while the
  *  item is uninstalled: a companion window, a workspace dock tab, or a top-level
- *  route. A "plugin" is everything else — it only modifies surfaces that already
+ *  route. A "plugin" is everything else, it only modifies surfaces that already
  *  exist (tools/agents/channels/policies, turn hooks, capability providers, settings
  *  tabs, sidebar sections). "all" = the historical unsplit tab, which web still uses.
  *
  *  Notably NOT app-ness: shipping a sidecar (the five `document.parse` providers each
  *  ship one and nobody opens Docling), living under `apps-store/` (that is a
- *  PACKAGING root — items published as their own satellite repo), or declaring a
+ *  PACKAGING root, items published as their own satellite repo), or declaring a
  *  `category`. The rule is adjudicated server-side by `manifest_declares_destination`
  *  (apps/core/src/server/mod.rs) and arrives here as {@link CatalogEntry.type}.
  *
  *  There is no "community" variant any more. Community listings are not a
- *  different KIND of thing — they are apps and plugins that nobody at Ryu
- *  reviewed — so a whole tab for them split the catalog by provenance and asked
+ *  different KIND of thing, they are apps and plugins that nobody at Ryu
+ *  reviewed, so a whole tab for them split the catalog by provenance and asked
  *  the user to visit two places to answer one question ("is there a Ryu plugin
  *  for X?"). They are now a trailing, clearly-labelled shelf inside these same
  *  tabs; see {@link CommunityShelf}. */
 export type AppsCatalogVariant = "apps" | "plugins" | "all";
 
-/** True when a catalog entry is an "app" — i.e. it claims a UI destination (see
+/** True when a catalog entry is an "app", i.e. it claims a UI destination (see
  *  {@link AppsCatalogVariant}).
  *
  *  The `type` discriminator is AUTHORITATIVE and the rule lives in exactly one
  *  place: Core's `manifest_declares_destination`, which reads the three keys that
  *  mint a destination (a `companion` runnable, `contributes.dock_panels` in any
  *  panel mode, or a top-level `contributes.sidebar_buttons[].target`). Do not
- *  re-derive it here — a second copy is how Browser/Simulator/CRM/UGC and
+ *  re-derive it here, a second copy is how Browser/Simulator/CRM/UGC and
  *  Dashboards/Drafts/Mission Control ended up in a different tab than their `type`
  *  said they were in.
  *
@@ -51,7 +51,7 @@ export function isCompanionApp(item: AppCatalogItem): boolean {
 }
 
 /** True when a listing was discovered from a public GitHub topic rather than
- *  published to a first-party catalog — i.e. nobody at Ryu reviewed it.
+ *  published to a first-party catalog, i.e. nobody at Ryu reviewed it.
  *
  *  Keys on the snake_case `origin` the Core projector stamps (see
  *  `plugin_marketplace_item_to_entry`); `reviewed === false` is accepted as a
@@ -64,13 +64,13 @@ export function isCommunityEntry(item: AppCatalogItem): boolean {
 }
 
 /**
- * The URL a community listing installs from — its repository.
+ * The URL a community listing installs from, its repository.
  *
  * Community rows cannot be installed BY ID: Core keeps unreviewed listings out
  * of the first-party catalog, so the catalog install path has nothing to resolve.
  * They install through the same `installFromUrl` request the store's own
  * "Install from URL" field makes, which is why this returns a URL rather than
- * calling anything — the caller pairs it with the host's install layer.
+ * calling anything, the caller pairs it with the host's install layer.
  *
  * `null` when Core stamped no repository on the row, in which case the card
  * keeps its browse-only affordance rather than offering an install that cannot
@@ -85,15 +85,15 @@ export function communityInstallUrl(item: AppCatalogItem): string | null {
  * Collapse repeat listings of the same id, keeping the FIRST occurrence.
  *
  * The all-marketplaces view (`?source=all`) is a concatenation of every source's
- * page, so one app published to two marketplaces — or present both as a built-in
- * and as a remote listing — arrives twice. Two copies of one listing is bad
+ * page, so one app published to two marketplaces, or present both as a built-in
+ * and as a remote listing, arrives twice. Two copies of one listing is bad
  * enough on its own; worse, the copies need not agree about what they ARE, and a
  * pair that disagrees about `type` lands one row in Apps and the other in
  * Plugins. That is how the same app comes to appear in both tabs at once.
  *
  * First occurrence wins because Core emits the unified first-party view ahead of
  * the federated sources, so the copy that survives is the one Ryu itself
- * publishes — the same precedence `merged_plugin_catalog_entries` applies
+ * publishes, the same precedence `merged_plugin_catalog_entries` applies
  * server-side. Order is otherwise preserved: it is meaningful here.
  *
  * Exported for unit tests.
@@ -138,7 +138,7 @@ export interface CatalogSourceSection {
 
 /**
  * Group listings by the marketplace they came from, preserving the order Core
- * emitted them in — that order is meaningful (the unified first-party view first,
+ * emitted them in, that order is meaningful (the unified first-party view first,
  * then the federated sources), so it is kept rather than re-sorted alphabetically.
  *
  * Rows with no stamp are folded into a single trailing bucket instead of being
@@ -167,7 +167,7 @@ export function groupByCatalogSource(
 }
 
 /** One community marketplace's slice of the community feed, for the
- *  "Community Marketplaces" section — see {@link groupCommunityMarketplaces}. */
+ *  "Community Marketplaces" section, see {@link groupCommunityMarketplaces}. */
 export interface CommunityMarketplaceSection {
 	id: string;
 	items: AppCatalogItem[];
@@ -178,7 +178,7 @@ export interface CommunityMarketplaceSection {
  * Group community listings into marketplaces, splitting out the standalone ones.
  *
  * A community MARKETPLACE entry carries a grouping stamp (`catalog_source_id` /
- * `catalog_source_name` — the `ryu-marketplace` repo it was discovered from), so
+ * `catalog_source_name`, the `ryu-marketplace` repo it was discovered from), so
  * it renders under its marketplace's sub-heading inside the "Community
  * Marketplaces" section. A standalone topic-discovered repo carries no stamp and
  * keeps the flat "From the community" shelf. Exported for unit tests.
@@ -204,10 +204,10 @@ export function groupCommunityMarketplaces(items: readonly AppCatalogItem[]) {
 }
 
 /** Re-exported from `./plugin-id.ts` (shared with the detail tabs) because it is
- *  part of this module's tested surface — see the note on {@link isCompanionApp}. */
+ *  part of this module's tested surface, see the note on {@link isCompanionApp}. */
 export { prettyPluginId } from "./plugin-id.ts";
 
 /** The render-layer href guard now lives in `./safe-url.ts` so the detail panels
  *  share one copy. Re-exported here because it is part of this module's tested
- *  surface — see the note on {@link isCompanionApp}. */
+ *  surface, see the note on {@link isCompanionApp}. */
 export { safeHttpUrl } from "./safe-url.ts";

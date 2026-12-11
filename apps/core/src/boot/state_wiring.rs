@@ -30,8 +30,11 @@ pub(super) fn wire_server_state(server_state: &server::ServerState) {
     crate::run_failures::spawn_bus_listener(server_state.clone());
     // "Agent finished" pushes to the conversation owner's opted-in phones, from
     // the agent (name + avatar) — covers runs the app's local alert cannot,
-    // because the app was suspended or closed.
-    crate::notify::run_push::spawn(server_state.clone());
+    // because the app was suspended or closed. Not in sealed mode: the push goes
+    // through the Expo push service.
+    if !crate::network_mode::is_sealed() {
+        crate::notify::run_push::spawn(server_state.clone());
+    }
     server::agent_sync::spawn_worker(server_state.clone());
     if !crate::safe_mode::is_active() {
         server::memory_dream::spawn_automatic_review(server_state.clone());
@@ -49,7 +52,11 @@ pub(super) async fn materialize_and_activate(
     // compiled runtime entries. Install the default package set through the
     // same verified catalog path as the Store, then reload the runtime list
     // before activation and pre-installed seeding.
-    if !crate::safe_mode::is_active() && !offline_test_bootstrap {
+    //
+    // Sealed mode skips it: the packages come from the Ryu Marketplace. Packages
+    // installed earlier stay as they are.
+    let sealed = crate::network_mode::is_sealed();
+    if !crate::safe_mode::is_active() && !offline_test_bootstrap && !sealed {
         const DEFAULT_MARKETPLACE_STARTUP_WAIT: std::time::Duration =
             std::time::Duration::from_secs(15);
         let materialization_state = server_state.clone();
@@ -102,7 +109,7 @@ pub(super) async fn materialize_and_activate(
     // Drop any sidecar-registered provider entry left in models.json by an unclean
     // exit. `deregister_sidecar_provider` only runs from a sidecar's own `stop()`, so
     // a SIGKILL/panic/power-loss leaves a `baseUrl` at a loopback port plus that
-    // plugin's minted ext token persisted — and Pi dials `baseUrl` DIRECTLY, bypassing
+    // plugin's minted ext token persisted, and Pi dials `baseUrl` DIRECTLY, bypassing
     // the ext-proxy and its registration gate. If any other process now holds that
     // port, it is handed the token and every inference body. Synchronous and BEFORE
     // the reconcile below: the healthy sidecars re-register their entries moments
@@ -118,8 +125,8 @@ pub(super) async fn materialize_and_activate(
     // background. A fresh node has no selection, so this task is a no-op until
     // onboarding explicitly saves one; embedded Ryu/pstack skills are seeded
     // separately and remain available offline. Spawned (not awaited) so a slow
-    // network sync never delays the listener bind.
-    if !offline_test_bootstrap {
+    // network sync never delays the listener bind. Sealed mode starts no sync.
+    if !offline_test_bootstrap && !sealed {
         let sync_state = server_state.clone();
         let sync_preferences = server_state.preferences.clone();
         tokio::spawn(async move {

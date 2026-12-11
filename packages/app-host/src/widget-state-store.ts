@@ -2,8 +2,8 @@
 //
 // A widget calls `window.ryu.setWidgetState(s)` to persist ephemeral UI state
 // (filters, selection, expanded rows, running tally). The host mirrors it here so
-// the state survives a remount of the SAME tool row within a session, and — per
-// decisions doc D4 — ALSO best-effort persists it server-side (`POST /api/widgets/
+// the state survives a remount of the SAME tool row within a session, and, per
+// decisions doc D4, ALSO best-effort persists it server-side (`POST /api/widgets/
 // state`) so it survives a full reload. This store is only the client mirror; the
 // authoritative snapshot lives in Core's `WidgetInstanceStore`.
 //

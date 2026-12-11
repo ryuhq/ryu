@@ -5,7 +5,7 @@ use crate::server::*;
 
 mod enable_caller;
 
-/// `POST /api/apps/:id/enable` — validate grants via Gateway, then enable.
+/// `POST /api/apps/:id/enable`: validate grants via Gateway, then enable.
 ///
 /// Fails closed: if the Gateway is unreachable the app stays disabled and a
 /// clear 503 error is returned. If the Gateway denies a grant a 403 is returned.
@@ -14,8 +14,8 @@ mod enable_caller;
 /// [`crate::runnable::RunnableRegistry`]. Per-Runnable results are included in
 /// the response so the caller can see which Runnables were registered and which
 /// (if any) encountered a partial failure. A partial failure does NOT roll back
-/// the enable — Core-owned kinds (Agent, Workflow, Tool) are activated; kinds
-/// without a built-in handler (Policy, Engine — Gateway's domain) produce an
+/// the enable, Core-owned kinds (Agent, Workflow, Tool) are activated; kinds
+/// without a built-in handler (Policy, Engine, Gateway's domain) produce an
 /// observable "no handler" error.
 #[utoipa::path(
     post,
@@ -96,7 +96,7 @@ pub(in crate::server) async fn enable_app_handler(
     let gw_url = gateway_url();
     let gw_token = gateway_token();
 
-    // The full loaded manifest set — `enable_app` resolves the dependency graph
+    // The full loaded manifest set, `enable_app` resolves the dependency graph
     // over the INSTALLED subset of these, so a plugin's `requires` edges pull in
     // (and enable, in topological order) whatever it depends on.
     let all_manifests: Vec<crate::plugin_manifest::PluginManifest> =
@@ -131,7 +131,7 @@ pub(in crate::server) async fn enable_app_handler(
                     "success": false,
                     "error": "Gateway denied one or more grants",
                     // May be an auto-enabled DEPENDENCY rather than the plugin the
-                    // user clicked — name it so the UI can say which.
+                    // user clicked, name it so the UI can say which.
                     "plugin": plugin,
                     "denied_grants": denied,
                 })),
@@ -150,7 +150,7 @@ pub(in crate::server) async fn enable_app_handler(
                 .into_response();
         }
         // The dependency graph could not be satisfied (missing dep, version too
-        // low, cycle). Nothing was enabled — the graph resolves before any
+        // low, cycle). Nothing was enabled, the graph resolves before any
         // enabled bit flips. 409: the request is well-formed but conflicts with
         // the current install state. The typed payload lets the desktop render
         // "install X first" without string-parsing.
@@ -206,7 +206,7 @@ pub(in crate::server) async fn enable_app_handler(
 
     // Activate EVERY plugin this call enabled, in enable order (dependencies
     // first, target last). Flipping a dependency's enabled bit without running
-    // its activation side effects would leave it half-enabled — its runnables
+    // its activation side effects would leave it half-enabled, its runnables
     // unregistered, its policy flags off, its sidecars not started.
     let mut runnable_statuses: Vec<serde_json::Value> = Vec::new();
     let mut enabled_dependencies: Vec<String> = Vec::new();
@@ -243,7 +243,7 @@ pub(in crate::server) async fn enable_app_handler(
     // invalidate its cached `GET /api/plugins/contributions` read immediately
     // instead of waiting out the poll window. Typed named-event contract
     // (`ryu_realtime::RoomRegistry::broadcast_event`): no-op if the room is not
-    // live, lossy by design — fine for cache invalidation (remote/missed clients
+    // live, lossy by design, fine for cache invalidation (remote/missed clients
     // fall back to the poll). The payload carries a self-describing `type`
     // because the wire envelope drops the event NAME before reaching clients
     // (`frame_to_message` in `server/realtime_ws.rs`).
@@ -263,7 +263,7 @@ pub(in crate::server) async fn enable_app_handler(
     });
     // Truth-in-advertising: if a gateway-enforced policy (firewall/routing/
     // compression) was toggled but the gateway is externally managed, the enable
-    // STILL succeeded (the record is enabled) — but the running gateway was NOT
+    // STILL succeeded (the record is enabled), but the running gateway was NOT
     // reconfigured, so the control is inert until a manual restart. Say so instead
     // of silently reporting a security control as ON. Only emitted when a gateway
     // policy was actually touched, to avoid noise on ordinary enables.

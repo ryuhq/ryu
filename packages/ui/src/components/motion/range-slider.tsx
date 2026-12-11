@@ -58,7 +58,7 @@ export interface RangeSliderProps extends SliderOptions {
 
 /**
  * Stepped slider: a tick dot per step and a vertical-bar thumb that bounces as
- * it lands on each one. The discrete counterpart to `FluidSlider` — use it when
+ * it lands on each one. The discrete counterpart to `FluidSlider`; use it when
  * the value is one of a handful of named levels, not a continuous amount.
  */
 export function RangeSlider({
@@ -80,7 +80,7 @@ export function RangeSlider({
 	const pos = reduce ? target : smooth;
 	const left = useMotionTemplate`${pos}%`;
 	// Self-offset the thumb from 0% (flush start) to -100% (flush end) of its
-	// own width so it stays fully inside the track at both ends — no clip, no gap.
+	// own width so it stays fully inside the track at both ends, with no clip and no gap.
 	// The module stylesheet negates it under RTL, where the end is on the left.
 	const thumbX = useTransform(pos, (p) => `${-p}%`);
 
@@ -117,7 +117,7 @@ export function RangeSlider({
 			)}
 			data-slot="slider"
 		>
-			{/* fill — runs from the inline start to the thumb. Neutral by default; a
+			{/* The fill runs from the inline start to the thumb. Neutral by default; a
 			    `fillColor` tints it and cross-fades as the value lands elsewhere. */}
 			<motion.div
 				className={[
@@ -156,7 +156,7 @@ export function RangeSlider({
 				})}
 			</div>
 
-			{/* vertical bar thumb — contained at both ends via thumbX */}
+			{/* The thumbX offset keeps the bar thumb inside the track at both ends. */}
 			<motion.div
 				{...sliderProps}
 				animate={reduce ? undefined : { scaleY: dragging ? 1.35 : 1 }}

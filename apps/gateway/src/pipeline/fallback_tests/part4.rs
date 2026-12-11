@@ -326,7 +326,7 @@ async fn inbound_firewall_block_short_circuits_before_the_provider() {
         .register_for_test(primary as Arc<dyn Provider>);
     let state = Arc::new(state);
 
-    // A prompt carrying an email + an OpenAI-style key — the built-in scanner's
+    // A prompt carrying an email + an OpenAI-style key, the built-in scanner's
     // canonical detection fixture.
     let body = json!({
         "model": "anything",

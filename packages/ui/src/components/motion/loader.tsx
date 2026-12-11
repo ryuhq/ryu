@@ -2,7 +2,7 @@
 
 // beui.dev/components/motion/loader
 // Frame-based loader variants (spinner, dots, terminal ASCII sets). The canvas
-// variants (dither, metaballs, newton, helix, percent) are omitted — this is the
+// variants (dither, metaballs, newton, helix, percent) are omitted, this is the
 // compact port the agent loading states use.
 
 import { EASE_IN_OUT } from "@ryu/ui/lib/ease.ts";
@@ -39,7 +39,7 @@ interface AsciiFrameSets {
 	spinner?: never;
 }
 
-// Terminal-style frame sets — the loaders CLI AI agents cycle through.
+// Terminal-style frame sets: the loaders CLI AI agents cycle through.
 const ASCII_SETS: AsciiFrameSets = {
 	ascii: ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"],
 	"ascii-line": ["|", "/", "-", "\\"],
@@ -204,7 +204,7 @@ function Ascii({
 	const [frame, setFrame] = useState(0);
 	const asciiStyle: LoaderDrawingStyle = { "--loader-font-size": `${size}px` };
 	useEffect(() => {
-		// Reduced motion slows the cycle rather than stopping it — it's a glyph
+		// Reduced motion slows the cycle rather than stopping it, it's a glyph
 		// swap, not on-screen movement.
 		const step = ((reduce ? speed * 2.5 : speed) / frames.length) * 1000;
 		const id = setInterval(

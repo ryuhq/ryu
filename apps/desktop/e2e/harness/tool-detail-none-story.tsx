@@ -1,4 +1,4 @@
-// Standalone browser story for Detail level "None" — the rung of the Appearance
+// Standalone browser story for Detail level "None", the rung of the Appearance
 // → Chat ladder that shows no tool calls and no file edits at all, leaving a
 // plain messaging view. The REAL `MessageList` renders the SAME fixture twice,
 // once with `hideToolDetail` off and once with it on, so any difference between
@@ -7,18 +7,18 @@
 // Why this needs a real browser and not a unit test: the interesting failure is
 // not "a tool row is still visible", it is "a turn that renders nothing left an
 // EMPTY row behind". Those rows are `MessageScrollerItem`s carrying
-// `content-visibility:auto` with a 10rem intrinsic estimate — an empty one is
+// `content-visibility:auto` with a 10rem intrinsic estimate, an empty one is
 // invisible to the eye in a screenshot and invisible to a render-count
 // assertion, but it still occupies a scroll slot and still puts a gap in the
 // transcript. Counting the items the scroller actually emitted, and checking
 // that none of them is empty, is the assertion that catches it.
 //
 // The fixture covers the four turn shapes that decide the behaviour:
-//   0. assistant-only, pure tool calls (no user message) — must vanish at None
-//   1. user + assistant prose + a tool call    — prose stays, tool row goes
-//   2. user + assistant with ONLY tool calls   — user prompt stays, no reply row
-//   3. user + a FAILED tool call               — the failure must survive
-//   4. user + an INTERRUPTED tool-only reply   — turn status must survive
+//   0. assistant-only, pure tool calls (no user message), must vanish at None
+//   1. user + assistant prose + a tool call, prose stays, tool row goes
+//   2. user + assistant with ONLY tool calls, user prompt stays, no reply row
+//   3. user + a FAILED tool call, the failure must survive
+//   4. user + an INTERRUPTED tool-only reply, turn status must survive
 //
 // HARNESS LIMIT: this asserts what the transcript emits. It says nothing about
 // the settings UI that writes the pref (see tool-detail-ladder.test.ts for the
@@ -57,7 +57,7 @@ interface InterruptedProofMessage extends UIMessage {
 }
 
 const MESSAGES: InterruptedProofMessage[] = [
-	// 0 — a head turn with no user message at all, made only of tool calls.
+	// 0: a head turn with no user message at all, made only of tool calls.
 	{
 		id: "a-opening",
 		role: "assistant",
@@ -66,7 +66,7 @@ const MESSAGES: InterruptedProofMessage[] = [
 			toolPart("call-open", MARKERS.openingToolOnly),
 		],
 	},
-	// 1 — prose plus a tool call.
+	// 1: prose plus a tool call.
 	{
 		id: "u-1",
 		role: "user",
@@ -80,7 +80,7 @@ const MESSAGES: InterruptedProofMessage[] = [
 			{ type: "text", text: MARKERS.prose },
 		],
 	},
-	// 2 — a reply that is nothing but tool work.
+	// 2: a reply that is nothing but tool work.
 	{
 		id: "u-2",
 		role: "user",
@@ -94,7 +94,7 @@ const MESSAGES: InterruptedProofMessage[] = [
 			toolPart("call-2b", "silent-refactor.test.ts"),
 		],
 	},
-	// 3 — a reply whose only content is a FAILED call.
+	// 3: a reply whose only content is a FAILED call.
 	{
 		id: "u-3",
 		role: "user",
@@ -113,7 +113,7 @@ const MESSAGES: InterruptedProofMessage[] = [
 			},
 		],
 	},
-	// 4 — a turn cut off mid-stream, carrying NOTHING but hidden tool work. The
+	// 4: a turn cut off mid-stream, carrying NOTHING but hidden tool work. The
 	// marker rides on the message as `_interrupted` metadata, not as a part, so
 	// this is the case that proves turn STATUS is not treated as tool detail: get
 	// it wrong and a crashed turn disappears entirely at None.

@@ -43,7 +43,7 @@ export type CurrentPricingPlan =
 /**
  * Display shape for a Ryu Cloud hosting tier row (injected by the page). Specs +
  * price come from the live Hetzner catalog with a markup, but the USER never sees
- * Hetzner/CX/CPX names — only CPU / RAM / SSD + a perf label. `monthlyAddUsd` is
+ * Hetzner/CX/CPX names, only CPU / RAM / SSD + a perf label. `monthlyAddUsd` is
  * the cost of a paid add-on (0 for the generic base candidate, flagged by
  * `includedWithMax`). The server resolves the exact plan and region.
  */
@@ -75,7 +75,7 @@ export const noop = () => {
  *
  * These MIRROR the current rows of `PLAN_VERSIONS` / `PLAN_MONTHLY_PRICE_MICRO_USD`
  * in `@ryu/auth/lib/plans` (the billing source of truth). They are duplicated
- * here — not imported — because these cards render in browser bundles (the web
+ * here (not imported) because these cards render in browser bundles (the web
  * pricing page, the desktop paywall, the storyboard), and importing the plan
  * catalog would ship every Polar product id and env-var name to the client.
  * `pricing-catalog-drift.test.ts` asserts every figure below against the
@@ -237,5 +237,5 @@ export const PRICING_AUDIENCE_PLANS = {
 	individual: ["desktop-license", "pro", "max", "marketplace-membership"],
 } as const;
 
-/** Where the customer runs Ryu — the outermost pricing choice. */
+/** Where the customer runs Ryu, the outermost pricing choice. */
 export type PricingDeployment = "platform" | "self-hosted" | "standalone";

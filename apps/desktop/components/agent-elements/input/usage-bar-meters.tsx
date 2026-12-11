@@ -117,7 +117,7 @@ export function MeterTooltipRow({ meter }: { meter: UsageMeter }) {
 /**
  * One non-percent usage row as a tiny text chip: a credit balance, the count of
  * banked rate-limit resets, extra-usage spend. These have no denominator, so a
- * bar would have to invent one — the number itself is the honest rendering.
+ * bar would have to invent one, the number itself is the honest rendering.
  *
  * When the row carries per-item expiries (Codex's banked resets, where every
  * credit expires on its own date), the tooltip lists them soonest-first as a

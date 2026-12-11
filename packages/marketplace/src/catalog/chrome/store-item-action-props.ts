@@ -5,7 +5,7 @@ import type { PublisherHealthInput } from "../detail/publisher-health.ts";
 export interface StoreItemActionProps {
 	/** Rendered instead of the lifecycle buttons on a read-only surface (web). */
 	affordance?: React.ReactNode;
-	/** A lifecycle call is in flight — the control shows a spinner and disables. */
+	/** A lifecycle call is in flight, the control shows a spinner and disables. */
 	busy?: boolean;
 	className?: string;
 	/** Overrides the "Disable" menu label (e.g. Engines' "Stop"). */
@@ -19,24 +19,24 @@ export interface StoreItemActionProps {
 	enableLabel?: string;
 	/** Extra rows for the overflow menu, appended after the built-in ones. The
 	 *  read-only web store uses it for "Copy link", which is what lets EVERY card
-	 *  carry the "…" — Settings and Report are both surface- or listing-specific,
+	 *  carry the "…", Settings and Report are both surface- or listing-specific,
 	 *  so without a universal row the menu appeared on some cards and not others
 	 *  and the grid read as two different components again. Its presence counts
 	 *  toward whether the menu renders at all. */
 	extra?: React.ReactNode;
 	/** Non-null when this node does not meet the listing's declared host floors
-	 *  (`engines`) — the string is the user-facing reason, e.g.
+	 *  (`engines`), the string is the user-facing reason, e.g.
 	 *  `"Requires Ryu >=0.2.0 (you have 0.1.12)"`, from `describeIncompatibility`.
 	 *
 	 *  The listing is still SHOWN: it used to vanish entirely, which left a user
 	 *  unable to discover that updating would bring it back. Instead the install
 	 *  verb is withheld and replaced by a disabled "Unavailable" pill carrying the
-	 *  reason, because Core refuses the install anyway — offering an Add button
+	 *  reason, because Core refuses the install anyway, offering an Add button
 	 *  that is guaranteed to 409 is worse than not offering one.
 	 *
 	 *  Pass only for BLOCKING failures. A floor against a surface nobody can
 	 *  observe is advisory, and greying a card over it would hide listings for no
-	 *  reason — `describeIncompatibility` already returns null in that case. */
+	 *  reason, `describeIncompatibility` already returns null in that case. */
 	incompatible?: string | null;
 	installed: boolean;
 	/** Locked items (e.g. the flagship agent) can't be removed. */

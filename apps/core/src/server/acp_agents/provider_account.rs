@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/pi-config/providers/:id/accounts/switch` — make another stored
+/// `POST /api/pi-config/providers/:id/accounts/switch`: make another stored
 /// account active for the current Ryu session, or install an API-key account in
 /// the shared Gateway when `target` is `gateway`.
 #[utoipa::path(
@@ -130,7 +130,7 @@ pub(in crate::server) async fn pi_provider_account_switch(
     }
 }
 
-/// `POST /api/pi-config/providers/:id/accounts/rename` — change a saved
+/// `POST /api/pi-config/providers/:id/accounts/rename`: change a saved
 /// account's display label without touching its credential or selection.
 #[utoipa::path(
     post,
@@ -175,7 +175,7 @@ pub(in crate::server) async fn pi_provider_account_rename(
     }
 }
 
-/// `POST /api/pi-config/providers/:id/accounts/remove` — remove an account.
+/// `POST /api/pi-config/providers/:id/accounts/remove`: remove an account.
 /// If it was active, the newest remaining account takes over.
 #[utoipa::path(
     post,
@@ -244,7 +244,7 @@ pub(in crate::server) async fn pi_provider_account_remove(
     }
 }
 
-/// `GET /api/agents/:id/accounts` — the accounts an ACP agent holds (labels
+/// `GET /api/agents/:id/accounts`: the accounts an ACP agent holds (labels
 /// only). For the managed Pi these are its provider accounts, tagged with their
 /// provider; for any other agent they are its opaque sign-ins.
 #[utoipa::path(

@@ -203,7 +203,7 @@ export interface IslandMeetingsApi {
 // Core owns the quest brain (it watches Shadow context and judges whether a task
 // is done). The island is a thin surface: the main process subscribes to Core's
 // `GET /api/quests/events` SSE and forwards events; on a `suggested` event the
-// renderer offers a "looks done — mark it?" chip that confirms or rejects via
+// renderer offers a "looks done?" chip that confirms or rejects via
 // `quests.accept` / `quests.dismiss`. The `suggested` event is consent-gated.
 
 /** A quest as the island needs it (a subset of Core's `Quest`). */

@@ -23,7 +23,7 @@ impl McpRegistry {
     /// ones, to keep answering that same question: an entry Core cannot parse
     /// spawns nothing, so safe mode is not suppressing it and it must not inflate
     /// the "held back" number. Counting per-entry is also what stops one bad entry
-    /// from reporting **zero** — the whole-file parse used to fail, and the
+    /// from reporting **zero**, the whole-file parse used to fail, and the
     /// diagnostic then claimed safe mode was suppressing nothing at all.
     pub fn user_configured_server_count() -> usize {
         let path = Self::config_path();
@@ -33,18 +33,18 @@ impl McpRegistry {
             .map_or(0, |file| file.servers(&path).len())
     }
 
-    /// Built-in MCP servers Core always registers — no config file required.
+    /// Built-in MCP servers Core always registers, no config file required.
     ///
-    /// **Empty by design.** The two former hardcoded built-ins — **Ghost** (U14,
-    /// desktop automation) and **Agent Browser** (`npx agentbrowser`) — moved to
+    /// **Empty by design.** The two former hardcoded built-ins, **Ghost** (U14,
+    /// desktop automation) and **Agent Browser** (`npx agentbrowser`), moved to
     /// the manifest-owned path: they are declared under `mcp_servers` in their
     /// plugin fixtures (`fixtures/{ghost,agentbrowser}.manifest.json`) and register
     /// via [`register_manifest_mcp_servers`] on plugin activation (both are
     /// pre-installed, so the boot `fire_activation_event("onStartup")` loop re-adds
     /// them on every start). Ghost's profile-aware values that a static manifest
-    /// can't express — the `~/.ryu{profile}/bin/ghost` binary path
+    /// can't express, the `~/.ryu{profile}/bin/ghost` binary path
     /// (`command_env: "RYU_GHOST_BIN"`), the island overlay URL, and the
-    /// per-profile `GHOST_DATA_DIR` — are seeded into Core's process env in
+    /// per-profile `GHOST_DATA_DIR`, are seeded into Core's process env in
     /// `main.rs` (see `seed_ghost_sidecar_env`) and reach the child via the
     /// `RYU_GHOST_BIN` lowering + the `mcp_safe_env` allowlist.
     ///
@@ -60,7 +60,7 @@ impl McpRegistry {
     /// the built-ins. A user entry with the same name as a built-in **wins**,
     /// so operators can repoint or disable a built-in deterministically.
     pub fn load() -> Self {
-        // No plugin-declared servers at construction — those are overlaid later by
+        // No plugin-declared servers at construction, those are overlaid later by
         // `register_server` as enabled plugins activate (and re-applied by `reload`).
         let servers = Self::load_merged_servers(&BTreeMap::new());
         Self {
@@ -100,7 +100,7 @@ impl McpRegistry {
 
         // ── Safe Mode: built-ins only ────────────────────────────────────────
         //
-        // The built-ins are in-process Core tools — they spawn nothing and chat
+        // The built-ins are in-process Core tools, they spawn nothing and chat
         // itself uses them, so removing them would break the session the user is
         // troubleshooting in. Everything below this line spawns an EXTERNAL
         // process (`npx …`, a host binary), which is exactly the class of cost
@@ -228,7 +228,7 @@ impl McpRegistry {
     /// after the rebuild (user-overrides-plugin precedence). Called from the plugin
     /// enable/activation path via [`register_manifest_mcp_servers`].
     ///
-    /// Returns `false` — registering nothing — when the name is already owned by a
+    /// Returns `false` (registering nothing) when the name is already owned by a
     /// DIFFERENT plugin. The plugin-declared overlay sits ABOVE the built-ins in
     /// [`Self::load_merged_servers`], so without this a plugin declaring
     /// `mcp_servers: { "ghost": … }` would silently repoint every `ghost.*` tool
@@ -266,7 +266,7 @@ impl McpRegistry {
     /// A no-op when the recorded owner differs: disabling a plugin that merely
     /// *declared* a name someone else owns must not tear down the real registration
     /// (it would stay dead until the next Core restart re-ran the `onStartup`
-    /// re-register — a cross-plugin denial of service).
+    /// re-register, a cross-plugin denial of service).
     pub fn deregister_server(&self, plugin_id: &str, name: &str) -> bool {
         let removed = {
             let mut plugins = self
@@ -304,6 +304,7 @@ impl McpRegistry {
             || name == artifact_tool::SERVER_NAME
             || name == consent_tool::SERVER_NAME
             || name == feedback_tool::SERVER_NAME
+            || name == shopping_tool::SERVER_NAME
             || name == tasks_tool::SERVER_NAME
             || name == spaces_tool::SERVER_NAME
             || name == working_memory_tool::SERVER_NAME
@@ -347,7 +348,7 @@ impl McpRegistry {
     /// the same name in `rebuild_servers`, so that registration is real work. The
     /// managed-bin ready notifier
     /// ([`manifest_sidecar::notify_managed_binary_ready`](crate::sidecar::manifest_sidecar))
-    /// is that caller — with `contains_server` its skip-if-nothing-to-do guard would fire
+    /// is that caller, with `contains_server` its skip-if-nothing-to-do guard would fire
     /// permanently for exactly the apps whose server name Core still reserves.
     ///
     /// `Some(other_plugin)` is still a "nothing would change" answer: `register_server`

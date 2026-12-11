@@ -50,7 +50,7 @@ export interface ProcessedAvatar {
 }
 
 /**
- * Who an avatar belongs to. Originally this pipeline was user-only — the key
+ * Who an avatar belongs to. Originally this pipeline was user-only, the key
  * prefix, the param name, and the caller's DB write were all hardcoded to a
  * user. Orgs and teams upload the same way, so the owner is now explicit and
  * the S3 prefix is namespaced per type (`avatars/user/…`, `avatars/org/…`,
@@ -134,7 +134,7 @@ export async function processAndUploadOwnerAvatar(
 	assertValidAvatarInput(mimeType, imageBuffer.length);
 
 	const originalSize = imageBuffer.length;
-	// Legacy user avatars live at `avatars/{userId}/…` — keep that exact prefix
+	// Legacy user avatars live at `avatars/{userId}/…`, keep that exact prefix
 	// for users so existing objects and URLs stay valid, and namespace only the
 	// new owner types.
 	const prefix =

@@ -10,7 +10,7 @@ use super::*;
 ///   matching the AssetSpec contract).
 /// - `hf:<owner>/<repo>/<path…>` maps to the Hub resolve URL
 ///   `https://huggingface.co/<owner>/<repo>/resolve/main/<path…>`. A **file path**
-///   is required; a repo-only ref (`hf:<owner>/<repo>`) is rejected — full-repo
+///   is required; a repo-only ref (`hf:<owner>/<repo>`) is rejected, full-repo
 ///   snapshot needs Hub tree-listing that is not wired here.
 ///
 /// Pure (no I/O), so it is unit-testable without a network.

@@ -66,7 +66,7 @@ pub async fn dispatch_plugin_update(
 ///
 /// Detached for the same reason [`ON_POST_TOOL_USE`] is: the executor is the hot
 /// path for every automation on the node, and a hook must not be able to slow a run
-/// down — let alone fail one. Callers are sync-friendly (this spawns rather than
+/// down, let alone fail one. Callers are sync-friendly (this spawns rather than
 /// awaiting), which is what lets it be called from the executor without
 /// restructuring it.
 pub fn fire_workflow_run_event(phase: &'static str, payload: serde_json::Value) {

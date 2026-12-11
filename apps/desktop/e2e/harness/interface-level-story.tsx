@@ -1,6 +1,6 @@
 import proofStyles from "./interface-level-story.module.css";
-// Standalone browser story for the REAL `InterfaceLevelMenuItem` — the account
-// menu's inline Interface mode switch — mounted inside a real account-shaped
+// Standalone browser story for the REAL `InterfaceLevelMenuItem`, the account
+// menu's inline Interface mode switch, mounted inside a real account-shaped
 // `DropdownMenu`.
 //
 // Two things need a browser to be true, and neither is typecheckable:
@@ -12,7 +12,7 @@ import proofStyles from "./interface-level-story.module.css";
 //
 // The story also reads back localStorage, because moving this switch is supposed
 // to WRITE the prefs it implies (Detail level, run stats) rather than shadow
-// them — see `src/lib/interface-level.ts`.
+// them, see `src/lib/interface-level.ts`.
 
 import {
 	DropdownMenu,
@@ -42,7 +42,7 @@ const WATCHED = [
 ] as const;
 
 function StoredPrefs() {
-	// Re-read on every mode change — the same store the menu item writes through.
+	// Re-read on every mode change, the same store the menu item writes through.
 	const level = useSyncExternalStore(
 		subscribeInterfaceLevel,
 		getInterfaceLevelSnapshot,

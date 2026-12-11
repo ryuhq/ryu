@@ -337,21 +337,26 @@ function cases(): Record<string, string> {
 // for script admission by hash: `script-src` lists sha256 hashes in place of
 // the nonce, no script element carries a nonce attribute, and the document
 // carries a second policy meta (`script-src-elem 'unsafe-inline'`).
+// The plugin, html and widget srcdoc digests were recomputed on purpose a third
+// time for comments only: the 2 Dec error-handling pass (ca1e4d4462) added
+// comments inside the generated bridge scripts (i18n subscribe, shell streams,
+// widget height hint, Escape, set_globals, globals refresh). No statement in
+// the generated documents changed.
 const EXPECTED: Record<string, string> = {
 	"plugin.minimal":
-		"d5b173c5a78f0cb58236116861612516d3c722ff81c2819ae7af0d6ed87dc5ac",
+		"671b382d534264a4d1e13f93a1e4486b7730af93ae902a2a3e2049b38466c5ab",
 	"plugin.full":
-		"47f8ed0583e4d021218755d6dfa24cf69acf4d2d3ba5274b94561beaf06b96e7",
+		"a279610f2cbf0e2f84154d28437d2ea2c95b2a219242a90b54dd2f9062c1df7e",
 	"plugin.scaled-no-csp":
-		"6430bf4824500981169ef7123dcf85ff32d69e7c1c0db6d62ab9b79f7c29ca60",
+		"85f137e12e174337504fbab3894972261efb5e7bf33659129509242838cedbfe",
 	"html.minimal":
-		"a2c4e7e440acf65bec6f2e29facde6a5e4783e2da890eb764bd2b625928fb26e",
+		"74fa53eb38572c17c0e6bc9e83e8fc3a827af97ba092d0d470b789c2e4f8cf54",
 	"html.full":
-		"99918ca9bc917924453c2c761a3fb28a28141e27fd0ad6feb3cf9afe4d142d02",
+		"ef9a5fa79a9ccace7f650a9a5f019ba31ea1f6e205e5c21e4553e05cccbc4e08",
 	"html.no-csp":
-		"535554bddfd542120edc8148e07361202e5957a942b498ceb2e7f4382ce14c12",
+		"a78fb74f64658a84e3a4111d67a882280190d1d46fb7e6b7a1434f7b1ac25a7d",
 	"html.trusted-csp-opt-out":
-		"a2c4e7e440acf65bec6f2e29facde6a5e4783e2da890eb764bd2b625928fb26e",
+		"74fa53eb38572c17c0e6bc9e83e8fc3a827af97ba092d0d470b789c2e4f8cf54",
 	"layout.scaled":
 		"90ed413d2b957b5fcb776beed5c016f85b13d81546ebe787232d4c54705e6ed1",
 	"layout.unscaled":
@@ -379,9 +384,9 @@ const EXPECTED: Record<string, string> = {
 	"widget.proxy-origins":
 		"fb91e2c5029e67ff3dba2657870339c8dd6fff595912ab8940ac01ce399602eb",
 	"widget.srcdoc.plain":
-		"8c3b15db2e80785b363f4e163d5cf6c1202e0710f8e28ce7c4a5f28be56d7eeb",
+		"69bfd6e0cd2f3c35a1d01f846926b228545de8f17bfc88d3b6a8e54dfe4a9771",
 	"widget.srcdoc.proxied":
-		"f4f86be636ed9d2d1a5844be93aafcd99ce829290ce426a7356c292cf8173543",
+		"2fc3290d8989f5263bd6ecb2a92fa74c410b21cc60e2ddc2d9e91e2e53f83397",
 };
 
 describe("srcdoc split parity", () => {

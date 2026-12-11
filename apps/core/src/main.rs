@@ -45,7 +45,7 @@ mod data_path;
 mod dev_execution;
 mod device_tools;
 /// The `document.parse` extraction facade. Shipped in `9bf1e2023` **without a
-/// `mod` line**, so it was never in the module tree and never compiled — the
+/// `mod` line**, so it was never in the module tree and never compiled, the
 /// deepest form of the gap it was written to close. Declared here so
 /// [`space_file_index`] can call it.
 mod document_parse;
@@ -70,7 +70,7 @@ mod identity_verify;
 mod image_host;
 /// Scan a user-picked local folder and import the *setup* it contains (agent
 /// instructions, skills, MCP servers, plugins, Claude project memories) into
-/// Ryu's own stores — the setup-side companion to [`native_history`].
+/// Ryu's own stores, the setup-side companion to [`native_history`].
 mod import;
 mod inference;
 mod learning;
@@ -116,6 +116,7 @@ mod native_history;
 mod needle;
 mod needle2;
 mod needle3;
+mod network_mode;
 mod node_token;
 mod notify;
 mod org_policy;
@@ -177,7 +178,7 @@ mod sidecar;
 mod skills_catalog;
 mod skills_host;
 mod smtp_auth;
-/// The one path that puts an uploaded file's *contents* into a Space index —
+/// The one path that puts an uploaded file's *contents* into a Space index,
 /// `create_file` + [`document_parse`] + a durable per-document index status.
 mod space_file_index;
 mod stats_beacon;
@@ -207,7 +208,7 @@ mod workflow;
 mod workspace_trust;
 
 /// Report an unrecoverable boot failure as a clean one-line message on stderr and
-/// exit non-zero — instead of `panic!`, which dumps a Rust backtrace that reads as a
+/// exit non-zero, instead of `panic!`, which dumps a Rust backtrace that reads as a
 /// crash to a user. Used only for the fail-fast boot paths in `main` (opening a data
 /// store, binding the listen socket), where the process genuinely cannot continue but
 /// the cause (port already in use, corrupt/locked data file) is an operator condition,

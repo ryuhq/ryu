@@ -401,6 +401,16 @@ export interface SitesStatus {
 		vacuumPending: boolean;
 	};
 	/**
+	 * The plan limit on published Sites: the `limit` the host states (`null`
+	 * when it states none), whether a plan or a license raised it (`licensed`),
+	 * and how many Sites this node has `published`, whoever owns them.
+	 */
+	sitePlan?: {
+		licensed: boolean;
+		limit: number | null;
+		published: number;
+	};
+	/**
 	 * The port the visitor listener serves Sites on; a `localhost` base domain
 	 * serves `http://<slug>.localhost:<visitorPort>/`.
 	 */

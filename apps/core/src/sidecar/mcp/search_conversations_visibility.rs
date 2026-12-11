@@ -54,7 +54,7 @@ pub(super) async fn resolve_conversation_ids(
             (requested, None) => requested,
         });
     }
-    // THE GATE — the same `TENANCY_VISIBLE_PREDICATE` the REST search uses.
+    // THE GATE: the same `TENANCY_VISIBLE_PREDICATE` the REST search uses.
     let visible = visible_ids(store, principal).await?;
     Ok(Some(
         requested_ids

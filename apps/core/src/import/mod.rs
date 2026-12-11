@@ -1,12 +1,12 @@
 //! Scan a user-picked local folder (a project directory OR an agent config root
 //! like `~/.claude`, `~/.cursor`, `~/.codex`, or `~`) and import the *setup* it
-//! contains into Ryu's own stores — the companion to `native_history.rs`, which
+//! contains into Ryu's own stores, the companion to `native_history.rs`, which
 //! imports conversations. ChatGPT/Codex call this "import from another agent"
 //! (Settings > Import / `/import`); the equivalent here is: point at ONE folder,
 //! scan it, and pull out instructions, skills, MCP servers, plugins, and Claude
 //! project memories. See `docs/agent-setup-import.md` for the full design.
 //!
-//! Scope: this module is the **pure read side** — it detects what is importable
+//! Scope: this module is the **pure read side**, it detects what is importable
 //! and parses the foreign on-disk shapes into Ryu's types. The stateful writes
 //! (skills install, mcp.json merge, plugin persist, memory record) live in the
 //! server handlers so they reuse the exact same store seams as the normal install
@@ -56,7 +56,7 @@ fn is_false(v: &bool) -> bool {
 
 /// Max directory depth below the scanned root we descend into.
 const MAX_SCAN_DEPTH: usize = 4;
-/// Hard cap on entries visited per scan — keeps a scan of `~` bounded no matter
+/// Hard cap on entries visited per scan, keeps a scan of `~` bounded no matter
 /// how many projects / caches have accumulated.
 const MAX_SCAN_ENTRIES: usize = 4000;
 /// Per-kind caps so a single scan can never produce an unwieldy picker list.
@@ -167,9 +167,10 @@ pub struct ScanResult {
     /// The same warnings with their Core messages, in the same order.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub warning_notices: Vec<ScanWarning>,
-    /// Detected source (`openclaw`, `hermes`, `muse`, `mastra`, `langchain`,
-    /// `persona`, `grok-bot`, or a `chatgpt` / `claude-ai` data export), when the folder is
-    /// one. See [`frameworks`] and [`chat_exports`].
+    /// Detected source (`openclaw`, `hermes`, `muse`, `persona`, `grok-bot`,
+    /// `openbot`, or a `chatgpt` / `claude-ai` data export), when the folder is
+    /// one. A Mastra or LangChain project is a plain folder (none). See
+    /// [`frameworks`] and [`chat_exports`].
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source: Option<&'static str>,
 }
@@ -362,17 +363,26 @@ pub fn scan_source(root: &Path) -> Result<ScanResult> {
         mcp_names_present: existing_mcp_names(),
     };
 
+    // A local OpenBot install (source id `openbot`) holds its database beside
+    // sign-in files and a browser profile. Only the database is read there
+    // (`frameworks::openbot`): the root files, the MCP configs and the walk
+    // below never run on that folder.
+    if frameworks::is_openbot_install(root) {
+        let source = frameworks::collect(root, &mut collector).map(frameworks::Framework::id);
+        return Ok(finish_scan(root, collector, source));
+    }
+
     // Root-level instruction files + MCP config files.
     collect_root_files(root, &mut collector);
-    // Cursor keeps its MCP config at `.cursor/mcp.json` — check it directly (the
+    // Cursor keeps its MCP config at `.cursor/mcp.json`, check it directly (the
     // walk skips nothing here; this is just a targeted one-level probe).
     collect_mcp_config(root, "cursor-json", ".cursor/mcp.json", &mut collector);
 
     // Bounded walk for skills / plugins / memory stores.
     walk(root, root, 0, &mut collector);
 
-    // Framework homes and projects (OpenClaw, Hermes, Muse, Mastra, LangChain):
-    // personas, Markdown memory, and code-defined agents, as existing kinds.
+    // Agent homes and exports (OpenClaw, Hermes, Muse, Grok Bot, a persona
+    // folder): personas and Markdown memory, as existing kinds.
     // A ChatGPT / Claude data export is a source of its own; otherwise try the
     // framework detectors.
     let source = match chat_exports::collect(root, &mut collector) {
@@ -380,6 +390,12 @@ pub fn scan_source(root: &Path) -> Result<ScanResult> {
         None => frameworks::collect(root, &mut collector).map(frameworks::Framework::id),
     };
 
+    Ok(finish_scan(root, collector, source))
+}
+
+/// Put what a scan collected into its answer: the items by kind, without
+/// repeats, and the warnings.
+fn finish_scan(root: &Path, collector: Collector, source: Option<&'static str>) -> ScanResult {
     let mut items = Vec::new();
     items.extend(collector.instructions.into_iter());
     items.extend(collector.skills.into_iter());
@@ -393,7 +409,7 @@ pub fn scan_source(root: &Path) -> Result<ScanResult> {
     items.retain(|item| seen_ids.insert(format!("{}:{}", item.kind, item.id)));
     items.truncate(MAX_SCAN_ENTRIES);
 
-    Ok(ScanResult {
+    ScanResult {
         root: root.to_string_lossy().to_string(),
         items,
         warnings: collector
@@ -403,7 +419,7 @@ pub fn scan_source(root: &Path) -> Result<ScanResult> {
             .collect(),
         warning_notices: collector.warnings,
         source,
-    })
+    }
 }
 
 /// Accumulates scan results across the walk.

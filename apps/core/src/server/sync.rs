@@ -10,7 +10,7 @@
 //!
 //! **Conflict rule:** last-writer-wins on conversation metadata by
 //! `updated_at`; messages are union-merged by their stable UUID `id`
-//! (append-only — merge-by-id is always an additive insert).
+//! (append-only, merge-by-id is always an additive insert).
 //!
 //! **Auth:** reuses the token stored at `~/.ryu/auth.json` by the existing
 //! device-auth flow (`crate::auth::load_token`). No new secret file; if no
@@ -80,7 +80,7 @@ pub struct SyncPayload {
     pub worktree_path: Option<String>,
     pub run_status: Option<String>,
     /// The ORIGINAL author of this conversation, carried from the source node so a
-    /// replay lands owned by the person who wrote it — never the device that pulled
+    /// replay lands owned by the person who wrote it, never the device that pulled
     /// it. `None` for a row created on an unbound personal node (NULL-tenanted at
     /// source); on a bound node a replay with no author here is REFUSED rather than
     /// mis-attributed (see [`effective_replay_tenancy`]). `#[serde(default,
@@ -91,7 +91,7 @@ pub struct SyncPayload {
     pub owner_user_id: Option<String>,
     /// Unix milliseconds.
     pub created_at: i64,
-    /// Unix milliseconds — LWW key.
+    /// Unix milliseconds: LWW key.
     pub updated_at: i64,
     pub messages: Vec<SyncMessage>,
 }

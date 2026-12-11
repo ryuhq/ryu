@@ -91,7 +91,7 @@ export function useAgentEditHealth(
 	);
 
 	const tl = useLiteralMessages();
-	// Live-preview derivations — kept side-effect-free so the card mirrors the form.
+	// Live-preview derivations: kept side-effect-free so the card mirrors the form.
 	const modelLabel =
 		installedAgentEngineOptions.find((e) => e.id === chatModel)?.label ??
 		(chatModel || null);

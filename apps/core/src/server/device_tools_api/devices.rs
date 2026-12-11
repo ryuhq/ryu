@@ -10,7 +10,7 @@ use crate::device_tools::{catalog, presence, DeviceErrorCode};
 use crate::server::*;
 use axum::response::Response;
 
-/// `GET /api/device-tools/devices` — the caller's paired devices (pending
+/// `GET /api/device-tools/devices`: the caller's paired devices (pending
 /// pairings included), their per-tool "Always allow" grants, and each one's
 /// pairing `check_code` computed from the stored key
 /// ([`crate::device_tools::check_code`]).
@@ -65,7 +65,7 @@ pub(in crate::server) struct DevicePatch {
     revoke: Vec<String>,
 }
 
-/// `PATCH /api/device-tools/devices/:device_id` — rename, or revoke per-tool
+/// `PATCH /api/device-tools/devices/:device_id`: rename, or revoke per-tool
 /// "Always allow" grants.
 #[utoipa::path(patch, path = "/api/device-tools/devices/{device_id}", tag = "Device tools",
     summary = "Rename a phone or revoke a grant", params(("device_id" = String, Path)),
@@ -121,7 +121,7 @@ pub(in crate::server) async fn device_tools_patch_device(
     .into_response()
 }
 
-/// `DELETE /api/device-tools/devices/:device_id` — forget the device with its
+/// `DELETE /api/device-tools/devices/:device_id`: forget the device with its
 /// key, grants, quota rows, device stream and parked calls.
 #[utoipa::path(delete, path = "/api/device-tools/devices/{device_id}", tag = "Device tools",
     summary = "Forget a paired phone", params(("device_id" = String, Path)),

@@ -32,7 +32,7 @@ export function VaultUsedBy({
 	const services = useVaultSecretUsage(target, name);
 	return (
 		<section aria-labelledby="vault-detail-used-by" className="space-y-2">
-			<h3 className="font-semibold text-sm" id="vault-detail-used-by">
+			<h3 className="font-medium text-sm" id="vault-detail-used-by">
 				Used by
 			</h3>
 			{services.length === 0 ? (
@@ -43,7 +43,7 @@ export function VaultUsedBy({
 				<ul className="flex flex-wrap gap-1.5">
 					{services.map((service) => (
 						<li
-							className="rounded-md border border-border px-2 py-0.5 font-mono text-xs"
+							className="rounded-md bg-muted px-2 py-0.5 text-xs"
 							key={service}
 						>
 							{service}

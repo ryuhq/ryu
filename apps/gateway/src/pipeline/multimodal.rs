@@ -115,7 +115,7 @@ pub(super) async fn run_multimodal_bound_attached(
         return Err(e);
     }
 
-    // Modality-aware routing — honor the per-agent slot override forwarded by
+    // Modality-aware routing: honor the per-agent slot override forwarded by
     // Core (M3 / #164) so each modality call from the same carded agent can
     // reach a different provider. Governance (firewall, budgets, policy) runs
     // after routing and is never bypassed.

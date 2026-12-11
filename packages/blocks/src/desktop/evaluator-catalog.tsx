@@ -1,6 +1,6 @@
 "use client";
 
-// Presentational layer of the shared evaluator catalog — one categorized picker
+// Presentational layer of the shared evaluator catalog, one categorized picker
 // mounted in BOTH desktop surfaces: the gateway policy surface (inline
 // guardrails) and the agent evals surface (offline scoring). The live app wires
 // real data + handlers; the storyboard can render the same view with mock data.
@@ -31,7 +31,7 @@ import { useMemo } from "react";
 export type EvaluatorCatalogMode = "inline" | "offline";
 
 /**
- * Presentational shape for one catalog item — a decoupled subset of the wire
+ * Presentational shape for one catalog item, a decoupled subset of the wire
  * `Evaluator` so the block never imports app types. The container maps the wire
  * shape onto this.
  */
@@ -134,7 +134,7 @@ function EvaluatorRow({
 	// there the run-time `executed` flag carries the honesty instead.
 	const showEnforced = mode === "inline";
 	return (
-		<div className="flex items-start justify-between gap-3 rounded-lg border bg-card/40 p-3">
+		<div className="flex items-start justify-between gap-3 rounded-lg bg-muted/50 p-3">
 			<div className="flex min-w-0 flex-col gap-1.5">
 				<div className="flex flex-wrap items-center gap-1.5">
 					<span className="truncate font-medium text-sm" title={item.name}>
@@ -263,7 +263,7 @@ export function EvaluatorCatalog({
 			) : null}
 
 			{canCreate ? (
-				<div className="flex flex-col gap-2 rounded-lg border border-dashed bg-muted/20 p-3">
+				<div className="flex flex-col gap-2 rounded-xl bg-muted/50 p-3">
 					<div className="flex items-center gap-1.5">
 						<HugeiconsIcon
 							className="size-3.5 text-muted-foreground"
@@ -317,7 +317,7 @@ export function EvaluatorCatalog({
 
 			{grouped.map((section) => (
 				<div className="flex flex-col gap-2" key={section.key}>
-					<h4 className="px-0.5 font-medium text-muted-foreground text-xs uppercase tracking-wide">
+					<h4 className="px-0.5 font-medium text-muted-foreground text-xs">
 						{section.label}
 					</h4>
 					<div className="flex flex-col gap-2">

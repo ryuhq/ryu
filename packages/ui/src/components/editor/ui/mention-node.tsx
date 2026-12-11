@@ -58,7 +58,7 @@ export function MentionElement(
 				}
 			})
 			.catch(() => {
-				// swallow — leave unresolved.
+				// swallow: leave unresolved.
 			});
 	};
 

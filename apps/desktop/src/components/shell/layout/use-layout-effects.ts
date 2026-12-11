@@ -120,7 +120,7 @@ export function useLayoutAppSubscriptions() {
 	// (and tear it down when the plugin is disabled) into the same contribution
 	// registry the built-ins seed, so RouteOutlet renders it. Called once here
 	// because LayoutContent is always mounted; a disabled plugin's route then
-	// resolves to null (blank) — the "route disappears" behavior of #446.
+	// resolves to null (blank), the "route disappears" behavior of #446.
 	usePluginContributionRoutes();
 	// Same seam for the shell pages an APP owns (the Home dashboard): the route is
 	// minted at the path the app's manifest declares, and disappears with the app.
@@ -353,7 +353,7 @@ export function useRevealSidebarForVerticalTabs(
 ) {
 	// In vertical-tabs mode the open tabs live in the sidebar, so the strip is
 	// hidden. Reveal the docked sidebar the moment the user switches TO vertical
-	// (only on that transition, so they can still close it afterward) — otherwise
+	// (only on that transition, so they can still close it afterward), otherwise
 	// toggling the mode with a closed sidebar would make the tabs seem to vanish.
 	const prevLayoutRef = useRef(tabLayout);
 	useEffect(() => {

@@ -1,6 +1,6 @@
 // Preamble injection for the assistant's "builder" mode. When a builder page
 // (agent edit, workflows) takes over the global Ask Ryu panel, the model needs
-// the builder instructions + target id + a config snapshot — but only riding the
+// the builder instructions + target id + a config snapshot, but only riding the
 // FIRST user message of the OUTGOING request, so the visible thread stays clean.
 // Extracted from the former AgentBuilderChat / WorkflowBuilderChat so the single
 // context-aware AssistantPanel can build either preamble.
@@ -44,7 +44,7 @@ function workflowPreamble(workflowId: string, snapshot: string): string {
  * Build the preamble for a session.
  *
  * The two BUILT-IN kinds use the curated preambles above. Any other kind is an
- * app-defined surface and must carry its own `preamble` — it is templated with
+ * app-defined surface and must carry its own `preamble`, it is templated with
  * `{{targetId}}` / `{{snapshot}}` (so a surface registered before its record
  * exists still names the right id), and its declared `tools` are appended as a
  * plain instruction line. Naming tools is ADVISORY: Core's chat stream takes no
@@ -77,7 +77,7 @@ export function buildBuilderPreamble(
 		tools.length > 0
 			? `\n\nUse these tools to act on it: ${tools.join(", ")}. Only call a tool that actually exists.`
 			: "";
-	// A custom preamble that never mentioned the snapshot still gets it — the
+	// A custom preamble that never mentioned the snapshot still gets it, the
 	// surface published it for a reason.
 	// An empty snapshot adds nothing: bridge surfaces and pages that share their
 	// state through removable page context pass "".
@@ -89,7 +89,7 @@ export function buildBuilderPreamble(
 }
 
 /** Neutral instructions for an app-defined surface that registered without a
- *  preamble — better than borrowing another builder's wording. */
+ *  preamble, better than borrowing another builder's wording. */
 function appSurfaceFallback(name: string, targetId: string): string {
 	return [
 		`You are helping the user with "${name}" (id "${targetId}") inside Ryu.`,

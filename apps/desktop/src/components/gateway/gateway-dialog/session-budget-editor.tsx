@@ -54,7 +54,7 @@ export function SessionBudgetEditor({
 	onSave: (rule: BudgetRule) => Promise<void>;
 	/** When false the caller lacks `gateway.configure`; save disabled. */
 	canConfigure: boolean;
-	/** Node target — powers the "Downgrade to model" catalog picker. */
+	/** Node target: powers the "Downgrade to model" catalog picker. */
 	target: ApiTarget;
 }) {
 	const [limitUsd, setLimitUsd] = useState(microUsdToBudgetInput(rule.limit));
@@ -66,7 +66,7 @@ export function SessionBudgetEditor({
 	// `SessionBudgetConfig.alert` exists in Rust (crates/gateway/budget/src/lib.rs)
 	// and the pipeline folds a session decision's tier into the same `max_tier` as
 	// user/agent rules, so leaving it out of this editor made the session cap's tier
-	// reachable only by hand-editing gateway.toml — and wiped it on every save.
+	// reachable only by hand-editing gateway.toml, and wiped it on every save.
 	const [alert, setAlert] = useState<GatewayAlertTier>(rule.alert ?? "silent");
 	const [downgradeTo, setDowngradeTo] = useState(rule.downgrade_to ?? "");
 	const [restrictMax, setRestrictMax] = useState(

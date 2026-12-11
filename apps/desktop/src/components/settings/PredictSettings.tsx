@@ -4,7 +4,7 @@
 // ghost-text autocomplete in any text field, accepted with Tab. Configures the
 // agent / model behind it, the per-app allowlist, and the debounce. All persist
 // via Core's `/api/predict/config`; Core enforces the secure-field denylist + the
-// app allowlist server-side and routes each prediction through the Gateway —
+// app allowlist server-side and routes each prediction through the Gateway,
 // nothing is hardcoded (blank model = the system default).
 //
 // The in-editor copilot ghost text (PlateJS, inside Spaces docs) is a SEPARATE

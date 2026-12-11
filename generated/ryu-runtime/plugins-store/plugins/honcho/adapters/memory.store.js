@@ -6,11 +6,11 @@
 // This file is a FRAGMENT, not an ES module: Core splices it into an async IIFE
 // (crates/core/tool-exec `build_capability_adapter_program`) and it `return`s the
 // canonical result. That is why a top-level `return` is correct here, and why
-// plugins-store/*/*/adapters is excluded from Biome — a module parser rejects it.
+// plugins-store/*/*/adapters is excluded from Biome, a module parser rejects it.
 
 // `memory.mirror-builtin` is ON by default and drives THIS verb, so leaving it
 // unbound is what made the whole mirror setting inert while Honcho was selected.
-// Honcho has no "store a fact" endpoint — it derives everything from messages —
+// Honcho has no "store a fact" endpoint, it derives everything from messages,
 // so a fact is written as a message from the user's peer, with the canonical
 // scope kept in Honcho's documented per-message `metadata` rather than being
 // silently dropped.

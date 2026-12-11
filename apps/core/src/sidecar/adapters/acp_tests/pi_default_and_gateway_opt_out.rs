@@ -8,7 +8,7 @@ fn default_agent_enabled_flag_set_for_configured_id() {
     // `enabled: Some(true)` and leave all others as `None`.
     let reg = AcpAgentRegistry::new();
 
-    // With default "acp:pi" — the Pi entry is enabled.
+    // With default "acp:pi": the Pi entry is enabled.
     let infos = reg.list_infos_with_default("acp:pi");
     let pi = infos
         .iter()
@@ -35,7 +35,7 @@ fn default_agent_enabled_is_overridable_via_registry() {
     // AC4: changing the default_agent_id changes which agent is `enabled`.
     let reg = AcpAgentRegistry::new();
 
-    // Set a different default (e.g. "acp:claude") — claude should be enabled.
+    // Set a different default (e.g. "acp:claude"), claude should be enabled.
     let infos = reg.list_infos_with_default("acp:claude");
     let claude = infos
         .iter()
@@ -61,7 +61,7 @@ fn default_agent_enabled_is_overridable_via_registry() {
 #[test]
 fn only_one_agent_has_enabled_set_at_a_time() {
     // Invariant: at most one agent carries `enabled: Some(true)` in a given
-    // list_infos response — the one that matches the default_agent_id.
+    // list_infos response, the one that matches the default_agent_id.
     let reg = AcpAgentRegistry::new();
     let infos = reg.list_infos_with_default("acp:pi");
     let enabled_count = infos.iter().filter(|a| a.enabled == Some(true)).count();

@@ -1,7 +1,7 @@
 // Desktop voice-mode display preference: stream the call's turns into the chat as
 // normal messages and show any UI cards the assistant emits above the call
 // composer (default), or keep the call to its single composer row. Client-only
-// (localStorage, cross-window synced) — no node round-trip needed.
+// (localStorage, cross-window synced), no node round-trip needed.
 
 import { Switch } from "@ryu/ui/components/switch.tsx";
 import { usePersistedToggle } from "@/src/hooks/usePersistedToggle.ts";

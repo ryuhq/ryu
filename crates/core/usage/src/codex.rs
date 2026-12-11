@@ -1,6 +1,6 @@
 //! Codex subscription usage. Reads the OAuth token the `codex` CLI stores in
-//! `auth.json` and calls `GET https://chatgpt.com/backend-api/wham/usage` — the
-//! same endpoint Codex's own usage view uses — then maps:
+//! `auth.json` and calls `GET https://chatgpt.com/backend-api/wham/usage`, the
+//! same endpoint Codex's own usage view uses, then maps:
 //!
 //! - `rate_limit.primary_window` / `secondary_window` into the Session (5h) and
 //!   Weekly windows. They are classified by each window's own
@@ -52,7 +52,7 @@ fn usage_url() -> String {
     std::env::var("RYU_USAGE_CODEX_URL").unwrap_or_else(|_| USAGE_URL.to_string())
 }
 
-/// The dedicated banked-reset-credits endpoint — the only source that carries a
+/// The dedicated banked-reset-credits endpoint, the only source that carries a
 /// per-credit expiry list. Same `#[cfg(test)]` override seam as [`usage_url`].
 #[cfg(not(test))]
 fn reset_credits_url() -> String {
@@ -81,12 +81,12 @@ fn user_home() -> Option<PathBuf> {
 }
 
 /// Refresh the access token within this slack of its JWT `exp` (same window the
-/// `codex` CLI uses) — so we skip a call that's about to 401.
+/// `codex` CLI uses), so we skip a call that's about to 401.
 const EXPIRY_SLACK_SECS: i64 = 5 * 60;
-/// The 5-hour rolling window, in seconds — the duration that identifies a
+/// The 5-hour rolling window, in seconds, the duration that identifies a
 /// `*_window` as the Session meter regardless of which slot it arrived in.
 const SESSION_WINDOW_SECS: i64 = 5 * 60 * 60;
-/// The 7-day window, in seconds — likewise for the Weekly meter.
+/// The 7-day window, in seconds, likewise for the Weekly meter.
 const WEEKLY_WINDOW_SECS: i64 = 7 * 24 * 60 * 60;
 /// One Codex flex credit is worth 4¢ (the `CREDIT_USD_RATE` the Codex CLI and
 /// its plugin price them at), so the balance can read as dollars too.
@@ -223,7 +223,7 @@ async fn fetch_from_auth(agent_id: &str, auth: Option<AuthFile>) -> UsageSnapsho
         return unavailable(UsageUnavailable::Unsupported);
     };
 
-    // Local freshness check — NEVER refresh (single-use refresh tokens).
+    // Local freshness check: NEVER refresh (single-use refresh tokens).
     if let Some(exp) = jwt_exp_unix(&access_token) {
         let now = chrono::Utc::now().timestamp();
         if exp - now <= EXPIRY_SLACK_SECS {
@@ -246,7 +246,7 @@ async fn fetch_from_auth(agent_id: &str, auth: Option<AuthFile>) -> UsageSnapsho
         return snapshot;
     }
     // Percentages can also ride in response headers, so read them off before the
-    // body is consumed — they fill a window whose own `used_percent` is absent.
+    // body is consumed, they fill a window whose own `used_percent` is absent.
     let header_percents = (
         header_number(resp.headers(), "x-codex-primary-used-percent"),
         header_number(resp.headers(), "x-codex-secondary-used-percent"),

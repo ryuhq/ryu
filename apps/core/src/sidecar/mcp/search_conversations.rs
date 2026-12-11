@@ -4,14 +4,14 @@
 //! two ways: by exact words through the full-text index (identifiers, error
 //! strings, file names) and by meaning through the same embedder the rest of
 //! Core uses (local hashing by default, or a remote `/v1/embeddings` endpoint
-//! via `RYU_EMBED_BASE_URL` — nothing hardcoded). `mode: "all"` (the default)
+//! via `RYU_EMBED_BASE_URL`, nothing hardcoded). `mode: "all"` (the default)
 //! fuses both ranked lists with weighted reciprocal rank fusion keyed by
 //! message id, so a literal match is never lost behind weak hashing vectors.
 //!
 //! Registered as a reserved registry server (`search_conversations`) like
 //! spider/exa/notify, so the `<server>.<tool>` id scheme, per-agent allowlist,
 //! catalog search (`GET /api/tools/search`), and the single `call_tool` entry all
-//! work for free — and it is allowlist-gated + audited on BOTH planes (ACP +
+//! work for free, and it is allowlist-gated + audited on BOTH planes (ACP +
 //! openai-compat) through the shared dispatch path. No bespoke dispatch.
 //!
 //! The actual indexes + searches live on [`crate::server::conversations::ConversationStore`]
@@ -37,7 +37,7 @@ pub(crate) use super::authenticated_scope::{
 /// Reserved registry server name for the built-in conversation-search provider.
 pub const SERVER_NAME: &str = "search_conversations";
 
-/// Maximum length of a returned snippet (characters) — keeps tool output compact
+/// Maximum length of a returned snippet (characters), keeps tool output compact
 /// so a long message doesn't blow the model's context.
 const SNIPPET_MAX_CHARS: usize = 400;
 

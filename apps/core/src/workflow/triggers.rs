@@ -12,7 +12,7 @@
 //!     resource (webhook ingress is a status surface, handled elsewhere).
 //!
 //! Per the Core-vs-Gateway rule this is **Core**: it wires up *when* a workflow
-//! runs. Reconciliation is best-effort and never fails a save — callers log and
+//! runs. Reconciliation is best-effort and never fails a save, callers log and
 //! swallow any error so the workflow still persists.
 //!
 //! The pure diff lives in [`reconcile_schedule_jobs`] so it can be unit-tested
@@ -28,7 +28,7 @@ use crate::scheduler::store::{self as sched_store, JobTarget, Schedule, Schedule
 /// Deliberately a **linear scan over saved workflows**, not a subscription index,
 /// mirroring [`crate::webhook_ingress_host::CoreWebhookIngressHost::has_webhook_trigger`].
 /// An index would be a second source of truth that has to be reconciled on every
-/// save, delete and import — the exact drift the webhook path avoided — to optimize
+/// save, delete and import (the exact drift the webhook path avoided) to optimize
 /// a scan over a list that is small by construction (a node's workflows are
 /// hand-authored).
 ///
@@ -156,7 +156,7 @@ pub fn reconcile_schedule_jobs(
                 (_, Some(interval)) if !interval.trim().is_empty() => Schedule::Every {
                     interval: interval.clone(),
                 },
-                // No usable schedule on this trigger — skip it.
+                // No usable schedule on this trigger, skip it.
                 _ => continue,
             };
             upserts.push(ScheduleUpsert {
@@ -264,7 +264,7 @@ mod tests {
     fn schedule_job_id_is_deterministic() {
         assert_eq!(schedule_job_id("wf_abc", 0), "wf-sched-wf_abc-0");
         assert_eq!(schedule_job_id("wf_abc", 3), "wf-sched-wf_abc-3");
-        // Stable across calls — the basis for idempotent reconcile.
+        // Stable across calls: the basis for idempotent reconcile.
         assert_eq!(schedule_job_id("wf_abc", 1), schedule_job_id("wf_abc", 1));
     }
 

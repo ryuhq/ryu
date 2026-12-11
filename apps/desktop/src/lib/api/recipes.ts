@@ -4,7 +4,7 @@ import { gatewayJsonValueSchema } from "./gateway-json-contracts.ts";
 //
 // Typed client for the Core ghost-recipes record verbs (`/api/recipes/record/*`)
 // that give Ryu's workflow system ghost-os parity. A recipe is a parameterized,
-// recorded native-desktop automation — a frontier model records it once, a small
+// recorded native-desktop automation, a frontier model records it once, a small
 // model (or a workflow) replays it forever. All logic is in Core; this is a thin
 // transport layer over the shared {@link request} plumbing (base URL + bearer
 // come from the node). Show / run / delete live in `@ryuhq/core-client/recipes`.

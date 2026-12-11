@@ -29,7 +29,11 @@ const { useOnboardingWorkspace } = await import(
 type WorkspaceInput = Parameters<typeof useOnboardingWorkspace>[0];
 type Workspace = ReturnType<typeof useOnboardingWorkspace>;
 
-const NODE = { name: "local", token: "node-token", url: "http://127.0.0.1:7980" };
+const NODE = {
+	name: "local",
+	token: "node-token",
+	url: "http://127.0.0.1:7980",
+};
 const TARGET = { token: "node-token", url: "http://127.0.0.1:7980" };
 const realFetch = globalThis.fetch;
 let root: ReturnType<typeof createRoot> | null = null;
@@ -69,6 +73,7 @@ function input(): WorkspaceInput {
 		localSelection: { agent_id: null, model: null },
 		nodeOnboardingPending: false,
 		paidPlan: false,
+		phaseRef: { current: "cloud-default" },
 		providerBusyId: null,
 		selectedOrganizationId: "org-2",
 		setChannelConfigs: noop,

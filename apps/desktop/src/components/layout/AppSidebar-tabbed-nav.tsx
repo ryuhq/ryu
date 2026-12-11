@@ -7,7 +7,7 @@ import {
 import { SECTION_TAB_ICONS } from "./sidebar-panel-state.tsx";
 import type { SectionKey } from "./sidebar-sections.ts";
 
-/** The section selectors shown in "tabbed" mode — a single horizontal strip of
+/** The section selectors shown in "tabbed" mode, a single horizontal strip of
  *  tabs (TabsSubtle, "active label" mode: the selected tab shows its label, the
  *  rest collapse to their icon). The strip overflows to the right on a
  *  horizontal scroll when the sections don't fit, rather than wrapping. Clicking
@@ -93,7 +93,7 @@ export function resolveTabbedSections({
 		? orderedSidebarModeSections(activeMode, renderOrder)
 		: visibleTabbedKeys;
 	// Keep the remembered section pointed at a real, visible section. A mode's
-	// declared `defaultSection` wins over "the first section" — Bot mode declares
+	// declared `defaultSection` wins over "the first section", Bot mode declares
 	// Agents as both its first section and its default, so the roster is primary.
 	const defaultTabbedKey =
 		activeMode.defaultSection && tabbedKeys.includes(activeMode.defaultSection)

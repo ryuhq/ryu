@@ -120,7 +120,7 @@ fn acp_no_skill_block_leaves_preamble_unchanged() {
 // ── Ryu docs pointer (standing preamble layer) ─────────────────────────────
 // `route_chat_stream` merges `ryu_docs_hint()` once, before the plane branch,
 // with the hint as the FIRST argument so it lands at the TAIL of the block.
-// These lock that placement — a future layer merged in the wrong argument
+// These lock that placement, a future layer merged in the wrong argument
 // slot would push the hint above the user's own persona/memory/style, which
 // is the failure this ordering exists to prevent.
 

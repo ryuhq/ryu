@@ -4,7 +4,7 @@
 //! Daytona is a *remote* sandbox provider reached over HTTP. There is no local
 //! daemon and no CLI: this module talks to the Daytona REST API directly with a
 //! minimal client built on the tree's existing `reqwest`. Every knob is env-
-//! driven — nothing is hardcoded and no secret is baked in (CLAUDE.md §1).
+//! driven, nothing is hardcoded and no secret is baked in (CLAUDE.md §1).
 //!
 //! ## Detection
 //!
@@ -28,7 +28,7 @@
 //! The billed shape of a run is [`DaytonaSandbox::spec`] (env-configured). The
 //! heartbeat ticker (`super::heartbeat`) reads it when it registers a run so the
 //! Gateway can price the elapsed second-delta against the Daytona rate table.
-//! Core never computes cost itself — it only reports the spec.
+//! Core never computes cost itself, it only reports the spec.
 //!
 //! The spec is not sent to Daytona. Daytona boots a sandbox from a snapshot
 //! (the configured one, or the organization default) and refuses a create
@@ -125,7 +125,7 @@ fn env_u32(name: &str, default: u32) -> u32 {
 }
 
 /// Parse a GPU class from a config string, defaulting to [`GpuKind::None`] on any
-/// unknown value (a bad knob never fails a spawn — it just means CPU-only).
+/// unknown value (a bad knob never fails a spawn, it just means CPU-only).
 fn parse_gpu(value: &str) -> GpuKind {
     match value.trim().to_ascii_lowercase().as_str() {
         "h200" => GpuKind::H200,

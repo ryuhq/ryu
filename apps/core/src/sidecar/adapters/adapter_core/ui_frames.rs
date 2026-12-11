@@ -29,22 +29,22 @@ pub(crate) fn ui_chunk(value: &Value) -> Vec<u8> {
     format!("data: {value}\n\n").into_bytes()
 }
 
-/// `start` part — opens the assistant message.
+/// `start` part: opens the assistant message.
 pub(crate) fn ui_start() -> Vec<u8> {
     ui_chunk(&serde_json::json!({ "type": "start" }))
 }
 
-/// `text-start` part — opens a streamed text block with a stable id.
+/// `text-start` part: opens a streamed text block with a stable id.
 pub(crate) fn ui_text_start(id: &str) -> Vec<u8> {
     ui_chunk(&serde_json::json!({ "type": "text-start", "id": id }))
 }
 
-/// `text-delta` part — one chunk of streamed assistant text.
+/// `text-delta` part: one chunk of streamed assistant text.
 pub(crate) fn ui_text_delta(id: &str, delta: &str) -> Vec<u8> {
     ui_chunk(&serde_json::json!({ "type": "text-delta", "id": id, "delta": delta }))
 }
 
-/// `text-end` part — closes the streamed text block.
+/// `text-end` part: closes the streamed text block.
 pub(crate) fn ui_text_end(id: &str) -> Vec<u8> {
     ui_chunk(&serde_json::json!({ "type": "text-end", "id": id }))
 }
@@ -64,14 +64,14 @@ pub(crate) fn tool_now_ms() -> i64 {
 /// can only time a row it watched run: a reopened conversation re-mounts rows
 /// that finished days ago, so the desktop deliberately shows nothing for them
 /// rather than restarting their clocks. That left exactly the case the user
-/// cares about — "did this call take an hour and break?" — unanswerable the
+/// cares about ("did this call take an hour and break?") unanswerable the
 /// moment you reload. A Core stamp makes the duration a property of the
 /// persisted part instead of a property of having been watching.
 #[derive(Default)]
 pub(crate) struct ToolClock(pub(crate) std::collections::HashMap<String, i64>);
 
 impl ToolClock {
-    /// Record — or re-use — the start of `id`, returning it.
+    /// Record (or re-use) the start of `id`, returning it.
     ///
     /// Re-use is load-bearing: an ACP `tool_call_update` re-emits
     /// `tool-input-available` under the same id to fill in arguments the opening
@@ -84,7 +84,7 @@ impl ToolClock {
 
     /// Close `id`, yielding `(started_at, completed_at)`.
     ///
-    /// `None` when this stream never opened the call — a bare output frame with
+    /// `None` when this stream never opened the call: a bare output frame with
     /// no matching input, which is not renderable anyway.
     pub(crate) fn finish(&mut self, id: &str) -> Option<(i64, i64)> {
         self.0.remove(id).map(|started| (started, tool_now_ms()))
@@ -93,7 +93,7 @@ impl ToolClock {
 
 /// The `providerMetadata` payload carrying one tool call's timing.
 ///
-/// `providerMetadata` is the sanctioned open channel on an AI SDK tool chunk —
+/// `providerMetadata` is the sanctioned open channel on an AI SDK tool chunk:
 /// it is `Record<string, Record<string, JSONValue>>`, it survives the chunk
 /// schema (a bare extra key would be stripped), and the SDK lands it on the part
 /// as `callProviderMetadata`, which round-trips through the persisted part
@@ -116,11 +116,11 @@ pub(crate) fn tool_timing_meta(started_at: i64, completed_at: Option<i64>) -> Va
     serde_json::json!({ "ryu": Value::Object(timing) })
 }
 
-/// `tool-input-available` part — a tool call the agent has initiated.
+/// `tool-input-available` part: a tool call the agent has initiated.
 ///
 /// `dynamic: true` produces a `dynamic-tool` part carrying a clean `toolName`
 /// (rendered by the desktop's generic tool row). `dynamic: false` produces a
-/// `tool-<Name>` part — the desktop binds rich renderers (Bash terminal, Edit
+/// `tool-<Name>` part, because the desktop binds rich renderers (Bash terminal, Edit
 /// diff, Todo checklist, Thinking, …) to the canonical Claude-style names, so
 /// ACP tool calls mapped via [`acp_tool_ui_name`] get the full tool UI.
 ///
@@ -146,7 +146,7 @@ pub(crate) fn ui_tool_input(
     ui_chunk(&chunk)
 }
 
-/// `tool-output-available` part — the result of a tool call. The `dynamic`
+/// `tool-output-available` part: the result of a tool call. The `dynamic`
 /// flag must match the part's opening `tool-input-available` frame.
 ///
 /// `timing` is the `(started_at, completed_at)` pair from [`ToolClock::finish`];
@@ -169,7 +169,7 @@ pub(crate) fn ui_tool_output(
     ui_chunk(&chunk)
 }
 
-/// `data-tool-widget-available` part (spec §1.1, nested under `data` per D6) — a
+/// `data-tool-widget-available` part (spec §1.1, nested under `data` per D6): a
 /// tool call that resolved to a Ryu App widget. Core has already mapped
 /// `structuredContent → toolOutput`, `_meta → toolResponseMetadata` (ryu/widget
 /// stripped), and minted the `instanceId` in the MCP bridge; this only

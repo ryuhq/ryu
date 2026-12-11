@@ -7,9 +7,9 @@
 // system-status popover.
 //
 // The app has two data-fetching worlds that don't share a refresh path:
-//   1. TanStack Query hooks — reached with `queryClient.invalidateQueries()`.
+//   1. TanStack Query hooks: reached with `queryClient.invalidateQueries()`.
 //   2. Manual useState/useEffect hooks that own
-//      a local `reload()` the query client can't see — they subscribe to a window
+//      a local `reload()` the query client can't see, they subscribe to a window
 //      CustomEvent instead.
 // `triggerGlobalRefresh()` fans out to both at once.
 
@@ -25,14 +25,14 @@ export const AGENTS_REFRESH_EVENT = "ryu:agents-refresh";
 
 /**
  * Refetch every data source in the app: all TanStack Query keys plus every manual
- * `reload()` hook subscribed via {@link useCoreRefresh}. Safe to call at any time —
+ * `reload()` hook subscribed via {@link useCoreRefresh}. Safe to call at any time,
  * each source's own load is idempotent, so a spurious call just re-fetches.
  */
 export function triggerGlobalRefresh(): void {
 	// Refetches every active TanStack Query (no key = all of them). Best-effort:
 	// invalidation only fails if the client is torn down, which never happens here.
 	queryClient.invalidateQueries().catch(() => {
-		// Ignore — nothing actionable if a refetch can't be scheduled.
+		// Ignore: nothing actionable if a refetch can't be scheduled.
 	});
 	// Wakes the manual reload() hooks the query client can't reach.
 	window.dispatchEvent(new CustomEvent(CORE_REFRESH_EVENT));
@@ -41,7 +41,7 @@ export function triggerGlobalRefresh(): void {
 /**
  * Subscribe a manual hook's `reload`/`refresh` to the global refresh signal, so it
  * re-fetches when Core reconnects or the user hits "Refresh all". Pass the hook's
- * memoized `reload` — the subscription re-binds if its identity changes.
+ * memoized `reload`, the subscription re-binds if its identity changes.
  */
 export function useCoreRefresh(reload: () => void): void {
 	useEffect(() => {
@@ -54,7 +54,7 @@ export function useCoreRefresh(reload: () => void): void {
 /**
  * Refetch just the agent roster (`GET /api/agents`). Adding or removing an agent
  * from the Store only flips Core's `installed` flag, so the always-mounted
- * surfaces that read the roster — the sidebar, the composer picker, the Library —
+ * surfaces that read the roster, the sidebar, the composer picker, the Library,
  * would otherwise keep showing the stale installed-state list until a full refresh. Scoped
  * on purpose: a Store click must not refetch the whole app.
  */

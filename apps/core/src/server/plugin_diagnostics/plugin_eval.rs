@@ -54,7 +54,7 @@ pub(in crate::server) async fn find_loaded_plugin(
         .cloned()
 }
 
-/// `GET /api/plugins/evals` — inspect the package-local Claude-compatible eval
+/// `GET /api/plugins/evals`: inspect the package-local Claude-compatible eval
 /// suite for one installed plugin/app, or return every installed artifact's
 /// suite summary when `id` is omitted. This route is read-only and never starts
 /// a model, sidecar, tool, or companion.

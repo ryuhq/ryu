@@ -364,7 +364,7 @@ function NodeDependenciesSection({ target }: { target: ApiTarget }) {
 /**
  * Full hardware detail for one node, fetched live from that node's Core
  * (`GET /api/system/info` via {@link useNodeSystemInfo}). This replaces the old
- * global Settings → Hardware tab, which only ever showed the local machine —
+ * global Settings → Hardware tab, which only ever showed the local machine,
  * not useful once chat is node-based. Here the specs describe whichever node
  * you opened it from.
  */

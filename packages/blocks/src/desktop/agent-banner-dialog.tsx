@@ -3,19 +3,19 @@
 // packages/blocks/src/desktop/agent-banner-dialog.tsx
 //
 // Banner customisation for the agent editor's profile header: pick a STYLE (the
-// generative dither wash, or one of the gradient presets), a COLOUR, and — for
-// the dither style only — a direction.
+// generative dither wash, or one of the gradient presets), a COLOUR, and (for
+// the dither style only) a direction.
 //
 // It used to be a strip of bare swatch dots floating on the banner itself. The
 // original comment there said they sat on the banner "so the effect is visible
-// while choosing", which is the one thing a dialog would otherwise cost — so the
+// while choosing", which is the one thing a dialog would otherwise cost, so the
 // dialog carries a live preview of the real wash at banner proportions, and the
 // controls sit under it. That buys back the visibility and drops the chrome that
 // was permanently parked over the top-left corner of every unlocked agent.
 //
 // The preset list is NOT defined here. It comes from
 // `@ryu/ui/components/banner-presets`, which is an adapter over
-// `ANIMATED_GRADIENT_PRESETS` — the same shared table the marketplace's listing
+// `ANIMATED_GRADIENT_PRESETS`, the same shared table the marketplace's listing
 // banners paint from. So a gradient added for a listing banner shows up in this
 // dialog with no edit, and `prism` means one thing across the app. Nothing in
 // this file switches on a preset id.
@@ -160,7 +160,7 @@ export function AgentBannerDialog({
 					</DialogHeader>
 
 					<div className="flex flex-col gap-4">
-						{/* The real wash at banner proportions — the whole reason the swatch
+						{/* The real wash at banner proportions, the whole reason the swatch
 					    strip used to live on the banner. */}
 						<div
 							className={cn(
@@ -226,9 +226,8 @@ export function AgentBannerDialog({
 										>
 											<span
 												className={cn(
-													"relative block h-10 overflow-hidden rounded-md ring-1 ring-inset",
-													styles.base,
-													active ? "ring-primary" : "ring-border"
+													"relative block h-10 overflow-hidden rounded-md",
+													styles.base
 												)}
 											>
 												<AgentBannerWash
@@ -253,11 +252,10 @@ export function AgentBannerDialog({
 										aria-label={tl("Banner colour {c}", { c })}
 										aria-pressed={banner.color === c}
 										className={cn(
-											"size-6 rounded-full border transition-transform hover:scale-110",
+											"size-6 rounded-full transition-transform hover:scale-110",
 											styles.swatch,
-											banner.color === c
-												? "border-foreground ring-2 ring-primary"
-												: "border-border"
+											banner.color === c &&
+												"ring-2 ring-primary ring-offset-2 ring-offset-background"
 										)}
 										key={c}
 										onClick={() => updateStyle({ color: c })}
@@ -283,7 +281,7 @@ export function AgentBannerDialog({
 										render={
 											<button
 												className={cn(
-													"corner-squircle inline-flex size-6 min-w-12 items-center justify-center gap-2 border bg-background text-foreground hover:bg-muted dark:bg-transparent dark:hover:bg-muted/50",
+													"corner-squircle inline-flex size-6 min-w-12 items-center justify-center gap-2 bg-muted text-foreground hover:bg-accent",
 													styles.customHue,
 													customHue !== null && styles.customHueSelected
 												)}
@@ -294,7 +292,7 @@ export function AgentBannerDialog({
 										<span
 											aria-hidden="true"
 											className={cn(
-												"corner-squircle size-5 shrink-0 rounded-sm border border-foreground/15",
+												"corner-squircle size-5 shrink-0 rounded-sm",
 												styles.customHuePaint
 											)}
 											style={

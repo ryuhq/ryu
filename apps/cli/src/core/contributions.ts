@@ -4,23 +4,23 @@
 //   - data: GET /api/plugins/contributions -> json.views (each entry tagged with its
 //     owning `plugin` id by Core). The TUI set `X-Ryu-Surface: cli` at entry
 //     (src/index.tsx), so Core has ALREADY filtered the feed to plugins that target
-//     this surface — nothing here re-filters and nothing here knows an app id.
+//     this surface, nothing here re-filters and nothing here knows an app id.
 //
 // The wire shape is snake_case-free (the Rust `ViewContribution` declares no
 // renames), so the projection is mostly a type-narrowing pass: drop entries without
 // a string `id`/`view`, keep `spec` opaque, remember the owning plugin. A malformed
-// entry is skipped rather than thrown on — one bad manifest must not blank the feed.
+// entry is skipped rather than thrown on, one bad manifest must not blank the feed.
 //
 // ── HOW A CONTRIBUTED VIEW REACHES A SCREEN ─────────────────────────────────
 // Two routes, both data-driven:
 //   1. Every contributed view is navigable at `/plugin-view/<plugin>/<viewId>`
-//      ({@link pluginViewPath}) — the generic surface, mirroring the desktop's
+//      ({@link pluginViewPath}), the generic surface, mirroring the desktop's
 //      `PluginViewPage` route mint. Nothing needs to know the app exists.
 //   2. A view whose id is the reserved token `surface:<id>` CLAIMS the built-in
 //      surface with that id ({@link viewClaimingSurface}): the shell renders the
 //      contributed view at `/calendar` instead of its own hand-written screen. The
-//      view id is the claim token — the "stable id, route/anchor key" the Rust
-//      contract documents — so an app takes over a screen by declaring it, never by
+//      view id is the claim token, the "stable id, route/anchor key" the Rust
+//      contract documents, so an app takes over a screen by declaring it, never by
 //      the shell naming the app. Until an app claims it, the built-in keeps
 //      rendering.
 //
@@ -391,7 +391,7 @@ export function contributedContentFromResponse(
 /** GET /api/plugins/contributions -> the enabled plugins' declarative views.
  *  Core-client has no typed reader for this endpoint, so it is fetched with the
  *  shared HTTP primitives (parity with the `/api/catalog` read in src/tabs/apps.tsx).
- *  Throws on a non-2xx so the caller can decide whether to surface it — the
+ *  Throws on a non-2xx so the caller can decide whether to surface it, the
  *  contributions context treats any failure as "no contributions". */
 export async function fetchContributedViews(
 	target: ApiTarget,
@@ -440,20 +440,20 @@ export function parsePluginViewPath(
 }
 
 /** The reserved view id an app declares to take over the built-in surface
- *  `surfaceId` — e.g. `surfaceClaimToken("calendar") === "surface:calendar"`. */
+ *  `surfaceId`, e.g. `surfaceClaimToken("calendar") === "surface:calendar"`. */
 export function surfaceClaimToken(surfaceId: string): string {
 	return `surface:${surfaceId}`;
 }
 
 /** The contributed view that CLAIMS a built-in surface, or undefined when none
- *  does — the seam that lets an app retire a hand-written screen. A view with
+ *  does, the seam that lets an app retire a hand-written screen. A view with
  *  `id: "surface:calendar"` takes over the surface registered as `calendar` (see
  *  the header for why the token is namespaced). Feed order breaks a tie between two
  *  claimants, which is the plugin load order Core serves.
  *
  *  A claim only counts when the spec actually DRAWS: it must be present (a
  *  title-only manifest entry must not blank a working screen) and structurally
- *  valid (`validateView` — a `list-detail` with no `items` renders the renderer's
+ *  valid (`validateView`, a `list-detail` with no `items` renders the renderer's
  *  "unsupported view" line, and swapping a screen full of real data for that line
  *  is a worse outcome than simply not handing the screen over). Losing the claim
  *  leaves the built-in surface rendering exactly as it did before the app existed. */

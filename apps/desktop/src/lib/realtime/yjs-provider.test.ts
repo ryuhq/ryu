@@ -1,4 +1,4 @@
-// Unit tests for RyuYjsProvider's reconnect behaviour — the half of multiplayer
+// Unit tests for RyuYjsProvider's reconnect behaviour, the half of multiplayer
 // durability that both CRDT surfaces (the notes editor and the database grid)
 // depend on, because each constructs a provider directly instead of going
 // through `useRealtimeRoom`.
@@ -14,7 +14,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { RyuYjsProvider, type RyuYjsStatus } from "./yjs-provider.ts";
 
-/** Core's CLOSE_POLICY — an ACL denial. */
+/** Core's CLOSE_POLICY: an ACL denial. */
 const CLOSE_POLICY = 1008;
 /** A normal abnormal-closure code (socket died). */
 const CLOSE_ABNORMAL = 1006;

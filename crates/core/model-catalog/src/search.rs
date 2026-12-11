@@ -115,7 +115,7 @@ pub async fn search_models(
     let limit = limit.clamp(1, 100);
     let api_base = &endpoint.api_base;
     // Format is a per-call facet (one clean HF cursor per format); the desktop
-    // fans out across formats. `filter=gguf` is no longer hardcoded — each
+    // fans out across formats. `filter=gguf` is no longer hardcoded, each
     // format supplies its own Hub filter, and MLX (which has none) is scoped to
     // the `mlx-community` org when the caller didn't already pick an author.
     let mut url = format!(
@@ -129,7 +129,7 @@ pub async fn search_models(
         url.push_str("&author=mlx-community");
     }
     // Request the extra columns the cards render via the Hub's `expand`
-    // projection — most importantly `gguf` (the context window). `expand`
+    // projection, most importantly `gguf` (the context window). `expand`
     // returns *only* the listed fields, so every column the cards use must
     // appear here. An HF-compatible mirror that ignores `expand` simply returns
     // its default shape and the missing fields deserialize to `None` (graceful).
@@ -148,7 +148,7 @@ pub async fn search_models(
     if let Some(tag) = sanitize_task(task) {
         url.push_str(&format!("&pipeline_tag={}", urlencoding::encode(&tag)));
     }
-    // Org/user browse filter — restricts to one Hub namespace.
+    // Org/user browse filter: restricts to one Hub namespace.
     if let Some(org) = sanitize_author(author) {
         url.push_str(&format!("&author={}", urlencoding::encode(&org)));
     }
@@ -157,7 +157,7 @@ pub async fn search_models(
     }
     // The cursor arrives already percent-encoded (extracted verbatim from the
     // Hub's Link header, decoded exactly once by the client/axum round-trip), so
-    // it is appended as-is — re-encoding here would double-encode and break it.
+    // it is appended as-is, re-encoding here would double-encode and break it.
     if let Some(c) = cursor.filter(|c| !c.is_empty()) {
         url.push_str(&format!("&cursor={c}"));
     }
@@ -223,7 +223,7 @@ pub async fn search_models(
 /// Extract the `cursor` value from a Hugging Face `Link` header's `rel="next"`
 /// entry, returning it in its original percent-encoded form (so it can be
 /// forwarded verbatim into the next request URL). Returns `None` when there is no
-/// next page. We extract only the cursor — not the whole next URL — so a malicious
+/// next page. We extract only the cursor (not the whole next URL) so a malicious
 /// header can never redirect the follow-up request elsewhere (SSRF-safe).
 pub(crate) fn parse_next_cursor(link: Option<&reqwest::header::HeaderValue>) -> Option<String> {
     let header = link?.to_str().ok()?;
@@ -250,8 +250,8 @@ pub(crate) fn parse_next_cursor(link: Option<&reqwest::header::HeaderValue>) -> 
 
 /// Build cards for the offline installed view by scanning the catalog's model
 /// directories (`models/{chat,embedding,rerank}/*.gguf`, see
-/// [`installed::CATALOG_GGUF_MODALITIES`]) — the same source of truth the per-model
-/// `installed` badge uses — and resolving each file's origin repo from the
+/// [`installed::CATALOG_GGUF_MODALITIES`]), the same source of truth the per-model
+/// `installed` badge uses, and resolving each file's origin repo from the
 /// provenance store, falling back to the bundled-default registry entry. Files
 /// with no known origin still appear as local entries so nothing the user has
 /// downloaded is hidden.
@@ -316,7 +316,7 @@ pub(crate) fn installed_cards() -> Vec<ModelCard> {
     }
 
     // Snapshot installs (safetensors / MLX) live in a directory, not as a
-    // `.gguf` file, so `on_disk_gguf_stems` never sees them — add them from the
+    // `.gguf` file, so `on_disk_gguf_stems` never sees them, add them from the
     // provenance index (which `load_present` already filters to present-on-disk).
     for m in installed::load_present() {
         if m.format == ModelFormat::Gguf {
@@ -358,7 +358,7 @@ pub(crate) fn installed_cards() -> Vec<ModelCard> {
 /// the same numbers as the browse list instead of zeros. Best-effort and
 /// per-card: a card whose repo can't be resolved (an origin-less `local:` file)
 /// or whose fetch fails (offline) keeps its local values, so the installed view
-/// still works with no network — it just shows zero counts until reconnected.
+/// still works with no network, it just shows zero counts until reconnected.
 pub(crate) async fn installed_cards_enriched(
     client: &reqwest::Client,
     endpoint: &HfEndpoint,
@@ -398,7 +398,7 @@ pub(crate) async fn installed_cards_enriched(
     cards
 }
 
-/// Best-effort fetch of one model's Hub metadata (the info endpoint only — no
+/// Best-effort fetch of one model's Hub metadata (the info endpoint only, no
 /// tree/README round-trips), used to enrich installed cards. `None` on any
 /// failure so the caller falls back to the local card.
 pub(crate) async fn fetch_card_meta(

@@ -1,7 +1,4 @@
-import {
-	type OnboardingAgentOption,
-	OnboardingView,
-} from "@ryu/blocks/desktop/onboarding.tsx";
+import { OnboardingView } from "@ryu/blocks/desktop/onboarding.tsx";
 import { isNativeText } from "@ryu/ui/lib/native-primitive-observation.ts";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -109,35 +106,23 @@ const mockFetch = Object.assign(
 );
 window.fetch = mockFetch;
 
-const suggestedAgent: OnboardingAgentOption = {
-	description: "An optional coding assistant",
-	detected: false,
-	id: "acp:codex",
-	installHint: null,
-	name: "Codex",
-};
-
+// The step shown after personalization only has to be another step of the
+// shared wizard shell, which carries the avatar chosen here in its header.
 function Story() {
-	const [showAgents, setShowAgents] = useState(false);
+	const [showNextStep, setShowNextStep] = useState(false);
 	const [saved, setSaved] = useState<ProofState | null>(null);
 	const persona = useRyuOnboardingPersona();
 
 	return (
 		<main className="h-screen overflow-hidden bg-background text-foreground">
-			{showAgents ? (
+			{showNextStep ? (
 				<>
 					<OnboardingView
 						agentAvatarGlyph={persona.avatar}
-						agents={[]}
-						agentsRetrying={false}
-						agentsUnavailable={false}
 						isDesktop
-						onToggleAgent={() => undefined}
-						selected={new Set()}
-						step="agents"
-						subtitle="Pick any you would like to set up. You can add more later."
-						suggestedAgents={[suggestedAgent]}
-						title="Add your agents"
+						step="mic"
+						subtitle="Talk to Ryu when typing is not the fastest way"
+						title="Choose how you talk to Ryu"
 					/>
 					{saved ? (
 						<output
@@ -154,9 +139,9 @@ function Story() {
 				<RyuPersonalizationStep
 					onContinue={() => {
 						setSaved(window.__ryuPersonalizationProof);
-						setShowAgents(true);
+						setShowNextStep(true);
 					}}
-					onSkip={() => setShowAgents(true)}
+					onSkip={() => setShowNextStep(true)}
 					target={target}
 				/>
 			)}

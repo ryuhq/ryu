@@ -1,4 +1,4 @@
-// Standalone browser story for the REAL onboarding `choose` fork — the first
+// Standalone browser story for the REAL onboarding `choose` fork, the first
 // decision a new user makes (cloud / local / existing node), rendered straight
 // from `@ryu/blocks/desktop/onboarding` with mock handlers.
 //
@@ -72,8 +72,8 @@ function Column({
 }
 
 /** The `installing` phase the local pick lands on. Its headline alternates
- *  between the flavour copy and the REAL state of the work — the two columns
- *  below are consecutive ticks of that same loop — and the bar carries the real
+ *  between the flavour copy and the REAL state of the work, the two columns
+ *  below are consecutive ticks of that same loop, and the bar carries the real
  *  download fraction. */
 function Progress({
 	dark,
@@ -178,7 +178,7 @@ createRoot(document.getElementById("root")!).render(
 		<div className="flex min-h-screen">
 			<Column dark={false} label="Light" />
 			<Column dark label="Dark" />
-			{/* Everything after the press happens on the `installing` phase — ONE
+			{/* Everything after the press happens on the `installing` phase, ONE
 			    progress surface for the installer, Core boot, and local-stack wait.
 			    These are the same component milestones the Desktop listener renders. */}
 			<Progress

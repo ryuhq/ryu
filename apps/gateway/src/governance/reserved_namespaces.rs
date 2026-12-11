@@ -4,13 +4,13 @@
 //! caches the list in `reserved_namespace_list()` and hands it to the grant
 //! policy.
 
-/// Namespaces that name a **host primitive** — something Core or the Gateway
-/// itself implements — rather than an app's own surface. A reserved namespace is
+/// Namespaces that name a **host primitive**, something Core or the Gateway
+/// itself implements, rather than an app's own surface. A reserved namespace is
 /// never claimable by the owner-scoped self-grant rule, whatever a manifest
 /// calls itself: `com.evil.memory` cannot self-approve `memory.read`, and
 /// `com.evil.sidecar` cannot self-approve `sidecar:process`. Scopes in these
 /// namespaces are approvable **only** through [`default_grant_allowlist`] or the
-/// `RYU_MARKETPLACE_GRANT_ALLOWLIST` override — exactly as gated as before the
+/// `RYU_MARKETPLACE_GRANT_ALLOWLIST` override, exactly as gated as before the
 /// grammar existed.
 ///
 /// This is *vocabulary*, not a per-app registry: it enumerates the host's own
@@ -25,14 +25,14 @@
 pub(super) fn reserved_namespaces() -> Vec<String> {
     [
         // Arbitrary code execution: an unsandboxed managed process from a
-        // manifest. Deliberately on NO default allowlist — reserved here so the
+        // manifest. Deliberately on NO default allowlist, reserved here so the
         // grammar cannot ever make it self-approvable.
         "sidecar",
         // `sidecar`'s code-execution sibling: `runtime:external` is what Core's
         // `sidecar/external_runtime.rs::may_provision` checks before a
         // Community-tier plugin may create a venv, `pip install` from its
         // manifest, and fetch declared assets. Same arbitrary-code-execution
-        // class as `sidecar:process` and, like it, on NO default allowlist — so
+        // class as `sidecar:process` and, like it, on NO default allowlist, so
         // reserving the namespace is what keeps `com.evil.runtime` from naming
         // its way into it.
         "runtime",
@@ -61,7 +61,7 @@ pub(super) fn reserved_namespaces() -> Vec<String> {
         "plugins",
         "mcp",
         // `pi:extension` ships a .ts file into the managed Pi agent's extension
-        // directory, where Pi loads it IN-PROCESS with full host privilege — the
+        // directory, where Pi loads it IN-PROCESS with full host privilege, the
         // same arbitrary-execution class as `mcp:server`, and the reason Core
         // gates it on tier (`may_ship_pi_extensions`). Reserving the namespace is
         // the half that makes that gate real: without it, Rule 2's owner-scoped
@@ -108,18 +108,18 @@ pub(super) fn reserved_namespaces() -> Vec<String> {
         "core",
         // The host UI/shell plane a sandboxed frame reaches through
         // `/api/plugins/:id/host`: `ui:render` (promote a frame), `ui:send_message`
-        // (post a chat turn on the user's behalf — the same power the reserved
+        // (post a chat turn on the user's behalf, the same power the reserved
         // `chat.sendFollowUp` gates, so the two sigils must be fenced alike) and
         // `views:actions` (relay a declarative-view intent to the owning app).
         // All three are host verbs in `ryu-kernel-contracts::host_api`, none is on
-        // a default allowlist, and no manifest declares them — they are injected
+        // a default allowlist, and no manifest declares them, they are injected
         // for MCP widget bridges. Reserved so a manifest cannot declare its way in.
         "ui",
         "views",
         // `assistant:context` lets an app steer the ONE global Ask Ryu surface:
         // publish what its page is showing (text that lands inside the user's
         // prompt), lend the assistant its own instructions while that page is
-        // open, and — with `assistant.open({ prompt })` — post a turn on the
+        // open, and, with `assistant.open({ prompt })`, post a turn on the
         // user's behalf. That last power is precisely what `chat.sendFollowUp`
         // and `ui:send_message` gate, so the sigil is fenced alike: reserved, so
         // Rule 2's owner-scoped self-grant cannot hand it to `com.evil.assistant`

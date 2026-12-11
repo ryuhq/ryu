@@ -68,7 +68,7 @@ export default function LoginPage() {
 	const pendingGuestToken = useRef<string | null>(null);
 	const coreDownloadAttempt = useRef(0);
 	const coreStatus = useAppStore((s) => s.coreStatus);
-	// Signing in is device auth against the web backend — it never touches Core.
+	// Signing in is device auth against the web backend; it never touches Core.
 	// On the webapp `coreStatus` tracks the HOSTED core, so not reaching it is a
 	// genuine blocker and the gate stays. On the desktop it tracks a LOCAL Core,
 	// which is optional now: onboarding's first step offers Ryu Cloud and
@@ -161,7 +161,7 @@ export default function LoginPage() {
 
 	async function handleSignIn() {
 		// Show the waiting panel with its spinner immediately, before
-		// startDeviceAuth resolves — otherwise any backend latency leaves an empty,
+		// startDeviceAuth resolves. Otherwise any backend latency leaves an empty,
 		// confusing panel (no code, no spinner, no Open button) until the code lands.
 		setWaiting(true);
 		setPolling(true);
@@ -175,7 +175,7 @@ export default function LoginPage() {
 				info.verificationUriComplete
 			);
 			setVerificationUri(verificationUrl);
-			// Device auth succeeded — opening the browser is best-effort; a failure
+			// Device auth succeeded, and opening the browser is best-effort; a failure
 			// here must not look like sign-in failed (NavUser already .catch()es).
 			await openExternal(verificationUrl).catch(() => undefined);
 			setPolling(true);
@@ -322,7 +322,7 @@ export default function LoginPage() {
 		// Startup failed and the app-level init effect only runs once on mount, so
 		// re-run the canonical spawn-and-poll flow by reloading the webview. At the
 		// login screen there is no in-memory state to lose, and the store resets to
-		// "starting" — so the button immediately shows the "Getting Ryu ready…"
+		// "starting", so the button immediately shows the "Getting Ryu ready…"
 		// spinner again while Core boots.
 		window.location.reload();
 	}

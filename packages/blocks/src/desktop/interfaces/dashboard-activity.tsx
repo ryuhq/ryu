@@ -135,7 +135,7 @@ export function ActivityChart({
 							aria-hidden="true"
 							className={cn(
 								"absolute inset-x-0 h-px",
-								tick === 0 ? "bg-border" : "bg-border/60"
+								tick === 0 ? "bg-track" : "bg-track/60"
 							)}
 							key={tick}
 							style={{ top: `${(1 - tick / top) * 100}%` }}

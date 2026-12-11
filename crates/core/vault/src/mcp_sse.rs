@@ -4,7 +4,7 @@ use anyhow::{anyhow, Result};
 ///
 /// Per the SSE grammar: `data:` lines accumulate (joined with `\n`) into one
 /// event, and a blank line dispatches it. Every other field (`event:`, `id:`,
-/// `retry:`, `:` comments) is ignored — an MCP frame is always the `data`
+/// `retry:`, `:` comments) is ignored, an MCP frame is always the `data`
 /// payload, and MCP's own message id lives *inside* that JSON, not in the SSE
 /// `id:` field. A trailing event with no closing blank line is still emitted,
 /// because a server that closes the stream right after its last frame is common

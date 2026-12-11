@@ -23,7 +23,7 @@ pub(crate) fn on_window_event(window: &tauri::Window, event: &WindowEvent) {
             .touch_window(window.label());
     }
     // "Stay in the tray on close": the main window hides instead of being
-    // destroyed, so Core — and every turn running against it — survives.
+    // destroyed, so Core (and every turn running against it) survives.
     // Only the main window: destroying the companion overlay must stay a
     // real destroy, and only when a quit is not already under way, or the
     // tray's own Quit could never finish. `read_close_to_tray` reports
@@ -81,8 +81,8 @@ pub(crate) fn on_run_event(app: &tauri::AppHandle, event: tauri::RunEvent) {
     }
     // macOS: clicking the dock icon (or re-opening from Spotlight) does
     // not spawn a second process, so the single-instance handler never
-    // fires. Without this, an instance started hidden at login — or one
-    // whose window was closed to the tray — has no way back on screen if
+    // fires. Without this, an instance started hidden at login, or one
+    // whose window was closed to the tray, has no way back on screen if
     // the tray icon is also hidden. Windows/Linux recover through the
     // single-instance path instead.
     #[cfg(target_os = "macos")]

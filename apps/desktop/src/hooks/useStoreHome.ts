@@ -1,25 +1,25 @@
 // apps/desktop/src/hooks/useStoreHome.ts
 //
-// The data behind the Store's "Home" tab — an app-store landing feed that pulls
+// The data behind the Store's "Home" tab, an app-store landing feed that pulls
 // together, in one place, the For you recommendations plus a "row per realm" of
 // the most relevant items to browse. Each realm row is the realm's own default
 // ranking (trending models, featured skills, recommended agents, the plugin
 // catalog, and the MCP registry).
 //
-// It routes AND it adds. Routing came first — a click opens the realm's own tab,
-// where the full detail flow lives — but "router, not installer" was taken to
+// It routes AND it adds. Routing came first, a click opens the realm's own tab,
+// where the full detail flow lives, but "router, not installer" was taken to
 // mean the rows could carry no action at all, and the result was a landing page
 // on which nothing could be done: six shelves of things to add, and no way to add
 // any of them without first learning which tab each one lived in.
 //
 // So each row carries a one-call add for its realm, and nothing else: no detail,
 // no grant dialog, no enable. Anything that needs a decision still routes. The
-// busy flag is NOT a sixth private copy of "installing" — it is written into the
+// busy flag is NOT a sixth private copy of "installing", it is written into the
 // shared `useInstallStore`, the same store the Apps tab's catalog hook writes, so
 // adding an app here and looking at its card there agree.
 //
 // The node realms (Models/Skills/MCP/Agents/Plugins) hit Core (:7980) via TanStack
-// Query — reusing the sections' query keys where they exist so the cache dedupes.
+// Query, reusing the sections' query keys where they exist so the cache dedupes.
 
 import { useLiteralMessages } from "@ryu/i18n/react";
 import { ALL_SKILL_SOURCES_ID } from "@ryu/marketplace/catalog/types";
@@ -58,7 +58,7 @@ export type {
 	UseStoreHomeResult,
 } from "./useStoreHome-types.ts";
 
-// Each home row is a browse teaser, not the full list — the realm's own tab is
+// Each home row is a browse teaser, not the full list, the realm's own tab is
 // where you go for depth ("See all" carries you there).
 const PER_ROW_LIMIT = 12;
 
@@ -79,7 +79,7 @@ export function useStoreHome(): UseStoreHomeResult {
 	// that lists catalog entries (the Apps/Plugins rows and For you).
 	const listingAllowed = useStoreListingAllowed();
 
-	// Node realms — Core (:7980). Each uses the realm's default ranking with no
+	// Node realms: Core (:7980). Each uses the realm's default ranking with no
 	// query, which is exactly the "browse the best of this realm" feed we want.
 	const modelsQuery = useQuery(
 		useMemo(
@@ -119,7 +119,7 @@ export function useStoreHome(): UseStoreHomeResult {
 		)
 	);
 
-	// Plugins + Agents have no search endpoint — reuse the sections' full-catalog
+	// Plugins + Agents have no search endpoint, reuse the sections' full-catalog
 	// query keys so the cache dedupes with their tabs instead of double-fetching.
 	const appsQuery = useQuery(
 		useMemo(
@@ -141,7 +141,7 @@ export function useStoreHome(): UseStoreHomeResult {
 		)
 	);
 
-	// The plugin catalog carries discovery metadata only — no installed flag — so
+	// The plugin catalog carries discovery metadata only (no installed flag) so
 	// the apps/plugins rows join it against the live lifecycle records, exactly as
 	// `useAppsCatalog` does. Same query key, so the two share one fetch and can
 	// never disagree about what is already on the node.
@@ -166,7 +166,7 @@ export function useStoreHome(): UseStoreHomeResult {
 	// One `add` per realm, each the realm's own single endpoint. Wrapped once here
 	// rather than per row so the shared-flag bookkeeping (and the refresh that
 	// flips the row to "Added") is written in one place and cannot drift between
-	// realms — the exact drift that gave the Store five different owners of
+	// realms, the exact drift that gave the Store five different owners of
 	// "installing" in the first place.
 	const qc = useQueryClient();
 	const runAdd = useCallback(
@@ -179,7 +179,7 @@ export function useStoreHome(): UseStoreHomeResult {
 			try {
 				await call();
 			} finally {
-				// The flag clears even when the add throws — a failed add leaves a row
+				// The flag clears even when the add throws, a failed add leaves a row
 				// that can be retried, never one stuck mid-spin.
 				endInstall(id);
 			}
@@ -199,7 +199,7 @@ export function useStoreHome(): UseStoreHomeResult {
 			runAdd(
 				card.id,
 				() =>
-					// Built-ins are already on disk — their add is a lifecycle record, not
+					// Built-ins are already on disk, their add is a lifecycle record, not
 					// a download. Anything else has to be fetched from the catalog first.
 					card.builtIn
 						? installApp({ url, token, userJwt }, card.id)
@@ -322,7 +322,7 @@ export function useStoreHome(): UseStoreHomeResult {
 				dither: null,
 				// An agent with no prebuilt package for this platform can be browsed
 				// but not one-click added; treating it as already added is the honest
-				// rendering — the row shows a pill, not a button that would 400.
+				// rendering, the row shows a pill, not a button that would 400.
 				installed: a.added || !a.available,
 				builtIn: false,
 				modelFormat: null,

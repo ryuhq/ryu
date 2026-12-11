@@ -2,8 +2,8 @@ use super::*;
 
 // ── MCP tool bridge gate (split from egress routing) ───────────────────
 //
-// These assert on `acp_tool_bridge_enabled` — the SAME function
-// `run_acp_instance` calls — rather than re-deriving the rule, so a change to
+// These assert on `acp_tool_bridge_enabled`, the SAME function
+// `run_acp_instance` calls, rather than re-deriving the rule, so a change to
 // the composition (or to the default) fails here instead of only in a live
 // session nobody runs in CI.
 
@@ -16,7 +16,7 @@ fn fresh_acp_agent_gets_the_tool_bridge() {
         .lock()
         .unwrap_or_else(|e| e.into_inner());
     crate::agent_routing::set_bridge_from_json("");
-    // Egress explicitly OFF for this agent — the bridge must not care.
+    // Egress explicitly OFF for this agent, the bridge must not care.
     crate::agent_routing::set_from_json(r#"{"acp:goose": false}"#);
     assert!(acp_tool_bridge_enabled("npx -y goose-acp", "acp:goose"));
     assert!(!crate::agent_routing::is_gateway_routing("acp:goose"));
@@ -36,7 +36,7 @@ fn explicit_opt_out_withholds_the_bridge() {
 }
 
 /// pi-acp advertises no MCP-server support, so the transport guard must win
-/// over the (now ON) preference default in BOTH orders of configuration —
+/// over the (now ON) preference default in BOTH orders of configuration,
 /// otherwise defaulting the bridge on would make Core inject into an agent
 /// that cannot accept it. Covers the managed `ryu` engine's command too,
 /// which carries `PI_CODING_AGENT_DIR` but is still pi-acp.
@@ -66,7 +66,7 @@ fn pi_acp_never_gets_the_bridge_despite_the_on_default() {
 // `params.mcpServers`. That claim lives in `acp_bridge_supported`'s doc
 // comment, with the version and date it was verified against.
 
-/// Every non-pi transport takes the in-process bridge — the road the whole
+/// Every non-pi transport takes the in-process bridge, the road the whole
 /// `mcp_bridge` module exists to serve.
 #[test]
 fn non_pi_transports_are_classified_as_bridge() {
@@ -82,7 +82,7 @@ fn non_pi_transports_are_classified_as_bridge() {
 
 /// The flagship. Its spawn command is pi-acp (so no bridge) but carries
 /// `PI_CODING_AGENT_DIR`, which is what makes the managed Pi load the
-/// `ryu-mcp` extension — the road that gives the DEFAULT agent its tools.
+/// `ryu-mcp` extension, the road that gives the DEFAULT agent its tools.
 /// Asserted on BOTH platform spellings of the env prefix, because the Windows
 /// `set VAR=…&&` form is the one a POSIX-only substring test would miss.
 #[test]
@@ -97,7 +97,7 @@ fn managed_pi_is_classified_as_pi_extension() {
 /// user's own `~/.pi`) and any custom agent bound to the `acp:pi` engine get
 /// NEITHER road. The bridge is unsupported by the transport and the extension
 /// lives only in Ryu's managed config dir, so such an agent cannot call a
-/// single Ryu tool — a fact nothing surfaced before this.
+/// single Ryu tool, a fact nothing surfaced before this.
 #[test]
 fn bare_pi_acp_is_classified_as_no_tool_access() {
     assert_eq!(ryu_tool_access(&pi_acp_cmd_gated()), RyuToolAccess::None);
@@ -117,7 +117,7 @@ fn tool_access_wire_strings_are_stable() {
 /// `is_managed_pi` in `run_acp_instance` is derived from this classifier, and
 /// it gates real behaviour (managed-Pi OAuth refresh, the LSP-server table,
 /// the widget-synthesis path). So `PiExtension` must mean *exactly* what that
-/// call site's original two-substring test meant — no wider, no narrower.
+/// call site's original two-substring test meant, no wider, no narrower.
 #[test]
 fn pi_extension_matches_the_managed_pi_predicate() {
     for cmd in [
@@ -141,7 +141,7 @@ fn pi_extension_matches_the_managed_pi_predicate() {
 /// What the bridge actually exposes: exactly the agent's own allowlist, never a
 /// superset. If that ever stops holding, the ON default must be revisited.
 ///
-/// It is **not**, on its own, the justification for defaulting ON — the baseline
+/// It is **not**, on its own, the justification for defaulting ON, the baseline
 /// assertion below is the reason why. `allowlist_for` resolves only from
 /// `RYU_MCP_ALLOWLIST*`, so on a stock node the allowlist is `None` =
 /// unrestricted, and "exactly the allowlist" is then the full built-in set. The
@@ -168,7 +168,7 @@ async fn bridge_offers_exactly_the_agents_tool_allowlist() {
         "a restricted agent sees exactly its allowlist through the bridge"
     );
 
-    // An allowlist naming nothing real yields no registry tools at all — the
+    // An allowlist naming nothing real yields no registry tools at all, the
     // bridge cannot widen an allowlist, only honour it. (The always-on
     // meta/discovery tools are added on top and are not a grant: every call
     // still re-enters `McpRegistry::call_tool`'s allowlist check.)
@@ -197,7 +197,7 @@ fn pi_widget_binding_extracts_only_on_completed_with_marker() {
     assert_eq!(args["title"], serde_json::json!("Groceries"));
     assert_eq!(result["structuredContent"]["items"], serde_json::json!([]));
 
-    // In-progress (a partial `tool_execution_update`) must NOT extract — else a
+    // In-progress (a partial `tool_execution_update`) must NOT extract, else a
     // premature widget would render before the tool finished.
     assert!(pi_widget_binding(Some(&ToolCallStatus::InProgress), Some(&raw)).is_none());
     // Missing status → none.
@@ -237,7 +237,7 @@ fn pi_subagent_steps_extracts_on_every_update_not_only_completed() {
     let steps = pi_subagent_steps(Some(&raw)).expect("marker extracts regardless of status");
     assert_eq!(steps.len(), 1);
     assert_eq!(steps[0]["name"], serde_json::json!("read"));
-    // Status never enters the extractor at all — there is nothing to gate on.
+    // Status never enters the extractor at all, there is nothing to gate on.
 }
 
 #[test]

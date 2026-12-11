@@ -281,7 +281,7 @@ fn claims_decode_team_memberships_from_the_payload_shape() {
 }
 
 /// Back-compat: every token minted before teams were embedded carries no
-/// `teams` key at all. Absence means "no team memberships" — decoding must
+/// `teams` key at all. Absence means "no team memberships", decoding must
 /// still succeed, or every live session breaks the moment this ships.
 #[test]
 fn claims_without_teams_still_decode_as_no_memberships() {
@@ -426,7 +426,7 @@ fn to_caller_narrows_teams_to_the_node_org() {
 
     let c = to_caller_for_org(&claims, Some("o1"));
     let ids: Vec<&str> = c.teams.iter().map(|t| t.id.as_str()).collect();
-    // t2 is a real membership of this user — but in a DIFFERENT org, so on an
+    // t2 is a real membership of this user, but in a DIFFERENT org, so on an
     // o1-bound node it must not be reachable.
     assert_eq!(ids, vec!["t1"]);
     assert_eq!(c.teams[0].role, "member");

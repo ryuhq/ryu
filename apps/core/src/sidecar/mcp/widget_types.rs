@@ -10,7 +10,7 @@ use super::*;
 /// `openai/*` aliases (R10).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WidgetBinding {
-    /// `ui://widget/<slug>.html` — the resource uri of the widget HTML.
+    /// `ui://widget/<slug>.html`, the resource uri of the widget HTML.
     pub template_uri: String,
     /// Whether the widget may originate `callTool`s (companion write tools).
     pub widget_accessible: bool,
@@ -93,7 +93,7 @@ pub const WIDGET_RENDER_GRANT: &str = "widget:render";
 /// plugin, and it gates security-relevant behaviour in several places:
 ///
 /// - the widget-promotion **fail-CLOSED** join (a recorded-but-undeclared widget
-///   tool of an enabled MCP server is denied, not fail-open — see
+///   tool of an enabled MCP server is denied, not fail-open; see
 ///   [`McpRegistry::widget_contribution`]);
 /// - the `mcp.json` enable/disable/remove sync on the plugin lifecycle
 ///   (`activate_plugin` / `deactivate_plugin` / the uninstall handler).
@@ -110,10 +110,10 @@ pub const MCP_SERVER_CATEGORY: &str = "MCP Server";
 /// is the plugin manifest `contributes.widgets[]` allowlist joined to the live
 /// enabled/grant state (see [`McpRegistry::resolve_widget_promotion`]). The
 /// binding DETAIL (template uri, labels) is fed in from the `_meta`/in-process
-/// apps discovery via [`McpRegistry::widget_binding`] — one decision path, with
+/// apps discovery via [`McpRegistry::widget_binding`]: one decision path, with
 /// discovery feeding it, never a parallel promotion path.
 pub enum WidgetPromotion {
-    /// Promote — carries the resolved binding detail.
+    /// Promote, carrying the resolved binding detail.
     Allow(WidgetBinding),
     /// An enabled plugin declares this widget but lacks the `widget:render`
     /// grant. The tool's result is delivered as text only.
@@ -123,7 +123,7 @@ pub enum WidgetPromotion {
     /// An enabled **MCP-server** plugin record owns this tool's server
     /// namespace, but the tool_id is NOT declared in that record's
     /// `contributes.widgets`. A recorded server that never declared/consented to
-    /// this specific widget is fail-CLOSED (text only) — closing the
+    /// this specific widget is fail-CLOSED (text only), closing the
     /// implicit-trust hole where any enabled MCP server whose tool advertised an
     /// `outputTemplate` had its HTML auto-promoted with no per-widget consent.
     DeniedUndeclared { plugin_id: String },
@@ -144,7 +144,7 @@ pub(super) enum WidgetContributionState {
     /// `id == server`) owns this tool's server namespace, but no
     /// `contributes.widgets` entry declares the tool_id. Recorded governance +
     /// undeclared widget ⇒ fail CLOSED (the widget:render gate is meaningful for
-    /// the actor it targets — an installed third-party MCP server).
+    /// the actor it targets, an installed third-party MCP server).
     RecordedUndeclared { plugin_id: String },
     /// No plugin declares this tool_id AND no synth MCP record owns its server.
     /// Either a genuinely record-less legacy external MCP server (fail-open

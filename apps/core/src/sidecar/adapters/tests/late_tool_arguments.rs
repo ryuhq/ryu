@@ -3,7 +3,7 @@ use super::*;
 // ── Late-arriving tool arguments ────────────────────────────────────────
 //
 // An ACP agent may open a tool call before its arguments exist and fill them
-// in on a later update — pi-acp does exactly that while the model streams the
+// in on a later update, pi-acp does exactly that while the model streams the
 // call. The desktop's rich cards read `part.input`, so the opening frame has
 // to be re-emitted when the arguments land. These pin the two decisions that
 // makes: what counts as "nothing yet", and that the re-emitted frame keeps the
@@ -14,7 +14,7 @@ fn blank_tool_input_is_null_or_an_empty_object() {
     assert!(is_blank_tool_input(&Value::Null));
     assert!(is_blank_tool_input(&serde_json::json!({})));
     // Anything with content is real input, including a partial-JSON blob an
-    // adapter may hand over mid-stream — a later frame simply replaces it.
+    // adapter may hand over mid-stream, a later frame simply replaces it.
     assert!(!is_blank_tool_input(&serde_json::json!({ "todos": [] })));
     assert!(!is_blank_tool_input(&serde_json::json!([])));
     assert!(!is_blank_tool_input(&serde_json::json!("")));

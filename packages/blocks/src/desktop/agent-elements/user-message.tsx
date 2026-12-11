@@ -258,9 +258,9 @@ export const UserMessage = memo(function UserMessage({
 			)}
 			{text && (
 				// `Bubble` + `BubbleContent` (@ryu/ui/components/bubble). The width cap
-				// belongs to the ROW below (`max-w-[70%]`), not to the bubble — that
+				// belongs to the ROW below (`max-w-[70%]`), not to the bubble, that
 				// is what makes the bubble, its attachments and its hover toolbar agree
-				// on one edge — so the bubble itself is uncapped.
+				// on one edge, so the bubble itself is uncapped.
 				//
 				// The fill comes from the `muted` variant's
 				// `*:data-[slot=bubble-content]:bg-*` selector, which is why `data-slot`
@@ -329,8 +329,8 @@ export const UserMessage = memo(function UserMessage({
 		</>
 	);
 
-	// Editing swaps the BODY only. Everything around it — avatar, timestamp, the
-	// column's width — is shared with the read-only bubble, so entering edit mode
+	// Editing swaps the BODY only. Everything around it, avatar, timestamp, the
+	// column's width, is shared with the read-only bubble, so entering edit mode
 	// no longer makes the message jump or lose its chrome.
 	const BodyNode = editing ? (
 		<UserMessageEditor
@@ -366,7 +366,7 @@ export const UserMessage = memo(function UserMessage({
 		Boolean(widgetAttribution) &&
 		(groupPosition === "single" || groupPosition === "first");
 	// Messaging grouping: one avatar per RUN, on the row that closes it. The
-	// gutter on every OTHER row stays occupied — `Message` is `flex gap-2` and
+	// gutter on every OTHER row stays occupied, `Message` is `flex gap-2` and
 	// `MessageAvatar` is the only thing holding the 20px column open, so REMOVING
 	// it collapses the gutter and slides the bubble sideways. `chat-message-align`
 	// asserts the row's left edge against the composer to 1px, which is exactly
@@ -404,7 +404,7 @@ export const UserMessage = memo(function UserMessage({
 	const showReadReceipt =
 		showSentReceipt ||
 		Boolean(readReceipt?.readers && readReceipt.readers.length > 0);
-	// Gated as a whole — an empty `MessageHeader` still renders a 16px gapped row.
+	// Gated as a whole, an empty `MessageHeader` still renders a 16px gapped row.
 	const HeaderNode =
 		showName || showWidgetAttribution ? (
 			<MessageHeader className="h-4" inset="none" spacing="relaxed">
@@ -457,7 +457,7 @@ export const UserMessage = memo(function UserMessage({
 	);
 
 	// `Message` (@ryu/ui/components/message) is a `flex w-full gap-2` row that
-	// flips to `flex-row-reverse` at `align="end"` — so the avatar is written
+	// flips to `flex-row-reverse` at `align="end"`, so the avatar is written
 	// FIRST in the DOM either way and lands on the right for one's own messages.
 	// `items-start` overrides the primitive's default stretch, which is what the
 	// hand-rolled row carried before this port.

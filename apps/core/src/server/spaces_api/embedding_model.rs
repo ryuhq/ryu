@@ -26,7 +26,7 @@ pub(in crate::server) fn validate_embedding_inputs(inputs: &[String]) -> Result<
     Ok(())
 }
 
-/// `POST /api/embeddings` — embed bounded transient text through Core's active
+/// `POST /api/embeddings`: embed bounded transient text through Core's active
 /// semantic model. Inputs and returned vectors are not written to a Space or DB.
 #[utoipa::path(
     post,
@@ -84,7 +84,7 @@ pub(in crate::server) struct SetEmbeddingModelBody {
     pub(in crate::server) provider: Option<String>,
 }
 
-/// `POST /api/embeddings/model` — change the default embedding model. Persists the
+/// `POST /api/embeddings/model`: change the default embedding model. Persists the
 /// choice, swaps the live embedder, and kicks a background re-index (every existing
 /// vector lives in the old model's space and must be re-embedded).
 #[utoipa::path(
@@ -179,7 +179,7 @@ pub(in crate::server) async fn set_embedding_model(
     Json(json!({ "success": true, "reindexing": true })).into_response()
 }
 
-/// `POST /api/embeddings/reindex` — manually kick a background re-index.
+/// `POST /api/embeddings/reindex`: manually kick a background re-index.
 #[utoipa::path(
     post,
     path = "/api/embeddings/reindex",
@@ -201,7 +201,7 @@ pub(in crate::server) async fn trigger_reindex(
     Json(json!({ "started": true })).into_response()
 }
 
-/// `GET /api/embeddings/reindex/status` — re-index progress (pending chunk count).
+/// `GET /api/embeddings/reindex/status`: re-index progress (pending chunk count).
 #[utoipa::path(
     get,
     path = "/api/embeddings/reindex/status",

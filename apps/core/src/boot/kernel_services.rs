@@ -44,7 +44,7 @@ pub(super) async fn start_kernel_services(
     // capabilities (`server::app_mcp_call`, `server::app_notify`). Core links NO
     // monitor code.
 
-    // (Mail's store lives in the out-of-process `ryu-mail` sidecar now — Track C.)
+    // (Mail's store lives in the out-of-process `ryu-mail` sidecar now, see Track C.)
 
     // Meeting notes run OUT-OF-PROCESS: the `ryu-meetings` sidecar owns `meetings.db`,
     // the engine + audio/diarize pipeline, and the `/api/meetings/*` surface (served to
@@ -111,14 +111,14 @@ pub(super) async fn start_kernel_services(
     // to the desktop through the ext-proxy `public_mount`). Core links NO dashboard
     // code; it reaches whichever enabled app provides the `dashboards.*` capabilities
     // through the generic capability consumer. The `CoreDashboardsHost`
-    // (Composio/agent/HTTP widget couplings) moved to the sidecar's own host impl —
+    // (Composio/agent/HTTP widget couplings) moved to the sidecar's own host impl.
     // Agent/HTTP widgets degrade out-of-process until a broker-back hop lands
     // (documented in the sidecar).
     //
     // Live display nudge for hardware: when a device-bound dashboard's data changes,
     // push the RHP `display` re-poll signal to that device's live WS so the desk
     // e-ink reflects edits promptly (TRMNL push-to-refresh; review gap #4). Cost-
-    // guarded — only connected devices are nudged, per-device debounced. The nudge
+    // guarded: only connected devices are nudged, per-device debounced. The nudge
     // loop consumes the `dashboards.changes` stream through the `DashboardFeed` seam;
     // the feed resubscribes after a provider restart and keeps retrying (without
     // closing the loop) while no app provides dashboards.
@@ -173,7 +173,7 @@ pub(super) async fn start_kernel_services(
     // ⇒ Core; nothing about it is policy. Wired sources: monitors + quests +
     // approvals + meetings (all four expose a broadcast bus); the manual POST
     // endpoint keeps the slice testable regardless.
-    // `open` takes an explicit path — the default-path choice (`~/.ryu/activity.db`)
+    // `open` takes an explicit path. The default-path choice (`~/.ryu/activity.db`)
     // stays Core-side wiring so the `ryu-activity` crate has zero apps/core dep.
     let activity_store =
         match ryu_activity::ActivityStore::open(crate::paths::db_path("activity.db")) {

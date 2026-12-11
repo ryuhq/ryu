@@ -43,7 +43,7 @@ function PluginEvalResultSummary({ result }: { result: PluginEvalRunResult }) {
 			<ul>
 				{result.cases.map((item) => (
 					<li
-						className="flex flex-wrap items-center justify-between gap-2 border-border border-b py-2 last:border-b-0"
+						className="flex flex-wrap items-center justify-between gap-2 py-1.5"
 						key={item.id}
 					>
 						<span className="min-w-0 truncate" title={item.name}>
@@ -166,7 +166,7 @@ export function InstalledPluginEvalCard({
 
 	return (
 		<section
-			className="flex flex-col gap-3 border-border border-t pt-4"
+			className="flex flex-col gap-3 pt-4"
 			data-testid="plugin-evals-card"
 		>
 			<div className="flex flex-wrap items-start justify-between gap-3">

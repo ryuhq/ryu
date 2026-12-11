@@ -22,7 +22,7 @@ impl McpRegistry {
             alias_reentry,
             ..
         } = call;
-        // Only dispatch ids an enabled app actually registered — never an
+        // Only dispatch ids an enabled app actually registered, never an
         // arbitrary `app.`-prefixed id a caller invents.
         let known = self
             .app_tools
@@ -85,7 +85,7 @@ impl McpRegistry {
                         ));
                     }
                     // Run in the JS sandbox via the SAME host bridge a hook
-                    // uses — the `Bridge` invoker, NEVER the `Registry` invoker.
+                    // uses: the `Bridge` invoker, NEVER the `Registry` invoker.
                     // This is what keeps a plugin tool off the MCP registry: it
                     // cannot call `threads.*`/memory/`search_conversations` and
                     // so cannot bypass the ORG-BOUND ACL principal gates.
@@ -110,7 +110,7 @@ impl McpRegistry {
                     let invoker =
                         std::sync::Arc::new(crate::tool_exec::SandboxToolInvoker::bridge(bridge));
                     // The CALLING agent + its host conversation, as this dispatch
-                    // already resolved them — never anything the model wrote into
+                    // already resolved them, never anything the model wrote into
                     // `arguments`. A body that needs to attribute or address by
                     // agent (the agent-to-agent mailbox) reads `caller`, so an
                     // agent cannot post as another one by naming it in its own
@@ -206,7 +206,7 @@ impl McpRegistry {
                     // `secret_headers` are resolved server-side (env/vault) and
                     // never model-visible; `profile_ids` thread the vault read.
                     // `body_defaults` are deep-merged under the model body and
-                    // `unwrap_body` shapes the 2xx result — both are declarative
+                    // `unwrap_body` shapes the 2xx result. Both are declarative
                     // manifest knobs, not exa-specific code.
                     let url = url_for_calling_agent(&url, caller_agent_query.as_deref(), agent_id)?;
                     let secret_context = self
@@ -282,7 +282,7 @@ impl McpRegistry {
                     .map_err(|e| anyhow!(e));
                 }
                 // Alias: fall through to the legacy re-enter (target is `slug`,
-                // which equals the split `tool` — byte-identical to before).
+                // which equals the split `tool`, byte-identical to before).
                 ToolBackend::Alias { .. } => {}
             }
         }

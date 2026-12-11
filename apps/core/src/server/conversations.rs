@@ -6,7 +6,7 @@
 //!
 //! The [`Session`] type (spec unit U004/#118) extends this store: it wraps an
 //! existing conversation (reusing [`ConversationStore`] from spec unit #15) and
-//! adds run-ownership — a binding to a [`crate::runnable::RunnableKind`] + id and
+//! adds run-ownership, a binding to a [`crate::runnable::RunnableKind`] + id and
 //! a status/state field. Sessions and conversations share the same SQLite file and
 //! the same `Arc<Mutex<Connection>>`, so there is exactly one store and no data
 //! duplication across message CRUD.

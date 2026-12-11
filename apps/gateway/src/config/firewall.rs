@@ -94,7 +94,7 @@ pub struct FirewallConfig {
 /// narrower scope can only tighten it.
 ///
 /// Wire keys are **snake_case** even though this object nests inside the
-/// camelCase control-plane resolve response — serde applies `rename_all` per
+/// camelCase control-plane resolve response, serde applies `rename_all` per
 /// struct, so the TS mirror and the resolve-response emitter must use snake_case
 /// here. Empty overlays resolve to a byte-identical config to today's global
 /// firewall.
@@ -122,30 +122,30 @@ pub struct FirewallOverlay {
     ///
     /// This is the org/agent half of alert delivery. Until it existed, `AlertTier` was
     /// `#[default] Silent` on the node base and *no* scope could raise it, so the whole
-    /// fan-out — `firewall_policy_alert` (`pipeline/mod.rs`) gates on
+    /// fan-out, `firewall_policy_alert` (`pipeline/mod.rs`) gates on
     /// `cfg.alert >= AlertTier::Warn`, Core's webhook/Telegram/push/SMTP sinks behind
-    /// it — could never fire.
+    /// it, could never fire.
     ///
     /// It is NOT node-only, and that was verified rather than assumed, because the
     /// `wrap_untrusted_tool_results` footgun (a per-scope override of a
-    /// process-global, hence a silent no-op — see
+    /// process-global, hence a silent no-op, see
     /// [`crate::firewall::resolve::normalize_overlay`]) is exactly what an unread
     /// assumption produces here. The resolved value does reach delivery:
     /// `FirewallScanner::new_scoped` stores the whole resolved [`FirewallConfig`]
     /// (`firewall/mod.rs::build`) and `config()` hands it back, so every
     /// `firewall_policy_alert(scanner.config(), …)` site is scope-aware.
     ///
-    /// # Coverage is partial — three alert sites read the NODE BASE
+    /// # Coverage is partial, three alert sites read the NODE BASE
     ///
     /// An earlier revision of this doc said flatly that "the pipeline reads
     /// `state.resolved_scanner(ctx).config()` before calling `firewall_policy_alert`",
     /// which is true of most sites but not all. Enumerated from the call sites in
     /// the `pipeline/` module rather than inferred from one of them:
     ///
-    /// * **Scope-aware** (`state.resolved_scanner(ctx)`) — `pre_process` (inbound text),
+    /// * **Scope-aware** (`state.resolved_scanner(ctx)`): `pre_process` (inbound text),
     ///   `apply_inline_input_evaluators`, and `apply_inline_output_evaluators`.
     /// * **Node base only** (`state.with_firewall`, which reads the boot/hot-swap global
-    ///   and ignores every overlay) — `run`'s stage-9 outbound response scan,
+    ///   and ignores every overlay), `run`'s stage-9 outbound response scan,
     ///   `run_multimodal`'s inbound scan, and `submit_video_job`'s inbound scan.
     ///
     /// So the split is NOT inbound-vs-outbound, and describing it that way is wrong in
@@ -156,7 +156,7 @@ pub struct FirewallOverlay {
     /// a `pipeline/` change, not a config one.
     ///
     /// Lock semantics are the shared ones: with `alert` in a broader scope's
-    /// `locked_fields`, a narrower scope may only raise the tier — the `alert` arm of
+    /// `locked_fields`, a narrower scope may only raise the tier, the `alert` arm of
     /// `resolve.rs::apply_overlay`, via `resolve.rs::louder_alert`.
     #[serde(default)]
     pub alert: Option<AlertTier>,
@@ -172,7 +172,7 @@ pub struct FirewallOverlay {
     /// cascade. `None` inherits the broader scope's set; `Some` merges by `id`
     /// (union + per-binding lock) via
     /// `firewall/resolve.rs::merge_evaluator_bindings`. Unlike
-    /// `wrap_untrusted_tool_results`, this is **not** node-only — org and agent
+    /// `wrap_untrusted_tool_results`, this is **not** node-only, org and agent
     /// overlays may set it, so `normalize_overlay` leaves it untouched.
     #[serde(default)]
     pub evaluators: Option<Vec<crate::evaluators::EvaluatorBinding>>,
@@ -267,7 +267,7 @@ pub enum FirewallPolicy {
     /// redacted before egress (the leak is closed) while the request still
     /// succeeds (local-first UX preserved). Prompt-injection matches are not
     /// meaningfully redactable, so under Sanitize they proceed with any
-    /// co-located PII/secrets scrubbed and the injection text left intact —
+    /// co-located PII/secrets scrubbed and the injection text left intact,
     /// which is why Sanitize is opt-in rather than the default.
     Sanitize,
 }

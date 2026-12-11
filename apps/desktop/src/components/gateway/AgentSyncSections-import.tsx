@@ -282,7 +282,7 @@ export function AgentSyncImportSection({ target }: { target: ApiTarget }) {
 				caption={
 					<CaptionInfo
 						detail={
-							"Ryu reads Claude, Codex, Cursor, OpenClaw, and Hermes homes, a ChatGPT or Claude data export, a Muse download, a Dots folder, or a Mastra or LangChain project without changing them. Automatic import is off until you enable it for a saved root."
+							"Ryu reads Claude, Codex, Cursor, OpenClaw, and Hermes homes, a ChatGPT or Claude data export, a Muse download, or a Dots folder without changing them. Automatic import is off until you enable it for a saved root."
 						}
 					>
 						{"Reads other agents' homes and exports without changing them."}

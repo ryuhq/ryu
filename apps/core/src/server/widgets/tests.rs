@@ -184,7 +184,7 @@ fn set_state_persists_for_live_and_noops_for_unknown() {
         store.get(&inst.instance_id).unwrap().widget_state,
         Some(json!({ "count": 5 }))
     );
-    // No-op for an unknown id — must not create a resolvable instance.
+    // No-op for an unknown id, must not create a resolvable instance.
     store.set_state("wgt_ghost", json!({ "x": 1 }));
     assert!(store.get("wgt_ghost").is_none());
 }
@@ -219,7 +219,7 @@ fn widget_state_rejects_oversized_or_deep_state_with_stable_messages() {
     );
 }
 
-/// The D6 error envelope is `{ ok:false, error, code }` at the given status — the
+/// The D6 error envelope is `{ ok:false, error, code }` at the given status, the
 /// shape every widget route returns on a denial / bad-args.
 #[test]
 fn err_reply_shapes_the_d6_error_envelope() {
@@ -242,7 +242,7 @@ fn ip_guard_blocks_mapped_and_ula_passes_public() {
 }
 
 /// The gateway-fallback escape hatch is OFF unless explicitly opted in with a
-/// documented truthy token — a stray value keeps the safe default.
+/// documented truthy token, a stray value keeps the safe default.
 #[test]
 fn gateway_fallback_is_opt_in_only() {
     let _guard = ENV_GUARD.lock().unwrap();
@@ -278,7 +278,7 @@ fn normalize_allow_host_strips_port_path_and_scheme() {
         normalize_allow_host("assets.example.co.uk/path"),
         Some("assets.example.co.uk".to_owned())
     );
-    // Dotless single label (even non-localhost) is rejected — exact public host only.
+    // Dotless single label (even non-localhost) is rejected, exact public host only.
     assert_eq!(normalize_allow_host("intranet"), None);
 }
 
@@ -364,7 +364,7 @@ fn mint(store: &WidgetInstanceStore, may_send_follow_up: bool) -> WidgetInstance
 /// The follow-up permission must survive the round-trip from emit to the
 /// governed route, because that route is where it is enforced. If the flag
 /// were dropped on the way into the store, `widget_follow_up` would read
-/// `false` for every widget and silently refuse all of them — or, had the
+/// `false` for every widget and silently refuse all of them, or, had the
 /// default gone the other way, allow all of them.
 #[test]
 fn follow_up_permission_round_trips_through_the_instance_store() {

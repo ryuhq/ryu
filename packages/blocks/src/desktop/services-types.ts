@@ -1,4 +1,4 @@
-/** A sidecar row as the view needs it — the container resolves install state. */
+/** A sidecar row as the view needs it, the container resolves install state. */
 export interface ServiceRow {
 	deprecated?: boolean;
 	description?: string | null;

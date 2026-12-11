@@ -6,7 +6,7 @@
 // The pool is everything in the Agents tab the user could still act on: runtimes
 // that are available here and not yet added (never the built-in flagship, which
 // is always installed), plus the published Agent Templates. A draw never repeats
-// a card the user has already seen this session until the pool is exhausted —
+// a card the user has already seen this session until the pool is exhausted,
 // then the deck reshuffles, so the box never runs dry while anything is left.
 //
 // Rarity is cosmetic, but it is NOT made up: every tier is earned from a signal

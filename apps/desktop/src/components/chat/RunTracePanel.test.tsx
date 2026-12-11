@@ -1,5 +1,6 @@
-// The run trace waterfall: a nested span tree from Core, with Gateway audit
+// The run trace under a reply: a nested span tree from Core, with Gateway audit
 // usage joined onto model calls, collapsible rows, and a span detail drawer.
+// The conversation's trace is read once and each reply shows its own share.
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { act } from "react";
@@ -101,9 +102,11 @@ const target = {
 };
 
 const { createRoot } = await import("react-dom/client");
-const { RunTracePanel, barGeometry, formatDuration } = await import(
-	"./RunTracePanel.tsx"
+const { TurnTraceSlot } = await import(
+	"@ryu/blocks/desktop/agent-elements/turn-trace-host-context.tsx"
 );
+const { barGeometry, formatDuration } = await import("./RunTracePanel.tsx");
+const { RunTraceProvider } = await import("./TurnRunTrace.tsx");
 
 let root: Root | undefined;
 let host: HTMLElement;
@@ -136,27 +139,92 @@ function clickButton(label: string) {
 	return act(async () => button.click());
 }
 
-test("renders the span tree with joined usage and collapsible rows", async () => {
+function turnRows() {
+	return host.querySelectorAll('[data-testid="turn-run-trace"]');
+}
+
+test("a reply shows its own steps, with joined usage and collapsible rows", async () => {
 	await act(async () =>
-		root?.render(<RunTracePanel runId="run-1" target={target} />)
+		root?.render(
+			<RunTraceProvider enabled runId="run-1" target={target}>
+				<TurnTraceSlot
+					isFirstTurn
+					isLastTurn
+					nextStartedAtMs={null}
+					startedAtMs={900}
+					turnKey="turn-1"
+				/>
+			</RunTraceProvider>
+		)
 	);
 	await settle();
-	expect(host.textContent).toContain("4 spans · 1 failed");
-	await clickButton("Run trace");
+	expect(turnRows().length).toBe(1);
+	// The agent_run wrapper is the reply itself, so its three spans are the steps.
+	expect(host.textContent).toContain("Worked for 2s · 3 steps · 1 failed");
+	// Collapsed until asked for: the waterfall is not even mounted.
+	expect(host.querySelector('[data-testid="run-trace-waterfall"]')).toBeNull();
+
+	await clickButton("Worked for");
 	await settle();
 	const rows = () =>
 		host.querySelectorAll('[data-testid="trace-waterfall-row"]');
-	expect(rows().length).toBe(4);
+	expect(rows().length).toBe(3);
 	expect(host.textContent).toContain("1.5k tokens");
 	expect(host.textContent).toContain("$0.0045");
 
 	const collapse = host.querySelectorAll('button[aria-label="Collapse span"]');
-	await act(async () => (collapse[1] as HTMLButtonElement).click());
-	expect(rows().length).toBe(3);
+	expect(collapse.length).toBe(1);
+	await act(async () => (collapse[0] as HTMLButtonElement).click());
+	expect(rows().length).toBe(2);
 
 	await clickButton("search_docs");
 	const detail = host.querySelector('[data-testid="trace-span-detail"]');
 	expect(detail?.textContent).toContain("timeout");
+});
+
+test("each reply gets only the spans of its own turn", async () => {
+	await act(async () =>
+		root?.render(
+			<RunTraceProvider enabled runId="run-1" target={target}>
+				<TurnTraceSlot
+					isFirstTurn
+					isLastTurn={false}
+					nextStartedAtMs={60_000}
+					startedAtMs={900}
+					turnKey="turn-1"
+				/>
+				<TurnTraceSlot
+					isFirstTurn={false}
+					isLastTurn
+					nextStartedAtMs={null}
+					startedAtMs={60_000}
+					turnKey="turn-2"
+				/>
+			</RunTraceProvider>
+		)
+	);
+	await settle();
+	// The run's only spans started at 1s, so the second reply draws no row.
+	expect(turnRows().length).toBe(1);
+	expect(host.textContent).toContain("3 steps");
+});
+
+test("a surface that hides run detail draws no rows", async () => {
+	await act(async () =>
+		root?.render(
+			<RunTraceProvider enabled={false} runId="run-1" target={target}>
+				<TurnTraceSlot
+					isFirstTurn
+					isLastTurn
+					nextStartedAtMs={null}
+					startedAtMs={900}
+					turnKey="turn-1"
+				/>
+			</RunTraceProvider>
+		)
+	);
+	await settle();
+	expect(turnRows().length).toBe(0);
 });
 
 test("bar geometry stays inside the track", () => {
@@ -169,6 +237,11 @@ test("bar geometry stays inside the track", () => {
 		span: {} as never,
 	};
 	expect(barGeometry(node, 1000)).toEqual({ left: 90, width: 10 });
+	// A reply's bars are placed from its own first span, not the run's.
+	expect(barGeometry({ ...node, durationMs: 50 }, 200, 800)).toEqual({
+		left: 50,
+		width: 25,
+	});
 	expect(barGeometry({ ...node, offsetMs: 0, durationMs: 0 }, 1000).width).toBe(
 		0.5
 	);

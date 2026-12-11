@@ -26,7 +26,7 @@ import {
 // ── App catalog (browse remote registry + install-from-URL) ───────────────────
 
 /** A single installable-app entry from Core's remote registry
- *  (`GET /api/plugins/catalog`). Pure discovery metadata — lifecycle state
+ *  (`GET /api/plugins/catalog`). Pure discovery metadata, lifecycle state
  *  (installed/enabled) lives on {@link AppInfo} and is joined by `id`. */
 export interface CatalogEntry {
 	built_in: boolean;
@@ -89,7 +89,7 @@ const pluginCatalogResponse = z.custom<
 		pluginCatalogResponseFields.safeParse(value).success
 );
 
-/** `GET /api/plugins/catalog` — browse installable apps from the remote registry. */
+/** `GET /api/plugins/catalog`: browse installable apps from the remote registry. */
 export async function fetchAppsCatalog(
 	target: ApiTarget
 ): Promise<CatalogEntry[]> {
@@ -102,7 +102,7 @@ export async function fetchAppsCatalog(
 	return data.entries ?? [];
 }
 
-/** `POST /api/plugins/install` — install a plugin from an `https://` manifest.json URL.
+/** `POST /api/plugins/install`: install a plugin from an `https://` manifest.json URL.
  *  Core records it installed+disabled (enable is a separate, grant-gated step). */
 export async function installAppFromUrl(
 	target: ApiTarget,
@@ -122,7 +122,7 @@ export async function installAppFromUrl(
 	}
 }
 
-/** `POST /api/plugins/catalog/install { id }` — install a plugin from Core's
+/** `POST /api/plugins/catalog/install { id }`, install a plugin from Core's
  * active catalog source. The endpoint applies the signed-package and node ACL
  * checks; catalog pricing is not part of the request's access decision. */
 export async function installPluginFromCatalog(

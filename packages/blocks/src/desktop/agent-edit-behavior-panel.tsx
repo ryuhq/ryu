@@ -15,6 +15,7 @@ import {
 import { Textarea } from "@ryu/ui/components/textarea";
 import type { ReactNode } from "react";
 import type { AgentSettingsFormProps } from "./agent-edit-form-types.ts";
+import { AgentProviderSection } from "./agent-edit-model-panel.tsx";
 import type { AgentSettingsTab } from "./agent-settings-search.ts";
 import {
 	SettingsCard,
@@ -58,7 +59,7 @@ export function AgentBehaviorPanel({
 
 	return (
 		<>
-			{/* 7. Instructions — the output: prompt + personality */}
+			{/* 7. Instructions: the output: prompt + personality */}
 			<SettingsSection
 				caption={
 					agentSetupComposer
@@ -101,6 +102,12 @@ export function AgentBehaviorPanel({
 			{goalPanel}
 
 			{showInlineModel ? modelPanel : null}
+			{/* The merged composer chooses among the agents already added. The
+			    provider list under it shows the node's whole catalog and sets up
+			    the one a person picks. The rest of the model panel stays out. */}
+			{agentSetupComposer && props.providerRows ? (
+				<AgentProviderSection props={props} />
+			) : null}
 
 			<SettingsSection title="Personality & tone">
 				<SettingsGroup>

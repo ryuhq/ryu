@@ -109,7 +109,7 @@ impl McpRegistry {
         match result {
             Ok(output) => {
                 // `tool_result` hooks: AWAITED, and may rewrite the result before the
-                // model ever sees it (redaction / narrowing). Fail-open — on timeout,
+                // model ever sees it (redaction / narrowing). Fail-open, on timeout,
                 // error, or no subscriber the original output is used unchanged.
                 let output = run_tool_result_hooks(
                     tool_id,
@@ -120,7 +120,7 @@ impl McpRegistry {
                 .await
                 .unwrap_or(output);
                 // PostToolUse hooks: observe-only, fired detached so they add no
-                // latency and cannot fail the call. They observe the FINAL output —
+                // latency and cannot fail the call. They observe the FINAL output,
                 // the same bytes the model got. Deliberate: a `tool_result` hook that
                 // redacts a secret is a security boundary, and handing the raw value
                 // to every other installed plugin afterwards would defeat it.
@@ -139,7 +139,7 @@ impl McpRegistry {
     /// `agent_id` is the CALLING agent, threaded from [`call_tool_with_identity`]
     /// (it is first, mirroring that entry's shape, so the three `Option<&str>`
     /// arguments cannot be transposed unnoticed). It is what per-agent *record*
-    /// state is resolved from at dispatch — today the skill allowlist for the
+    /// state is resolved from at dispatch, today the skill allowlist for the
     /// `skills` provider. `None` for the agent-less callers (workflows, monitors,
     /// recipes, capability adapters, the approval engine), which degrade to the
     /// unscoped behaviour they had before.

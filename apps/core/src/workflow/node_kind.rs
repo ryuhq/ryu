@@ -52,7 +52,7 @@ pub enum NodeKind {
         #[serde(default)]
         args: serde_json::Value,
     },
-    /// Calls a specific tool on a named MCP server — the explicit two-field form
+    /// Calls a specific tool on a named MCP server, the explicit two-field form
     /// of [`NodeKind::Tool`]. `server` and `tool` are joined into the
     /// `<server>.<tool>` id the MCP registry expects, so authors pick a server
     /// and a tool separately instead of hand-assembling the compound id. The
@@ -85,7 +85,7 @@ pub enum NodeKind {
     /// `wake_at` instant ([`store::NodeRunState::wake_at`]) and checkpoints
     /// before sleeping, so a Core crash mid-sleep resumes with only the
     /// *remaining* time instead of restarting the full delay (Restate/Temporal
-    /// durable-timer parity — the timer is journaled, not an in-memory
+    /// durable-timer parity, the timer is journaled, not an in-memory
     /// `setTimeout`).
     Delay { ms: u64 },
     /// Documentation-only annotation. Carries no behaviour: at run time it
@@ -111,7 +111,7 @@ pub enum NodeKind {
     /// "what is allowed", per the Core-vs-Gateway rule) and fails the run when a
     /// requested guardrail trips. `checks` is the set of guardrails to enforce
     /// (e.g. `["pii", "jailbreak"]`); on PASS the incoming value is forwarded
-    /// unchanged. Core enforces no policy locally — it asks the Gateway.
+    /// unchanged. Core enforces no policy locally, it asks the Gateway.
     Guardrails {
         /// Guardrail names to enforce: `pii`, `jailbreak`, `moderation`. Mapped
         /// to the Gateway firewall's scan categories server-side.
@@ -184,7 +184,7 @@ pub enum NodeKind {
     /// first-class alternative to a [`NodeKind::Prompt`] node: instead of
     /// authoring a raw LLM prompt you pick an installed agent and hand it a task.
     /// Unlike [`NodeKind::AgentDelegate`] this is a *single* in-context step, not
-    /// a clean-context fan-out — use it when a workflow step simply *is* "let
+    /// a clean-context fan-out, use it when a workflow step simply *is* "let
     /// agent X handle this". The `task` template is resolved (`{{input}}` + the
     /// full grammar) before the run; when absent the incoming value is the task.
     /// Per the Core-vs-Gateway rule this decides *what runs* (which agent) →
@@ -201,7 +201,7 @@ pub enum NodeKind {
     /// body (its `SKILL.md`) is loaded from the skills registry and run as the
     /// system context for the step: instructions + the resolved `task` (default
     /// `{{input}}`) are handed to the chosen agent, or to the default gateway LLM
-    /// when no `agent_id` is set. Net-new — skills were injectable instruction
+    /// when no `agent_id` is set. Net-new, skills were injectable instruction
     /// text only until now, never a runnable workflow step. Decides *what runs*
     /// (which skill) → Core; the underlying model call stays gateway-governed.
     Skill {
@@ -220,7 +220,7 @@ pub enum NodeKind {
     /// a `tool` runnable → the MCP registry, an `agent` runnable → the agent
     /// runner, a `workflow` runnable → a sub-workflow run, a `skill` runnable →
     /// the skill path. Non-executable kinds (companion/channel/engine/policy)
-    /// are rejected at run time. This is the object-model bridge — a workflow
+    /// are rejected at run time. This is the object-model bridge, a workflow
     /// step that runs any Runnable an app contributes (`AGENTS.md` Runnable
     /// union). Decides *what runs* → Core; every model call stays
     /// gateway-governed. `args` string leaves are templates.
@@ -241,7 +241,7 @@ pub enum NodeKind {
         #[serde(default)]
         prompt: Option<String>,
     },
-    /// Replays a ghost **recipe** — a parameterized, recorded native-desktop
+    /// Replays a ghost **recipe**, a parameterized, recorded native-desktop
     /// automation (ghost-os parity: a frontier model records it once, the
     /// workflow runs it forever). The node feeds `params` to `ghost_run` through
     /// the live ghost engine; each value is a template (`{{input}}`,
@@ -257,10 +257,10 @@ pub enum NodeKind {
         params: serde_json::Value,
     },
     /// Executes a **single** recorded native-desktop action through the ghost
-    /// engine — the per-step node that lets a recorded automation appear in the
+    /// engine, the per-step node that lets a recorded automation appear in the
     /// canvas as a visible flow (one node per click/type/scroll) rather than one
     /// opaque [`NodeKind::Recipe`]. The executor maps `action` to the matching
-    /// ghost MCP action tool (`ghost.ghost_click`, `ghost.ghost_type`, …) — the
+    /// ghost MCP action tool (`ghost.ghost_click`, `ghost.ghost_type`, …), the
     /// same primitives the recipe replay loop calls (`apps/ghost/src/tools/recipes.rs`
     /// `execute_step`), so a node behaves identically to that step inside a replay.
     /// String fields of `target`/`params` are templates (`{{input}}`,

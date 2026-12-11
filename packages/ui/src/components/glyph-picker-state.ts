@@ -75,7 +75,7 @@ export function useGlyphPickerState({
 		Extract<GlyphValue, { kind: "avatar_style" }>
 	>(() => defaultAvatarStyleValue(avatarContributions.styles[0]?.id ?? ""));
 
-	// Dither — standalone tab and/or background under icon/emoji
+	// Dither: standalone tab and/or background under icon/emoji
 	const [dither, setDither] = useState<GlyphDitherValue>(DEFAULT_DITHER);
 	const [ditherAsBg, setDitherAsBg] = useState(false);
 

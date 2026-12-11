@@ -19,7 +19,7 @@ export const COMPOSER_SHORTCUT_IDS = [
 
 export type ComposerShortcutId = (typeof COMPOSER_SHORTCUT_IDS)[number];
 
-/** Default chords — focus-scoped (fire only inside the composer input). */
+/** Default chords: focus-scoped (fire only inside the composer input). */
 export const COMPOSER_SHORTCUT_DEFAULTS = {
 	"composer.cycle-agent": "Tab",
 	"composer.cycle-mode": "Shift+Tab",

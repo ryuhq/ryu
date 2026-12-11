@@ -34,6 +34,7 @@ export const DEFAULT_GRANT_ALLOWLIST: readonly string[] = [
 	"tool:http-egress:google.serper.dev",
 	"tool:http-egress:scrape.serper.dev",
 	"tool:http-egress:api.deepseek.com",
+	"tool:http-egress:api.cloudflare.com",
 	"tool:http-egress:api.parallel.ai",
 	"tool:http-egress:search.parallel.ai",
 	"tool:http-egress:api.spider.cloud",

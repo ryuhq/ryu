@@ -21,7 +21,7 @@ import type { AppCatalogItem, CatalogEntry } from "../types.ts";
  *  is precisely the claim a hostile listing would make about itself; Core only ever
  *  stamps it from its own constant, so a non-built-in entry carrying it is either
  *  lying or a source bug. Trusting it there would let a third-party listing render
- *  itself as un-removable — and the lifecycle would not back that up, so the user
+ *  itself as un-removable, and the lifecycle would not back that up, so the user
  *  would be stuck looking at an app with no way to remove it and no explanation.
  *
  *  Exported for unit tests. */
@@ -31,7 +31,7 @@ export function isMandatoryListing(entry: CatalogEntry): boolean {
 
 /** The download-center task id Core registers an add under.
  *
- *  One scheme, declared once, shared by every path that adds a plugin — the
+ *  One scheme, declared once, shared by every path that adds a plugin, the
  *  catalog resolve, the built-in store write, and the update re-resolve all
  *  register `plugin:<id>`, so a retry dedupes onto the same row and a button can
  *  find its own transfer by id instead of guessing from a label.
@@ -59,7 +59,7 @@ export function appPublisherHealth(
 }
 
 /**
- * The right-click rows for an app card — the same decisions {@link AppCardAction}
+ * The right-click rows for an app card, the same decisions {@link AppCardAction}
  * makes, restated for the context-menu primitive.
  *
  * A component rather than a call to `storeItemContextMenu` at the card site
@@ -161,13 +161,13 @@ export function AppCardAction({
 	/** Reveal this listing's settings tab; absent when it declares none. */
 	onOpenSettings?: (() => void) | null;
 }) {
-	// Called before every early return below — rules of hooks. Re-evaluates the
+	// Called before every early return below, rules of hooks. Re-evaluates the
 	// listing's declared floors with THIS client's surface versions overlaid on
 	// Core's verdict, which is what makes a desktop/island floor enforceable at all
 	// (Core cannot observe those surfaces and reports them as advisory).
 	const incompatible = useEntryIncompatibility(item.entry);
 
-	// A mandatory listing gets NO lifecycle control at all — not a disabled one.
+	// A mandatory listing gets NO lifecycle control at all, not a disabled one.
 	// Core refuses both disable and uninstall for it with a 403 and no force
 	// override, so any button here could only ever produce an error toast. A greyed
 	// button would still read as "there is something to do here"; the honest UI is a
@@ -229,7 +229,7 @@ export function AppCardAction({
  *
  *  Exported for unit tests. Free is represented by an ABSENT `pricing` (that is what
  *  the hosted catalog emits), so a zero amount is treated as free too rather than
- *  rendering "$0.00" — a price badge that says nothing costs attention for nothing. */
+ *  rendering "$0.00", a price badge that says nothing costs attention for nothing. */
 export function priceLabel(entry: CatalogEntry): string | null {
 	const amount = entry.pricing?.amountMinor;
 	if (!isNativeNumber(amount) || amount <= 0) {
@@ -240,7 +240,7 @@ export function priceLabel(entry: CatalogEntry): string | null {
 
 /** Paid-listing badge. Rendered on the card and in the detail header, because the
  *  unified first-party view interleaves the free git catalog with the hosted paid
- *  listings — without it the two are indistinguishable until checkout. */
+ *  listings, without it the two are indistinguishable until checkout. */
 export function PriceBadge({ entry }: { entry: CatalogEntry }) {
 	const label = priceLabel(entry);
 	if (!label) {

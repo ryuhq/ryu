@@ -27,7 +27,7 @@ describe("normalizeCategory", () => {
 	});
 
 	test("an ampersand shelf survives the separator fold", () => {
-		// "Knowledge & Memory" keys to "knowledge memory" — the & is a separator, so
+		// "Knowledge & Memory" keys to "knowledge memory", the & is a separator, so
 		// a manifest that wrote "knowledge-memory" must land on the same shelf and
 		// not spawn a near-duplicate heading.
 		expect(normalizeCategory("knowledge-memory")).toBe("Knowledge & Memory");

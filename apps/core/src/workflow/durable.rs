@@ -9,14 +9,14 @@
 //! workflow model (`Workflow` / `WorkflowRun`) and the petgraph executor, which
 //! stay Core-side because they *are* the workflow-app. Today there is one engine:
 //!
-//! - **`FallbackEngine`** — the in-process topological executor backed by
+//! - **`FallbackEngine`**: the in-process topological executor backed by
 //!   `store::save_run` / `store::load_run` (which persist through the crate's
 //!   `FileCheckpointStore`). It runs on every platform, requires no extra sidecar,
 //!   and is durable at the node-checkpoint level: run state is rewritten to disk
 //!   after every node (and after every loop iteration), so a run survives a Core
 //!   restart and resumes from the last completed node.
 //!
-//! Restate was evaluated as a second backend and **dropped** — the in-process
+//! Restate was evaluated as a second backend and **dropped**, the in-process
 //! engine already gives crash-recoverable, resumable runs without an extra
 //! macOS/Linux-only sidecar, and the petgraph engine owns the loop/HITL
 //! semantics directly. The seam (the crate's [`DurableEngine`] trait +
@@ -25,7 +25,7 @@
 //!
 //! # Core-vs-Gateway
 //!
-//! The engine decides **what runs** (which step, in what order) — it is Core. It
+//! The engine decides **what runs** (which step, in what order), it is Core. It
 //! enforces no policy; any model call within a step is routed through the Gateway
 //! (`run_prompt` in `executor.rs`).
 
@@ -82,7 +82,7 @@ impl DurableEngine<Workflow, WorkflowRun> for FallbackEngine {
 
 /// Select and construct the active durable engine.
 ///
-/// There is one engine today — the in-process [`FallbackEngine`]. The seam is
+/// There is one engine today, the in-process [`FallbackEngine`]. The seam is
 /// retained (rather than inlined) so a future durable backend can be selected
 /// here from runtime config without changing the server handler.
 pub fn select_engine() -> Box<dyn DurableEngine<Workflow, WorkflowRun>> {

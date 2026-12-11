@@ -10,7 +10,7 @@
 import type { LiteralMessage } from "@ryu/i18n";
 import { modelBytesLabel } from "./model-byte-label.ts";
 
-/** Device-fit rank — lower is a better fit. Blocked verdicts rank last so a
+/** Device-fit rank: lower is a better fit. Blocked verdicts rank last so a
  *  recommendation never prefers an option that cannot be installed. */
 export const FIT_RANK = {
 	great: 0,

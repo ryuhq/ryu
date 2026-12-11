@@ -194,7 +194,7 @@ export function useWidgetHostServices({
 				return Promise.resolve({ mode: next });
 			},
 			// Governed `window.openai.requestModal`: Ryu has no modal-template surface,
-			// so a modal maps to fullscreen — but the requested `template` is honored
+			// so a modal maps to fullscreen, but the requested `template` is honored
 			// (recorded here + reflected into the widget's `view` global) rather than
 			// silently dropped.
 			requestModal: ({ template }) => {
@@ -214,7 +214,7 @@ export function useWidgetHostServices({
 			},
 			// Governed `window.openai.openExternal`: the arg is already vetted to an
 			// http(s) URL by the rpc gate; open it in the user's real browser via the
-			// desktop shell — NEVER inside the sandboxed frame.
+			// desktop shell, NEVER inside the sandboxed frame.
 			// The call needs no grant, so the shell asks the person first
 			// (`askOpenExternal`) and the opener runs only after a yes.
 			openExternal: gateOpenExternal(askOpenExternal, async ({ href }) => {
@@ -246,7 +246,7 @@ export function useWidgetHostServices({
 						toolCallId: inst.toolCallId,
 					})
 					.catch(() => {
-						// swallow — client store remains authoritative for the session
+						// swallow: client store remains authoritative for the session
 					});
 				return Promise.resolve();
 			},

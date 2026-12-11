@@ -228,7 +228,7 @@ pub(super) fn provider_cached_tokens(response: &Value) -> u64 {
     provider_cached_tokens_reported(response).unwrap_or(0)
 }
 
-/// Counterpart of [`provider_cached_tokens`] for cache *writes* — prompt tokens
+/// Counterpart of [`provider_cached_tokens`] for cache *writes*, prompt tokens
 /// the provider stored rather than served. Tracked separately because a write is
 /// billed above the normal input rate, so "cached_tokens went up" alone cannot
 /// tell an operator whether caching is saving money or costing it.

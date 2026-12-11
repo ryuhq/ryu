@@ -92,7 +92,7 @@ pub(super) fn rows() -> [SeedSpec; 17] {
             // ext-proxy (`app:http`) and keeps `finetune:runs` for the live progress
             // stream. Its Unsloth training sidecar spawns on the
             // Core-tier auto-run path (`may_run_sidecar` is unconditional for Core), so it
-            // must NOT declare `sidecar:process` — the Gateway validates + denies that
+            // must NOT declare `sidecar:process`, because the Gateway validates + denies that
             // grant at enable (same fix as mail, commit 9faf67be). Grants mirror the
             // manifest's `permission_grants` exactly.
             grants: &["app:http", "finetune:runs"],
@@ -129,20 +129,20 @@ pub(super) fn rows() -> [SeedSpec; 17] {
             // Outpost's sandboxed frame drives its own `ryu-social` sidecar through the
             // `social:crud` bridge forwarder (`social.request` → the host re-issues onto
             // Core's `/api/social` public mount, host-direct, the monitors pattern). The
-            // frame has NO network of its own — its CSP is `connect-src 'none'` and the
-            // manifest declares no `csp` widening — so without this grant the app mounts,
+            // frame has NO network of its own (its CSP is `connect-src 'none'` and the
+            // manifest declares no `csp` widening), so without this grant the app mounts,
             // renders, and every single fetch rejects.
             //
             // `hook:side-model` is the AI copy assist (`model.complete`) and
             // `shell:integrate` is what `shell.openTab` + `shell.themeSubscribe` need:
             // the companion re-themes live on a light/dark toggle and opens a chat tab
             // from a post. Both degrade to a silent no-op rather than throwing, so an
-            // install missing either still schedules posts — but a seeded row missing
+            // install missing either still schedules posts, but a seeded row missing
             // `shell:integrate` is a companion that never re-themes without a remount,
             // which reads as a rendering bug rather than a missing grant.
             //
             // Core-tier, so it must NOT declare `sidecar:process` (the Gateway validates
-            // and denies that grant at enable — same fix as mail/finetune). The sidecar
+            // and denies that grant at enable, same fix as mail/finetune). The sidecar
             // spawns on the Core auto-run path instead.
             grants: &[
                 "social:crud",
@@ -160,8 +160,8 @@ pub(super) fn rows() -> [SeedSpec; 17] {
             // Subtitles' sandboxed frame drives its own `ryu-subtitles` sidecar through
             // the `subtitles:crud` bridge forwarder (`subtitles.request` → the host
             // re-issues onto Core's `/api/subtitles` public mount, host-direct, the
-            // monitors pattern). The frame has NO network of its own — its CSP is
-            // `connect-src 'none'` and the manifest declares no `csp` widening — so
+            // monitors pattern). The frame has NO network of its own (its CSP is
+            // `connect-src 'none'` and the manifest declares no `csp` widening), so
             // without this grant the app mounts, renders an empty picker, and every
             // fetch rejects.
             //
@@ -172,7 +172,7 @@ pub(super) fn rows() -> [SeedSpec; 17] {
             //
             // The `grants` here must stay SET-EQUAL to the manifest's top-level
             // `permission_grants`, which is asserted. Core-tier, so it must NOT declare
-            // `sidecar:process` — the Gateway validates and denies that grant at enable;
+            // `sidecar:process`, because the Gateway validates and denies that grant at enable;
             // the sidecar spawns on the Core auto-run path instead.
             grants: &["subtitles:crud", "ui:toast", "ui:declarative-http"],
             ui_code: Some(SUBTITLES_UI_HTML),
@@ -183,7 +183,7 @@ pub(super) fn rows() -> [SeedSpec; 17] {
             // the `monitors:crud` bridge capability. Ships a prebuilt companion UI.
             // `tools.invoke` is what its OUT-OF-PROCESS sidecar needs: the Spider fetch
             // backend reaches Core's `McpRegistry` through the `mcp.callTool` kernel
-            // capability, which is gated on the declared∩approved intersection — so a
+            // capability, which is gated on the declared∩approved intersection, so a
             // seeded record missing this grant would 403 every crawl.
             // `subscriptions:read` feeds the provider-reset form's provider and
             // account pickers (owner/admin only, enforced again in Core).
@@ -200,7 +200,7 @@ pub(super) fn rows() -> [SeedSpec; 17] {
             // Its sandboxed frame drives Core's DAG workflow engine (CRUD + versions +
             // run/run-state/resume), the workflow-template catalog, node-config catalog
             // reads (agents/apps/mcp/skills/recipes/schedules/composio), and ghost
-            // record→replay — via the workflows:crud/runstate/catalogs + ghost:record
+            // record→replay, via the workflows:crud/runstate/catalogs + ghost:record
             // bridge capabilities. Ships a prebuilt companion UI. Like the other
             // Core-tier companions it must NOT declare `sidecar:process` (the Gateway
             // denies that grant at enable; Core auto-runs any sidecar).
@@ -236,7 +236,7 @@ pub(super) fn rows() -> [SeedSpec; 17] {
             // monitors pattern). Ships a prebuilt companion UI. Core-tier, so it must NOT
             // declare `sidecar:process` (the Gateway denies that grant at enable).
             //
-            // It ALSO holds `quests:capture` — the separate, narrower grant behind the
+            // It ALSO holds `quests:capture`, the separate, narrower grant behind the
             // `quests.capture` verb. Split from `quests:crud` because keeping text the
             // user selected in ANOTHER app is a different reach than editing the board;
             // `@ryu/approvals` holds `quests:crud` for the inbox's task check-off and
@@ -253,7 +253,7 @@ pub(super) fn rows() -> [SeedSpec; 17] {
             id: crate::plugins::builtins::ACTIVITY_PLUGIN_ID,
             // Its sandboxed frame renders Core's read-only unified activity feed
             // (`GET /api/activity`) via the `activity:read` bridge capability (host-direct,
-            // monitors pattern). It ALSO holds `shell:integrate` — the generic shell-primitive
+            // monitors pattern). It ALSO holds `shell:integrate`, the generic shell-primitive
             // lane (`docs/renderer-host-slice-1.md`): the feed's clickable rows open the chat
             // tab through the route-allowlisted `shell.openTab` (replacing the old bespoke
             // `activity.openSession` verb). Ships a prebuilt companion UI. Core-tier, so it

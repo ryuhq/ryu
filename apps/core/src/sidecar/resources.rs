@@ -7,7 +7,7 @@
 //! it lives in Core, never the Gateway.
 //!
 //! Two numbers, sampled differently (the trap is CPU):
-//!   - **Memory (RSS)** is instantaneous — a single refresh reads it.
+//!   - **Memory (RSS)** is instantaneous, a single refresh reads it.
 //!   - **CPU%** is a *delta*: `sysinfo` reports usage since the previous refresh
 //!     of that PID, so a one-shot refresh reads `0.0` for every process. The
 //!     [`SidecarManager`](crate::sidecar::SidecarManager) sampler therefore holds
@@ -77,7 +77,7 @@ mod tests {
     fn cpu_percent_is_nonzero_after_second_sample_under_load() {
         // Guards the CPU=0 trap: a single refresh always reads 0% (CPU is a
         // delta), so the sampler reuses one `System` across ticks. This proves a
-        // second sample under load yields a real number — and that
+        // second sample under load yields a real number, and that
         // `refresh_processes` alone (no separate `refresh_cpu`) suffices.
         let mut sys = System::new();
         let pid = std::process::id();

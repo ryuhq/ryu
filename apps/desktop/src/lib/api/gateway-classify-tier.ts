@@ -13,17 +13,17 @@ import { fetchClassifyWeightsPresentResponseSchema } from "./gateway-status-resp
 //
 // The desktop binds no port of its own to that tier. All it needs is to (a) name
 // the sidecar when reading `/api/sidecar/status`, (b) offer the model id as a
-// picker value, and (c) ask whether the tier can actually SERVE right now — two
+// picker value, and (c) ask whether the tier can actually SERVE right now, two
 // independent facts (a registered process manager, and a weights file on disk)
 // which the derivation below folds into one {@link ClassifyTierState}. All of it
 // lives here, beside the config types whose model fields consume it, rather than
 // in a new module.
 
 /**
- * Name of the Core sidecar serving the local classify tier — mirrors its Rust
+ * Name of the Core sidecar serving the local classify tier, mirrors its Rust
  * `Sidecar::name()`, which is the key `/api/sidecar/status` reports it under.
  * The sidecar is LAZY (deliberately absent from Core's `startup_order`):
- * "registered but not running" is its normal resting state, not a fault — which
+ * "registered but not running" is its normal resting state, not a fault, which
  * is why this key alone cannot report the tier's health, and
  * {@link deriveClassifyTierState} crosses it with a weights probe to tell a lazy
  * idle apart from a sidecar that can never start.
@@ -33,11 +33,11 @@ export const CLASSIFY_SIDECAR_NAME = "llamacpp-classify";
 /**
  * Model id of the local classify tier (Gemma 3 270M, QAT Q4_0). Routable
  * through the gateway because the router maps the `gemma-3-270m` prefix to the
- * `classify` provider — see the ORDER-IS-LOAD-BEARING note in
+ * `classify` provider, see the ORDER-IS-LOAD-BEARING note in
  * `crates/gateway/router/src/lib.rs`, which keeps that prefix above the generic
  * `gemma` → `local` row. Legal value for any "cheap model" field
  * (`inspector.model`, `smart_routing.classifier_model`), and the gateway's own
- * `DEFAULT_INSPECTOR_MODEL` — which is the gateway's COMPILE-TIME fallback: a
+ * `DEFAULT_INSPECTOR_MODEL`, which is the gateway's COMPILE-TIME fallback: a
  * Core-spawned gateway prefers the id Core publishes as `RYU_CLASSIFY_MODEL_ID`
  * (`classify_model_id()`), and that is the one seam this constant cannot follow.
  * See the KNOWN LIMIT on {@link fetchClassifyWeightsPresent}.
@@ -55,28 +55,28 @@ export const CLASSIFY_MODEL_PREFIX = "gemma-3-270m";
 /**
  * Live state of the local classify tier on one node.
  *
- * - `unknown` — nothing has answered yet (or a probe failed, e.g. an older Core
+ * - `unknown`: nothing has answered yet (or a probe failed, e.g. an older Core
  *   without `/api/models/installed`). Renders as nothing: an unreachable node
  *   already says so elsewhere, and guessing "broken" would flash a false alarm
  *   on every dialog open.
- * - `absent` — Core answered `/api/sidecar/status` but does not register the
+ * - `absent`: Core answered `/api/sidecar/status` but does not register the
  *   sidecar at all. Current Core registers the manager unconditionally
  *   (`apps/core/src/main.rs`) and `SidecarManager::statuses` deliberately emits
  *   every registered sidecar that is NOT in `startup_order`, so the key is
- *   always present there — this variant only reaches an older Core (or a build
+ *   always present there, this variant only reaches an older Core (or a build
  *   without the manager), which is exactly the node where the tier genuinely
  *   does not exist.
- * - `unweighted` — the sidecar is registered but its GGUF is not on disk, so it
+ * - `unweighted`: the sidecar is registered but its GGUF is not on disk, so it
  *   CANNOT start: `classify.rs` bails "classifier model not found" at
  *   `weight_path().exists()` and logs it at `debug`. This is the live failure the
  *   whole status row exists for, because the onboarding download that fetches
  *   those weights is deliberately non-fatal (`install_local_stack` records a
  *   warning and moves on), so a node can sit here indefinitely while every other
  *   signal reads healthy.
- * - `idle` — registered, weights present, no resident process. The NORMAL resting
+ * - `idle`: registered, weights present, no resident process. The NORMAL resting
  *   state: the sidecar is lazy (deliberately not in `startup_order`) and starts
  *   on the first classification, so `idle` must never read as broken.
- * - `running` — holding a resident process right now.
+ * - `running`: holding a resident process right now.
  */
 export type ClassifyTierState =
 	| "absent"
@@ -98,7 +98,7 @@ export type ClassifyTierState =
  * Order is load-bearing:
  *
  *  1. no status ⇒ `unknown`.
- *  2. status without our key ⇒ `absent` — the weights are irrelevant on a Core
+ *  2. status without our key ⇒ `absent`, the weights are irrelevant on a Core
  *     that cannot serve them.
  *  3. `running` ⇒ `running` WITHOUT consulting the weights probe. A resident
  *     process proves the weights exist (the start path bails otherwise), so a
@@ -143,7 +143,7 @@ export function classifyTierServable(state: ClassifyTierState): boolean {
 
 /**
  * Whether a configured "cheap model" value points at the local classify tier on
- * a node that is KNOWN not to serve it — the shared gate for the two cards that
+ * a node that is KNOWN not to serve it, the shared gate for the two cards that
  * warn about it. `unknown` deliberately does not qualify: an unanswered probe
  * must not raise an alarm.
  *
@@ -164,8 +164,8 @@ export function classifyTierCannotServeModel(
 }
 
 /**
- * Badge + hint for every resolvable tier state, plus — for the two states that
- * cannot serve — the `reason` clause each card composes its own consequence
+ * Badge + hint for every resolvable tier state, plus, for the two states that
+ * cannot serve, the `reason` clause each card composes its own consequence
  * onto (the inspector allows the turn; smart routing keeps the requested model).
  */
 export const CLASSIFY_TIER_COPY = {
@@ -190,15 +190,15 @@ export const CLASSIFY_TIER_COPY = {
 		// Core's boot spawns `install_local_stack` UNCONDITIONALLY
 		// (apps/core/src/main.rs, the "Auto-install the local inference stack" block)
 		// and that routine re-attempts the classifier GGUF every time
-		// (apps/core/src/sidecar/onboarding.rs — the `classifier_gguf_installed`
+		// (apps/core/src/sidecar/onboarding.rs, the `classifier_gguf_installed`
 		// step), so a restart genuinely retries the download. "Usually" is
 		// load-bearing and not hedging: that step is gated on the llama.cpp BINARY
 		// having installed, and a download that keeps failing is failing for a reason
-		// (network, disk, a bad mirror) that only Core's log can name — so the copy
+		// (network, disk, a bad mirror) that only Core's log can name, so the copy
 		// promises a retry, never a fix.
 		hint: "This node registers the classify sidecar but not the Gemma 3 270M weights its Core defaults to, so it cannot start yet. Core retries the download every time it starts, so restarting Core is usually enough; if it keeps failing, Core's log says why.",
 		// Stays a mid-sentence CLAUSE: both cards compose their own consequence onto
-		// it ("…, but {reason} — so the call will fail…"), so it cannot grow a second
+		// it ("…, but {reason}, so the call will fail…"), so it cannot grow a second
 		// sentence. The remedy therefore lives in `hint`, which
 		// `ClassifyTierNote` renders on both cards beside the badge.
 		reason:
@@ -218,7 +218,7 @@ export const CLASSIFY_TIER_COPY = {
  * Whether the classify tier's WEIGHTS are on this node's disk.
  *
  * Reads Core's `/api/models/installed`, whose `load_present()` drops any record
- * whose file is gone — the same `~/.ryu/models/<stem>.gguf` existence check
+ * whose file is gone, the same `~/.ryu/models/<stem>.gguf` existence check
  * `classify.rs` bails on, so this answers exactly the question "will the sidecar
  * start?". Matched on the EXACT id, never the prefix: a user who installs
  * another `gemma-3-270m` quant as a chat model would otherwise make this report
@@ -227,7 +227,7 @@ export const CLASSIFY_TIER_COPY = {
  * A Core endpoint in the gateway client because it exists solely to judge the
  * gateway's two "cheap model" fields. Deliberately not `listInstalledModels`
  * from `./models.ts`: that one returns `[]` on any error by design, and an empty
- * list is indistinguishable from "the endpoint is missing" — which would render
+ * list is indistinguishable from "the endpoint is missing", which would render
  * an older Core as a hard "weights missing" alarm. This one THROWS so the caller
  * can stay `unknown`.
  *
@@ -237,11 +237,11 @@ export const CLASSIFY_TIER_COPY = {
  * its own default missing. There is no Core route that publishes the resolved
  * registry id, and the gateway config cannot stand in for one: the exact
  * `<classify id>` → `classify` row `seed_classify_route` inserts is DERIVED, and the
- * gateway strips it from everything that leaves the process — both `GET /v1/config`
+ * gateway strips it from everything that leaves the process, both `GET /v1/config`
  * and its own `save()`, via `GatewayConfig::without_derived_values`
  * (apps/gateway/src/config.rs). So a served `routing.model_map` carries a classify
  * mapping only when an operator hand-wrote one, and reading it would report either
- * nothing or that operator's possibly-superseded alias as "current" — and calling a
+ * nothing or that operator's possibly-superseded alias as "current", and calling a
  * tier ready that cannot start is the exact failure this probe exists to catch. So
  * the limit is
  * accepted in the pessimistic direction: an overridden node shows a "not
@@ -296,18 +296,18 @@ export interface InspectorConfig {
 	 * A blank value is NOT harmless, and the earlier claim here ("never
 	 * meaningfully empty") was the round-2 mistake this doc now exists to prevent.
 	 * The gateway does resolve a blank to {@link CLASSIFY_MODEL_ID} at
-	 * DESERIALIZATION (`de_inspector_model`, apps/gateway/src/config.rs) — but that
+	 * DESERIALIZATION (`de_inspector_model`, apps/gateway/src/config.rs), but that
 	 * runs in the GATEWAY process, strictly downstream of a save. A desktop save
 	 * goes to Core's `PUT /api/gateway/config`, and Core inspects the raw JSON body
 	 * on the way through (`gateway_put_config` → `push_config` →
 	 * `maybe_start_classify_tier`, apps/core/src/sidecar/gateway.rs) to decide
 	 * whether to start the `llamacpp-classify` sidecar the classify id routes to.
 	 * That predicate USED to return false for an empty model, so a blank on the wire
-	 * meant "do not start the local classifier" — after which the gateway resolved
+	 * meant "do not start the local classifier", after which the gateway resolved
 	 * the blank to that very classifier and called a provider nothing was listening
 	 * on, and the inspector failed open. Core now treats blank-and-enabled as a
 	 * selection as well (`inspector_model_resolves_to_tier`, inside
-	 * `patch_selects_classify_tier` — a deliberate mirror of `de_inspector_model` on
+	 * `patch_selects_classify_tier`, a deliberate mirror of `de_inspector_model` on
 	 * Core's side of the process boundary), so a blank is no longer silently fatal
 	 * against a CURRENT Core.
 	 *
@@ -315,7 +315,7 @@ export interface InspectorConfig {
 	 * for the two reasons that outlive that fix: `PUT /api/gateway/config` is a
 	 * generic proxy, so the Core on the far side is whatever version the node runs
 	 * (an older one still declines a blank), and what gets persisted should equal
-	 * what the card displays. Neither half is redundant — Core's covers every other
+	 * what the card displays. Neither half is redundant, Core's covers every other
 	 * client of that proxy, this one covers every Core version.
 	 */
 	model: string;
@@ -333,20 +333,20 @@ export type InspectorFailMode = "closed" | "open";
  * fields drifted from it and both drifts were silent:
  *
  * - `action` said `warn_and_continue`; the Rust default is `FirewallPolicy`'s
- *   `#[default]`, which is `Block` — an injection match is not meaningfully
+ *   `#[default]`, which is `Block`, an injection match is not meaningfully
  *   redactable, so blocking is the only action that actually stops it. A mirror
  *   that is strictly WEAKER than the enforced default is the dangerous
  *   direction to drift in.
  * - `model` said `""`. That used to match Rust, but the gateway now defaults it
  *   to the classify-tier classifier (and resolves a blank back to it as it reads
- *   the wire, in its OWN process — which is downstream of Core's start decision, so
+ *   the wire, in its OWN process, which is downstream of Core's start decision, so
  *   the gateway's resolution ALONE never made a blank safe to send; see
  *   {@link InspectorConfig.model} for which half of that is fixed where),
  *   precisely so that "inspector enabled" cannot mean "inspector silently never
  *   runs".
  *
- * Both were inert while the gateway always serializes `inspector` — the `??`
- * fallbacks in `normalizeConfig` and `InspectorCard` never fired — which is
+ * Both were inert while the gateway always serializes `inspector`, the `??`
+ * fallbacks in `normalizeConfig` and `InspectorCard` never fired, which is
  * exactly why they went unnoticed; the first response that omits the section
  * would have shown, and then saved back, the wrong values.
  */

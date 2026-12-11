@@ -32,6 +32,22 @@ export async function memberTeamIds(
 	return [...new Set(memberships.map((row) => String(row.teamId)))];
 }
 
+const HEX_ID_ANY_CASE = /^[0-9a-fA-F]{24}$/;
+
+/**
+ * The organization id as the switches store it. A switch row is keyed by the
+ * id as a String, and a missing row reads as the feature's default, which is
+ * ON for some products. Membership finds a member under any letter case of
+ * the hex, so the id is folded to lower case before every read here (the same
+ * rule as `canonicalOrganizationId` in packages/api, which this package
+ * cannot import).
+ */
+function storedOrganizationId(organizationId: string): string {
+	return HEX_ID_ANY_CASE.test(organizationId)
+		? organizationId.toLowerCase()
+		: organizationId;
+}
+
 /**
  * The policy scopes whose `allowedFeatures` all must allow a feature when no
  * explicit scope is given: the organization plus the caller's user layer,
@@ -69,19 +85,20 @@ export async function resolveOrganizationFeatureValues(input: {
 	userId?: string | null;
 }): Promise<Map<OrganizationFeatureKey, boolean>> {
 	const userId = input.userId?.trim() || null;
+	const organizationId = storedOrganizationId(input.organizationId);
 	const features = ORGANIZATION_FEATURES.filter(
 		(feature) => !input.keys || input.keys.includes(feature.key)
 	);
 	const keys = features.map((feature) => feature.key);
 	const teamIds =
 		input.teamIds ??
-		(userId ? await memberTeamIds(input.organizationId, userId) : []);
+		(userId ? await memberTeamIds(organizationId, userId) : []);
 	const policyScopes = input.policyScope
 		? [input.policyScope]
 		: memberPolicyScopes(teamIds, userId);
 	const [controls, teamControls, policies] = await Promise.all([
 		OrganizationFeatureControl.find({
-			organizationId: input.organizationId,
+			organizationId,
 			key: { $in: keys },
 			...(userId ? { $or: [{ userId: null }, { userId }] } : { userId: null }),
 		})
@@ -89,7 +106,7 @@ export async function resolveOrganizationFeatureValues(input: {
 			.lean(),
 		teamIds.length > 0
 			? OrganizationTeamFeatureControl.find({
-					organizationId: input.organizationId,
+					organizationId,
 					teamId: { $in: [...teamIds] },
 					key: { $in: keys },
 				})
@@ -97,9 +114,7 @@ export async function resolveOrganizationFeatureValues(input: {
 					.lean()
 			: Promise.resolve([]),
 		Promise.all(
-			policyScopes.map((scope) =>
-				loadEffectivePolicy(input.organizationId, scope)
-			)
+			policyScopes.map((scope) => loadEffectivePolicy(organizationId, scope))
 		),
 	]);
 	const values = new Map<OrganizationFeatureKey, boolean>();

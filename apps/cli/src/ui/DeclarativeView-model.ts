@@ -30,7 +30,7 @@ export interface RowModel {
 	accessory?: string;
 	actions?: ViewAction[];
 	badges?: ViewBadge[];
-	/** Column-ordered cell text — set for data-table rows only, so they draw as an
+	/** Column-ordered cell text: set for data-table rows only, so they draw as an
 	 *  aligned grid under the header instead of the list's title/subtitle stack. */
 	cells?: string[];
 	id: string;

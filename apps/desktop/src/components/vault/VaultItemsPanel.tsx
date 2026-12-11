@@ -66,7 +66,7 @@ export function VaultItemsPanel({
 						No items in this environment.
 					</p>
 				) : (
-					<ul className="divide-y">
+					<ul className="flex flex-col py-1.5">
 						{items.map((item) => {
 							const updated = timestampMillis(item.updatedAt);
 							return (
@@ -94,9 +94,11 @@ export function VaultItemsPanel({
 									title={
 										<>
 											<span className="font-medium">{item.key}</span>
-											<Badge variant="outline">{item.kind}</Badge>
+											<Badge variant="secondary">{item.kind}</Badge>
 											{item.status === "pending_collection" ? (
-												<Badge variant="outline">Waiting for collection</Badge>
+												<Badge tint="amber" variant="secondary">
+													Waiting for collection
+												</Badge>
 											) : null}
 										</>
 									}

@@ -117,11 +117,13 @@ pub(super) fn rotate_api_token() {
 // in the binary file.
 //
 // A listener that holds the token but cannot prove the gate is ungated. It may
-// record without consent, so Core does not adopt it and sends it nothing but
-// the two challenges: no token and no proxied request, not even the request
-// to stop, which carries the token. Core ends it only as a process: its own
-// child through the handle, the child of an earlier Core through the PID
-// file. Otherwise `start` and `stop` fail and say that it must be quit.
+// record without consent, so Core does not adopt it and does not use it: no
+// proxied request reaches it. Core only ends it. Its own child ends through
+// the process handle and gets no request. A Shadow that Core holds no handle
+// of gets one request, the request to stop, with the bearer it has just
+// proved it holds. After the stop grace Core ends it through the PID file an
+// earlier Core left behind (`untrusted.rs`). When it is still up after that,
+// `start` and `stop` fail and say that it must be quit.
 //
 // Anything else answering on the port is unverified: Core does not adopt it,
 // does not send it the token (or any proxied request), and reports the port
@@ -140,8 +142,9 @@ pub(crate) enum ShadowPeer {
     /// trusted class.
     Proven,
     /// Proved it holds the token, but not that it has the capture consent
-    /// gate. Never trusted and never sent the token: `start` and `stop` end
-    /// it as a process when Core has a record of it.
+    /// gate. Never trusted and never used. `start` and `stop` ask it once to
+    /// stop, with the bearer, and then end it as a process when Core has a
+    /// record of it.
     Ungated(&'static str),
     /// Something answers `/health`, but it did not prove it is Shadow.
     Unverified(&'static str),

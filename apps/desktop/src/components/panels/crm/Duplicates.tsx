@@ -45,7 +45,7 @@ export function Duplicates({
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const [busyGroup, setBusyGroup] = useState<number | null>(null);
-	/** Which record wins, per group index. Defaults to the OLDEST — the one other
+	/** Which record wins, per group index. Defaults to the OLDEST, the one other
 	 *  rows are most likely already pointing at. */
 	const [survivors, setSurvivors] = useState<Record<number, string>>({});
 
@@ -114,7 +114,7 @@ export function Duplicates({
 		}
 	};
 
-	/** The fields worth showing side by side — the ones that actually differ across
+	/** The fields worth showing side by side, the ones that actually differ across
 	 *  the group, since identical columns tell you nothing about which to keep. */
 	const differingFields = (records: CrmRecord[]) =>
 		subject.fields.filter((field) => {

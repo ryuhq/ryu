@@ -39,7 +39,7 @@ describe("IslandViewPanel", () => {
 
 	// A KNOWN view kind whose payload is missing the collection that kind is made of.
 	// `spec` is opaque to Core (that is what lets a new view kind ship without a Core
-	// change), so a manifest can declare this and Core will serve it verbatim — the
+	// change), so a manifest can declare this and Core will serve it verbatim, the
 	// renderer is the only gate. Before `validateView` was wired in, each of these fell
 	// through the `view` switch into `spec.<collection>.map(...)` and threw, which in
 	// the island takes down the whole overlay rather than one pane.

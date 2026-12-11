@@ -51,7 +51,7 @@ pub(super) fn header_token(headers: &HeaderMap) -> Option<String> {
 
 /// Authenticate, parse, and dispatch one webhook delivery.
 ///
-/// Always answers quickly after a durable claim — the turn runs on its own task —
+/// Always answers quickly after a durable claim, the turn runs on its own task,
 /// so BlueBubbles does not retry a delivery that is already being handled.
 /// Unknown event types are a 200, not an error: the server emits typing, read-status
 /// and message-update events on the same hook and treating those as failures would
@@ -246,7 +246,7 @@ pub(super) fn parse_inbound(payload: &Value) -> Option<InboundMessage> {
         chat_id,
         access_chat_id: None,
         text,
-        // iMessage has no display name on the wire — the address IS the identity,
+        // iMessage has no display name on the wire, the address IS the identity,
         // and resolving a contact card is the recipient's device's job, not ours.
         author_name: None,
         sender_id: data["handle"]["address"].as_str().map(str::to_string),
@@ -262,7 +262,7 @@ pub(super) fn parse_inbound(payload: &Value) -> Option<InboundMessage> {
 /// One entry of `data.attachments[]`.
 ///
 /// The guid goes in `file_id` (not `url`) because BlueBubbles serves attachment
-/// bytes from an authenticated endpoint keyed by guid — exactly the "opaque id
+/// bytes from an authenticated endpoint keyed by guid, exactly the "opaque id
 /// needing a resolve step" case [`Attachment`] documents.
 pub(super) fn parse_attachment(value: &Value) -> Option<Attachment> {
     let guid = value["guid"].as_str()?.to_string();
@@ -285,7 +285,7 @@ pub(super) fn parse_attachment(value: &Value) -> Option<Attachment> {
 /// Derive the shared secret the webhook must present.
 ///
 /// Derived from the server password rather than drawn randomly so it is stable
-/// across gateway restarts — an operator who pasted a URL into BlueBubbles once
+/// across gateway restarts, an operator who pasted a URL into BlueBubbles once
 /// should not have to redo it on every deploy. The path is mixed in so two channels
 /// on one node do not share a token, and the password itself is never recoverable
 /// from it.
@@ -352,7 +352,7 @@ pub(super) fn is_publicly_routable(ip: IpAddr) -> bool {
 ///
 /// iMessage has no @mention primitive a bridge can observe, so `Mentions` mode is
 /// approximated: a slash command, or a message that opens by addressing the bot by
-/// name. That is a heuristic and is documented as one — the alternative, answering
+/// name. That is a heuristic and is documented as one, the alternative, answering
 /// every message in a family group chat, is the failure mode this mode exists to
 /// prevent.
 pub(super) fn should_reply_in_group(

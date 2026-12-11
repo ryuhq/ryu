@@ -16,9 +16,9 @@ pub(super) enum StreamResult {
 }
 
 pub(super) enum StreamErr {
-    /// Transient (network) — keep the `.part` and retry with Range.
+    /// Transient (network): keep the `.part` and retry with Range.
     Network(String),
-    /// Fatal (disk full, bad path) — not resumable.
+    /// Fatal (disk full, bad path), not resumable.
     Io(String),
 }
 
@@ -51,7 +51,7 @@ pub(super) async fn drive(
                 Control::Pause => {}
             }
             if control_rx.changed().await.is_err() {
-                return; // center dropped — process shutting down
+                return; // center dropped: process shutting down
             }
         }
 
@@ -64,7 +64,7 @@ pub(super) async fn drive(
         // caller already returned) `send` drops the value, and the old failure
         // would survive into this retry for the next caller to read.
         done_tx.send_replace(None);
-        // Each pass runs with the newest spec a deduping caller supplied — read
+        // Each pass runs with the newest spec a deduping caller supplied, read
         // AFTER waking, since that caller updates it right before sending Run.
         let spec = current_spec();
 
@@ -78,7 +78,7 @@ pub(super) async fn drive(
         // task that is waiting on the gate is `Queued`, and only one that is
         // actually streaming is `Active`. Marking it Active first (as this did)
         // meant every queued download rendered as "Downloading" the instant it was
-        // registered — so the queue existed in Core but was invisible everywhere,
+        // registered, so the queue existed in Core but was invisible everywhere,
         // and a sequential-looking onboarding was indistinguishable from a
         // parallel one that happened to be waiting.
         //
@@ -220,7 +220,7 @@ pub(super) async fn attempt(
             Ok(StreamResult::Done) => match finalize(inner, id, spec).await {
                 Ok(path) => return AttemptOutcome::Done(path),
                 Err(e) => {
-                    // Bad checksum or rename failure — delete the corrupt .part.
+                    // Bad checksum or rename failure, delete the corrupt .part.
                     let _ = tokio::fs::remove_file(part_path(&spec.dest)).await;
                     return AttemptOutcome::Failed {
                         error: e,

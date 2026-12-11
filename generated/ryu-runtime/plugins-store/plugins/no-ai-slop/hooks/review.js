@@ -5,7 +5,7 @@
 // This file is a FRAGMENT, not an ES module: Core splices it into an async IIFE
 // (apps/core/src/plugin_host/mod.rs `build_hook_program`) and it `return`s a hook
 // directive. That is why a top-level `return` is correct here, and why
-// plugins-store/*/*/hooks is excluded from Biome — a module parser rejects it.
+// plugins-store/*/*/hooks is excluded from Biome, a module parser rejects it.
 //
 // The editing rules below are the bundled `no-ai-slop` skill, adapted from
 // petergyang/no-ai-slop. They are inlined rather than read from a SKILL.md file
@@ -18,7 +18,7 @@
 // the next `post_assistant_turn` the hook counts how many consecutive user turns
 // since the last real one start with this, and stops once the pass budget is
 // spent. Without it, a `continue` directive would re-trigger the hook that issued
-// it — forever, up to Core's MAX_CONTINUE_TURNS.
+// it, forever, up to Core's MAX_CONTINUE_TURNS.
 const MARKER = "No-AI-slop review (pass";
 
 /** The bundled skill: what counts as slop, and how to fix it. */
@@ -144,7 +144,7 @@ const report = await host.runAgent({
 		reportLanguage(mode),
 	agent_id: ctx.agent_id,
 	// No tools: this is pure text judgement, and a fresh context every pass is the
-	// point — the reviewer never sees the conversation that produced the draft, so
+	// point, the reviewer never sees the conversation that produced the draft, so
 	// it cannot inherit its habits or its self-justification.
 	preset: "summarise",
 });

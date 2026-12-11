@@ -40,7 +40,7 @@ pub(crate) async fn visible_conversation_ids_for_caller(
         .await
 }
 
-/// `GET /api/connections` — the clients currently connected to THIS node.
+/// `GET /api/connections`: the clients currently connected to THIS node.
 ///
 /// Presence/attribution only: identities are self-declared behind the shared
 /// token and the data model is single-tenant, so this answers "who is here", not
@@ -76,7 +76,7 @@ pub(in crate::server) async fn list_connections(
     }))
 }
 
-/// `GET /api/sandboxes` — the remote (billable) sandbox runs live on THIS node.
+/// `GET /api/sandboxes`: the remote (billable) sandbox runs live on THIS node.
 ///
 /// Sibling of [`list_connections`]: a read-only visibility surface for the node
 /// selector so a client can see which metered sandboxes a node is running (and
@@ -94,13 +94,13 @@ pub(in crate::server) async fn list_sandboxes() -> impl IntoResponse {
     Json(json!({ "sandboxes": sandboxes }))
 }
 
-/// `POST /api/sandboxes` — launch a persistent (Daytona) sandbox.
+/// `POST /api/sandboxes`: launch a persistent (Daytona) sandbox.
 ///
 /// Creates a long-lived Daytona workspace, registers it with the metering
 /// heartbeat (per-second billing + budget-kill), and returns its `run_id` +
 /// real `workspace_id`. Persistent is Daytona-only; the one-shot `sandbox_exec`
 /// tool covers other backends. RYU_TOKEN-only (desktop launch), no JWT
-/// carve-out — the read-only `GET` above stays web-viewable.
+/// carve-out, the read-only `GET` above stays web-viewable.
 #[derive(serde::Deserialize, Default)]
 #[serde(default)]
 pub(in crate::server) struct CreateSandboxRequest {
@@ -121,7 +121,7 @@ pub(in crate::server) async fn create_sandbox(
     }
 }
 
-/// `POST /api/sandboxes/{run_id}/exec` — run one command in a live sandbox.
+/// `POST /api/sandboxes/{run_id}/exec`: run one command in a live sandbox.
 #[derive(serde::Deserialize)]
 pub(in crate::server) struct ExecSandboxRequest {
     pub(in crate::server) command: String,
@@ -161,7 +161,7 @@ pub(in crate::server) async fn exec_sandbox(
     }
 }
 
-/// `DELETE /api/sandboxes/{run_id}` — destroy a live sandbox (final tail debit +
+/// `DELETE /api/sandboxes/{run_id}`: destroy a live sandbox (final tail debit +
 /// workspace teardown). Idempotent: an already-destroyed run returns `ok`.
 #[utoipa::path(
     delete,

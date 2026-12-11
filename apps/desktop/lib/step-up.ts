@@ -9,7 +9,7 @@ import { BACKEND_URL, getActiveToken } from "@/lib/auth-client.ts";
  * read at call time rather than captured once, so switching accounts mid-session
  * points the prompt at the account actually acting.
  *
- * The protocol itself is shared with the website and the mobile app — see
+ * The protocol itself is shared with the website and the mobile app, see
  * `@ryu/step-up`.
  */
 export const stepUpClient = createStepUpClient({

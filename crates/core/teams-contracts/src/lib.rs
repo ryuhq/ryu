@@ -1,4 +1,4 @@
-//! Wire contract for Ryu agent **teams** — the payloads that cross the boundary
+//! Wire contract for Ryu agent **teams**, the payloads that cross the boundary
 //! between Core and the out-of-process `ryu-teams` sidecar.
 //!
 //! A team is a persisted, ordered collection of agents addressed as one unit
@@ -113,7 +113,7 @@ where
 
 // ── Records ─────────────────────────────────────────────────────────────────────
 
-/// A persisted team configuration record — the READ shape served by
+/// A persisted team configuration record, the READ shape served by
 /// `GET /api/teams/:id` and consumed by Core's `@team` orchestration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TeamRecord {
@@ -147,7 +147,7 @@ pub struct TeamRecord {
 /// `Serialize` is part of the contract, not a convenience: Core's
 /// `teams.create` capability call posts this struct directly, so a field added here reaches
 /// the sidecar without anyone remembering to widen a hand-built `json!` body.
-/// Deliberately carries no `skip_serializing_if` — the emitted body must stay the
+/// Deliberately carries no `skip_serializing_if`, the emitted body must stay the
 /// full five keys the sidecar's handler expects.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct CreateTeam {

@@ -10,7 +10,7 @@ import { gatewayJsonValueSchema } from "@/src/lib/api/gateway-json-contracts.ts"
 //
 // Identity is never sent from here. Core resolves the reacting user from the
 // JWT on every write, and resolves `reacted_by_me` against that same subject on
-// the read — so a client cannot react as someone else by shaping a body.
+// the read, so a client cannot react as someone else by shaping a body.
 
 import { type ApiTarget, request } from "./client.ts";
 
@@ -58,7 +58,7 @@ function normalizeBucket(raw: RawBucket): ReactionBucket {
  * Every reaction bucket in a conversation
  * (`GET /api/conversations/:id/reactions`).
  *
- * Core returns them ordered by first-reaction time, then emoji — that ordering
+ * Core returns them ordered by first-reaction time, then emoji, that ordering
  * is what keeps a chip row from reshuffling under the reader's cursor as counts
  * change, so callers must preserve it rather than re-sorting.
  */
@@ -85,7 +85,7 @@ function messagePath(conversationId: string, messageId: string): string {
  * Add `emoji` to a message (`POST …/messages/:messageId/reactions`).
  *
  * `messageId` MUST be a server-assigned id. A client-generated optimistic id
- * 404s by design — there is deliberately no retarget fallback in Core, because
+ * 404s by design, there is deliberately no retarget fallback in Core, because
  * silently re-pointing a reaction at whatever row the server later created is
  * how a reaction lands on the wrong message. Callers gate the affordance on
  * {@link isServerAssignedMessageId} instead of catching the 404.
@@ -126,7 +126,7 @@ export async function removeReaction(
 }
 
 // The "is this id server-assigned?" gate that keeps callers off the 404 path
-// lives with the UI that renders the affordance —
+// lives with the UI that renders the affordance,
 // `isServerAssignedMessageId` in
 // `@ryu/blocks/desktop/agent-elements/message-reactions`. It is a rendering
 // decision (show the picker or not), and putting it here would make

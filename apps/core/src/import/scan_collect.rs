@@ -143,7 +143,7 @@ pub(super) fn walk(root: &Path, dir: &Path, depth: usize, c: &mut Collector) {
     }
 
     // A plugin bundle: a directory that directly contains a manifest. Record it
-    // (when under the cap) and never descend — a plugin dir is a unit.
+    // (when under the cap) and never descend, because a plugin dir is a unit.
     if let Some(manifest_name) = find_manifest(dir) {
         if c.plugins.len() < MAX_PLUGINS {
             if let Some(id) = plugin_id_from_file(&dir.join(manifest_name)) {

@@ -110,7 +110,7 @@ async fn message_reactions_aggregate_per_emoji_and_resolve_the_viewer() {
         assert!(seen[0].reacted_by_me, "{viewer} reacted");
     }
 
-    // Double-tapping is idempotent — no PK error, no double count.
+    // Double-tapping is idempotent: no PK error, no double count.
     assert!(store
         .add_reaction("conv-x", &asst, "alice", "🎉")
         .await
@@ -288,7 +288,7 @@ async fn message_reactions_are_gated_on_a_persisted_message_of_this_conversation
         .unwrap();
 
     // A client-generated id for a still-streaming reply has no row yet: false
-    // (→ 404 at the route). This IS the persistence gate — there is no
+    // (→ 404 at the route). This IS the persistence gate, there is no
     // `allow_latest_fallback` retarget for reactions.
     assert!(!store
         .add_reaction("conv-g", "client-generated-id", "alice", "🎉")

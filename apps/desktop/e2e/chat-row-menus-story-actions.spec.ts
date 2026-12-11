@@ -6,15 +6,15 @@ import { z } from "zod";
 //
 // What it certifies, none of which a type-check can see:
 //   • the ⋯ dropdown and the right-click menu list the SAME app-contributed
-//     rows — the regression this story exists for was a context menu that
+//     rows, the regression this story exists for was a context menu that
 //     rendered none of them, so an app's row was invisible to anyone who
 //     reaches for right-click;
 //   • the contributed section is anchored: a `space` row never leaks into a
 //     conversation's menu;
 //   • `order` sorts the contributed rows on BOTH surfaces, not just the one
 //     that happened to have the section;
-//   • a contributed row in the RIGHT-CLICK menu actually dispatches — same
-//     capability, same `conversation_id` — rather than merely rendering.
+//   • a contributed row in the RIGHT-CLICK menu actually dispatches, same
+//     capability, same `conversation_id`, rather than merely rendering.
 
 import {
 	type MenuSurface,
@@ -143,12 +143,12 @@ test.describe("sidebar chat row — row controls and menu actions", () => {
 			},
 			{
 				expected: { args: ["conv-alpha"], name: "onAddScheduledTask" },
-				label: "Add scheduled task…",
+				label: "Add routine…",
 				surface: "dropdown-menu",
 			},
 			{
 				expected: { args: ["conv-alpha"], name: "onAddScheduledTask" },
-				label: "Add scheduled task…",
+				label: "Add routine…",
 				surface: "context-menu",
 			},
 			{

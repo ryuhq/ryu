@@ -1,19 +1,19 @@
 import { isNativeText } from "@ryu/ui/lib/native-primitive-observation.ts";
 // Browser harness for the PATH-B companion certificate
 // (`e2e/companion-host.spec.ts`). Path A (an ESM bundle eval'd through
-// `thirdPartyPluginSrcdoc`) already has a certificate — `plugin-runtime.spec.ts`
+// `thirdPartyPluginSrcdoc`) already has a certificate, `plugin-runtime.spec.ts`
 // plus `harness/main.ts`. Path B, the one every shipped app actually uses
 // (`ui_format: "html"` → `htmlCompanionSrcdoc` → a `vite-plugin-singlefile`
 // bundle mounted straight as `srcdoc`), had none, so a regression in that
 // handshake shipped green.
 //
 // It mounts the REAL `<ExtensionHost>` with the REAL `htmlCompanionSrcdoc`
-// wrapper — never a copy — and records BOTH halves of the handshake so a failure
+// wrapper (never a copy) and records BOTH halves of the handshake so a failure
 // says which half broke:
 //   - every `window.message` the parent receives (did the frame ever announce?)
 //   - the `onConnected` callback (did the host accept and transfer the port?)
 // The spec feeds it the actual `apps/core/src/plugin_manifest/fixtures/*.ui.html`
-// bytes — the same bundle Core serves — because the pre-existing unit test wraps
+// bytes (the same bundle Core serves) because the pre-existing unit test wraps
 // `"<p>hi</p>"`, which is exactly why a real-bundle failure passed everything.
 
 import {
@@ -88,7 +88,7 @@ function mount(options: MountOptions): void {
 	);
 	// Path B apps drive Core through host-side verbs. This cert is about the
 	// handshake, not the verbs, so only the REQUIRED members plus an in-memory KV
-	// store are implemented — the rest are optional, and an unbound call replies
+	// store are implemented, the rest are optional, and an unbound call replies
 	// with an error over the same live port, exactly as it would in the shell. The
 	// KV store stands in for Core's per-plugin storage: Slides fails closed when
 	// its granted `storage:kv` read errors, so without it the fixture can only

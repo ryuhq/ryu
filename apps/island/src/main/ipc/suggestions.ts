@@ -50,7 +50,7 @@ let engine: SuggestionEngine | null = null;
 // The Chrome extension writes the page the user is viewing to this Core
 // preference (full text, including content scrolled off-screen that screen
 // capture/OCR can never see). We cache the latest value (one-shot read + SSE)
-// and fold it into the suggestion prompt — but only while it is FRESH, so a page
+// and fold it into the suggestion prompt, but only while it is FRESH, so a page
 // from a long-closed browser tab does not linger as stale context forever.
 const PAGE_CONTEXT_PREF_KEY = "browser.page-context";
 const PAGE_CONTEXT_FRESHNESS_MS = 120_000;

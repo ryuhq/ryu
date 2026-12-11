@@ -90,7 +90,7 @@ fn map_quota_empty_limits_is_a_valid_no_data_state() {
 
 #[test]
 fn map_quota_skips_unknown_units_but_refuses_missing_values() {
-    // An unfamiliar unit is skipped, not fatal — the known sibling survives.
+    // An unfamiliar unit is skipped, not fatal, the known sibling survives.
     let mixed = serde_json::json!({ "data": { "limits": [
         { "type": "TOKENS_LIMIT", "unit": 99, "number": 1, "percentage": 5.0 },
         { "type": "TOKENS_LIMIT", "unit": 3, "number": 5, "percentage": 8.0 }
@@ -135,7 +135,7 @@ fn plan_name_reads_the_first_product() {
     assert!(plan_name(&serde_json::json!({})).is_none());
 }
 
-/// A daily cap must not be labelled "Weekly" — and two windows must never
+/// A daily cap must not be labelled "Weekly", and two windows must never
 /// come out sharing one label, which is what collapsing everything ≥ a day
 /// into "Weekly" would do for a plan reporting both.
 #[test]

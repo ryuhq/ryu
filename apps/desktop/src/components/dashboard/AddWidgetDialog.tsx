@@ -390,7 +390,7 @@ export function AddWidgetDialog({
 						</div>
 					</div>
 
-					<details className="text-sm">
+					<details className="motion-details text-sm">
 						<summary className="cursor-pointer text-muted-foreground">
 							Advanced: display config (JSON)
 						</summary>

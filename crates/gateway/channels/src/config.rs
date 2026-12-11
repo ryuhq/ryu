@@ -6,7 +6,7 @@ use super::*;
 //
 // These plain structs hold exactly the fields each adapter needs at spawn. The
 // config-FILE shapes (serde-derived, profile-aware `core_url` defaults) live in
-// `apps/gateway/src/config.rs` — the gateway config shell (kernel §5) — which
+// `apps/gateway/src/config.rs` (the gateway config shell, kernel §5), which
 // maps them into these at the spawn boundary. `GroupReplyMode` is the shared
 // channel-domain type; gateway `config.rs` re-exports it so `config::GroupReplyMode`
 // stays a valid path.
@@ -18,7 +18,7 @@ use super::*;
 #[serde(rename_all = "lowercase")]
 pub enum GroupReplyMode {
     /// Reply only when the bot is @mentioned, replied to, or addressed by a
-    /// command. The safe default — a group bot otherwise answers every message.
+    /// command. The safe default, since a group bot otherwise answers every message.
     #[default]
     Mentions,
     /// Reply to every message in the group.
@@ -126,7 +126,7 @@ pub struct CommonChannelConfig {
     /// Mark inbound messages read (blue ticks) when the bot picks them up.
     ///
     /// Lives here, not on the two configs whose platforms implement it, because
-    /// [`handle_turn`] is what calls [`Channel::mark_read`] — a per-channel field
+    /// [`handle_turn`] is what calls [`Channel::mark_read`]; a per-channel field
     /// would be invisible at the only place that reads it, and the setting would
     /// silently ride on `typing_indicator` instead.
     pub send_read_receipts: bool,
@@ -136,9 +136,10 @@ pub struct CommonChannelConfig {
     pub rich_text: bool,
     /// Stream partial output where the platform supports drafts.
     pub streaming: bool,
-    /// Show 👀 while a turn is running (taken back once it finishes) and ❌ when
-    /// it fails. Platforms that cannot react simply ignore the capability. The
-    /// agent's own reaction is mirrored regardless; see [`finish_reactions`].
+    /// Show the eyes reaction while a turn is running (taken back once it
+    /// finishes) and the cross mark when it fails. Platforms that cannot react
+    /// simply ignore the capability. The agent's own reaction is mirrored
+    /// regardless; see [`finish_reactions`].
     pub lifecycle_reactions: bool,
     /// Send Ryu's first plain-language welcome without waiting for a user message.
     /// This is intentionally opt-in: a target is required and the shared access
@@ -180,7 +181,7 @@ impl Default for CommonChannelConfig {
 }
 
 /// Operator-customisable bot profile. Empty fields are left untouched on the
-/// platform rather than cleared — an operator who sets only a bio should not
+/// platform rather than cleared: an operator who sets only a bio should not
 /// silently wipe the bot's name.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct BotProfile {

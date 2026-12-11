@@ -20,7 +20,7 @@ pub(in crate::server) async fn refuse_update_breaking_dependents(
     //     blocker; `force=true` is the deliberate override, matching how `disable`
     //     treats its own `blocked_by_dependents` refusal. An explicit `version`
     //     pin only carries downgrade authority (step 3), not "break my
-    //     dependents" authority — rollback gates the same way.
+    //     dependents" authority, so rollback gates the same way.
     let installed_now: Vec<crate::plugin_manifest::PluginManifest> =
         state.app_manifests.read().await.clone();
     if let Err(dep_err) =
@@ -57,7 +57,7 @@ pub(in crate::server) async fn refuse_update_breaking_dependents(
 /// already installed, reusing the exact closure machinery
 /// [`install_plugin_from_catalog`] uses (one resolver, one signature/ui_code gate
 /// per dependency, rollback on partial failure). The target itself is NOT installed
-/// here — it is an update, persisted separately by [`update_app`]. Returns the ids
+/// here; it is an update, persisted separately by [`update_app`]. Returns the ids
 /// of the plugins newly installed as dependencies (empty when the new version adds
 /// none).
 pub(in crate::server) async fn install_new_dependencies_for_update(
@@ -78,7 +78,7 @@ pub(in crate::server) async fn install_new_dependencies_for_update(
     let mut fetched: Vec<PluginManifest> = Vec::new();
     let mut ui_codes: std::collections::HashMap<String, String> = std::collections::HashMap::new();
     // Captured per resolved id so the install sink can persist WHO served each
-    // manifest — including dependencies, which are installed on the user's behalf
+    // manifest, including dependencies, which are installed on the user's behalf
     // and would otherwise land with no provenance at all (i.e. untrusted).
     let mut provenances: std::collections::HashMap<
         String,
@@ -118,7 +118,7 @@ pub(in crate::server) async fn install_new_dependencies_for_update(
             continue;
         }
 
-        // A dependency resolves on its own default train, never the target's — see
+        // A dependency resolves on its own default train, never the target's; see
         // the note on `resolve_plugin_from_catalog`.
         match resolve_plugin_from_catalog(state, &next, buyer_token.clone(), None, None).await {
             Ok((m, ui_code, provenance)) => {
@@ -148,11 +148,11 @@ pub(in crate::server) async fn install_new_dependencies_for_update(
         }
     }
 
-    // NOTE: deliberately NO `if fetched.is_empty() { return }` short-circuit here.
+    // Deliberately NO `if fetched.is_empty() { return }` short-circuit here.
     // An empty `fetched` does NOT mean "nothing to check": the commonest breaking
     // update declares no NEW dependency and merely RAISES the `min_version` floor on
     // one already installed. `plan_update_dep_closure` documents that exact case as
-    // surfacing a typed `VersionMismatch` — a short-circuit on `fetched.is_empty()`
+    // surfacing a typed `VersionMismatch`, but a short-circuit on `fetched.is_empty()`
     // returned Ok before the planner ever ran, so the documented guarantee never
     // fired and the update proceeded onto an under-version dependency. The planner
     // is pure and in-memory, so always running it costs nothing; with nothing new to
@@ -195,7 +195,7 @@ pub(in crate::server) async fn install_new_dependencies_for_update(
     .await?;
 
     // ── Install the new-dep closure with rollback (reuses install_closure +
-    //    persist_installed_plugin + rollback_plugin_install — the same sinks
+    //    persist_installed_plugin + rollback_plugin_install, the same sinks
     //    `install_plugin_from_catalog` uses).
     let outcome = crate::plugins::catalog::install_closure(
         dep_order,

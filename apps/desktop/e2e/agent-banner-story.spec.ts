@@ -1,4 +1,4 @@
-// Real-browser spec for `e2e/harness/agent-banner-story.{html,tsx}` — the agent
+// Real-browser spec for `e2e/harness/agent-banner-story.{html,tsx}`, the agent
 // banner customisation dialog, and the `bare` settings row that removes the box
 // around a tall text control.
 //
@@ -10,7 +10,7 @@
 //     would pass just as happily if the wash never moved.
 //   * A doubled border is the presence of a second painted surface around a
 //     control. The only way to know it is gone is to walk the control's rendered
-//     ancestors and ask each one what it paints — which needs a layout engine.
+//     ancestors and ask each one what it paints, which needs a layout engine.
 //
 // The style-preset assertions deliberately do NOT hardcode the full preset list.
 // The list comes from the shared `ANIMATED_GRADIENT_PRESETS` table that the
@@ -102,7 +102,7 @@ test.describe("agent banner dialog", () => {
 		await expect(tiles.first()).toContainText("Dither");
 		for (let i = 0; i < count; i++) {
 			// A tile with no label is a preset the user cannot tell apart from its
-			// neighbour — the failure mode of deriving the list from a table.
+			// neighbour, the failure mode of deriving the list from a table.
 			await expect(tiles.nth(i)).not.toHaveText("");
 		}
 	});
@@ -264,7 +264,7 @@ test.describe("bare settings rows", () => {
 	}) => {
 		// The Memory tab's "Add to memory" shape: the textarea is not alone in the
 		// card, it is joined by a status line and a submit button that belong to it.
-		// That is still one setting, so the surface still goes — and everything in
+		// That is still one setting, so the surface still goes, and everything in
 		// the block aligns to the control's edge rather than to a card inset.
 		const form = page.getByTestId("bare-form");
 		const inCard = await ancestorBackgrounds(

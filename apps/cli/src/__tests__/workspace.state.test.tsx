@@ -1,11 +1,11 @@
 /* @jsxImportSource @opentui/react */
-// Unit tests for the WorkspaceContext state store — the tab/pane reducer that
+// Unit tests for the WorkspaceContext state store, the tab/pane reducer that
 // backs every workspace keybinding (Ctrl+T open, Ctrl+W close, Ctrl+Shift+T
 // restore, Ctrl+Tab cycle, Ctrl+Alt+S split). The provider owns all mutation, so
 // the tests drive the real hook through a Capture probe (the same pattern as
 // desktop-shell.smoke.test.tsx) and assert on the exposed `tabs`/`panes` state
 // after each action. Actions that call setState are wrapped so the update commits
-// before the next assertion. No renderer keys, no Core — pure state machine.
+// before the next assertion. No renderer keys, no Core, pure state machine.
 
 import { afterEach, expect, test } from "bun:test";
 import { act } from "react";

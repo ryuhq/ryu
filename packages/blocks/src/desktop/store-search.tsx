@@ -19,7 +19,7 @@ import styles from "./store.module.css";
  * control that searches EVERYTHING sat below the tabs that scope a search to one
  * realm, so the page read bottom-up; and it forced every section in the shell to
  * reserve height for it whether or not it was scrolled to. Above the tabs it
- * reads in the order it works — search everything, or pick a realm — and the
+ * reads in the order it works (search everything, or pick a realm) and the
  * shell's title row, which said nothing the tab strip did not already say, is
  * gone with it.
  *
@@ -47,7 +47,7 @@ export function StoreGlobalSearch({
 	const localizedPlaceholder = useLocalizedString(placeholder);
 	return (
 		<div className={cn("flex w-full min-w-0 items-center gap-2", className)}>
-			<div className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full bg-muted px-4">
+			<div className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg bg-muted px-3">
 				<HugeiconsIcon
 					aria-hidden
 					className="size-4 shrink-0 text-muted-foreground"
@@ -56,7 +56,7 @@ export function StoreGlobalSearch({
 				<input
 					aria-label={localizedPlaceholder}
 					// `type=search` for the semantics (role=searchbox), with the native
-					// WebKit clear glyph suppressed — the row already has an explicit
+					// WebKit clear glyph suppressed, the row already has an explicit
 					// Clear button, and two clear affordances in one field is chrome the
 					// bare-input brief exists to avoid.
 					className="h-full w-full min-w-0 border-none bg-transparent text-sm outline-none placeholder:text-muted-foreground focus:outline-none focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none"
@@ -92,7 +92,7 @@ export function StoreGlobalSearch({
  * that expands into its input in place, and collapses again on Escape / an
  * outside click / blur while empty.
  *
- * A permanently-open full-width field is the wrong default for these pages — most
+ * A permanently-open full-width field is the wrong default for these pages, most
  * visits browse rather than search, and the field pushed the source and filter
  * buttons onto their own row. Expanding in place keeps one toolbar row and keeps
  * a non-empty query visible (it never auto-collapses while it has text).

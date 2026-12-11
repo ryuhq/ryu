@@ -283,7 +283,7 @@ fn ws_message_converters_roundtrip_payloads() {
     assert!(matches!(ts, TsMessage::Text(ref s) if s.as_str() == "hello"));
     assert_eq!(tungstenite_to_axum(ts), text);
 
-    // Binary (the RFB wire form — byte-exact is load-bearing for VNC).
+    // Binary (the RFB wire form, byte-exact is load-bearing for VNC).
     let binary = WsMessage::Binary(vec![1u8, 2, 3, 255]);
     let ts = axum_to_tungstenite(binary.clone());
     assert!(matches!(&ts, TsMessage::Binary(b) if **b == [1u8, 2, 3, 255]));

@@ -77,7 +77,7 @@ export function InputBarFrame({
 		<div
 			className={cn(
 				"flex h-[34px] min-w-0 items-center gap-0.5 px-2",
-				seamless ? "bg-transparent" : "rounded-b-2xl"
+				seamless ? "bg-transparent" : "rounded-b-3xl"
 			)}
 		>
 			{workspaceBar}
@@ -100,13 +100,12 @@ export function InputBarFrame({
 	return (
 		<div className={cn("shrink-0 px-3 pb-3", className)} ref={containerRef}>
 			<motion.div
-				className={cn(
-					"mx-auto w-full",
-					// Expanded composition keeps the existing extra 100px of room.
-					isExpanded
-						? "max-w-[calc(var(--an-max-width,880px)_+_100px)]"
-						: "max-w-[var(--an-max-width,880px)]"
-				)}
+				// One column: the card is the transcript's text column plus its own
+				// 12px inner gutter on each side, so the card's content (the textarea
+				// text and the first toolbar control) starts on the same edge as the
+				// message text above it. Expanded keeps this width and only grows
+				// taller.
+				className="mx-auto w-full max-w-[calc(var(--an-max-width,720px)_+_var(--spacing)*6)]"
 				transition={composerTransition}
 			>
 				{turnProgressStrip}
@@ -117,7 +116,7 @@ export function InputBarFrame({
 						// (distinct from the input box), so the bars — which carry no bg of
 						// their own — show this color, and the sliver at the input box's
 						// rounded corners is the same color as the bars (seamless).
-						hasComposerFrameBars ? "rounded-2xl bg-muted/40" : null
+						hasComposerFrameBars ? "rounded-3xl bg-muted/40" : null
 					)}
 				>
 					{goalBar && <GoalBar {...goalBar} />}

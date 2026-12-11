@@ -1,5 +1,5 @@
 /* @jsxImportSource @opentui/react */
-// Plugins tab list — the windowed rows of the Plugins tab (plugins.tsx).
+// Plugins tab list, the windowed rows of the Plugins tab (plugins.tsx).
 
 import type { AppInfo } from "@ryuhq/core-client/plugins";
 import { ListPosition, SelectableRow } from "../ui/SelectableRow.tsx";
@@ -73,7 +73,7 @@ export function PluginList({
 }) {
 	// Window the rows to the measured space so the selection stays visible
 	// without a focus-capturing scrollbox (which would fight the shell for arrow
-	// keys) — parity with apps.tsx.
+	// keys), parity with apps.tsx.
 	const { start, end, onSizeChange } = useListWindow({
 		count: apps.length,
 		index,

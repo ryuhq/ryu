@@ -47,7 +47,7 @@ export default function StoreShelfHeading({
 	description?: ReactNode;
 	/** Accessible name for the navigational heading button. */
 	openLabel?: string;
-	/** Makes the title (and any `action`) one clickable target — used by shelves
+	/** Makes the title (and any `action`) one clickable target, used by shelves
 	 *  that jump to the full realm. The button lives INSIDE the heading so the
 	 *  shelf keeps its heading semantics either way. */
 	onOpen?: () => void;

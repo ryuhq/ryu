@@ -1,7 +1,7 @@
 // DOM-free tests for the Path B (`ui_format:"html"`) companion srcdoc builder
 // `htmlCompanionSrcdoc`. It wraps a self-contained app HTML (a
 // vite-plugin-singlefile build) by injecting, as the first children of <head>, a
-// relaxed-but-locked CSP and the synchronous `window.ryu` bridge bootstrap — so the
+// relaxed-but-locked CSP and the synchronous `window.ryu` bridge bootstrap, so the
 // app mounts directly as `srcdoc` (no `new Function` eval) yet still reaches the
 // host over the same capability-gated port protocol. These assert the injection
 // shape, the egress lock, and the ordering guarantee without a webview.

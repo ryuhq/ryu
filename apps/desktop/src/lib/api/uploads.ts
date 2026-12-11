@@ -90,7 +90,7 @@ export async function uploadUserFile(
 
 /**
  * Stage a chat/composer image: keep a `data:` URL for the model turn, and
- * persist into Uploads in parallel (best-effort — model send must not fail if
+ * persist into Uploads in parallel (best-effort, model send must not fail if
  * the Spaces write hiccups).
  */
 export async function stageImageUpload(

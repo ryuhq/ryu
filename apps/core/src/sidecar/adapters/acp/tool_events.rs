@@ -46,7 +46,7 @@ pub(super) fn extract_exec_command(tool_call: &serde_json::Value) -> Option<Stri
 /// (Write/Edit/MultiEdit/NotebookEdit and the like) so path-based gateway deny
 /// rules apply to native file tools that carry no shell command. Native coding
 /// agents (Claude Code, Codex, …) edit files through dedicated tools whose input
-/// is `{ file_path, content }` / `{ file_path, new_string }` — there is no
+/// is `{ file_path, content }` / `{ file_path, new_string }`, there is no
 /// `command` field, so [`extract_exec_command`] misses them and the write slips
 /// the gate. We synthesize a `"write <path>"` string so a policy that denies
 /// writes under, e.g., `.ssh` / `.env` / `/etc` still fires. Read-only tools
@@ -179,7 +179,7 @@ pub(super) fn tool_call_event(call: &ToolCall) -> AcpEvent {
 /// Updates only carry the fields that changed, so we surface whatever status
 /// and/or output is present. Prefer the tool's raw output, falling back to its
 /// rendered content blocks. Returns `None` when an update carries nothing the
-/// client can act on (no status, no output) — e.g. a bare title tweak.
+/// client can act on (no status, no output), e.g. a bare title tweak.
 pub(super) fn tool_update_event(update: &ToolCallUpdate) -> Option<AcpEvent> {
     let fields = &update.fields;
     let status = fields.status.as_ref().map(tool_status_str);
@@ -217,8 +217,8 @@ pub(super) fn tool_update_event(update: &ToolCallUpdate) -> Option<AcpEvent> {
 ///
 /// The `ryu-mcp` Pi extension stamps `details.ryuWidget = { tool, arguments,
 /// output }` on its tool result; pi-acp preserves that verbatim as the ACP
-/// `rawOutput`. This returns `(tool_id, arguments, mcp_result)` — the exact inputs
-/// the shared [`super::mcp_bridge::build_widget_event`] needs — or `None` when the
+/// `rawOutput`. This returns `(tool_id, arguments, mcp_result)`, the exact inputs
+/// the shared [`super::mcp_bridge::build_widget_event`] needs, or `None` when the
 /// update is not a completed Pi widget result.
 ///
 /// Gating on [`ToolCallStatus::Completed`] is load-bearing: pi-acp also emits an
@@ -247,7 +247,7 @@ pub(super) fn pi_widget_binding(
 /// …]`; pi-acp preserves a tool result's `details` verbatim as the ACP
 /// `rawOutput`. ACP models tool calls as a flat list with no parent/child
 /// relation, so this `details` marker is the only correlation channel that
-/// exists — the same seam [`pi_widget_binding`]'s `details.ryuWidget` already
+/// exists, the same seam [`pi_widget_binding`]'s `details.ryuWidget` already
 /// uses.
 ///
 /// Keyed on the generic `details.*` marker and **never** on `agent_id`: this
@@ -257,7 +257,7 @@ pub(super) fn pi_widget_binding(
 /// DIVERGES from [`pi_widget_binding`] on exactly one point, deliberately: there
 /// is **no** [`ToolCallStatus::Completed`] gate. A widget renders once, from a
 /// final result, so a partial `tool_execution_update` must not reach it. Steps
-/// are the opposite — the producer appends one entry per nested call and re-emits
+/// are the opposite, the producer appends one entry per nested call and re-emits
 /// the growing array on every `tool_call_update`, so gating on `Completed` would
 /// collapse a live nested transcript into a single frame at the very end.
 /// Idempotency is handled downstream instead, by synthetic child part id.
@@ -277,9 +277,9 @@ pub(super) fn pi_subagent_steps(
 /// needs a way to say "stop sending that". Returns the requested pairs, or `None`
 /// when the update is not a completed result carrying a well-formed marker.
 ///
-/// Keyed on the generic `details.*` marker — the same seam
+/// Keyed on the generic `details.*` marker, the same seam
 /// [`pi_widget_binding`]'s `details.ryuWidget` and [`pi_subagent_steps`]'
-/// `details.ryuSteps` already use — and **never** on a tool name or an `agent_id`:
+/// `details.ryuSteps` already use, and **never** on a tool name or an `agent_id`:
 /// this module is agent-neutral ACP plumbing, so no producer's vocabulary is
 /// compiled in here. The config ids and values are opaque strings forwarded
 /// verbatim; Core does not know which options a client holds and must not
@@ -289,7 +289,7 @@ pub(super) fn pi_subagent_steps(
 /// [`pi_subagent_steps`]: pi-acp also emits in-progress `tool_call_update` frames
 /// carrying a partial `rawOutput`, and a write-back is a one-shot instruction, not
 /// a growing snapshot. Acting on a partial frame would flip a user's picker while
-/// the tool was still running — and, worse, before the tool could still fail.
+/// the tool was still running, and, worse, before the tool could still fail.
 ///
 /// Non-string values are dropped per key rather than failing the whole marker (a
 /// config value is a `valueId` by ACP's own typing); a marker that yields no usable
@@ -315,7 +315,7 @@ pub(super) fn pi_config_updates(
 /// `TaskOutput` part minted in mod.rs.
 ///
 /// Read from the tool-result envelope pi-acp forwards as `rawOutput`
-/// (`{ content: [{ type: "text", text }, …], details: { … } }`) — deliberately
+/// (`{ content: [{ type: "text", text }, …], details: { … } }`), deliberately
 /// NOT from a second `details.*` marker. A marker the producing extension does
 /// not happen to stamp would make the final-answer part silently absent (the
 /// "shipped and simply not there at runtime" failure class), whereas `content`

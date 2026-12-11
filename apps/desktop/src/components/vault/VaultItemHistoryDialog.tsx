@@ -71,7 +71,7 @@ function Timeline({
 	}
 	return (
 		<div className="space-y-2">
-			<ol className="max-h-96 divide-y overflow-y-auto rounded-lg border">
+			<ol className="max-h-96 overflow-y-auto rounded-lg bg-muted/50 py-1">
 				{events.map((event) => {
 					const at = timestampMillis(event.createdAt);
 					return (

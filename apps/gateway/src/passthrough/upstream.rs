@@ -9,7 +9,7 @@ use serde_json::Value;
 use super::WireFormat;
 
 /// Default upstream the Anthropic passthrough forwards to. Overridable via
-/// `RYU_PASSTHROUGH_ANTHROPIC_UPSTREAM` (the "nothing hardcoded" knob — point it
+/// `RYU_PASSTHROUGH_ANTHROPIC_UPSTREAM` (the "nothing hardcoded" knob, point it
 /// at a regional endpoint or a test double without a rebuild).
 pub(super) const DEFAULT_ANTHROPIC_UPSTREAM: &str = "https://api.anthropic.com";
 
@@ -18,7 +18,7 @@ pub(super) const DEFAULT_ANTHROPIC_UPSTREAM: &str = "https://api.anthropic.com";
 /// `RYU_PASSTHROUGH_CODEX_UPSTREAM` (the "nothing hardcoded" knob).
 pub(super) const DEFAULT_CODEX_UPSTREAM: &str = "https://chatgpt.com/backend-api/codex";
 
-/// Hop-by-hop / connection headers that must NOT be forwarded verbatim — reqwest
+/// Hop-by-hop / connection headers that must NOT be forwarded verbatim, reqwest
 /// recomputes host/length and manages the connection itself. Everything else
 /// (notably `authorization`, `anthropic-version`, `anthropic-beta`, `x-api-key`)
 /// is forwarded UNCHANGED so the caller's own subscription auth reaches upstream.

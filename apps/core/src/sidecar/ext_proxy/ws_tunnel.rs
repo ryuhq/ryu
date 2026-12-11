@@ -15,7 +15,7 @@ pub(super) fn ws_upstream_path(mount: &str, sub_path: &str) -> String {
     upstream_path_for(mount, sub_path)
 }
 
-/// Handler for `/api/ext/ws/:plugin_id/*rest` — the WS twin of [`ext_proxy`]. The
+/// Handler for `/api/ext/ws/:plugin_id/*rest`: the WS twin of [`ext_proxy`]. The
 /// `WebSocketUpgrade` extractor runs the enabled-gate + route-allowlist + node-token
 /// checks BEFORE the upgrade is accepted, so an unauthenticated or undeclared socket
 /// never reaches the sidecar.
@@ -134,7 +134,7 @@ pub(super) async fn ext_ws_tunnel(
 
     let wake_eligible = state.manager.is_wake_eligible(&sidecar_name);
 
-    // Registration gate + wake-on-demand — identical semantics to the HTTP lane.
+    // Registration gate + wake-on-demand, identical semantics to the HTTP lane.
     let mut target = match state.manager.forward_target(&sidecar_name) {
         Ok(t) => Some(t),
         Err(denied @ ForwardDenied::NotRegistered { .. }) => return sidecar_unavailable(&denied),

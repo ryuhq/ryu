@@ -8,3 +8,5 @@ mod job_validate;
 pub(in crate::server) use job_validate::*;
 mod agent_schedules;
 pub(crate) use agent_schedules::*;
+/// `/heartbeat/jobs/:id/webhook` - the webhook of an agent routine.
+pub(in crate::server) mod routine_webhook_api;

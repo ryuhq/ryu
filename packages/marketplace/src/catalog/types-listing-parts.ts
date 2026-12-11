@@ -36,7 +36,7 @@ export interface CatalogVersion {
  *  that version's tag (`GET /api/plugins/catalog/version-detail`).
  *
  *  Carries ONLY signals that live in the repo and are therefore genuinely
- *  historical. Repository health — stars, open issues, archived, last-updated — is
+ *  historical. Repository health (stars, open issues, archived, last-updated) is
  *  current-state, reported as of now, and is deliberately absent: showing it beside
  *  these fields would read as "the state at that version" while half of it
  *  described today. `atRef` names the tag it was read at so this can never be
@@ -63,7 +63,7 @@ export interface VersionSnapshot {
 
 /** A named, described thing a plugin contributes (command, tool, agent, …).
  *  `name`/`description` are null when the manifest references an id it does not
- *  actually ship — surfaced, not hidden, so the health scan can flag it. */
+ *  actually ship, surfaced, not hidden, so the health scan can flag it. */
 export interface CatalogContribution {
 	description?: string | null;
 	id: string;
@@ -98,7 +98,7 @@ export interface CatalogModelProvider {
 }
 
 /** A stdio MCP server the plugin registers on enable. `envKeys` deliberately
- *  carries only the env variable NAMES — values are secrets by convention. */
+ *  carries only the env variable NAMES, values are secrets by convention. */
 export interface CatalogMcpServer {
 	args?: string[];
 	command?: string | null;
@@ -109,7 +109,7 @@ export interface CatalogMcpServer {
 }
 
 /**
- * The **API surface** projected from a plugin's manifest — everything installing
+ * The **API surface** projected from a plugin's manifest, everything installing
  * it adds to the machine, structured for the detail page's reference tab.
  *
  * Projected by Core through an allowlist (`catalog_source::manifest_surface`), so
@@ -161,7 +161,7 @@ export interface CatalogApiSurface {
 }
 
 /** The typed runtime permission set, summarized for display. `declared: false`
- *  means the manifest declared none — which is deny-all, the good case, and is
+ *  means the manifest declared none, which is deny-all, the good case, and is
  *  distinct from "we don't know". */
 export interface CatalogPermissions {
 	childProcess?: unknown;

@@ -138,7 +138,7 @@ export function useAgentEditBase({
 
 	// Sentinel engine option that reveals a free-text command box so the user can
 	// point this agent at ANY ACP-compatible binary/command (a binary-only
-	// registry agent they installed — goose/cursor/opencode/… — a private/
+	// registry agent they installed (goose/cursor/opencode/…) a private/
 	// in-house agent, or a future one). Saved as the `acp-exec:<command>` engine
 	// Core runs as an ACP subprocess; all session controls + diff rendering apply.
 	const engineOptions: SlotOption[] = useMemo(

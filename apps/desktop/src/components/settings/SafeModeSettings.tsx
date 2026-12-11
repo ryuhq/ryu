@@ -1,6 +1,6 @@
 // apps/desktop/src/components/settings/SafeModeSettings.tsx
 //
-// The Safe Mode switch — the OS-style "boot with the extension layer off" mode,
+// The Safe Mode switch, the OS-style "boot with the extension layer off" mode,
 // for isolating a performance problem in one step instead of disabling thirty
 // things one at a time.
 //
@@ -31,7 +31,7 @@ import {
 	SettingsSection,
 } from "./shared/settings-items.tsx";
 
-/** "3 apps, 12 skills and 2 MCP servers" — the empty parts are dropped. */
+/** "3 apps, 12 skills and 2 MCP servers", the empty parts are dropped. */
 function describeSuppressed(state: SafeModeState, tl: LiteralMessage): string {
 	const { mcpServers, plugins, skills } = state.suppressed;
 	const parts: string[] = [];

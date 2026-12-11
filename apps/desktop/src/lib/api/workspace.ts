@@ -4,10 +4,10 @@ import { z } from "zod";
 // apps/desktop/src/lib/api/workspace.ts
 //
 // Typed client for Core's workspace filesystem endpoints:
-//   - `GET  /api/workspace/list?path=<abs>` (the node-aware folder browser —
+//   - `GET  /api/workspace/list?path=<abs>` (the node-aware folder browser,
 //     lists directories on the ACTIVE node's filesystem, which may be remote).
 //   - `POST /api/workspace/new-folder` `{ name }` (the composer's "Start from
-//     scratch" flow — Core creates ~/Documents/Ryu/<name> and returns its path).
+//     scratch" flow, Core creates ~/Documents/Ryu/<name> and returns its path).
 //   - `POST /api/workspace/clone` `{ url, name? }` (clone a Git repository
 //     onto the ACTIVE node and return its new project path).
 
@@ -131,7 +131,7 @@ export async function listDirectory(
  * Create a fresh, empty project folder under ~/Documents/Ryu/<name> via Core and
  * return its absolute path. Core owns the filesystem (the desktop's Tauri fs ACL
  * is intentionally narrow), validates the name to a single path segment, and
- * returns a 409 when the name is taken — surfaced here as `{ error }` rather than
+ * returns a 409 when the name is taken, surfaced here as `{ error }` rather than
  * a throw so the picker can show it inline.
  */
 export async function createProjectFolder(

@@ -93,10 +93,10 @@ function OrganizationSeatSelector({
 
 /**
  * The pricing plans, presentational: the self-serve plans for one AUDIENCE in a
- * grid. The public page uses the business shelf — Teams, Business, and
+ * grid. The public page uses the business shelf, Teams, Business, and
  * Enterprise. The individual shelf shows the local desktop license, Pro, and
  * Max, with A Major Pass below them. Cloud
- * hosting is NOT here — it lives in the org dashboard (post-auth).
+ * hosting is NOT here, it lives in the org dashboard (post-auth).
  *
  * The individual shelf is three columns and the organization shelf is three
  * columns. Column count tracks the card count so the local license, two
@@ -120,7 +120,7 @@ export function PricingPlanGrid({
 	productCount,
 	soldOutPlans,
 }: {
-	/** Which shelf to render — see {@link PRICING_AUDIENCE_PLANS}. */
+	/** Which shelf to render, see {@link PRICING_AUDIENCE_PLANS}. */
 	audience?: PricingAudience;
 	/** Shared contracted automation-agent count for the hosted shelf. */
 	hostedAgentCount?: number;

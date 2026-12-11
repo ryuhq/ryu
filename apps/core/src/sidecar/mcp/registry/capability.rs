@@ -7,7 +7,7 @@ impl McpRegistry {
     /// The user's stored defaults for one verb's canonical arguments, coerced to the
     /// types its schema declares.
     ///
-    /// Empty when preferences are not wired (test/CLI contexts) — a layer default is
+    /// Empty when preferences are not wired (test/CLI contexts), a layer default is
     /// a convenience, never a precondition, so its absence must never fail a call.
     pub(in crate::sidecar::mcp) async fn layer_defaults(
         &self,
@@ -65,7 +65,7 @@ impl McpRegistry {
     ///
     /// The adapter is handed the canonical arguments and returns the canonical
     /// result, so the declarative arg/response mapping is deliberately NOT applied
-    /// around it — running both would apply the same transformation twice.
+    /// around it, running both would apply the same transformation twice.
     pub(in crate::sidecar::mcp) async fn run_capability_adapter(
         &self,
         tool_id: &str,
@@ -116,7 +116,7 @@ impl McpRegistry {
         );
         // Deny-all sandbox: an adapter reshapes JSON and calls one tool, so it needs
         // no FS, network or subprocess of its own. Its provider's HTTP egress still
-        // happens inside the bound tool, where the Gateway grant governs it — an
+        // happens inside the bound tool, where the Gateway grant governs it, an
         // adapter cannot reach the network directly to route around that.
         //
         // Boxed for the same reason the `inline_js` arm is: the bridge re-enters

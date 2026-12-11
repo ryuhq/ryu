@@ -3,7 +3,7 @@ import proofStyles from "./file-tree-theme-story.module.css";
 // `useFileTreeThemeStyles` hook feeding a real `@pierre/trees` `<FileTree>`.
 //
 // This is the one part of the Pierre theming work that isn't a library-provided
-// option — trees has no light/dark mode of its own, so the hook resolves the
+// option, trees has no light/dark mode of its own, so the hook resolves the
 // theme through `@pierre/diffs`' Shiki cache and hands `--trees-theme-*` custom
 // properties (and the color scheme) to the host element's `style`. Shiki's theme JSON only loads in a real
 // browser (async `import()`), so a real Chromium is the only place this can be
@@ -95,7 +95,7 @@ function Story() {
 				</button>
 			</div>
 			<div data-testid="pref">{prefs.lightTheme}</div>
-			{/* Keyed on the constructor-time options only — the same invariant the
+			{/* Keyed on the constructor-time options only, the same invariant the
 			    app relies on: a theme switch must NOT remount the tree. */}
 			<div className={proofStyles.fixture3}>
 				<ThemedTree key={JSON.stringify(fileTreePrefsToOptions(prefs))} />

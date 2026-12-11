@@ -3,7 +3,7 @@ use super::{ProviderId, ProviderKind, RoutingConfig};
 /// Provider routing is keyed by open registry-id strings: an existing config
 /// naming one of the nine legacy providers deserializes byte-identically, AND
 /// a brand-new id (`"acme"`) that no enum variant covers survives round-trip
-/// through every routing field — including the `provider_tiers` map KEY, the
+/// through every routing field, including the `provider_tiers` map KEY, the
 /// one spot where a non-transparent newtype Deserialize would silently drop it.
 #[test]
 fn legacy_and_novel_provider_ids_roundtrip_via_serde() {
@@ -22,7 +22,7 @@ fn legacy_and_novel_provider_ids_roundtrip_via_serde() {
     assert_eq!(routing.fallback_chain[0], ProviderKind::OpenAi); // "openai" legacy id
     assert_eq!(routing.fallback_chain[1], ProviderId::from("acme"));
 
-    // The map KEY is the serde trap — both legacy and novel keys must survive.
+    // The map KEY is the serde trap, both legacy and novel keys must survive.
     assert_eq!(
         routing.provider_tiers.get(&ProviderId::from("openai")),
         Some(&0)

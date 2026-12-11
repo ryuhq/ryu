@@ -27,7 +27,7 @@ import type { CatalogEntry, PluginCatalogDetail } from "./types.ts";
 
 /** The stat strip's cells for an app/plugin listing. Built as data rather than
  *  markup so the same facts can be reordered per realm without each realm
- *  re-deriving them — and so an absent fact drops its whole cell rather than
+ *  re-deriving them, and so an absent fact drops its whole cell rather than
  *  rendering an empty one, which is what makes the strip read as evenly divided
  *  at any listing's level of completeness. */
 export function appStatItems({
@@ -46,7 +46,7 @@ export function appStatItems({
 	scorecard: Scorecard | null;
 	showRating: boolean;
 	/** Include the Health cell. It links to the Health tab, which the same flag
-	 *  hides — so the two must move together. */
+	 *  hides, so the two must move together. */
 	showTechnical: boolean;
 }): ListingStat[] {
 	// Annotated as `(ListingStat | null)[]` so an absent fact contributes `null`
@@ -107,7 +107,7 @@ export function appStatItems({
 
 /** The detail shell's right rail for an app/plugin: Information, then the
  *  listing's free-form tags. This is the material that used to sit at the BOTTOM
- *  of the Overview tab, below permissions — i.e. below the fold on every listing —
+ *  of the Overview tab, below permissions, i.e. below the fold on every listing,
  *  where "who made this, what licence, where's the privacy policy" is exactly what
  *  a store visitor is scanning for before they install. */
 export function AppDetailAside({
@@ -122,7 +122,7 @@ export function AppDetailAside({
 	onOpenHealth: () => void;
 	scorecard: Scorecard | null;
 	/** Show the reference material a technical reader wants. The Information grid
-	 *  (developer, category, version, licence, links) is NOT gated by it — that is
+	 *  (developer, category, version, licence, links) is NOT gated by it, that is
 	 *  exactly what a non-technical buyer scans. */
 	showTechnical: boolean;
 }) {
@@ -134,7 +134,7 @@ export function AppDetailAside({
 	const showPrompts = detailPrompts.length > 0;
 	const showCapabilities = detailCapabilities.length > 0;
 	// The Trust card's only control jumps to the Health tab, which is itself hidden
-	// at the same level — so gating them together is what stops Simple offering a
+	// at the same level, so gating them together is what stops Simple offering a
 	// click that goes nowhere.
 	const showTrust = Boolean(scorecard) && showTechnical;
 	const hasInfo = appInfoRows({ detail, entry }).length > 0;
@@ -233,7 +233,7 @@ function runnableKindIcon(kind: string): typeof Package01Icon {
 	return RUNNABLE_KIND_ICONS.get(kind) ?? Package01Icon;
 }
 
-/** Exported for unit tests — see the note on {@link isCompanionApp}. */
+/** Exported for unit tests, see the note on {@link isCompanionApp}. */
 export function runnableKindLabel(kind: string): string {
 	return (
 		RUNNABLE_KIND_LABELS.get(kind) ??
@@ -242,7 +242,7 @@ export function runnableKindLabel(kind: string): string {
 }
 
 /** "What's included": a read-only list of the bundled runnables a full app ships
- *  (desktop-only — `detail.runnables` is absent on the web read-only host, so the
+ *  (desktop-only, `detail.runnables` is absent on the web read-only host, so the
  *  section renders nothing there). Informational rows, not functional toggles. */
 export function AppIncludedSection({
 	runnables,
@@ -278,7 +278,7 @@ export function AppIncludedSection({
 						    listing is one, so the badge repeated on every row of every
 						    listing and distinguished nothing; the row's own glyph already
 						    carries the kind. Deleting the map entry would not have done it
-						    — `runnableKindLabel` falls back to a capitalized raw kind and
+						    `runnableKindLabel` falls back to a capitalized raw kind and
 						    would still have printed "Companion". */}
 						{runnable.kind === "companion" ? null : (
 							<Badge className="shrink-0" variant="secondary">

@@ -1,4 +1,4 @@
-//! Ryu Gateway firewall **scanning core** — the pure regex detection engine.
+//! Ryu Gateway firewall **scanning core**, the pure regex detection engine.
 //!
 //! Extracted from `apps/gateway/src/firewall/mod.rs` (decomposition: gateway
 //! stage scanner). This crate holds everything with **no dependency on the
@@ -9,9 +9,9 @@
 //! `FirewallMatch` scan types. The command-injection scanner lives in
 //! [`cmdscan`].
 //!
-//! The wiring that consumes this engine — `FirewallScanner` (which holds
+//! The wiring that consumes this engine, `FirewallScanner` (which holds
 //! `FirewallConfig`, dragging in the alert/inspector/evaluator config cascade),
-//! the `FirewallBackend` trait impl, and the `FirewallRegistry` — stays in
+//! the `FirewallBackend` trait impl, and the `FirewallRegistry`, stays in
 //! `apps/gateway/src/firewall/`. This is the same "engine moves, wiring stays"
 //! cut the extracted core crates use.
 
@@ -58,10 +58,10 @@ pub enum DetectionKind {
     Bias,
     /// Code-injection payloads (eval/exec/system/subprocess/rm -rf/`<script>`/SQLi).
     CodeInjection,
-    /// Explicit imagery — a label only; image judging is not regex-based and is
+    /// Explicit imagery: a label only; image judging is not regex-based and is
     /// not enforced this phase (see the multimodal hook).
     ExplicitImage,
-    /// Sensitive/graphic imagery — a label only (see `ExplicitImage`).
+    /// Sensitive/graphic imagery: a label only (see `ExplicitImage`).
     SensitiveImage,
     /// A hazard code from a classifier backend (spec 02.6.1 T2), carrying the
     /// shared taxonomy id such as `hazard.S9`.

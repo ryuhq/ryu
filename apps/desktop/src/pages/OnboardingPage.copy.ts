@@ -3,10 +3,11 @@ import type { LiteralMessage } from "@ryu/i18n/react";
 import type { NodeOnboardingSnapshot } from "@/src/lib/api/onboarding-profile.ts";
 import type { DesktopOnboardingPhase } from "@/src/lib/desktop-onboarding-state.ts";
 
-// The 'personalize-agent', 'first-project', 'agents', 'features', 'mic', 'theme', 'preferences',
+// The 'personalize-agent', 'first-project', 'features', 'mic', 'theme', 'preferences',
 // 'guidance', 'notifications', and 'privacy' phases are interactive: the user customizes the
-// default agent, picks optional agents, optionally enables the microphone, sets
-// the look, tunes general settings, and reviews the final onboarding screens.
+// default agent, optionally enables the microphone, sets the look, tunes general
+// settings, and reviews the final onboarding screens. Onboarding asks nothing
+// about other agents: a bot's provider is chosen, and added, in the bot editor.
 // Every other phase auto-advances.
 export type Phase = DesktopOnboardingPhase;
 
@@ -17,7 +18,6 @@ export const PHASE_TITLES = new Map<Phase, string>([
 	["connect", "Connect the place where work runs"],
 	["personalize-agent", "Personalize your default agent"],
 	["first-project", "Create your first project"],
-	["agents", "Choose what you want to run"],
 	["skills", "Choose your recommended skills"],
 	["node-setup", "Set up this node"],
 	["local-default", "Choose your local starting point"],
@@ -53,7 +53,6 @@ export const PHASE_SUBTITLES = new Map<Phase, string>([
 		"first-project",
 		"Projects keep a goal, its context and the bots working on it in one place",
 	],
-	["agents", "Start with one capability; add more when a workflow needs it"],
 	[
 		"skills",
 		"Choose the optional skill collections this node should install; Ryu's built-in skills stay available",
@@ -102,7 +101,7 @@ export interface OnboardingPageProps {
 }
 
 // The auto-advancing phases (`installing`/`finishing`) can sit for a
-// long time — `waitForLocalStack` polls the bundled inference install for up to
+// long time: `waitForLocalStack` polls the bundled inference install for up to
 // 30 minutes. A single frozen line reads as "nothing is happening", so on those
 // phases we cycle the header line to make the wait feel alive.
 export const ROTATING_SUBTITLES = new Map<Phase, string[]>([
@@ -126,7 +125,6 @@ export const ROTATING_SUBTITLES = new Map<Phase, string[]>([
 	[
 		"finishing",
 		[
-			"Adding your agents",
 			"Applying your preferences",
 			"Finishing up",
 			"Rolling out the welcome mat",

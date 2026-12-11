@@ -19,19 +19,19 @@ const badgeVariants = cva(
 			radius: { default: "", pill: "rounded-full" },
 			typography: {
 				default: "",
-				numeric: "font-mono tabular-nums",
+				numeric: "tabular-nums",
 				code: "font-mono text-xs",
 				price: "font-heading tabular-nums",
 				normal: "font-normal",
 				tabular: "tabular-nums",
 				caption: "type-caption",
-				micro: "type-micro",
-				"code-micro": "type-micro font-mono",
+				micro: "type-caption",
+				"code-micro": "type-caption font-mono",
 			},
 			size: {
 				default: "",
-				compact: "type-compact",
-				"download-label": "type-compact h-4 px-1.5 leading-none",
+				compact: "type-caption",
+				"download-label": "type-caption h-4 px-1.5 leading-none",
 			},
 			spacing: { default: "", relaxed: "gap-1.5" },
 			trailingAction: { true: "pe-1" },
@@ -75,19 +75,19 @@ const badgeVariants = cva(
 			},
 			appearance: {
 				"challenge-status-live":
-					"type-compact border border-primary/30 bg-primary/10 font-mono text-primary uppercase tracking-[0.1em]",
+					"type-caption border border-primary/30 bg-primary/10 font-medium text-primary",
 				"challenge-status-inactive":
-					"type-compact border border-border bg-transparent font-mono text-muted-foreground uppercase tracking-[0.1em]",
+					"type-caption border border-border bg-transparent font-medium text-muted-foreground",
 				"challenge-muted": "border-border bg-transparent text-muted-foreground",
 				"challenge-warning":
 					"border-warning/30 bg-warning/10 text-status-warning",
 				"challenge-active": "border-primary/30 bg-primary/10 text-primary",
-				"agent-count": "type-compact px-1 py-0",
-				"catalog-label": "type-compact px-1.5 py-0",
+				"agent-count": "type-caption px-1 py-0",
+				"catalog-label": "type-caption px-1.5 py-0",
 				"ryu-reviewed-card":
-					"type-compact inline-flex shrink-0 items-center gap-1 border-status-success/25 bg-status-success/10 px-1.5 py-0 text-status-success",
+					"type-caption inline-flex shrink-0 items-center gap-1 border-status-success/25 bg-status-success/10 px-1.5 py-0 text-status-success",
 				"ryu-reviewed-hero":
-					"type-compact inline-flex shrink-0 items-center gap-1 border-white/30 bg-white/10 px-1.5 py-0 text-white",
+					"type-caption inline-flex shrink-0 items-center gap-1 border-white/30 bg-white/10 px-1.5 py-0 text-white",
 				default: "",
 				"exchange-hero":
 					"border-background/15 bg-background/10 text-background",

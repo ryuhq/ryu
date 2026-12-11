@@ -1,9 +1,9 @@
 // The **desktop renderer** for the declarative view tier (the Raycast model on
-// Ryu's contribution registry). A companion app returns a `ViewSpec` — pure DATA
-// tagged by a `view` kind — and this component maps it to real `@ryu/ui` components.
+// Ryu's contribution registry). A companion app returns a `ViewSpec`, pure DATA
+// tagged by a `view` kind, and this component maps it to real `@ryu/ui` components.
 // The app writes the spec ONCE; the desktop renders it full-size here, the island
 // renders the SAME spec compact (`@ryu/blocks/island/declarative-view`). No bundle,
-// no theme bridge, no way to make it ugly — the host owns the components.
+// no theme bridge, no way to make it ugly, the host owns the components.
 //
 // Actions are LIVE: every action surface threads `onAction(action, ctx)` where the
 // ctx carries collected form `values` and the selected/owning `item` (the raw source
@@ -251,7 +251,7 @@ export function DeclarativeView({
 	}
 }
 
-/** A storybook-style harness rendering the shared `hello list-detail` example — the
+/** A storybook-style harness rendering the shared `hello list-detail` example, the
  *  desktop half of the "one spec, two renderers" proof. Reachable at the
  *  `/dev/declarative-view` route (registered in `usePluginContributionRoutes`). */
 export function HelloDeclarativeViewHarness() {

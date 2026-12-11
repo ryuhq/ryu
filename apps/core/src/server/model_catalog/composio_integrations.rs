@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `GET /api/integrations?q=&cursor=&limit=` — the merged Integrations Store
+/// `GET /api/integrations?q=&cursor=&limit=`: the merged Integrations Store
 /// directory (integrations.sh + the user's Composio toolkits + Ryu's and
 /// Treg's tool catalog platforms),
 /// deduped by brand slug, sorted by popularity then name, offset-cursor paginated.
@@ -76,7 +76,7 @@ pub(in crate::server) async fn integrations_list(
     )
 }
 
-/// `GET /api/integrations/:id` — one merged Integrations brand by slug.
+/// `GET /api/integrations/:id`: one merged Integrations brand by slug.
 #[utoipa::path(
     get,
     path = "/api/integrations/{id}",
@@ -138,7 +138,7 @@ pub(in crate::server) async fn integrations_get(
     }
 }
 
-/// `GET /api/composio/actions?toolkit=&q=&limit=` — list a toolkit's actions.
+/// `GET /api/composio/actions?toolkit=&q=&limit=`: list a toolkit's actions.
 #[utoipa::path(
     get,
     path = "/api/composio/actions",
@@ -197,7 +197,7 @@ pub(in crate::server) async fn composio_actions(
     }
 }
 
-/// `GET /api/composio/triggers?toolkit=` — list a toolkit's trigger types.
+/// `GET /api/composio/triggers?toolkit=`: list a toolkit's trigger types.
 #[utoipa::path(
     get,
     path = "/api/composio/triggers",
@@ -246,7 +246,7 @@ pub(in crate::server) async fn composio_triggers(
     }
 }
 
-/// `GET /api/composio/connections?toolkit=` — list the user's connected accounts,
+/// `GET /api/composio/connections?toolkit=`: list the user's connected accounts,
 /// optionally filtered to one toolkit (for the Connections tab's connected state).
 #[utoipa::path(
     get,

@@ -75,7 +75,7 @@ impl PassthroughBackend for BuiltinPassthrough {
 /// Id-keyed registry over [`PassthroughBackend`] implementations with a live-swap
 /// discipline, matching [`crate::budget::BudgetRegistry`] in shape but yielding an
 /// `Arc<dyn PassthroughBackend>` (not a borrowing closure) so the active backend
-/// survives the streamed `.await` — the same discipline the async smart router
+/// survives the streamed `.await`, the same discipline the async smart router
 /// uses. The built-in [`BuiltinPassthrough`] is registered under
 /// [`PassthroughRegistry::BUILTIN`] and active by default.
 pub(crate) struct PassthroughRegistry {

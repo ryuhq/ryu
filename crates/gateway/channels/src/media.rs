@@ -2,9 +2,9 @@
 //!
 //! Channels were text-only in both directions: a voice note arrived as an
 //! `InboundMessage` with empty text and was dropped, and a reply was always a
-//! string. Ryu already owns both halves of the fix — `POST /api/voice/transcribe`
+//! string. Ryu already owns both halves of the fix, `POST /api/voice/transcribe`
 //! (multipart `file`, returns `{text, segments}`) and `POST /api/voice/speak`
-//! (JSON `{text}`, returns `audio/wav`) — so this module is glue, not new
+//! (JSON `{text}`, returns `audio/wav`), so this module is glue, not new
 //! capability: download what the platform gave us, transcribe it, and optionally
 //! synthesize the reply back.
 //!
@@ -13,9 +13,9 @@
 //! Core's TTS returns **WAV**, and the messaging platforms disagree about what a
 //! "voice message" may contain:
 //!
-//! - Telegram `sendVoice` accepts only OGG/OPUS, MP3 or M4A — *not* WAV. WAV must
+//! - Telegram `sendVoice` accepts only OGG/OPUS, MP3 or M4A, *not* WAV. WAV must
 //!   go through `sendAudio` (a music-style attachment) instead.
-//! - WhatsApp Cloud API audio accepts ogg/opus, mpeg, mp4, amr, aac — again not WAV.
+//! - WhatsApp Cloud API audio accepts ogg/opus, mpeg, mp4, amr, aac, again not WAV.
 //! - Discord and BlueBubbles accept an arbitrary file.
 //!
 //! Rather than pull in an encoder, [`VoiceReply::delivery`] states per platform
@@ -42,7 +42,7 @@ const MEDIA_TIMEOUT: Duration = Duration::from_secs(120);
 pub enum AttachmentKind {
     /// A voice note / push-to-talk recording. Transcribed to text.
     Voice,
-    /// A music or audio file. Also transcribed — the user usually wants it read.
+    /// A music or audio file. Also transcribed, the user usually wants it read.
     Audio,
     Image,
     Video,
@@ -222,7 +222,7 @@ pub async fn speak(http: &reqwest::Client, core_url: &str, text: &str) -> anyhow
 pub enum VoiceDelivery {
     /// Send as a true voice note (waveform bubble).
     VoiceNote,
-    /// Send as an audio file attachment — playable, but not a voice bubble. Used
+    /// Send as an audio file attachment, playable, but not a voice bubble. Used
     /// where the platform's voice-note endpoint rejects WAV.
     AudioFile,
     /// The platform cannot carry this audio; send the text reply instead.
@@ -232,7 +232,7 @@ pub enum VoiceDelivery {
 /// When the bot should answer with speech as well as text.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum VoiceReplyMode {
-    /// Never synthesize. The default — TTS costs time and most chats want text.
+    /// Never synthesize. The default, TTS costs time and most chats want text.
     #[default]
     Never,
     /// Speak only when the user's own message was a voice note. The natural

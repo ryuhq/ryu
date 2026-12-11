@@ -235,7 +235,7 @@ export function getAgentChatNodes({
 				goalCompletion={goalCompletion}
 				hasOlderMessages={hasOlderMessages}
 				// Declared and destructured since the prop was introduced, but never
-				// actually handed to the transcript — so a surface that set it got
+				// actually handed to the transcript, so a surface that set it got
 				// nothing on screen. It renders as a `Marker` after the last message
 				// (see MessageListProps.historyNotice).
 				historyNotice={historyNotice}

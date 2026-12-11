@@ -309,6 +309,29 @@ impl McpRegistry {
         feedback_tool::dispatch(tool, arguments).await
     }
 
+    // Built-in shopping shortlist: a client-rendered card (no-op in Core). The
+    // user opens the store and pays there; nothing is fetched or bought here.
+    pub(super) async fn dispatch_shopping_tool(
+        &self,
+        call: Dispatch<'_>,
+        server: &str,
+        tool: &str,
+    ) -> Result<Value> {
+        let Dispatch {
+            tool_id,
+            arguments,
+            allowlist,
+            ..
+        } = call;
+        if let Some(list) = allowlist {
+            let candidate = RegistryTool::candidate(tool_id, server, tool);
+            if !tool_allowed(&candidate, list) {
+                return Err(anyhow!("tool '{tool_id}' is not in this agent's allowlist"));
+            }
+        }
+        shopping_tool::dispatch(tool, arguments).await
+    }
+
     // Built-in suggested next task: a client-rendered card (no-op in Core).
     // The task only runs when the user clicks Start, as an ordinary new chat.
     pub(super) async fn dispatch_tasks_tool(

@@ -184,7 +184,7 @@ fn transcription_and_segment_defaults_are_empty() {
     assert_eq!(s.start_ms, 0);
     assert_eq!(s.end_ms, 0);
     assert!(s.text.is_empty());
-    // Clone/Debug are derived — exercise them so they count.
+    // Clone/Debug are derived: exercise them so they count.
     let _ = format!("{:?}", t.clone());
     let _ = format!("{:?}", s.clone());
 }

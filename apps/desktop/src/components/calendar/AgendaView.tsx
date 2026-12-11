@@ -175,11 +175,11 @@ function StatusPageOverview({
 	const status = statusForEvents(events);
 
 	return (
-		<section className="flex flex-col gap-3 border-b pb-4">
+		<section className="flex flex-col gap-3 rounded-xl bg-muted/40 p-4">
 			<div className="flex flex-wrap items-start justify-between gap-3">
 				<div className="min-w-0">
 					<div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-						<h3 className="font-semibold text-sm">All scheduled jobs</h3>
+						<h3 className="font-medium text-sm">All routines</h3>
 						<StatusPill status={status} />
 					</div>
 					<p className="text-muted-foreground text-xs">
@@ -197,7 +197,7 @@ function StatusPageOverview({
 				<RunStatusTimelineLegend />
 			</div>
 			<RunStatusTimeline
-				ariaLabel={tl("All scheduled job status for {date}", {
+				ariaLabel={tl("All routine status for {date}", {
 					date: formatCalendarDate(day, "longDate", locale),
 				})}
 				endAt={dayEnd.getTime()}
@@ -206,13 +206,13 @@ function StatusPageOverview({
 				showScale
 				startAt={dayStart.getTime()}
 			/>
-			<div className="flex items-baseline justify-between gap-3 border-t pt-3">
-				<h3 className="font-semibold text-sm">Jobs</h3>
+			<div className="flex items-baseline justify-between gap-3 pt-3">
+				<h3 className="font-medium text-sm">Jobs</h3>
 				<span className="text-muted-foreground text-xs tabular-nums">
 					{tl("{jobCount} tracked", { jobCount: jobs.length })}
 				</span>
 			</div>
-			<div className="divide-y divide-border" role="list">
+			<div className="flex flex-col" role="list">
 				{jobs.map((job, index) => (
 					<JobStatusRow
 						day={day}
@@ -304,7 +304,7 @@ export function AgendaView({
 				/>
 				{populated.map(({ day, events }) => (
 					<section className="flex flex-col gap-2" key={civilDayKey(day)}>
-						<div className="flex items-baseline gap-2 border-b pb-1.5">
+						<div className="flex items-baseline gap-2 px-2 pb-0.5">
 							<span
 								className={cn(
 									"font-medium text-sm",
@@ -325,7 +325,7 @@ export function AgendaView({
 						{civilDayKey(day) === civilDayKey(overviewDay) ? null : (
 							<DayRunTimeline day={day} events={events} showScale={false} />
 						)}
-						<div className="flex flex-col gap-2">
+						<div className="flex flex-col gap-0.5 rounded-xl bg-muted/40 p-1">
 							{events.map((event) => (
 								<EventRow event={event} key={event.id} />
 							))}

@@ -6,8 +6,8 @@
 // context under a named permission preset. The endpoint streams SSE progress:
 //   - `started`  : a delegate was admitted past the concurrency gate
 //   - `finished` : a delegate completed (success or failure in `result`)
-//   - `done`     : terminal — the ordered result array for the whole fan-out
-//   - `error`    : terminal — validation/transport failure before/while running
+//   - `done`     : terminal, the ordered result array for the whole fan-out
+//   - `error`    : terminal, validation/transport failure before/while running
 //
 // Per the Core-vs-Gateway rule this is a Core feature (it decides *what runs*).
 // This module owns the request shape, SSE parsing, and event typing so the page

@@ -1,6 +1,6 @@
 //! The kernel capability table.
 
-/// One **kernel capability** — a host primitive Core itself implements, invoked over
+/// One **kernel capability**: a host primitive Core itself implements, invoked over
 /// the SAME `POST /api/host/capability/<cap>` seam an app-provided capability uses.
 ///
 /// # Why these are not `provides` entries
@@ -15,15 +15,15 @@
 /// Symmetrically, a sidecar must **not** name one in `requires.capabilities`: that
 /// field lowers to a concrete app-id graph edge ([`crate::plugins::binding::lower_manifests`])
 /// and an unbindable entry fails enable with `Unprovided`. A sidecar declares what it
-/// needs through its `sidecars[].host_api.grants` instead — the same declaration
+/// needs through its `sidecars[].host_api.grants` instead, the same declaration
 /// `/api/host/model/complete` and `/api/host/rpc` already read.
 pub(super) struct KernelCapability {
     /// The capability name the sidecar POSTs to (`/api/host/capability/<cap>`).
-    /// Named for the **host primitive**, never for the calling app — that is the
+    /// Named for the **host primitive**, never for the calling app, that is the
     /// whole point of retiring the per-app `/api/host/<app>/*` rows.
     pub(super) cap: &'static str,
     /// The grant the caller must hold: DECLARED in its `sidecars[].host_api.grants`
-    /// **and** Gateway-approved (the [`authorize_host_call`] intersection — never the
+    /// **and** Gateway-approved (the [`authorize_host_call`] intersection, never the
     /// manifest claim alone).
     ///
     /// `None` means "no reviewed grant is required for this row", NOT "unguarded".
@@ -48,7 +48,7 @@ pub(super) struct KernelCapability {
     pub(super) grant: Option<&'static str>,
 }
 
-/// The kernel-capability table — the Core-implemented half of the broker.
+/// The kernel-capability table: the Core-implemented half of the broker.
 ///
 /// Every row here replaces one retired `/api/host/<app>/*` route. The handlers live
 /// beside the kernel code they expose (`server::app_*`, `recipes_host`), and some
@@ -220,13 +220,13 @@ pub(super) const KERNEL_CAPABILITIES: &[KernelCapability] = &[
     // sidecar can reach neither on its own. Body `{ agent_ids: [] }` →
     // `{ running, usage: [{ agent_id, used_percent }] }`.
     //
-    // Counts, never contents — see the handler for why that distinction is what
+    // Counts, never contents: see the handler for why that distinction is what
     // makes this safe without a per-user caller identity to ACL-filter by.
     KernelCapability {
         cap: "node.readings",
         grant: Some(crate::server::host_chat::GRANT_NODE_READINGS),
     },
-    // Ghost capture/replay — the live native-desktop engine. Replay needs the shared
+    // Ghost capture/replay: the live native-desktop engine. Replay needs the shared
     // MCP registry; the recording session holds a dedicated recorder subprocess
     // (`McpSession`) in Core's process-global slot ACROSS separate HTTP calls, which
     // is precisely why it cannot live in a stateless sidecar. All four share
@@ -256,7 +256,7 @@ pub(super) const KERNEL_CAPABILITIES: &[KernelCapability] = &[
     // could be. `may_emit_event` requires the authenticated caller to be the plugin
     // the event id is namespaced to AND to have declared that exact event in its own
     // manifest, so the widest possible abuse of a stolen grant is "an app emits its
-    // own events" — which is the entire intended use. A coarse grant would only
+    // own events", which is the entire intended use. A coarse grant would only
     // blur that, since holding it could never let an app emit someone else's event
     // and lacking it would break the app's only way to emit its own.
     KernelCapability {

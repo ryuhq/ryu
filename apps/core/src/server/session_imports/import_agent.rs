@@ -245,7 +245,7 @@ pub(in crate::server) async fn import_agent_thread_inner(
     let conversation_id = format!("conv_{}", uuid::Uuid::new_v4());
     // Per-resource ACL: import is a conversation-CREATION site like `chat_stream`
     // and `fork`, so it must stamp tenancy too. Without this the imported thread is
-    // untenanted, which `resource_access` denies to EVERYONE on an org-bound node —
+    // untenanted, which `resource_access` denies to EVERYONE on an org-bound node,
     // the importer would 403 out of the thread they just imported. No-op on a
     // personal node (see `caller_tenancy`).
     let generation = match state
@@ -283,7 +283,7 @@ pub(in crate::server) async fn import_agent_thread_inner(
                 tenancy.clone(),
                 // When the turn actually happened, per the agent's own transcript.
                 // `None` for a line that carried no parseable timestamp, which falls
-                // back to now — the old behaviour, but now only for the messages
+                // back to now, the old behaviour, but now only for the messages
                 // that genuinely have no recorded time rather than for all of them.
                 msg.created_at,
             )
@@ -294,7 +294,7 @@ pub(in crate::server) async fn import_agent_thread_inner(
     }
     // Group the imported conversation under the workspace folder the thread ran
     // in (Claude Code / Codex both record a `cwd`), plus its git branch. Without
-    // this the chat lands loose in "Chats" instead of nested under its project —
+    // this the chat lands loose in "Chats" instead of nested under its project,
     // the sidebar buckets conversations by `folder_path`, so stamping it here is
     // what makes an imported (or auto-imported) thread appear in the right folder.
     if imported.thread.cwd.is_some() || imported.thread.git_branch.is_some() {
@@ -323,7 +323,7 @@ pub(in crate::server) async fn import_agent_thread_inner(
         return json_error(StatusCode::INTERNAL_SERVER_ERROR, e.to_string());
     }
     // Preserve the title even though append_message derives one from the first
-    // user turn — a native summary is a better title when present. set_title
+    // user turn, a native summary is a better title when present. set_title
     // marks it custom so the background auto-namer never clobbers it.
     if let Err(e) = state
         .conversations

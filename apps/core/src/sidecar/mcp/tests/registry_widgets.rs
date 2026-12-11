@@ -29,8 +29,8 @@ fn widget_manifest(id: &str, tool_id: &str, grants: &[&str]) -> PluginManifest {
 /// real in-process app tool until 1af518d8 retired the eight inline-chat
 /// widget-apps; Core has had no in-process widget producer since, so the
 /// tests seed one. It stands in for the ONE producer that is still live in
-/// production — an external MCP server whose `tools/list` `_meta` carries
-/// `ryu/outputTemplate` — which is exactly the case the `widget:render` gate
+/// production, an external MCP server whose `tools/list` `_meta` carries
+/// `ryu/outputTemplate`, which is exactly the case the `widget:render` gate
 /// exists to govern.
 const WIDGET_FIXTURE_SERVER: &str = "checklist";
 const WIDGET_FIXTURE_TOOL: &str = "render";
@@ -83,7 +83,7 @@ async fn registry_with_governance(
 #[tokio::test]
 async fn builtin_widget_promotes_via_unified_manifest_path() {
     // A synthetic plugin record whose manifest holds widget:render + a
-    // contributes.widgets entry: the unified resolver promotes it —
+    // contributes.widgets entry: the unified resolver promotes it,
     // contributes.widgets is the source of record (generic host machinery).
     let manifest = widget_manifest("checklist", "checklist.render", &[WIDGET_RENDER_GRANT]);
     let reg = registry_with_governance(manifest, "checklist", true).await;
@@ -238,7 +238,7 @@ async fn recorded_mcp_server_undeclared_widget_fails_closed() {
     // Fix 2 / goal (c): an ENABLED synth MCP-server record owns the tool's
     // server namespace but its contributes.widgets is EMPTY (the state every
     // freshly catalog-installed third-party server is in). Even though the
-    // tool advertises a widget binding, promotion must fail CLOSED — no
+    // tool advertises a widget binding, promotion must fail CLOSED, no
     // per-widget consent ⇒ no auto-promotion of sandboxed HTML.
     let manifest = synth_mcp_manifest("checklist", None);
     let reg = registry_with_governance(manifest, "checklist", true).await;

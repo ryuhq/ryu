@@ -1,13 +1,13 @@
-//! Dictation kernel switch — the process-global on/off flag owned by the
+//! Dictation kernel switch: the process-global on/off flag owned by the
 //! built-in **Dictation** plugin.
 //!
 //! The capture → STT → insert pipeline lives in the Island companion (the OS
 //! surface). What stays here is the tiny kernel coupling: the process-global
 //! "dictation is on" flag. Installing/enabling the Dictation plugin is the
-//! *single* switch — Core seeds [`set_enabled`] from the plugin's persisted
+//! *single* switch, Core seeds [`set_enabled`] from the plugin's persisted
 //! state at boot (`main.rs`) and flips it live from the plugin enable/disable
 //! path (`apply_policy`'s `dictation` arm). There is no separate settings master
-//! toggle — the plugin **is** the switch.
+//! toggle, the plugin **is** the switch.
 //!
 //! Enabling also syncs the `dictation` preference blob's `enabled` field so the
 //! Island companion's existing preference subscription rebinds shortcuts live.
@@ -27,7 +27,7 @@ pub const DICTATION_PREF_KEY: &str = "dictation";
 static ENABLED: AtomicBool = AtomicBool::new(false);
 
 /// Set the dictation enabled flag. Called from boot seeding and the plugin
-/// enable/disable path — never inline in a request handler.
+/// enable/disable path, never inline in a request handler.
 pub fn set_enabled(on: bool) {
     ENABLED.store(on, Ordering::Relaxed);
 }

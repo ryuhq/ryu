@@ -221,7 +221,7 @@ export function NavUser(props: NavUserProps) {
 	const resetDate = formatDate(
 		orgBillingStatus?.subscription?.currentPeriodEnd
 	);
-	// Usage-remaining (credits + reset date) is a subscription concept — only
+	// Usage-remaining (credits + reset date) is a subscription concept, only
 	// surface it for users who actually have a subscription.
 	const hasSubscription = Boolean(
 		organization && orgBillingStatus?.subscription

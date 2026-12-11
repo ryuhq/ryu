@@ -51,7 +51,7 @@ function ComboboxTrigger({
 			className={cn(
 				"min-w-0 [&_svg:not([class*='size-'])]:size-4",
 				purpose === "timezone-select" &&
-					"flex h-8 items-center justify-between gap-1.5 whitespace-nowrap rounded-3xl border border-transparent bg-input/50 px-3 text-sm outline-none transition-[color,box-shadow,background-color] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+					"flex h-8 items-center justify-between gap-1.5 whitespace-nowrap rounded-lg border border-transparent bg-input/50 px-3 text-sm outline-none transition-[color,box-shadow,background-color] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
 				className
 			)}
 			data-slot="combobox-trigger"
@@ -63,7 +63,6 @@ function ComboboxTrigger({
 			<HugeiconsIcon
 				className="pointer-events-none size-4 text-muted-foreground"
 				icon={ArrowDown01Icon}
-				strokeWidth={2}
 			/>
 		</ComboboxPrimitive.Trigger>
 	);
@@ -79,11 +78,7 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
 			render={<InputGroupButton size="icon-xs" variant="ghost" />}
 			{...props}
 		>
-			<HugeiconsIcon
-				className="pointer-events-none"
-				icon={Cancel01Icon}
-				strokeWidth={2}
-			/>
+			<HugeiconsIcon className="pointer-events-none" icon={Cancel01Icon} />
 		</ComboboxPrimitive.Clear>
 	);
 }
@@ -207,11 +202,7 @@ function ComboboxItem({
 					<span className="pointer-events-none absolute end-2 flex size-4 items-center justify-center" />
 				}
 			>
-				<HugeiconsIcon
-					className="pointer-events-none"
-					icon={Tick02Icon}
-					strokeWidth={2}
-				/>
+				<HugeiconsIcon className="pointer-events-none" icon={Tick02Icon} />
 			</ComboboxPrimitive.ItemIndicator>
 		</ComboboxPrimitive.Item>
 	);
@@ -291,7 +282,7 @@ function ComboboxChips({
 	return (
 		<ComboboxPrimitive.Chips
 			className={cn(
-				"flex min-h-9 flex-wrap items-center gap-1.5 rounded-3xl border border-transparent bg-input/50 bg-clip-padding px-3 py-1.5 text-sm transition-[color,box-shadow,background-color] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring has-aria-invalid:border-destructive has-data-[slot=combobox-chip]:px-1.5 has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40",
+				"flex min-h-9 flex-wrap items-center gap-1.5 rounded-lg border border-transparent bg-input/50 bg-clip-padding px-3 py-1.5 text-sm transition-[color,box-shadow,background-color] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring has-aria-invalid:border-destructive has-data-[slot=combobox-chip]:px-1.5 has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40",
 				className
 			)}
 			data-slot="combobox-chips"
@@ -326,11 +317,7 @@ function ComboboxChip({
 					data-slot="combobox-chip-remove"
 					render={<Button size="icon-xs" variant="ghost" />}
 				>
-					<HugeiconsIcon
-						className="pointer-events-none"
-						icon={Cancel01Icon}
-						strokeWidth={2}
-					/>
+					<HugeiconsIcon className="pointer-events-none" icon={Cancel01Icon} />
 				</ComboboxPrimitive.ChipRemove>
 			)}
 		</ComboboxPrimitive.Chip>

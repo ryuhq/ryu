@@ -63,13 +63,13 @@ export interface ComposerSlot {
 	mentionItems: MentionItem[];
 	onComposerMenuSelect: (item: ComposerMenuItem) => void;
 	/**
-	 * The universal picker body (Ryu (providers nested) · External Agents) — pass
+	 * The universal picker body (Ryu (providers nested) · External Agents), pass
 	 * to `EmptyStateHeader`'s `renderBody` so its logo opens the identical grouped
 	 * dropdown as the composer's settings trigger.
 	 */
 	renderBody: (close: () => void) => ReactNode;
 	/**
-	 * The composed Agent · Model · Thinking sections — the SAME ones inside the
+	 * The composed Agent · Model · Thinking sections, the SAME ones inside the
 	 * composer's settings menu.
 	 *
 	 * This is the FULL list, including contributed app pickers. It is what the
@@ -92,7 +92,7 @@ export interface ComposerSlot {
 	 */
 	takeImages: () => ComposerSendFile[] | undefined;
 	/**
-	 * {@link sections} narrowed to what a settings trigger should spell out — the
+	 * {@link sections} narrowed to what a settings trigger should spell out, the
 	 * contributed pickers are dropped, so an empty-state logo summarises exactly
 	 * what the composer's own trigger does instead of listing one extra segment per
 	 * installed app.
@@ -105,7 +105,7 @@ export interface ComposerSlot {
 /**
  * The agent/model selection a composer drives. `BuilderRuntime` satisfies it, and
  * so does any surface that owns those agent/model bindings itself (the launchpad keeps
- * its pick in localStorage, not in a builder runtime) — the slot never needed the
+ * its pick in localStorage, not in a builder runtime), the slot never needed the
  * rest of a runtime, and demanding one is what pushed the launchpad into
  * hand-rolling its own bar.
  */
@@ -130,7 +130,7 @@ export interface ComposerSlotOptions {
 	conversationId?: string;
 	/**
 	 * Temporary-chat toggle for the "+" dropdown. Only a new-chat surface
-	 * can offer it — an existing thread can't retroactively become unsaved — so it's
+	 * can offer it (an existing thread can't retroactively become unsaved) so it's
 	 * opt-in per surface, not derived here.
 	 */
 	ghost?: GhostControls;
@@ -152,7 +152,7 @@ export interface ComposerSlotOptions {
 	 * Text-to-image generation. When provided, the composer's toolbar gains an
 	 * image button (the SAME one ChatPage wires) that takes the composer text as
 	 * the prompt, generates via Core's `/api/images/generate`, and clears the
-	 * draft — the host surfaces the result inline. Omit to hide the button (e.g.
+	 * draft, the host surfaces the result inline. Omit to hide the button (e.g.
 	 * builder panes, where free-form image-gen doesn't belong). Mirrors `voice`:
 	 * the draft text is owned by the InputBar, so the host receives only the prompt.
 	 */

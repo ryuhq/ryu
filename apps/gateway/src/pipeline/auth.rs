@@ -27,7 +27,7 @@ pub struct AuthInputs<'a> {
     /// fallback `x-ryu-composio-actions`).
     pub tool_actions: Option<String>,
     /// True only when the new `x-ryu-tools` header was literally present (#475).
-    /// The trigger for the unified tool loop — distinct from `tool_actions`,
+    /// The trigger for the unified tool loop, distinct from `tool_actions`,
     /// which folds in the legacy `x-ryu-composio-actions` fallback.
     pub tools_header_present: bool,
     /// JSON-encoded, turn-scoped capability suggestion IDs from Core.
@@ -60,7 +60,7 @@ pub struct AuthInputs<'a> {
     /// Per-request prompt-cache TTL, from `x-ryu-prompt-cache-ttl`.
     pub prompt_cache_ttl: Option<String>,
     /// The node's raw routing preferences, from `x-ryu-node-routing`. Already
-    /// parsed (an unparseable header is `None` — ignore, never reject) but NOT
+    /// parsed (an unparseable header is `None`, ignore, never reject) but NOT
     /// yet clamped; see [`RequestContext::node_routing`].
     pub node_routing: Option<node_routing::NodeRoutingPrefs>,
     /// The caller's Better Auth JWT forwarded by Core, from `x-ryu-user-jwt`.

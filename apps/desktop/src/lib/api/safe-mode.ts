@@ -1,7 +1,7 @@
 import { gatewayJsonValueSchema } from "./gateway-json-contracts.ts";
 // apps/desktop/src/lib/api/safe-mode.ts
 //
-// Typed client for Core's Safe Mode switch — the OS-style "boot with the whole
+// Typed client for Core's Safe Mode switch, the OS-style "boot with the whole
 // extension layer off" mode. While it is active Core masks every non-kernel
 // app/plugin off, skips the SKILL.md injection block, merges no user MCP servers,
 // and never spawns the scheduler; chat, agents, auth, updates and settings stay.
@@ -10,7 +10,7 @@ import { gatewayJsonValueSchema } from "./gateway-json-contracts.ts";
 //
 //   - `enabled` is the EFFECTIVE state, `preferenceEnabled` is what is stored.
 //     They disagree on a node forced on by `RYU_SAFE_MODE`, where `userClearable`
-//     is false — bind the switch to the effective flag and you render a control
+//     is false, bind the switch to the effective flag and you render a control
 //     the user cannot move.
 //   - the write applies on the NEXT boot (`restartRequired` is always true).
 //     Applying live would leave every sidecar, MCP child and scheduler loop that
@@ -31,7 +31,7 @@ import {
 /** Which of the three resolution tiers turned Safe Mode on. */
 export type SafeModeSource = "off" | "env" | "sentinel" | "preference";
 
-/** What Safe Mode is currently holding back — the numbers that make it a diagnostic. */
+/** What Safe Mode is currently holding back, the numbers that make it a diagnostic. */
 export interface SafeModeSuppressed {
 	/** Kernel-tier plugins still running (Spaces, RAG, engines, …). */
 	kernelPlugins: number;
@@ -50,7 +50,7 @@ export interface SafeModeState {
 	preferenceEnabled: boolean;
 	source: SafeModeSource;
 	suppressed: SafeModeSuppressed;
-	/** False when `RYU_SAFE_MODE` forces it on — the in-app switch cannot clear that. */
+	/** False when `RYU_SAFE_MODE` forces it on, the in-app switch cannot clear that. */
 	userClearable: boolean;
 }
 
@@ -58,7 +58,7 @@ export interface SafeModeState {
  * Normalise at the boundary, defaulting every field the UI dereferences. Same
  * defensive convention as the rest of this domain: a missing `suppressed` object
  * would otherwise throw on `state.suppressed.plugins` and take the settings tab
- * down with it — in the one mode a user reaches for when things are already broken.
+ * down with it, in the one mode a user reaches for when things are already broken.
  */
 function toState(raw: RawSafeModeState): SafeModeState {
 	const r = raw ?? {};
@@ -75,7 +75,7 @@ function toState(raw: RawSafeModeState): SafeModeState {
 			plugins: s.plugins ?? 0,
 			skills: s.skills ?? 0,
 		},
-		// Absent means "not reported" — treat as clearable so the switch stays
+		// Absent means "not reported", treat as clearable so the switch stays
 		// usable against an older Core rather than silently locking itself.
 		userClearable: r.user_clearable ?? true,
 	};
@@ -127,7 +127,7 @@ export async function setSafeMode(
  *
  * The whole reason the sentinel tier exists: when Core will not come up there is
  * no HTTP to ask, and the preference lives in a SQLite store that may be the thing
- * that is wedged. Only answers for the sentinel — an env-forced or preference-only
+ * that is wedged. Only answers for the sentinel, an env-forced or preference-only
  * node reads false here and true from {@link fetchSafeMode}.
  */
 export async function readSafeModeSentinel(): Promise<boolean> {
@@ -136,7 +136,7 @@ export async function readSafeModeSentinel(): Promise<boolean> {
 			await invokeWhenReady<SafeModeSentinelInput>("get_safe_mode_sentinel")
 		);
 	} catch {
-		// Not running under Tauri (webapp, harness) — no sentinel to speak of.
+		// Not running under Tauri (webapp, harness), no sentinel to speak of.
 		return false;
 	}
 }
@@ -157,7 +157,7 @@ export async function writeSafeModeSentinel(enabled: boolean): Promise<void> {
  * remain failures: the desktop filesystem cannot represent a remote node.
  *
  * Going straight to the sentinel would be a correctness bug, not just a shortcut.
- * Core persists BOTH tiers, and the preference outlives a sentinel delete — so a
+ * Core persists BOTH tiers, and the preference outlives a sentinel delete, so a
  * user who armed Safe Mode from Settings (preference + sentinel) and then cleared
  * only the sentinel from the preflight page would reboot straight back into Safe
  * Mode with nothing on screen explaining why. Whoever can write both, writes both.
@@ -174,7 +174,7 @@ export async function applySafeMode(
 		await setSafeMode(target, enabled, signal);
 		return "core";
 	} catch (e) {
-		// An `ApiError` means Core ANSWERED and refused — most importantly the 409
+		// An `ApiError` means Core ANSWERED and refused, most importantly the 409
 		// for a node forced on by `RYU_SAFE_MODE`, which no sentinel write can
 		// override. Falling back there would report success for a flip that cannot
 		// happen. Only a transport failure (Core down, wrong URL) earns the

@@ -9,9 +9,9 @@
 //! lookup. This is the discovery-first-with-fallback pattern applied to the whole
 //! catalog: a live provider `GET /v1/models` is preferred (see `discover_models`),
 //! models.dev fills in when there's no key, and a tiny static seed is the last
-//! resort — nothing about the model list is hardcoded per release.
+//! resort, nothing about the model list is hardcoded per release.
 //!
-//! Placement (CLAUDE.md §1): read-only model *metadata* for the picker — Core.
+//! Placement (CLAUDE.md §1): read-only model *metadata* for the picker, Core.
 
 use std::path::PathBuf;
 use std::time::{Duration, SystemTime};
@@ -106,7 +106,7 @@ async fn load_registry() -> Option<Value> {
 }
 
 /// The models models.dev knows for a provider, as `[{ id, name }]` (deduped,
-/// name-fallback to id). Empty when the provider/registry is unavailable — callers
+/// name-fallback to id). Empty when the provider/registry is unavailable, callers
 /// fall back to live `/v1/models` discovery or free-text entry.
 pub async fn models_for(provider_id: &str) -> Vec<Value> {
     let Some(registry) = load_registry().await else {

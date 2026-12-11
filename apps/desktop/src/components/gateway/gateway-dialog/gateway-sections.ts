@@ -34,7 +34,7 @@ import type { GatewaySection } from "@/src/store/useGatewayDialog.ts";
  * server" as the name of the protocol's servers.
  *
  * `value` is a deep-link key (`openGateway("keys")`, `?section=privacy`, the
- * command palette) — **never rename one**. `label` and `hint` are free to change
+ * command palette), **never rename one**. `label` and `hint` are free to change
  * and are written for someone who has never read a routing doc: the label says
  * what it is, the hint says what it's for, and `keywords` keeps the old
  * developer-facing names ("guardrails", "BYOK", "evals", "audit") searchable so
@@ -299,7 +299,7 @@ export const GATEWAY_SECTIONS: {
 		hint: "Where files, models, and databases are kept on this device.",
 		icon: Key01Icon,
 		// "parsing"/"parser"/"pdf" search here on purpose. There is no Document
-		// parsing section any more — the parser is bound from the node dropdown's
+		// parsing section any more, the parser is bound from the node dropdown's
 		// Toolkits row like every other swappable capability, and the only thing
 		// that tab owned alone (the node's upload ceiling) is a card on this one.
 		keywords:

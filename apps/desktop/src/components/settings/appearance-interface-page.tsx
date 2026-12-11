@@ -94,7 +94,7 @@ export function AppearanceInterfacePage({
 					// changes the word a user will look for in docs, in support, and in
 					// this app's own settings. Saying so is what makes turning it off a
 					// deliberate choice rather than a mystery, and the last sentence is
-					// there because the setting reaches installed apps and plugins too —
+					// there because the setting reaches installed apps and plugins too,
 					// a user who sees a plugin change wording should know why.
 					description="Everyday wording instead of technical names, across the app and its apps."
 					title="Friendly names"

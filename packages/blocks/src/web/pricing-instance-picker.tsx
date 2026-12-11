@@ -41,7 +41,7 @@ function monthlyUsdLabel(monthlyUsd: number): string {
 /**
  * A single selectable Ryu Cloud instance, priced from the LIVE Hetzner catalog
  * (specs + live $/mo × markup), injected by the page. The USER never sees the
- * underlying Hetzner type name — only CPU / RAM / SSD + a perf label + price.
+ * underlying Hetzner type name, only CPU / RAM / SSD + a perf label + price.
  * `type` is the opaque checkout key (passed back on select), never rendered.
  */
 export interface PricingCloudInstance {
@@ -58,7 +58,7 @@ export interface PricingCloudInstance {
 	readonly monthlyUsd: number;
 	/** User-facing perf class label ("Cost-optimized" | "Performance" | "ARM"). */
 	readonly perfLabel: string;
-	/** Opaque Hetzner type key — the checkout argument, NEVER displayed. */
+	/** Opaque Hetzner type key, the checkout argument, NEVER displayed. */
 	readonly type: string;
 }
 
@@ -70,13 +70,13 @@ export interface PricingCloudLocation {
 }
 
 /**
- * Ryu Cloud dynamic instance picker — managed nodes (Core + Gateway hosted for
+ * Ryu Cloud dynamic instance picker, managed nodes (Core + Gateway hosted for
  * you). Reads a live catalog (specs + live $/mo × markup + regional
  * availability) injected by the page; the user picks a location and a node.
  * The base node ships free with every recurring plan (shown "Included with
  * your plan", never a
  * checkout); every other node is an ad-hoc cloud-instance subscription. The USER
- * only ever sees CPU / RAM / SSD + a perf label + price — never the Hetzner type
+ * only ever sees CPU / RAM / SSD + a perf label + price, never the Hetzner type
  * name. Presentational: the page fetches the catalog and wires the handlers.
  *
  * Cloud instances are billed monthly regardless of the plan monthly/yearly

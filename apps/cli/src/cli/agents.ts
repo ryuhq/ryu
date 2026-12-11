@@ -1,4 +1,4 @@
-// `ryu-cli agents …` — how an agent works and whose accounts it may use.
+// `ryu-cli agents …`: how an agent works and whose accounts it may use.
 //
 //   agents [list]                          GET  /api/agents
 //   agents show <id>                       GET  /api/agents/:id

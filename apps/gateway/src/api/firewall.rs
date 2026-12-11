@@ -75,7 +75,7 @@ fn map_checks(checks: &[String]) -> Result<Vec<String>, Vec<String>> {
     }
 }
 
-/// POST /v1/firewall/check — scan `text` for the requested guardrails.
+/// POST /v1/firewall/check: scan `text` for the requested guardrails.
 ///
 /// A trip is written with the verified caller identity. Authentication precedes
 /// scanning, including requests with no enforceable checks.

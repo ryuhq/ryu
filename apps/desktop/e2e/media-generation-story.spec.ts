@@ -1,12 +1,12 @@
 // Real-browser spec for the INLINE MEDIA GENERATION surfaces, mounted through
-// `e2e/harness/media-generation-story.{html,tsx}` — the real transcript drawing
+// `e2e/harness/media-generation-story.{html,tsx}`, the real transcript drawing
 // real `data-{image,video}-generation` parts.
 //
 // WHAT IT GUARDS, in two claims that were both false before:
 //
 //  1. A generated VIDEO gets the same reserved-frame surface an image gets.
 //     Video used to fall through to a "Download attachment (video/mp4)" anchor,
-//     which is not a layout claim a unit test can catch — the part type simply
+//     which is not a layout claim a unit test can catch, the part type simply
 //     never matched anything and the fallback rendered instead.
 //
 //  2. A FAILED generation offers a working Retry, on both media types. The
@@ -51,7 +51,7 @@ test("a failed video generation renders the video surface, not a download link",
 test("a video that merely arrives gets the same frame, with a player", async ({
 	page,
 }) => {
-	// The `file` part with `video/mp4` — complete, no status line, and a real
+	// The `file` part with `video/mp4`, complete, no status line, and a real
 	// <video> element rather than an anchor.
 	const arrived = page.locator(
 		'[data-slot="video-generation"][data-state="complete"]'

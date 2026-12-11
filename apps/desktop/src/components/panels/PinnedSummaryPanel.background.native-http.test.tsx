@@ -3,8 +3,8 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { act } from "react";
 import type { Root } from "react-dom/client";
 
-const nativeFetch = globalThis.fetch,
-	NativeResponse = globalThis.Response;
+const nativeFetch = globalThis.fetch;
+const NativeResponse = globalThis.Response;
 if (!GlobalRegistrator.isRegistered) {
 	GlobalRegistrator.register();
 }
@@ -14,26 +14,26 @@ const { QueryClient, QueryClientProvider } = await import(
 	"@tanstack/react-query"
 );
 const { PinnedSummaryPanel } = await import("./PinnedSummaryPanel.tsx");
-let root: Root,
-	container: HTMLDivElement,
-	server: ReturnType<typeof Bun.serve>,
-	client: InstanceType<typeof QueryClient>;
+let root: Root;
+let container: HTMLDivElement;
+let server: ReturnType<typeof Bun.serve>;
+let client: InstanceType<typeof QueryClient>;
 let target: { url: string; token: string; userJwt: string };
 let calls: {
-		method: string;
-		path: string;
-		token: string | null;
-		jwt: string | null;
-		body: unknown;
-	}[],
-	unexpected: string[],
-	holdB: boolean,
-	releaseB: (() => void) | undefined;
+	method: string;
+	path: string;
+	token: string | null;
+	jwt: string | null;
+	body: unknown;
+}[];
+let unexpected: string[];
+let holdB: boolean;
+let releaseB: (() => void) | undefined;
 let completedStopResponses: number;
-let removed: Set<string>,
-	refuse: boolean,
-	holdAStop: boolean,
-	releaseAStop: (() => void) | undefined;
+let removed: Set<string>;
+let refuse: boolean;
+let holdAStop: boolean;
+let releaseAStop: (() => void) | undefined;
 function process(label: string) {
 	return {
 		command: label,
@@ -84,9 +84,9 @@ beforeEach(() => {
 		hostname: "127.0.0.1",
 		port: 0,
 		async fetch(request) {
-			const url = new URL(request.url),
-				token = request.headers.get("authorization"),
-				jwt = request.headers.get("x-ryu-user-jwt");
+			const url = new URL(request.url);
+			const token = request.headers.get("authorization");
+			const jwt = request.headers.get("x-ryu-user-jwt");
 			const body = request.method === "POST" ? await request.json() : null;
 			calls.push({
 				method: request.method,
@@ -147,7 +147,7 @@ beforeEach(() => {
 					requested: true,
 				});
 			}
-			unexpected.push(request.method + " " + url.pathname + url.search);
+			unexpected.push(`${request.method} ${url.pathname}${url.search}`);
 			return NativeResponse.json(
 				{ error: "Unexpected route" },
 				{ status: 503 }
@@ -181,6 +181,7 @@ async function render() {
 					conversationId={null}
 					cowork={{ chatStatus: "ready", messages: [], runId: null, target }}
 					folder={null}
+					onUnpin={() => undefined}
 					target={target}
 				/>
 			</QueryClientProvider>
@@ -191,7 +192,7 @@ async function until(check: () => boolean) {
 	const end = Date.now() + 3000;
 	while (!check()) {
 		if (Date.now() > end) {
-			throw Error(
+			throw new Error(
 				"Actual process UI did not settle " +
 					JSON.stringify({ calls, unexpected, text: container.textContent })
 			);
@@ -209,7 +210,7 @@ function button(name: string) {
 			b.getAttribute("aria-label") === name || b.textContent?.trim() === name
 	);
 	if (!result) {
-		throw Error("Missing real button " + name);
+		throw new Error(`Missing real button ${name}`);
 	}
 	return result;
 }
@@ -223,7 +224,7 @@ async function open() {
 		...container.querySelectorAll<HTMLButtonElement>("button"),
 	].find((b) => b.textContent?.startsWith("Background processes"));
 	if (!section) {
-		throw Error("No real process section");
+		throw new Error("No real process section");
 	}
 	await act(async () => section.click());
 	await until(

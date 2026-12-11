@@ -189,7 +189,7 @@ impl NotifyMessage {
 ///
 /// When present, Core delivers it into the app-inbox feed (the desktop Inbox
 /// renders it, showing this app's icon) in addition to the hook/workflow fan-out.
-/// Delivering is best-effort on Core's side — the emit itself never fails over a
+/// Delivering is best-effort on Core's side, the emit itself never fails over a
 /// notification. `target_user_id` names a specific member; omit it on a local
 /// single-user node and Core delivers to the active account.
 ///

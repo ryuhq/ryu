@@ -53,7 +53,7 @@ async fn native_command_tool_keeps_native_id() {
     ));
 
     // Dispatch reaches the command backend (grant refusal), never "unknown MCP
-    // server: spider" — the failure the routing change prevents.
+    // server: spider", the failure the routing change prevents.
     let err = reg
         .call_tool(
             "spider.crawl",
@@ -238,7 +238,7 @@ async fn alias_and_bare_slug_tools_stay_app_namespaced() {
         app_tool_registered_id(&tool_cfg(legacy_native)),
         "exa.search"
     );
-    // A bare (non-namespaced) inline tool also stays app.<slug> — the `.`
+    // A bare (non-namespaced) inline tool also stays app.<slug>, the `.`
     // discriminator: a native id must carry the separator to be routable.
     let bare_inline = serde_json::json!({
         "slug": "weather",

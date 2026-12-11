@@ -1,12 +1,12 @@
 // Favorites + recents stores backing the unified Library page. Both are thin,
-// localStorage-backed sets of "references" — a `{ type, id }` pointer to a real
+// localStorage-backed sets of "references", a `{ type, id }` pointer to a real
 // item (an agent, workflow, chat, space, team, meeting, channel, or identity)
 // that lives behind its own data hook. The Library page resolves these refs
 // against the live hooks and drops any that no longer resolve (the underlying
 // item was deleted), so a stale favorite or recent never renders a blank card.
 //
 // This module owns its storage keys, change events, load/persist helpers and the
-// React subscriptions — mirroring `lib/features.ts`. Nothing here imports a page
+// React subscriptions, mirroring `lib/features.ts`. Nothing here imports a page
 // or hook, so there is no import cycle.
 
 import {

@@ -87,13 +87,14 @@ export function DayCell({
 	return (
 		<div
 			className={cn(
-				"relative flex min-h-[104px] flex-col gap-1 border-border border-e border-b p-1.5 text-start transition-colors duration-150 hover:bg-muted/40 hover:duration-0",
-				selected && "bg-accent"
+				"relative flex min-h-[104px] flex-col gap-1 rounded-lg p-1.5 text-start transition-colors duration-150 hover:bg-muted/70 hover:duration-0",
+				inMonth ? "bg-muted/40" : "bg-muted/15",
+				selected && "bg-foreground/10 hover:bg-foreground/10"
 			)}
 		>
 			<button
 				aria-label={formatCalendarDate(day, "fullDate", locale)}
-				className="absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+				className="absolute inset-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
 				onClick={() => onSelectDay(day)}
 				type="button"
 			/>
@@ -147,7 +148,7 @@ export function MonthView({
 	const labels = useMemo(() => weekdayLabels(locale), [locale]);
 	return (
 		<div className="flex min-w-0 flex-1 flex-col">
-			<div className="grid shrink-0 grid-cols-7 border-border border-b">
+			<div className="grid shrink-0 grid-cols-7 gap-1 px-2">
 				{labels.map((label) => (
 					<div
 						className="py-1.5 text-center text-muted-foreground text-xs"
@@ -157,7 +158,7 @@ export function MonthView({
 					</div>
 				))}
 			</div>
-			<div className="grid flex-1 auto-rows-fr grid-cols-7 overflow-auto">
+			<div className="grid flex-1 auto-rows-fr grid-cols-7 gap-1 overflow-auto px-2 pb-2">
 				{days.map((day) => (
 					<DayCell
 						day={day}

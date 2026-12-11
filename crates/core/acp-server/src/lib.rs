@@ -11,7 +11,7 @@
 //! | `initialize`                | `GET /api/health` (reachability)              |
 //! | `session/new`               | `GET /api/agents` (agent → session modes)     |
 //! | `session/load`              | `GET /api/conversations/:id` (history replay) |
-//! | `session/set_mode`          | — (switches the agent for later turns)        |
+//! | `session/set_mode`          |, (switches the agent for later turns)        |
 //! | `session/prompt`            | `POST /api/chat/stream` (AI SDK UI SSE)       |
 //! | `session/cancel`            | `POST /api/chat/cancel`                       |
 //! | `session/request_permission`| ← `data-ryu-permission`, → `POST /api/chat/permission` |

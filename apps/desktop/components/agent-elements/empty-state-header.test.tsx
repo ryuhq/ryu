@@ -13,7 +13,9 @@ Object.defineProperty(globalThis, "IS_REACT_ACT_ENVIRONMENT", {
 	configurable: true,
 });
 
-const { EmptyStateHeader } = await import("./empty-state-header.tsx");
+const { ChatStartIntro, EmptyStateHeader } = await import(
+	"./empty-state-header.tsx"
+);
 const { useWorkspaceStore } = await import("@/src/store/useWorkspaceStore.ts");
 const originalFolder = useWorkspaceStore.getState().folder;
 const container = document.createElement("div");
@@ -89,5 +91,43 @@ describe("EmptyStateHeader project context", () => {
 			expect(html).toContain(`data-offset="${offset}"`);
 		}
 		expect(html).not.toContain("translate(calc(");
+	});
+});
+
+describe("ChatStartIntro", () => {
+	async function renderIntro(name: string | undefined, note?: string) {
+		await act(() =>
+			root.render(
+				<ChatStartIntro
+					interactiveLogo={false}
+					logo={{ kind: "single", engine: null }}
+					name={name}
+					note={note}
+					sections={[]}
+				/>
+			)
+		);
+		return container.textContent ?? "";
+	}
+
+	test("names the bot the chat is with", async () => {
+		const text = await renderIntro("Patrol");
+		expect(text).toContain("Patrol");
+		expect(text).toContain("This is the start of your chat with Patrol.");
+	});
+
+	test("does not end on two full stops when the name ends with one", async () => {
+		const text = await renderIntro("Jay Jr.");
+		expect(text).toContain("This is the start of your chat with Jay Jr.");
+		expect(text).not.toContain("Jr..");
+	});
+
+	test("falls back to Ryu and shows a custom note", async () => {
+		const text = await renderIntro(
+			"  ",
+			"This is a temporary chat. It won't be saved."
+		);
+		expect(text).toContain("Ryu");
+		expect(text).toContain("It won't be saved.");
 	});
 });

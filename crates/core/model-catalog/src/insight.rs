@@ -1,9 +1,9 @@
 //! Unified model insight for the agent-picker hover card.
 //!
 //! Cascade (first hit wins for base facts; AA always enriches when keyed):
-//! 1. **OpenRouter** — authoritative transaction pricing when the route is OpenRouter
-//! 2. **models.dev** — cost, context, modalities, capabilities (built-in / ACP)
-//! 3. **Artificial Analysis** — intelligence / speed / blended price when an AA
+//! 1. **OpenRouter**: authoritative transaction pricing when the route is OpenRouter
+//! 2. **models.dev**, cost, context, modalities, capabilities (built-in / ACP)
+//! 3. **Artificial Analysis**, intelligence / speed / blended price when an AA
 //!    key is configured (local models especially; also fills cloud gaps)
 //!
 //! Scores are 1–5 bars for the UI. Missing inputs leave the matching score
@@ -64,7 +64,7 @@ pub struct ModelInsight {
 }
 
 /// Resolve a hover-card insight for `model` (optionally scoped by `provider`).
-/// Returns `None` only when every source misses — the UI then skips the card.
+/// Returns `None` only when every source misses, the UI then skips the card.
 pub async fn insight_for(model: &str, provider: Option<&str>) -> Option<ModelInsight> {
     let trimmed = model.trim();
     if trimmed.is_empty() {
@@ -113,7 +113,7 @@ pub async fn insight_for(model: &str, provider: Option<&str>) -> Option<ModelIns
         None
     };
 
-    // Local-only path: no registry hit, but AA matched — still show a card.
+    // Local-only path: no registry hit, but AA matched, still show a card.
     if meta.is_none() {
         let Some(stats) = aa_stats.as_ref() else {
             return None;

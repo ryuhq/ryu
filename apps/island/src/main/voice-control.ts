@@ -6,7 +6,7 @@
 // `uiohook-napi` provides via a low-level OS hook (CGEventTap on macOS,
 // SetWindowsHookEx on Windows, X11 on Linux). This module owns that hook.
 //
-// The hook is a process-wide singleton — there is exactly one `uIOhook` — so both
+// The hook is a process-wide singleton (there is exactly one `uIOhook`) so both
 // features that need hold-to-talk (voice input AND system-wide dictation) register
 // as named *channels* here rather than each starting their own hook. Each channel
 // carries its own activation keycode + release callback; the hook runs ONLY while
@@ -160,8 +160,8 @@ function ensureHandlers(): void {
 	});
 	// Tab (Shift+Tab) rotates the routed agent while the owning channel records.
 	// uiohook reports the raw Tab keycode regardless of held modifiers, so this
-	// works even mid-chord in push-to-talk mode. It does not consume the key — a
-	// stray Tab may reach the focused app — an accepted trade for hooking without
+	// works even mid-chord in push-to-talk mode. It does not consume the key, a
+	// stray Tab may reach the focused app, an accepted trade for hooking without
 	// stealing focus.
 	uIOhook.on("keydown", (event: HookKeyEvent) => {
 		if (
@@ -239,7 +239,7 @@ export function setTabCycle(
 /**
  * Whether a channel's hold-to-talk is actually operational: it is in push-to-talk
  * mode AND the OS key hook is running (so a release can be detected). When the hook
- * could not start — e.g. macOS Input Monitoring is not granted — this is false and
+ * could not start (e.g. macOS Input Monitoring is not granted) this is false and
  * the caller falls back to toggle behavior so capture can never get stuck with no
  * way to stop.
  */

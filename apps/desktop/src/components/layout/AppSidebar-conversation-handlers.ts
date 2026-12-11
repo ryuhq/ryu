@@ -89,7 +89,7 @@ export function useSidebarConversationHandlers({
 	// Open a persisted side chat from the sidebar: bring its thread into focus,
 	// then hand the entry to that thread's ChatPage (it surfaces it in the btw
 	// overlay). Decoupled via a window event so the sidebar never reaches into
-	// chat state directly — same pattern as the run-notification click.
+	// chat state directly, same pattern as the run-notification click.
 	const handleOpenSideChat = (conversationId: string, entry: BtwEntry) => {
 		void openConversation(conversationId).then((action) => {
 			if (action === "focused") {

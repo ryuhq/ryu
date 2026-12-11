@@ -75,7 +75,7 @@ export function useLibraryPeopleItems({
 					stampRecent("team", t.id);
 					openTeam(t.id);
 				},
-				// A team opens a DIALOG, not a route — "open in new tab" has nothing to
+				// A team opens a DIALOG, not a route, "open in new tab" has nothing to
 				// point at, and its name is edited in that same dialog.
 				remove: () => {
 					return Promise.resolve(removeTeam(t.id)).then(mutationResult);
@@ -178,7 +178,7 @@ export function useLibraryPeopleItems({
 							forceNew: true,
 						});
 					},
-					// A profile IS its id — there is nothing to rename it to.
+					// A profile IS its id, there is nothing to rename it to.
 					remove: () => {
 						return Promise.resolve(removeIdentity(p.profile_id)).then(
 							mutationResult

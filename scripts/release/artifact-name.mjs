@@ -4,7 +4,7 @@
 // GIVE THE DESKTOP BUNDLES A READABLE, SELF-DESCRIBING FILE NAME.
 //
 // Tauri names every bundle from `productName`, and channel-brand.mjs stamps the
-// channel into that on purpose — the OS-registered name should say what channel
+// channel into that on purpose, the OS-registered name should say what channel
 // you are running. But `productName` is "Ryu (Research Preview)" on stable, so
 // the artifact lands as `Ryu (Research Preview)_0.1.7_aarch64.dmg`, and GitHub
 // rewrites every space and paren to a dot when it stores the asset:
@@ -22,11 +22,11 @@
 //   node scripts/release/artifact-name.mjs --dir dist-desktop --dry-run
 //
 // ─────────────────────────────────────────────────────────────────────────────
-// THE SUFFIX CONTRACT — the whole reason this is a rename and not a `productName`
+// THE SUFFIX CONTRACT, the whole reason this is a rename and not a `productName`
 // change.
 //
 // Four independent consumers resolve these artifacts by matching the END of the
-// filename. Every one of them fails SILENTLY — a miss is omitted, not fatal —
+// filename. Every one of them fails SILENTLY, a miss is omitted, not fatal,
 // which is exactly how v0.1.5 published a `latest.json` carrying only linux and
 // windows while the `updater-feed` job stayed green and every macOS user was
 // offered no update at all.
@@ -45,7 +45,7 @@
 //
 // A second, equally silent contract: assemble-channel-feed.sh:127 looks up the
 // signature with an EXACT `grep -qxF "$artifact.sig"`. So a `.sig` must land on
-// precisely its parent's new name plus `.sig` — which it does here for free,
+// precisely its parent's new name plus `.sig`, which it does here for free,
 // because `<parent>.sig` shares the parent's prefix and its tail simply ends
 // `.sig`.
 //
@@ -96,13 +96,13 @@ export function slugFor(productName) {
  *
  *   <productName>_<version>_<arch>.<ext>      dmg / msi / AppImage / deb
  *   <productName>-<version>-1.<arch>.rpm      rpm
- *   <productName>-<arch>.app.tar.gz           updater bundle — NO version in it
+ *   <productName>-<arch>.app.tar.gz           updater bundle, NO version in it
  *
  * The updater bundle carries no version of its own (the workflow only stamps the
  * arch in, to stop the two macOS legs clobbering each other), so the version is
  * INSERTED there rather than kept. That is what lets the release page show a
- * version on every artifact while `-<arch>.app.tar.gz` — the suffix the updater
- * feed matches on — survives untouched.
+ * version on every artifact while `-<arch>.app.tar.gz`, the suffix the updater
+ * feed matches on, survives untouched.
  *
  * Returns null when the name does not start with `productName`, which is how
  * already-renamed files and foreign files (the Island installers are collected

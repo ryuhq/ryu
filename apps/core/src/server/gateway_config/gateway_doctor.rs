@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `GET /api/gateway/doctor` — proxy the Gateway's read-only doctor and append
+/// `GET /api/gateway/doctor`: proxy the Gateway's read-only doctor and append
 /// Core-owned approval and agent-egress coverage findings. The browser never
 /// receives the Gateway admin token.
 #[utoipa::path(

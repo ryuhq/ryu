@@ -73,7 +73,7 @@ export interface EvaluatorOfflineConfig {
 
 /**
  * A single evaluator: one entry in the shared catalog (mirrors gateway
- * `Evaluator`, camelCase). `enforced` is the honesty flag — `true` only when the
+ * `Evaluator`, camelCase). `enforced` is the honesty flag, `true` only when the
  * detector is wired to real inline execution; a `false` entry can be catalogued
  * (and enabled) but does nothing yet, and the UI must say so.
  */
@@ -147,7 +147,7 @@ export interface EvaluatorAggregate {
 
 /**
  * Fetch the full evaluator catalog via Core's proxy
- * (`GET /api/gateway/evaluators`) — the built-in seed table merged with any
+ * (`GET /api/gateway/evaluators`), the built-in seed table merged with any
  * user-authored custom evaluators (custom entries report `builtin: false`).
  * This is BOTH the catalog source and the read side for the custom set
  * (filter `builtin === false`); the redacted `/v1/config` does not carry it.
@@ -168,7 +168,7 @@ export async function fetchEvaluators(
 /** Firewall config shape (mirrors gateway FirewallConfig exactly). */
 export interface GatewayFirewallConfig {
 	/**
-	 * Notification fan-out tier when the firewall matches — orthogonal to
+	 * Notification fan-out tier when the firewall matches, orthogonal to
 	 * `policy`, which is the enforcement action. Optional on the wire (older
 	 * gateways omit it and the Rust field is `#[serde(default)]`); treat
 	 * `undefined` as `"silent"`. {@link fetchGatewayConfig} coalesces it so the
@@ -237,7 +237,7 @@ export interface GatewayFirewallOverlay {
 	 * described both as pending and concluded several things from their absence;
 	 * all of that is superseded, and the two conclusions worth correcting by name:
 	 *
-	 * LOCKABLE — yes. The `apply_overlay` arm honours a lock via `louder_alert` =
+	 * LOCKABLE: yes. The `apply_overlay` arm honours a lock via `louder_alert` =
 	 * `max` over `AlertTier`'s ascending-severity `Ord`, so with `"alert"` in a
 	 * broader scope's `locked_fields` a narrower scope may only RAISE the tier.
 	 * `"alert"` is a canonical name on `FirewallConfig::locked_fields`, and
@@ -245,12 +245,12 @@ export interface GatewayFirewallOverlay {
 	 * `default_firewall_locked_fields`: a notification dial is not a protection
 	 * dial, so it starts unlocked.
 	 *
-	 * COVERAGE — partial, and the boundary is NOT inbound-vs-outbound. Enumerated
+	 * COVERAGE: partial, and the boundary is NOT inbound-vs-outbound. Enumerated
 	 * from the `firewall_policy_alert` call sites across `apps/gateway/src/pipeline/`:
 	 *
 	 * - Scope-aware, via `state.resolved_scanner(ctx)` → `scanner.config()`:
 	 *   `pre_process` (inbound text), `apply_inline_input_evaluators`, and
-	 *   `apply_inline_output_evaluators` — the last of which raises OUTBOUND blocks,
+	 *   `apply_inline_output_evaluators`, the last of which raises OUTBOUND blocks,
 	 *   so an org/agent tier does govern those.
 	 * - Node-base only, via `state.with_firewall(|fw| … fw.config() …)`: `run`'s
 	 *   stage-9 outbound response scan, `run_multimodal`'s inbound scan, and

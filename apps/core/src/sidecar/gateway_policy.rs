@@ -2,7 +2,7 @@
 //!
 //! A Core `Policy` runnable is a thin on/off switch: the gateway owns enforcement
 //! (firewall scanning, smart routing); Core only decides whether the feature is
-//! active for this install — the Core-vs-Gateway rule.
+//! active for this install, the Core-vs-Gateway rule.
 //!
 //! **Two apply mechanisms** (see [`crate::server`]`::apply_policy`):
 //! - **Live config-push (firewall, routing).** Toggling at RUNTIME builds a
@@ -11,7 +11,7 @@
 //!   HOT-SWAPS with no respawn and which reaches a remote gateway directly. The
 //!   flags below still exist because they seed `gateway_spawn_env` so the INITIAL
 //!   spawn (and any compression-triggered respawn) boots with the feature forced
-//!   on/off — but the runtime toggle no longer respawns. Firewall also carries a
+//!   on/off, but the runtime toggle no longer respawns. Firewall also carries a
 //!   **config-pack**: a pattern set declared in the plugin's `PolicyConfig.definition`
 //!   is pushed on enable / removed on disable via the same PUT.
 //! - **Respawn (compression).** Env-only config (`GATEWAY_COMPRESSION_*`, not in the
@@ -19,11 +19,11 @@
 //!   This is the *protocol-host seam*: the gateway hosts a protocol and the plugin
 //!   is an external service pointed at via `definition`.
 //!
-//! - **firewall** (`GATEWAY_FIREWALL_ENABLED`) — force the gateway firewall on.
-//! - **routing** (`GATEWAY_SMART_ROUTING_ENABLED`) — force smart (classifier)
+//! - **firewall** (`GATEWAY_FIREWALL_ENABLED`): force the gateway firewall on.
+//! - **routing** (`GATEWAY_SMART_ROUTING_ENABLED`): force smart (classifier)
 //!   routing on. The plugin is an on/off switch over the existing rich
 //!   `RoutingConfig.smart_routing` (model_map + ordered rules), NOT a
-//!   replacement for it — the rules stay owned by `/v1/config`.
+//!   replacement for it, the rules stay owned by `/v1/config`.
 //!
 //! Each flag is a `OnceLock<AtomicBool>` lazily seeded from a dev env var so an
 //! operator can still force the feature on out of the box; thereafter the
@@ -39,9 +39,9 @@ pub const FIREWALL_PLUGIN_ID: &str = "firewall";
 /// Plugin id of the built-in smart-routing policy plugin.
 pub const ROUTING_PLUGIN_ID: &str = "routing";
 
-/// Dev seed env var for the firewall policy (default off — opt-in).
+/// Dev seed env var for the firewall policy (default off, opt-in).
 const ENV_FIREWALL_SEED: &str = "GATEWAY_FIREWALL_ENABLED";
-/// Dev seed env var for the smart-routing policy (default off — opt-in).
+/// Dev seed env var for the smart-routing policy (default off, opt-in).
 const ENV_ROUTING_SEED: &str = "GATEWAY_SMART_ROUTING_ENABLED";
 
 static FIREWALL_ENABLED: OnceLock<AtomicBool> = OnceLock::new();
@@ -86,7 +86,7 @@ pub fn set_routing_enabled(active: bool) {
     routing_flag().store(active, Ordering::Relaxed);
 }
 
-/// Shared, poison-tolerant lock serializing EVERY test — in ANY module — that
+/// Shared, poison-tolerant lock serializing EVERY test (in ANY module) that
 /// mutates or reads the process-global gateway-policy flags (firewall / routing
 /// here, plus `headroom::is_enabled` and `sandbox::is_enabled`, which
 /// `gateway_spawn_env` folds into the same surface). cargo runs tests in one

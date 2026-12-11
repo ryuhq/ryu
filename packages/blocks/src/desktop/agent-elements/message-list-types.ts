@@ -62,7 +62,7 @@ export interface MessageListProps {
 	/**
 	 * Identity of the thread being shown, used to fire the open-at-bottom jump
 	 * once per conversation (see {@link ChatDisplayPrefs.openAtBottom}). Pass the
-	 * conversation id when the surface has one — the fallback (the first
+	 * conversation id when the surface has one, the fallback (the first
 	 * message's id) also changes when history is rewritten, e.g. editing the
 	 * opening user message mints a new id and would re-jump.
 	 */
@@ -85,8 +85,8 @@ export interface MessageListProps {
 	/** True when a page older than the visible transcript is available. */
 	hasOlderMessages?: boolean;
 	/**
-	 * A non-model notice about the THREAD rather than about a turn — "this
-	 * conversation was imported", "history before this point was trimmed" — drawn
+	 * A non-model notice about the THREAD rather than about a turn, "this
+	 * conversation was imported", "history before this point was trimmed", drawn
 	 * as a `Marker` after the last message, with its optional actions as inline
 	 * links.
 	 *
@@ -111,7 +111,7 @@ export interface MessageListProps {
 	/**
 	 * Where to position the scroll container on initial mount.
 	 * - "bottom" (default): classic chat behavior, pinned to the latest message.
-	 * - "top": start from the top of the conversation — useful for static demos
+	 * - "top": start from the top of the conversation, useful for static demos
 	 *   or read-only transcripts where the user should read top-to-bottom.
 	 */
 	initialScrollBehavior?: "bottom" | "top";
@@ -188,7 +188,7 @@ export interface MessageListProps {
 	/**
 	 * Re-run a failed inline media generation. Called with the assistant message
 	 * holding the failed part, which of the two media surfaces it is, and the
-	 * prompt that produced it — everything the producer needs to rewrite that same
+	 * prompt that produced it, everything the producer needs to rewrite that same
 	 * message in place. Distinct from `onRegenerateMessage`, which branches a
 	 * PERSISTED turn server-side: these generation parts are client-only, so there
 	 * is no server message to branch from. Without it, a failed generation shows

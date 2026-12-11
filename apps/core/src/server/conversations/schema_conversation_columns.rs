@@ -14,7 +14,7 @@ impl ConversationStore {
         // Additive migration: add run-metadata columns to `conversations` that
         // may not exist on databases created before this unit (U013). Each ALTER
         // is guarded by a PRAGMA table_info check so the call is a no-op when
-        // the column already exists — safe to run on every startup.
+        // the column already exists, so it is safe to run on every startup.
         let existing_conv_columns: std::collections::HashSet<String> = {
             let mut stmt = conn.prepare("PRAGMA table_info(conversations)")?;
             let names = stmt.query_map([], |row| row.get::<_, String>(1))?;
@@ -79,8 +79,8 @@ impl ConversationStore {
             // human owner of the conversation, the org it belongs to, its
             // sharing visibility, and an optional owning team. All nullable
             // except `visibility`, which defaults to 'private' so existing
-            // single-tenant conversations stay private. ACL enforcement is wired
-            // in a later stage; these are schema-only for now.
+            // single-tenant conversations stay private. ACL enforcement on these
+            // columns lives in `identity_verify::can_access`.
             (
                 "owner_user_id",
                 "ALTER TABLE conversations ADD COLUMN owner_user_id TEXT",

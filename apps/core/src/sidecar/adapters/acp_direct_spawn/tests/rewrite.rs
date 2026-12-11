@@ -1,5 +1,3 @@
-use std::time::UNIX_EPOCH;
-
 use super::*;
 
 #[test]
@@ -47,8 +45,7 @@ fn rewrites_to_node_with_the_installed_bin_and_cmd_env() {
     );
     let install = installed_bin(root.path(), spec).expect("installed");
     assert!(install.bin.ends_with("dist/index.js") || install.bin.ends_with("dist\\index.js"));
-    assert!(install.is_stale(UNIX_EPOCH + Duration::from_secs(100 + 24 * 60 * 60)));
-    assert!(!install.is_stale(UNIX_EPOCH + Duration::from_secs(200)));
+    assert_eq!(install.installed_at, 100);
 
     let original = from_spawn(&format!(
         "cmd /c set ANTHROPIC_BASE_URL=http://gw&& npx -y {spec} --flag"

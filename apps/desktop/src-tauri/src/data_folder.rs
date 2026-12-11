@@ -14,7 +14,7 @@ fn core_binary() -> Result<std::path::PathBuf, FsCommandError> {
 // ── Data folder relocation / import (offline, runs while Core is stopped) ─────────
 
 /// Stop the Core we manage, then wait until its HTTP server is actually down.
-/// Refuses (rather than copying a live database) if Core stays up — this covers
+/// Refuses (rather than copying a live database) if Core stays up, this covers
 /// dev, where Core is owned by the `core#dev` turbo task and we can't stop it.
 pub(crate) async fn stop_core_and_wait(
     state: &tauri::State<'_, CoreState>,
@@ -136,8 +136,8 @@ async fn run_data_path_process(
     })
 }
 
-/// Remove the auxiliary roots a node reset never reaches — the profile's OS
-/// config dir holding `gateway.toml` + the data-path pointer — optionally
+/// Remove the auxiliary roots a node reset never reaches, the profile's OS
+/// config dir holding `gateway.toml` + the data-path pointer, optionally
 /// clearing the profile's data dir too (`depth`). Shadow and Ghost live under the
 /// data dir's `services/`, so there are no machine-wide shared roots to clear.
 ///
@@ -154,7 +154,7 @@ pub(crate) async fn deep_clean_node(
     stop_core_and_wait(&state).await?;
     let mut args = vec!["data-path".to_string(), "deep-clean".to_string()];
     // Passed EXPLICITLY rather than letting the child infer the profile from its
-    // inherited env — the same trap `copy_data_folder_to_profile` avoids. A user
+    // inherited env, the same trap `copy_data_folder_to_profile` avoids. A user
     // cleaning `canary` from a release app must not have the child resolve
     // `release` because that is what RYU_PROFILE happened to say.
     args.push("--profile".to_string());
@@ -174,7 +174,7 @@ pub(crate) async fn deep_clean_node(
 ///
 /// `--from-profile` is passed EXPLICITLY rather than letting the child infer it.
 /// `run_data_path_subcommand` spawns with inherited env only, so a child would
-/// otherwise resolve whatever `RYU_PROFILE` this process happens to carry — which
+/// otherwise resolve whatever `RYU_PROFILE` this process happens to carry, which
 /// is right by luck today and wrong the moment a dev build drives the copy.
 #[tauri::command]
 pub(crate) async fn copy_data_folder_to_profile(

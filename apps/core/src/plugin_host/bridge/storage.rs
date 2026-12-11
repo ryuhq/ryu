@@ -81,7 +81,7 @@ impl PluginHookBridge {
         crate::plugin_host::storage_namespace_for_tenant(tenant, namespace)
     }
 
-    /// `host.crypto_*` — the **sealing primitive**. A plugin encrypts and decrypts
+    /// `host.crypto_*`: the **sealing primitive**. A plugin encrypts and decrypts
     /// its own data without ever holding, seeing, or naming a key.
     ///
     /// The key is a per-plugin subkey derived from Core's at-rest master key
@@ -89,7 +89,7 @@ impl PluginHookBridge {
     /// Two properties follow, and both are structural rather than checked:
     ///
     /// * **The key never crosses the sandbox boundary.** Only ciphertext does.
-    ///   There is deliberately no `host.crypto_getKey` — a plugin that could read
+    ///   There is deliberately no `host.crypto_getKey`, a plugin that could read
     ///   the subkey could exfiltrate it, and the whole point is that it cannot.
     /// * **One app cannot open another's ciphertext.** Different id, different
     ///   subkey, so a cross-app open is an AEAD tag failure. `plugin_id` here is
@@ -145,8 +145,8 @@ impl PluginHookBridge {
                 }
             }
             // Non-secret custody description, so an app can tell the user which
-            // guarantee is live. `KeyCustody` is built to carry no key material —
-            // not the key, not a prefix, not a hash — so it is safe to hand to a
+            // guarantee is live. `KeyCustody` is built to carry no key material,
+            // not the key, not a prefix, not a hash, so it is safe to hand to a
             // sandboxed frame verbatim. `key_custody` itself gates `key_file` to
             // the `File` source (it is `None` for env/keychain), so the path is
             // disclosed only in the case where the key sits next to the data it

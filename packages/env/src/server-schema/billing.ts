@@ -48,6 +48,10 @@ export const billingServerEnv = {
 	// hosted plans include their documented base node, so BASE has no charge.
 	// Optional: absent ⇒ ad-hoc cloud-instance checkout is refused.
 	POLAR_PRODUCT_CLOUD_INSTANCE: z.string().optional(),
+	// The $12 Cloud plan (the always-on node alone), bought from the free
+	// node trial (packages/api lib/cloud-trial/upgrade.ts). Unset: the trial
+	// upgrade answers 503 `upgrade_unavailable`.
+	POLAR_PRODUCT_CLOUD_MONTHLY: z.string().optional(),
 	// Pay-what-you-want product credit top-ups check out against (Unit B2).
 	POLAR_PRODUCT_CREDITS: z.string().optional(),
 	POLAR_PRODUCT_STANDALONE_PROTOTYPE: z.string().optional(),
@@ -81,7 +85,7 @@ export const billingServerEnv = {
 	// BEFORE flipping true you MUST (a) subscribe checkout.session.completed /
 	// payment_intent.succeeded / charge.refunded / charge.dispute.created on the
 	// Connect webhook endpoint (direct-charge success events fire there with
-	// `event.account` set — a platform endpoint never sees them, so licenses
+	// `event.account` set, a platform endpoint never sees them, so licenses
 	// silently stop being written), and (b) re-onboard existing sellers for the
 	// `card_payments` capability + let `account.updated` backfill chargesEnabled.
 	MARKETPLACE_DIRECT_CHARGE: z.string().optional(),

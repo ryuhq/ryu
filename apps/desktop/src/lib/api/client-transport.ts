@@ -55,7 +55,7 @@ export function buyerTokenHeader(
 			return { [BUYER_TOKEN_HEADER]: token };
 		}
 	} catch {
-		// No storage — install proceeds anonymously.
+		// No storage: install proceeds anonymously.
 	}
 	return {};
 }

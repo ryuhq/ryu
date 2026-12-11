@@ -124,7 +124,7 @@ pub(super) fn plugin_id_from_file(path: &Path) -> Option<String> {
 
 /// Cheap hint: does a plugin with `id` already look installed? A directory
 /// exists under the plugins root (the loader's scan picks it up). Built-in id
-/// collisions are not checked here — the import step reports the real conflict.
+/// collisions are not checked here, the import step reports the real conflict.
 pub(super) fn plugin_dir_exists(id: &str) -> bool {
     crate::plugin_manifest::PluginManifestLoader::plugins_dir()
         .join(crate::plugin_manifest::plugin_dir_name(id))

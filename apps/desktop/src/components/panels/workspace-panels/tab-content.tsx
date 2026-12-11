@@ -235,11 +235,7 @@ export function TabContent({
 	}
 	if (tab.kind === "inspector") {
 		if (inspectorView == null) {
-			return (
-				<div className="flex h-full items-center justify-center p-4 text-center text-muted-foreground text-xs">
-					This part is no longer available.
-				</div>
-			);
+			return <DockPanelPlaceholder text="This part is no longer available." />;
 		}
 		return <PartInspector part={inspectorView} />;
 	}
@@ -259,9 +255,7 @@ export function TabContent({
 	if (tab.kind === "artifact") {
 		if (!tab.artifact) {
 			return (
-				<div className="flex h-full items-center justify-center p-4 text-center text-muted-foreground text-xs">
-					This artifact is no longer available.
-				</div>
+				<DockPanelPlaceholder text="This artifact is no longer available." />
 			);
 		}
 		return <ArtifactRenderer artifact={tab.artifact} />;
@@ -292,22 +286,14 @@ export function TabContent({
 		// the digest is derived entirely from `messages[].parts`, which that payload
 		// already carries for the Context tab and the pinned summary.
 		if (!cowork) {
-			return (
-				<div className="flex h-full items-center justify-center p-4 text-center text-muted-foreground text-xs">
-					Open a chat to see what it did here.
-				</div>
-			);
+			return <DockPanelPlaceholder text="Open a chat to see what it did here." />;
 		}
 		return <MissionControlPanel messages={cowork.messages} />;
 	}
 	if (tab.kind === "cowork") {
 		// Outside a chat (no cowork data) there is nothing to summarise.
 		if (!cowork) {
-			return (
-				<div className="flex h-full items-center justify-center p-4 text-center text-muted-foreground text-xs">
-					Open a chat to see its context here.
-				</div>
-			);
+			return <DockPanelPlaceholder text="Open a chat to see its context here." />;
 		}
 		return <CoworkContextPanel {...cowork} />;
 	}

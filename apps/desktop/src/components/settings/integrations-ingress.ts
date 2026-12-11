@@ -2,14 +2,14 @@
 // be unit-tested. `IntegrationsTab.tsx` is a React component and this repo has no
 // component-test harness (the same reason `ingressLabel`/`isOwnRelayKind` live in
 // `lib/api/mesh.ts`), so anything that can be *wrong* rather than merely rendered
-// belongs here — this file mirrors the `plugin-composer-controls.ts` precedent.
+// belongs here, this file mirrors the `plugin-composer-controls.ts` precedent.
 //
 // ## Why this module exists at all: a crossed request between two changes
 //
 // Two independently-correct changes composed into an unreachable state:
 //
-//   1. the desktop gained a "Public base URL" input — the ONLY in-app writer of
-//      the `webhook.ingress.url` pref — rendered only while `own-relay` was the
+//   1. the desktop gained a "Public base URL" input, the ONLY in-app writer of
+//      the `webhook.ingress.url` pref, rendered only while `own-relay` was the
 //      *selected* backend;
 //   2. Core's `POST /api/webhook-ingress/backend` (`apps/core/src/server/mod.rs`,
 //      handler `webhook_ingress_set_backend`) began rejecting an `own-relay`
@@ -20,7 +20,7 @@
 // disappeared again. On a node without the env var the writer of the pref sat
 // behind a state the client could no longer enter: the gate was unsatisfiable
 // from the UI, leaving `curl -X PUT /api/preferences/webhook.ingress.url` as the
-// only route. Core's 400 is correct and stays — it is what stops the tab from
+// only route. Core's 400 is correct and stays, it is what stops the tab from
 // toasting success over an ingress that can never receive a webhook. The fix is
 // on this side: make the prerequisite settable BEFORE the selection that needs it.
 //
@@ -31,8 +31,8 @@
 // one. Today `webhook_ingress_get_backend` maps `IngressKind::ALL` with no
 // filtering, so `own-relay` is always offered and the input always renders. If
 // Core ever filters `available` (say, hiding backends whose prerequisites are
-// missing) this shape degrades the right way — the input disappears exactly when
-// the option it configures does — whereas a hardcoded `true` would strand it.
+// missing) this shape degrades the right way, the input disappears exactly when
+// the option it configures does, whereas a hardcoded `true` would strand it.
 
 import type { LiteralMessage } from "@ryu/i18n";
 import { ApiError } from "@/src/lib/api/client.ts";
@@ -47,7 +47,7 @@ export interface IngressToast {
 }
 
 /**
- * Whether the "Public base URL" input should render — i.e. whether the picker
+ * Whether the "Public base URL" input should render, i.e. whether the picker
  * OFFERS the self-hosted relay, not whether it is currently selected.
  *
  * This predicate is the whole fix. Gating on the selected backend made the pref's
@@ -72,7 +72,7 @@ export function offersOwnRelay(choices: readonly string[] | null): boolean {
  * an implicit write on a gesture aimed at the picker could persist a half-typed
  * value AND still fail the POST, leaving two divergent states from one click.
  *
- * Both sides are trimmed, matching what the save handler actually writes — so
+ * Both sides are trimmed, matching what the save handler actually writes, so
  * saving `" https://x "` does not leave the row permanently dirty against the
  * stored `https://x`.
  *
@@ -87,17 +87,17 @@ export function ingressUrlDirty(typed: string, saved: string): boolean {
 /**
  * The toast for a *successful* `POST /api/webhook-ingress/backend`.
  *
- * The branch that used to live here warned "Ingress set to … — no public URL
+ * The branch that used to live here warned "Ingress set to …, no public URL
  * saved" whenever own-relay was selected with an empty URL field. Core's 400 gate
  * made that branch unreachable in its primary case: the POST cannot succeed for
  * own-relay unless `resolve_own_relay_base(env, pref)` yields an absolute URL. So
- * the one surviving path — success with an empty local field — is the *opposite*
+ * the one surviving path (success with an empty local field) is the *opposite*
  * of what it claimed: a URL exists, it just did not come from this tab. Warning
  * there would fire precisely when nothing is wrong.
  *
  * The replacement states what is knowable and no more. An empty `urlValue` is
- * evidence the pref was empty when this tab mounted, not proof of exclusivity —
- * the pref is also writable by `PUT /api/preferences/…` from outside the app — so
+ * evidence the pref was empty when this tab mounted, not proof of exclusivity,
+ * the pref is also writable by `PUT /api/preferences/…` from outside the app, so
  * the copy names `RYU_WEBHOOK_INGRESS_URL` as the likely source without asserting
  * it is the only one. When the pref read has not resolved (`urlLoaded` false) we
  * know nothing about the field, so we fall through to the generic success, which
@@ -132,13 +132,13 @@ export function ingressSelectedToast(
  * Split by the active backend because the input is now always visible: with the
  * old always-selected gate, clearing it could only happen while own-relay was
  * live, so a single "the self-hosted relay has no address" warning was accurate.
- * It no longer is — most clears will now happen while Ryu Relay is the active
+ * It no longer is, most clears will now happen while Ryu Relay is the active
  * backend, where nothing at all breaks and that sentence is simply wrong.
  *
  * Nothing re-validates this pref on write: `own_relay_rejection` runs only on the
  * backend POST (its doc says so explicitly, and no read path calls it). So
  * clearing the URL under a live own-relay backend really does leave the ingress
- * to fail at the next `start()` — that warning stays, and stays reachable.
+ * to fail at the next `start()`, that warning stays, and stays reachable.
  */
 export function ingressUrlSavedToast(
 	urlValue: string,
@@ -178,7 +178,7 @@ export function ingressUrlSavedToast(
  * `ApiError.message` is only `"/api/webhook-ingress/backend failed: 400"`, which
  * tells an operator nothing they can act on. The actionable text is carried
  * separately in `serverMessage`, and `setIngressBackend`'s doc in `lib/api/mesh.ts`
- * already instructs callers to surface it verbatim — this honours that contract
+ * already instructs callers to surface it verbatim, this honours that contract
  * rather than inventing one. It is what turns both refusals into instructions:
  * the 400 names the pref and the env var to set, and the 409 (env pins the node to
  * own-relay) names the variable to unset.

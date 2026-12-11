@@ -239,7 +239,7 @@ async fn fetch_connection_refused_is_error() {
     let _g = lock();
     let dir = tempfile::tempdir().unwrap();
     write_auth(dir.path(), r#"{"tokens":{"access_token":"opaque"}}"#);
-    // Port 1 on loopback refuses immediately — exercises the reqwest send-error
+    // Port 1 on loopback refuses immediately, exercises the reqwest send-error
     // arm without any external network.
     std::env::set_var("RYU_USAGE_CODEX_URL", "http://127.0.0.1:1/usage");
     let snap = fetch("acp:codex").await;

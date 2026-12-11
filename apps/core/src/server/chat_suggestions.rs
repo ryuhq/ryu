@@ -2,9 +2,9 @@
 //!
 //! After the assistant finishes a turn, the desktop asks Core for a few short
 //! "what to do next" prompts phrased from the *user's* point of view. Clicking a
-//! chip sends it as the next message — one click to drive the agent forward.
+//! chip sends it as the next message: one click to drive the agent forward.
 //!
-//! Placement / privacy: this is Core — it decides *what runs* (a helper turn that
+//! Placement / privacy: this is Core; it decides *what runs* (a helper turn that
 //! proposes the next user step), not policy. It mirrors [`super::auto_title`]
 //! exactly for model selection: by **default** the call goes to the resident
 //! local engine *directly* so the conversation never leaves the machine; a power
@@ -33,12 +33,12 @@ const SUGGESTIONS_MODEL_PREF: &str = "chat-suggestions-model";
 const SUGGESTIONS_ENABLED_PREF: &str = "chat-suggestions-enabled";
 const PROMPT_SUGGESTIONS_PLUGIN_ID: &str = "@ryu/prompt-suggestions";
 
-/// How many recent turns we feed the model — enough for continuity without
+/// How many recent turns we feed the model: enough for continuity without
 /// blowing a small local context just to propose three chips.
 const RECENT_TURNS: usize = 8;
 /// Largest transcript slice (chars) handed to the model.
 const MAX_INPUT_CHARS: usize = 4000;
-/// Longest a single suggestion may be (chars) — chips must stay one line.
+/// Longest a single suggestion may be (chars), so chips stay one line.
 const MAX_SUGGESTION_CHARS: usize = 80;
 /// How many chips we return at most.
 const MAX_SUGGESTIONS: usize = 3;
@@ -55,7 +55,7 @@ pub struct SuggestionsResponse {
     pub suggestions: Vec<String>,
 }
 
-/// `POST /api/chat/suggestions` — best-effort next-prompt chips. Any generation
+/// `POST /api/chat/suggestions`, best-effort next-prompt chips. Any generation
 /// failure (toggle off, no model, empty reply) returns an empty list; a caller
 /// without read access to the conversation is refused before generation.
 #[utoipa::path(
@@ -154,14 +154,14 @@ pub(super) fn build_transcript(
         let speaker = match m.role.as_str() {
             "assistant" => "Assistant",
             "user" => "User",
-            _ => continue, // skip system/tool rows — they aren't user-facing turns
+            _ => continue, // skip system/tool rows because they aren't user-facing turns
         };
         out.push_str(speaker);
         out.push_str(": ");
         out.push_str(content);
         out.push_str("\n\n");
     }
-    // Keep the *tail* (most recent turns) when over the cap — the latest exchange
+    // Keep the *tail* (most recent turns) when over the cap: the latest exchange
     // is what a follow-up should build on.
     if out.chars().count() > max_chars {
         let skip = out.chars().count() - max_chars;
@@ -321,7 +321,7 @@ fn extract_content(body: &serde_json::Value) -> Option<String> {
 }
 
 /// Remove a `<think>…</think>` reasoning block (reasoning local models emit
-/// one) and trim. `None` when the block is unclosed — the token cap truncated
+/// one) and trim. `None` when the block is unclosed: the token cap truncated
 /// mid-reasoning, so there is nothing to salvage.
 pub(super) fn strip_think(raw: &str) -> Option<String> {
     let text = raw.trim();
@@ -339,7 +339,7 @@ pub(super) fn strip_think(raw: &str) -> Option<String> {
 
 /// Clean a raw model reply into up to [`MAX_SUGGESTIONS`] one-line prompts.
 /// Local models like to number lines, add bullets, wrap in quotes, or emit a
-/// `<think>` preamble — strip all of it and drop anything unusable.
+/// `<think>` preamble. Strip all of it and drop anything unusable.
 pub fn parse_suggestions(raw: &str) -> Vec<String> {
     let Some(text) = strip_think(raw) else {
         return Vec::new();

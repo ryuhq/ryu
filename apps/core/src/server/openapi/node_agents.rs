@@ -162,7 +162,7 @@ use utoipa::OpenApi;
         crate::server::agent_update_check,
         crate::server::agent_update,
         // Teams `/api/teams/*` handlers live in the out-of-process `ryu-teams`
-        // sidecar, which owns their spec too — nothing is merged here (see below).
+        // sidecar, which owns their spec too, nothing is merged here (see below).
         crate::server::list_mcp_servers,
         crate::server::create_mcp_server,
         crate::server::list_mcp_tools,

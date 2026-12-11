@@ -10,17 +10,17 @@ import { pluginSidebarSpec } from "@/src/lib/api/plugin-contribution-specs.ts";
 //
 // There are TWO seams, because they answer different questions:
 //
-//   1. `contributes.create_actions` — the general one. A standalone "New X" row:
+//   1. `contributes.create_actions`: the general one. A standalone "New X" row:
 //      open a route, or invoke a granted capability. Use this for an app whose
 //      create is a destination (Workflows: "New workflow" → `/workflows/new`).
 //
-//   2. `contributes.sidebar_sections[].spec.create` — the section-scoped one, the
+//   2. `contributes.sidebar_sections[].spec.create`: the section-scoped one, the
 //      same declaration `DynamicSidebarSection` renders as that section's own "+"
 //      button. POST, then open the created row through the section's `itemTarget`.
 //      An app that owns a sidebar section gets its menu row from this for free.
 //
 // Seam 1 exists because seam 2 could not serve an app that contributes no sidebar
-// section — which is why "New workflow" and "Build with AI" were hardcoded into
+// section, which is why "New workflow" and "Build with AI" were hardcoded into
 // CreateMenu, and therefore stayed in the menu with Workflows uninstalled and
 // navigated to an error page. Both seams are served by `usePluginContributions`,
 // which only ever returns ENABLED plugins, so a row now appears and disappears
@@ -49,7 +49,7 @@ import {
 	pluginHostInvoke,
 } from "@/src/lib/api/plugins.ts";
 
-/** One row of the create menu. Label only — the menu renders no icons and no
+/** One row of the create menu. Label only, the menu renders no icons and no
  *  descriptions, so a contribution's `create.icon` is read but never drawn. */
 export interface CreateMenuAction {
 	id: string;

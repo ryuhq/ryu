@@ -7,7 +7,7 @@ import { useIslandAppearance } from "./use-island-appearance.ts";
  *
  * 1. The global hotkey (main → `command:open`) opens the command palette surface.
  * 2. Window blur (main → `command:blur`) dismisses the command surface back to the
- *    resting pill — but only when it is the command surface that is showing, so a
+ *    resting pill, but only when it is the command surface that is showing, so a
  *    normal expanded panel and the suggestion/recording states are untouched. The
  *    island always persists (it collapses to `idle`, it never hides).
  * 3. Mouse-capture is forced on while expanded so a hotkey-summoned palette is

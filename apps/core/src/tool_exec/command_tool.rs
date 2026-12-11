@@ -107,7 +107,7 @@ pub async fn run_command_tool_with_agent_and_workspace(
 
     // 2b. BINARY VERSION: a declared `bin_version` requirement is probed against
     //     the resolved binary (cached per path/size/mtime) and refused fail-closed
-    //     when unparsable or out of range — before argv, Gateway, broker, or spawn.
+    //     when unparsable or out of range, before argv, Gateway, broker, or spawn.
     if let Some(requirement) = bin_version_req {
         let probe_timeout = bin_version::BIN_VERSION_PROBE_TIMEOUT
             .min(std::time::Duration::from_secs(timeout_secs.max(1)));
@@ -116,7 +116,7 @@ pub async fn run_command_tool_with_agent_and_workspace(
     }
 
     // 3. ARGV BUILD (NO shell). Structured `arg_specs` (map/split) supersede the
-    //    `command_args` template path when present — the map/split expansions the
+    //    `command_args` template path when present, the map/split expansions the
     //    one-slot template model cannot express (rtk's zero-token mode + variadic
     //    shell-split command). Otherwise, one slot per template element.
     let argv: Vec<String> = match arg_specs {
@@ -147,7 +147,7 @@ pub async fn run_command_tool_with_agent_and_workspace(
     // 4b. ENV overlay: layer ONLY the declared vars onto the scrubbed base.
     //     Declared VALUES never enter the scan/audit content below.
     for (child_key, source) in env_map {
-        // v1 supports only `env:VARNAME` — read Core's process env.
+        // v1 supports only `env:VARNAME`, read Core's process env.
         if let Some(var) = source.strip_prefix("env:") {
             // SAME gate as the http tool's `secret_headers` (see `may_read_env_secret`).
             // This arm is the second `env:` reader in the crate and it is the more
@@ -169,9 +169,9 @@ pub async fn run_command_tool_with_agent_and_workspace(
             // `crate::plugin_secrets` the way `resolve_secret_token` does. The
             // fallback exists so a UI-entered BYOK key can be interpolated into a
             // request header Core itself builds and sends to one known URL. Handing
-            // that same key to a spawned child — which can exfiltrate it anywhere,
+            // that same key to a spawned child, which can exfiltrate it anywhere,
             // and whose whole reason for the scrubber above is to keep credentials
-            // OUT of child environments — is a materially larger blast radius for no
+            // OUT of child environments, is a materially larger blast radius for no
             // demonstrated need (no in-repo command tool declares a BYOK key). If a
             // command tool ever needs one, wire it here explicitly and with its own
             // test, rather than by making the two paths implicitly symmetric.
@@ -202,7 +202,7 @@ pub async fn run_command_tool_with_agent_and_workspace(
     if let ExecBudgetOutcome::Deny(reason) = check_exec_budget(backend, "tool_command").await {
         return Err(format!("gateway denied command exec: {reason}"));
     }
-    // Scan the bin + argv (the injection surface). Env VALUES are excluded — a
+    // Scan the bin + argv (the injection surface). Env VALUES are excluded, a
     // secret in a declared var never lands in the firewall/DLP scan or the audit.
     let scan_content = format!("{bin_key} {}", argv.join(" "));
     match check_exec_scan(backend, &scan_content, session_id, Some(plugin_id)).await {
@@ -254,7 +254,7 @@ pub async fn run_command_tool_with_agent_and_workspace(
         apply_proxy_env(&mut child_env, lease.env());
     }
 
-    // 6. SPAWN — argv array, cleared+declared env, piped stdout/stderr, no stdin.
+    // 6. SPAWN: argv array, cleared+declared env, piped stdout/stderr, no stdin.
     let started = std::time::Instant::now();
     let mut cmd = tokio::process::Command::new(&spawn_program);
     cmd.args(&spawn_args).env_clear();
@@ -317,7 +317,7 @@ pub async fn run_command_tool_with_agent_and_workspace(
     });
     let err_task = tokio::spawn(async move {
         // Capture stderr (bounded, same cap as stdout) so a successful command's
-        // diagnostics — which many CLIs write to stderr — survive into the result.
+        // diagnostics (which many CLIs write to stderr) survive into the result.
         let mut buf = Vec::new();
         {
             let mut limited = (&mut stderr).take(MAX_COMMAND_OUTPUT_BYTES as u64);
@@ -389,7 +389,7 @@ pub async fn run_command_tool_with_agent_and_workspace(
     let stderr_str = String::from_utf8_lossy(&stderr_bytes).into_owned();
     // A non-zero exit is returned as `Ok` (the exit code is in the payload +
     // audit), deliberately consistent with `run_http_tool` returning a non-2xx as
-    // Ok — the caller/agent decides what a failed command means.
+    // Ok, the caller/agent decides what a failed command means.
     match output {
         // Merge non-empty stderr into the returned text: many CLIs write
         // progress/warnings/diagnostics to stderr on an OTHERWISE successful run,

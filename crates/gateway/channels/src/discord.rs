@@ -93,7 +93,7 @@ const THREAD_PARENT_CACHE_MAX: usize = 4096;
 type ThreadParents = HashMap<String, Option<String>>;
 
 pub struct DiscordChannel {
-    /// Core route, access policy, pairing store, status reporter — everything the
+    /// Core route, access policy, pairing store, status reporter, everything the
     /// shared inbound path needs.
     runtime: ChannelRuntime,
     token: String,
@@ -130,7 +130,7 @@ impl DiscordChannel {
             anyhow::bail!("discord channel token is empty");
         }
         // Every watched channel is a guild (multi-user) channel, so the shared gate
-        // decides it as a GROUP — and the default group policy is an allowlist that
+        // decides it as a GROUP, and the default group policy is an allowlist that
         // starts empty, which would deny every message the operator explicitly
         // asked this bot to watch. Configuring `channel_ids` IS the operator
         // consent `GroupPolicy::Allowlist` is asking for, so fold them in. Harmless
@@ -177,7 +177,7 @@ impl DiscordChannel {
 
     /// Fetch the bot's own user id (`GET /users/@me`) so mention detection can
     /// recognise `<@id>` mentions. Called once at the start of the poll loop; on
-    /// failure the loop proceeds with an empty id — in `Mentions` mode that means
+    /// failure the loop proceeds with an empty id, in `Mentions` mode that means
     /// no message matches (bot stays quiet) until the next restart.
     async fn get_me_id(&self) -> anyhow::Result<String> {
         let url = format!("{API_BASE}/users/@me");
@@ -220,7 +220,7 @@ impl DiscordChannel {
         Ok(messages)
     }
 
-    /// Post one chunk of content to a channel (or thread — a thread IS a channel).
+    /// Post one chunk of content to a channel (or thread, a thread IS a channel).
     async fn post_content(&self, target: &str, content: &str) -> anyhow::Result<()> {
         let url = format!("{API_BASE}/channels/{target}/messages");
         self.http()
@@ -271,8 +271,8 @@ impl DiscordChannel {
     ///
     /// Only speech is fetched: an image or a PDF is annotated by its filename
     /// (see [`media::annotate`]) and pulling its bytes would spend bandwidth on
-    /// something nothing reads. Discord CDN links are pre-signed and public, so —
-    /// importantly — the bot token is NOT sent with them. Every failure degrades to
+    /// something nothing reads. Discord CDN links are pre-signed and public, so,
+    /// importantly, the bot token is NOT sent with them. Every failure degrades to
     /// "this attachment contributes nothing", never to a dropped turn.
     async fn download_speech(&self, message: &InboundMessage) -> Vec<(usize, Vec<u8>)> {
         let mut downloaded = Vec::new();

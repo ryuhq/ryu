@@ -32,6 +32,6 @@ export function useTabSwitchBehavior(): TabSwitchBehavior {
 export function setTabSwitchBehavior(behavior: TabSwitchBehavior) {
 	localStorage.setItem(KEY, behavior);
 	// Same-document listeners don't get the native `storage` event, so broadcast
-	// one ourselves — every useTabSwitchBehavior() consumer re-reads on this.
+	// one ourselves, every useTabSwitchBehavior() consumer re-reads on this.
 	announceLocalStorageChange(KEY);
 }

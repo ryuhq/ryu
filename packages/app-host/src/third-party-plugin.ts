@@ -2,14 +2,14 @@
 // extension of `example-plugin.ts`, which bakes in one fixed built-in demo).
 //
 // `thirdPartyPluginSrcdoc(nonce, uiCodeBase64)` produces the TRUSTED,
-// host-authored bootstrap — the same nonce constant, ready-handshake,
-// port-accept-by-nonce, and `call()` RPC helper the example plugin uses — and
+// host-authored bootstrap, the same nonce constant, ready-handshake,
+// port-accept-by-nonce, and `call()` RPC helper the example plugin uses, and
 // then decodes the plugin's bundled module from BASE64 and evaluates it. The
 // bootstrap constructs a minimal `RyuPlugin` (whose `host.listAgents` and
 // `registerRoute` close over `call()`), then invokes the plugin module's
 // `activate(context)`.
 //
-// SECURITY MODEL (do not "improve" this — it is deliberate):
+// SECURITY MODEL (do not "improve" this, it is deliberate):
 //   - The document runs in a NULL-ORIGIN sandboxed iframe (`sandbox="allow-scripts"`,
 //     no `allow-same-origin`). It has no Tauri IPC, no parent DOM, no cookies.
 //   - The host applies a restrictive default CSP unless Core explicitly reports
@@ -71,8 +71,8 @@ export { htmlCompanionSrcdoc } from "./html-companion-srcdoc.ts";
  *                      never plugin- or user-controlled. Echoed in the handshake.
  *  @param uiCodeBase64 The plugin's bundled ESM module (a self-contained string,
  *                      the SDK `ryu pack` output) encoded as BASE64. It must export
- *                      `activate(context)` (and optionally `deactivate()`) — the
- *                      `RyuPluginModule` shape — or be a script that calls
+ *                      `activate(context)` (and optionally `deactivate()`), the
+ *                      `RyuPluginModule` shape, or be a script that calls
  *                      `activate` on the injected global.
  *  @param pluginId     The owning plugin/companion id, baked into the trusted
  *                      bootstrap (not secret) so the plugin's route claim can be
@@ -109,7 +109,7 @@ export function thirdPartyPluginSrcdoc(
 	// JSON.stringify does NOT escape `</script>` or the JS line separators U+2028/9,
 	// so a value baked into the inline <script> could break out of the tag or the
 	// string literal. Escape the HTML/JS-sensitive chars for every interpolated
-	// literal (defense in depth — mount context is host-controlled, but a manifest
+	// literal (defense in depth, mount context is host-controlled, but a manifest
 	// `id` and future context values may not be).
 	const nonceLiteral = scriptSafe(nonce);
 	const codeLiteral = scriptSafe(uiCodeBase64);

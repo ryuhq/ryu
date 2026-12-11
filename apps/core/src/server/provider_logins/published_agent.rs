@@ -132,21 +132,21 @@ pub(in crate::server) struct PublishedAgentInstallBody {
     pub(in crate::server) idempotency_key: String,
 }
 
-/// `POST /api/agents/published/install { id }` — install a **published** agent
+/// `POST /api/agents/published/install { id }`, install a **published** agent
 /// definition from the `agent` catalog.
 ///
 /// Distinct from `/api/agents/catalog/install`, which installs an ACP *runtime*
 /// (Claude Code, Codex). This one materialises an agent DEFINITION: the seam
 /// resolves a descriptor carrying the same portable template
 /// `GET /api/agents/:id/export` emits, and Core hands it to the existing importer
-/// ([`crate::agents::AgentTemplate::into_create_agent`]) — there is deliberately
+/// ([`crate::agents::AgentTemplate::into_create_agent`]), there is deliberately
 /// no second importer to drift from the first.
 ///
 /// The template is third-party content, so it goes through
 /// [`crate::agents::AgentTemplate::sanitize_for_untrusted_install`] first: the
 /// installer's Identity Vault bindings, Composio actions, Spaces/memory scopes and
 /// Gateway policy reference are removed and returned in `requires` for the user to
-/// grant deliberately. Nothing is auto-enabled and nothing is auto-installed —
+/// grant deliberately. Nothing is auto-enabled and nothing is auto-installed,
 /// declared tool/MCP dependencies are reported, never resolved here.
 #[utoipa::path(
     post,
@@ -252,7 +252,7 @@ pub(in crate::server) async fn published_agent_install(
 
     // The template rides in the descriptor's opaque `raw`, either under `template`
     // (the export envelope the publisher uploaded) or at the root when the source
-    // stored it bare — the same two shapes `import_agent` already accepts.
+    // stored it bare, the same two shapes `import_agent` already accepts.
     let raw_template = descriptor
         .raw
         .get("template")
@@ -385,7 +385,7 @@ pub(in crate::server) fn binary_installed_on_disk(name: &str) -> bool {
     // a Ryu-managed one (macOS installs via Homebrew and puts nothing in
     // `~/.ryu/bin` at all). The generic branch below checks one filename in the
     // managed bin dir, so it would both miss every adopted install and report the
-    // mesh installed with the daemon missing. Ask the resolver instead — its answer
+    // mesh installed with the daemon missing. Ask the resolver instead, its answer
     // is the one `start()` will actually act on.
     if name == "tailscale" {
         return crate::sidecar::tailscale::resolve_mesh_pair().is_ok();

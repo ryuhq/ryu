@@ -2,7 +2,7 @@
 // Generate standardized GitHub release notes for every channel (release /
 // beta / nightly / canary).
 //
-// Before this, notes were a bare version string — nobody could tell what
+// Before this, notes were a bare version string, nobody could tell what
 // changed between two builds. This groups commits the way the wider GitHub
 // ecosystem does (Features / Fixes / Performance / Docs / Other), credits
 // external PR authors by @handle, and always states the exact commit the
@@ -11,7 +11,7 @@
 //   node scripts/release-notes.mjs --tag v0.0.6 [--prev v0.0.5] [--channel release]
 //     [--no-changelog] [--no-changelog-placeholder]
 //
-// Reads git history only — no network, no tokens — so it behaves identically
+// Reads git history only (no network, no tokens) so it behaves identically
 // in CI and locally.
 
 import { execFileSync } from "node:child_process";
@@ -37,7 +37,7 @@ const repo = args.get("repo") || "amajorai/ryu";
 // changelog is the valuable part, so render bare shas instead.
 const noCommitLinks = args.get("no-commit-links") === true;
 // CI runs this ON the mirror, whose history is only "mirror: sync from monorepo
-// @ <sha>" commits — a deterministic changelog computed there is limited. The
+// @ <sha>" commits, a deterministic changelog computed there is limited. The
 // private train can seed a release for tools/publish-release-notes.sh, while the
 // public fallback can keep only this banner and append rolling-notes.mjs output.
 const noChangelog = args.get("no-changelog") === true;
@@ -60,7 +60,7 @@ const git = (...a) => {
 };
 
 // End of the range. In CI this runs at the tagged commit, so HEAD and the tag
-// agree — but run from a maintainer's checkout for an OLDER tag (which is how
+// agree, but run from a maintainer's checkout for an OLDER tag (which is how
 // tools/publish-release-notes.sh repairs a release) HEAD is whatever main is
 // now, and the notes would list every commit landed since. Prefer the tag when
 // it resolves locally.
@@ -86,7 +86,7 @@ if (!prev) {
 }
 const range = prev ? `${prev}..${head}` : head;
 
-// %H|%s|%an|%ae — subject carries the conventional-commit type and any (#123).
+// %H|%s|%an|%ae: subject carries the conventional-commit type and any (#123).
 const raw = git("log", range, "--no-merges", "--pretty=format:%H|%s|%an|%ae");
 const commits = raw
 	? raw.split("\n").map((l) => {
@@ -190,7 +190,7 @@ if (channel === "canary" || channel === "nightly") {
 if (noChangelog) {
 	// Release/beta seed this placeholder for tools/publish-release-notes.sh to
 	// fill in from private history later. Rolling canary/nightly builds have no
-	// such follow-up step, so they show just the banner — no dangling promise.
+	// such follow-up step, so they show just the banner, no dangling promise.
 	if (
 		(channel === "release" || channel === "beta") &&
 		!noChangelogPlaceholder

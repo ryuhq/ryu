@@ -11,13 +11,13 @@ import {
 
 /**
  * The resolver is the ONE place a preset, an author's overrides and a hostile
- * manifest meet, and both renderers read its output — the WebGL field and the
+ * manifest meet, and both renderers read its output, the WebGL field and the
  * static CSS paint every card, every reduced-motion viewer and every lost
  * context falls back to. So these tests are not about the look; they are about
  * the two properties that make the look safe to ship:
  *
  *  1. Nothing unbounded reaches a GPU uniform. `swirlIterations: 1e6` is a loop
- *     the GPU runs — a frozen tab, not an ugly banner.
+ *     the GPU runs, a frozen tab, not an ugly banner.
  *  2. The shader and the static paint cannot disagree, because they are handed
  *     the same resolved object.
  */
@@ -137,7 +137,7 @@ describe("resolveAnimatedGradient", () => {
 
 	test("blank colours fall back to the preset ramp, never to an empty list", () => {
 		// An empty `colors` array is a shader with nothing to interpolate and a CSS
-		// ramp of `transparent` — a black hole where the banner was.
+		// ramp of `transparent`, a black hole where the banner was.
 		const resolved = resolveAnimatedGradient({
 			config: { color1: "   ", color2: "", color3: undefined },
 			preset: "mist",

@@ -21,7 +21,7 @@ pub(super) async fn handle_session_notification(
             match chunk.content {
                 ContentBlock::Text(t) => {
                     // The agent's own startup banner
-                    // is chrome, not a reply — it is
+                    // is chrome, not a reply, it is
                     // emitted before the user has
                     // said anything. Route it off the
                     // assistant path so it is neither
@@ -100,7 +100,7 @@ pub(super) async fn handle_session_notification(
             // COMPLETED + marker presence (so a partial
             // `tool_execution_update` cannot emit a premature
             // widget) and extracts the raw MCP result. REUSE
-            // the shared `build_widget_event` — no second
+            // the shared `build_widget_event`, no second
             // synthesizer; it reads `_meta`/`structuredContent`
             // from that result and never re-dispatches.
             if let Some(reg) = widget_mcp.as_deref() {
@@ -130,7 +130,7 @@ pub(super) async fn handle_session_notification(
             // those steps fanned out by mod.rs into
             // synthetic `<id>:<n>` child tool parts.
             // A SIBLING of the widget block above,
-            // not nested in it — this has nothing to
+            // not nested in it, this has nothing to
             // do with the widget MCP registry, and
             // it keys on the same kind of generic
             // `details.*` marker (no agent id).
@@ -156,7 +156,7 @@ pub(super) async fn handle_session_notification(
             // that declares `details.ryuConfig` asks the
             // CLIENT to update the config values it holds
             // and re-sends every turn. ALSO A SIBLING of
-            // the two blocks above — in particular NOT
+            // the two blocks above, in particular NOT
             // nested in the widget block, which is gated
             // on an MCP registry this has nothing to do
             // with. Generic `details.*` marker, no agent
@@ -206,7 +206,7 @@ pub(super) async fn handle_session_notification(
             // `cost` is documented as the SESSION's
             // cumulative spend, so it ships under a
             // `session`-prefixed key and is labelled
-            // as such in the UI — presenting it as
+            // as such in the UI, presenting it as
             // this turn's cost would bill turn 1 five
             // times over by turn 5.
             let mut frame = serde_json::json!({

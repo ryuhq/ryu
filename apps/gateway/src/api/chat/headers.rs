@@ -58,7 +58,7 @@ fn budget_action_label(action: BudgetAction) -> &'static str {
 }
 
 /// Echo whether the node's routing preferences were looked at, on the same
-/// header name the request carried them on — mirroring `x-ryu-prompt-cache`'s
+/// header name the request carried them on, mirroring `x-ryu-prompt-cache`'s
 /// existing two-way use.
 ///
 /// Deliberately reports RECEIPT, not the per-entry drop reasons. The fallback
@@ -82,13 +82,13 @@ pub(super) fn apply_node_routing_header(
 ///
 /// Anthropic betas (code execution, extended cache TTLs, …) are opted into on a
 /// REQUEST HEADER, but the only thing that reaches [`Provider::complete`] is the
-/// OpenAI-compat body — so the header rides along as a private `ryu_*` body
+/// OpenAI-compat body, so the header rides along as a private `ryu_*` body
 /// field, exactly like `ryu_smart_route` does for the per-agent smart-routing
 /// override (see [`crate::pipeline`]). The Anthropic provider is its intended
 /// reader, and it builds its own whitelist payload from the body, so the field
 /// cannot leak upstream there whether or not it is read. Every other provider
 /// clones the body VERBATIM, so the field is stripped before dispatch
-/// (`pipeline::strip_anthropic_beta_for`) — an unknown top-level field 400s a
+/// (`pipeline::strip_anthropic_beta_for`), an unknown top-level field 400s a
 /// strict OpenAI endpoint.
 ///
 /// An absent or empty header inserts NOTHING, so a request that did not ask for a

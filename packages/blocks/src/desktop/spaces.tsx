@@ -118,8 +118,8 @@ export function SpacesView({
 	} else if (detail) {
 		body = detail.importPanel ? (
 			<Tabs className="flex min-h-0 flex-1 flex-col" defaultValue="content">
-				<div className="border-b px-4 pt-3">
-					<TabsList manageLayout={false} variant="line">
+				<div className="px-4 pt-3 pb-1">
+					<TabsList manageLayout={false} variant="pills">
 						<TabsTrigger value="content">Content</TabsTrigger>
 						<TabsTrigger value="import">Import</TabsTrigger>
 					</TabsList>

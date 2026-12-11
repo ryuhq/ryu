@@ -1,5 +1,5 @@
 // Updates tab for the *desktop app itself* (the Tauri client), inside the App
-// Settings dialog. Its sibling — `UpdatesSettings.tsx` in the Gateway dialog —
+// Settings dialog. Its sibling, `UpdatesSettings.tsx` in the Gateway dialog,
 // covers the node's Core/Gateway binaries. The two are separate installs that
 // can sit at different versions (Core is downloaded and updated independently
 // of the shell), so this tab reads the running app's own version from Tauri
@@ -151,7 +151,7 @@ export function AppUpdatesSettings() {
 			// Resolve the node ONCE: the clamp decision and the install must target
 			// the same node even if the active one changes mid-await.
 			const node = getNode();
-			// Clamp ONLY this app's own local node — a remote/cloud Core has no
+			// Clamp ONLY this app's own local node, a remote/cloud Core has no
 			// lifetime owner. See `CheckForUpdateOptions.clamp`.
 			const verdict = await checkForUpdate(toTarget(node), {
 				clamp: isLocalNode(node),
@@ -170,24 +170,24 @@ export function AppUpdatesSettings() {
 				return;
 			}
 			setRestricted(verdict.restricted_by_cutoff === true);
-			// This tab is about the APP bundle — that is why the version above comes
+			// This tab is about the APP bundle, that is why the version above comes
 			// from Tauri rather than Core's `/api/version`. The verdict has to be
 			// held to the same standard: Core reports its OWN version as `current`,
 			// and a `~/.ryu/bin/ryu-core` left behind at an older version made this
-			// check answer "Update available — v0.1.3" to an app already on 0.1.3.
+			// check answer "Update available, v0.1.3" to an app already on 0.1.3.
 			const appIsBehind = await verdictAppliesToApp(verdict);
 			// Only hold a verdict that can actually be BOOKED. A deferral is
 			// replayed at the window without a re-check, so it needs a local node's
 			// verdict, a tag to pin to, and a non-rolling channel; without those the
 			// install would silently resolve to whatever is newest then. Hiding the
-			// offer is the honest failure — the alternative is a button that takes
+			// offer is the honest failure, the alternative is a button that takes
 			// the promise and breaks it eight hours later, unattended.
 			setAvailable(
 				appIsBehind && canDeferAppUpdate(verdict, node) ? verdict : null
 			);
 			if (!appIsBehind) {
 				// An explicit check asks a factual question and must get a factual
-				// answer — not a persistent purchase prompt. Finite duration, both
+				// answer, not a persistent purchase prompt. Finite duration, both
 				// versions named.
 				if (verdict.restricted_by_cutoff) {
 					sileo.info({
@@ -201,7 +201,7 @@ export function AppUpdatesSettings() {
 									}
 								)
 							: // `version` (the app's own, from Tauri) not `verdict.current`
-								// (the answering Core's) — this sentence names the build the
+								// (the answering Core's): this sentence names the build the
 								// user is looking at in the row right above it.
 								tl(
 									"You're on v{currentVersion}. v{latestVersion} was released after your updates window ended.",
@@ -253,7 +253,7 @@ export function AppUpdatesSettings() {
 	// The WHOLE verdict is stored, not just its version: what installs at the
 	// window is then the build the user is looking at right now, notes and all.
 	// Re-checking then would resolve the static feed to whatever is newest at
-	// 03:00 — a different release, on a machine they deliberately chose not to
+	// 03:00, a different release, on a machine they deliberately chose not to
 	// touch during the day.
 	const onDefer = async () => {
 		if (!available) {
@@ -268,7 +268,7 @@ export function AppUpdatesSettings() {
 			});
 		} catch (err) {
 			// A deferral that could not be written must never be reported as booked
-			// — that is the exact failure shape this whole feature exists to avoid.
+			// that is the exact failure shape this whole feature exists to avoid.
 			sileo.error({
 				title: "Couldn't schedule the update",
 				description: desktopCommandErrorLine(err, tl),

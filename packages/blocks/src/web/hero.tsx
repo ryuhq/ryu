@@ -15,13 +15,13 @@ const DECOSMIC_HREF = "https://decosmic.com";
 const CREDIT_LINK_CLASS =
 	"inline-flex items-center gap-1 font-medium text-foreground underline-offset-4 transition-colors hover:text-foreground/80 hover:underline";
 const AMAJOR_HREF = "https://amajor.ai";
-/** Placeholder — swap for the real Product Hunt post URL before flipping the flag. */
+/** Placeholder: swap for the real Product Hunt post URL before flipping the flag. */
 const PRODUCT_HUNT_HREF = "https://www.producthunt.com/products/ryu";
 
 /**
  * The Product Hunt badge is staged, not live: flip this to `true` on the day the
  * award is actually won. It gates the *render*, not a `hidden` class, because a
- * CSS-hidden badge still ships in the DOM — crawlers, scrapers and view-source
+ * CSS-hidden badge still ships in the DOM, crawlers, scrapers and view-source
  * would all find us claiming an award we have not won yet.
  */
 const SHOW_AWARD_BADGE = false;
@@ -38,11 +38,11 @@ const HERO_TITLE = "Meet Bot.";
  * moving clipped gradient.
  *
  * It is composed here rather than handing the whole string to `ChromaticTextReveal`
- * because that component wraps its own `prefix` in `whitespace-nowrap` — fine for a
+ * because that component wraps its own `prefix` in `whitespace-nowrap`, fine for a
  * three-word section header, but it would force this two-line headline onto one
  * unbreakable line. So the prefix stays ordinary wrapping text inside the heading and
  * only the last word goes through the sweep, with the component's own leading NBSP as
- * the separator (hence no JSX space here — one would double it).
+ * the separator (hence no JSX space here, one would double it).
  */
 const HERO_TITLE_LAST_SPACE = HERO_TITLE.lastIndexOf(" ");
 // Guarded the same way `SectionTitle` guards it: a one-word headline has no space,
@@ -75,7 +75,7 @@ export default function Hero() {
 					<div className="space-y-8">
 						<StaggerReveal>
 							{/* Wrapped so StaggerReveal's cloned className/style land on a real
-							    DOM node — AwardBadge takes className but not style. */}
+							    DOM node, AwardBadge takes className but not style. */}
 							{SHOW_AWARD_BADGE && (
 								<div>
 									<AwardBadge

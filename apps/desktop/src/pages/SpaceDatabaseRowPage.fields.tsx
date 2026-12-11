@@ -47,7 +47,7 @@ export function OptionPills({
 							"rounded-full px-2 py-0.5 text-xs",
 							isSelected
 								? getOptionColorClass(option.color) || "bg-secondary"
-								: "border text-muted-foreground hover:bg-accent"
+								: "bg-muted text-muted-foreground hover:bg-accent"
 						)}
 						disabled={readOnly}
 						key={option.value}

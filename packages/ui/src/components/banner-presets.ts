@@ -8,11 +8,11 @@
 // consumers cannot see each other. `packages/marketplace` depends on
 // `@ryu/blocks`; `packages/blocks` does NOT depend on `@ryu/marketplace`, so a
 // preset list defined in the marketplace package is structurally unreachable
-// from the agent editor (which lives in blocks) — that is a dependency-graph
+// from the agent editor (which lives in blocks), that is a dependency-graph
 // fact, not a preference. `@ryu/ui` is the only package both already depend on.
 //
 // WHAT THIS FILE DOES NOT DO: define gradients. The gradient presets are
-// `ANIMATED_GRADIENT_PRESETS` from `./motion/animated-gradient.tsx` — the same
+// `ANIMATED_GRADIENT_PRESETS` from `./motion/animated-gradient.tsx`, the same
 // table the marketplace's listing banners paint from and the same one the WebGL
 // shader reads. This module only ADAPTS them into a picker list and recolours
 // them; adding a preset there adds it to the agent-banner dialog with no edit
@@ -23,15 +23,15 @@
 // The list is a discriminated union on `kind` so a surface can paint one without
 // knowing which entry it got:
 //
-//   * `kind: "dither"` — painted with dither-kit's `DitherGradient` on a canvas.
+//   * `kind: "dither"`: painted with dither-kit's `DitherGradient` on a canvas.
 //     One entry, because the dither style's variation is its COLOUR and
 //     DIRECTION, not a per-variant recipe.
-//   * `kind: "gradient"` — painted as a CSS background string from
+//   * `kind: "gradient"`: painted as a CSS background string from
 //     `bannerGradientCss`.
 //
 // STATIC, NOT LIVE. `bannerGradientCss` returns the shader's static CSS
 // approximation (`animatedGradientCss`), never a WebGL canvas. The agent-banner
-// surfaces are a header, a dialog preview and a grid of style tiles — mounting a
+// surfaces are a header, a dialog preview and a grid of style tiles, mounting a
 // `<AnimatedGradient live>` for each would be ~8 GL contexts against a browser
 // cap of ~16 that EVICTS the oldest to honour a new one, which is Sentry RUST-2A
 // on this app. See that component's header; the rule there is that only a detail
@@ -42,7 +42,7 @@
 // is treated as a SHAPE plus a hue RELATIONSHIP: every stop is rotated by the
 // same delta, taken from the preset's own signature stop to the user's chosen
 // hue. Relative hue spacing, saturation and lightness all survive, so a
-// recoloured `prism` still reads as prism — and a near-grey stop (`lava`'s
+// recoloured `prism` still reads as prism, and a near-grey stop (`lava`'s
 // near-black, `mist`'s off-white) barely moves, because rotating the hue of an
 // unsaturated colour is close to a no-op. That is why the rotation is on hue
 // alone and not a wholesale palette substitution.
@@ -72,7 +72,7 @@ export type BannerColor = DitherColor | number;
 export const DITHER_BANNER_PRESET_ID = "dither";
 
 export interface BannerPreset {
-	/** Stable id — what gets persisted. For a gradient this IS the shared
+	/** Stable id: what gets persisted. For a gradient this IS the shared
 	 *  `AnimatedGradientPreset` name, so the two halves of the feature agree on
 	 *  the vocabulary and a stored id means the same thing on both. */
 	id: string;
@@ -103,7 +103,7 @@ export const BANNER_PRESETS: readonly BannerPreset[] = [
 ];
 
 /** Look a preset up by its persisted id. Returns undefined for an id this build
- *  does not know — a stored preference from a newer build, or a hand-edited one.
+ *  does not know, a stored preference from a newer build, or a hand-edited one.
  *  Callers fall back to the dither default rather than painting nothing. */
 export const bannerPresetById = (
 	id: string | null | undefined
@@ -187,7 +187,7 @@ const hexToHsl = (hex: string): Hsl | null => {
 	);
 };
 
-/** The base hue for a banner colour — a raw hue passes through, a palette name
+/** The base hue for a banner colour, a raw hue passes through, a palette name
  *  resolves to the hue of its chart fill so a gradient preset and a dither wash
  *  painted "purple" are the same purple. */
 export const bannerColorHue = (color: BannerColor): number => {
@@ -203,7 +203,7 @@ export const bannerColorHue = (color: BannerColor): number => {
 };
 
 /**
- * The preset's OWN hue — the anchor the user's hue is rotated onto.
+ * The preset's OWN hue, the anchor the user's hue is rotated onto.
  *
  * The most saturated stop wins, not the first one: several presets open on a
  * near-black or near-white stop whose hue is arbitrary (`lava`'s `#2a0a05`,

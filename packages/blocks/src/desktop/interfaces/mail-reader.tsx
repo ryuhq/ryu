@@ -228,8 +228,8 @@ function MailReaderHeading({
 
 /**
  * The reading pane at rest on a wide window: the list's cursor row previewed
- * like a mail client's reading pane — subject, sender, the latest message in
- * full — with one way into the real conversation. It follows j/k.
+ * like a mail client's reading pane, subject, sender, the latest message in
+ * full, with one way into the real conversation. It follows j/k.
  */
 export function MailPreview({
 	model,

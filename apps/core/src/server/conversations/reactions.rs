@@ -31,8 +31,8 @@ impl ConversationStore {
     // Two deliberate policies, both visible in the code below:
     //   * **Reactions are per message VERSION.** `edit_user_message` mints a fresh
     //     uuid rather than mutating the row, so an edited message is a new row and
-    //     starts with no reactions. That is honest — people reacted to different
-    //     text — and needs no migration. `sibling_ids` is the only link if
+    //     starts with no reactions. That is honest (people reacted to different
+    //     text) and needs no migration. `sibling_ids` is the only link if
     //     carry-forward is ever wanted.
     //   * **A message must be persisted before it can be reacted to.** Every write
     //     first proves the id exists *in this conversation* (`WHERE EXISTS` on
@@ -105,7 +105,7 @@ impl ConversationStore {
     }
 
     /// Every reaction bucket of a conversation, aggregated. `viewer_user_id` is the
-    /// caller whose own reactions light up (`reacted_by_me`) — it is resolved in the
+    /// caller whose own reactions light up (`reacted_by_me`); it is resolved in the
     /// same GROUP BY, never a second query. Ordered by first-placed so the chip row
     /// does not reshuffle between reloads.
     pub async fn list_reactions(
@@ -273,7 +273,7 @@ impl ConversationStore {
     /// Room-keyed realtime fan-out for a reaction, mirroring the
     /// `conversation.message` publish in `append_message`: a self-describing
     /// `"type": "reaction"` payload on the typed named-event contract. The DB lock
-    /// is already released by every caller. Do NOT pre-wrap with `"channel"` —
+    /// is already released by every caller. Do NOT pre-wrap with `"channel"`, because
     /// `frame_to_message` in the WS gateway does that. No-op when realtime is
     /// unwired (tests/CLI) or the room has no members.
     pub(super) fn broadcast_reaction(

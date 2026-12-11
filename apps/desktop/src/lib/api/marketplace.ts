@@ -1,5 +1,3 @@
-// apps/desktop/src/lib/api/marketplace.ts
-//
 // Typed client for the Ryu Marketplace money layer (monetization #492, spec §3).
 // Browse paid items, start a Stripe Connect purchase, and list owned licenses.
 //
@@ -9,7 +7,7 @@
 // purchases, and licenses are a "what is paid for" concern and live in the
 // control plane (packages/api `/api/marketplace`, MongoDB), alongside billing.
 //
-// IMPORTANT: this is the ONLY place the desktop sees per-item PRICING. The Core
+// This is the ONLY place the desktop sees per-item PRICING. The Core
 // catalog adapter (browse via Core) deliberately strips pricing, so the buy
 // affordances key off this server's catalog, not Core's. A free item never
 // carries a `pricing` sub-doc here, so it renders with no price/buy affordance by

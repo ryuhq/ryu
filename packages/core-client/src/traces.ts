@@ -1,7 +1,7 @@
 // Typed client for Core's hierarchical run traces.
 //
-// GET /api/runs/:id/trace?format=tree — a run's spans nested by parent
-// GET /api/traces                     — list/search traces across runs
+// GET /api/runs/:id/trace?format=tree: a run's spans nested by parent
+// GET /api/traces, list/search traces across runs
 //
 // Spans record what ran (Core). Token counts and cost are measured by the
 // Gateway; `joinTraceUsage` attaches Gateway audit rows to model-call spans by

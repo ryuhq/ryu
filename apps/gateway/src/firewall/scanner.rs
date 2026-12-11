@@ -16,7 +16,7 @@ use ryu_gw_firewall::{
 
 /// Compiled-size ceiling for a caller-supplied custom pattern, in bytes of DFA
 /// program. The `regex` crate is backtracking-free, so a custom pattern cannot
-/// cause catastrophic *matching* blow-up — but bounded repetition still expands
+/// cause catastrophic *matching* blow-up, but bounded repetition still expands
 /// at COMPILE time, and `a{1000}{1000}` compiles to a program measured in
 /// gigabytes. That was harmless while patterns only ever came from node/org
 /// config; it stops being harmless now that the request scope
@@ -100,14 +100,14 @@ impl FirewallScanner {
     /// (the resolved inbound/locked/companion paths never consult it anyway).
     /// Since a per-scope override would thus be a silent no-op, the resolver
     /// force-strips that field (value + lock) from every org/agent overlay
-    /// (`resolve::normalize_overlay`, FIX 2 / spec §10) — only the node base here
+    /// (`resolve::normalize_overlay`, FIX 2 / spec §10), only the node base here
     /// ever sets it.
     pub fn new_scoped(config: FirewallConfig) -> Self {
         Self::build(config)
     }
 
     /// Shared constructor body: compile the curated + custom pattern sets. Does
-    /// NOT touch the process-global wrap flag — only [`Self::new`] does.
+    /// NOT touch the process-global wrap flag, only [`Self::new`] does.
     fn build(config: FirewallConfig) -> Self {
         let curated = curated_patterns();
         let mut pii_patterns = curated.pii.clone();
@@ -120,7 +120,7 @@ impl FirewallScanner {
 
         // Merge user-defined patterns on top of the curated sets. A pattern that
         // fails to compile is skipped with a warning rather than dropping the
-        // whole firewall config — one bad regex must never disable protection.
+        // whole firewall config, one bad regex must never disable protection.
         for pat in &config.custom_patterns {
             let name = pat.name.trim();
             if name.is_empty() || pat.regex.trim().is_empty() {

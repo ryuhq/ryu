@@ -4,7 +4,7 @@
 // dev-only "Copy console" action on the crash screen (CrashBoundary.tsx) can
 // include it for context. The desktop app routes between pages through the tabs
 // context under a MemoryRouter, so `window.location` never reflects the real page
-// — the active tab's `path`/`title` is the meaningful "route". CrashBoundary lives
+// the active tab's `path`/`title` is the meaningful "route". CrashBoundary lives
 // OUTSIDE the TabsProvider (it wraps the whole app), so it can't read that context
 // directly; this singleton bridges the two, mirroring the console-buffer.ts pattern.
 

@@ -25,8 +25,8 @@ function ConnectDeviceQR() {
 	const node = useActiveNode();
 	const [host, setHost] = useState(node.url);
 
-	// Re-seed the editable address when the active node changes, and — because a
-	// phone can't reach a localhost address — try to auto-fill the address other
+	// Re-seed the editable address when the active node changes, and, because a
+	// phone can't reach a localhost address, try to auto-fill the address other
 	// devices on the same Wi-Fi use to reach this device.
 	useEffect(() => {
 		setHost(node.url);
@@ -78,7 +78,7 @@ function ConnectDeviceQR() {
 				</label>
 				<input
 					aria-label="Address other devices use to reach this device"
-					className="w-full rounded-md border px-2 py-1 text-sm"
+					className="w-full rounded-lg bg-muted px-3 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
 					id="connect-device-address"
 					onChange={(e) => setHost(e.target.value)}
 					placeholder="http://192.168.1.50:7980"

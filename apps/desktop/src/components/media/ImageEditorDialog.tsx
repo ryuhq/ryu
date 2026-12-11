@@ -122,7 +122,7 @@ export function ImageEditorDialog({
 					</DialogDescription>
 				</DialogHeader>
 				<div className="relative flex h-full min-h-0 flex-col bg-background">
-					<header className="z-30 flex h-12 shrink-0 items-center justify-between gap-4 border-b bg-background/90 px-4 backdrop-blur-xl sm:px-6">
+					<header className="z-30 flex h-12 shrink-0 items-center justify-between gap-4 bg-background px-4 sm:px-6">
 						<div className="min-w-0">
 							<h2
 								className="truncate font-medium text-sm"
@@ -215,7 +215,7 @@ export function ImageEditorDialog({
 						{tool === "comment" && <ImageEditorCommentPanel editor={editor} />}
 					</main>
 
-					<footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t px-4 py-3 sm:px-6">
+					<footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
 						<div className="min-w-0 text-xs">
 							{imageLoading ? (
 								<span role="status">Loading image…</span>

@@ -64,7 +64,7 @@ fn synthesize_mcp_manifest_rejects_invalid_plugin_id() {
 #[tokio::test]
 async fn installed_mcp_server_gets_a_disabled_record_that_uninstall_governs() {
     // Piece 2: the synthesized manifest flows through the SAME plugin lifecycle
-    // as any plugin — install (DISABLED), then uninstall removes it.
+    // as any plugin, install (DISABLED), then uninstall removes it.
     let manifest = synthesize_mcp_manifest(&stdio_plan("brave-search")).expect("valid id");
     let store = crate::plugins::PluginStore::open_in_memory().expect("store");
 
@@ -188,7 +188,7 @@ async fn mutate_mcp_entry_remove_drops_only_the_target() {
 
 #[tokio::test]
 async fn mutate_mcp_entry_absent_target_is_noop() {
-    // A missing entry (or missing file) is a benign no-op, never an error —
+    // A missing entry (or missing file) is a benign no-op, never an error,
     // so the best-effort lifecycle sync never fails an enable/disable/uninstall.
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mcp.json");

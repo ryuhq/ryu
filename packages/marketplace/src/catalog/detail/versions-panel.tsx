@@ -61,7 +61,7 @@ export function VersionSnapshotRow({
 			setState(snapshot ? { snapshot, status: "ready" } : { status: "empty" });
 		} catch {
 			// A tag with no readable manifest is the NORMAL case for tags predating
-			// the listing being packaged — not an error worth shouting about.
+			// the listing being packaged, not an error worth shouting about.
 			setState({ status: "empty" });
 		}
 	};
@@ -240,7 +240,7 @@ export function VersionsPanel({
 }: {
 	versions: NonNullable<PluginCatalogDetail["versions"]>;
 	/** Host-supplied reader for one version's snapshot. Injected because this
-	 *  package is host-agnostic — the desktop talks to Core, the web host has no
+	 *  package is host-agnostic, the desktop talks to Core, the web host has no
 	 *  such endpoint and simply omits it, which hides the affordance entirely. */
 	fetchVersionDetail?: (tag: string) => Promise<VersionSnapshot | null>;
 	/** Exact-version install/update action. Omitted for read-only or browse-only

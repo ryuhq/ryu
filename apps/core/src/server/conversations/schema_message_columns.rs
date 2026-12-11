@@ -116,7 +116,7 @@ impl ConversationStore {
 
         // Additive migration: the verified human author of a message (multi-user
         // collaboration epic, Phase 0). Distinct from `agent_id` (the AI agent).
-        // Nullable — existing rows and agent messages carry NULL.
+        // Nullable: existing rows and agent messages carry NULL.
         if !existing_msg_columns.contains("author_user_id") {
             conn.execute_batch("ALTER TABLE messages ADD COLUMN author_user_id TEXT")
                 .context("adding author_user_id column to messages")?;
@@ -124,7 +124,7 @@ impl ConversationStore {
 
         // Additive migration: connector-supplied display name of the sender for
         // group/channel chats (Telegram first name, Discord username, etc.).
-        // Nullable; unverified (NOT for auth) — distinct from author_user_id.
+        // Nullable; unverified (NOT for auth), distinct from author_user_id.
         if !existing_msg_columns.contains("author_name") {
             conn.execute_batch("ALTER TABLE messages ADD COLUMN author_name TEXT")
                 .context("adding author_name column to messages")?;
@@ -168,7 +168,7 @@ impl ConversationStore {
         // Additive migration: per-message thumbs feedback ('up' | 'down' | NULL).
         // A deliberate 👍/👎 on an assistant reply. Durable so the button stays lit
         // across reloads; it also seeds the continual-learning reward and the RAG
-        // memory sinks (see `crate::learning::apply_message_feedback`). Nullable —
+        // memory sinks (see `crate::learning::apply_message_feedback`). Nullable,
         // existing rows and un-rated messages carry NULL. Not encrypted (a coarse
         // ordinal, no message text).
         if !existing_msg_columns.contains("feedback") {

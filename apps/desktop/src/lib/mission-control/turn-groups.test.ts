@@ -5,7 +5,7 @@
 // next one belongs to it), the prose SPLIT at the first tool call (rationale
 // before / outcome after, and answer-only turns are all outcome), write-beats-
 // read path ranking, terminal-state driven status, and the newest-snapshot-wins
-// rule for todos — the last of which is what makes the dashboard's "what's
+// rule for todos, the last of which is what makes the dashboard's "what's
 // left" honest rather than a pile of stale plans.
 
 import { afterEach, describe, expect, it } from "bun:test";

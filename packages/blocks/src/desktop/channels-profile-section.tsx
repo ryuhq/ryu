@@ -17,7 +17,7 @@ export function ChannelProfileSection({
 }: ChannelProfileSectionProps) {
 	const tl = useLiteralMessages();
 	return (
-		<div className="space-y-3 rounded-lg border bg-card p-4">
+		<div className="space-y-3 rounded-xl bg-grouped-card p-4">
 			<div>
 				<p className="font-medium text-sm">Profile</p>
 				<p className="text-muted-foreground text-xs">

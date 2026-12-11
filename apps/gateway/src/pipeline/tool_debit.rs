@@ -263,7 +263,7 @@ pub(crate) fn spawn_managed_tool_debit(
             // No pool, and this is an invariant rather than a stub: an external
             // tool call is not donated inference supply. Neither the Bedrock nor
             // the Cloudflare allowance pays for it, so it must never draw
-            // pool-restricted grant money — it bills the ordinary
+            // pool-restricted grant money, it bills the ordinary
             // subscription/top-up buckets, which is what `None` means to the
             // control-plane debit.
             None,

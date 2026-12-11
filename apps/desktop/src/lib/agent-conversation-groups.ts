@@ -16,8 +16,8 @@ export function conversationParticipantIds(
 	return [...new Set(ids.filter((id): id is string => Boolean(id)))];
 }
 
-/** A conversation with more than one participant — or a group's coordinator
- * main thread — is shown as a group chat. */
+/** A conversation with more than one participant, or a group's coordinator
+ * main thread, is shown as a group chat. */
 export function isGroupConversation(
 	conversation: Pick<Conversation, "agentId" | "participants" | "hierarchy">
 ): boolean {

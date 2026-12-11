@@ -17,9 +17,11 @@ import { Switch } from "@ryu/ui/components/switch.tsx";
 import { Textarea } from "@ryu/ui/components/textarea.tsx";
 import { ErrorLine } from "@/src/components/agents/shared/error-line.tsx";
 import type { useChatHistoryContext } from "@/src/contexts/ChatHistoryContext.tsx";
+import { RoutineScheduleFields } from "./AgentRoutinesPanel-editor-schedule.tsx";
 import type { EditorMode, RoutineDraft } from "./AgentRoutinesPanel-model.ts";
 
 export function RoutineEditor({
+	agents,
 	draft,
 	conversations,
 	disabled,
@@ -30,6 +32,13 @@ export function RoutineEditor({
 	error,
 	mode,
 }: {
+	/**
+	 * Set outside an agent: the editor then starts with an Agent picker. The
+	 * picker's value is the draft's agent, so the list must hold that agent;
+	 * while the draft has none the picker shows an empty choice and the save
+	 * button stays disabled.
+	 */
+	agents?: readonly { id: string; name: string }[];
 	draft: RoutineDraft;
 	conversations: ReturnType<typeof useChatHistoryContext>["conversations"];
 	disabled: boolean;
@@ -40,12 +49,14 @@ export function RoutineEditor({
 	error: string | null;
 	mode: Exclude<EditorMode, null>;
 }) {
+	// A routine needs an agent: nothing is saved until one is picked.
+	const agentMissing = !draft.agentId;
 	return (
 		<Dialog onOpenChange={(open) => !open && onClose()} open>
 			<DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
 				<DialogHeader>
 					<DialogTitle>
-						{mode.kind === "new" ? "Add routine" : "Edit routine"}
+						{mode.kind === "new" ? "New routine" : "Edit routine"}
 					</DialogTitle>
 					<DialogDescription>
 						Choose when this agent runs, what it should do, and where its
@@ -54,6 +65,36 @@ export function RoutineEditor({
 				</DialogHeader>
 
 				<div className="flex flex-col gap-4 py-1">
+					{agents ? (
+						<div className="flex flex-col gap-1.5">
+							<Label htmlFor="agent-routine-agent">Agent</Label>
+							<NativeSelect
+								className="w-full"
+								disabled={disabled || saving || mode.kind === "edit"}
+								id="agent-routine-agent"
+								onChange={(event) =>
+									onChange({ agentId: event.target.value })
+								}
+								value={draft.agentId}
+							>
+								{agents.length === 0 ? (
+									<NativeSelectOption disabled value="">
+										No agents available
+									</NativeSelectOption>
+								) : null}
+								{agents.length > 0 && agentMissing ? (
+									<NativeSelectOption value="">
+										Choose an agent
+									</NativeSelectOption>
+								) : null}
+								{agents.map((agent) => (
+									<NativeSelectOption key={agent.id} value={agent.id}>
+										{agent.name}
+									</NativeSelectOption>
+								))}
+							</NativeSelect>
+						</div>
+					) : null}
 					<div className="flex flex-col gap-1.5">
 						<Label htmlFor="agent-routine-name">Routine name</Label>
 						<Input
@@ -65,61 +106,11 @@ export function RoutineEditor({
 						/>
 					</div>
 
-					<div className="grid gap-3 sm:grid-cols-[minmax(0,10rem)_1fr]">
-						<div className="flex flex-col gap-1.5">
-							<Label htmlFor="agent-routine-frequency">Frequency</Label>
-							<NativeSelect
-								className="w-full"
-								disabled={disabled || saving}
-								id="agent-routine-frequency"
-								onChange={(event) =>
-									onChange({
-										scheduleKind:
-											/* SAFETY: This authored NativeSelect offers only the cron and every schedule kinds. This is a native UI selection, not a decoder for arbitrary synthetic events. */ event
-												.target.value as "cron" | "every",
-									})
-								}
-								value={draft.scheduleKind}
-							>
-								<NativeSelectOption value="every">
-									Every interval
-								</NativeSelectOption>
-								<NativeSelectOption value="cron">
-									Cron expression
-								</NativeSelectOption>
-							</NativeSelect>
-						</div>
-						<div className="flex flex-col gap-1.5">
-							<Label htmlFor="agent-routine-schedule-value">
-								{draft.scheduleKind === "cron" ? "Cron" : "Interval"}
-							</Label>
-							<Input
-								disabled={disabled || saving}
-								id="agent-routine-schedule-value"
-								onChange={(event) =>
-									onChange({ scheduleValue: event.target.value })
-								}
-								placeholder={
-									draft.scheduleKind === "cron" ? "0 9 * * 1-5" : "1h"
-								}
-								value={draft.scheduleValue}
-								variant="code"
-							/>
-						</div>
-					</div>
-
-					{draft.scheduleKind === "cron" ? (
-						<div className="flex flex-col gap-1.5">
-							<Label htmlFor="agent-routine-timezone">Time zone</Label>
-							<Input
-								disabled={disabled || saving}
-								id="agent-routine-timezone"
-								onChange={(event) => onChange({ timezone: event.target.value })}
-								placeholder="UTC"
-								value={draft.timezone}
-							/>
-						</div>
-					) : null}
+					<RoutineScheduleFields
+						disabled={disabled || saving}
+						draft={draft}
+						onChange={onChange}
+					/>
 
 					<div className="flex flex-col gap-1.5">
 						<Label htmlFor="agent-routine-prompt">Instructions</Label>
@@ -199,7 +190,7 @@ export function RoutineEditor({
 						</div>
 					) : null}
 
-					<div className="flex flex-col gap-3 border-border border-t pt-3">
+					<div className="flex flex-col gap-3 pt-3">
 						<label
 							className="flex items-center justify-between gap-3"
 							htmlFor="agent-routine-enabled"
@@ -245,8 +236,12 @@ export function RoutineEditor({
 					<Button disabled={saving} onClick={onClose} variant="ghost">
 						Cancel
 					</Button>
-					<Button disabled={disabled} loading={saving} onClick={onSave}>
-						{mode.kind === "new" ? "Add routine" : "Save routine"}
+					<Button
+						disabled={disabled || agentMissing}
+						loading={saving}
+						onClick={onSave}
+					>
+						{mode.kind === "new" ? "Create routine" : "Save routine"}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

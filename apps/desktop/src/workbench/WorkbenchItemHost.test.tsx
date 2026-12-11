@@ -8,6 +8,7 @@ import {
 	type DesktopWorkbenchValue,
 	useDesktopWorkbench,
 } from "./DesktopWorkbenchContext.tsx";
+import { useWorkbenchItemReattachCount } from "./item-reattach.tsx";
 import { WorkbenchItemHost } from "./WorkbenchItemHost.tsx";
 import {
 	useWorkbenchSlots,
@@ -227,4 +228,69 @@ describe("WorkbenchItemHost", () => {
 		expect(scroller.closest("[data-test-slot]")).not.toBeNull();
 		expect(scroller.scrollTop).toBe(260);
 	});
+
+	// An iframe reloads on a plain move, so the host tells the item about each
+	// move that could not keep state; an atomic `moveBefore` keeps the count at 0.
+	for (const atomic of [false, true]) {
+		test(`reattach count with${atomic ? "" : "out"} an atomic move`, async () => {
+			const proto = Element.prototype as Element & {
+				moveBefore?: (node: Node, child: Node | null) => void;
+			};
+			const original = proto.moveBefore;
+			proto.moveBefore = atomic
+				? function (this: Element, node: Node) {
+						this.append(node);
+					}
+				: undefined;
+			const OTHER: WorkbenchItem = {
+				...ROUTE_ITEM,
+				id: "route-other",
+				source: { kind: "route", path: "/other" },
+				title: "Other",
+			};
+			try {
+				await act(async () => {
+					root.render(
+						<DesktopWorkbenchProvider
+							makeId={(prefix) => prefix}
+							persistenceDelayMs={60_000}
+							storage={localStorage}
+						>
+							<WorkbenchSlotProvider>
+								<Probe>
+									<ActiveSlots />
+									<WorkbenchItemHost
+										renderItem={(item) => <ReattachProbe id={item.id} />}
+									/>
+								</Probe>
+							</WorkbenchSlotProvider>
+						</DesktopWorkbenchProvider>
+					);
+				});
+				await act(async () => {
+					workbench?.openItem(ROUTE_ITEM, { region: "center" });
+				});
+				const count = () =>
+					container.querySelector('[data-reattach="route-settings"]')
+						?.textContent;
+				expect(count()).toBe("0");
+				await act(async () => {
+					workbench?.openItem(OTHER, { region: "center" });
+				});
+				await act(async () => {
+					workbench?.openItem(ROUTE_ITEM, { region: "center" });
+				});
+				// This harness unmounts the hidden item's slot with the container still
+				// inside, which detaches it (a real reload), so that park counts even
+				// with `moveBefore`. Showing it again is the move the atomic path keeps.
+				expect(count()).toBe(atomic ? "1" : "2");
+			} finally {
+				proto.moveBefore = original;
+			}
+		});
+	}
 });
+
+function ReattachProbe({ id }: { id: string }) {
+	return <output data-reattach={id}>{useWorkbenchItemReattachCount()}</output>;
+}

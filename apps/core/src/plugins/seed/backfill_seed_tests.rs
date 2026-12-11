@@ -92,8 +92,8 @@ async fn backfill_never_removes_a_grant() {
     assert!(record.approved_grants.iter().any(|g| g == "quests:capture"));
 }
 
-/// A DISABLED app is not re-granted. `set_disabled` wipes `approved_grants` —
-/// disabling revokes consent — so a backfill that re-added them would silently
+/// A DISABLED app is not re-granted. `set_disabled` wipes `approved_grants`,
+/// disabling revokes consent, so a backfill that re-added them would silently
 /// undo the user's decision.
 #[tokio::test]
 async fn backfill_leaves_a_disabled_app_revoked() {

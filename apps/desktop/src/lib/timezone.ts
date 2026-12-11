@@ -4,7 +4,7 @@
 //
 // The STORE, the formatters, `startOfTodayMs` and `useTimezoneRevision` now
 // live in `@ryu/ui/lib/timezone.ts` and are re-exported wholesale below. They
-// moved because `@ryu/blocks` — which owns the chat transcript — can import
+// moved because `@ryu/blocks` (which owns the chat transcript) can import
 // `@ryu/ui` but not `apps/desktop`, so a store that lived only here was
 // unreachable from the surface that renders the most timestamps in the product.
 // It is one store, one formatter cache and one listener set either way; this
@@ -32,7 +32,7 @@ export interface TimezoneOption {
 	label: string;
 	/** Minutes east of UTC, used only to sort the list. */
 	offsetMinutes: number;
-	/** `"system"` or an IANA zone id — this is what gets persisted. */
+	/** `"system"` or an IANA zone id, this is what gets persisted. */
 	value: string;
 }
 
@@ -137,7 +137,7 @@ let optionsCache: TimezoneOption[] | null = null;
 let optionsBuiltOnMinute = -1;
 
 /**
- * The picker's items — ~450 entries built once and reused, never per render.
+ * The picker's items: ~450 entries built once and reused, never per render.
  *
  * Offset transitions can happen within a UTC day. Refresh once per minute so
  * the next call after a minute boundary recomputes current offsets. Rerenders

@@ -22,7 +22,7 @@ pub(in crate::server) async fn run_chat_stream_request(
     }
     // Stamp the verified author onto this turn unconditionally (None when
     // anonymous). `author_user_id` is `#[serde(skip)]`, so this server-side write
-    // is the ONLY source — a client request body can neither set nor spoof it.
+    // is the ONLY source, a client request body can neither set nor spoof it.
     req.author_user_id = caller.as_ref().map(|c| c.user_id.clone());
     req.verified_caller = caller.clone();
     let device_auth = authorization
@@ -87,7 +87,7 @@ pub(in crate::server) async fn run_chat_stream_request(
         }
     }
     // Org/team RBAC: running an agent (a chat turn) requires `agent.run`. This is
-    // the run path for agents — there is no separate REST "run" endpoint — so the
+    // the run path for agents (there is no separate REST "run" endpoint) so the
     // gate lands here, before either the team or single-agent branch dispatches.
     // Non-breaking: an anonymous (node-token-only) caller is allowed unchanged.
     if enforce_permission(
@@ -140,7 +140,7 @@ pub(in crate::server) async fn run_chat_stream_request(
     // Per-resource ACL. `conversation_id` is CLIENT-supplied, so without this gate
     // user B could POST another user's conversation id and have that thread's
     // history loaded as context, streamed back, and their own turn appended into it
-    // — a read AND write bypass on the primary chat path, strictly worse than the
+    // a read AND write bypass on the primary chat path, strictly worse than the
     // ungated `fork`. A brand-new chat (no row yet) is not a 404 here: it falls
     // through and is CLAIMED for this caller, which is the write that makes every
     // downstream gate on this conversation non-vacuous.
@@ -281,7 +281,7 @@ pub(in crate::server) async fn run_chat_stream_request(
         }
     }
     // Wake any `onChat`-gated plugins the first time a chat turn is handled
-    // (once per process, off the hot path — see `fire_on_chat_once`). Cheap
+    // (once per process, off the hot path, see `fire_on_chat_once`). Cheap
     // atomic on every subsequent request; covers both the single- and team-chat
     // branches below because it fires before either dispatches.
     fire_on_chat_once(&state);

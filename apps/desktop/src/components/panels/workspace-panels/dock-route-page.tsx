@@ -23,23 +23,23 @@ import { DockRouteHostContext } from "./tab-model.ts";
  * Three providers wrap it, and each one closes a specific way a dock-hosted page
  * would otherwise reach out and rewrite the WINDOW tab hosting it:
  *
- *   - `DockRouteHostContext` — read by {@link WorkspacePanels}, which renders
+ *   - `DockRouteHostContext`: read by {@link WorkspacePanels}, which renders
  *     bare children inside one. `/chat` is a hostable page, and ChatPage's root
  *     IS a `WorkspacePanels`; without this the dock would mount a dock inside
  *     itself, forever. A chat in the panel therefore shows the conversation with
  *     no docks of its own, which is also the right shape for a side panel.
- *   - `IsActiveTabProvider isActive={false}` — `useTitleBar` (TitleBarContext)
+ *   - `IsActiveTabProvider isActive={false}`: `useTitleBar` (TitleBarContext)
  *     writes the page's title into the titlebar AND into the tab strip's label,
  *     gated on exactly this flag. A page in the panel is not what the window tab
  *     is showing, so it must not rename it. Same for the assistant's page-context
  *     hooks and ChatPage's "mirror my conversation into the sidebar highlight".
- *   - `CurrentTabIdProvider` with the dock tab's own uid — ChatPage writes its
+ *   - `CurrentTabIdProvider` with the dock tab's own uid, ChatPage writes its
  *     conversation id and busy flag back to `useCurrentTabId()`. Pointed at the
  *     host window tab that would clobber the host chat's binding (a dedup match
  *     landing on the wrong thread, per `tab-conversation.ts`); pointed at a uid no
  *     window tab has, both writes are no-ops by construction.
  *
- * `TitleBarProvider` is nested for the same reason as the second bullet — belt
+ * `TitleBarProvider` is nested for the same reason as the second bullet, belt
  * and braces, so a page that pushes titlebar actions writes into a throwaway
  * store rather than the shell's.
  */
@@ -86,12 +86,12 @@ export function DockPageBoundary({
 	//
 	// Pointing `useCurrentTabId` at a uid no window tab has is enough for the
 	// id-keyed writers (`bindTabConversation`, `updateTabBusy`, `updateTabTitle`),
-	// but `updateTabsIconWhere` takes a PREDICATE — no tab id is involved, so it
+	// but `updateTabsIconWhere` takes a PREDICATE, no tab id is involved, so it
 	// patches every open tab that matches. Two pages reachable from this dock call
 	// it: `SpaceDocEditorPage` (on a doc's own path) and `PluginHostPanel` (on an
 	// app's, e.g. the Inbox), so a page shown in the side panel would rewrite the
 	// glyphs of real window tabs. Overriding the context is what makes the fix
-	// total rather than a list of pages someone has to keep updating — a page
+	// total rather than a list of pages someone has to keep updating, a page
 	// added later inherits the guard.
 	//
 	// NAVIGATION is deliberately left intact: clicking a doc inside a dock-hosted

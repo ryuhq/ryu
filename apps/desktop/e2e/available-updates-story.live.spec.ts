@@ -4,7 +4,7 @@
 // This is the regression guard for a bug that every static check passed: the
 // download center listed an engine update forever, and pressing Update returned
 // HTTP 200 having done nothing, because the catalog advertised the upstream
-// release while the installer could only ever deliver its compile-time pin — and
+// release while the installer could only ever deliver its compile-time pin, and
 // the install it called was idempotent, so it hit an already-installed fast path.
 // Nothing was reported either way, so the button looked dead.
 //
@@ -17,13 +17,13 @@
 // OPT-IN: not part of the default run (`testIgnore` in playwright.config.ts).
 //   RYU_CORS_ORIGINS=http://localhost:5177 <start Core>   # allow this origin
 //   bun run test:e2e:live
-// A Core IS required — running this without one is an error, not a skip. Which
+// A Core IS required, running this without one is an error, not a skip. Which
 // Core it targets comes from VITE_CORE_URL (default the dev profile's :8980).
 //
 // To exercise the apply branch, stage an engine behind its pin on the running
 // Core (edit its entry in the profile's `versions.json`); otherwise the node
 // reports nothing updatable and the spec asserts the no-phantom-row case
-// instead. Both branches assert — neither is a silent pass.
+// instead. Both branches assert, neither is a silent pass.
 
 import { expect, test } from "@playwright/test";
 
@@ -84,7 +84,7 @@ test("the section matches the node's verdict, and applying forces a reinstall", 
 
 	if (updatable.length === 0) {
 		// Nothing is deliverable, so the section must not render at all. This is
-		// the state a pinned engine sitting at its pin produces — and the state
+		// the state a pinned engine sitting at its pin produces, and the state
 		// that used to show a permanent, un-pressable row.
 		await expect(heading).toHaveCount(0);
 		return;
@@ -98,7 +98,7 @@ test("the section matches the node's verdict, and applying forces a reinstall", 
 	await expect(updateButton).toBeVisible();
 	await updateButton.click();
 
-	// Every outcome is now reported — silence was the complaint.
+	// Every outcome is now reported, silence was the complaint.
 	await expect(page.getByText(/Updating|Couldn't update/).first()).toBeVisible({
 		timeout: 30_000,
 	});

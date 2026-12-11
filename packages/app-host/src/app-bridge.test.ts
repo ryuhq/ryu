@@ -5,7 +5,7 @@ import type { RouteClaim } from "./rpc.ts";
 //
 // The security shape under test: an ungranted call is rejected with a STRUCTURED
 // `denied` code (not the legacy string error) BEFORE any service runs, and every
-// arg is narrowed — a bad shape rejects with `invalid_args`, notably a non-string
+// arg is narrowed, a bad shape rejects with `invalid_args`, notably a non-string
 // storage value (which the Rust bridge would silently drop = data loss).
 
 import { describe, expect, it } from "bun:test";

@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import "./LiveActivityDock.css";
 // apps/desktop/src/components/live/LiveActivityDock.tsx
 //
-// The desktop "Dynamic Island" — a compact pill dock of live activities rendered
+// The desktop "Dynamic Island", a compact pill dock of live activities rendered
 // on the EMPTY SHELL page (when no tabs are open). It mirrors the iOS/macOS Live
 // Activities mental model: each activity is a small pill (app glyph + status
 // pulse + title), and interacting with it expands it into a detail card (title,
@@ -121,7 +121,7 @@ function ActivityCard({
 	);
 }
 
-/** One compact pill — the collapsed "island" state. */
+/** One compact pill: the collapsed "island" state. */
 function ActivityPill({
 	activity,
 	expanded,

@@ -54,7 +54,7 @@ export interface AttachedFile {
 
 /**
  * Composer info-bar strip (top or bottom of the outer card). Use
- * `variant: "destructive"` for errors — `bg-destructive/10` so they sit above
+ * `variant: "destructive"` for errors (`bg-destructive/10`) so they sit above
  * the input instead of crowding the workspace / sources footer.
  */
 export interface InputBarInfoBar {
@@ -98,7 +98,7 @@ export interface InputBarProps {
 
 	/**
 	 * Node rendered inside the composer box, above the textarea (and above any
-	 * attachment chips) — e.g. a pending quote preview. Shares the box's rounded
+	 * attachment chips), such as a pending quote preview. Shares the box's rounded
 	 * `bg-muted` fill so it reads as part of the composer.
 	 */
 	composerHeader?: React.ReactNode;
@@ -152,7 +152,7 @@ export interface InputBarProps {
 	/**
 	 * Temporary (incognito) chat active. When true, the composer box gets a
 	 * persistent violet ring so it's visually obvious the current thread isn't
-	 * being saved — mirroring the temporary-chat cue in ChatGPT / Grok.
+	 * being saved, mirroring the temporary-chat cue in ChatGPT / Grok.
 	 */
 	ghost?: boolean;
 
@@ -160,7 +160,7 @@ export interface InputBarProps {
 	 * Temporary-chat toggle for the composer "+" dropdown. When provided, the
 	 * dropdown gains a "Temporary chat" row that flips {@link ghost}. Separate from
 	 * `ghost` (which only drives the violet ring) so the host can hide the toggle
-	 * — e.g. once a thread has messages — while still showing the temporary ring.
+	 * (for example once a thread has messages) while still showing the temporary ring.
 	 */
 	ghostControls?: GhostControls;
 

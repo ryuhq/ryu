@@ -1,10 +1,10 @@
-//! Host API contract — the single, versioned source of truth for the host↔plugin
+//! Host API contract: the single, versioned source of truth for the host↔plugin
 //! RPC vocabulary: the semver [`HOST_API_VERSION`] plus [`HOST_API_METHODS`], the
 //! canonical `method → capability → grant` table shared by every surface.
 //!
 //! Two independent surfaces used to hand-maintain this vocabulary and drift:
 //!
-//! - the TS app host (`packages/app-host/src/rpc.ts`) — `METHOD_CAPABILITY`,
+//! - the TS app host (`packages/app-host/src/rpc.ts`), `METHOD_CAPABILITY`,
 //!   `GRANT_CAPABILITY`, `STREAMING_METHODS`, and
 //! - Core's Rust plugin bridge (`apps/core/src/server/plugin_bridge_api.rs`
 //!   `required_grant_for`).
@@ -18,7 +18,7 @@
 //! # Surface coverage (documented divergence)
 //!
 //! The two surfaces cover DIFFERENT method subsets and agree only where they
-//! overlap — this is by design, encoded in the [`HostApiMethod::ts_host`] flag:
+//! overlap, this is by design, encoded in the [`HostApiMethod::ts_host`] flag:
 //!
 //! - Most methods are TS-app-host methods (`ts_host = true`). The bridge-backed
 //!   families (`model.complete`, `agent.run`, `storage.*`, `spaces.*`,
@@ -26,11 +26,11 @@
 //!   agree on their grant.
 //! - `view.action` is a Rust-bridge-only relay (`ts_host = false`): it is NOT in
 //!   `rpc.ts` `METHOD_CAPABILITY` (the task's ground-truth note was inaccurate on
-//!   this point — it lives only in `plugin_bridge_api.rs` + the `capability_label`
+//!   this point, it lives only in `plugin_bridge_api.rs` + the `capability_label`
 //!   in `schema.rs`). The TS derivation skips `ts_host = false` entries, so it
 //!   never leaks into the TS `Capability` union.
 //!
-//! This crate stays pure data (serde/schemars only, no I/O — the runtime charter);
+//! This crate stays pure data (serde/schemars only, no I/O, the runtime charter);
 //! the JSON file lives its lifecycle in the integration test, which is allowed I/O.
 
 use serde::Serialize;
@@ -41,7 +41,7 @@ use serde::Serialize;
 ///
 /// Semver, **additive-only within a major**:
 ///
-/// - **Patch/minor** bumps may only *add* — new optional manifest fields, new
+/// - **Patch/minor** bumps may only *add*, new optional manifest fields, new
 ///   enum variants behind `#[serde(other)]`-style tolerance, new constants, new
 ///   [`HOST_API_METHODS`] rows.
 ///   Nothing that exists may be removed, renamed, retyped, or made required.
@@ -54,14 +54,14 @@ use serde::Serialize;
 /// major and only annotates it (no rejection).
 pub const HOST_API_VERSION: &str = "1.21.0";
 
-/// One method in the host↔plugin RPC surface — the row type of the single-sourced
+/// One method in the host↔plugin RPC surface, the row type of the single-sourced
 /// `method → capability → grant` table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct HostApiMethod {
     /// The RPC method key (e.g. `"model.complete"`).
     pub method: &'static str,
-    /// The host capability the method requires (dotted, e.g. `"model.complete"`) —
+    /// The host capability the method requires (dotted, e.g. `"model.complete"`),
     /// a member of the TS app host's `Capability` union.
     pub capability: &'static str,
     /// The manifest grant string that unlocks the capability (colon-form, e.g.

@@ -22,7 +22,7 @@ fn deep_clean_targets_the_roots_a_node_reset_never_reaches() {
         .map(|(_, p)| p.to_string_lossy().into_owned())
         .collect();
     assert_eq!(paths.len(), 1, "shadow/ghost live under the data dir now");
-    // The config dir IS profile-suffixed — clearing release's must never take
+    // The config dir IS profile-suffixed, clearing release's must never take
     // canary's gateway.toml with it.
     assert!(paths.contains(&config.join("ryu-canary").to_string_lossy().to_string()));
     assert!(!paths.contains(&config.join("ryu").to_string_lossy().to_string()));
@@ -94,7 +94,7 @@ fn a_state_clean_keeps_the_downloads_and_a_full_clean_does_not() {
     let _ = std::fs::remove_dir_all(&base);
 }
 
-/// The default depth touches no data at all — the original behaviour before
+/// The default depth touches no data at all, the original behaviour before
 /// deep clean grew a profile axis.
 #[test]
 fn depth_none_never_touches_the_data_dir() {

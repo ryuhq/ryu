@@ -3,7 +3,7 @@
 // Fine-tune). "Disabling a feature" hides that section or button from the sidebar,
 // so this module is a thin, friendly layer over the sidebar's hidden-sections
 // (`ryu:sidebar-hidden-sections`) and hidden-chrome (`ryu:sidebar-hidden-chrome`)
-// stores. Those keys are the single source of truth — the Onboarding "features"
+// stores. Those keys are the single source of truth, the Onboarding "features"
 // step, the Settings → Features tab, and the sidebar's own Customize dialog all
 // read and write the same sets.
 //
@@ -47,12 +47,12 @@ export const DEFAULT_HIDDEN_SECTIONS = [
 	// a shortcut, not the capability. Hiding it by default keeps the sidebar about
 	// the user's own work; it stays discoverable as a line-through row in the
 	// Customize sidebar dialog (and the onboarding features step), and un-hiding
-	// it sticks — the seeded ledger below never re-hides a section twice.
+	// it sticks, the seeded ledger below never re-hides a section twice.
 	"plugins",
 ] as const;
 
 // Header chrome buttons that start hidden until the user opts in. (Empty: Memory is
-// no longer a hardcoded chrome button — it's app-registered by @ryu/memory via a
+// no longer a hardcoded chrome button, it's app-registered by @ryu/memory via a
 // `sidebar_buttons` contribution, so its visibility follows that app's enabled state.)
 export const DEFAULT_HIDDEN_CHROME = [] as const;
 
@@ -65,7 +65,7 @@ export type FeatureSurface = "section" | "chrome";
 
 /** A toggleable feature, shown as one row in onboarding and Settings → Features. */
 export interface FeatureDef {
-	/** One line on what the feature is for — shown beside the toggle. */
+	/** One line on what the feature is for, shown beside the toggle. */
 	description: string;
 	/** Sidebar section or header chrome key; disabling adds it to the hidden set. */
 	key: string;
@@ -74,8 +74,8 @@ export interface FeatureDef {
 	surface?: FeatureSurface;
 }
 
-// The clearly-optional features. Agents/Chats/Tabs stay out of this list — they're
-// core to an agent app — and remain reachable via the full Customize dialog.
+// The clearly-optional features. Agents/Chats/Tabs stay out of this list, they're
+// core to an agent app, and remain reachable via the full Customize dialog.
 export const TOGGLEABLE_FEATURES: FeatureDef[] = [
 	{
 		key: "meetings",
@@ -189,7 +189,7 @@ export function persistHiddenSections(hidden: Set<string>) {
  * section is added only the first time it's ever seen (recorded in
  * `HIDDEN_SEEDED_KEY`), so both new and existing installs get it hidden once
  * while a user's later un-hide is never re-applied. Idempotent and best-effort;
- * writes storage directly (no change event — callers read the fresh set on
+ * writes storage directly (no change event, callers read the fresh set on
  * mount). Run at module load so every surface (sidebar, onboarding, Settings →
  * Features) observes the seeded set before it first reads the hidden sections.
  */

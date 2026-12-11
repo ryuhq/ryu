@@ -12,10 +12,10 @@ export function AddChannelReactionLearningSection({
 	setForm: SetFormState;
 }) {
 	return (
-		<div className="flex flex-col gap-3 border-border border-t pt-4">
+		<div className="flex flex-col gap-3 pt-3">
 			<div className="flex items-center justify-between gap-4">
 				<div>
-					<p className="font-semibold text-sm">Reaction learning</p>
+					<p className="font-medium text-sm">Reaction learning</p>
 					<p className="text-detail text-muted-foreground">
 						Use reactions on this bot's replies as Good response / Bad response
 						feedback. Off by default.
@@ -113,10 +113,10 @@ export function AddChannelStartupSection({
 }) {
 	return (
 		<>
-			<div className="flex flex-col gap-3 border-border border-t pt-4">
+			<div className="flex flex-col gap-3 pt-3">
 				<div className="flex items-center justify-between gap-4">
 					<div>
-						<p className="font-semibold text-sm">Say hello first</p>
+						<p className="font-medium text-sm">Say hello first</p>
 						<p className="text-detail text-muted-foreground">
 							When this bot starts, Ryu sends one welcome message while it waits
 							for you to write first.
@@ -149,9 +149,9 @@ export function AddChannelStartupSection({
 				</div>
 			</div>
 
-			<div className="flex items-center justify-between gap-4 border-border border-t pt-4">
+			<div className="flex items-center justify-between gap-4 pt-3">
 				<div>
-					<p className="font-semibold text-sm">Enabled</p>
+					<p className="font-medium text-sm">Enabled</p>
 					<p className="text-detail text-muted-foreground">
 						The gateway registers enabled bots when it starts.
 					</p>

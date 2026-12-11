@@ -119,7 +119,7 @@ export function useLibraryCollectionItems({
 
 	// Recents/Favorites resolve refs across every collection, so on launch (the
 	// default tab is Recents) they must show a loading state while any source is
-	// still loading and nothing has resolved yet — otherwise they'd flash the
+	// still loading and nothing has resolved yet, otherwise they'd flash the
 	// "nothing here" empty state before the data arrives.
 	const anySourceLoading =
 		agentsLoading ||

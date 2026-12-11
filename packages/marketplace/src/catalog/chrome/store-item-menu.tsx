@@ -26,7 +26,7 @@ import type { StoreItemActionProps } from "./store-item-action-props.ts";
 /**
  * Shared menu items used by both the installed DropdownMenu and the
  * not-installed ContextMenu. Renders Settings, the Enable/Disable toggle,
- * Report, and Remove — each conditionally.
+ * Report, and Remove, each conditionally.
  */
 export function StoreItemMenuItems({
 	hasEnableConcept,
@@ -51,7 +51,7 @@ export function StoreItemMenuItems({
 	onReport: () => void;
 	onUninstall?: () => void;
 }) {
-	// Whether a toggle row actually renders — an enable concept with no handler for
+	// Whether a toggle row actually renders, an enable concept with no handler for
 	// the CURRENT direction renders nothing, so the separator must not assume one.
 	const hasToggleItem =
 		hasEnableConcept && Boolean(isEnabled ? onDisable : onEnable);
@@ -68,7 +68,7 @@ export function StoreItemMenuItems({
 			{hasEnableConcept &&
 				(isEnabled ? (
 					// A one-way toggle (an Engines "Text" row can be SWAPPED to, never
-					// switched off) passes no `onDisable` — render nothing rather than a
+					// switched off) passes no `onDisable`, render nothing rather than a
 					// menu entry that does nothing when clicked.
 					onDisable ? (
 						<DropdownMenuItem onClick={onDisable}>
@@ -102,7 +102,7 @@ export function StoreItemMenuItems({
 }
 
 /**
- * The rows of a catalog card's RIGHT-CLICK menu — the same verbs the card's own
+ * The rows of a catalog card's RIGHT-CLICK menu, the same verbs the card's own
  * control offers, in the same order.
  *
  * It exists because the two menus cannot share a renderer: the dropdown is built
@@ -112,7 +112,7 @@ export function StoreItemMenuItems({
  * here in the same shape {@link StoreItemAction} uses.
  *
  * Before this, right-click reached only NOT-installed cards, and only through
- * the Add button rather than the card — so the gesture worked on exactly the
+ * the Add button rather than the card, so the gesture worked on exactly the
  * listings you had not adopted yet and did nothing on the ones you manage. An
  * installed listing is the one with more to do to it, not less.
  *
@@ -142,7 +142,7 @@ export function storeItemContextMenu({
 	enableLabel?: string;
 	/** Extra rows, already `ContextMenuItem`s. Appended last. */
 	extra?: React.ReactNode;
-	/** Non-null when host floors are unmet — Get and Enable are withheld, since
+	/** Non-null when host floors are unmet, Get and Enable are withheld, since
 	 *  Core refuses both, but Remove for an on-disk copy stays. */
 	incompatible?: string | null;
 	installed?: boolean;
@@ -195,7 +195,7 @@ export function storeItemContextMenu({
 		);
 	}
 	// An unmet host floor means the item cannot run here at all, so the toggle is
-	// withheld — offering Enable would read as "one click from working".
+	// withheld, offering Enable would read as "one click from working".
 	if (enabled !== undefined && !incompatible) {
 		if (enabled && onDisable) {
 			rows.push(
@@ -239,7 +239,7 @@ export function storeItemContextMenu({
 }
 
 /**
- * Standalone 3-dot overflow for items whose primary control is static — the
+ * Standalone 3-dot overflow for items whose primary control is static, the
  * locked (built-in) status glyph, the read-only web affordance, and the "Required"
  * badge a mandatory listing renders instead of lifecycle buttons. Holds Settings
  * and/or Report; renders nothing when it would be empty, so a caller can mount it
@@ -256,7 +256,7 @@ export function StoreItemOverflowMenu({
 	extra,
 }: {
 	className?: string;
-	/** Appended after Settings/Report — see {@link StoreItemActionProps.extra}. */
+	/** Appended after Settings/Report: see {@link StoreItemActionProps.extra}. */
 	extra?: React.ReactNode;
 	onOpenSettings?: () => void;
 	onReport?: () => void;

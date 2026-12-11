@@ -23,10 +23,10 @@ use super::*;
 /// Every alias id lives inside a [`POOL_NAMESPACES`] namespace or a namespace no
 /// vendor uses (`ryu-fast/`), so no alias captures an id that
 /// routes anywhere today. The pre-alias raw forms (`ryu-code/claude-sonnet-4-5`,
-/// `@cf/…`, `anthropic.…`) still route exactly as before — saved configs keep
-/// working — but are no longer advertised.
+/// `@cf/…`, `anthropic.…`) still route exactly as before, saved configs keep
+/// working, but are no longer advertised.
 pub const POOL_MODEL_ALIASES: &[(&str, &str, &str)] = &[
-    // Ryu Fast — Cloudflare Workers AI.
+    // Ryu Fast: Cloudflare Workers AI.
     (
         "ryu-fast/lite",
         "cloudflare",
@@ -44,14 +44,14 @@ pub const POOL_MODEL_ALIASES: &[(&str, &str, &str)] = &[
     ),
     // Ryu Frontier (`ryu-frontier/*`, AWS Bedrock) is retired: Ryu's AWS credit
     // pays for its own VMs, not free inference, so no alias reaches Bedrock.
-    // Ryu Vision — Google Cloud Vertex AI (OpenAI-compatible surface ids).
+    // Ryu Vision: Google Cloud Vertex AI (OpenAI-compatible surface ids).
     ("ryu-vision/lite", "vertex", "google/gemini-2.5-flash"),
     ("ryu-vision/max", "vertex", "google/gemini-2.5-pro"),
-    // Ryu Reasoning — donated OpenAI credit.
+    // Ryu Reasoning: donated OpenAI credit.
     ("ryu-reasoning/lite", "openai-credits", "o4-mini"),
     ("ryu-reasoning/standard", "openai-credits", "o3"),
     ("ryu-reasoning/max", "openai-credits", "gpt-5"),
-    // Ryu Code — Ryu's own Anthropic account.
+    // Ryu Code: Ryu's own Anthropic account.
     ("ryu-code/lite", "anthropic-credits", "claude-haiku-4-5"),
     (
         "ryu-code/standard",
@@ -113,7 +113,7 @@ pub fn pool_model_alias_for(provider: &str, upstream_model: &str) -> Option<&'st
 /// Rules for a row: the two ids must name the SAME model (no "close enough"
 /// substitutes), the upstream must already be a [`POOL_MODEL_ALIASES`] upstream
 /// (priced, aliased, routable), and the left id must route to `openrouter` by
-/// default — `pool_model_equivalents_are_exact_routable_and_openrouter_ids`
+/// default, `pool_model_equivalents_are_exact_routable_and_openrouter_ids`
 /// pins all three. Rows in [`SEED_CANARY_REQUIRED`] never route until a
 /// gateway canary has proven them callable.
 ///
@@ -210,7 +210,7 @@ pub fn pool_default_alias_for(provider: &str) -> Option<&'static str> {
 /// `claude-*` is the BYOK `anthropic` slot, `gpt-`/`o3`/`o4` the BYOK `openai`
 /// slot, and `google/gemini-*` a live OpenRouter id. A namespace that no vendor
 /// uses is the one way to ask for the donated supply without capturing any id
-/// that routes somewhere today — the bare ids keep routing exactly as before.
+/// that routes somewhere today, the bare ids keep routing exactly as before.
 ///
 /// The namespaces are the pools' public tier names (`packages/auth/src/lib/
 /// credit-pools.ts`: "Ryu Code", "Ryu Reasoning", "Ryu Vision"), never the

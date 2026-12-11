@@ -2,7 +2,7 @@
 //
 // Browses the Ryu Marketplace catalog WITH pricing from the control-plane server
 // (lib/api/marketplace.ts -> :3000). This is the only desktop surface that sees
-// per-item pricing — the Core catalog adapter strips it — so the Buy / price
+// per-item pricing (the Core catalog adapter strips it) so the Buy / price
 // affordances key off this list. Plain state + debounced query, mirroring the
 // other :3000-targeted hooks (outside the node-scoped TanStack cache).
 //

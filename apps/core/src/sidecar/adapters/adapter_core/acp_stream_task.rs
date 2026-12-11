@@ -4,6 +4,12 @@ use crate::routing_policy::reactive::TurnWatch;
 use crate::server::subscription_costs::SubscriptionCostAttribution;
 use crate::usage_history::live::TurnHistory;
 
+// The stored record of each permission prompt. Mounted here, beside its only
+// user, so the shared module list of `adapter_core` stays as it is.
+#[path = "permission_record.rs"]
+mod permission_record;
+use permission_record::*;
+
 /// Everything the detached completion task owns, moved in from `route_acp_stream`.
 pub(crate) struct AcpCompletionCtx {
     pub(crate) worktree_guard: Option<WorktreeGuard>,
@@ -123,7 +129,11 @@ pub(crate) async fn run_acp_completion(ctx: AcpCompletionCtx) {
         compaction_summary,
     );
 
+    // Permission prompts of this turn that still wait for their outcome.
+    let mut permission_records = OpenPermissionRecords::default();
+
     while let Some(event) = acp_rx.recv().await {
+        permission_records.settle(&mut st.acc, &em);
         st.checkpoint_persist(&em, refs).await;
         match event {
             acp::AcpEvent::UserText(text) => acp_forward_user_text(&em, text),
@@ -162,7 +172,7 @@ pub(crate) async fn run_acp_completion(ctx: AcpCompletionCtx) {
                 // A tool call resolved to a Ryu App widget (D1): emit the
                 // `data-tool-widget-available` part in addition to the tool
                 // row (already emitted for the same tool). Emit-only, like the
-                // other data parts — reload re-emits from the resource cache.
+                // other data parts, reload re-emits from the resource cache.
                 em.emit(ui_tool_widget(&w));
             }
             acp::AcpEvent::Media { mime, data } => {
@@ -194,8 +204,8 @@ pub(crate) async fn run_acp_completion(ctx: AcpCompletionCtx) {
             } => {
                 // Non-fatal: a session control the user chose (e.g. the model
                 // pick) was not accepted by the agent. Forward as a data part
-                // so the UI can react — e.g. clear a model pick the agent never
-                // applied — instead of silently misleading the user (QA B2).
+                // so the UI can react, e.g. clear a model pick the agent never
+                // applied, instead of silently misleading the user (QA B2).
                 em.emit(ui_data(
                     "ryu-acp-config-warning",
                     &serde_json::json!({
@@ -211,7 +221,7 @@ pub(crate) async fn run_acp_completion(ctx: AcpCompletionCtx) {
                 // as a data part; the desktop adopts each pair into its option
                 // state AND persists it, so the NEXT turn carries the new value.
                 // Advisory: Core keeps no session config state of its own here and
-                // does not validate the ids — a client ignores what it doesn't hold.
+                // does not validate the ids, a client ignores what it doesn't hold.
                 em.emit(ui_data(
                     "ryu-acp-config",
                     &serde_json::json!({ "config": updates }),
@@ -241,7 +251,7 @@ pub(crate) async fn run_acp_completion(ctx: AcpCompletionCtx) {
                 // The agent re-published its session config options, either in
                 // answer to `session/set_config_option` or unprompted. Forward
                 // the full list so the composer's per-agent pickers replace
-                // their cached set — this is how an option that only exists for
+                // their cached set, this is how an option that only exists for
                 // another option's VALUE (codex's reasoning effort, revealed
                 // once a model that has one is picked) reaches the client at
                 // all. Same replace-wholesale contract as `ryu-acp-commands`.
@@ -274,6 +284,7 @@ pub(crate) async fn run_acp_completion(ctx: AcpCompletionCtx) {
                 // option id to /api/chat/permission to unblock the agent.
                 st.close_thought(&em);
                 st.close_text(&em);
+                permission_records.open(&mut st.acc, &request_id, &tool_call, &options);
                 em.emit(ui_data(
                     "ryu-permission",
                     &serde_json::json!({
@@ -328,10 +339,11 @@ pub(crate) async fn run_acp_completion(ctx: AcpCompletionCtx) {
         }
     }
 
+    permission_records.settle(&mut st.acc, &em);
     st.finish_turn(&mut em, refs, &plugin_flags, &worktree_diffs, &mut guard)
         .await;
     // `finish_turn` recorded the run as completed; this detached task is off
     // the reply's path, so the marks can be written in line.
     recall_marks.settle("completed").await;
-    // _guard drops here — worktree removed after diff captured
+    // _guard drops here: worktree removed after diff captured
 }

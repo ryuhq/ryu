@@ -33,7 +33,6 @@ const baseProps = {
 	agentSuggestionsReviewed: new Set<string>(),
 	agentSuggestionsSelected: new Set<string>(),
 	agentSuggestionsSubmitting: false,
-	allowedAgentIds: ["ryu"],
 	alreadyBuilt: false,
 	autoImport: true,
 	cloudSelection: EMPTY_AGENT_SELECTION,

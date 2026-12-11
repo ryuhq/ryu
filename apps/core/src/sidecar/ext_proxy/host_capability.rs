@@ -2,7 +2,7 @@
 
 use super::*;
 
-/// `POST /api/host/capability/:cap` — the **capability broker**. A consumer sidecar
+/// `POST /api/host/capability/:cap`: the **capability broker**. A consumer sidecar
 /// invokes an *abstract* capability; Core resolves it to the bound provider app and
 /// forwards the call to the provider's declared route using the PROVIDER's minted
 /// token (the consumer never sees it). This is where a `requires: [rag]` edge turns
@@ -10,11 +10,11 @@ use super::*;
 ///
 /// Two kinds of capability share this one route:
 ///
-/// - **Kernel** capabilities ([`KERNEL_CAPABILITIES`]) — host primitives Core itself
+/// - **Kernel** capabilities ([`KERNEL_CAPABILITIES`]): host primitives Core itself
 ///   implements. Authenticated caller + the row's declared∩approved grant, then
 ///   dispatched IN-PROCESS. This is where the retired `/api/host/<app>/*` callbacks
 ///   now live.
-/// - **App-provided** capabilities — resolved to a bound provider app and proxied to
+/// - **App-provided** capabilities: resolved to a bound provider app and proxied to
 ///   its sidecar route with the PROVIDER's minted token (the consumer never sees it).
 ///   This is where a `requires: [rag]` edge turns into a real call.
 ///
@@ -23,11 +23,11 @@ use super::*;
 /// whatever the caller declares or holds.
 ///
 /// The provider path's three-way check, fail-closed at each step:
-/// 1. the CALLER **declared** the edge (its `requires.capabilities` names `cap`) —
+/// 1. the CALLER **declared** the edge (its `requires.capabilities` names `cap`),
 ///    else 404;
 /// 2. the bound **PROVIDER** `provides` `cap`, resolved via the binding registry
 ///    over the enabled set (Unprovided ⇒ 404, Ambiguous ⇒ 409);
-/// 3. the caller **holds** the provider's declared `grant` (Gateway-approved) —
+/// 3. the caller **holds** the provider's declared `grant` (Gateway-approved),
 ///    else 403.
 ///
 /// A capability with no sidecar/route (in-process) is not broker-proxyable ⇒ 501.
@@ -50,7 +50,7 @@ pub(super) async fn host_capability(
         Err(response) => return response,
     };
 
-    // 1b. KERNEL capability — Core is the implementation, so there is no provider to
+    // 1b. KERNEL capability: Core is the implementation, so there is no provider to
     //     bind and the binding registry (which would answer `Unprovided`) must never
     //     be reached. Gate on the row's grant, then dispatch in-process and return.
     if let Some(kernel) = kernel_capability(&cap) {
@@ -106,7 +106,7 @@ pub(super) async fn host_capability(
     };
 
     // 3. Resolve the bound provider over the ENABLED manifest set, then pin its
-    //    sidecar route — all before any await, so no read guard is held across the
+    //    sidecar route, all before any await, so no read guard is held across the
     //    upstream hop.
     let records = match state.app_store.list().await {
         Ok(r) => r,
@@ -190,7 +190,7 @@ pub(super) async fn host_capability(
         Err(resp) => return resp,
     };
 
-    // 3b. Wake a lazy/idle-stopped PROVIDER sidecar before forwarding — the broker
+    // 3b. Wake a lazy/idle-stopped PROVIDER sidecar before forwarding, the broker
     //     analogue of the ext-proxy wake. Reached only after the full 3-way check
     //     (authenticated caller + declared edge + grant held), so no unauthenticated
     //     caller can spin a provider process. `_activity` pins it for the hop.
@@ -215,7 +215,7 @@ pub(super) async fn host_capability(
     // 3c. The SAME registration gate the inbound proxy applies. The broker used to be
     //     asymmetric with the proxy here: it derived its wake target from the MANIFEST
     //     spec (`spec.lazy || idle_stop_secs`), so a lazy provider that failed to
-    //     register at least failed closed on the wake — but an EAGER provider had no
+    //     register at least failed closed on the wake, but an EAGER provider had no
     //     gate at all and forwarded straight to `profile::port(spec.port)`, squatter or
     //     not. Resolving through the manager immediately before dialing closes that hole
     //     and removes the asymmetry: both lanes now dial only a claimed, live port.

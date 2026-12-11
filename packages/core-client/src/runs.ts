@@ -2,13 +2,13 @@
 //
 // Typed client for Core's per-run observability endpoints.
 //
-// GET /api/runs          — list conversations that have a run_status set
-// GET /api/runs/:id/trace — ordered spans for a single run (M4 / issue #178)
+// GET /api/runs: list conversations that have a run_status set
+// GET /api/runs/:id/trace, ordered spans for a single run (M4 / issue #178)
 //
 // The hierarchical reads (`?format=tree`, `GET /api/traces`) live in
 // `traces.ts`; this module keeps the flat span list.
 //
-// Placement rationale: spans record *what ran* (tool calls, model calls) —
+// Placement rationale: spans record *what ran* (tool calls, model calls),
 // a Core concern. Token counts / cost / provider-latency live in Gateway audit
 // only and are NOT present here.
 
@@ -66,13 +66,13 @@ export type RunSpanStatus = "running" | "ok" | "error" | "cancelled";
 export interface RunSpan {
 	/** The agent the span ran under, when known. */
 	agentId: string | null;
-	/** SHA-256 hex of the tool-input JSON — never the raw payload. */
+	/** SHA-256 hex of the tool-input JSON, never the raw payload. */
 	argsHash: string | null;
 	/** Small metadata object (counts, ids). Empty for pre-hierarchy rows. */
 	attributes: Record<string, unknown>;
 	/** Run this span belongs to (same as the conversation_id / run_id). */
 	conversationId: string;
-	/** Unix milliseconds — when the span was closed. `null` while in-flight. */
+	/** Unix milliseconds: when the span was closed. `null` while in-flight. */
 	endedAt: number | null;
 	/** Error message if the span ended with a failure. */
 	error: string | null;
@@ -91,13 +91,13 @@ export interface RunSpan {
 	output?: unknown;
 	/** Parent span id; `null` for a root or a pre-hierarchy row. */
 	parentSpanId: string | null;
-	/** Monotonically increasing within the DB — use for ordering. */
+	/** Monotonically increasing within the DB, use for ordering. */
 	seq: number;
 	/** Nullable link to the gateway audit row (populated when #176 lands). */
 	sessionId: string | null;
 	/** 16-hex span id; `null` for rows written before hierarchical traces. */
 	spanId: string | null;
-	/** Unix milliseconds — when the span was opened. */
+	/** Unix milliseconds: when the span was opened. */
 	startedAt: number;
 	/** Lifecycle state, derived for pre-hierarchy rows. */
 	status: RunSpanStatus;
@@ -150,7 +150,7 @@ export function normalizeSpan(raw: RawSpan): RunSpan {
  * Fetch the ordered span list for a run from Core's trace store.
  *
  * `runId` is the conversation_id used as the run key.
- * Returns an empty array when the run has no recorded spans yet — callers
+ * Returns an empty array when the run has no recorded spans yet, callers
  * can poll during an active run without special-casing.
  *
  * Rejects only when Core itself is unreachable.

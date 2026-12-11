@@ -118,10 +118,10 @@ export function buildPluginHostCoreServices({
 		// open. Everything is scoped by the owning plugin id: an app replaces its
 		// OWN context slice and can clear only its OWN takeover, so two apps (or an
 		// app and the page under it) never clobber each other. Nothing is readable
-		// back — this is a write-only channel into the assistant's prompt.
+		// back, this is a write-only channel into the assistant's prompt.
 		assistantPublishContext: async ({ items }) => {
 			// `source` is stamped HERE, by the shell, from the companion's real
-			// name — never taken from the app's own payload, which could claim
+			// name, never taken from the app's own payload, which could claim
 			// to be anything.
 			// Ids are namespaced by this app's owner key, so an app cannot collide
 			// with (or remove) another publisher's chip, or mimic the shell's own
@@ -153,7 +153,7 @@ export function buildPluginHostCoreServices({
 				prompts: surface.prompts,
 				thread: surface.thread,
 				tools: surface.tools,
-				// Registering must not pop the panel open — see the store's `dock` doc.
+				// Registering must not pop the panel open, see the store's `dock` doc.
 				dock: false,
 				snapshot: "",
 				targetId: companion.id,
@@ -198,7 +198,7 @@ export function buildPluginHostCoreServices({
 			return agents.map((a) => ({ id: a.id, name: a.name }));
 		},
 		nodeShareOrigins: () => resolveNodeShareOrigins(getActiveNode()),
-		// Richer projection for a per-agent model picker (still no secrets — just
+		// Richer projection for a per-agent model picker (still no secrets, just
 		// the public engine/model binding + flagship flag).
 		listAgentsFull: async () => {
 			const agents = await fetchAgents(toTarget(node));
@@ -240,7 +240,7 @@ export function buildPluginHostCoreServices({
 				"catalog.models",
 				input
 			).then(ryuCatalogModelsSchema.parse),
-		// Subscription accounts (subscriptions:read) — Core-bridge verbs; Core
+		// Subscription accounts (subscriptions:read): Core-bridge verbs; Core
 		// also requires a verified node owner/admin caller.
 		subscriptionsList: (input) =>
 			pluginHostInvoke(
@@ -381,7 +381,7 @@ export function buildPluginHostCoreServices({
 					input
 				)
 			).matches,
-		// Spaces documents — the app owns Space docs of kind app:<pluginId>.
+		// Spaces documents: the app owns Space docs of kind app:<pluginId>.
 		spacesCreateDoc: (input) =>
 			pluginHostInvoke(
 				toTarget(node),

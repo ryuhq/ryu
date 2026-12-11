@@ -7,7 +7,7 @@ use super::*;
 ///
 /// Identity rules mirror [`RepoManifestDisplay`]'s: the marketplace supplies the
 /// heading NAME, GitHub supplies `owner` / `repo` (the identity of who published
-/// it). Everything is display-only and scrubbed — an unsigned source must never
+/// it). Everything is display-only and scrubbed, an unsigned source must never
 /// move code or permission claims.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 pub(crate) struct GithubMarketplace {
@@ -23,7 +23,7 @@ pub(crate) struct GithubMarketplace {
 ///
 /// Every field is scrubbed exactly like [`RepoManifestDisplay`] because it comes
 /// from the same class of untrusted input. The load-bearing field is
-/// `source_repo` — where the plugin actually lives — because it drives the
+/// `source_repo` (where the plugin actually lives) because it drives the
 /// link-out CTA / install-from-URL for an unreviewed listing.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 pub(crate) struct GithubMarketplaceEntry {
@@ -53,7 +53,7 @@ pub(crate) struct GithubMarketplaceEntry {
     pub(super) banner: Option<Value>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(super) surface_support: Vec<Value>,
-    /// True when the entry ships a Companion UI surface — classified as an "app".
+    /// True when the entry ships a Companion UI surface, classified as an "app".
     #[serde(default)]
     pub(super) has_companion: bool,
     /// The plugin's OWN repository as an https URL (`source_repo`), or `None`
@@ -73,7 +73,7 @@ pub(crate) struct GithubMarketplaceEntry {
 impl GithubMarketplace {
     /// Parse a loosely-typed `marketplace.json` into the display allowlist.
     /// `None` when the manifest declares no entries worth showing (which also
-    /// covers a repo that tags the topic but has not added a manifest yet — it
+    /// covers a repo that tags the topic but has not added a manifest yet, it
     /// degrades to a single repo listing).
     pub(super) fn from_manifest(manifest: &Value, repo_full_name: &str) -> Option<Self> {
         let obj = manifest.as_object()?;
@@ -102,7 +102,7 @@ impl GithubMarketplace {
 
 impl GithubMarketplaceEntry {
     /// Lift the display allowlist off one `plugins[]` entry. `None` when the
-    /// entry declares no `name` — the one field the synthetic id cannot do
+    /// entry declares no `name`, the one field the synthetic id cannot do
     /// without.
     pub(super) fn from_manifest(plugin: &Value) -> Option<Self> {
         let obj = plugin.as_object()?;
@@ -133,7 +133,7 @@ impl GithubMarketplaceEntry {
                 .or_else(|| obj.get("icon_url"))
                 .and_then(|v| v.as_str())
                 .and_then(sanitize_url),
-            // Both spellings on the way in, like `RepoManifestDisplay` — a
+            // Both spellings on the way in, like `RepoManifestDisplay`, a
             // manifest is authored in camelCase and read back in snake_case.
             icon_dither: obj
                 .get("iconDither")

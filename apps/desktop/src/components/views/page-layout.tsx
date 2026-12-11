@@ -70,6 +70,47 @@ export function PageTop({
 	);
 }
 
+/**
+ * One titled block of a routed page: a `font-medium` `h2` with an optional
+ * trailing control, then the body. Sections are set apart by the page body's
+ * gap, never by rules.
+ */
+export function PageSection({
+	action,
+	children,
+	className,
+	title,
+}: {
+	action?: ReactNode;
+	children: ReactNode;
+	className?: string;
+	title: ReactNode;
+}) {
+	return (
+		<section className={cn("flex min-w-0 flex-col gap-2", className)}>
+			<div className="flex min-h-8 items-center justify-between gap-3">
+				<h2 className="flex min-w-0 items-center gap-2 font-medium text-sm">
+					{title}
+				</h2>
+				{action}
+			</div>
+			{children}
+		</section>
+	);
+}
+
+/**
+ * The fill behind a group of rows or a block of content on a routed page.
+ * A neutral tint, so it reads on the light page where `bg-card` is white.
+ */
+export const PAGE_CARD_CLASS = "rounded-xl bg-grouped-card";
+
+/** A list of rows inside one {@link PAGE_CARD_CLASS} card, 2px apart. */
+export const PAGE_LIST_CLASS = "flex flex-col gap-0.5 rounded-xl bg-grouped-card p-1";
+
+/** One row of a {@link PAGE_LIST_CLASS} list. */
+export const PAGE_LIST_ROW_CLASS = "rounded-lg px-3 py-2.5";
+
 export interface PageMoreItem {
 	disabled?: boolean;
 	id: string;

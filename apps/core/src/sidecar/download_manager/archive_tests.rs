@@ -9,7 +9,7 @@ use std::io::Write;
 // ── Archive builders (in-memory, hermetic) ──────────────────────────────
 
 /// Append one file entry, writing the name field directly so the write-side
-/// `..`/absolute-path rejection is bypassed — this reproduces a *malicious*
+/// `..`/absolute-path rejection is bypassed, this reproduces a *malicious*
 /// archive exactly as it would arrive over the wire, which is the input the
 /// extractor's traversal guards must defend against.
 pub(in crate::sidecar::download_manager) fn append_entry<W: Write>(

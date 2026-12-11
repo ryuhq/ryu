@@ -1,4 +1,4 @@
-//! Continual-learning loop (MetaClaw-style) + experience buffer — extracted Core
+//! Continual-learning loop (MetaClaw-style) + experience buffer, extracted Core
 //! capability crate.
 //!
 //! Core owns *what runs* (the chat sessions the loop learns from) and the durable
@@ -8,20 +8,20 @@
 //! `docs/continual-learning-metaclaw-spec.md`.
 //!
 //! Pieces, mapped to MetaClaw:
-//! - **sweep** — turn persisted conversations into `(user, assistant)` samples
+//! - **sweep**: turn persisted conversations into `(user, assistant)` samples
 //!   (consent-gated, per-conversation excludable). MetaClaw's experience capture.
-//! - **score** — a PRM (judge LLM, configurable, defaults to the Gateway) scores
+//! - **score**: a PRM (judge LLM, configurable, defaults to the Gateway) scores
 //!   each sample `[0,1]`. The judge must be *stronger* than the trained model.
-//! - **synthesize** — distill a reusable skill from a session and write it to the
+//! - **synthesize**: distill a reusable skill from a session and write it to the
 //!   skills library (auto-evolution; injects for free via the existing path).
-//! - **cycle** — reward-filter the buffer into an SFT dataset derived from the
+//! - **cycle**: reward-filter the buffer into an SFT dataset derived from the
 //!   *original base* model (never a previous merge), the input to the fine-tune
 //!   path.
 //!
-//! ZERO apps/core dependency: every Core-owned callback the loop needs — reading
+//! ZERO apps/core dependency: every Core-owned callback the loop needs, reading
 //! the conversation store, the Gateway PRM/synth side-model, queueing a
 //! skill-synthesis approval, reloading the skills registry, dispatching a
-//! fine-tune, and the preference store — is inverted through [`LearningHost`]. The
+//! fine-tune, and the preference store, is inverted through [`LearningHost`]. The
 //! lone kernel coupling (the `~/.ryu` data directory, where `experience.db` lives)
 //! is inverted through [`init_data_dir`], mirroring `ryu-finetune`.
 

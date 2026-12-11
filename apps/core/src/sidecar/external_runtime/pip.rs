@@ -76,7 +76,7 @@ pub fn pip_install_args(cfg: &ExternalRuntimeConfig) -> std::io::Result<Vec<Stri
     }
     tail.extend(cfg.requirements.iter().cloned());
     if tail.is_empty() {
-        // No packages — skip `-c` so provision does not run a no-op `pip install`.
+        // No packages: skip `-c` so provision does not run a no-op `pip install`.
         return Ok(vec![
             "-m".to_owned(),
             "pip".to_owned(),

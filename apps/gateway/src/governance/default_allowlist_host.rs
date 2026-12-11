@@ -50,7 +50,7 @@ pub(super) fn host_capability_scopes() -> Vec<String> {
         // Space documents (whiteboard / canvas / meetings all author them), Core's
         // agent listing, the media engines, and the two turn-hook phases. Every one
         // of these is in a `reserved_namespaces()` family, so the owner-scoped rule
-        // never approves them — this reviewed list is the only way to hold them.
+        // never approves them; this reviewed list is the only way to hold them.
         // A fresh install seeds the grant directly, but the runtime
         // disable→re-enable path re-runs `/v1/grants/validate`, so a missing entry
         // shows up as GrantsDenied on re-enable. Swappable via the env override.
@@ -84,14 +84,14 @@ pub(super) fn host_capability_scopes() -> Vec<String> {
         // The two host primitives the seeded `chat-title` plugin needs to do its
         // one job: rename the conversation it just summarised, and read the
         // preferences that say whether (and how often) it should. They gate
-        // `host.setConversationTitle` and `host.getPreference` respectively — see
+        // `host.setConversationTitle` and `host.getPreference` respectively; see
         // `GRANT_SET_TITLE` / `GRANT_PREFERENCES_READ` in
         // `apps/core/src/plugin_host/bridge.rs`.
         //
         // Both are cross-namespace by construction: the declaring app's namespace
         // is `chat-title`, while a conversation and the preference store are
         // Core-owned, so the owner-scoped rule cannot reach them however the app is
-        // named — which is the point. `preferences:read` is READ-only and
+        // named, which is the point. `preferences:read` is READ-only and
         // `conversation:set-title` can only rewrite a title on a conversation the
         // caller is already in, so neither widens reach beyond the app's own chat.
         "conversation:set-title",
@@ -101,12 +101,12 @@ pub(super) fn host_capability_scopes() -> Vec<String> {
         "conversation:reactions",
         "preferences:read",
         // Read-only node activity + subscription usage for the `node.readings` kernel
-        // capability. Counts and percentages only — no run titles, ids or folder
+        // capability. Counts and percentages only: no run titles, ids or folder
         // paths cross it, which is what lets it answer without a per-user caller.
         "core:readings",
         // Post a turn on the user's behalf, into a real conversation. Gates the
-        // `chat.startTurn` kernel capability (`apps/core/src/server/host_chat.rs`)
-        // — the only way an out-of-process app can send at all, since a manifest
+        // `chat.startTurn` kernel capability (`apps/core/src/server/host_chat.rs`),
+        // the only way an out-of-process app can send at all, since a manifest
         // sidecar holds no node token.
         //
         // This is the widest grant on this list, and it is here for one reason: the
@@ -115,8 +115,8 @@ pub(super) fn host_capability_scopes() -> Vec<String> {
         // Approvals inbox so the user confirms before a single token is spent. An
         // app that holds this and nothing else can still only ASK to send.
         //
-        // `chat` stays a RESERVED namespace, so this exact entry — not an
-        // owner-scoped name match — is what allows it; `com.evil.chat` gets nothing
+        // `chat` stays a RESERVED namespace, so this exact entry (not an
+        // owner-scoped name match) is what allows it; `com.evil.chat` gets nothing
         // from being called that.
         "chat.sendFollowUp",
         // Read-only sub-agents only: Core's bridge refuses a mutating preset
@@ -134,7 +134,7 @@ pub(super) fn host_capability_scopes() -> Vec<String> {
         "ghost:record",
         // Core's `/api/quests/*` auto-detecting-todo orchestration. On the list
         // because `@ryu/approvals` holds it **cross-app** for the quest-task
-        // section of the unified inbox — quests are a Core-owned domain, so the
+        // section of the unified inbox. Quests are a Core-owned domain, so the
         // reserved-namespace rule sends every holder (including `@ryu/quests`)
         // through this reviewed entry rather than the owner-scoped rule.
         "quests:crud",
@@ -177,13 +177,13 @@ pub(super) fn host_capability_scopes() -> Vec<String> {
         // The sealing primitive: an app seals/opens its OWN data under a per-plugin
         // subkey Core derives and the app never holds (`host.crypto_*`). On the
         // allowlist rather than owner-scoped because `crypto` is a RESERVED
-        // namespace — without an entry here no app could hold it without a Gateway
+        // namespace; without an entry here no app could hold it without a Gateway
         // Rust edit, which is the per-app-string anti-pattern this list warns about.
         //
         // Reviewed as SAFE to hand out broadly, which is unusual for this list and
         // worth stating: it grants no reach outside the app's own data and no way to
         // read a key. It strictly REDUCES what a stolen disk yields, so gating it
-        // tightly would push apps toward the plaintext path instead — the opposite
+        // tightly would push apps toward the plaintext path instead, the opposite
         // of the intent. Swappable via the env override.
         "crypto:seal",
         // The follow-up-message scope declared by the seeded widget companion
@@ -196,7 +196,7 @@ pub(super) fn host_capability_scopes() -> Vec<String> {
         // The assistant-bridge scope: an app describes its own page to the global
         // Ask Ryu panel (context, its own instructions while that page is open,
         // opening/asking). Allowlisted rather than owner-scoped because
-        // `assistant` is a RESERVED namespace — without an entry here NO app could
+        // `assistant` is a RESERVED namespace; without an entry here NO app could
         // ever hold it without a Gateway Rust edit, which is the per-app-string
         // anti-pattern this list's doc warns about. The power is bounded: an app
         // only ever writes into its OWN context slice, the write is capped and
@@ -209,7 +209,7 @@ pub(super) fn host_capability_scopes() -> Vec<String> {
         // Browser panel drives through the ext-proxy. The `browser` namespace is
         // RESERVED (it also carries the identity-vault `browser.connect` flow above),
         // so this one is not owner-scoped even though the declaring app is
-        // `@ryu/browser` — driving a real browser is too close to the credential
+        // `@ryu/browser`, because driving a real browser is too close to the credential
         // plane to hand out on a name match. Swappable via the env override.
         "browser:control",
     ]

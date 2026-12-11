@@ -80,7 +80,7 @@ export function pushSecondaryNavActions(
 ): void {
 	const { handleNavigate } = ctx;
 	// Secondary destinations that aren't in the primary sidebar list but are
-	// still real pages — surface them here so a first-time user can actually
+	// still real pages, surface them here so a first-time user can actually
 	// find them from the command palette.
 	items.push(
 		{
@@ -111,7 +111,7 @@ export function pushSecondaryNavActions(
 			onSelect: () => handleNavigate("/extensions"),
 		}
 		// "Webhooks" used to be a fourth row here. `/webhooks` is owned by the
-		// `@ryu/webhooks` app, which declares a companion — so the section index
+		// `@ryu/webhooks` app, which declares a companion, so the section index
 		// already lists it, live, exactly when the app is enabled. The hardcoded
 		// row was the same mistake NAV_ITEMS' comment describes (it rendered on a
 		// fresh install, where the app is off, and led to "App not enabled"), and

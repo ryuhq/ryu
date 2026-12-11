@@ -1,8 +1,6 @@
-// apps/desktop/src/hooks/useVoiceEngines.ts
-//
 // Backs the Store's "run-alongside" engine sections (Voice Recognition, Image, Embeddings).
-// These engines — the catalog's `voice` (Voice Recognition/Audio), `media` (image/video), and
-// `embedding` categories — all run *alongside* resident Chat (unlike
+// These engines (the catalog's `voice` (Voice Recognition/Audio), `media` (image/video), and
+// `embedding` categories) all run *alongside* resident Chat (unlike
 // the mutually-exclusive `provider` Chat runtime, which swaps). So instead of an
 // active-swap, each has its own running state toggled via the generic sidecar
 // start/stop endpoints. Pass the categories to include (defaults to `["voice"]`).
@@ -30,9 +28,9 @@ import {
 
 /** A run-alongside engine plus its install + running state for one row. */
 export interface VoiceEngineEntry {
-	/** Catalog category — `voice` | `media` | `embedding` — used to group rows. */
+	/** Catalog category (`voice` | `media` | `embedding`), used to group rows. */
 	category: string;
-	/** Catalog says this engine is superseded — never offer an update to it. */
+	/** Catalog says this engine is superseded: never offer an update to it. */
 	deprecated: boolean;
 	description: string;
 	displayName: string;

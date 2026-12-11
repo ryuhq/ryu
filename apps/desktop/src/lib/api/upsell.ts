@@ -20,7 +20,7 @@
 // ISO-8601 string (a number epoch-ms is also tolerated here). `POST /shown`
 // stamps the server-side timestamp so the modal does not re-fire per device.
 // `POST /converted` records a CLICK-THROUGH (the user acted on the Upgrade CTA),
-// NOT a purchase — true conversion attribution is server-side via Polar. Keep the
+// NOT a purchase, true conversion attribution is server-side via Polar. Keep the
 // two events distinct so the weights can later be tuned against real purchases.
 
 import type { UpsellCard } from "@ryu/auth/lib/upsell";
@@ -52,7 +52,7 @@ function authHeaders() {
 			headers.set("Authorization", `Bearer ${token}`);
 		}
 	} catch {
-		// No storage — the request 401s and the caller treats it as a failed check.
+		// No storage: the request 401s and the caller treats it as a failed check.
 	}
 	return headers;
 }
@@ -61,7 +61,7 @@ function authHeaders() {
 export interface UpsellState {
 	/**
 	 * When the soft upsell was last shown, in epoch ms, or null when it has never
-	 * been shown for this user. A FAILED fetch resolves to null too — but the
+	 * been shown for this user. A FAILED fetch resolves to null too, but the
 	 * caller must distinguish the two: only a *successful* null means "never
 	 * shown → eligible". See {@link fetchUpsellState}.
 	 */
@@ -75,7 +75,7 @@ const parseShownAt = upsellShownAtSchema.parse;
  * Fetch the per-user show-state. Resolves to `null` when the check FAILED
  * (offline / 404 while the endpoint is unbuilt / not signed in) so the caller
  * can FAIL SAFE and not show the modal. A successful response with no prior show
- * resolves to `{ lastUpsellShownAtMs: null }` — distinct from the failure null.
+ * resolves to `{ lastUpsellShownAtMs: null }`, distinct from the failure null.
  */
 export async function fetchUpsellState(): Promise<UpsellState | null> {
 	if (!hasUpsellAuth()) {
@@ -143,7 +143,7 @@ export async function markUpsellShown(cardIds: string[]): Promise<void> {
 
 /**
  * Record a click-through on the Upgrade CTA for the shown cards. This is an
- * INTENT signal, not a purchase — final conversion is attributed server-side via
+ * INTENT signal, not a purchase, final conversion is attributed server-side via
  * Polar. Best-effort.
  */
 export async function markUpsellConverted(cardIds: string[]): Promise<void> {
@@ -161,5 +161,5 @@ export async function markUpsellConverted(cardIds: string[]): Promise<void> {
 	}
 }
 
-/** Seven days in ms — the minimum gap between soft-upsell shows. */
+/** Seven days in ms, the minimum gap between soft-upsell shows. */
 export const UPSELL_MIN_GAP_MS = 7 * 24 * 60 * 60 * 1000;

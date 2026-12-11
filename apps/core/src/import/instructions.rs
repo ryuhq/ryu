@@ -36,13 +36,13 @@ pub(super) const PROJECT_INSTRUCTION_CANDIDATES: &[&str] = &[
 ///
 /// This is what makes an imported (or merely opened) project's instructions
 /// actually *take effect*: the import flow registers the folder as a project,
-/// and every turn that runs in that folder picks the file up here — live, so
+/// and every turn that runs in that folder picks the file up here, live, so
 /// editing the file (in ProjectSettingsDialog or directly) applies immediately.
 ///
 /// Returns `(file_name, content)` where content is capped at
 /// [`MAX_PROJECT_INSTRUCTIONS_PROMPT_BYTES`] with a truncation note. `None` for
 /// a missing folder, no candidate file, an unreadable file, or one over the cap
-/// — a project without instructions degrades to no block, never an error.
+/// a project without instructions degrades to no block, never an error.
 pub fn project_instructions(cwd: &str) -> Option<(String, String)> {
     let dir = Path::new(cwd);
     if !dir.is_dir() {

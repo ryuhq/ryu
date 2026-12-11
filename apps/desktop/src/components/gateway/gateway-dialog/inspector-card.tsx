@@ -47,7 +47,7 @@ import { ClassifyTierNote, useClassifyTier } from "./classify-tier.tsx";
 // Every overlay scalar is tri-state: set (override) or unset (inherit the
 // broader scope). A broader scope can freeze a field (`locked_fields`); a
 // narrower scope then sees it read-only. The gateway resolver is the
-// enforcement truth — the lock indicators here are advisory (they can only see
+// enforcement truth; the lock indicators here are advisory (they can only see
 // node → org / node → agent locally, not the request-time org binding).
 
 export type FwScope = "node" | "org" | "agent";
@@ -115,11 +115,11 @@ export function InspectorCard({
 	// (apps/gateway/src/config.rs) resolves a blank to the classify-tier classifier
 	// as it reads the wire.
 	//
-	// DISPLAY ONLY — and that is exactly how a real bug hid here. This line made the
+	// DISPLAY ONLY, and that is exactly how a real bug hid here. This line made the
 	// card behave as if a blank box were already the classifier, while the save path
 	// shipped the literal blank; Core reads the proxied body BEFORE the gateway
 	// resolves anything (`maybe_start_classify_tier`), took the blank as "no classify
-	// selection", and never started the sidecar — so with weights on disk the tier
+	// selection", and never started the sidecar, so with weights on disk the tier
 	// stayed `idle`, `unservedModel` below stayed false, and nothing warned. The save
 	// path now normalizes for real (`withResolvedInspectorModels` in lib/api/gateway),
 	// so this mirror and the persisted value finally agree.
@@ -128,7 +128,7 @@ export function InspectorCard({
 	// pointed at the LOCAL classifier on a node that cannot serve it. The call then
 	// errors, and the inspector fails open by design (a timeout or provider error is
 	// treated as not-flagged), so the guardrail reports "on", shows a Block action,
-	// and allows every single turn. Nothing else in this card can reveal that — it is
+	// and allows every single turn. Nothing else in this card can reveal that: it is
 	// a property of the node, not of the config.
 	//
 	// The REACHABLE form of it is `unweighted`: the classifier GGUF's onboarding

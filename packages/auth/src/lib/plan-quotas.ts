@@ -11,7 +11,7 @@ export type QuotaUnit = "count" | "days" | "gigabytes";
 
 /** One numeric quota: what it means, who owns the key, and its per-tier numbers. */
 export interface QuotaSpec {
-	/** The FREE (null-plan) baseline — the managed starter cap. */
+	/** The FREE (null-plan) baseline, the managed starter cap. */
 	readonly free: number;
 	/** Human label for upgrade prompts and the pricing grid ("Website monitors"). */
 	readonly label: string;
@@ -19,12 +19,12 @@ export interface QuotaSpec {
 	 * The app id whose manifest declares this key, or `null` when the KERNEL owns
 	 * it. A kernel quota is a shell/runtime concern with no app to uninstall, so it
 	 * always applies; an app-owned quota applies only while that app is installed
-	 * and enabled (the client resolves that — see the desktop `planCapBridge`).
+	 * and enabled (the client resolves that, see the desktop `planCapBridge`).
 	 */
 	readonly owner: string | null;
 	/**
 	 * Per-plan numbers. A plan absent from this map is UNBOUNDED
-	 * ({@link Number.POSITIVE_INFINITY}) — which is the symbolic-cap default, so
+	 * ({@link Number.POSITIVE_INFINITY}), which is the symbolic-cap default, so
 	 * only a quota with a real per-tier cost writes a row here.
 	 */
 	readonly paid?: Partial<Record<PlanId, number>>;
@@ -36,6 +36,15 @@ export interface QuotaSpec {
  * one-time desktop license. Finite on purpose: a ceiling, not "unlimited".
  */
 const LICENSED_ACCOUNTS_PER_PROVIDER = 50;
+
+/** Published sites each seat of a paid plan or a license adds on a node. */
+const LICENSED_SITES_PER_SEAT = 3;
+
+/**
+ * The most published sites any plan allows on one node, however many seats it
+ * has. Finite on purpose: a ceiling, not "unlimited".
+ */
+export const PUBLISHED_SITES_CEILING = 300;
 
 /**
  * Quotas owned by the desktop shell or Core runtime. Marketplace apps, plugins,
@@ -111,6 +120,31 @@ export const KERNEL_QUOTAS = {
 		owner: null,
 		unit: "count",
 	},
+	maxPublishedSitesPerSeat: {
+		// Sites the Sites app may serve on one node. With no plan and no license
+		// it is this many in total. A plan or a license allows this many for
+		// each seat, up to `PUBLISHED_SITES_CEILING`. Read it through
+		// `publishedSitesLimit`, never alone. The Sites app enforces it on each
+		// node. Core mirrors the free number in
+		// `apps/core/src/server/access_gate/site_limit.rs`
+		// (`plan-quotas.core-drift.test.ts` fails when the two differ) and reads
+		// the paid number from the signed `ryu_limits.sites` claim. EVERY plan
+		// id needs a row: an absent plan resolves to Infinity in `planLimit`.
+		free: 1,
+		label: "Published sites",
+		owner: null,
+		paid: {
+			"desktop-license": LICENSED_SITES_PER_SEAT,
+			"marketplace-membership": LICENSED_SITES_PER_SEAT,
+			pro: LICENSED_SITES_PER_SEAT,
+			plus: LICENSED_SITES_PER_SEAT,
+			max: LICENSED_SITES_PER_SEAT,
+			teams: LICENSED_SITES_PER_SEAT,
+			"teams-lite": LICENSED_SITES_PER_SEAT,
+			business: LICENSED_SITES_PER_SEAT,
+		},
+		unit: "count",
+	},
 	maxRateLimitedWrites: {
 		// An abuse limit, not a paid limit: how many requests one account may send
 		// to one group of rate limited write routes in a 10 minute window. The
@@ -167,7 +201,7 @@ export const KERNEL_QUOTAS = {
 } as const satisfies Record<string, QuotaSpec>;
 
 /**
- * Every declared Core quota key. DERIVED from the registry above — never
+ * Every declared Core quota key. DERIVED from the registry above, never
  * hand-written, and never widened to `string`: call sites pass string literals
  * (`guard("maxSpaces", n)`), so a widened union would keep every one of them
  * compiling while silently losing the typo check that is the point.
@@ -197,7 +231,7 @@ export const FREE_TIER_LIMITS: Readonly<Record<PlanLimitField, number>> =
 /**
  * The effective numeric limit for `field` on `plan`. A null plan gets the free
  * baseline; a paid plan gets its {@link QuotaSpec.paid} row, defaulting to
- * unbounded. Single source of truth for every count/quota gate — enforce with
+ * unbounded. Single source of truth for every count/quota gate, enforce with
  * this, never a literal.
  *
  * This answers "what does this tier allow" for the remaining Core-owned
@@ -212,6 +246,25 @@ export const planLimit = (
 		return spec.free;
 	}
 	return spec.paid?.[plan] ?? Number.POSITIVE_INFINITY;
+};
+
+/**
+ * How many sites the Sites app may serve on one node for `plan` with `seats`
+ * paid seats. No plan and no license: the free number in total, whatever the
+ * seat count. A plan or a license: the per-seat number for each seat, counting
+ * at least one seat (a person's own plan or license has one), and never more
+ * than {@link PUBLISHED_SITES_CEILING}.
+ */
+export const publishedSitesLimit = (
+	plan: PlanId | null,
+	seats: number
+): number => {
+	const perSeat = planLimit(plan, "maxPublishedSitesPerSeat");
+	if (!plan) {
+		return perSeat;
+	}
+	const counted = Number.isSafeInteger(seats) && seats > 1 ? seats : 1;
+	return Math.min(PUBLISHED_SITES_CEILING, perSeat * counted);
 };
 
 /** Bytes in one gibibyte; the unit the storage cap is expressed against. */
@@ -291,10 +344,10 @@ export const EMAIL_QUOTA_FREE: EmailQuota = {
 
 /**
  * Resolve the Agent Inboxes quota for a plan id. A plan on the free baseline
- * (no plan, A Major Pass, or the desktop license — see
+ * (no plan, A Major Pass, or the desktop license, see
  * {@link emailUsesFreeBaseline}) gets {@link EMAIL_QUOTA_FREE}: buying a
  * product that adds no mail allowance never leaves a customer with less than
- * a free account. The numbers live ONLY in the plan catalog above — never
+ * a free account. The numbers live ONLY in the plan catalog above, never
  * inline them in the mail router or the pricing page (that page's strings are
  * marketing copy; THIS is the enforced limit).
  */
@@ -314,7 +367,7 @@ export const emailQuotaForPlan = (plan: PlanId | null): EmailQuota => {
 
 /**
  * Whether a plan may remove the "Sent from Ryu" branding footer from outbound
- * agent email. A null plan (free/trial) can NEVER remove it — free/trial
+ * agent email. A null plan (free/trial) can NEVER remove it, free/trial
  * senders are the growth loop. Only paid plans whose catalog flag is set may
  * toggle it off. Single source of truth; never inline the plan check.
  */

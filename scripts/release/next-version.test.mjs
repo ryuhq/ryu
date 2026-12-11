@@ -4,7 +4,7 @@
 //
 //   1. ORDERING. `comparePrecedence` is the reference implementation of the rule
 //      `apps/core/src/update/mod.rs::is_newer` must match. If these two ever
-//      disagree, the updater ships a wrong verdict — the Rust side has a mirrored
+//      disagree, the updater ships a wrong verdict, the Rust side has a mirrored
 //      test suite (`mod tests` in that file) asserting the same cases.
 //   2. AUTO-DETECTION. The base version must advance past published stable
 //      releases (so a nightly is never stamped with a version that already shipped)
@@ -162,7 +162,7 @@ test("resolveBase respects a deliberate minor/major bump", () => {
 });
 
 test("resolveBase ignores prereleases when advancing the patch", () => {
-	// An unreleased 0.0.12-beta.3 must NOT push the base to 0.0.13 — beta.4 belongs
+	// An unreleased 0.0.12-beta.3 must NOT push the base to 0.0.13, beta.4 belongs
 	// on the same base, and the eventual stable is 0.0.12.
 	assert.equal(
 		resolveBase("0.0.12", ["v0.0.12-beta.1", "v0.0.12-beta.3", "nightly"]),
@@ -216,7 +216,7 @@ test("nextVersion produces the documented format per channel", () => {
 });
 
 test("nextVersion output is ordered stable > canary > beta within a base", () => {
-	// Not a product ordering — just the semver consequence of the identifier names.
+	// Not a product ordering, just the semver consequence of the identifier names.
 	// Cross-channel comparison is meaningless by design (switching channels is a
 	// channel switch, not an update), but the values must at least be DISTINCT so
 	// no two channels ever produce the same string.

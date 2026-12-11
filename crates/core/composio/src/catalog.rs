@@ -1,15 +1,15 @@
-//! Composio catalog — browse the user's available Composio toolkits, tools
+//! Composio catalog: browse the user's available Composio toolkits, tools
 //! (actions), and trigger types using their configured Composio API key.
 //!
 //! **All logic lives here in Core** (mirroring [`crate::model_catalog`] and
 //! [`crate::skills_catalog`]) so every surface reuses one HTTP API; clients are
-//! thin GUI layers. The catalog only *browses* descriptors — the gateway still
+//! thin GUI layers. The catalog only *browses* descriptors; the gateway still
 //! owns Composio *execution* (`apps/gateway/src/composio`). This module never
 //! runs an action.
 //!
 //! Placement rationale (Core vs Gateway, see CLAUDE.md §1): discovering *which*
 //! tools/triggers exist for the user's connected accounts is "what's available"
-//! — catalog/orchestration — so it belongs in Core. The key is resolved via
+//! (catalog/orchestration), so it belongs in Core. The key is resolved via
 //! [`crate::composio_auth`] (preferences-first, env fallback).
 //!
 //! The Composio REST base is a swappable const/env ([`base_url`]). Composio has

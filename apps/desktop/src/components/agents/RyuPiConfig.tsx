@@ -4,7 +4,7 @@
 // presentational layer is `@ryu/blocks/desktop/agent-edit#RyuPiConfigView`; this
 // owns the `usePiConfig` query/mutation state and the form-local fields, and
 // derives the props the view renders. Backed by Core's `/api/pi-config`
-// endpoints — every routing/credential decision lives in Core.
+// endpoints, every routing/credential decision lives in Core.
 //
 // Two routing modes, chosen via the provider dropdown:
 //   - "Ryu Gateway (governed)" → every model call routes through the Gateway
@@ -39,7 +39,7 @@ export function RyuPiConfig() {
 		usePiConfig();
 	const tl = useLiteralMessages();
 
-	// Installed/active local model — the ready-to-pick option for gateway routing
+	// Installed/active local model: the ready-to-pick option for gateway routing
 	// (the served-model stem the Gateway routes to), surfaced as a dropdown choice.
 	const activeNode = useActiveNode();
 	const activeModelQuery = useQuery({
@@ -54,7 +54,7 @@ export function RyuPiConfig() {
 
 	// Locally fine-tuned (merged) models, offered as ready-to-pick gateway models.
 	// The local engine serves one model at a time, so choosing one also makes it
-	// the active served model (below) — that is how the gateway routes to it.
+	// the active served model (below), that is how the gateway routes to it.
 	const qc = useQueryClient();
 	const installedModelsQuery = useQuery({
 		queryKey: ["models", "installed", activeNode.url],
@@ -189,7 +189,7 @@ export function RyuPiConfig() {
 			if (!id || seen.has(id)) {
 				return;
 			}
-			// A model hidden in Settings is not offered — unless it is the one this
+			// A model hidden in Settings is not offered, unless it is the one this
 			// config is already set to, which must stay visible or the picker shows
 			// an empty selection for a config that is in fact using it.
 			if (id !== model && !isPiModelEnabled(selectedMeta?.modelOverrides, id)) {

@@ -112,7 +112,7 @@ pub(in crate::server) struct SpaceChunkingBody {
     pub(in crate::server) chunking: Option<retrieval::ChunkingStrategy>,
 }
 
-/// `GET /api/spaces/:id/chunking` — the Space's chunking strategy.
+/// `GET /api/spaces/:id/chunking`: the Space's chunking strategy.
 #[utoipa::path(
     get,
     path = "/api/spaces/{id}/chunking",
@@ -155,7 +155,7 @@ pub(in crate::server) async fn get_space_chunking(
     }
 }
 
-/// `PUT /api/spaces/:id/chunking` — set the strategy used for documents
+/// `PUT /api/spaces/:id/chunking`: set the strategy used for documents
 /// ingested or edited from now on (existing chunks are not re-cut).
 #[utoipa::path(
     put,
@@ -218,7 +218,7 @@ pub(in crate::server) struct CreatePageBody {
     pub(in crate::server) parent_id: Option<String>,
 }
 
-/// `POST /api/spaces/:id/pages` — create an empty Notion-style markdown page.
+/// `POST /api/spaces/:id/pages`: create an empty Notion-style markdown page.
 #[utoipa::path(
     post,
     path = "/api/spaces/{id}/pages",
@@ -285,7 +285,7 @@ pub(in crate::server) async fn create_page(
     }
 }
 
-/// `POST /api/spaces/:id/databases` — create an empty database (data-grid) doc.
+/// `POST /api/spaces/:id/databases`: create an empty database (data-grid) doc.
 /// Same lifecycle as a page; the editor saves its grid JSON via `update_document`.
 #[utoipa::path(
     post,

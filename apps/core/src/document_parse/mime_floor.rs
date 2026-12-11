@@ -10,8 +10,8 @@ pub const CAP_DOCUMENT_PARSE: &str = "document.parse";
 ///
 /// Reported to clients as `max_input_bytes` by [`parse_capability`], which is what
 /// makes it the number the desktop's parsing panel prints instead of a client-side
-/// constant. Equality with the upload ceiling is the *design* — a document only
-/// reaches a parser by being uploaded first — not a coincidence to be hidden: the
+/// constant. Equality with the upload ceiling is the *design*, a document only
+/// reaches a parser by being uploaded first, not a coincidence to be hidden: the
 /// panel renders the reported figure whether or not it happens to agree.
 ///
 /// The in-process floor is bounded by [`MAX_BLOB_PARSE_BYTES`] instead, because a
@@ -33,7 +33,7 @@ pub const MAX_BLOB_PARSE_BYTES: usize = 200 * 1024 * 1024;
 /// This bound exists because the extracted text lands in a chat turn and is
 /// persisted with it: an unbounded 900-page PDF would be re-sent on every
 /// subsequent turn of that thread. Truncation is REPORTED (`truncated: true`), never
-/// silent — the whole point of this change is that files stop disappearing quietly.
+/// silent, the whole point of this change is that files stop disappearing quietly.
 pub const MAX_MARKDOWN_BYTES: usize = 400_000;
 
 /// How long a single hop to the provider sidecar may take. Submit and poll are both
@@ -43,7 +43,7 @@ pub(in crate::document_parse) const PROVIDER_TIMEOUT: std::time::Duration =
     std::time::Duration::from_secs(30);
 
 /// Budget for the never-wakes `/capability` probe. Short on purpose: an asleep
-/// provider must cost the caller a refused loopback connection, not a stall — this
+/// provider must cost the caller a refused loopback connection, not a stall, this
 /// runs on a settings-panel mount and on every composer mount.
 pub(in crate::document_parse) const CAPABILITY_PROBE_TIMEOUT: std::time::Duration =
     std::time::Duration::from_secs(2);
@@ -56,7 +56,7 @@ pub(in crate::document_parse) const CAPABILITY_PROBE_TIMEOUT: std::time::Duratio
 pub(in crate::document_parse) const WAKE_TIMEOUT: std::time::Duration =
     std::time::Duration::from_secs(20);
 
-/// Extensions Core decodes itself, with no provider bound — the floor.
+/// Extensions Core decodes itself, with no provider bound, the floor.
 ///
 /// Every entry is a UTF-8 text family whose bytes ARE the document. Deliberately
 /// excludes anything needing a real parser (`.pdf`, `.docx`, `.pptx`, `.xlsx`,
@@ -105,7 +105,7 @@ pub fn extension_of(filename: &str) -> String {
 }
 
 /// Percent-decode a header value. Invalid escapes are kept verbatim rather than
-/// dropped — a mangled character in a filename is recoverable, a silently shortened
+/// dropped, a mangled character in a filename is recoverable, a silently shortened
 /// one is not.
 ///
 /// Route-only: decodes `x-filename` for [`parse_document`]. The in-process API is
@@ -132,7 +132,7 @@ pub(in crate::document_parse) fn percent_decode(s: &str) -> String {
 ///
 /// Keys on the **extension**, which is the whole answer only when the caller holds a
 /// filename. A caller holding a *title* wants [`mime_floor_name`] as its second
-/// signal — see that function for why the split is two calls and not one.
+/// signal, see that function for why the split is two calls and not one.
 pub fn is_builtin_readable(filename: &str) -> bool {
     let ext = extension_of(filename);
     !ext.is_empty() && BUILTIN_EXTENSIONS.contains(&ext.as_str())
@@ -144,7 +144,7 @@ pub fn is_builtin_readable(filename: &str) -> bool {
 /// Every right-hand side is already on the floor: this table can only re-route a
 /// document to a reader Core would have used anyway for the same content, never widen
 /// the floor to a new family. `text/rtf`, `application/octet-stream` and the
-/// `text/x-<language>` source types are deliberately absent — the first is markup the
+/// `text/x-<language>` source types are deliberately absent, the first is markup the
 /// floor would emit as control words, the second is "unknown" (and is exactly what
 /// `POST /api/spaces/:id/files` defaults to when a client sends no mime), and the
 /// third has no floor extension to map onto.
@@ -171,7 +171,7 @@ pub(in crate::document_parse) const MIME_FLOOR_EXTENSIONS: &[(&str, &str)] = &[
 ];
 
 /// The floor filename for a **title with no extension**, recovered from its declared
-/// MIME type — or `None` when the title already carries an extension, or the mime
+/// MIME type, or `None` when the title already carries an extension, or the mime
 /// names no floor family.
 ///
 /// # Why this exists
@@ -181,7 +181,7 @@ pub(in crate::document_parse) const MIME_FLOOR_EXTENSIONS: &[(&str, &str)] = &[
 /// filename: `POST /api/spaces/:id/files` takes `body.title` and the `artifact.create`
 /// MCP tool takes a `title` argument. So a note called `notes` with `mime:
 /// text/plain` answered `false`, went to the bound provider, and landed on
-/// `skipped/no_provider` — telling the user to install a document parser for a file
+/// `skipped/no_provider`, telling the user to install a document parser for a file
 /// Core can read in-process, in microseconds, with no install at all.
 ///
 /// # Why it refuses a title that HAS an extension
@@ -190,7 +190,7 @@ pub(in crate::document_parse) const MIME_FLOOR_EXTENSIONS: &[(&str, &str)] = &[
 /// mime is client-supplied and can disagree with the bytes; if the title already says
 /// `.pptx`, that extension is the more specific signal and it is the one the floor
 /// already refused. Honouring a `text/plain` claim over it would hand a zip container
-/// to [`decode_text`] — the exact failure the floor's narrowness exists to prevent. A
+/// to [`decode_text`], the exact failure the floor's narrowness exists to prevent. A
 /// title with no extension carries no such contradiction, so the mime is the only
 /// signal there is.
 ///
@@ -203,13 +203,13 @@ pub(in crate::document_parse) const MIME_FLOOR_EXTENSIONS: &[(&str, &str)] = &[
 /// the floor, that one keeps *actual* binary bytes from being stored as prose.
 ///
 /// The cost of that rule is a title like `v1.2 notes`, whose "extension" (`.2 notes`)
-/// is not one — it stays on the provider path. Refusing to read a text file is a
+/// is not one, it stays on the provider path. Refusing to read a text file is a
 /// recoverable miss; confidently misreading a binary is not.
 pub fn mime_floor_name(title: &str, mime: &str) -> Option<String> {
     if !extension_of(title).is_empty() {
         return None;
     }
-    // Strip any `; charset=…` parameter and normalize case — `Text/Plain; charset=utf-8`
+    // Strip any `; charset=…` parameter and normalize case, `Text/Plain; charset=utf-8`
     // is the same type as `text/plain` and a client may send either.
     let essence = mime
         .split(';')
@@ -235,11 +235,11 @@ pub fn mime_floor_name(title: &str, mime: &str) -> Option<String> {
 ///
 /// HTML is tag-stripped rather than passed through: `.html` is on the floor because
 /// its bytes are text, but handing a model raw `<div class="…">` markup as "the
-/// document" spends the context window on layout. Minimal on purpose — see
+/// document" spends the context window on layout. Minimal on purpose, see
 /// [`strip_html`].
 ///
 /// Route-only: [`parse_document`] is its sole caller. The in-process floor is
-/// [`builtin_parse`], which differs deliberately — see there.
+/// [`builtin_parse`], which differs deliberately, see there.
 pub fn builtin_markdown(filename: &str, bytes: &[u8]) -> Option<(String, bool)> {
     let text = std::str::from_utf8(bytes).ok()?;
     Some(truncate_markdown(&apply_html_strip(filename, text)))
@@ -258,7 +258,7 @@ pub(in crate::document_parse) fn apply_html_strip(filename: &str, text: &str) ->
 /// Deliberately NOT an HTML parser: it drops `<script>`/`<style>` bodies, removes
 /// tags, resolves the five XML entities plus `&nbsp;`/`&#39;`, and collapses runs of
 /// blank lines. A real DOM-aware conversion (tables, headings, lists) is exactly what
-/// a `document.parse` provider is for — the floor's job is to stop plain files from
+/// a `document.parse` provider is for, the floor's job is to stop plain files from
 /// needing one, not to compete with it.
 pub(in crate::document_parse) fn strip_html(html: &str) -> String {
     // Drop the two element bodies that are never document content. Case-insensitive

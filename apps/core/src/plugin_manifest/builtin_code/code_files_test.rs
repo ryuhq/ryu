@@ -4,7 +4,7 @@
 //! limits; the module docs there explain the tables and their bijection tests.
 
 /// `(plugin id, package-root-relative path, file contents)` for every `code_file` a
-/// package manifest references — from EITHER store root, since an apps-store app can
+/// package manifest references, from EITHER store root, since an apps-store app can
 /// contribute a turn hook exactly like a plugin can (`packaged_code_file_refs` walks
 /// both, and `tools/mirror-public.sh` step 1c vendors `apps-store/*/hooks/*.js`
 /// alongside the plugins-store ones). Sorted by root, then package dir, then path.

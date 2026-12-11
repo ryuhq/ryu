@@ -1,11 +1,11 @@
 // apps/desktop/src/store/useLiveActivityStore.ts
 //
-// Client-side registry for the desktop's "Live Activities" — the Dynamic-Island
+// Client-side registry for the desktop's "Live Activities", the Dynamic-Island
 // half of the shell. Every live surface (the empty-shell launchpad dock, the
 // sidebar Live section) reads from here, and every producer (the built-in
 // adapters for agent runs / downloads / approvals / meetings, plus the
 // contributed `contributes.live_activities` adapter) writes into here, so there
-// is one client-side source of truth — the same pattern `useDownloadsStore`
+// is one client-side source of truth, the same pattern `useDownloadsStore`
 // established for downloads.
 //
 // A live activity is keyed by a STABLE id (`run:<id>`, `download:<id>`,
@@ -95,7 +95,7 @@ export function selectOrderedActivities(s: LiveActivityState): LiveActivity[] {
 }
 
 /** Activities whose status is still in-flight (running/waiting/review), newest
- *  first — the set the empty-shell dock and sidebar surface render. Terminal
+ *  first, the set the empty-shell dock and sidebar surface render. Terminal
  *  (`done`/`error`) cards are surfaced briefly by their producer, then removed,
  *  so they do not accumulate here. */
 export function selectActiveActivities(s: LiveActivityState): LiveActivity[] {
@@ -136,7 +136,7 @@ export function useLiveActivities(): LiveActivity[] {
 	return useLiveActivityStore(useShallow(selectActiveActivities));
 }
 
-/** The ordered list across every status (terminal included) — what a debugger or
+/** The ordered list across every status (terminal included), what a debugger or
  *  a "recently finished" surface wants. */
 export function useAllLiveActivities(): LiveActivity[] {
 	return useLiveActivityStore(useShallow(selectOrderedActivities));

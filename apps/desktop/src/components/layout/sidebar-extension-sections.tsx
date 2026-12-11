@@ -40,7 +40,7 @@ import {
 	usePaged,
 } from "./sidebar-sort-paging.ts";
 
-/** Plugins list in the sidebar — the user's installed apps/plugins. Rows and the
+/** Plugins list in the sidebar, the user's installed apps/plugins. Rows and the
  *  "+" open the Plugins store page. Hidden by default. */
 export function PluginsSection({
 	collapsed,
@@ -95,7 +95,7 @@ export function PluginsSection({
 							role="button"
 							tabIndex={0}
 						>
-							{/* The app's real icon square, identical to the Store's — the
+							{/* The app's real icon square, identical to the Store's, the
 							    manifest icon over its dither/flat background, falling back to
 							    the generative tile seeded by plugin id. Previously this took
 							    only `companion.icon` and painted it flat, so an app whose
@@ -126,7 +126,7 @@ export function PluginsSection({
 							{/* The SAME status glyphs the Store's catalog rows wear, so a
 							    plugin reads identically wherever you meet it. This row used to
 							    say "disabled" with a bare 1.5px grey dot: no tooltip, no
-							    accessible name, and nothing at all for built-in — a mark you
+							    accessible name, and nothing at all for built-in, a mark you
 							    could only learn by elimination. */}
 							{app.builtIn ? <StatusBadge kind="builtin" /> : null}
 							{app.enabled ? null : (

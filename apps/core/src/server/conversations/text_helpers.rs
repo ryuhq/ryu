@@ -46,7 +46,7 @@ pub(super) fn parse_participants_json(json: Option<&str>) -> Vec<String> {
 
 /// Build a short conversation title from the first user message: its first line,
 /// capped at 60 chars. This is the DEFAULT title every chat gets the moment it is
-/// persisted — no plugin involved — so a thread reads as what the user actually
+/// persisted (no plugin involved) so a thread reads as what the user actually
 /// asked instead of a placeholder while the LLM rename is still pending.
 ///
 /// `None` for a turn with no text (an image- or file-only opener). Returning a
@@ -100,7 +100,7 @@ pub(super) fn preview_line(content: &str) -> String {
 /// `append_message` has ~55 call sites, nearly all of them tests that model an
 /// unbound personal node. Rather than churn them, the pre-tenancy signature lives
 /// on **only** in `cfg(test)`, hard-wired to [`Tenancy::Unattributed`]. Production
-/// code therefore has exactly one entry point — [`ConversationStore::append_message_as`],
+/// code therefore has exactly one entry point, [`ConversationStore::append_message_as`],
 /// which cannot be called without choosing a `Tenancy`. A production caller that
 /// forgets fails `cargo check` (not `cargo test`), which is the whole point.
 #[cfg(test)]

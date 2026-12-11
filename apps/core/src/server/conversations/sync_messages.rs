@@ -51,7 +51,7 @@ impl ConversationStore {
     /// Append a message with an explicit stable id (used by the sync client to
     /// replay messages from a remote payload without generating new ids).
     /// Skips the insert silently when a message with the given id already
-    /// exists (idempotent — union-merge semantics for cross-device sync).
+    /// exists (idempotent, union-merge semantics for cross-device sync).
     pub async fn append_message_with_id(
         &self,
         conversation_id: &str,
@@ -63,7 +63,7 @@ impl ConversationStore {
         tenancy: Tenancy,
     ) -> Result<()> {
         let conn = self.conn.lock().await;
-        // Upsert the conversation row so the message FK is satisfied — through the
+        // Upsert the conversation row so the message FK is satisfied, through the
         // choke point, so a replayed conversation is born owned rather than
         // NULL-tenanted (and therefore invisible) on an org-bound node.
         upsert_conversation_row(

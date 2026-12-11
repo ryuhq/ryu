@@ -2,7 +2,7 @@
 //
 // Shared context for the single polling instance of useSystemStatus. Placing the
 // hook here means the shell banner, the sidebar indicator, and the chat composer
-// all read from the same poll tick — no disagreement between components and no
+// all read from the same poll tick, no disagreement between components and no
 // duplicate timers.
 
 import { createContext, type ReactNode, useContext } from "react";

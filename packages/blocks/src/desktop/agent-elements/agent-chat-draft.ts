@@ -97,7 +97,7 @@ export function useAgentChatDraft({
 
 	// Observe the composer text for surfaces that persist it (the desktop keeps
 	// unsent text as a draft). A ref for the callback so a consumer passing an
-	// inline arrow does not re-fire this on every render — the DRAFT changing is
+	// inline arrow does not re-fire this on every render, the DRAFT changing is
 	// the event, not the identity of the listener.
 	const draftListener = useRef(onDraftChange);
 	draftListener.current = onDraftChange;
@@ -110,7 +110,7 @@ export function useAgentChatDraft({
 	// Context-window meter for the composer: the fullness of THIS conversation,
 	// derived from the latest turn's usage stats. The denominator prefers an
 	// ACP-reported window, else the model's `contextSize` (launch config /
-	// models.dev). Null (no meter) until a turn reports usage — it is live-only.
+	// models.dev). Null (no meter) until a turn reports usage, it is live-only.
 	// The model/provider hints key the prompt-cache TTL when a part omits them.
 	const contextMeter = useMemo(
 		() =>
@@ -124,7 +124,7 @@ export function useAgentChatDraft({
 	// A failed request is shown as a synthetic trailing assistant message. Built
 	// in a memo rather than inline in the JSX because a fresh array literal there
 	// hands MessageList a new `messages` identity on EVERY render for as long as
-	// an error is on screen — which invalidates normalizeMessages /
+	// an error is on screen, which invalidates normalizeMessages /
 	// groupMessagesIntoTurns / the TOC continuously, and re-arms the pinned-message
 	// measuring effect every pass (the escalation path to React error #185).
 	const voiceMessages = voiceMode?.active ? voiceMode.messages : undefined;
@@ -177,7 +177,7 @@ export function useAgentChatDraft({
 	// facts, and only the first one may show the new-chat greeting. A restored tab
 	// paints before its history resolves, so deriving emptiness from the message
 	// count ALONE is what made every reopened conversation look like a brand-new
-	// chat at boot — the alarming "all my chats are gone" screen. `historyLoading`
+	// chat at boot, the alarming "all my chats are gone" screen. `historyLoading`
 	// and `historyError` are only ever set for a thread that HAS a conversation
 	// id, so a real new chat still gets its greeting.
 	const isPlaceholder = Boolean(historyLoading || historyError);

@@ -3,7 +3,7 @@
 use super::*;
 use crate::config::FirewallConfig;
 
-/// A stub backend answering every scan with a fixed sentinel — proof the
+/// A stub backend answering every scan with a fixed sentinel, proof the
 /// registry dispatches to a swapped-in impl.
 struct StubFirewall {
     cfg: FirewallConfig,
@@ -79,7 +79,7 @@ fn register_then_set_active_swaps_the_live_backend() {
 
     assert!(reg.set_active("stub"));
     assert_eq!(reg.active_id(), "stub");
-    // The stub's sentinel now answers — the swap is live.
+    // The stub's sentinel now answers, the swap is live.
     assert!(reg.with_active(|b| b.scan_inbound("hi")).is_some());
     assert_eq!(reg.with_active(|b| b.sanitize("x")), "REDACTED");
 

@@ -196,6 +196,9 @@ export function useLibrarySidebarItems({
 		const archivedItems = chatItems.filter(
 			(item) => archivedIds.has(item.id) || item.badge === "Archived"
 		);
+		// Each app's one-line tagline, by manifest id. The raw package id
+		// (`@ryu/calendar`) is only a fallback for an app that declares none.
+		const appTaglines = new Map(apps.map((app) => [app.id, app.tagline]));
 		return {
 			archived: archivedItems.map(chatToSidebarItem),
 			companions: companions
@@ -208,7 +211,7 @@ export function useLibrarySidebarItems({
 						openTab(pluginCompanionPath(companion.id), {
 							title: companion.label || companion.name,
 						}),
-					subtitle: companion.pluginId,
+					subtitle: appTaglines.get(companion.pluginId) || companion.pluginId,
 				})),
 			engines: engineItems,
 			integrations: (composioConnections.data ?? []).map((connection) => ({

@@ -44,7 +44,7 @@ export function AppearanceFilesPage({ state }: { state: AppearanceTabState }) {
 					Live preview
 				</div>
 				<div className="h-52 overflow-hidden text-xs" ref={localizePreviewCopy}>
-					{/* Keyed on the constructor-time options only — theme rides in as
+					{/* Keyed on the constructor-time options only, theme rides in as
 						    host CSS variables and must not force a remount. */}
 					<FileTreePreview
 						className={treePreviewClasses}

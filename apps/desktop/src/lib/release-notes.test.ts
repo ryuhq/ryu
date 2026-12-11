@@ -4,7 +4,7 @@
 // is the whole argument for this module existing: the update toast used to show
 // this text as-is, so the user's first impression of an update was `### Install`,
 // a pipe table and two fenced shell commands. Pin against the real thing, not a
-// tidied-up sample — a synthetic body would not have the install section that
+// tidied-up sample, a synthetic body would not have the install section that
 // makes up most of it.
 
 import { describe, expect, it } from "bun:test";
@@ -122,7 +122,7 @@ describe("summarizeReleaseNotes", () => {
 	});
 
 	it("returns null when there is nothing to say", () => {
-		// The callers substitute their own one-liner — a toast with an empty body
+		// The callers substitute their own one-liner, a toast with an empty body
 		// reads as a rendering bug.
 		expect(summarizeReleaseNotes(null)).toBeNull();
 		expect(summarizeReleaseNotes("")).toBeNull();

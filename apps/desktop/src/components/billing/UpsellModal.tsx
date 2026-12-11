@@ -8,7 +8,7 @@
 // The server computes WHAT to pitch (ranked `UpsellCard`s from
 // `selectUpsellCards`); this modal only renders them. The caller (the launch
 // show-cadence in entitlement-context) decides WHEN to show and passes the
-// already-fetched, non-empty cards in — so the modal never flashes an empty
+// already-fetched, non-empty cards in, so the modal never flashes an empty
 // state. On show it stamps the server-side `lastUpsellShownAt` so it will not
 // re-fire for ~7 days (or across the user's other devices).
 //
@@ -64,7 +64,7 @@ export function UpsellModal({
 	}, [open, cards]);
 
 	const handleUpgrade = () => {
-		// Click-through intent signal (NOT a purchase — Polar attributes the real
+		// Click-through intent signal (NOT a purchase, Polar attributes the real
 		// conversion server-side). Fire-and-forget, then hand off to the paywall.
 		// An analytics signal only; losing it never blocks the paywall hand-off.
 		markUpsellConverted(cards.map((c) => c.id)).catch(() => undefined);
@@ -84,12 +84,12 @@ export function UpsellModal({
 					</DialogDescription>
 				</DialogHeader>
 
-				<ul className="flex flex-col">
+				<ul className="flex flex-col gap-1.5">
 					{cards.map((card) => {
 						const copy = upsellCardCopy(card, tl);
 						return (
 							<li
-								className="flex flex-col gap-0.5 border-border border-b py-3 last:border-b-0"
+								className="flex flex-col gap-0.5 rounded-lg bg-muted/60 px-3 py-2.5"
 								key={card.id}
 							>
 								<span className="font-medium text-sm">{copy.headline}</span>

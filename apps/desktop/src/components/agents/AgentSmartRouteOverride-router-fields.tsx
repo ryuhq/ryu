@@ -92,7 +92,7 @@ export function StageRouterFields({
 	patch: (p: Partial<SmartRoutingConfig>) => void;
 }) {
 	return (
-		<div className="flex flex-col gap-3 rounded-lg border p-3">
+		<div className="flex flex-col gap-3 rounded-lg bg-muted/50 p-3">
 			<div className="flex flex-col gap-1.5">
 				<Label htmlFor="agent-smart-route-stage-capable">Capable model</Label>
 				<Input
@@ -155,7 +155,7 @@ export function EscalationFields({
 	patch: (p: Partial<SmartRoutingConfig>) => void;
 }) {
 	return (
-		<div className="flex flex-col gap-3 rounded-lg border p-3">
+		<div className="flex flex-col gap-3 rounded-lg bg-muted/50 p-3">
 			<div className="flex flex-col gap-1.5">
 				<Label htmlFor="agent-smart-route-escalation-weak">Weak model</Label>
 				<Input

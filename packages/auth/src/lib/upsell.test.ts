@@ -90,7 +90,7 @@ describe("selectUpsellCards — investment lever (V1)", () => {
 	});
 
 	it("never surfaces a '0 hours' agent-time card for sub-hour runtime", () => {
-		// 500s crosses two second-milestones (scores high) but rounds to 0h — it
+		// 500s crosses two second-milestones (scores high) but rounds to 0h, it
 		// must NOT emit an agent-time card that reads "0 hours".
 		const cards = selectUpsellCards(
 			{ ...EMPTY, agentSeconds: 500 },

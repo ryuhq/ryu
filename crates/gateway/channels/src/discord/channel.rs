@@ -78,7 +78,7 @@ impl Channel for DiscordChannel {
     /// Upload the synthesized WAV as a file attachment.
     ///
     /// Discord's true voice-message flag needs an OGG/Opus body plus a waveform,
-    /// which Core's TTS does not produce — so [`media::wav_delivery`] reports
+    /// which Core's TTS does not produce, so [`media::wav_delivery`] reports
     /// [`VoiceDelivery::AudioFile`] and this sends a playable attachment instead of
     /// faking a voice bubble.
     async fn send_voice(
@@ -201,7 +201,7 @@ impl Channel for DiscordChannel {
             return chat_id.to_string();
         }
         if existing.is_some() {
-            // Already inside a thread — nest no further.
+            // Already inside a thread, nest no further.
             return chat_id.to_string();
         }
         let Some(message_id) = message.message_id.as_deref() else {

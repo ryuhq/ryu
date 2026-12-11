@@ -192,7 +192,7 @@ describe("the tool counters partition the rows too", () => {
 
 	it("the tool counters do not track the egress counters", () => {
 		// If the two partitions ever agree row-for-row, one is being derived from
-		// the other — the exact conflation this split removed.
+		// the other, the exact conflation this split removed.
 		const view = summarizeAgentEgress(rows());
 		expect(view.toolsOnCount).not.toBe(view.governedCount);
 		// ryu (extension) + direct-egress claude + gemini = 3 with tools; pi + the
@@ -297,7 +297,7 @@ describe("the bulk action shows its work and never touches egress", () => {
 
 	it("enumerates the skipped agents WITH a reason, rather than hiding them", () => {
 		// A preview that silently omits the agents it cannot help lets the user
-		// believe the click covered everything — and the flagship + `acp:pi` skips
+		// believe the click covered everything, and the flagship + `acp:pi` skips
 		// are the ones most worth reading.
 		const plan = planEnableToolsForAll(view());
 		expect(plan.skipped.map((s) => s.agentId).sort()).toEqual([

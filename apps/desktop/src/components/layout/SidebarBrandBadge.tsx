@@ -201,7 +201,7 @@ export function SidebarBrandBadge({
 	if (!showSwitcher) {
 		return (
 			<div
-				className={`${compact ? "w-auto min-w-0 max-w-64 px-0 py-0" : "flex h-9 w-full items-center px-3"} ${className ?? ""}`}
+				className={`${compact ? "w-auto min-w-0 max-w-64 px-0 py-0" : "flex h-8 w-full items-center px-2"} ${className ?? ""}`}
 			>
 				{lockup}
 			</div>
@@ -210,7 +210,7 @@ export function SidebarBrandBadge({
 
 	return (
 		<div
-			className={`${compact ? "w-auto min-w-0 max-w-64 px-0 py-0" : "w-full px-1"} ${className ?? ""}`}
+			className={`${compact ? "w-auto min-w-0 max-w-64 px-0 py-0" : "w-full"} ${className ?? ""}`}
 		>
 			<DropdownMenu onOpenChange={onMenuOpenChange} open={menuOpen}>
 				{labelledTrigger ? (
@@ -258,7 +258,7 @@ export function SidebarBrandBadge({
 						})}
 						render={
 							<button
-								className="group/mode flex h-9 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-start transition-colors duration-150 hover:bg-sidebar-accent/60 hover:duration-0 aria-expanded:bg-sidebar-accent/60"
+								className="group/mode flex h-8 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-start transition-colors duration-150 hover:bg-sidebar-accent/60 hover:duration-0 aria-expanded:bg-sidebar-accent/60"
 								data-ryu-bot-terminology="ignore"
 								data-testid="product-mode-trigger"
 								ref={triggerRef}

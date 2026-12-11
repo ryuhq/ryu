@@ -151,7 +151,7 @@ export function useInstalledSectionController() {
 		}
 	};
 
-	// Built-in sidecar apps (Ghost/Shadow) have no enable/disable record — their
+	// Built-in sidecar apps (Ghost/Shadow) have no enable/disable record, their
 	// "enabled" IS the sidecar running-state, so the card's Enable/Disable maps to
 	// start/stop, then re-polls the live status.
 	const handleSidecar = async (app: AppInfo, action: "start" | "stop") => {

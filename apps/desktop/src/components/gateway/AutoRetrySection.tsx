@@ -1,4 +1,4 @@
-// Reactive failover — "my agent just hit its cap; retry the turn on whichever
+// Reactive failover: "my agent just hit its cap; retry the turn on whichever
 // plan still has room".
 //
 // Sits next to FallbackRulesSection because they share a home for a reason, but
@@ -13,7 +13,7 @@
 // Kernel-owned rather than an apps-store app's settings tab, for the same reason
 // spelled out in FallbackRulesSection: an app-registered tab inherits the app's
 // enablement, so disabling the app would leave turns still being rerouted with
-// no UI left to explain why. That trap is sharper here — this feature acts at
+// no UI left to explain why. That trap is sharper here, this feature acts at
 // the exact moment the user is least able to see what happened.
 //
 // One thing the copy must be honest about: an ACP agent owns its own session
@@ -72,7 +72,7 @@ function agentLabel(id: string, listed: ReadonlyMap<string, string>): string {
 /**
  * The auto-retry card for the Gateway dialog's "Model routing" section.
  *
- * Every control writes immediately — there is no save button — matching the
+ * Every control writes immediately (there is no save button) matching the
  * other cards in this dialog.
  */
 export function AutoRetrySection({
@@ -120,7 +120,7 @@ export function AutoRetrySection({
 	});
 
 	const policy = policyQuery.data?.policy ?? defaultRetryPolicy();
-	// Which agents may be named as candidates — served by Core, which owns the
+	// Which agents may be named as candidates, served by Core, which owns the
 	// window readers, so this form can never offer a plan whose headroom cannot
 	// actually be read. Narrowed to the ones this node has installed: an agent
 	// you never set up would report "not logged in" and never be picked anyway.

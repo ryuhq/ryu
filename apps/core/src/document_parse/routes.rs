@@ -8,7 +8,7 @@ use crate::document_parse::*;
 //
 // All three are mounted in `apps/core/src/server/mod.rs` (see the module doc).
 
-/// `GET /api/documents/parse/capability` — what this node can read, right now.
+/// `GET /api/documents/parse/capability`: what this node can read, right now.
 ///
 /// **Mounted** in the main route table (not `spaces_routes`): the bound provider
 /// serves chat attachments as well as Space uploads, so this must answer on a node
@@ -17,7 +17,7 @@ use crate::document_parse::*;
 /// Two consumers, one response:
 /// - the desktop's **Document parsing** settings panel renders `provider_name`,
 ///   `available`, `extensions`, `missing_dependencies` and `max_input_bytes` from it
-///   — every figure it prints about parsing comes from here rather than from a
+///   every figure it prints about parsing comes from here rather than from a
 ///   client-side constant that cannot know which backend is bound;
 /// - the composer's file-picker `accept` list is built from `extensions`, so the
 ///   picker offers exactly what the bound backend (plus the floor) can actually
@@ -122,15 +122,15 @@ pub async fn parse_capability(State(state): State<ServerState>) -> Response {
     .into_response()
 }
 
-/// `POST /api/documents/parse` — submit bytes for extraction.
+/// `POST /api/documents/parse`: submit bytes for extraction.
 ///
 /// Raw request body + `x-filename` (the same shape as `POST /api/uploads`, so a
 /// caller that already stages an upload does not have to learn a second encoding).
 ///
 /// Returns one of three things, and **never** silently succeeds with nothing:
-/// - `{ status: "succeeded", via: "builtin", markdown, truncated }` — the floor read it;
-/// - `{ status: "queued", via: "<provider id>", job_id }` — poll [`parse_job`];
-/// - `415 { code: "no_provider", extension }` — no floor, no provider that claims
+/// - `{ status: "succeeded", via: "builtin", markdown, truncated }`, the floor read it;
+/// - `{ status: "queued", via: "<provider id>", job_id }`, poll [`parse_job`];
+/// - `415 { code: "no_provider", extension }`, no floor, no provider that claims
 ///   it (or `415 { code: "not_text" }` for a text extension that is not UTF-8). The
 ///   caller shows this on the attachment chip.
 ///
@@ -182,7 +182,7 @@ pub async fn parse_document(
     }
 
     // `x-filename` is percent-encoded by the caller. HTTP headers are Latin-1, so a
-    // raw `Rapport financier — Q3.pdf` either throws in the browser's fetch or
+    // raw `Rapport financier, Q3.pdf` either throws in the browser's fetch or
     // arrives mojibake'd; percent-encoding is the only way a non-ASCII document name
     // survives the hop, and losing it would cost the extension the dispatch depends on.
     let filename = headers
@@ -194,7 +194,7 @@ pub async fn parse_document(
         .unwrap_or_else(|| "document".to_owned());
     let ext = extension_of(&filename);
 
-    // 1. Floor first — a text file must not depend on an opt-in 1-2 GB install.
+    // 1. Floor first: a text file must not depend on an opt-in 1-2 GB install.
     if is_builtin_readable(&filename) {
         return match builtin_markdown(&filename, &body) {
             Some((markdown, truncated)) => Json(json!({

@@ -1,6 +1,6 @@
 // packages/marketplace/src/catalog/detail/detail-panels.tsx
 //
-// The remaining detail tabs — README, Versions, Dependencies — plus the metadata
+// The remaining detail tabs (README, Versions, Dependencies) plus the metadata
 // strip that sits under the listing's name.
 //
 // These are deliberately small and data-shaped. Each renders exactly what the

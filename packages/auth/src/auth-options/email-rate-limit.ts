@@ -29,7 +29,7 @@ export const retryAfterSeconds = z
  * day. Also normalizes a null count (users created before the field existed),
  * which `$inc` and range filters would otherwise trip over.
  */
-async function rollEmailDayOver(userId: unknown, today: Date): Promise<void> {
+async function rollEmailDayOver(userId: string, today: Date): Promise<void> {
 	await User.updateOne(
 		{
 			_id: userId,
@@ -81,7 +81,7 @@ const updateEmailStats = async (email: string): Promise<void> => {
 	try {
 		const user = await User.findOne({ email: email.toLowerCase() });
 
-		if (!user) {
+		if (!user?._id) {
 			return;
 		}
 
@@ -89,7 +89,7 @@ const updateEmailStats = async (email: string): Promise<void> => {
 		const today = new Date();
 		today.setHours(0, 0, 0, 0);
 
-		await rollEmailDayOver(user._id, today);
+		await rollEmailDayOver(String(user._id), today);
 		// `$inc`, not read-then-`$set`: concurrent sends must each be counted.
 		await User.updateOne(
 			{ _id: user._id },

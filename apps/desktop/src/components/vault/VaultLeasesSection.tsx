@@ -108,7 +108,7 @@ export function VaultLeasesSection({ target }: { target: ApiTarget }) {
 						No leases.
 					</p>
 				) : (
-					<ul className="divide-y">
+					<ul className="flex flex-col py-1.5">
 						{leases.map((lease) => {
 							const state = leaseState(lease);
 							return (
@@ -160,9 +160,11 @@ export function VaultLeasesSection({ target }: { target: ApiTarget }) {
 									title={
 										<>
 											<span className="font-medium">{lease.role}</span>
-											<code className="font-mono text-xs">{lease.id}</code>
+											<code className="font-sans text-muted-foreground text-xs tabular-nums">
+												{lease.id}
+											</code>
 											{state === "active" ? null : (
-												<Badge variant="outline">
+												<Badge variant="secondary">
 													{state === "revoked" ? "Revoked" : "Expired"}
 												</Badge>
 											)}

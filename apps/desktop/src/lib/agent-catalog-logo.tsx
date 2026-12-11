@@ -22,7 +22,7 @@ const svglUrl = (slug: string) => `/assets/logos/${slug}.svg`;
  * A `{ light, dark }` spec is only needed for marks with achromatic parts that
  * disappear against the opposite surface (kimi's panel, mistral's unfilled
  * squares). Solid brand colours (amp's blue, jetbrains' gradient) read on both
- * themes, so they stay single-asset — a dark variant would only mis-colour them.
+ * themes, so they stay single-asset, a dark variant would only mis-colour them.
  */
 // Re-exported from `agent-logos`, NOT declared here. It used to live in this file
 // alone, which meant the marks existed only while a CATALOG ROW was on screen: the
@@ -96,7 +96,7 @@ export function AgentCatalogLogo({
 	className,
 	size = "16px",
 }: {
-	/** Only four fields are ever read — `id`, `name`, `engine`, `registryId` — so
+	/** Only four fields are ever read (`id`, `name`, `engine`, `registryId`) so
 	 *  the parameter is typed as that subset rather than the whole catalog entry.
 	 *  The Store's Home shelf has a normalized `HomeCard`, not an
 	 *  `AgentCatalogEntry`, and widening here is honest where a cast at the call
@@ -144,7 +144,7 @@ export function AgentCatalogLogo({
 		);
 	}
 
-	// No engine brand, no registry id — the Ryu ghost is the sensible default.
+	// No engine brand, no registry id, the Ryu ghost is the sensible default.
 	return <AgentLogo className={className} engine={engine} size={size} />;
 }
 

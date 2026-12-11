@@ -3,7 +3,7 @@ import { toast } from "@ryu/ui/components/sileo.tsx";
 import { useEffect, useRef } from "react";
 // Boot effects fire before Tauri is guaranteed to have injected
 // `window.__TAURI_INTERNALS__`, and `listen()` reaches into it for
-// `transformCallback` — the single most frequent production error on 0.1.11.
+// `transformCallback`, the single most frequent production error on 0.1.11.
 // The gate makes an early subscription wait for the bridge instead of rejecting.
 import { listenWhenReady } from "@/src/lib/tauri-ready.ts";
 import {
@@ -20,7 +20,7 @@ import {
 
 /** Terminates a `listenWhenReady(...).then(...)` chain. Outside Tauri the gate
  *  already resolves to a no-op unlisten, so reaching here means a real subscribe
- *  failure — worth a log, never worth an unhandled rejection at the window. */
+ *  failure, worth a log, never worth an unhandled rejection at the window. */
 function ignoreSubscribeFailure<TError>(error: TError): void {
 	console.error("tauri event subscription failed", error);
 }
@@ -113,7 +113,7 @@ export function useNativeEventToasts(botProduct: boolean): void {
 
 	useEffect(() => {
 		// Quick Capture (double-tap Shift). The gesture happens while another app is
-		// frontmost, so the toast is the ONLY feedback that it worked — without it
+		// frontmost, so the toast is the ONLY feedback that it worked, without it
 		// the user has no way to tell a capture from a missed tap.
 		const unlisteners: (() => void)[] = [];
 		listenWhenReady<{

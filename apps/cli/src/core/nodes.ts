@@ -80,7 +80,7 @@ export interface NodesConfig {
 	nodes: Node[];
 }
 
-/** `<data dir>/state/nodes.json` — the node registry shared with Desktop. */
+/** `<data dir>/state/nodes.json`: the node registry shared with Desktop. */
 export function nodesPath(
 	environment: CliStateEnvironment = process.env
 ): string {

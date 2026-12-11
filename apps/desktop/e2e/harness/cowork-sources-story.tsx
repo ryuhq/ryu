@@ -1,4 +1,4 @@
-// Standalone browser story for the REAL `CoworkContextPanel` Sources section —
+// Standalone browser story for the REAL `CoworkContextPanel` Sources section,
 // the "what did this run actually touch" list in the pinned summary rail.
 //
 // The section used to render one row per CONNECTOR ("Web search", "Local files")
@@ -12,7 +12,7 @@
 // would pin `offsetHeight` and the section would clip its own list. Only a real
 // layout engine says whether the outer section actually grows.
 //
-// The panel is mounted with `runId={null}` so it makes no Core requests — every
+// The panel is mounted with `runId={null}` so it makes no Core requests, every
 // section here is derived from the message stream alone, which is exactly the
 // substrate under test.
 

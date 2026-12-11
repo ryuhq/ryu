@@ -3,7 +3,7 @@
 // A localStorage-backed numeric setting shared across components via an external
 // store, so every consumer of the same key stays in sync the instant any of
 // them changes it (within and across windows). The numeric sibling of
-// usePersistedToggle — used for things like the "unload inactive tabs after X
+// usePersistedToggle, used for things like the "unload inactive tabs after X
 // minutes" preference.
 
 import { useCallback, useSyncExternalStore } from "react";

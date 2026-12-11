@@ -48,7 +48,7 @@ function authHeaders() {
 			headers.set("Authorization", `Bearer ${token}`);
 		}
 	} catch {
-		// No storage — the request 401s and the caller treats it as a failed check.
+		// No storage: the request 401s and the caller treats it as a failed check.
 	}
 	return headers;
 }
@@ -58,7 +58,7 @@ const BASE = `${BACKEND_URL.replace(/\/$/, "")}/api/billing`;
 /**
  * The lifetime (desktop-license) order and its updates window. Mirrors the
  * server's `LifetimeOrderData` (packages/api/src/lib/billing-scope.ts).
- * `expired` means only that the UPDATES window lapsed — a desktop licence is
+ * `expired` means only that the UPDATES window lapsed, a desktop licence is
  * perpetual and is never revoked by it.
  */
 export interface LifetimeUpdatesWindow {
@@ -71,7 +71,7 @@ export interface LifetimeUpdatesWindow {
 export interface SubscriptionStatus {
 	entitlement?: Entitlement | null;
 	/**
-	 * Server-driven rollout flags. Optional like every field here — this is a
+	 * Server-driven rollout flags. Optional like every field here, this is a
 	 * structural view of the JSON, not a checked mirror of the server's
 	 * `SubscriptionStatusPayload`, so an older control plane simply omits it.
 	 */
@@ -99,7 +99,7 @@ export interface SubscriptionStatus {
 
 /**
  * Both facts the desktop needs, from ONE request. `null` means the check
- * FAILED or the user is not signed in — distinct from a successful
+ * FAILED or the user is not signed in, distinct from a successful
  * un-entitled result, which returns a non-null object with `entitlement: null`.
  */
 export interface EntitlementSnapshot {
@@ -125,7 +125,7 @@ export interface EntitlementSnapshot {
 
 /**
  * Fetch the caller's resolved entitlement (the paywall gate) and their lifetime
- * updates window (the updater) in a single round-trip — the endpoint has always
+ * updates window (the updater) in a single round-trip, the endpoint has always
  * carried both, so reading the window costs no extra request.
  */
 export async function fetchEntitlementSnapshot(): Promise<EntitlementSnapshot | null> {

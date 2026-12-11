@@ -74,7 +74,7 @@ export default function KnowledgeGraphPage({ spaceId }: { spaceId?: string }) {
 
 	return (
 		<div className="flex h-full flex-col overflow-hidden">
-			<div className="flex shrink-0 items-center justify-between border-b px-4 py-2">
+			<div className="flex shrink-0 items-center justify-between px-4 py-2">
 				<h1 className="font-medium text-sm">
 					{spaceId ? "Space graph" : "Knowledge graph"}
 				</h1>

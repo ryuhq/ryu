@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/marketplace/packages/install { kind, id }` — download and install
+/// `POST /api/marketplace/packages/install { kind, id }`, download and install
 /// a signed GitHub Release package. The lifecycle ACL runs before any
 /// control-plane request or filesystem work; listed price does not gate access.
 #[utoipa::path(
@@ -58,7 +58,7 @@ pub(in crate::server) async fn marketplace_package_install(
     .await
 }
 
-/// `POST /api/marketplace/packages/update { kind, id }` — the signed detail and
+/// `POST /api/marketplace/packages/update { kind, id }`, the signed detail and
 /// download handoff is checked before the old local package is replaced. A failed
 /// download or digest check leaves the old version intact.
 #[utoipa::path(

@@ -2,7 +2,7 @@
 //
 // Core authenticates its local API by default. A surface that runs as its own
 // process just reads the minted token off disk (`./node-token.ts`), but a BROWSER
-// page cannot read a local file — and neither can a desktop running on a
+// page cannot read a local file, and neither can a desktop running on a
 // different machine from the node. Those clients pair instead: ask the node for a
 // code, have a human approve it somewhere already trusted, then poll for a bearer
 // of their own.
@@ -77,7 +77,7 @@ function normalizeBase(coreUrl: string): string {
 /**
  * Begin pairing with the Core at `coreUrl`.
  *
- * `clientName` is shown to whoever approves it and is otherwise untrusted — Core
+ * `clientName` is shown to whoever approves it and is otherwise untrusted, Core
  * caps its length and never makes an access decision from it.
  */
 export async function startPairing(
@@ -149,7 +149,7 @@ export async function pollPairing(
  * Run a full pairing: start, surface the user code, poll until it resolves.
  *
  * `onCode` fires once with the code to display. Resolves with the bearer on
- * approval, or `null` when the user denied it or let it expire — both are
+ * approval, or `null` when the user denied it or let it expire, both are
  * ordinary outcomes the caller should render, not exceptions.
  *
  * Honours the server's `interval` rather than a hardcoded delay, so raising it

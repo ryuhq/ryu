@@ -1,6 +1,6 @@
 // Standalone browser story for the REAL chat transcript (`MessageList`, via the
 // desktop's own `@/components/agent-elements/message-list.tsx` shim) opening on a
-// conversation whose history arrives AFTER mount — the shape ChatPage produces,
+// conversation whose history arrives AFTER mount, the shape ChatPage produces,
 // where `loadMessages(convId).then(setMessages)` resolves a tick or two after the
 // scroller has already mounted and measured an empty list.
 //
@@ -8,7 +8,7 @@
 // message? That cannot be read off the code. The scroller positions itself when
 // content first appears, but the transcript's items carry
 // `content-visibility:auto` with a 10rem intrinsic estimate, so the height it
-// measures at that moment is a guess that grows as items render for real — and a
+// measures at that moment is a guess that grows as items render for real, and a
 // tab restored behind `display:none` has no layout at all when its history lands.
 // Only a real browser layout resolves where the viewport actually ends up.
 //
@@ -16,7 +16,7 @@
 //   (default)      visible surface, history arrives after mount
 //   ?hidden=1      surface mounts inside `display:none` (a restored background
 //                  tab) and is revealed after the history lands
-//   ?pref=off      the Appearance toggle is off — the transcript must be left
+//   ?pref=off      the Appearance toggle is off, the transcript must be left
 //                  wherever it loaded, NOT yanked to the bottom
 //   ?paging=1      only the newest page is mounted first; reaching the top
 //                  prepends an older page while preserving the scroll anchor
@@ -215,7 +215,7 @@ function Story() {
 			>
 				Switch conversation
 			</button>
-			{/* A hidden tab is `display:none` in Layout — mounted, live, no layout. */}
+			{/* A hidden tab is `display:none` in Layout, mounted, live, no layout. */}
 			<div className={hidden ? "hidden" : "flex min-h-0 flex-1 flex-col"}>
 				<ChatDisplayPrefs>
 					{/* Through `AgentChat`, exactly as ChatPage mounts it: with

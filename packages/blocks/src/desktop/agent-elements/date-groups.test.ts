@@ -33,12 +33,12 @@ afterEach(() => {
 
 const MS_PER_DAY = 86_400_000;
 
-/** A turn whose user message carries `createdAt` — the ChatPage shape. */
+/** A turn whose user message carries `createdAt`, the ChatPage shape. */
 function turnAt(iso: string): DayGroupableTurn {
 	return { userMsg: { createdAt: new Date(iso) }, assistantMsgs: [] };
 }
 
-/** A turn with no timestamp anywhere — the subagent / fixture / Council shape. */
+/** A turn with no timestamp anywhere, the subagent / fixture / Council shape. */
 function undatedTurn(): DayGroupableTurn {
 	return { userMsg: {}, assistantMsgs: [{}] };
 }
@@ -218,8 +218,8 @@ describe("dayLabel", () => {
 		// The regression a `startOfToday - 7 * MS_PER_DAY` boundary produces.
 		// New York springs forward on 2026-03-08, so the seven days ending Friday
 		// 2026-03-13 are only 167 hours long: subtracting seven whole days lands
-		// an hour INSIDE Thursday the 5th, which puts Friday the 6th — the same
-		// weekday as "today" — inside the weekday-name window and prints it as a
+		// an hour INSIDE Thursday the 5th, which puts Friday the 6th, the same
+		// weekday as "today", inside the weekday-name window and prints it as a
 		// bare "Friday".
 		setTimezonePreference("America/New_York");
 		const friday13th = Date.parse("2026-03-13T18:00:00.000Z");

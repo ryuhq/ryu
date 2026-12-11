@@ -142,7 +142,7 @@ export function ExpandableMarkdownTable({
 						title={tl("Expand table")}
 						variant="ghost-muted"
 					>
-						<HugeiconsIcon icon={ExpandIcon} size={14} />
+						<HugeiconsIcon className="size-4" icon={ExpandIcon} />
 					</Button>
 				</div>
 			</div>

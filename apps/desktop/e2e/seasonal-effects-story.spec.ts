@@ -7,14 +7,14 @@
 //
 //  1. The Christmas season falls as a text glyph ("*"), not an emoji, so it is
 //     the one season with a COLOR. The ported original hardcoded `#fff`, which
-//     is a perfectly invisible titlebar on a light theme — the same
+//     is a perfectly invisible titlebar on a light theme, the same
 //     one-theme-at-a-time blindness the app-icon spec exists for.
 //  2. The particles must paint ABOVE the titlebar's background layer and BELOW
 //     the tab row, or they either never appear or they scribble over tab
 //     labels. That ordering is z-index arithmetic against a sibling, so it is
 //     only true in a rendered tree.
 //  3. Decoration must obey reduce-motion. The component refuses to render under
-//     it, but the CSS guard is the backstop that has to hold on its own — and
+//     it, but the CSS guard is the backstop that has to hold on its own, and
 //     a media query is only observable in a browser that can emulate it.
 //
 // The fourth (which season shows on which date) is pure logic and lives in

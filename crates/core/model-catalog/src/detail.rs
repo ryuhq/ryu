@@ -87,9 +87,9 @@ pub async fn model_detail(
         .unwrap_or_default();
 
     // GGUF: per-file quant list with per-file device-fit (unchanged behaviour).
-    // Snapshot: no per-file picker — leave `files` empty and use repo-level fit.
+    // Snapshot: no per-file picker, leave `files` empty and use repo-level fit.
     // A GGUF vision model ships its projector as a separate `mmproj-*.gguf`. It
-    // is not a selectable weight quant, so keep it out of the picker — but record
+    // is not a selectable weight quant, so keep it out of the picker, but record
     // that the repo is vision-capable so the UI can badge it and the user knows
     // the adapter is auto-installed alongside whichever quant they pick.
     let vision = format == ModelFormat::Gguf
@@ -263,7 +263,7 @@ pub(crate) fn snapshot_fit(
             ),
         ),
         // Partial / Cpu: it fits in system memory, so it is allowed, but these
-        // engines want the whole repo on the GPU — warn that it may be slow.
+        // engines want the whole repo on the GPU, warn that it may be slow.
         FitVerdict::Partial | FitVerdict::Cpu => (
             verdict.as_str().to_string(),
             format!(

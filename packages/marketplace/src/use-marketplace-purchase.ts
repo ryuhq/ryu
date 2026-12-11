@@ -3,8 +3,8 @@
 // The reusable marketplace purchase flow, shared by the inline "From the
 // Marketplace" strips (one per catalog section). Owns the transient buying state,
 // the Stripe checkout hand-off, and the detail-dialog open state. All surface
-// specifics — the licenses hook, the purchase call, and how to open the Stripe URL
-// — come from the injected MarketplaceHost.
+// specifics, the licenses hook, the purchase call, and how to open the Stripe URL
+// come from the injected MarketplaceHost.
 
 import { useCallback, useState } from "react";
 import { sileo } from "sileo";

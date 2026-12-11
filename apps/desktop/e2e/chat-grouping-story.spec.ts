@@ -15,9 +15,9 @@
 //     catches that for the last turn; this catches it mid-run;
 //   • rows inside a run sit tighter than unrelated turns.
 //
-// None of that is checkable off the markup alone — the run is not a subtree (it
+// None of that is checkable off the markup alone, the run is not a subtree (it
 // spans sibling `MessageScrollerItem`s by design), and "the gutter is still
-// there" is a rect question — so this is a browser spec.
+// there" is a rect question, so this is a browser spec.
 
 import { expect, type Page, test } from "@playwright/test";
 
@@ -90,7 +90,7 @@ test("the run draws one avatar and never collapses the gutter", async ({
 				hasAvatarSlot: Boolean(slot),
 				position: item.getAttribute("data-group-position"),
 				rowLeft: row.getBoundingClientRect().left,
-				// `invisible` is `visibility: hidden` — the box survives, the paint
+				// `invisible` is `visibility: hidden`, the box survives, the paint
 				// does not. A REMOVED avatar would report width 0 above instead.
 				visible: slot ? getComputedStyle(slot).visibility !== "hidden" : false,
 			});
@@ -126,7 +126,7 @@ test("the clock collapses with the avatar, once per run", async ({ page }) => {
 	await expect(items(page)).toHaveCount(5, { timeout: 30_000 });
 
 	// The header sits ABOVE the bubble, so leaving it on every row puts a 16px
-	// band plus its gap inside a run that is only 2px apart — which is most of
+	// band plus its gap inside a run that is only 2px apart, which is most of
 	// the reason a run reads as three unrelated messages. Asserted structurally
 	// (header present or absent) rather than by height, because an absent header
 	// and a header collapsed to 0px are different bugs and only the first is the

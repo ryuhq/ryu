@@ -1,13 +1,13 @@
-//! Parakeet v3 voice (STT) engine — ONNX-based, runs **alongside** whisper.cpp.
+//! Parakeet v3 voice (STT) engine, ONNX-based, runs **alongside** whisper.cpp.
 //!
 //! Why a separate engine: parakeet is an NVIDIA FastConformer-TDT model that runs
-//! on ONNX Runtime, not GGML — whisper.cpp cannot load it. We embed the Rust
+//! on ONNX Runtime, not GGML, whisper.cpp cannot load it. We embed the Rust
 //! `transcribe-rs` library (the same engine Handy uses) in-process to run it.
 //! Because ONNX Runtime is a heavy native dependency, the actual inference is
 //! gated behind the `voice-parakeet` cargo feature.
 //!
 //! Unlike whisper (an external `whisper-server` process Core proxies over HTTP),
-//! parakeet is a library with no server, so there is no process to spawn — the
+//! parakeet is a library with no server, so there is no process to spawn, the
 //! "engine" is an in-process, lazily-loaded model. This is the genuinely
 //! in-process hot path of the STT primitive (never IPC).
 //!
@@ -170,7 +170,7 @@ pub async fn transcribe(audio: Vec<u8>, model_dir: std::path::PathBuf) -> anyhow
         not(all(target_os = "macos", target_arch = "x86_64"))
     ))]
     {
-        // Inference is CPU-bound and blocking — run it off the async runtime.
+        // Inference is CPU-bound and blocking, run it off the async runtime.
         tokio::task::spawn_blocking(move || engine::transcribe_wav_bytes(&audio, &model_dir))
             .await
             .map_err(|e| anyhow::anyhow!("parakeet transcribe task panicked: {e}"))?
@@ -351,9 +351,9 @@ mod normalization_tests {
 }
 
 // The default `cargo test` build compiles WITHOUT `voice-parakeet` (ONNX Runtime
-// is a heavy native dep — see Cargo.toml). These tests pin the feature-off
+// is a heavy native dep, see Cargo.toml). These tests pin the feature-off
 // fallbacks: `transcribe` returns a clear, actionable error; `preload`/`unload`
-// are safe no-ops. The real-inference path is deliberately not exercised here —
+// are safe no-ops. The real-inference path is deliberately not exercised here,
 // it would require downloading and loading a real ONNX model.
 #[cfg(all(
     test,

@@ -1,7 +1,7 @@
 // Line-anchored notes on a workspace file, and the chat text they become.
 //
 // The side-panel file viewer lets the user select a line range, write a note on
-// it, and send every note to the chat composer — the file counterpart of the
+// it, and send every note to the chat composer, the file counterpart of the
 // browser sidecar's visual annotations. Everything here is pure so the excerpt
 // and Markdown shape the agent receives can be tested without a renderer.
 

@@ -2,8 +2,8 @@ import { isNativeText } from "@ryu/ui/lib/native-primitive-observation.ts";
 // The data-driven half of the composer's plugin controls
 // (`contributes.composer_controls[]`).
 //
-// The composer used to render exactly one contributed shape — a `toggle` row in
-// the "+" menu — so an app that needed a mode picker, a live pill or a one-shot
+// The composer used to render exactly one contributed shape, a `toggle` row in
+// the "+" menu, so an app that needed a mode picker, a live pill or a one-shot
 // action had to be hand-written into the shell. The manifest vocabulary is richer
 // than that (`toggle` | `select` | `chip` | `action`, each with `placement` and
 // `order`), and this module is where an entry is validated, placed and ordered so
@@ -26,7 +26,7 @@ import type {
 } from "@/src/lib/api/plugins.ts";
 
 /** The control types this build renders. An entry whose `type` is not one of
- *  these is SKIPPED (never rendered, never crashed on) — `type` is a bare string
+ *  these is SKIPPED (never rendered, never crashed on), `type` is a bare string
  *  on the wire precisely so a newer control reaches an older shell intact. */
 export const COMPOSER_CONTROL_TYPES = [
 	"toggle",
@@ -48,11 +48,11 @@ export type KnownComposerControl = Omit<PluginComposerControl, "type"> & {
 /** Every control the composer can render, split by the seam it reaches. Each
  *  list is sorted by `order` (see {@link sortComposerControls}). */
 export interface PartitionedComposerControls {
-	/** `chip`, `action`, and bar-placed `select` — the composer toolbar. */
+	/** `chip`, `action`, and bar-placed `select`, the composer toolbar. */
 	bar: KnownComposerControl[];
-	/** Menu-placed `select` — one composer settings-menu section each. */
+	/** Menu-placed `select`: one composer settings-menu section each. */
 	selects: KnownComposerControl[];
-	/** `toggle` — the "+" menu rows. Unchanged from the original renderer. */
+	/** `toggle`: the "+" menu rows. Unchanged from the original renderer. */
 	toggles: KnownComposerControl[];
 }
 
@@ -63,8 +63,8 @@ function isNonEmptyString(v: string | undefined): v is string {
 /**
  * Whether an entry is renderable: a known `type` plus the identity fields every
  * control needs. `flag` is required for EVERY type because `plugin_flags` is the
- * composer's only channel to the turn — a control the turn hook cannot observe
- * would do nothing — and `plugin` is required because it names the app that owns
+ * composer's only channel to the turn, a control the turn hook cannot observe
+ * would do nothing, and `plugin` is required because it names the app that owns
  * the control (and, for an `action`, whose granted capability is dispatched).
  */
 export function isKnownComposerControl(
@@ -94,7 +94,7 @@ export function isKnownComposerControl(
 
 /**
  * Where a control is drawn. `placement` wins when it names a known slot;
- * otherwise the type's natural home applies — a `chip` is documented as "an
+ * otherwise the type's natural home applies, a `chip` is documented as "an
  * inline pill in the composer bar", an `action` is a button, and both read as
  * junk buried in a menu, while `toggle`/`select` belong in a menu.
  */
@@ -108,7 +108,7 @@ export function composerControlPlacement(
 }
 
 /** Controls carrying no explicit `order` sort after the ordered ones, then by
- *  label — stable regardless of the order Core happened to concatenate plugins in. */
+ *  label, stable regardless of the order Core happened to concatenate plugins in. */
 const UNORDERED = Number.MAX_SAFE_INTEGER;
 
 /** Sort by `order`, then label, then id. Returns a new array (never mutates the
@@ -130,7 +130,7 @@ export function sortComposerControls<
  * Split the contributed controls across the composer's seams, dropping anything
  * unrenderable. A `toggle` always lands in the "+" menu regardless of
  * `placement`: that is the only seam the shared `GoalPlusButton` exposes for
- * toggle rows, and it is the shape in use today — the existing path is preserved
+ * toggle rows, and it is the shape in use today, the existing path is preserved
  * byte-for-byte.
  */
 export function partitionComposerControls(
@@ -155,7 +155,7 @@ export function partitionComposerControls(
  *
  * It is a real discriminator, not cosmetic: the composer's trigger summary is
  * derived from the same section list that feeds the picker body, and a section
- * carrying this prefix is deliberately EXCLUDED from that summary — an app's mode
+ * carrying this prefix is deliberately EXCLUDED from that summary, an app's mode
  * picker belongs in the popover, not spelled out as a permanent extra segment on
  * every composer. Both halves read it from here so they cannot drift.
  */
@@ -186,7 +186,7 @@ export function composerSelectOptions(
 
 /**
  * The value a `select` currently holds: the user's pick, else the manifest
- * `default`, else the first option — so a select is never "empty" and the turn
+ * `default`, else the first option, so a select is never "empty" and the turn
  * always sees a meaningful mode. Returns undefined when the control offers no
  * usable option at all (nothing to pick, so nothing is rendered).
  */

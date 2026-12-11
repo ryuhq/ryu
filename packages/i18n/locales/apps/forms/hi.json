@@ -57,6 +57,8 @@
   "Form unpublished. Its public link no longer accepts responses.": "फ़ॉर्म का प्रकाशन रद्द हुआ। इसका सार्वजनिक लिंक अब जवाब स्वीकार नहीं करता।",
   "Forms": "फ़ॉर्म",
   "Forms could not connect": "फ़ॉर्म कनेक्ट नहीं हो सका",
+  "Forms could not finish that request. Try again.": "फ़ॉर्म यह अनुरोध पूरा नहीं कर सका। फिर से कोशिश करें।",
+  "Forms isn't running right now. Try again in a moment.": "फ़ॉर्म अभी नहीं चल रहा है। थोड़ी देर में फिर से कोशिश करें।",
   "Helper text": "सहायक टेक्स्ट",
   "Insert a question": "प्रश्न डालें",
   "Insert anything": "कुछ भी डालें",

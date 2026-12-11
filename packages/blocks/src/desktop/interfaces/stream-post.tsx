@@ -443,7 +443,7 @@ export function StreamPostItem({
 						<>
 							<span
 								aria-hidden="true"
-								className="my-1.5 w-0.5 flex-1 rounded-full bg-border"
+								className="my-1.5 w-0.5 flex-1 rounded-full bg-track"
 							/>
 							<StreamFacepile agents={post.faces} />
 						</>

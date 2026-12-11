@@ -1,28 +1,30 @@
 // apps/desktop/src/components/panels/PinnedSummaryPanel.tsx
 //
-// The "Pinned summary" panel: a flush rail of disclosures shown once a
-// conversation has a thread. Docked, it is a plain panel column (a hairline
-// separates it from the chat, and hairlines separate its sections); only the
-// floating overlay gets the popover surface and shadow. The first row is
-// "Environment" (read-only project ▸ branch ▸ worktree context + live git
-// counts + pull/sync/commit/push actions); the rest (Progress / Artifacts /
-// Changes / Sources / Side chats) come from the shared CoworkContextPanel and
-// only appear when they have something to show.
+// The "Pinned summary": a compact card over the top of the chat column, the
+// same width as the transcript and styled like the other chat cards (rounded-xl,
+// hairline border, card surface). It grows with its content up to 40% of the
+// window height and scrolls inside itself past that, so a long summary never
+// becomes a full-height side panel. Its header holds the Unpin control.
 //
-// The Environment row is ALWAYS present — including with no project folder open,
-// where it collapses to a read-only project row plus a one-line hint. It used to be
-// gated on `folder`, which left a folderless chat with zero accordion items: the
-// panel then rendered nothing while its docked column still reserved its width,
-// so the sidebar read as a blank strip.
-// Placement is owned by WorkspacePanels: normally a docked column stacked with
-// the right panel (both push the chat narrower, both can be open at once); when
-// the chat would get too narrow it auto-demotes to a floating overlay. Only the
-// floating overlay passes `onDismiss` — the docked column never self-dismisses.
+// The body is an accordion. The first row is "Environment" (read-only project ▸
+// branch ▸ worktree context + live git counts + pull/sync/commit/push actions);
+// the rest (Progress / Artifacts / Changes / Sources / Side chats) come from the
+// shared CoworkContextPanel and only appear when they have something to show.
+//
+// The Environment row is ALWAYS present, including with no project folder open,
+// where it collapses to a read-only project row plus a one-line hint, so the
+// card is never an empty frame.
+//
+// Placement is owned by WorkspacePanels (pinned-summary-slot.tsx): the slot
+// aligns the card with the transcript column and pushes the transcript's top
+// inset down by the card's height, so the card never covers the first message.
 
+import { PinIcon, PinOffIcon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { useLiteralMessages } from "@ryu/i18n/react";
-import { cn } from "@ryu/ui/lib/utils.ts";
+import { Button } from "@ryu/ui/components/button.tsx";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import type { AttachedImage } from "@/components/agent-elements/input-bar.tsx";
 import type { CoworkContextPanelProps } from "@/src/components/panels/CoworkContextPanel.tsx";
 import { CoworkContextPanel } from "@/src/components/panels/CoworkContextPanel.tsx";
@@ -46,7 +48,6 @@ import { pinnedGitBranchActions } from "./pinned-summary/pinned-git-branch-actio
 import { pinnedGitCommitActions } from "./pinned-summary/pinned-git-commit-actions.ts";
 import { renderPinnedGitDialogs } from "./pinned-summary/pinned-git-dialogs.tsx";
 import { pinnedSummaryItems } from "./pinned-summary/pinned-summary-items.tsx";
-import { pinnedSummaryOpenWasRequested } from "./pinned-summary/pinned-summary-open-request.ts";
 import { repositoryUrlFromName } from "./pinned-summary/pinned-summary-parts.tsx";
 import { usePinnedBackgroundProcesses } from "./pinned-summary/use-pinned-background-processes.ts";
 import { usePinnedGitState } from "./pinned-summary/use-pinned-git-state.ts";
@@ -67,12 +68,8 @@ export interface PinnedSummaryPanelProps {
 	folder: string | null;
 	/** Stage a generated CI report in the current chat composer. */
 	onAttachTextFile?: (attachment: AttachedImage) => void;
-	/**
-	 * Called when the panel should hide itself because the user pressed away
-	 * from it. Only passed in floating-overlay mode (where the panel overlaps
-	 * the message column); the docked column never self-dismisses.
-	 */
-	onDismiss?: () => void;
+	/** Unpin the summary (the card's header control). */
+	onUnpin: () => void;
 	/** Update the active tab's run-mode override after a handoff. */
 	onHandOffToWorktree?: (branchName: string) => void;
 	/** Interrupt a live response before moving this chat to a worktree. */
@@ -92,7 +89,7 @@ export function PinnedSummaryPanel({
 	folder,
 	target,
 	cowork,
-	onDismiss,
+	onUnpin,
 	onAttachTextFile,
 	onInterruptChat,
 	onHandOffToWorktree,
@@ -123,52 +120,6 @@ export function PinnedSummaryPanel({
 		setRepositoryName,
 		setRepositoryOperation,
 	} = gitState;
-
-	// In floating-overlay mode (onDismiss set) the panel overlaps the message
-	// column, so it behaves like a dismissible popover: a pointer press anywhere
-	// outside it hides it, and the titlebar toggle brings it back. In docked
-	// mode onDismiss is absent and no listener is bound.
-	const panelRef = useRef<HTMLDivElement>(null);
-	// The floating overlay is on demand: it mounts because the window is too
-	// narrow to dock, not because the person asked. Unless a titlebar toggle
-	// asked just now, dismiss before the first paint so it never covers the top
-	// of the transcript on its own (pinned-summary-open-request.ts).
-	const dismissRef = useRef(onDismiss);
-	dismissRef.current = onDismiss;
-	useLayoutEffect(() => {
-		if (dismissRef.current && !pinnedSummaryOpenWasRequested()) {
-			dismissRef.current();
-		}
-	}, []);
-	useEffect(() => {
-		if (!onDismiss) {
-			return;
-		}
-		const handlePointerDown = (event: PointerEvent) => {
-			const pressed = event.target;
-			if (!(pressed instanceof Element)) {
-				return;
-			}
-			// Ignore presses inside the panel, or inside a menu/popover/dialog the
-			// pickers portal to the body root (project ▸ branch ▸ run mode) — those
-			// live outside the panel's DOM subtree but are logically part of it.
-			// The selector matches what the UI kit actually emits: these are Base UI
-			// popups (`data-slot="…-content"`), never Radix — the old
-			// `[data-radix-popper-content-wrapper]` probe could not match anything in
-			// this app, so choosing a branch while the panel floated dismissed it.
-			if (
-				panelRef.current?.contains(pressed) ||
-				pressed.closest(
-					'[data-slot="dropdown-menu-content"],[data-slot="popover-content"],[data-slot="dialog-content"]'
-				)
-			) {
-				return;
-			}
-			onDismiss();
-		};
-		document.addEventListener("pointerdown", handlePointerDown);
-		return () => document.removeEventListener("pointerdown", handlePointerDown);
-	}, [onDismiss]);
 
 	const targetRef = useRef(target);
 	targetRef.current = target;
@@ -340,26 +291,40 @@ export function PinnedSummaryPanel({
 	});
 
 	return (
-		// Floating overlay caps its own height and scrolls; the docked column's
-		// wrapper is full-height and owns scrolling, so no cap there.
-		<div
-			className={cn(
-				"pointer-events-auto",
-				onDismiss
-					? "max-h-[70vh] w-72 overflow-y-auto rounded-xl border border-border bg-popover px-3 py-1 text-popover-foreground shadow-lg"
-					: "w-full"
-			)}
-			ref={panelRef}
+		<section
+			aria-label={tl("Pinned summary")}
+			className="pointer-events-auto flex max-h-[40vh] flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground"
+			data-testid="pinned-summary-card"
 		>
-			<CoworkContextPanel
-				{...cowork}
-				leadingItems={[
-					environmentItem,
-					...(backgroundItem ? [backgroundItem] : []),
-				]}
-				maxItemsPerSection={5}
-				variant="summary"
-			/>
+			<div className="flex shrink-0 items-center gap-1.5 border-border border-b py-1 ps-3 pe-1">
+				<HugeiconsIcon
+					aria-hidden
+					className="size-3.5 text-muted-foreground"
+					icon={PinIcon}
+				/>
+				<h2 className="min-w-0 flex-1 truncate font-medium text-muted-foreground text-xs">
+					{tl("Pinned summary")}
+				</h2>
+				<Button onClick={onUnpin} size="xs" variant="ghost-muted">
+					<HugeiconsIcon
+						aria-hidden
+						data-icon="inline-start"
+						icon={PinOffIcon}
+					/>
+					{tl("Unpin")}
+				</Button>
+			</div>
+			<div className="min-h-0 flex-1 overflow-y-auto px-3 py-1">
+				<CoworkContextPanel
+					{...cowork}
+					leadingItems={[
+						environmentItem,
+						...(backgroundItem ? [backgroundItem] : []),
+					]}
+					maxItemsPerSection={5}
+					variant="summary"
+				/>
+			</div>
 			{renderPinnedGitDialogs(gitState, {
 				baseBranch,
 				branch,
@@ -373,6 +338,6 @@ export function PinnedSummaryPanel({
 				handleSelectBranch,
 				insertions,
 			})}
-		</div>
+		</section>
 	);
 }

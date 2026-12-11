@@ -42,8 +42,8 @@ pub(crate) fn is_quitting() -> bool {
 }
 
 /// Loopback control server the Electron island exposes (see
-/// `island/src/main/control.ts`). The island has no tray of its own anymore — the
-/// menu-bar presence is unified here — so we drive its window + lifecycle through
+/// `island/src/main/control.ts`). The island has no tray of its own anymore, the
+/// menu-bar presence is unified here, so we drive its window + lifecycle through
 /// this surface. The port is profile-aware (dev variant → 8989) and honours an
 /// explicit `ISLAND_CONTROL_PORT` env override, matching the island side.
 fn island_control_url() -> String {
@@ -282,12 +282,12 @@ pub(crate) fn read_hide_tray<R: Runtime, M: Manager<R>>(app: &M) -> bool {
 }
 
 /// Read the persisted "keep running in the tray when the window is closed"
-/// preference. Defaults to `true` — see [`CLOSE_TO_TRAY_KEY`].
+/// preference. Defaults to `true`, see [`CLOSE_TO_TRAY_KEY`].
 ///
 /// Reported as `false` whenever the tray icon is hidden, no matter what is
 /// stored. Hiding to a tray that is not drawn leaves a running app with no
 /// window and no icon: on Windows and Linux the only way back is the
-/// single-instance path, and on macOS a Dock click (`RunEvent::Reopen`) — which
+/// single-instance path, and on macOS a Dock click (`RunEvent::Reopen`), which
 /// is exactly the trap `lib.rs` already documents. The two settings are
 /// independent controls, so rather than forbid the combination we make the
 /// dangerous half inert while the other is on.
@@ -430,7 +430,7 @@ pub fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
                 focus_main(app);
                 let _ = app.emit("tray-default-interface", ());
             }
-            // Stop the companion island too, then exit — the unified tray owns both
+            // Stop the companion island too, then exit, the unified tray owns both
             // lifecycles, and the island has no other quit affordance.
             "quit" => {
                 request_quit(app);

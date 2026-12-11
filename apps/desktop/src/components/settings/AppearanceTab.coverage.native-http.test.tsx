@@ -121,8 +121,8 @@ test("UI font, Heading font and Code font persist the picked family, apply it to
 	await mountTab();
 	await openPage("Layout & text");
 	expect(shown(comboIn("UI font"))).toBe("Inter");
-	expect(shown(comboIn("Heading font"))).toBe("Geist");
-	expect(shown(comboIn("Code font"))).toBe("System Mono");
+	expect(shown(comboIn("Heading font"))).toBe("Inter");
+	expect(shown(comboIn("Code font"))).toBe("Geist Mono");
 
 	await choose(comboIn("UI font"), "Geist");
 	expect(shown(comboIn("UI font"))).toBe("Geist");
@@ -147,6 +147,8 @@ test("UI font, Heading font and Code font persist the picked family, apply it to
 	await act(async () => code.focus());
 	await press("ArrowDown");
 	expect(code.getAttribute("aria-expanded")).toBe("true");
+	expect(document.activeElement?.textContent?.trim()).toBe("Geist Mono");
+	await press("ArrowDown");
 	expect(document.activeElement?.textContent?.trim()).toBe("System Mono");
 	await press("ArrowDown");
 	expect(document.activeElement?.textContent?.trim()).toBe("JetBrains Mono");

@@ -433,3 +433,14 @@ fn held_messages_name_the_tool_and_the_source() {
     assert!(message.starts_with("This action (`web.extract`) requires your approval."));
     assert!(message.contains("held because this program already read private data"));
 }
+
+/// The database read tools return cells of the user's own tables, so a turn
+/// that used one is held before it can send data off the machine.
+#[test]
+fn space_database_reads_are_private_sources() {
+    for id in ["spaces.get_database", "spaces.query_database"] {
+        let flow = built_in(id);
+        assert!(flow.private_source, "{id} must be a private-data source");
+        assert!(!flow.egress, "{id} sends nothing off the machine");
+    }
+}

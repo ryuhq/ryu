@@ -49,6 +49,7 @@ const SLOT = "size-8";
 export function VoiceCallButton({ disabled, onStart }: SendButtonVoiceMode) {
 	return (
 		<Button
+			appearance="composer-icon"
 			aria-label="Start voice call"
 			disabled={disabled}
 			onClick={onStart}
@@ -77,7 +78,7 @@ export function SendButton({ state, onClick, voice }: SendButtonProps) {
 				size="icon"
 				type="button"
 			>
-				<HugeiconsIcon className="size-3.5" icon={StopIcon} />
+				<HugeiconsIcon className="size-4" icon={StopIcon} />
 			</Button>
 		);
 	}
@@ -97,7 +98,7 @@ export function SendButton({ state, onClick, voice }: SendButtonProps) {
 					title="Stop recording"
 					type="button"
 				>
-					<HugeiconsIcon className="size-3.5" icon={StopIcon} />
+					<HugeiconsIcon className="size-4" icon={StopIcon} />
 				</Button>
 			);
 		}

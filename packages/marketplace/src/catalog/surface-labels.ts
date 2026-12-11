@@ -20,8 +20,8 @@ type SurfaceLabelLookup = Record<Surface, string> & {
 /** Display name per surface.
  *
  *  Pinned to {@link Surface} with `satisfies`, which is the whole point: this map
- *  had silently drifted from the contract, defining `browser` and `tui` — neither
- *  of which is a real surface, so neither could ever be rendered — while omitting
+ *  had silently drifted from the contract, defining `browser` and `tui`, neither
+ *  of which is a real surface, so neither could ever be rendered, while omitting
  *  `gateway`, `core`, and the actual `extension`. A manifest targeting the browser
  *  extension therefore displayed the raw token. The satisfies clause turns that
  *  class of drift into a build error. */
@@ -44,7 +44,7 @@ export const SURFACE_LABELS: SurfaceLabelLookup = {
  *
  *  The fallback is deliberate: a listing written against a newer Ryu should show
  *  its new surface the day it declares it, not the day this map is updated. Core
- *  mirrors that tolerance — an unrecognised surface deserializes rather than
+ *  mirrors that tolerance, an unrecognised surface deserializes rather than
  *  failing the whole manifest. */
 export function surfaceLabel(surface: string): string {
 	return SURFACE_LABELS[surface] ?? surface;
@@ -58,7 +58,7 @@ export function surfaceLabel(surface: string): string {
  *  the app itself, not a node they have never heard of. Every other surface uses
  *  its normal label.
  *
- *  Returns `null` — not an empty string — when only advisory `unknown` entries are
+ *  Returns `null` (not an empty string) when only advisory `unknown` entries are
  *  present, so a caller cannot accidentally render "Requires " with nothing after
  *  it, or grey a card over a surface Core simply could not observe. */
 export function describeIncompatibility(

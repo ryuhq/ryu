@@ -4,13 +4,13 @@
 // `/api/plugins/contributions` carrying two rows on two different anchors.
 //
 // What it certifies, none of which a type-check can see:
-//   • the section is anchor-scoped — the chat tab gets the `conversation` row and
+//   • the section is anchor-scoped, the chat tab gets the `conversation` row and
 //     never the `space` one, and the reverse for the space tab;
 //   • app rows are rendered from the payload alone, so an app adds a tab-menu row
 //     by declaring `contributes.context_menu_items`, with no shell change;
 //   • the shell built-in is live: "Pin chat" flips to "Unpin chat" through the
 //     shared conversation-flags store;
-//   • a contributed row dispatches with the id keyed BY ANCHOR — a space row is
+//   • a contributed row dispatches with the id keyed BY ANCHOR, a space row is
 //     handed `space_id`, not the `conversation_id` its capability would ignore;
 //   • a tab that shows no entity renders no section (and no stray separator).
 
@@ -47,7 +47,7 @@ test.describe("tab entity menu — real section in isolation", () => {
 		await expect(
 			page.getByRole("menuitem", { name: "Make a skill from this chat" })
 		).toBeVisible();
-		// Declared for `anchor: "space"` — must not leak into a chat tab.
+		// Declared for `anchor: "space"`, must not leak into a chat tab.
 		await expect(
 			page.getByRole("menuitem", { name: "Publish this space" })
 		).toHaveCount(0);

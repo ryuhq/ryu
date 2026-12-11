@@ -54,7 +54,7 @@ export function autoSelectSubline(
  * node" BUTTON on mobile (`apps/native/components/node-selector.tsx`): the desktop
  * store re-probes on an interval and on node changes, so the choice is a standing
  * preference, not a single decision. OFF (the default) keeps selection byte-
- * identical to the manual path — a picked tab override still always wins.
+ * identical to the manual path, a picked tab override still always wins.
  */
 export function AutoSelectRow({
 	compact = false,
@@ -98,7 +98,7 @@ export function AutoSelectRow({
 		<div className={cn(compact ? "px-1 py-0.5" : "mt-1")}>
 			<div className="flex items-center gap-2 rounded-lg px-2 py-1.5">
 				<div className="min-w-0 flex-1">
-					<p className="truncate font-medium text-xs">Auto-select computer</p>
+					<p className="truncate font-medium text-sm">Auto-select computer</p>
 					<p
 						className="truncate text-muted-foreground text-xs"
 						title={autoSelectSubline(autoSelect, picked)}

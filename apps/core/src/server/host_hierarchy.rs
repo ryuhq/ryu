@@ -3,19 +3,19 @@
 //! An out-of-process app (the Projects app is the first consumer) holds no node
 //! token, so it reaches the hierarchy through these capabilities on the broker:
 //!
-//! - `threads.ensureMainThread` — find or create the main (coordinator) thread of
+//! - `threads.ensureMainThread`: find or create the main (coordinator) thread of
 //!   a project, a bot, or a group, optionally inside a project. Body
 //!   `{ project_id?, owner_kind, owner_id, agent_id?, title?, icon? }` →
 //!   `{ conversation_id }`. A non-null `icon` (a `GlyphValue`) is written onto
 //!   the thread every call, so a project's avatar follows the project.
-//! - `threads.placeInProject` — put a conversation in a project (or take it out).
+//! - `threads.placeInProject`: put a conversation in a project (or take it out).
 //!   Body `{ conversation_id, project_id?, spawned_by_conversation_id? }` →
 //!   `{ ok }`. `spawned_by_conversation_id` records the main thread the app
 //!   started this session for, so it shows under that main thread.
-//! - `scopeDefaults.set` — write a `project:<id>` or `project:<id>/agent:<id>`
+//! - `scopeDefaults.set`: write a `project:<id>` or `project:<id>/agent:<id>`
 //!   model default (empty values reset it to inherited). Agent-wide scopes stay
 //!   desktop-only. Body `{ scope, provider?, model?, effort? }` → `{ ok }`.
-//! - `scopeGuidance.set` — write a `project:<id>` or `project:<id>/agent:<id>`
+//! - `scopeGuidance.set`: write a `project:<id>` or `project:<id>/agent:<id>`
 //!   goal, instructions, and brief-replies toggle (see
 //!   `conversations::ScopeGuidance`). Body
 //!   `{ scope, goal?, instructions?, briefReplies? }` → `{ ok, promptChanged }`.

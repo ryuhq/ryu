@@ -1,11 +1,11 @@
 // Settings → Danger Zone. Irreversible bulk "delete all X" actions for the user
-// data Core holds on this node. Purely a visual layer — every delete is performed
+// data Core holds on this node. Purely a visual layer, every delete is performed
 // by Core (`/api/data/clear`, see apps/core/src/server/data_admin.rs). Each action
 // is guarded by a type-to-confirm dialog and shows a live item count first.
 //
 // WHICH rows exist is Core's answer, not ours. This file used to carry a
 // `CATEGORIES` array holding the id, title, noun, confirm word and copy of all
-// five categories — a second hardcoded list that had to be edited in lockstep with
+// five categories, a second hardcoded list that had to be edited in lockstep with
 // Core's `DataCategory` enum, and that named apps (Monitors, Meetings) from the
 // closed desktop source. An app now declares its own category in its manifest
 // (`contributes.data_categories`) and Core serves the enabled ones with their live
@@ -67,9 +67,9 @@ export function DangerZoneSettings() {
 	// Reset node: a full wipe of this node (own type-to-confirm on the node name,
 	// separate from the per-category deletes above).
 	const nodeName = getNode().name;
-	/** Options sheet (what to remove) — step 1. */
+	/** Options sheet (what to remove), step 1. */
 	const [deepCleanOptionsOpen, setDeepCleanOptionsOpen] = useState(false);
-	/** Type-to-confirm on the chosen scope — step 2. */
+	/** Type-to-confirm on the chosen scope, step 2. */
 	const [deepCleanOpen, setDeepCleanOpen] = useState(false);
 	const [deepCleaning, setDeepCleaning] = useState(false);
 	// The same two axes `bun run wipe` exposes: WHICH profile, and HOW MUCH of it.
@@ -79,7 +79,7 @@ export function DangerZoneSettings() {
 	const [cleanProfiles, setCleanProfiles] = useState<string[]>(["release"]);
 	// Defaults to `state`, NOT `none`. `none` removes the gateway config and
 	// nothing else, so a button labelled "Deep clean" left at its default deleted
-	// no chats, no spaces, no apps and no plugins — it read as "deep clean is
+	// no chats, no spaces, no apps and no plugins, it read as "deep clean is
 	// broken" rather than as "you left the depth on config-only". `state` is what
 	// the label promises while still keeping the multi-GB engine/model downloads.
 	const [cleanDepth, setCleanDepth] = useState<"none" | "state" | "full">(
@@ -96,7 +96,7 @@ export function DangerZoneSettings() {
 			// One invoke per profile, sequentially: the Tauri command STOPS Core
 			// before removing anything (WAL: a live copy is a torn snapshot) and each
 			// call targets exactly one data dir. It does not restart Core, so the app
-			// is left with none until we bring one back — hence the single restart
+			// is left with none until we bring one back, hence the single restart
 			// after the whole set, rather than one restart per profile.
 			for (const profile of cleanProfiles) {
 				await invoke("deep_clean_node", {
@@ -109,7 +109,7 @@ export function DangerZoneSettings() {
 			// data-path pointer. Core resolves both once at startup and caches them,
 			// so a running Core would keep serving state that no longer exists on
 			// disk. The same reasoning as Reset node: clear the client-side
-			// onboarding flags, restart Core, reload — otherwise the app returns to a
+			// onboarding flags, restart Core, reload, otherwise the app returns to a
 			// node whose configuration was just removed and never re-runs setup.
 			clearClientStateForFreshNode();
 			sileo.success({
@@ -119,7 +119,7 @@ export function DangerZoneSettings() {
 			setDeepCleanOpen(false);
 			setDeepCleanOptionsOpen(false);
 
-			// Only the LOCAL node's Core is ours to restart — a remote node runs on
+			// Only the LOCAL node's Core is ours to restart, a remote node runs on
 			// its own host, exactly as Reset node treats it.
 			if (isLocalNode(getNode())) {
 				// On failure the reload below starts Core again at boot, and
@@ -173,7 +173,7 @@ export function DangerZoneSettings() {
 		try {
 			const node = getNode();
 			const { restartRequired } = await resetNode(toTarget(node), nodeName);
-			// Core wipe does not touch the desktop's localStorage — clear the
+			// Core wipe does not touch the desktop's localStorage, clear the
 			// onboarding/setup flags here so the reload lands on /onboarding.
 			clearClientStateForFreshNode();
 			sileo.success({
@@ -328,7 +328,7 @@ export function DangerZoneSettings() {
 				>
 					{/* One button, and every option behind it. The scope controls used to sit
 					    inline as three sibling SettingsItems above the button, which read as
-					    unrelated node settings rather than as arguments TO the button — so
+					    unrelated node settings rather than as arguments TO the button, so
 					    people clicked "Deep clean" without ever seeing that the depth was
 					    still on its config-only default and nothing they cared about was
 					    being removed. */}

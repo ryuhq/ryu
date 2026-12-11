@@ -111,7 +111,7 @@ export function conditionForSource(
 // closed trigger resolves its text through the Select's `items` prop: split the
 // two and the trigger goes back to printing "subscription_window".
 //
-// "any" is the stored empty string — "whichever window is most consumed" is the
+// "any" is the stored empty string, "whichever window is most consumed" is the
 // honest default, since vendors name and count their windows differently and a
 // rule matching nothing looks broken.
 export const WINDOW_OPTIONS: { value: string; label: string }[] = [

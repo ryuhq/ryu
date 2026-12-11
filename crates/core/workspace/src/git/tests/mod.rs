@@ -237,7 +237,7 @@ fn untracked_insertions_counts_every_line_of_a_new_file() {
         std::thread::current().id()
     ));
     std::fs::create_dir_all(&dir).unwrap();
-    // Three lines, no trailing newline — git counts the last one too.
+    // Three lines, no trailing newline, git counts the last one too.
     std::fs::write(dir.join("new.txt"), b"a\nb\nc").unwrap();
     // Binary content contributes nothing, exactly like a numstat "-" row.
     std::fs::write(dir.join("blob.bin"), b"a\0b\n").unwrap();

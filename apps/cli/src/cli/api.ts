@@ -1,7 +1,7 @@
 import { appResponseValueSchema } from "@ryuhq/core-client/app-request-json";
 // The real {@link CoreApi} bundle: the typed core-client plugin-lifecycle calls
 // plus the tui's own SSE chat client. Handlers receive this via the CliContext, so
-// nothing here is imported by them directly — that indirection is the test seam
+// nothing here is imported by them directly, that indirection is the test seam
 // (bun tests pass a fake CoreApi and never touch the network). The `ryu init`
 // scaffold runner rides the same seam for the same reason: it is injected, so the
 // tests exercise the command without ever spawning a process.
@@ -44,7 +44,7 @@ const BODY_METHODS = new Set(["POST", "PUT", "PATCH"]);
 /** Route one `ryu <app> <cmd> [args…]` call to the app's sidecar through Core's
  *  generic `ext_proxy` (`/api/ext/<pluginId><path>`). Args-passthrough convention:
  *  body methods send `{ args }` as JSON; query methods append
- *  `?args=<json>`. Never throws on a non-2xx — returns the raw status + text so
+ *  `?args=<json>`. Never throws on a non-2xx, returns the raw status + text so
  *  the dispatcher owns the exit-code mapping. */
 async function execAppCommand(
 	target: ApiTarget,
@@ -55,7 +55,7 @@ async function execAppCommand(
 	// Defence-in-depth (the manifest loader + toAppCommands already drop unsafe
 	// paths): never build a request URL from a traversal path. A `..`/`%2e`/`\`
 	// path would be normalized by the URL parser to escape `/api/ext/<id>/` and hit
-	// an arbitrary internal route with the node bearer — refuse it before fetch.
+	// an arbitrary internal route with the node bearer, refuse it before fetch.
 	if (!isSafeCommandPath(cmd.path)) {
 		return {
 			status: 400,
@@ -78,7 +78,7 @@ async function execAppCommand(
 }
 
 /** The scaffolder invoked by `ryu init`, as a user would run it themselves.
- *  `create-ryu-app` owns every template; shelling out keeps it that way — importing
+ *  `create-ryu-app` owns every template; shelling out keeps it that way, importing
  *  it would give the tui a build-time dependency on a package it does not own and
  *  would freeze that package's template list into this binary at release time, so a
  *  template added upstream would silently not exist here. */
@@ -93,7 +93,7 @@ function scaffoldCommand(): string[] {
 	return override ? [override] : SCAFFOLD_CMD;
 }
 
-/** Spawn the scaffolder and CAPTURE its output (never inherit — see
+/** Spawn the scaffolder and CAPTURE its output (never inherit, see
  *  {@link ScaffoldResult}). `argv` elements are passed as separate arguments with
  *  no shell, so a project name can never be interpreted as a command. A spawn
  *  failure (no Bun on PATH) is rethrown with the fix in the message rather than a

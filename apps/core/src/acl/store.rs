@@ -1,7 +1,7 @@
 //! Persistence for per-resource overwrites.
 //!
 //! [`super::ResourceAcl`] is a pure in-memory value; this is where one lives
-//! between requests. Keyed by `(kind, id)` — `("workflow", "wf_123")` — because a
+//! between requests. Keyed by `(kind, id)`, `("workflow", "wf_123")`, because a
 //! resource id is only unique within its kind, and a store that ignored kind
 //! would let a workflow's grants leak onto a Space that happened to share an id.
 //!
@@ -11,7 +11,7 @@
 //! almost every request, and a resource only appears here once someone has
 //! deliberately carved out an exception on it. So the expected size is small
 //! (tens to hundreds of entries), and the whole set is read on nearly every
-//! permission check — which makes one cached file strictly better than a table
+//! permission check, which makes one cached file strictly better than a table
 //! requiring a query per check. If that assumption ever breaks, the seam to
 //! change is this module alone; nothing above it knows how the bytes are stored.
 //!
@@ -278,7 +278,7 @@ mod tests {
 
     #[test]
     fn an_unknown_target_type_is_dropped_not_defaulted() {
-        // A rule we cannot read must not be applied to a guessed tier — that
+        // A rule we cannot read must not be applied to a guessed tier, that
         // would grant something nobody asked for.
         let stored = StoredOverwrite {
             target_type: "galaxy".to_owned(),

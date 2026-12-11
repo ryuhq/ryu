@@ -4,7 +4,7 @@
 //! Placement (Core vs Gateway): this decides *what runs* (fire a message on a
 //! node) → Core. It reuses the swappable channel send primitives in
 //! [`ryu_notify`] so "add another channel" is one match arm, never a new
-//! transport — the same "nothing hardcoded, everything swappable" rule the
+//! transport, the same "nothing hardcoded, everything swappable" rule the
 //! monitor notify targets follow.
 //!
 //! `recipient` and `text` are already template-resolved by the executor before
@@ -21,7 +21,7 @@ use ryu_notify::{send_telegram_text, send_webhook_text};
 ///
 /// **Outbound is governed (webhook-unify #4).** Before the message leaves the
 /// box it is routed through the Gateway firewall (`POST /v1/firewall/check`,
-/// pii + secret) so DLP applies to *egress* — the Core-vs-Gateway rule says
+/// pii + secret) so DLP applies to *egress*, the Core-vs-Gateway rule says
 /// "what is allowed to leave" is the Gateway's job, and AGENTS.md mandates every
 /// egress be governed. A tripped guardrail fails the node (block-and-refuse; the
 /// firewall has no sanitize surface for Core to call). Fail-closed if the gateway

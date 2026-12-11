@@ -136,8 +136,8 @@ pub(super) async fn run_stream_attempts(
         );
 
         // Admission gate (streaming): same priority queue as the non-stream path.
-        // The permit must outlive `run_stream` — a generation occupies an engine
-        // slot for its whole duration — so on success it is *moved into* the
+        // The permit must outlive `run_stream`, a generation occupies an engine
+        // slot for its whole duration, so on success it is *moved into* the
         // returned SSE body and dropped only at stream end (see
         // `hold_admission_until_stream_end`). On a provider error it drops here
         // and the slot frees before the fallback attempt. As on the non-stream

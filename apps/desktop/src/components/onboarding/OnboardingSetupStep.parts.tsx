@@ -68,19 +68,21 @@ export function ContinueRow({
 	);
 }
 
+/** The one agent a lane default can name during setup. Onboarding adds no
+ *  other agent, so the picker offers Ryu and the models of the lane. */
+const SETUP_LANE_AGENT_IDS: readonly string[] = ["ryu"];
+
 export function LanePicker({
 	busy = false,
 	error,
 	cloud,
 	selection,
 	target,
-	allowedAgentIds,
 	allowedProviderIds,
 	onChange,
 	onContinue,
 	onSkip,
 }: {
-	allowedAgentIds: readonly string[];
 	allowedProviderIds?: readonly string[];
 	busy?: boolean;
 	cloud: boolean;
@@ -99,17 +101,17 @@ export function LanePicker({
 	return (
 		<div className="flex flex-col gap-4">
 			<div>
-				<p className="font-semibold text-sm">
+				<p className="font-medium text-sm">
 					{cloud ? "Default cloud agent" : "Default local agent"}
 				</p>
 				<p className="mt-1 text-pretty text-detail text-muted-foreground">
 					{cloud
-						? "Normal chats use this lane when it is configured. ACP agents keep their own model and permissions."
+						? "Normal chats use this lane when it is configured."
 						: "Plugins, side-model calls, and local utility work use this lane so they stay useful even when cloud access is unavailable."}
 				</p>
 			</div>
 			<AgentSelectionField
-				allowedAgentIds={allowedAgentIds}
+				allowedAgentIds={SETUP_LANE_AGENT_IDS}
 				allowedProviderIds={allowedProviderIds}
 				ariaLabel={
 					cloud ? "Choose default cloud agent" : "Choose default local agent"
@@ -124,8 +126,7 @@ export function LanePicker({
 			{cloud ? null : (
 				<p className="text-pretty text-detail text-muted-foreground">
 					<span className="text-status-warning">Heads up:</span> local models
-					can produce a weaker profile build. A stronger ACP agent or the Ryu
-					cloud model does better.
+					can produce a weaker profile build. The Ryu cloud model does better.
 				</p>
 			)}
 			{cloud && isEmpty ? (
@@ -160,6 +161,13 @@ export function OrganizationPicker({
 }) {
 	return (
 		<div className="flex flex-col gap-6">
+			{organizations.length === 0 ? (
+				// The list is reloaded when this step is resumed; never show a blank
+				// panel with a dead Continue while it arrives.
+				<p className="text-muted-foreground text-sm" role="status">
+					Loading your organizations…
+				</p>
+			) : null}
 			<div className="flex flex-col gap-1">
 				{organizations.map((organization) => {
 					const selected = selectedOrganizationId === organization.id;
@@ -233,10 +241,10 @@ export function ImportSetup({
 	return (
 		<div className="flex flex-col gap-6">
 			{total > 0 ? (
-				<div className="flex flex-col">
+				<div className="flex flex-col rounded-xl bg-muted/40 px-4 py-1">
 					{groups.map((group) => (
 						<div
-							className="flex h-12 items-center justify-between gap-6 border-border border-b"
+							className="flex h-11 items-center justify-between gap-6"
 							key={group.agentId}
 						>
 							<p className="font-medium text-sm">{group.agentName}</p>

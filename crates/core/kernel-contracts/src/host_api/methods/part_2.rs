@@ -8,7 +8,7 @@ use super::super::{m, HostApiMethod};
 
 pub(in crate::host_api) const ROWS: &[HostApiMethod] = &[
     // Non-secret custody description (`ryu_crypto::key_custody`) so an app can
-    // tell the user WHICH guarantee is live before it stores anything — a file
+    // tell the user WHICH guarantee is live before it stores anything, a file
     // fallback key sits next to the data it protects and is materially weaker
     // than the keychain. Carries no key material, so it rides the same grant
     // rather than minting a second one.
@@ -42,7 +42,7 @@ pub(in crate::host_api) const ROWS: &[HostApiMethod] = &[
         false,
     ),
     // Read a node preference by key (plugin settings fields → `/api/preferences/:key`).
-    // Rust-bridge-only — same rationale as `conversation.setTitle`.
+    // Rust-bridge-only: same rationale as `conversation.setTitle`.
     m(
         "preferences.get",
         "preferences.read",
@@ -100,7 +100,7 @@ pub(in crate::host_api) const ROWS: &[HostApiMethod] = &[
         false,
         false,
     ),
-    // Record a thumbs vote on an assistant turn — the `message_actions` seam's
+    // Record a thumbs vote on an assistant turn, the `message_actions` seam's
     // dispatch verb for the Learning app's rating toggle. Wraps Core's
     // `apply_message_feedback` (learning reward + RAG-memory sinks). Rust-bridge-only.
     m(
@@ -120,7 +120,7 @@ pub(in crate::host_api) const ROWS: &[HostApiMethod] = &[
         false,
     ),
     // Run one of the CALLING plugin's own declared turn hooks on demand, outside
-    // the turn loop — the seam behind a "do it now" menu row (e.g. chat-title's
+    // the turn loop, the seam behind a "do it now" menu row (e.g. chat-title's
     // "Rename chat"). A plugin's menu row can only dispatch a HOST capability, so
     // without this an app whose whole behaviour lives in a hook had no way to be
     // triggered by the user at all. Scoped to the caller's own hooks by the bridge,

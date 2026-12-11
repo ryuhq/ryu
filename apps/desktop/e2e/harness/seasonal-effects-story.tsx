@@ -1,10 +1,10 @@
-// Standalone browser story for the REAL `SeasonalParticles` — the holiday
+// Standalone browser story for the REAL `SeasonalParticles`, the holiday
 // effect that falls down the titlebar.
 //
 // It exists because this feature is unobservable in normal development: the
 // calendar only opens a window on a handful of days a year, so for ~340 days
 // "it compiles" is the ONLY feedback the code gives you. Worse, everything that
-// can go wrong here is a painted-pixel property, not a data property — the
+// can go wrong here is a painted-pixel property, not a data property, the
 // particles rendering behind the titlebar background, the emoji covering a tab
 // label, a glyph-based season (Christmas is a white "*") vanishing on a light
 // theme, or the fade at the bottom edge cutting in the wrong place.

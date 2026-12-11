@@ -1,4 +1,4 @@
-//! The canonical "who runs this" selection — one value shape shared by every
+//! The canonical "who runs this" selection, one value shape shared by every
 //! setting that names an agent/model, plus the node-wide default they fall back
 //! to when unset.
 //!
@@ -11,8 +11,8 @@
 //! ## The value
 //!
 //! [`AgentSelection`] mirrors what the chat composer's universal picker can
-//! express — agent, provider, model, thinking level, reasoning effort, and ACP
-//! access (permission) mode — so a settings field and the composer describe a
+//! express, agent, provider, model, thinking level, reasoning effort, and ACP
+//! access (permission) mode, so a settings field and the composer describe a
 //! target the same way. It serializes as a JSON object under a single
 //! preference key.
 //!
@@ -27,9 +27,9 @@
 //!
 //! - **Model-consuming sites** do a raw non-streaming `/v1/chat/completions`
 //!   (`call_side_model`). They need a concrete model id and cannot "run an
-//!   agent" — [`resolve_side_model`] serves them.
+//!   agent", [`resolve_side_model`] serves them.
 //! - **Agent-consuming sites** (auto-routing fallback, scheduled automations,
-//!   channels) want an agent id — [`resolve_agent`] serves them.
+//!   channels) want an agent id, [`resolve_agent`] serves them.
 //!
 //! So an agent-typed selection reaching a model-consuming site MUST degrade to
 //! a model rather than pass `"claude"` off as a model id (the gateway would 400
@@ -46,7 +46,7 @@
 //! 1. the feature's own preference (JSON selection, or a legacy bare model id);
 //! 2. the local lane default ([`LOCAL_SELECTION_PREF`]);
 //! 3. the caller's existing last-resort fallback (the resident local engine, an
-//!    env var, the bundled default — unchanged, so behaviour with nothing
+//!    env var, the bundled default, unchanged, so behaviour with nothing
 //!    configured is exactly what it was).
 
 use serde::{Deserialize, Serialize};
@@ -90,7 +90,7 @@ const LOCAL_PROVIDER_ID: &str = "local";
 /// flagship Pi agent on the bundled local Gemma chat model.
 ///
 /// A READ default, not a seeded preference. Seeding writes a value that is then
-/// indistinguishable from a deliberate user choice — it survives a "reset to
+/// indistinguishable from a deliberate user choice, it survives a "reset to
 /// defaults", and it freezes the model id of the day into every profile ever
 /// created. Reading through instead means the pair tracks
 /// `DEFAULT_LOCAL_CHAT_MODEL_ID` (and its `RYU_LOCAL_CHAT_MODEL_ID` override)
@@ -158,7 +158,7 @@ pub async fn load_lane(prefs: &PreferencesStore, lane: AgentLane) -> AgentSelect
 /// Pi config.
 const FLAGSHIP_AGENT_ID: &str = "ryu";
 
-/// A target as the universal picker can express it. Every field is optional —
+/// A target as the universal picker can express it. Every field is optional,
 /// an empty string means "not chosen", and the whole struct empty means "unset"
 /// (see [`AgentSelection::is_empty`]), which is what makes the fallback chain
 /// work without a sentinel value.
@@ -167,7 +167,7 @@ pub struct AgentSelection {
     /// Agent id (`ryu`, an installed external ACP agent, a custom agent).
     #[serde(default)]
     pub agent_id: String,
-    /// Pi provider id that owns `model`. UI/routing hint only — the Gateway
+    /// Pi provider id that owns `model`. UI/routing hint only, the Gateway
     /// routes by model id alone, exactly as the older `*-provider` prefs did.
     #[serde(default)]
     pub provider: String,
@@ -190,7 +190,7 @@ pub struct AgentSelection {
 impl AgentSelection {
     /// Parse a stored preference value.
     ///
-    /// Accepts the JSON object form and — permanently, see the module docs —
+    /// Accepts the JSON object form and, permanently, see the module docs,
     /// a legacy bare model id, which reads as `{ model: <id> }`. Anything
     /// unparseable that is not obviously a model id yields an empty selection
     /// rather than an error: a malformed preference must degrade to "unset",
@@ -205,7 +205,7 @@ impl AgentSelection {
                 return parsed.trimmed();
             }
             // A JSON-looking blob we can't read is a corrupt setting, not a
-            // model id — treat it as unset so the chain moves on.
+            // model id, treat it as unset so the chain moves on.
             return Self::default();
         }
         Self {
@@ -253,7 +253,7 @@ impl AgentSelection {
             && self.access_mode.is_empty()
     }
 
-    /// Serialize for storage. Always the JSON object form — writers upgrade the
+    /// Serialize for storage. Always the JSON object form, writers upgrade the
     /// value in place, readers still accept the legacy bare string.
     pub fn to_pref_value(&self) -> String {
         serde_json::to_string(self).unwrap_or_else(|_| String::new())
@@ -274,8 +274,8 @@ pub struct ResolvedSideModel {
 ///
 /// Only the flagship is resolvable: Core owns its Pi config, so "agent `ryu`"
 /// genuinely means "whatever model Pi is pointed at". An external ACP agent
-/// runs its own model behind its own protocol — there is no id Core could put
-/// in a chat-completions body — so this returns `None` and the caller moves to
+/// runs its own model behind its own protocol, there is no id Core could put
+/// in a chat-completions body, so this returns `None` and the caller moves to
 /// the next link in the chain. Silently sending the agent id as a model would
 /// 400 at the gateway and read to the user as "my setting was ignored".
 fn model_for_agent(agent_id: &str) -> Option<String> {
@@ -293,7 +293,7 @@ fn model_for_agent(agent_id: &str) -> Option<String> {
 ///
 /// These are one vocabulary, not two: the effort picker's options ARE Pi's
 /// `thinkingLevels` (see the desktop's `SideModelPicker`), and a raw
-/// chat-completions call has exactly one knob for it — `reasoning_effort`. So a
+/// chat-completions call has exactly one knob for it, `reasoning_effort`. So a
 /// thinking level chosen from a provider's submenu has to land here, or it would
 /// be collected, stored, shown in the trigger, and silently do nothing.
 fn effort_of(selection: &AgentSelection) -> String {
@@ -336,7 +336,7 @@ fn side_model_from(selection: &AgentSelection) -> Option<ResolvedSideModel> {
 /// its own, so an older config keeps working.
 ///
 /// Returns `None` when neither the feature nor the node default names a usable
-/// model — the caller then applies its own last-resort fallback unchanged.
+/// model, the caller then applies its own last-resort fallback unchanged.
 pub async fn resolve_side_model(
     prefs: &PreferencesStore,
     feature_key: &str,
@@ -363,14 +363,14 @@ pub async fn resolve_side_model(
 /// default, e.g. the flagship).
 ///
 /// A model-typed selection names no agent, so it contributes nothing here and
-/// the chain moves on — the mirror image of [`model_for_agent`]'s degrade.
+/// the chain moves on, the mirror image of [`model_for_agent`]'s degrade.
 pub async fn resolve_agent(prefs: &PreferencesStore, feature_key: &str) -> Option<String> {
     let feature = AgentSelection::load(prefs, feature_key).await;
     if !feature.agent_id.is_empty() {
         return Some(feature.agent_id);
     }
     // The snapshot first (it is what a written preference refreshes), then the
-    // built-in pair — so an unconfigured node still names the flagship rather
+    // built-in pair, so an unconfigured node still names the flagship rather
     // than handing every caller back its own ad-hoc default.
     default_agent_id().or_else(|| Some(builtin_default_selection().agent_id))
 }
@@ -381,7 +381,7 @@ pub async fn resolve_agent(prefs: &PreferencesStore, feature_key: &str) -> Optio
 /// preference-store handle (agent-auto routing keeps its config in exactly such
 /// a snapshot). Rather than thread a store through it, Core seeds this at
 /// startup and refreshes it whenever [`LOCAL_SELECTION_PREF`] or the legacy
-/// [`GLOBAL_SELECTION_PREF`] is written —
+/// [`GLOBAL_SELECTION_PREF`] is written,
 /// the same shape `agent_routing::set_auto_config_from_json` already uses.
 fn default_agent_cell() -> &'static std::sync::RwLock<Option<String>> {
     static CELL: std::sync::OnceLock<std::sync::RwLock<Option<String>>> =
@@ -405,7 +405,7 @@ fn cloud_selection_cell() -> &'static std::sync::RwLock<Option<AgentSelection>> 
 }
 
 /// Refresh the snapshot from a raw preference value. A blank/unparseable value,
-/// or a selection that names only a model, clears it — callers then keep their
+/// or a selection that names only a model, clears it, callers then keep their
 /// own default rather than inheriting a stale one.
 pub fn set_default_selection_from_json(value: &str) {
     set_local_selection_from_json(value);

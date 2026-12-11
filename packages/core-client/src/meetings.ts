@@ -2,7 +2,7 @@
 //
 // Typed client for the Core meeting-notes API (`/api/meetings/*`). Field names are
 // snake_case to match Core's serde shapes exactly. The event SSE stream uses
-// fetch + ReadableStream (not EventSource) so the bearer token can be attached —
+// fetch + ReadableStream (not EventSource) so the bearer token can be attached,
 // same approach as the monitors alert stream.
 
 import { z } from "zod";

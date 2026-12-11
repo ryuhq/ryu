@@ -13,7 +13,7 @@ export function SpaceUploadPanel({
 			className="flex flex-col gap-3"
 			data-testid="space-upload-panel"
 		>
-			<h2 className="font-semibold text-sm" id="space-upload-title">
+			<h2 className="font-medium text-sm" id="space-upload-title">
 				Add files
 			</h2>
 			<SpaceFileDropzone

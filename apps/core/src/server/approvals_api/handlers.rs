@@ -29,7 +29,7 @@ fn parse_status(s: &str) -> Option<ApprovalStatus> {
     }
 }
 
-/// `GET /api/approvals?status=pending` — list approval requests, newest first.
+/// `GET /api/approvals?status=pending`: list approval requests, newest first.
 /// Approvals that run an app job are listed only with `include=app_jobs`.
 #[utoipa::path(
     get,
@@ -62,7 +62,7 @@ pub async fn list_approvals(
     }
 }
 
-/// `GET /api/approvals/:id` — fetch a single request.
+/// `GET /api/approvals/:id`: fetch a single request.
 #[utoipa::path(
     get,
     path = "/api/approvals/{id}",
@@ -111,7 +111,7 @@ async fn decide(
     )
 }
 
-/// `POST /api/approvals/:id/approve` — approve a request (runs its action).
+/// `POST /api/approvals/:id/approve`: approve a request (runs its action).
 #[utoipa::path(
     post,
     path = "/api/approvals/{id}/approve",
@@ -130,7 +130,7 @@ pub async fn approve_approval(
     decide(&state, &caller, &id, true, body).await
 }
 
-/// `POST /api/approvals/:id/reject` — reject a request (fails a workflow gate).
+/// `POST /api/approvals/:id/reject`: reject a request (fails a workflow gate).
 #[utoipa::path(
     post,
     path = "/api/approvals/{id}/reject",
@@ -149,7 +149,7 @@ pub async fn reject_approval(
     decide(&state, &caller, &id, false, body).await
 }
 
-/// `GET /api/approvals/mode` — the global approval mode (Layer B): `off` /
+/// `GET /api/approvals/mode`: the global approval mode (Layer B): `off` /
 /// `smart` / `manual`. `off` is the default (gates nothing).
 #[utoipa::path(
     get,
@@ -175,7 +175,7 @@ pub struct SetModeBody {
     mode: String,
 }
 
-/// `PUT /api/approvals/mode` — set the global approval mode.
+/// `PUT /api/approvals/mode`: set the global approval mode.
 #[utoipa::path(
     put,
     path = "/api/approvals/mode",

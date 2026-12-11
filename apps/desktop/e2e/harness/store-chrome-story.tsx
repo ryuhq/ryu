@@ -6,8 +6,8 @@ import proofStyles from "./store-chrome-story.module.css";
 // exported from `packages/blocks/src/desktop/store.tsx`.
 //
 // Both are prop-driven presentational components, so they mount without Core,
-// Tauri or seed data. The third panel mirrors StorePage's structural shell —
-// search over tabs over a scrolling column — because the ORDER is the claim: the
+// Tauri or seed data. The third panel mirrors StorePage's structural shell,
+// search over tabs over a scrolling column, because the ORDER is the claim: the
 // control that searches everything sits above the tabs that scope a search to one
 // realm, not below them.
 

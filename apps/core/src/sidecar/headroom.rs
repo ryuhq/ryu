@@ -4,12 +4,12 @@
 //! proxy it exposes a `/v1/compress` endpoint that shrinks request messages
 //! (60–95% fewer tokens). Core manages it as an *optional* local process and,
 //! when enabled, tells the gateway to call it on every model call (the egress
-//! transform that auto-wraps every gateway-routed agent — see
+//! transform that auto-wraps every gateway-routed agent, see
 //! `apps/gateway/src/compression.rs`).
 //!
 //! Core-vs-Gateway split: Core decides *what runs* (spawn/enable this process);
 //! the Gateway owns the *transform on egress* (what is shared with the
-//! provider). Core never compresses inline — it only points the gateway here.
+//! provider). Core never compresses inline, it only points the gateway here.
 //!
 //! Opt-in: compression changes what is sent to the model, so it is **off by
 //! default**. Set `RYU_HEADROOM_ENABLED=1` to turn it on. Requires the headroom
@@ -43,7 +43,7 @@ const ENV_HEADROOM_BIN: &str = "RYU_HEADROOM_BIN";
 /// Default headroom binary name (resolved via PATH, including `~/.ryu/bin`).
 const DEFAULT_HEADROOM_BIN: &str = "headroom";
 
-/// Process-global "compression active" flag — the live switch the gateway
+/// Process-global "compression active" flag, the live switch the gateway
 /// spawn-env (`gateway_spawn_env`) and [`HeadroomManager::start`] read. Lazily
 /// seeded from `RYU_HEADROOM_ENABLED` on first access so a dev env var still
 /// turns it on out of the box; thereafter the headroom plugin's enabled state
@@ -82,7 +82,7 @@ pub fn set_enabled(active: bool) {
 /// The active compression-policy definition, set from the compression plugin's
 /// manifest `definition` on enable (and cleared on disable). This is what makes
 /// compression **data-driven**: the service URL/token/timeout/min and the service
-/// name come from the plugin manifest, not a hardcoded constant — so any
+/// name come from the plugin manifest, not a hardcoded constant, so any
 /// compression plugin works, not just the bundled headroom one.
 #[derive(Debug, Clone, Default)]
 pub struct CompressionPolicy {
@@ -221,7 +221,7 @@ impl HeadroomManager {
     /// Spawn the headroom proxy (when enabled and not externally managed) and
     /// wait briefly for health. Returns `Ok(true)` when a healthy proxy is
     /// reachable, `Ok(false)` when compression is disabled, externally managed,
-    /// or the binary is absent (graceful — the gateway fails open either way).
+    /// or the binary is absent (graceful, the gateway fails open either way).
     pub async fn start(&self) -> anyhow::Result<bool> {
         if !is_enabled() {
             tracing::debug!(

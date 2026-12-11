@@ -22,7 +22,7 @@ pub(super) fn register_permission(
 }
 
 /// The host conversation a pending permission request belongs to, WITHOUT consuming
-/// the waiter — so `POST /api/chat/permission` can run its ACL before delivering the
+/// the waiter, so `POST /api/chat/permission` can run its ACL before delivering the
 /// decision.
 ///
 /// `None` = no such pending request (already answered or timed out).
@@ -62,15 +62,59 @@ pub async fn request_user_permission(
         let _ = resolve_permission(&request_id, None);
         return None;
     }
-    let chosen = tokio::time::timeout(std::time::Duration::from_secs(600), rx)
-        .await
-        .ok()
-        .and_then(Result::ok)
-        .flatten();
+    let answer = tokio::time::timeout(std::time::Duration::from_secs(600), rx).await;
+    let expired = answer.is_err();
+    let chosen = answer.ok().and_then(Result::ok).flatten();
     if chosen.is_none() {
         let _ = resolve_permission(&request_id, None);
     }
+    record_permission_outcome(
+        request_id,
+        PermissionOutcome {
+            option_id: chosen.clone(),
+            expired,
+        },
+    );
     chosen
+}
+
+/// How a permission prompt ended: the option the user chose, a dismissal
+/// (`option_id` is `None`), or the ten-minute window closing (`expired`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PermissionOutcome {
+    pub option_id: Option<String>,
+    pub expired: bool,
+}
+
+/// Outcomes kept for the turn that raised the prompt. A turn that is gone
+/// never takes its outcome, so the oldest are dropped beyond this many.
+const MAX_KEPT_OUTCOMES: usize = 256;
+
+fn permission_outcomes() -> &'static Mutex<std::collections::VecDeque<(String, PermissionOutcome)>>
+{
+    static OUTCOMES: OnceLock<Mutex<std::collections::VecDeque<(String, PermissionOutcome)>>> =
+        OnceLock::new();
+    OUTCOMES.get_or_init(|| Mutex::new(std::collections::VecDeque::new()))
+}
+
+/// Keep how `request_id` ended until the turn that raised it asks. The
+/// outcome does not travel on the event stream: the events after a prompt
+/// belong to the agent, and the prompt's callers rely on that.
+fn record_permission_outcome(request_id: String, outcome: PermissionOutcome) {
+    if let Ok(mut kept) = permission_outcomes().lock() {
+        if kept.len() >= MAX_KEPT_OUTCOMES {
+            kept.pop_front();
+        }
+        kept.push_back((request_id, outcome));
+    }
+}
+
+/// Take the outcome of a finished prompt, once. `None` while the prompt is
+/// still open, and for an id that never was a prompt.
+pub fn take_permission_outcome(request_id: &str) -> Option<PermissionOutcome> {
+    let mut kept = permission_outcomes().lock().ok()?;
+    let at = kept.iter().position(|(id, _)| id == request_id)?;
+    kept.remove(at).map(|(_, outcome)| outcome)
 }
 
 /// Deliver the user's decision to the awaiting permission handler.
@@ -96,6 +140,6 @@ pub fn resolve_permission(request_id: &str, option_id: Option<String>) -> bool {
 //
 // That spawn is expensive (up to the 30s ceiling below), and every agent picker
 // in the product depends on it, so the result is cached per spawn command by
-// [`probe_cache`] — persisted across restarts, TTL'd, single-flighted, and
+// [`probe_cache`], persisted across restarts, TTL'd, single-flighted, and
 // refreshed in the background. Read that module's header before changing the
 // caching behaviour here; in particular, FAILURES are cached deliberately.

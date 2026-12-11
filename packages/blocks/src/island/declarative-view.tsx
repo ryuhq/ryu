@@ -1,12 +1,12 @@
-// The **island renderer** for the declarative view tier — the REFERENCE surface for
+// The **island renderer** for the declarative view tier, the REFERENCE surface for
 // the Raycast model. The island is a tiny, hotkey-driven Electron command-bar overlay,
 // so a sandboxed iframe companion looks worst here (fights the chrome, wastes cramped
 // space). A host-rendered declarative view blends perfectly: the SAME `ViewSpec` the
 // desktop renders full-size (`apps/desktop/.../DeclarativeView.tsx`) is rendered here
-// in the compact command-bar idiom — a dense list plus a Raycast-style ActionPanel.
+// in the compact command-bar idiom, a dense list plus a Raycast-style ActionPanel.
 //
 // Actions are LIVE, Raycast-style: the list keeps a selection (first row by default)
-// and the foot ActionPanel fires on it — the selected row's own actions plus the
+// and the foot ActionPanel fires on it, the selected row's own actions plus the
 // spec's `itemActions` and global `actions`, each with a ctx carrying the selected
 // `item` (the raw source row when source-fetched) and collected form `values`. The
 // island shell (apps/island `CompanionPanel`) owns what an action MEANS: the
@@ -209,7 +209,7 @@ function DataTable({
  *
  * # Why the validate gate is here and not upstream
  *
- * `spec` is **opaque to Core** — the whole point of the views seam is that a new view
+ * `spec` is **opaque to Core**, the whole point of the views seam is that a new view
  * kind needs no Core change, so Core stores and serves whatever the manifest declared
  * without inspecting it. That means an unvalidated spec reaches this function verbatim,
  * and the `view` discriminant alone is not enough: a manifest declaring
@@ -217,8 +217,8 @@ function DataTable({
  * straight through to `spec.items.map(...)` and throw. In the island that surfaces as a
  * crash of the whole overlay, not one dead pane.
  *
- * So dispatch is gated on the shared [`validateView`] — the same gate the desktop
- * renderer runs (`apps/desktop/src/components/views/DeclarativeView.tsx`) — which checks
+ * So dispatch is gated on the shared [`validateView`], the same gate the desktop
+ * renderer runs (`apps/desktop/src/components/views/DeclarativeView.tsx`), which checks
  * the discriminant AND that the payload carries the collection its kind requires. It is
  * followed by the owner schema before nested rendering, so a newer app targeting
  * an older shell degrades to a readable row instead of crashing.

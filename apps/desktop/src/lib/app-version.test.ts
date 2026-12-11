@@ -4,7 +4,7 @@
 //
 // Two failure modes, in opposite directions, and both have shipped before:
 //   - too permissive → the reported bug: an app on 0.1.3 told "Update available
-//     — v0.1.3" because a stale `~/.ryu/bin/ryu-core` answered the check;
+//     v0.1.3" because a stale `~/.ryu/bin/ryu-core` answered the check;
 //   - too strict → a silently inert release channel, which is what Core's own
 //     `parse_version` doc records happening when the prerelease was discarded
 //     (every nightly compared equal to every other, so nobody ever moved).
@@ -36,7 +36,7 @@ describe("isNewerVersion", () => {
 
 	it("ignores build metadata (semver §10)", () => {
 		// Two builds differing only by +sha are the same release. Core hit this as
-		// a real bug — the `semver` crate's Ord compares build metadata.
+		// a real bug, the `semver` crate's Ord compares build metadata.
 		expect(isNewerVersion("0.1.3", "0.1.3+abc1234")).toBe(false);
 		expect(isNewerVersion("0.1.3+abc1234", "0.1.3")).toBe(false);
 	});
@@ -78,7 +78,7 @@ describe("isNewerVersion", () => {
 describe("releaseIsNewerThanApp", () => {
 	it("defers to Core's verdict when the app version is unknown", () => {
 		// No Tauri shell (browser dev server, e2e harness). Unknown must never read
-		// as "up to date" — that would suppress every update outside the bundle.
+		// as "up to date", that would suppress every update outside the bundle.
 		expect(releaseIsNewerThanApp(null, "0.1.3")).toBe(true);
 		expect(releaseIsNewerThanApp(undefined, "0.1.3")).toBe(true);
 	});

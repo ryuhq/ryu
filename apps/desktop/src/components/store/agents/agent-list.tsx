@@ -80,7 +80,7 @@ export function InstallButton({
 	const { percent } = useInstallProgress(["agent"], entry.name);
 	if (entry.added) {
 		// The flagship can never be removed, so it gets the shared status glyph
-		// rather than a disabled Remove button — a disabled verb reads as "not
+		// rather than a disabled Remove button, a disabled verb reads as "not
 		// right now" when the answer is "not ever".
 		if (locked) {
 			return <StatusBadge kind="builtin" />;
@@ -120,7 +120,7 @@ export function AgentCardAction({
 	busy: boolean;
 	onInstall: () => void;
 	onUninstall: () => void;
-	/** Set only for a listing that is ALSO an installed plugin with settings —
+	/** Set only for a listing that is ALSO an installed plugin with settings,
 	 *  most agents are not, and then no Settings row renders. */
 	onOpenSettings?: (() => void) | null;
 }) {
@@ -184,7 +184,7 @@ export function AgentCards({
 				);
 				// Mirrors `AgentCardAction` branch for branch, in its order. The
 				// flagship is checked FIRST and pinned to installed+locked exactly as
-				// the card does — it ships with Ryu whether or not its catalog row
+				// the card does, it ships with Ryu whether or not its catalog row
 				// happens to carry `added`, and a right-click offering to "Add" the
 				// built-in agent is the one wrong answer here. Then: an agent this
 				// platform cannot run has no verbs at all, and everything else gets
@@ -217,7 +217,7 @@ export function AgentCards({
 							contextMenu={contextMenu}
 							employeeId={entry.id}
 							key={entry.id}
-							// On the card face, above the name — Claude, Codex and Cursor are
+							// On the card face, above the name, Claude, Codex and Cursor are
 							// recognised by their marks long before their names are read, and a
 							// 20px glyph in the footer strip under the card read as an
 							// annotation rather than as whose card this is.

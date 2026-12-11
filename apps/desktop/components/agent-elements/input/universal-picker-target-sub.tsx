@@ -142,10 +142,8 @@ export function TargetSub({
 				{trailing}
 				{isActive && (
 					<HugeiconsIcon
-						className="me-1 shrink-0 text-muted-foreground"
+						className="me-1 shrink-0 text-muted-foreground size-4"
 						icon={Tick02Icon}
-						size={15}
-						strokeWidth={2}
 					/>
 				)}
 			</DropdownMenuSubTrigger>

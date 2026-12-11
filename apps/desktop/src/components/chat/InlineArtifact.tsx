@@ -4,8 +4,8 @@ import layout from "./chat-layout.module.css";
 // The desktop's injected Renderer for the blocks artifact host: a compact
 // artifact card that the agent's `artifact.render` / `artifact.create` tool
 // renders INLINE in the chat. Shows a live preview (same ArtifactContentView as
-// the dock tab) and two affordances — "Open" (right dock artifact tab) and
-// "Open in tab" (a workspace window tab) — so a user can keep one artifact on
+// the dock tab) and two affordances, "Open" (right dock artifact tab) and
+// "Open in tab" (a workspace window tab), so a user can keep one artifact on
 // screen while the conversation moves on. No limit on how many render at once:
 // each one is an independent card, and each Open call mints its own dock tab.
 // Download saves the artifact as a file (see ArtifactDownloadButton).

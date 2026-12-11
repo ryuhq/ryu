@@ -4,13 +4,13 @@
 use serde::Serialize;
 
 /// One category of the context window. `kind` is a STABLE id the desktop maps
-/// to a palette colour and an icon — renaming one changes the UI, so treat it
+/// to a palette colour and an icon, renaming one changes the UI, so treat it
 /// as API.
 ///
 /// `label` and `detail` are English fallbacks. The desktop renders its own
 /// localized copy from `labelKey`, `detailKey` and `counts` (see
 /// [`SegmentDetail`]), and falls back to the English text only for a key it
-/// does not know — so a newer Core never shows an empty row.
+/// does not know, so a newer Core never shows an empty row.
 #[derive(Debug, Clone, Serialize)]
 pub struct ContextSegment {
     /// The numbers behind `detail` ("24 tools across 5 servers" →

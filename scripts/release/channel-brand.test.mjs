@@ -7,8 +7,8 @@
 //      `channel-brand.ts` mirrors. The cases below are copied from that Rust
 //      test verbatim, so a drift in any one of the three fails here.
 //   2. LABEL COVERAGE. Every channel the release train can actually produce must
-//      have a label in `release-channels.json`. A missing one does not crash —
-//      it Title-Cases the id — but it silently ships "Ryu (Stable)" instead of
+//      have a label in `release-channels.json`. A missing one does not crash,
+//      it Title-Cases the id, but it silently ships "Ryu (Stable)" instead of
 //      the intended "Ryu (Research Preview)", which is exactly the gap this
 //      whole mechanism exists to close.
 
@@ -77,7 +77,7 @@ test("every shipping channel has a brand label", () => {
 			`bad tile colour for "${channel}"`
 		);
 	}
-	// The current stable train ships as Research Preview — the one label that is
+	// The current stable train ships as Research Preview, the one label that is
 	// NOT just a Title-Cased channel id, and the reason `labelFor` reads a table
 	// rather than deriving the name.
 	assert.equal(labelFor("stable", TABLE), "Research Preview");

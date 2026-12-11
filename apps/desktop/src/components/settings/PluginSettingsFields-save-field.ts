@@ -34,7 +34,7 @@ export async function saveField(
 export interface FieldControlProps {
 	/**
 	 * Render this field outside the group's card. Read off THIS element by the
-	 * enclosing SettingsGroup — same opt-in as `description` — which is why the
+	 * enclosing SettingsGroup (same opt-in as `description`) which is why the
 	 * caller passes it rather than the leaf control setting it internally:
 	 * `Children.toArray` only sees the wrapper's props, not the `SettingsItem`
 	 * buried inside it.
@@ -42,7 +42,7 @@ export interface FieldControlProps {
 	bare?: boolean;
 	/**
 	 * iOS-style footer caption for this field's card. The wrapper never renders
-	 * it — the enclosing SettingsGroup reads it off this element and renders it
+	 * it, the enclosing SettingsGroup reads it off this element and renders it
 	 * below the card (see settings-items).
 	 */
 	description?: ReactNode;
@@ -51,8 +51,8 @@ export interface FieldControlProps {
 	 * The manifest id of the plugin that declared this field. Preference-backed
 	 * controls don't need it (a `pref_key` is already node-global), but a `secret`
 	 * field does: secrets are scoped per plugin at
-	 * `/api/plugins/:id/secrets/:key`. Every tab carries one — `parseSettingsTabs`
-	 * drops any entry without a plugin id — so this is always populated.
+	 * `/api/plugins/:id/secrets/:key`. Every tab carries one, `parseSettingsTabs`
+	 * drops any entry without a plugin id, so this is always populated.
 	 */
 	pluginId: string;
 	storedPreference?: string | null;

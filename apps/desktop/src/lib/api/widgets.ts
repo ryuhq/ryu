@@ -84,7 +84,7 @@ async function toCodedError(
 			}
 		}
 	} catch {
-		// Non-JSON error body — keep the status-derived code + fallback message.
+		// Non-JSON error body: keep the status-derived code + fallback message.
 	}
 	return new CodedRpcError(code, message);
 }
@@ -225,7 +225,7 @@ export interface WidgetSetStateInput {
  * Best-effort server-side persistence of widget state (D4). The client Zustand
  * mirror ({@link useWidgetStateStore}) is authoritative for the live session; this
  * write lets the state survive a full reload. Failures are swallowed by the caller
- * — a dropped state write never blocks the widget.
+ * a dropped state write never blocks the widget.
  */
 export async function widgetSetState(
 	target: ApiTarget,

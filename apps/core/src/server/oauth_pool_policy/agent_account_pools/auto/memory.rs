@@ -162,6 +162,16 @@ impl Memory {
         self.limited.insert(key(provider, account, model), until);
     }
 
+    /// Forget every limit of `account`, for all models, when the vendor has
+    /// just reported that the account has usage left. "No access to this
+    /// model" stays. Returns how many limits were forgotten.
+    pub(crate) fn clear_limits(&mut self, provider: &str, account: &str) -> usize {
+        let before = self.limited.len();
+        self.limited
+            .retain(|(owner, id, _), _| !(owner == provider && id == account));
+        before - self.limited.len()
+    }
+
     /// The account has no access to `model`; it stays usable for every other
     /// model and does not count as limited.
     pub(crate) fn refuse_model(

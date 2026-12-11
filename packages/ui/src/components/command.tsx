@@ -187,7 +187,6 @@ function CommandInput({
 					<HugeiconsIcon
 						className="size-4 shrink-0 opacity-50"
 						icon={SearchIcon}
-						strokeWidth={2}
 					/>
 				</InputGroupAddon>
 			</InputGroup>
@@ -332,7 +331,6 @@ function CommandItem({
 			<HugeiconsIcon
 				className="ms-auto opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100"
 				icon={Tick02Icon}
-				strokeWidth={2}
 			/>
 		</CommandPrimitive.Item>
 	);

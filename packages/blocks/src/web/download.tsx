@@ -261,8 +261,8 @@ export interface DownloadProps {
 	/**
 	 * False while the releases fetch is still in flight.
 	 *
-	 * An empty `releases` means two different things — "not asked yet" and "asked
-	 * and failed" — and the page must not announce the second while it is in the
+	 * An empty `releases` means two different things, "not asked yet" and "asked
+	 * and failed", and the page must not announce the second while it is in the
 	 * first. Without this the hero server-renders "Couldn't reach GitHub" on
 	 * every load (crawlers included) and then flips once the fetch lands.
 	 * Defaults to true so static callers like the storyboard are unaffected.
@@ -289,7 +289,7 @@ export default function DownloadBlock({
 	releasesLoaded = true,
 }: DownloadProps) {
 	const tl = useLiteralMessages();
-	// Nothing to say yet — not "GitHub is down". Hold the CTA back until we know,
+	// Nothing to say yet, which is not "GitHub is down". Hold the CTA back until we know,
 	// exactly as an unresolved fetch used to.
 	const pendingReleases = !releasesLoaded && releases.length === 0;
 	// The newest release that actually HAS this platform's binary. A freshly
@@ -297,7 +297,7 @@ export default function DownloadBlock({
 	// at `releases[0]` hands the user a dead link during every release window.
 	const hero = resolveDownloadState(releases, os, arch);
 	// The hero CTA always leads somewhere: a real installer when we have one, the
-	// releases page otherwise. It is never rendered as a dead or missing button —
+	// releases page otherwise. It is never rendered as a dead or missing button:
 	// this is the page whose entire job is handing over the app.
 	const heroHref =
 		hero.kind === "ready" ? hero.asset.browser_download_url : RELEASES_PAGE;

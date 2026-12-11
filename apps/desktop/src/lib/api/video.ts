@@ -4,7 +4,7 @@
 // Core proxies the prompt to the stable-diffusion.cpp media sidecar's NATIVE
 // `/sdcpp/v1/vid_gen` endpoint and passes the response through verbatim.
 //
-// IMPORTANT — the response shape is NOT a stable, OpenAI-standard contract the
+// IMPORTANT: the response shape is NOT a stable, OpenAI-standard contract the
 // way image generation's `{ data: [{ b64_json }] }` is. sd-server's vid_gen is a
 // custom endpoint and its exact JSON is unverified here (video models are large +
 // GPU-preferred and are not installed by default, so this path cannot be
@@ -153,7 +153,7 @@ export async function generateVideo(
 				detail = String(errorBody.error);
 			}
 		} catch {
-			// Non-JSON error body — keep the status-based message.
+			// Non-JSON error body: keep the status-based message.
 		}
 		throw new Error(detail);
 	}

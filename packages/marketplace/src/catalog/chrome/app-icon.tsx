@@ -72,10 +72,10 @@ export interface AppIconProps {
 	iconUrl?: string | null;
 	/** Explicit dark-theme counterpart for bundled brand art. */
 	iconUrlDark?: string | null;
-	/** Display name — the seed of last resort, and the img alt. */
+	/** Display name: the seed of last resort, and the img alt. */
 	name?: string | null;
 	presentation?: AppIconPresentation;
-	/** Stable seed for the generative tile — ALWAYS the item's unique id (the
+	/** Stable seed for the generative tile, ALWAYS the item's unique id (the
 	 *  plugin id, not its label), so the same app tiles identically everywhere. */
 	seedId?: string | null;
 	/** @deprecated Glyph tiles now always receive a deterministic material. */
@@ -87,7 +87,7 @@ export interface AppIconProps {
 	 *  When the item ships no art of its own, this is painted as the tile instead
 	 *  of the generative avatar: for a theme the swatch IS the identity, and it is
 	 *  the same icon the Appearance tab's preset picker shows. Real art (an
-	 *  `iconId`/`iconUrl`/`fallback`) still wins over it — a theme that also ships
+	 *  `iconId`/`iconUrl`/`fallback`) still wins over it, so a theme that also ships
 	 *  a logo shows the logo. */
 	themePreview?: CardThemePreview | null;
 	/** Card and hero share the same artwork and material; hero adds elevation. */
@@ -98,8 +98,8 @@ export interface AppIconProps {
  * The canonical app/plugin icon square.
  *
  * Renders the item's real art when it has any, and a deterministic generative tile
- * when it does not. Pass the manifest's presentational fields straight through —
- * `icon`, `iconUrl`, `iconDither`, `iconBackground` — plus the item's id as
+ * when it does not. Pass the manifest's presentational fields straight through
+ * (`icon`, `iconUrl`, `iconDither`, `iconBackground`) plus the item's id as
  * `seedId`.
  */
 export default function AppIcon({
@@ -140,11 +140,11 @@ export default function AppIcon({
 	// caching only the raster half would still leave most installed apps painting
 	// blank while offline. The glyph is re-rendered through the SAME `Icon`
 	// primitive either way (`iconToUrl` passes a `data:` URI through unchanged), so
-	// the CSS-mask treatment — and with it `currentColor` — is preserved.
+	// the CSS-mask treatment, and with it `currentColor`, is preserved.
 	//
 	// Each lane gets its OWN key suffix. One app can carry a glyph and a light and a
 	// dark mark at once, and a single shared key would have the three lanes
-	// overwrite each other's bytes on every render — a cache that thrashes forever
+	// overwrite each other's bytes on every render: a cache that thrashes forever
 	// instead of one that hits.
 	const normalizedGlyph = resolvedIconId?.includes(":")
 		? resolvedIconId

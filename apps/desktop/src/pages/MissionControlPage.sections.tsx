@@ -175,7 +175,7 @@ export function OpenWorkSection({ items }: { items: MissionOpenItem[] }) {
 								aria-hidden="true"
 								className={cn(
 									"mt-1.5 size-1.5 shrink-0 rounded-full",
-									item.status === "in_progress" ? "bg-primary" : "bg-border"
+									item.status === "in_progress" ? "bg-primary" : "bg-track"
 								)}
 							/>
 							<div className="min-w-0 flex-1">

@@ -58,7 +58,7 @@ pub(in crate::server) fn redact_gateway_secret_value(value: &mut toml::Value) {
     }
 }
 
-/// `GET /api/gateway/status` — a read-only observability proxy that fetches the
+/// `GET /api/gateway/status`: a read-only observability proxy that fetches the
 /// local gateway's `/health` and `/metrics` and returns a combined snapshot.
 /// Also includes the persisted effective config from `gateway.toml` so the
 /// desktop surfaces can reflect the current firewall/routing/budget settings
@@ -67,7 +67,7 @@ pub(in crate::server) fn redact_gateway_secret_value(value: &mut toml::Value) {
 ///
 /// Always responds `200`. When the gateway is unreachable it returns
 /// `{ "reachable": false, ... }` rather than an error status, so the desktop
-/// status spine can distinguish "gateway down (Core up)" from "Core down" — the
+/// status spine can distinguish "gateway down (Core up)" from "Core down", the
 /// typed client treats any non-2xx as Core being unreachable.
 ///
 /// Forwards the gateway bearer token (`RYU_GATEWAY_TOKEN`) when configured, in
@@ -226,14 +226,14 @@ pub(in crate::server) async fn record_gateway_control_attributed(
     }
 }
 
-/// `GET /api/engine/concurrency` — local-engine admission-queue depth for the
+/// `GET /api/engine/concurrency`: local-engine admission-queue depth for the
 /// desktop "N/M slots busy · K queued" surface (Layer 2 of the batching work).
 ///
 /// Merges two sources, both best-effort (a missing one is simply omitted):
-///   - the **gateway** admission snapshot (`/v1/concurrency`) — in-flight vs
-///     queued, with the interactive/background split — the priority queue Core's
+///   - the **gateway** admission snapshot (`/v1/concurrency`), in-flight vs
+///     queued, with the interactive/background split, the priority queue Core's
 ///     fan-out traffic flows through; and
-///   - the resident **llama.cpp** engine's own `/slots` — how many slots the
+///   - the resident **llama.cpp** engine's own `/slots`, how many slots the
 ///     engine reports busy (covers the direct, ungated LocalEngine path too).
 ///
 /// Always returns 200 with whatever is reachable, so the panel degrades to

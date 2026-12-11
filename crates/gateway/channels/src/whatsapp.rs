@@ -11,21 +11,21 @@
 //!
 //! Replies go back out via the Graph API `POST /{version}/{phone_number_id}/messages`.
 //! In production, front [`WhatsAppChannelConfig::webhook_bind`] with a public
-//! HTTPS reverse proxy — Meta requires HTTPS for webhook delivery.
+//! HTTPS reverse proxy, Meta requires HTTPS for webhook delivery.
 //!
 //! ## Everything is one endpoint
 //!
 //! The Cloud API is unusually narrow: text, reactions, read receipts and the
 //! typing indicator are all the *same* `POST .../messages` call with a different
-//! body. That is why the payload builders below are pure functions — they are the
+//! body. That is why the payload builders below are pure functions, they are the
 //! only thing that distinguishes those verbs, so they are also the only thing
 //! worth unit-testing.
 //!
 //! ## The typing indicator needs an inbound message id
 //!
 //! `{status:"read", message_id, typing_indicator:{type:"text"}}` marks the
-//! inbound message read *and* shows "typing…". It cannot be addressed to a chat —
-//! only to a specific inbound message id — and Meta dismisses it as soon as the
+//! inbound message read *and* shows "typing…". It cannot be addressed to a chat,
+//! only to a specific inbound message id, and Meta dismisses it as soon as the
 //! bot replies, expiring it after ~25s otherwise. The kernel's [`crate::keep_typing`]
 //! keepalive hands us only a chat id, so this adapter keeps a small map of the
 //! latest inbound wamid per conversation and looks the id up there. With no id
@@ -35,7 +35,7 @@
 //!
 //! Plugin/skill/agent commands already *work* on WhatsApp: Core's `pre_user_turn`
 //! hooks intercept them inside `run_reply_text`, so the text only has to reach
-//! Core intact — which it does. What WhatsApp lacks is any way to *discover* them,
+//! Core intact, which it does. What WhatsApp lacks is any way to *discover* them,
 //! because the platform has no command menu to publish to. So `/help` (and
 //! `/commands`) is answered locally from the menu Core serves, and every other
 //! command is routed to the agent untouched.
@@ -43,7 +43,7 @@
 //! ## Voice replies are declined, not faked
 //!
 //! Core's TTS emits WAV and the Cloud API's audio type accepts ogg/opus, mpeg,
-//! mp4, amr and aac — not WAV. [`media::wav_delivery`] therefore reports
+//! mp4, amr and aac, not WAV. [`media::wav_delivery`] therefore reports
 //! `Unsupported` for this platform and [`handle_turn`] never asks for speech;
 //! [`Channel::send_voice`] fails loudly rather than uploading a file the
 //! recipient's phone cannot play.
@@ -100,7 +100,7 @@ const TYPING_INTERVAL: Duration = Duration::from_secs(20);
 
 /// Ceiling on the "latest inbound message id" map. It exists only to feed the
 /// typing indicator, so a coarse wholesale eviction costs at most one turn's
-/// indicator — far better than leaking a map slot for every person who has ever
+/// indicator, far better than leaking a map slot for every person who has ever
 /// messaged the bot over the process's lifetime.
 const MAX_TRACKED_CHATS: usize = 1024;
 
@@ -184,8 +184,8 @@ impl WhatsAppChannel {
         format!("{GRAPH_HOST}/{}/{media_id}", self.graph_version)
     }
 
-    /// POST one body to the messages endpoint. Every outbound verb — text,
-    /// reaction, read receipt, typing indicator — is this call with a different
+    /// POST one body to the messages endpoint. Every outbound verb, text,
+    /// reaction, read receipt, typing indicator, is this call with a different
     /// payload.
     ///
     /// # Errors
@@ -222,13 +222,13 @@ impl WhatsAppChannel {
     /// Consults the same [`crate::pairing::AccessPolicy`] handle that
     /// [`handle_turn`] consults rather than re-deriving the rules, and exists for
     /// exactly one reason: `/help` is answered locally, so without this check a
-    /// stranger would be told the operator's whole command list — leaking both the
+    /// stranger would be told the operator's whole command list, leaking both the
     /// menu and the fact that the bot exists, which the `Deny` arm of the gate is
     /// specifically there to avoid.
     ///
     /// Asking twice is harmless. An unknown sender is challenged here (minting a
     /// code), falls through to [`handle_turn`], and is answered `Pending` with the
-    /// *same* code inside its TTL — so the sender still receives exactly one
+    /// *same* code inside its TTL, so the sender still receives exactly one
     /// pairing prompt, sent by the kernel, as they would have anyway.
     ///
     /// Cloud API conversations are one-to-one, so only the DM arm can apply.
@@ -246,7 +246,7 @@ impl WhatsAppChannel {
     ///
     /// Only speech is fetched: [`ChannelRuntime::ingest_media`] discards bytes for
     /// anything else, and an image the agent cannot see is not worth the round
-    /// trip — [`media::annotate`] already tells it one arrived. Returns the
+    /// trip, [`media::annotate`] already tells it one arrived. Returns the
     /// `(index, bytes)` pairs `ingest_media` expects.
     ///
     /// Failures are logged and skipped rather than propagated: a voice note that
@@ -273,7 +273,7 @@ impl WhatsAppChannel {
     }
 
     /// Two-step media fetch: exchange the media id for a URL, then download that
-    /// URL. Both calls need the bearer token — the resolved URL is *not* public.
+    /// URL. Both calls need the bearer token, the resolved URL is *not* public.
     ///
     /// # Errors
     /// Returns `Err` when either call fails, the resolve response carries no URL,

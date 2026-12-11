@@ -1,11 +1,11 @@
-// Unit tests for `resolveSocialPath` — the desktop half of the `social.request`
+// Unit tests for `resolveSocialPath`, the desktop half of the `social.request`
 // security boundary.
 //
 // The Outpost companion is a sandboxed frame holding one capability (`social:crud`)
 // and one generic verb. It supplies a sub-path; this function decides whether that
 // sub-path is a path under `/api/social`, and `client.ts:apiUrl` concatenates the
 // result onto the node base before `fetch` sees it WITH the node bearer attached. So
-// a hole here is not a bug in Outpost — it is every API on the node, reachable by
+// a hole here is not a bug in Outpost, it is every API on the node, reachable by
 // anything that compromises a frame which renders reply text, author handles and
 // permalinks fetched from third-party platforms.
 //
@@ -58,7 +58,7 @@ describe("resolveSocialPath", () => {
 	// `%2E%2E`, `.%2e` and `%2e.` into double-dot segments too. Verified: `new
 	// URL("http://h/api/social/%2e%2e/plugins").pathname === "/api/plugins"`. So the
 	// frame could read `/api/settings`, POST to `/api/plugins/*`, reach
-	// `/api/conversations` — with the host's bearer on the request, and with Core's
+	// `/api/conversations`, with the host's bearer on the request, and with Core's
 	// own dot-segment guard never firing, because what left the desktop was already
 	// addressed to the escaped path.
 	it("rejects a PERCENT-ENCODED climb, in every casing the URL parser folds", () => {
@@ -83,7 +83,7 @@ describe("resolveSocialPath", () => {
 	});
 
 	it("returns the NORMALIZED path, so the host and the parser cannot disagree", () => {
-		// A climb that stays inside the mount is legal — but what comes back is what
+		// A climb that stays inside the mount is legal, but what comes back is what
 		// the parser resolved, never the frame's raw string. Handing the raw string
 		// downstream is what let the two layers disagree in the first place.
 		expect(resolveSocialPath("/posts/%2e%2e/drafts")).toBe(

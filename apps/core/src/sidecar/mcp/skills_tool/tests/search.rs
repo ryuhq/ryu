@@ -106,7 +106,7 @@ async fn search_ranks_through_the_shared_bm25_ranker() {
         "a zero-scoring skill must be dropped, not padded in: {rows:?}"
     );
 
-    // An exact id match takes the crate's exact-match boost — the same behaviour
+    // An exact id match takes the crate's exact-match boost, the same behaviour
     // `tool_search` gets, which the old substring scorer could not express.
     let rows = rank_skills("rebase-helper", 10, &skills, ToolRanker::Bm25, None, None).await;
     assert_eq!(rows[0]["id"], json!("rebase-helper"));
@@ -197,7 +197,7 @@ async fn semantic_ranker_keeps_a_zero_scored_skill_visible() {
 
 /// `ranker == Semantic` with no embedder is `run_search`'s documented BM25
 /// fallback, so the scores are lexical and the "no match → empty" cut must still
-/// apply — otherwise an unreachable embedder would silently start padding
+/// apply, otherwise an unreachable embedder would silently start padding
 /// arbitrary skills into every search.
 #[tokio::test]
 async fn semantic_without_an_embedder_keeps_the_bm25_cut() {

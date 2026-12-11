@@ -70,7 +70,7 @@ export interface DatabaseCollab {
 	 * socket is down, because the provider preserves the Y.Doc and uploads
 	 * everything accumulated offline on reconnect. Flipping `collaborative` back
 	 * to false would re-arm the full-JSON PUT, and that write loses to the CRDT on
-	 * the next sync — it would trade a visible outage for a silent overwrite.
+	 * the next sync, it would trade a visible outage for a silent overwrite.
 	 * What was actually wrong is that the UI said "Live" while offline; that is a
 	 * status problem, so it gets a status field.
 	 */
@@ -78,7 +78,7 @@ export interface DatabaseCollab {
 }
 
 /**
- * On first sync, seed an empty room from the loaded JSON — but ONLY when the
+ * On first sync, seed an empty room from the loaded JSON, but ONLY when the
  * server granted this client the seed claim (`maySeed`). Two clients opening the
  * same brand-new room concurrently would otherwise both pass the emptiness check
  * and both seed, duplicating columns (same `col_name` id) and rows. The server

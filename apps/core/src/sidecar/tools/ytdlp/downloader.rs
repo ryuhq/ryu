@@ -1,4 +1,4 @@
-//! yt-dlp binary downloader — fetches the single-file release binary from the
+//! yt-dlp binary downloader: fetches the single-file release binary from the
 //! yt-dlp GitHub releases through the modern [`DownloadCenter`] (#456).
 //!
 //! Mirrors Ghost's `ensure_installed` flow but drops the archive-extraction step:
@@ -89,7 +89,7 @@ impl YtDlpDownloader {
 
         // Fast path: the TARGET version is present with a matching recorded
         // checksum. The recorded checksum is the installed binary's, so it alone
-        // always matches — without the version term a bumped pin never upgrades.
+        // always matches, without the version term a bumped pin never upgrades.
         let store = VersionStore::load();
         let recorded_is_target = store
             .versions
@@ -138,7 +138,7 @@ impl YtDlpDownloader {
 
         // Single-file binary: stream straight to `dest` (no archive extraction).
         // `version_record` MUST be set so the center records the checksum in
-        // versions.json — otherwise the fast-path above never triggers again.
+        // versions.json, otherwise the fast-path above never triggers again.
         downloads
             .download_blocking(DownloadSpec {
                 kind: DownloadKind::Tool,

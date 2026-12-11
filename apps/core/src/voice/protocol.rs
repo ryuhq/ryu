@@ -1,4 +1,4 @@
-//! Realtime Voice-Mode Protocol (RVP) — the wire contract for the ChatGPT-style
+//! Realtime Voice-Mode Protocol (RVP), the wire contract for the ChatGPT-style
 //! desktop/island voice mode (`/api/voice/ws`).
 //!
 //! This is a LEAN sibling of the Ryu Hardware Protocol (`ryu_hardware::protocol`):

@@ -156,7 +156,7 @@ export function proposalBody(input: ProposeInput) {
 }
 
 const reply = (value: unknown): CallToolResult => ({
-	content: [{ type: "text", text: JSON.stringify(value, null, 2) }],
+	content: [{ type: "text", text: JSON.stringify(value) }],
 });
 
 const failure = (error: unknown): CallToolResult => ({

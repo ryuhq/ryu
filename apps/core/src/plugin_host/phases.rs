@@ -29,7 +29,7 @@ pub const ON_ACTION: &str = "action";
 /// can [`HookDirective::Inject`] setup context or [`HookDirective::Note`].
 pub const ON_SESSION_START: &str = "session_start";
 
-/// Alias for [`ON_POST_ASSISTANT_TURN`] (Claude's `Stop`) — accepted so a plugin
+/// Alias for [`ON_POST_ASSISTANT_TURN`] (Claude's `Stop`), accepted so a plugin
 /// authored against Claude's naming works unchanged. Normalised by
 /// [`phase_matches`].
 pub const ON_STOP: &str = "stop";
@@ -39,7 +39,7 @@ pub const ON_STOP: &str = "stop";
 pub const ON_PRE_TOOL_USE: &str = "pre_tool_use";
 
 /// Fires **after** a tool call returns (Claude's `PostToolUse`). Observation-only
-/// (detached, fail-open) — directives are not applied to the result.
+/// (detached, fail-open), directives are not applied to the result.
 ///
 /// Deliberately distinct from [`ON_TOOL_RESULT`]: this phase stays detached so an
 /// observing plugin (logging, telemetry, the tool-firewall's audit half) costs the
@@ -54,7 +54,7 @@ pub const ON_POST_TOOL_USE: &str = "post_tool_use";
 /// Split from [`ON_POST_TOOL_USE`] on purpose. Rewriting requires the tool
 /// dispatch to *wait* for the sandbox, so it costs latency; observation does not.
 /// Keeping them as two phases means the cost is paid only by sessions that
-/// actually installed a rewriting plugin — a plugin declaring only
+/// actually installed a rewriting plugin, a plugin declaring only
 /// `post_tool_use` keeps its current zero-latency detached behaviour, and the
 /// DB-free `any_manifest_declares` gate means a node with no `tool_result` plugin
 /// loaded never even looks at the plugin store on the tool hot path.
@@ -80,7 +80,7 @@ pub const ON_DELEGATION_LIFECYCLE: &str = "delegation_lifecycle";
 // ── Pi-parity phases (the message plane) ─────────────────────────────────────
 //
 // Mirrors of Pi's own extension lifecycle, but implemented as RYU-NATIVE phases
-// at Ryu's own dispatch sites — deliberately NOT proxied out of Pi. A proxy would
+// at Ryu's own dispatch sites, deliberately NOT proxied out of Pi. A proxy would
 // only ever fire for Pi-routed turns, silently doing nothing for Claude, Codex,
 // or any other ACP agent. Firing them from Core means one plugin governs every
 // agent.
@@ -90,12 +90,12 @@ pub const ON_DELEGATION_LIFECYCLE: &str = "delegation_lifecycle";
 ///
 /// It spans TWO structurally different planes and a hook must handle both:
 ///
-/// - **OpenAI-compat / local-engine / SDK plane** — Ryu owns a real message array
+/// - **OpenAI-compat / local-engine / SDK plane**, Ryu owns a real message array
 ///   (`oai_messages`). [`HookContext::messages`] is populated and a hook returns
 ///   [`HookDirective::Rewrite`] to replace the whole array. Multimodal content
 ///   survives because the array is carried as raw JSON, not as lossy
 ///   [`HookMessage`]s.
-/// - **ACP plane (Claude / Codex / managed Pi)** — there is no array to rewrite.
+/// - **ACP plane (Claude / Codex / managed Pi)**, there is no array to rewrite.
 ///   Ryu flattens the whole window into ONE prompt string (`build_acp_prompt`) and
 ///   sends a single text block, so [`HookContext::input`] carries that string and a
 ///   hook returns [`HookDirective::Replace`] instead.
@@ -135,12 +135,12 @@ pub const ON_SESSION_BEFORE_COMPACT: &str = "session_before_compact";
 pub const ON_SESSION_COMPACT: &str = "session_compact";
 
 /// Fires when the active model or thinking/effort level changes (Pi's
-/// `model_select` / `thinking_level_select`). Observation-only — no directive can
+/// `model_select` / `thinking_level_select`). Observation-only, no directive can
 /// change a model, so this reports rather than intercepts. The payload rides in
 /// [`HookContext::event`].
 pub const ON_MODEL_SELECT: &str = "model_select";
 
-/// Fires when the conversation's message tree branches — an edit or regenerate
+/// Fires when the conversation's message tree branches, an edit or regenerate
 /// that inserts a sibling and repoints the active leaf (Pi's `session_before_fork`
 /// / `session_tree`). Observation-only. Payload rides in [`HookContext::event`].
 pub const ON_SESSION_TREE: &str = "session_tree";
@@ -156,10 +156,10 @@ pub const ON_SESSION_TREE: &str = "session_tree";
 // This is also what keeps the satellite rule intact. A phase named for the host
 // primitive (`workflow_run_finished`) names no app, so nothing about it couples Core
 // to a package. Had these been app events, Core would have had to emit on some app's
-// behalf — i.e. hardcode an app id in the kernel, the exact thing the ext-proxy and
+// behalf, i.e. hardcode an app id in the kernel, the exact thing the ext-proxy and
 // kernel-capability seams exist to prevent.
 
-/// Fires when a workflow run **starts** — once per run as a user understands it, not
+/// Fires when a workflow run **starts**, once per run as a user understands it, not
 /// once per resume or nested sub-workflow. Observation-only. Payload rides in
 /// [`HookContext::event`]: `{run_id, workflow_id, workflow_name}`.
 pub const ON_WORKFLOW_RUN_STARTED: &str = "workflow_run_started";
@@ -169,7 +169,7 @@ pub const ON_WORKFLOW_RUN_STARTED: &str = "workflow_run_started";
 /// script run (`sr-…`) `error` and `output` are omitted: only the plugin scope
 /// that started it may read its result (`host.workflowRunStatus`).
 ///
-/// A run suspended at an approval gate does NOT fire this — it has not finished, it
+/// A run suspended at an approval gate does NOT fire this, it has not finished, it
 /// is waiting on a human, and will fire when it resumes and terminates.
 pub const ON_WORKFLOW_RUN_FINISHED: &str = "workflow_run_finished";
 
@@ -186,7 +186,7 @@ pub const ON_WORKFLOW_RUN_FAILED: &str = "workflow_run_failed";
 /// Fires when a user activates an app-backed action on one of the plugin's
 /// declarative views (a `ViewAction` with no declarative `http` handler). The
 /// shell relays the intent through `view.action` on the host bridge and Core runs
-/// **only the owning plugin's** `view_action` hooks — never another plugin's.
+/// **only the owning plugin's** `view_action` hooks, never another plugin's.
 ///
 /// The intent rides in [`HookContext::event`]:
 /// `{source: "view_action", view_id, action_id, intent, payload, values, item}`.
@@ -196,7 +196,7 @@ pub const ON_WORKFLOW_RUN_FAILED: &str = "workflow_run_failed";
 /// [`dispatch_view_action`]).
 pub const ON_VIEW_ACTION: &str = "view_action";
 
-/// Fires after a plugin's version changes — a successful update or a rollback —
+/// Fires after a plugin's version changes, a successful update or a rollback,
 /// so the plugin can migrate its own storage. It runs **only the updated
 /// plugin's own** hooks, from the NEW manifest, awaited, with the grants the
 /// plugin already holds (typically `storage:kv` for `host.storage`). Payload in

@@ -10,7 +10,7 @@ use chrono::{DateTime, Local, NaiveDateTime};
 
 use crate::i18n::{messages, Message};
 
-/// `**Workflow paused — waiting for input.**`, plus the gate's prompt.
+/// `**Workflow paused: waiting for input.**`, plus the gate's prompt.
 pub(crate) fn workflow_paused_input_text(locale: &str, prompt: Option<&str>) -> String {
     let heading = Message::new(messages::WORKFLOW_PAUSED_INPUT_MESSAGE).render(locale);
     match prompt {
@@ -19,7 +19,7 @@ pub(crate) fn workflow_paused_input_text(locale: &str, prompt: Option<&str>) -> 
     }
 }
 
-/// `**Workflow paused — a provider limit was reached.** It resumes …`, with
+/// `**Workflow paused: a provider limit was reached.** It resumes …`, with
 /// the resume time in the node's local zone (or "soon" when it is unknown).
 pub(crate) fn workflow_paused_limit_text(locale: &str, resume_at: Option<&str>) -> String {
     let resume = resume_at

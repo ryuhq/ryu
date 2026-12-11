@@ -2,7 +2,7 @@
 //! governance) and process entrypoint labeling for Ryu-spawned runs.
 //!
 //! Claude Code (`acp:claude`) speaks the Anthropic Messages wire format and, on a
-//! Pro/Max **subscription**, authenticates with the user's own OAuth bearer — not
+//! Pro/Max **subscription**, authenticates with the user's own OAuth bearer, not
 //! an API key. Its LLM egress therefore bypasses the Ryu gateway unless the user
 //! explicitly opts in. This toggle controls routing that egress
 //! through the gateway's **transparent passthrough proxy**
@@ -12,7 +12,7 @@
 //! DLP + audit.
 //!
 //! **Subscription-preservation rule:** we inject ONLY `ANTHROPIC_BASE_URL`. We
-//! must never set `ANTHROPIC_API_KEY` / `ANTHROPIC_AUTH_TOKEN` — either would take
+//! must never set `ANTHROPIC_API_KEY` / `ANTHROPIC_AUTH_TOKEN`, either would take
 //! precedence over the subscription OAuth and flip Claude Code onto API-key
 //! billing. The injection is in [`crate::sidecar::adapters::acp::claude_gateway_cmd`].
 //!

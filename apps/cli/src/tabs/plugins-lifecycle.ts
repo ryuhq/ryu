@@ -1,4 +1,4 @@
-// Plugins tab lifecycle helpers — typed refusal parsing and state chips shared by
+// Plugins tab lifecycle helpers, typed refusal parsing and state chips shared by
 // the tab component (plugins.tsx) and its list rows (plugins-list.tsx).
 
 import {
@@ -70,7 +70,7 @@ export function asLifecycleError(
 	};
 }
 
-/** True when the refusal was a 409 `blocked_by_dependents` — the one case a cascade
+/** True when the refusal was a 409 `blocked_by_dependents`, the one case a cascade
  *  retry resolves. */
 export function blockedByDependents(err: LifecycleErrorLike): boolean {
 	const dep: DependencyError | null | undefined = err.dependencyError;

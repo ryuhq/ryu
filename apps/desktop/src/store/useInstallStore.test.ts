@@ -3,7 +3,7 @@
 // The shared "is this store item busy?" flag. The refcount is the load-bearing
 // part: the Store overlaps calls on ONE id all the time (an add immediately
 // followed by an enable), and a plain boolean would let the first call's
-// completion clear the second call's flag — which is exactly the class of bug
+// completion clear the second call's flag, which is exactly the class of bug
 // this store was introduced to end.
 
 import { beforeEach, describe, expect, test } from "bun:test";

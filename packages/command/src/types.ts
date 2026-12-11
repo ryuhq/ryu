@@ -16,7 +16,7 @@ import type { ReactNode } from "react";
  * One runnable entry in the palette. Apps build a flat `CommandAction[]`; the
  * palette groups them by `group` (in first-seen order) and renders each with the
  * shared `@ryu/ui` command primitives. Actions are decoupled from any app's
- * contexts — the consumer owns what `onSelect` does.
+ * contexts, the consumer owns what `onSelect` does.
  */
 export interface CommandAction {
 	/** Render the selected-state checkmark (e.g. the active theme). */

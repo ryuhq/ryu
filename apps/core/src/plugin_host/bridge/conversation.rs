@@ -4,7 +4,7 @@
 use super::*;
 
 impl PluginHookBridge {
-    /// `host.background.list({ running_only?, producer? })` — return the shared
+    /// `host.background.list({ running_only?, producer? })`, return the shared
     /// Core registry projection. The process owner remains responsible for
     /// honoring stop requests; this read is safe for both hooks and apps.
     pub(super) async fn background_list(&self, args: Value) -> InvokeOutcome {
@@ -38,7 +38,7 @@ impl PluginHookBridge {
         }
     }
 
-    /// `host.background.stop({ process_id })` — enqueue a cooperative stop for
+    /// `host.background.stop({ process_id })`: enqueue a cooperative stop for
     /// the process owner. Core never sends a signal to an arbitrary PID.
     pub(super) async fn background_stop(&self, args: Value) -> InvokeOutcome {
         if !self.grants.contains(GRANT_BACKGROUND_CONTROL) {
@@ -70,7 +70,7 @@ impl PluginHookBridge {
         }
     }
 
-    /// `host.setConversationTitle({ id, title, mode? })` — rename a conversation.
+    /// `host.setConversationTitle({ id, title, mode? })`, rename a conversation.
     /// `mode` defaults to `"auto"` (skips when `title_custom`); `"custom"` locks
     /// the title like a manual rename. Titles are sanitized with the same rules
     /// as Core's built-in titler.
@@ -120,7 +120,7 @@ impl PluginHookBridge {
         }
     }
 
-    /// `host.addMessageReaction({ message_id?, emoji })` — add an agent-authored
+    /// `host.addMessageReaction({ message_id?, emoji })`, add an agent-authored
     /// reaction to one exact persisted message in the current conversation, or
     /// to its latest user message when `message_id` is omitted.
     ///
@@ -270,7 +270,7 @@ impl PluginHookBridge {
         }
     }
 
-    /// `host.getPreference({ key })` — read one preference as a string (or null).
+    /// `host.getPreference({ key })`: read one preference as a string (or null).
     pub(super) async fn get_preference(&self, args: Value) -> InvokeOutcome {
         if !self.grants.contains(GRANT_PREFERENCES_READ) {
             return err(format!(

@@ -1,6 +1,6 @@
 // Desktop client for the waitlist control plane (packages/api routers/waitlist.ts).
 // Talks to the control-plane server (BACKEND_URL, :3000) with the stored Better
-// Auth bearer token — the same auth the rest of the desktop control-plane calls
+// Auth bearer token, the same auth the rest of the desktop control-plane calls
 // use. This is what gates desktop activation: an account that is still "pending"
 // sees the waitlist screen instead of the app.
 //
@@ -10,7 +10,7 @@
 // never ran the poll that persists the token, while the cross-subdomain Better
 // Auth cookie already authenticates them. Bailing out here without asking the
 // server produced an unresolvable null, which App.tsx's fail-closed gate reads as
-// "pending" — an approved account stuck on the waitlist screen. So fall back to
+// "pending", an approved account stuck on the waitlist screen. So fall back to
 // cookie auth (`credentials: "include"`, what packages/settings api-client uses)
 // and let the server decide.
 
@@ -53,7 +53,7 @@ export async function fetchWaitlistMe(): Promise<WaitlistMe | null> {
 
 /**
  * Give the reserved handle back. Mirrors the web client's
- * `releaseWaitlistUsername` — the same route, the same fire-and-forget shape —
+ * `releaseWaitlistUsername`, the same route, the same fire-and-forget shape,
  * so "Change handle" on the desktop can actually release rather than only
  * offering to overwrite.
  */

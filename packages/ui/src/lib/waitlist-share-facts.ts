@@ -2,8 +2,8 @@
 // both waitlist screens (web `waitlist-view.tsx`, desktop `WaitlistPage.tsx`).
 //
 // This exists because the position gate is a rule, not a value: a queue too
-// small to show a number on screen must not leak one into a picture — or into
-// the compose text — posted to X. That rule used to live inline in the web
+// small to show a number on screen must not leak one into a picture, or into
+// the compose text, posted to X. That rule used to live inline in the web
 // screen only, which is exactly how the desktop ended up posting "spot #42"
 // off a queue the web page was still hiding.
 //

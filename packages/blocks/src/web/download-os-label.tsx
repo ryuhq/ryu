@@ -9,7 +9,7 @@ import {
 import { OS_SVGL, SvglIcon } from "./svgl-icon.tsx";
 
 /**
- * "Download for <OS logo>" — the compact label of the landing hero's download
+ * "Download for <OS logo>", the compact label of the landing hero's download
  * button. The installer already targets the visitor's own OS, so the logo alone
  * names it (the OS name stays in the accessible text). The CPU architecture
  * morphs in beside the logo only while the button is hovered or focused, which

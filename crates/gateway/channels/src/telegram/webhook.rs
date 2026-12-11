@@ -282,8 +282,8 @@ pub(super) fn split_message(text: &str, max: usize) -> Vec<String> {
 /// Does this `getUpdates` outcome mean "your token is not valid any more"?
 ///
 /// Telegram says so two ways for the same cause, and both must classify the
-/// same: an HTTP `401` on the request, and — because a rejected call arrives with
-/// HTTP 200 (see the module header) — `{"ok":false,"error_code":401}` in the
+/// same: an HTTP `401` on the request, and, because a rejected call arrives with
+/// HTTP 200 (see the module header), `{"ok":false,"error_code":401}` in the
 /// envelope. Kept as a pure predicate over the two signals so the rule that
 /// decides whether an adapter stops is testable without a Telegram to talk to.
 pub(super) fn is_unauthorized(

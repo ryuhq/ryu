@@ -176,7 +176,7 @@ pub(super) struct EffectiveQuery {
 }
 
 /// The effective defaults for `(project, agent)` with where each value comes
-/// from — what the pickers render as "inherited from …".
+/// from, what the pickers render as "inherited from …".
 pub(super) async fn effective_scope_defaults(
     State(state): State<ServerState>,
     Query(query): Query<EffectiveQuery>,

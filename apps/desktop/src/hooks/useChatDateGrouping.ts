@@ -1,22 +1,24 @@
 // apps/desktop/src/hooks/useChatDateGrouping.ts
 //
 // One shared, persisted toggle for grouping the sidebar's loose "Chats" by date
-// (Today / Yesterday / Last week / … ) the way ChatGPT does, instead of a single
-// flat list. Off by default — the flat list stays the baseline. Backed by
+// (Today, Yesterday, Previous 7 days, Previous 30 days, then months) the way
+// ChatGPT does, instead of a single flat list. On by default: that is how a chat
+// list reads. Backed by
 // localStorage and broadcast through a tiny external store so the Appearance
 // setting and the sidebar stay in sync the instant either flips it.
 
 import { useCallback, useSyncExternalStore } from "react";
 
 export const CHAT_DATE_GROUPING_KEY = "ryu:sidebar-group-chats-by-date";
-/** Default OFF: only an explicit `"true"` turns date grouping on. */
-export const DEFAULT_CHAT_DATE_GROUPING = false;
+/** Default ON: only an explicit `"false"` turns date grouping off. */
+export const DEFAULT_CHAT_DATE_GROUPING = true;
 
 const listeners = new Set<() => void>();
 
 function read(): boolean {
 	try {
-		return localStorage.getItem(CHAT_DATE_GROUPING_KEY) === "true";
+		const stored = localStorage.getItem(CHAT_DATE_GROUPING_KEY);
+		return stored === null ? DEFAULT_CHAT_DATE_GROUPING : stored === "true";
 	} catch {
 		return DEFAULT_CHAT_DATE_GROUPING;
 	}
@@ -50,7 +52,7 @@ export function setChatDateGrouping(v: boolean): void {
 }
 
 /**
- * `[groupByDate, setGroupByDate]`. Persisted, default `false`, shared across
+ * `[groupByDate, setGroupByDate]`. Persisted, default `true`, shared across
  * windows.
  */
 export function useChatDateGrouping(): [boolean, (v: boolean) => void] {

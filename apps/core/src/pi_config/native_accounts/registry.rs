@@ -5,7 +5,7 @@ use super::custody_fs::{
 use super::*;
 
 impl NativeAccounts {
-    /// `data_dir` is the directory that holds `native-accounts/` — Core passes
+    /// `data_dir` is the directory that holds `native-accounts/`, Core passes
     /// its `<data dir>/secrets`.
     pub fn new(vault: AccountVault, data_dir: &Path, cli: &Path) -> Result<Self> {
         if !cli.is_absolute() || !data_dir.is_absolute() {

@@ -4,12 +4,12 @@
 //! This module owns the transport-free half of online evaluation so it can be
 //! unit-tested without a provider:
 //!
-//! * [`OnlineEvalsConfig`] — the `[evals.online]` config block, opt-in
+//! * [`OnlineEvalsConfig`]: the `[evals.online]` config block, opt-in
 //!   (`enabled = false` by default) with per-tenant overrides;
-//! * [`OnlineEvalsConfig::resolve`] — the per-tenant effective policy;
-//! * [`sampled`] — deterministic, request-id-keyed sampling, so a request's
+//! * [`OnlineEvalsConfig::resolve`], the per-tenant effective policy;
+//! * [`sampled`], deterministic, request-id-keyed sampling, so a request's
 //!   inclusion does not depend on unrelated traffic interleaving;
-//! * [`OnlineEvals`] — the bounded hand-off queue (`try_send`, never awaits on
+//! * [`OnlineEvals`], the bounded hand-off queue (`try_send`, never awaits on
 //!   the request path), the per-tenant judge-call budget, the bounded result
 //!   store, and the counters the evals API reports.
 //!

@@ -26,6 +26,14 @@ rather than silently dropping the SSRF guard. **That trait is the swap seam.**
   `/v0.1/servers` envelope that matters (`packages[]` npm/pypi/oci with a stdio/http
   transport → launch command; `remotes[]` → hosted URL), ignoring unknown fields.
 - Catalog card/detail shaping + SSRF-safe cursor pagination.
+- Registry reads that match the official API: pages of at most 100 (a larger `limit`
+  is a 422), `version=latest` (one record per server), the registry's own `search`
+  filter, the by-name route for one server, a page cap that is reported when it cuts
+  a walk short, entries marked `deleted` dropped, and a registry failure returned as
+  an error (never as an empty list). `latest_versions_of` checks named servers with
+  one request each; `latest_versions_checked` walks the whole registry; the map-only
+  `latest_versions` reads at most 10 pages, so on the official registry it is
+  incomplete and says so on stderr.
 - Security-hardened **install-plan builder**: validates/normalizes the package
   identifier + exact version, verifies npm/PyPI ownership metadata, requires OCI
   digests, and validates remote URLs (no shell metacharacters, no path traversal);

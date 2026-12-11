@@ -1,4 +1,4 @@
-/// (3)+(4b) — THE WIRING. Each handler must actually invoke its gate. This is the
+/// (3)+(4b): THE WIRING. Each handler must actually invoke its gate. This is the
 /// assertion that fails if someone deletes the gate while keeping the handler.
 #[test]
 fn the_newly_gated_handlers_actually_call_their_gate() {
@@ -35,7 +35,7 @@ fn the_newly_gated_handlers_actually_call_their_gate() {
     );
 
     // (4) `/api/chat/permission` gates on the parent conversation of the pending
-    // request (its body carries no conversation_id — the ids are `perm-<seq>` and
+    // request (its body carries no conversation_id, the ids are `perm-<seq>` and
     // trivially guessable, so this is a HITL-integrity gate).
     //
     // NOTE: this test once lived in the file it scans, where a plain
@@ -50,7 +50,7 @@ fn the_newly_gated_handlers_actually_call_their_gate() {
     );
 
     // (4) `/api/retrieval/search` must at minimum refuse a tokenless caller on a
-    // bound node (the cross-user space CONTENT leak is NOT closed here — it needs
+    // bound node (the cross-user space CONTENT leak is NOT closed here, it needs
     // the Spaces tenancy unit, since spaces/documents carry no owner columns).
     let space_read = ["permissions::", "SPACE_READ,"].concat();
     assert!(
@@ -60,14 +60,14 @@ fn the_newly_gated_handlers_actually_call_their_gate() {
     );
 }
 
-/// (1) — the sync replay REFUSES rather than minting rows nobody can read.
+/// (1): the sync replay REFUSES rather than minting rows nobody can read.
 #[tokio::test]
 async fn sync_replay_refuses_to_mint_untenanted_rows_on_a_bound_node() {
     use crate::server::conversations::Tenancy;
     use crate::server::sync::{apply_sync_payload_at, SyncPayload};
 
     let store = crate::server::conversations::ConversationStore::open_in_memory().unwrap();
-    // The payload carries its ORIGINAL author ("alice") — the row's owner comes
+    // The payload carries its ORIGINAL author ("alice"), the row's owner comes
     // from here, not from the receiving loop's context.
     let payload = SyncPayload {
         conversation_id: "synced".to_owned(),

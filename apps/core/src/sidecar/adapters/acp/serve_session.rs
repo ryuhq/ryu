@@ -41,15 +41,19 @@ pub(super) async fn open_acp_session(
     // capabilities from the response (previously discarded) so we can
     // gate prompt content (image/audio) and features (session/load) on
     // what it actually advertised.
-    let init_resp: InitializeResponse = cx
-        .send_request(ryu_initialize_request())
-        .block_task()
-        .await?;
+    //
+    // The handshake has a time limit: an agent that starts but never answers
+    // fails this chat's first message with a reason instead of holding it open.
+    let init_resp: InitializeResponse = initialize_within(
+        handshake_timeout(bridge_spawn_cmd),
+        cx.send_request(ryu_initialize_request()).block_task(),
+    )
+    .await?;
     let agent_caps = read_agent_caps(&init_resp);
 
     // Peek the FIRST turn (it carries the params the bridge + session
     // are built from). If none arrives within the idle TTL, this chat
-    // never sent anything — tear the instance down.
+    // never sent anything, tear the instance down.
     let first_turn =
         match tokio::time::timeout(crate::acp_runtime::settings().idle_timeout, turns_rx.recv())
             .await
@@ -82,8 +86,8 @@ pub(super) async fn open_acp_session(
     // MCP bridge, so a widget-bearing tool it calls through the `ryu-mcp`
     // extension carries its MCP `_meta`/`structuredContent` in the tool
     // result's `details.ryuWidget`, which pi-acp preserves as ACP
-    // `rawOutput`. We rebuild the widget event from that below — REUSING
-    // the shared `build_widget_event`, keyed to the real tool-call id —
+    // `rawOutput`. We rebuild the widget event from that below, REUSING
+    // the shared `build_widget_event`, keyed to the real tool-call id,
     // so it flows to `ui_tool_widget` exactly like the bridge path. Held
     // at instance scope (stable for the chat) so each per-message closure
     // can clone them. `None` mcp (legacy/test) → no synthesis.
@@ -112,8 +116,8 @@ pub(super) async fn open_acp_session(
     // Build the Ryu MCP bridge ONCE for this chat. When enabled, the
     // session gets Ryu's universal governed bridge (Ghost/Shadow/Composio/
     // registry tools reached through the allowlist-gated `call_tool` path
-    // — AC3 governance); when not, the agent runs with its own MCP only
-    // (`ryu_server = None`). Loading user-level MCP happens here ONCE —
+    // AC3 governance); when not, the agent runs with its own MCP only
+    // (`ryu_server = None`). Loading user-level MCP happens here ONCE,
     // the whole point of building the session a single time (see below).
     //
     // This gate is `agent-tool-bridge` (default ON), NOT the egress
@@ -185,7 +189,7 @@ pub(super) async fn open_acp_session(
     // upgrade). The bridge registers an in-process MCP server so the
     // agent's own MCP client connects back to it, calling Ryu tools through the registry's
     // allowlist-gated `call_tool` path. Building the session (and thus
-    // loading user MCP) ONCE — then reusing it across every turn — is the
+    // loading user MCP) ONCE (then reusing it across every turn) is the
     // win: the live session already holds the conversation, so subsequent
     // turns send only the delta message (no history re-send).
     //

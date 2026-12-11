@@ -32,7 +32,7 @@ fn an_unannotated_route_imposes_no_permission() {
 
 #[test]
 fn a_rule_naming_no_resource_gates_on_the_app_itself() {
-    // A route that identifies no object (`POST /settings`) is still grantable —
+    // A route that identifies no object (`POST /settings`) is still grantable,
     // as the app. Without this fallback such a route could only be granted
     // node-wide or not at all.
     assert_eq!(
@@ -56,7 +56,7 @@ fn a_rule_naming_a_resource_param_gates_on_the_captured_value() {
         Some(("tabs.close".to_owned(), "t-42".to_owned()))
     );
     // The param is positional, so a LATER param must not be read off the first
-    // one's segment — that would gate every tab on the wrong id.
+    // one's segment, that would gate every tab on the wrong id.
     assert_eq!(
         required_permission_for(
             &route("/w/:workspace/tabs/:id", Some("tabs.close"), Some("id")),
@@ -69,7 +69,7 @@ fn a_rule_naming_a_resource_param_gates_on_the_captured_value() {
 
 /// Validation rejects a `resource_param` its path does not contain, so this is
 /// the belt-and-braces case (a manifest that reached disk some other way). It
-/// must degrade to the APP, never to an empty resource id — `"<plugin>:"` would
+/// must degrade to the APP, never to an empty resource id, `"<plugin>:"` would
 /// be a key an admin cannot see and cannot address.
 #[test]
 fn a_resource_param_that_captures_nothing_falls_back_to_the_app() {
@@ -87,7 +87,7 @@ fn a_resource_param_that_captures_nothing_falls_back_to_the_app() {
 /// wildcard swallows an unknown number of segments, so the index the param
 /// occupies in the pattern no longer corresponds to anything in the actual
 /// path. Reading whatever happens to sit there would let the CALLER choose
-/// which resource the ACL is evaluated against — a request could name a
+/// which resource the ACL is evaluated against, a request could name a
 /// resource it has an allow on while acting on a different one.
 ///
 /// Falling back to the app id is the fail-closed answer: the grant still has
@@ -162,7 +162,7 @@ fn one_path_resolves_different_permissions_by_http_method() {
 /// The other half of the chain: the `(permission, resource_id)` the proxy hands
 /// to the resolver is one that actually DENIES by default and can be granted
 /// per-resource. Without this an app could declare a level that no role holds
-/// and no overwrite can reach — enforcement that is really just a wall.
+/// and no overwrite can reach, enforcement that is really just a wall.
 ///
 /// Drives the pure resolver (no disk, no process-global node-org state); the
 /// glue in between is `crate::server::enforce_permission_on`, which the kernel's
@@ -197,7 +197,7 @@ fn an_app_declared_level_denies_a_member_until_it_is_granted_on_the_resource() {
     };
 
     // No built-in role knows what an app's own level means, so the default is
-    // denial — an app cannot widen its callers' authority by declaring a level.
+    // denial, an app cannot widen its callers' authority by declaring a level.
     assert_eq!(
         resolve(
             &vocab.registry,

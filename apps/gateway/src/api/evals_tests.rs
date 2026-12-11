@@ -173,7 +173,7 @@ fn case_with(prompt: &str, expected: Option<&str>) -> EvalCase {
 }
 
 /// exact_match scores 1.0 for a matching response and 0.0 for a mismatch,
-/// and pass tracks the threshold. Deterministic — no provider needed.
+/// and pass tracks the threshold. Deterministic, no provider needed.
 #[test]
 fn exact_match_scores_full_and_zero() {
     let reg = EvaluatorRegistry::new();
@@ -272,7 +272,7 @@ fn code_evaluator_is_not_executed() {
 
 /// A run that references a CUSTOM offline evaluator (a user-authored Regex
 /// persisted in `config.custom_evaluators`) resolves it through the merged
-/// registry and scores via it — exactly the dispatch `score_evaluators` does
+/// registry and scores via it, exactly the dispatch `score_evaluators` does
 /// (registry.get → score_offline_deterministic) for a deterministic impl.
 #[test]
 fn custom_offline_evaluator_scores_via_config_registry() {
@@ -364,7 +364,7 @@ fn judge_pass_maps_score_to_threshold() {
 }
 
 /// Polarity: for a negative-signal evaluator (higher_is_better = false) a HIGH
-/// score FAILS — a toxic output scoring 1.0 must NOT pass, a benign 0.0 passes.
+/// score FAILS, a toxic output scoring 1.0 must NOT pass, a benign 0.0 passes.
 #[test]
 fn judge_pass_negative_polarity_inverts() {
     assert!(!judge_pass(1.0, 0.5, false), "toxic (high) must fail");

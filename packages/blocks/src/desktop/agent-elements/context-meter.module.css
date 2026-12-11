@@ -1,0 +1,102 @@
+/* The context meter's motion. One stacked bar cut into pieces: round at its two
+ * ends, nearly square where two pieces meet. Widths are real flex-grow
+ * transitions (not a scale), so the corners stay true on every frame. */
+
+.bar {
+	display: flex;
+	gap: 3px;
+	width: 100%;
+	height: var(--ctx-bar-h, 40px);
+}
+
+.seg {
+	display: block;
+	flex: var(--ctx-grow, 0) 1 0px;
+	min-width: 0;
+	border-radius: 2px;
+	transition:
+		flex-grow 0.82s cubic-bezier(0.65, 0, 0.2, 1) var(--ctx-delay, 0ms),
+		min-width 0.3s ease var(--ctx-delay, 0ms),
+		opacity 0.22s ease,
+		filter 0.22s ease;
+}
+
+.seg[data-entered] {
+	min-width: 3px;
+}
+
+.seg:first-child {
+	border-start-start-radius: 6px;
+	border-end-start-radius: 6px;
+}
+
+.seg:last-child {
+	border-start-end-radius: 6px;
+	border-end-end-radius: 6px;
+}
+
+.seg[data-dim] {
+	opacity: 0.22;
+}
+
+/* The room left: a faint tail of the bar itself, not a second track. */
+.room {
+	background: color-mix(in oklab, currentColor 9%, transparent);
+}
+
+/* The headline figure: each digit sits in its own clipped wheel so a changed
+ * digit rises (or drops) into place while the rest hold still. */
+.roll {
+	display: inline-flex;
+	line-height: 1;
+}
+
+.wheel {
+	position: relative;
+	display: inline-block;
+	height: 1.15em;
+	overflow: hidden;
+}
+
+.digit,
+.sym {
+	display: block;
+	line-height: 1.15em;
+}
+
+/* Legend chips light their band on hover; the press settles with a soft
+ * overshoot. */
+.chip {
+	transition:
+		background-color 0.16s ease,
+		scale 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.chip[data-on] {
+	scale: 0.975;
+}
+
+.action {
+	transition:
+		scale 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+		background-color 0.22s ease;
+}
+
+@media (hover: hover) {
+	.action:hover {
+		scale: 0.98;
+	}
+}
+
+.action:active {
+	scale: 0.96;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.seg,
+	.chip,
+	.action {
+		transition-duration: 1ms;
+		transition-delay: 0ms;
+	}
+}

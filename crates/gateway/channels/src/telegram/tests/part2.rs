@@ -265,13 +265,13 @@ fn guest_turns_are_keyed_on_the_query_id_not_the_chat() {
     assert_eq!(inbound.identity(), "5");
     assert_eq!(inbound.author_name.as_deref(), Some("Ada"));
     assert!(!inbound.is_group);
-    // The chat id (99) must never surface — the docs warn it may collide
+    // The chat id (99) must never surface, the docs warn it may collide
     // with an unrelated chat.
     assert!(!inbound.chat_id.contains("99"));
     assert_eq!(guest_query_of(&inbound.chat_id), Some("gq-7"));
     assert_eq!(guest_query_of("42:t7"), None);
 
-    // With no sender, `identity()` falls back to the conversation key —
+    // With no sender, `identity()` falls back to the conversation key,
     // closed-by-default, same as any unknown DM.
     let anonymous: Message = serde_json::from_value(json!({
         "chat": { "id": 99 },
@@ -313,7 +313,7 @@ fn attachment_parsing_reads_every_media_field() {
     // No filename on a voice note; the MIME gives it a usable extension.
     assert_eq!(voice.safe_filename(), "audio.ogg");
 
-    // The LARGEST photo size is taken — Telegram lists smallest first.
+    // The LARGEST photo size is taken, Telegram lists smallest first.
     let photo = &attachments[1];
     assert_eq!(photo.file_id.as_deref(), Some("large"));
     assert_eq!(photo.resolved_kind(), AttachmentKind::Image);

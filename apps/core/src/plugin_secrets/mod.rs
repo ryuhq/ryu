@@ -11,7 +11,7 @@
 //!
 //! Until this module existed that token had exactly ONE source: the Core
 //! process environment. So switching the `web.search` capability from `exa` to
-//! `tavily` — a one-click swap in the UI — silently produced an unauthenticated
+//! `tavily` (a one-click swap in the UI) silently produced an unauthenticated
 //! tool, because there was no way to *set* `RYU_TAVILY_API_KEY` short of editing
 //! a shell profile and restarting Core. Settings fields could not fill the gap:
 //! they persist to PREFERENCES (plaintext KV), not to process env, and there was
@@ -20,7 +20,7 @@
 //! This store is the second source. [`crate::tool_exec`]'s `env:` resolver falls
 //! back to it under the SAME variable name for the CALLING plugin, so **no
 //! manifest changes anything**: every BYOK plugin that already ships an `env:`
-//! token — `exa`, `tavily`, and any third-party one — becomes UI-configurable at
+//! token (`exa`, `tavily`, and any third-party one) becomes UI-configurable at
 //! once. The paired UI control is
 //! [`ryu_kernel_contracts::SettingsFieldType::Secret`].
 //!
@@ -31,7 +31,7 @@
 //! BLOB columns, with only non-sensitive metadata (`plugin_id`, `key`,
 //! `updated_at`) in plaintext so the "which keys are set" listing can be
 //! answered in SQL without ever touching the cipher. There is deliberately no
-//! bulk "read every secret" API — [`PluginSecretStore::list_keys`] returns key
+//! bulk "read every secret" API, [`PluginSecretStore::list_keys`] returns key
 //! names and timestamps only, and it is the ONLY thing the REST surface exposes.
 //!
 //! # Scoped vault values
@@ -60,7 +60,7 @@
 //! # Placement
 //!
 //! Core-tier, next to [`crate::plugin_storage`] (this is what a plugin *runs
-//! with*, not what it is *allowed* to do — the allow/deny half is the
+//! with*, not what it is *allowed* to do, the allow/deny half is the
 //! `may_read_env_secret` namespace gate in `tool_exec`). It lives in
 //! `apps/core` rather than a primitive crate because it is small and has no
 //! second consumer yet; extract it the day one appears.
@@ -385,7 +385,7 @@ impl PluginSecretStore {
     }
 
     /// Which secrets a plugin has set, newest write first. **Names and timestamps
-    /// only** — the ciphertext columns are not even selected, so no code path from
+    /// only**, the ciphertext columns are not even selected, so no code path from
     /// this function can leak a value.
     pub async fn list_keys(&self, plugin_id: &str) -> Result<Vec<SecretKeyInfo>> {
         let conn = self.conn.lock().await;
@@ -412,7 +412,7 @@ impl PluginSecretStore {
 
     /// The raw stored ciphertext for a row, for tests that must prove a response
     /// body leaks neither the plaintext NOR the encrypted form. Not part of the
-    /// production API — there is deliberately no way to reach the bytes otherwise.
+    /// production API, there is deliberately no way to reach the bytes otherwise.
     #[cfg(test)]
     pub async fn raw_ciphertext_for_test(&self, plugin_id: &str, key: &str) -> Option<Vec<u8>> {
         let conn = self.conn.lock().await;
@@ -449,7 +449,7 @@ pub fn set_global(store: PluginSecretStore) {
 ///
 /// A global rather than a threaded parameter because the primary reader,
 /// `tool_exec::resolve_secret_token`, is a free async fn several layers below any
-/// `ServerState` — exactly the situation [`crate::plugin_storage::global`] and
+/// `ServerState`, exactly the situation [`crate::plugin_storage::global`] and
 /// [`crate::identity::global`] already solve this way.
 pub fn global() -> Option<&'static PluginSecretStore> {
     GLOBAL.get()

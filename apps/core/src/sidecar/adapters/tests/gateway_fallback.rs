@@ -313,7 +313,7 @@ async fn connect_with_fallback_tries_fallback_on_primary_failure() {
     // Simulate a primary provider failure by pointing at a guaranteed-
     // unreachable port. The fallback also points at an unreachable port, but
     // the test asserts the *fallback was attempted* by checking the combined
-    // error message includes both provider URLs — proving the fallback path ran.
+    // error message includes both provider URLs, proving the fallback path ran.
     let messages: Vec<Value> = vec![];
     let fallback = vec![FallbackProvider {
         base_url: "http://127.0.0.1:19998".to_owned(),

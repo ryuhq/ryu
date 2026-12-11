@@ -2,6 +2,7 @@ import { createComposerDirectory } from "@ryu/blocks/composer/composer-directory
 import { deriveContextUsage } from "@ryu/blocks/desktop/agent-elements/context-usage.tsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useComposerAgentControls } from "@/components/agent-elements/input/composer-agent-controls.tsx";
+import { agentPermissionsTab } from "@/components/agent-elements/input/composer-full-access-label.tsx";
 import type { ComposerSettingsSection } from "@/components/agent-elements/input/composer-settings-menu.tsx";
 import {
 	chatParameterModel,
@@ -80,6 +81,7 @@ export function useChatComposerControls({
 	handleProviderModelSelection,
 	botProduct,
 	firePluginActionFlag,
+	openTab,
 }: UseChatComposerControlsInput) {
 	const turnProgress = useMemo(
 		() => deriveTurnComposerProgress(messages),
@@ -133,13 +135,13 @@ export function useChatComposerControls({
 
 	// Codex-style composer controls: the project (folder) picker on the left,
 	// agent + model pickers on the right, all inside the input card. Held in a
-	// ref (assigned every render) so the slot component identity stays stable —
+	// ref (assigned every render) so the slot component identity stays stable:
 	// remounting it on each change would drop textarea focus.
 	// Agent · Model · Approval (+ any agent config) are merged into ONE composer
 	// dropdown (ComposerSettingsMenu) whose trigger shows every active value. Each
 	// control becomes a labelled section; sections with no options are dropped, so
-	// the exact same data-driven visibility as the old separate pickers holds —
-	// nothing is hardcoded, an agent that advertises no model/modes just shows
+	// the exact same data-driven visibility as the old separate pickers holds.
+	// Nothing is hardcoded: an agent that advertises no model/modes just shows
 	// fewer rows.
 
 	// The Model + Approval/Thinking + config sections come from the shared
@@ -161,7 +163,7 @@ export function useChatComposerControls({
 	// launchpad surface (no history) keeps the roomy left-aligned stacked layout.
 	// The SAME usage the composer ring shows, derived here too so the Context
 	// panel and the ring can never report different numbers (the ring derives it
-	// internally from the identical inputs — see `deriveContextUsage`).
+	// internally from the identical inputs; see `deriveContextUsage`).
 	// The model/agent hints key the prompt-cache TTL when a part omits them; the
 	// SAME hints reach AgentChat so the ring and this panel agree.
 	const contextUsage = useMemo(
@@ -197,7 +199,7 @@ export function useChatComposerControls({
 	// The string-valued controls (a `select`'s chosen option, a `chip`'s live id),
 	// keyed by each control's `flag`. Separate from `pluginFlags` because the wire
 	// `plugin_flags` map is bool-only (Core's `ChatRequest`), so these values stay
-	// desktop-side for now — see the note on `buildPluginFlags`.
+	// desktop-side for now (see the note on `buildPluginFlags`).
 	const [pluginControlValues, setPluginControlValues] = useState<
 		Record<string, string>
 	>({});
@@ -288,7 +290,7 @@ export function useChatComposerControls({
 		// agent-swapping fallback rule may move the whole agent. Mirrors the turn
 		// path's own test (`conversation_id.is_none() || messages.len() <= 1`):
 		// zero RENDERED messages here is the same moment the server sees a single
-		// message — the turn it is about to run. Read from THIS tab's `convId`, not
+		// message: the turn it is about to run. Read from THIS tab's `convId`, not
 		// the shared focused-tab id, or a background tab reports the focused tab's
 		// thread state and its fallback notice describes the wrong turn.
 		atConversationStart: convId === null || processedMessages.length === 0,
@@ -320,6 +322,14 @@ export function useChatComposerControls({
 		onProviderModelSelection: handleProviderModelSelection,
 		modelSection: acp.modelSection,
 		extraSections: composerExtraSections,
+		fullAccessPick: acp.fullAccessPick,
+		onOpenAgentPermissions: (id) => {
+			const tab = agentPermissionsTab({
+				id,
+				name: agents.find((candidate) => candidate.id === id)?.name,
+			});
+			openTab(tab.path, tab.options);
+		},
 		managedProduct: botProduct,
 	});
 	const sideChatComposerDirectory = useMemo(

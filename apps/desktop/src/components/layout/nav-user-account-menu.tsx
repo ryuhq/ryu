@@ -267,7 +267,7 @@ export function NavUserAccountMenuContent({
 			<DropdownMenuGroup>
 				<DesktopThemeSubmenu />
 				{ISLAND_ENABLED ? <IslandVisibilityMenuItem /> : null}
-				{/* # 0.1.0: Capture toggle disabled — restore with the User Nav control.
+				{/* # 0.1.0: Capture toggle disabled, restore with the User Nav control.
 				    <CaptureToggleMenuItem /> */}
 				<DropdownMenuSub>
 					<DropdownMenuSubTrigger>

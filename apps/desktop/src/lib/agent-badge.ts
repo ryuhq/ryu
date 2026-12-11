@@ -1,12 +1,12 @@
 // apps/desktop/src/lib/agent-badge.ts
 //
-// Renders a minimal, Apple-style "employee card" for an agent — the face that
+// Renders a minimal, Apple-style "employee card" for an agent, the face that
 // gets composited onto the Lanyard badge (see AgentLanyardCard). We draw to an
 // offscreen canvas and return data URLs rather than mounting DOM: deterministic
 // and safe to feed straight into the WebGL texture
 // (same-origin canvas, never tainted).
 //
-// Design: a clean white ID card — the Ryu logo mark up top, a small tracked
+// Design: a clean white ID card, the Ryu logo mark up top, a small tracked
 // title, the agent's name, a short description, and a scannable QR code. One
 // accent hue is derived from the agent so each card is subtly its own, but the
 // card stays quiet and monochrome everywhere else.
@@ -26,9 +26,9 @@ export interface AgentBadgeInput {
 	builtIn: boolean;
 	/** Short description of what the agent does. */
 	description: string | null;
-	/** Engine id — seeds the accent hue and the model/role subtitle. */
+	/** Engine id: seeds the accent hue and the model/role subtitle. */
 	engine: string | null;
-	/** Agent display name — the headline on the card. */
+	/** Agent display name: the headline on the card. */
 	name: string;
 	/** Node / workspace name, shown on the back. */
 	node: string | null;
@@ -215,7 +215,7 @@ function drawFront(
 		}
 	}
 
-	// QR code — encodes a deep link back to this agent.
+	// QR code: encodes a deep link back to this agent.
 	const qrSize = 168;
 	const qrX = cx - qrSize / 2;
 	const qrY = 560;

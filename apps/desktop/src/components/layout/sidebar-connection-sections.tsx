@@ -44,7 +44,7 @@ import {
 	usePaged,
 } from "./sidebar-sort-paging.ts";
 
-/** Channels list in the sidebar — each row is a Telegram/Slack/WhatsApp/Discord
+/** Channels list in the sidebar, each row is a Telegram/Slack/WhatsApp/Discord
  *  bot. Rows open the channel manage page; "+" opens create. Hidden by default
  *  (opt-in feature). This is the picker; the manage tab is create/edit only. */
 export function ChannelsSection({
@@ -253,7 +253,7 @@ function IntegrationLogo({
 	);
 }
 
-/** Integrations list in the sidebar — the user's connected Composio accounts
+/** Integrations list in the sidebar, the user's connected Composio accounts
  *  (Gmail, GitHub, Slack, …), each with its toolkit logo. Rows and the "+" open
  *  App Settings → Integrations. Hidden by default (opt-in feature). */
 export function IntegrationsSection({
@@ -268,7 +268,7 @@ export function IntegrationsSection({
 	// so the section's "manage" affordance opens Gateway → Integrations.
 	const openGateway = useGatewayDialog((s) => s.openGateway);
 	// Only query connections once a Composio key is configured on the node.
-	// Without a key, /connections returns an error — treat that as "not set up
+	// Without a key, /connections returns an error, treat that as "not set up
 	// yet" (an actionable empty state) rather than a load failure that a Retry
 	// can never fix.
 	const statusQuery = useComposioStatus();

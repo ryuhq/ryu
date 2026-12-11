@@ -41,15 +41,15 @@ pub(in crate::server) fn protected_routes_5(state: &ServerState) -> Router<Serve
             "/api/uploads",
             uploads::UPLOADS_BODY_LIMIT.apply(post(uploads::upload_file)),
         )
-        // The ceilings above, as data — so a settings panel prints a number it fetched
+        // The ceilings above, as data, so a settings panel prints a number it fetched
         // instead of one it mirrored by hand.
         .route("/api/uploads/limits", get(uploads::upload_limits))
         .route("/api/uploads/:id", get(uploads::serve_upload))
         // At-rest encryption posture: master-key custody + per-store coverage.
-        // Read-only and secret-free — see `server::encryption`.
+        // Read-only and secret-free: see `server::encryption`.
         .route("/api/encryption/status", get(encryption::encryption_status))
         // ── Autoresearch data path (`/api/research/*`) is served out-of-process by
-        // the `ryu-research` sidecar via the manifest `public_mount` — no in-process
+        // the `ryu-research` sidecar via the manifest `public_mount`, no in-process
         // route (see `@ryu/research`).
         // ── Git workspace status (read-only, Unit U009) ─────────────────────
         .route(
@@ -232,15 +232,15 @@ pub(in crate::server) fn protected_routes_5(state: &ServerState) -> Router<Serve
         // `/api/canvases` file store any more (legacy files are imported at startup
         // by `server::canvas_migrate`). ────────────────────────────────────────
         // ── Workflows (DAG engine) + template catalog ───────────────────────
-        // The ONE mount of the PROTECTED workflow surface — the DAG CRUD
+        // The ONE mount of the PROTECTED workflow surface, the DAG CRUD
         // (`/workflows/*`, no `/api` prefix) plus the template catalog
-        // (`/api/workflows/catalog/*`) — in its own gated sub-router (see
+        // (`/api/workflows/catalog/*`), in its own gated sub-router (see
         // `workflow_routes`) so the Workflows App's enabled bit governs it. The
         // PUBLIC per-workflow webhook (`/api/workflows/:id/webhook`) is registered on
         // the PUBLIC router above and stays ungated so external systems can POST
         // triggers regardless of the app's enabled bit.
         // ── Clips (agent-native Loom/Jam → Shadow proxy) is served OUT-OF-PROCESS
-        // by the `ryu-clips` sidecar via the manifest `public_mount` — no in-process
+        // by the `ryu-clips` sidecar via the manifest `public_mount`, no in-process
         // route merge. See `@ryu/clips` in `plugin_manifest`.
         .merge(workflow_routes(&state.app_store))
         // ── Activity feed (unified cross-module timeline) ───────────────────

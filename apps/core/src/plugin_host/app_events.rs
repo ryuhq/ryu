@@ -12,14 +12,14 @@ use super::*;
 //
 // That naming is not cosmetic. Core phases are bare words and app events always
 // carry a `/`, so the two namespaces cannot collide and `phase_matches` needs no
-// special case — an app event flows through the exact same `dispatch_phase` path
+// special case, an app event flows through the exact same `dispatch_phase` path
 // every built-in phase uses. The only thing app events need on top is a narrower
 // directive policy, below.
 
 /// Directives an **app-event** hook may return.
 ///
-/// An app event fires with no turn in flight — a meeting ended, a workflow run
-/// failed — so most of the [`HookDirective`] vocabulary is meaningless here:
+/// An app event fires with no turn in flight, a meeting ended, a workflow run
+/// failed, so most of the [`HookDirective`] vocabulary is meaningless here:
 /// there is no outgoing user message to [`Replace`], no context to [`Inject`] into
 /// and no turn to [`Continue`]. Applying one would mean silently mutating whatever
 /// chat happened to be open, which is not what the hook asked for and not something
@@ -58,7 +58,7 @@ pub const MAX_EVENT_PAYLOAD_BYTES: usize = 64 * 1024;
 /// [`app_event_directive_allowed`]. Returns the surviving directives so the emit
 /// handler can report how many consumers acted.
 ///
-/// Authorization is NOT checked here — this is the dispatch primitive, and the emit
+/// Authorization is NOT checked here, this is the dispatch primitive, and the emit
 /// seam (`events.emit`) is what proves the caller owns the event. Anything reaching
 /// this function is already authorized.
 pub async fn dispatch_app_event(
@@ -85,7 +85,7 @@ pub async fn dispatch_app_event(
 /// Surface a [`HookDirective::Note`] returned by an app-event hook.
 ///
 /// On the chat path a note is rendered out-of-band next to the answer. An app event
-/// has no answer to sit beside, so the note goes to the **unified activity feed** —
+/// has no answer to sit beside, so the note goes to the **unified activity feed**,
 /// the one place a user already looks for "something happened while I wasn't
 /// watching", and the same sink a fired monitor alert lands in.
 ///
@@ -98,7 +98,7 @@ pub async fn dispatch_app_event(
 /// external-channel `notify.fanout` capability is NOT available to hooks or other
 /// apps: it stays pinned to `@ryu/monitors`.
 ///
-/// Best-effort — a feed write failure is logged, never propagated to the emitter.
+/// Best-effort: a feed write failure is logged, never propagated to the emitter.
 pub async fn notify_app_event_note(state: &ServerState, event: &str, text: &str) {
     let item = ryu_activity::ActivityItem::new("plugin_hook_note", "plugins", event.to_owned())
         .with_body(Some(text.to_owned()))
@@ -224,7 +224,7 @@ pub async fn record_app_event_activity(
 ///
 /// The catalog behind the event picker in the workflow builder and the consumer
 /// docs. Reads the live manifest set, so an enable/disable is reflected without a
-/// refresh — same posture as [`collect_enabled_hooks`].
+/// refresh, same posture as [`collect_enabled_hooks`].
 pub async fn collect_declared_events(
     state: &ServerState,
 ) -> Vec<(String, crate::plugin_manifest::HookEventContribution)> {
@@ -255,7 +255,7 @@ pub async fn collect_declared_events(
     events
 }
 
-/// Whether `plugin_id` declared `event` in its manifest — the authorization
+/// Whether `plugin_id` declared `event` in its manifest, the authorization
 /// predicate behind the emit seam.
 ///
 /// Two conditions, and both matter. The namespace half of the event id must be

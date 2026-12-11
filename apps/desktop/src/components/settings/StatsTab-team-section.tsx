@@ -113,7 +113,7 @@ function TeamBadge({ agent, onSelect, stats }: TeamBadgeProps) {
 			hiredAt={stats.hiredAt || undefined}
 			level={stats.level}
 			// The metal ring's `auto` follows the OS, which can disagree with the
-			// app's own toggle — feed it the theme actually on screen.
+			// app's own toggle, feed it the theme actually on screen.
 			metalTheme={resolvedTheme === "light" ? "light" : "dark"}
 			name={agent.name}
 			onClick={onSelect}

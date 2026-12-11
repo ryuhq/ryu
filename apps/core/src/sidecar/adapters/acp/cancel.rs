@@ -143,7 +143,7 @@ pub fn request_cancel_all() -> usize {
 //
 // ACP agents (Claude Code / Codex) route file reads and edits through the *client*
 // rather than touching disk directly, so the client is the single mediation point
-// — and the confinement point: requests are scoped to the session's workspace
+// and the confinement point: requests are scoped to the session's workspace
 // root. ACP agents are first-party binaries running as the user (SECURITY.md),
 // so this is accident prevention (a prompt-injected turn must not read
 // `~/.ssh/id_ed25519` or write `~/.zshrc` through the client seam), not process

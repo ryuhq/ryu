@@ -58,10 +58,10 @@ pub(crate) fn chunk_matches(chunk: &RetrievableChunk, opts: &RetrievalOptions) -
     }
 }
 
-/// Per-caller tenancy for a MEMORY chunk — the retrieval twin of the memory-store
+/// Per-caller tenancy for a MEMORY chunk, the retrieval twin of the memory-store
 /// visibility predicate. On an UNBOUND node (`node_bound = false`) it is a no-op
 /// (byte-identical). On a BOUND node: `node`/`project` scopes are the shared "company
-/// brain" (visible to every member), while `agent`/`user`-scope facts are PRIVATE — returned
+/// brain" (visible to every member), while `agent`/`user`-scope facts are PRIVATE, returned
 /// only to their owner. A user-scope chunk whose owner does not equal the caller
 /// (including legacy NULL/`'local'` owners the backfill has not yet reached) is
 /// hidden. This is the filter that stops one member retrieving another's private
@@ -76,7 +76,7 @@ pub(crate) fn memory_tenancy_allows(chunk: &RetrievableChunk, opts: &RetrievalOp
         // Org scope: visible to a caller in THAT org. Deliberately matched on
         // `mem_scope_id` (which mirrors the store's `scope_id`) rather than the
         // denormalized `owner_org_id`, so this stays the exact twin of
-        // `MEMORY_VISIBLE_PREDICATE` — the two must agree, and agreeing is easier to
+        // `MEMORY_VISIBLE_PREDICATE`, the two must agree, and agreeing is easier to
         // verify when they read the same field. A missing scope id or caller org
         // fails closed.
         "org" => matches!(
@@ -91,13 +91,13 @@ pub(crate) fn memory_tenancy_allows(chunk: &RetrievableChunk, opts: &RetrievalOp
     }
 }
 
-/// Per-caller tenancy for a SPACE chunk — the retrieval twin of
+/// Per-caller tenancy for a SPACE chunk, the retrieval twin of
 /// `memory_tenancy_allows`, and FAIL-CLOSED like it. UNBOUND → no-op. BOUND: a
 /// chunk is visible to its recorded owner (`owner_user_id == caller_user_id`), or
-/// — for content with no specific user owner (OKF bundles, node-shared docs) — to
+/// for content with no specific user owner (OKF bundles, node-shared docs), to
 /// any caller in the org it was EXPLICITLY stamped shared to (`owner_org_id`
 /// matches the caller's org AND `visibility` is `org`/`team`). A BARE unowned
-/// chunk (no `owner_user_id` AND no matching explicit org/team stamp — pre-tenancy
+/// chunk (no `owner_user_id` AND no matching explicit org/team stamp, pre-tenancy
 /// legacy rows the backfill has not reached) is HIDDEN, not shared: unlike memory,
 /// Space chunks carry real document CONTENT, so treating "nobody recorded an
 /// owner" as "safe to show everyone" was the content-escape gap this closes.
@@ -132,7 +132,7 @@ pub(crate) fn space_tenancy_allows(chunk: &RetrievableChunk, opts: &RetrievalOpt
 /// **Org is opt-in.** `read_levels == None` means "unconfigured", and every agent
 /// that predates org scope is unconfigured. Letting the permissive default cover
 /// `"org"` would hand all of them organization-wide memory the moment the level
-/// shipped — a privacy default change smuggled in as a schema addition. So `"org"`
+/// shipped, a privacy default change smuggled in as a schema addition. So `"org"`
 /// is only ever returned when an agent NAMES it, matching
 /// `MemoryStore::effective_levels`, which excludes it from its default set for the
 /// same reason. The two defaults must agree or the store and the retrieval index

@@ -88,7 +88,7 @@ export interface ActiveEngine {
 
 /**
  * One llama.cpp build the node could run. `available` is Core's answer for THIS
- * machine — a GPU build on a machine with no usable graphics card comes back
+ * machine, a GPU build on a machine with no usable graphics card comes back
  * `available: false` with a plain-language `unavailableReason`, and Core refuses
  * to install it even if asked directly.
  */
@@ -101,7 +101,7 @@ export interface AccelerationOption {
 }
 
 /**
- * Which llama.cpp build runs. `selected` is the user's choice — `"auto"` by
+ * Which llama.cpp build runs. `selected` is the user's choice, `"auto"` by
  * default, which is what almost everyone should stay on; `resolved` is what
  * that actually means on this machine, so the UI can say "Automatic (using your
  * graphics card)" without the user knowing what CUDA or Vulkan is.
@@ -225,7 +225,7 @@ export async function setLlamacppAcceleration(
  * `POST /api/engine/active`. Core stops whatever engine was resident and starts
  * the requested one, then re-points the gateway's `local` provider at it.
  * `gatewayRefreshed` is `false` when the swap succeeded but the follow-up
- * gateway refresh failed — the engine is active, but routing may be stale until
+ * gateway refresh failed, the engine is active, but routing may be stale until
  * the gateway recovers. `unchanged` is `true` when the requested engine was
  * already resident (a no-op swap).
  */

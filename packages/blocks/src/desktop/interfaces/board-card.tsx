@@ -33,7 +33,7 @@ function failureLabel(thread: InterfaceThread): string {
 }
 
 /**
- * Participants as overlapping faces only — the names are announced, not
+ * Participants as overlapping faces only, the names are announced, not
  * printed, the way a tracker shows assignees on a card.
  */
 function CardFaces({ agents }: { agents: InterfaceAgent[] }) {

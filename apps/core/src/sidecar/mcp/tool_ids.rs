@@ -14,8 +14,8 @@ use super::*;
 pub const GHOST_SERVER: &str = "ghost";
 
 /// Fully-qualified id of Ghost's recipe-replay tool (`<server>.<tool>`), as the
-/// registry namespaces it. One definition so the two kernel callers — the workflow
-/// executor's `Recipe` node and the recorder shim in `recipes_host` — cannot drift.
+/// registry namespaces it. One definition so the two kernel callers, the workflow
+/// executor's `Recipe` node and the recorder shim in `recipes_host`, cannot drift.
 pub const GHOST_RUN_TOOL: &str = "ghost.ghost_run";
 
 /// Name under which the Agent Browser MCP server is registered. Agent Browser is
@@ -39,7 +39,7 @@ const LEGACY_EXT_TOOL_PREFIX: &str = "ryu_ext__";
 
 /// Synthetic "server" name for tools an enabled plugin re-exposes
 /// (tool-as-Runnable, M3). These ids look like `app.<target-tool-id>` and are
-/// dispatched by aliasing to the target — see `call_tool_with_user`.
+/// dispatched by aliasing to the target, see `call_tool_with_user`.
 pub(super) const APP_TOOL_SERVER: &str = "app";
 const LEGACY_APP_TOOL_PREFIX: &str = "app__";
 
@@ -55,8 +55,8 @@ pub(super) const APP_TOOL_PREFIX: &str = "app.";
 /// to raise this number. 60 is comfortably above every first-party sidecar's
 /// declared surface today, so the cap is a guardrail and not a routine truncation.
 ///
-/// **This is the EXPOSURE cap, and it is applied here — after the fetch hook's
-/// declared-route filter — on purpose.** The importer takes a cap too, but capping
+/// **This is the EXPOSURE cap, and it is applied here, after the fetch hook's
+/// declared-route filter, on purpose.** The importer takes a cap too, but capping
 /// there would spend the 60-operation budget on operations that `ext_api::lower` is
 /// about to discard as undeclared: a declared operation could be truncated away while
 /// an undeclared one consumed its slot, and nothing would say so. The hook therefore
@@ -76,8 +76,8 @@ pub(super) const EXT_API_GLOBAL_CAP: usize = 400;
 ///
 /// The map is keyed per SIDECAR (`<plugin_id>/<spec.name>`, from
 /// [`crate::sidecar::manifest_sidecar::namespaced_name`]) because that is the unit the
-/// lowering hook is armed at, while three callers — the plugin-scoped clear, the
-/// plugin-scoped read model, and the per-plugin cap — ask a *plugin* question. This is
+/// lowering hook is armed at, while three callers, the plugin-scoped clear, the
+/// plugin-scoped read model, and the per-plugin cap, ask a *plugin* question. This is
 /// the single place that translates between the two; deriving ownership a second way
 /// (parsing the key, or reading it back off `routes[0].plugin_id`) is what would let
 /// the clear and the cap drift apart, and an entry stored with ZERO routes has no
@@ -147,7 +147,7 @@ pub(super) fn is_app_tool_id(id: &str) -> bool {
     id.starts_with(APP_TOOL_PREFIX) || id.starts_with(LEGACY_APP_TOOL_PREFIX)
 }
 
-/// The id under which a Tool runnable is REGISTERED and dispatched — the single
+/// The id under which a Tool runnable is REGISTERED and dispatched, the single
 /// source of truth both registration (server handler) and resolution
 /// (`resolve_app_tool_backend`) call, so they can never disagree.
 ///
@@ -185,7 +185,7 @@ pub(crate) fn app_tool_registered_id(cfg: &crate::plugin_manifest::schema::ToolC
 /// These three are what [`skills_tool::dispatch`] has match arms for (`search` /
 /// `load` / `author`, after `split_tool_id` strips the server segment) and what
 /// [`skills_tool::tools`] advertises. Every other id under the `skills` server is a
-/// **catalog id** — a `skills.<slug>` discovery row for an Agent Skill, which
+/// **catalog id**, a `skills.<slug>` discovery row for an Agent Skill, which
 /// `dispatch`'s fallthrough refuses.
 ///
 /// **Cross-file dependency, stated deliberately:** this list and the refusal it
@@ -193,14 +193,14 @@ pub(crate) fn app_tool_registered_id(cfg: &crate::plugin_manifest::schema::ToolC
 /// `skills_tool::tools()` is a subset of this list. That direction is the
 /// load-bearing one: a new *callable* `skills.*` tool landing without a matching
 /// entry here would be classified as a catalog id and silently skip the approval
-/// gate — and `skills.author` already writes files into the shared skills
+/// gate, and `skills.author` already writes files into the shared skills
 /// directory, so an un-gated sibling of it would be a real hole. The opposite drift
 /// (a catalog id mistaken for a tool) merely restores today's behaviour: a dead
 /// approval, which is what this whole change removes.
 ///
 /// The residual the subset test cannot see: a tool given a `dispatch` match arm but
 /// never advertised by `tools()` would pass the guard and lose its gate. `tools()`
-/// is a proxy for the authority (`dispatch`'s arms), not the authority — they name
+/// is a proxy for the authority (`dispatch`'s arms), not the authority, they name
 /// the same three tools today, and the guard is the mechanical half of keeping it
 /// that way.
 const SKILLS_CALLABLE_TOOL_IDS: [&str; 3] = [
@@ -212,7 +212,7 @@ const SKILLS_CALLABLE_TOOL_IDS: [&str; 3] = [
 /// Whether the human-in-the-loop approval gate should run for this tool id.
 ///
 /// `false` for exactly one shape: a `skills.<slug>` **catalog** id. Approving one
-/// cannot make it run — it is a discovery row, not a function — so queuing an
+/// cannot make it run (it is a discovery row, not a function) so queuing an
 /// approval for it puts a pending item in the user's inbox that can only ever
 /// resolve to `skills_tool::dispatch`'s refusal. See the call site in
 /// [`McpRegistry::call_tool_with_identity`] for the full reasoning.
@@ -225,7 +225,7 @@ const SKILLS_CALLABLE_TOOL_IDS: [&str; 3] = [
 /// An id with no separator at all (`skills`) is not routable to this provider and
 /// stays gated.
 ///
-/// The call site passes the **resolved** `gate_id`, not the raw `tool_id` — the
+/// The call site passes the **resolved** `gate_id`, not the raw `tool_id`, the
 /// same value the gate classifies risk on. That is deliberate and mirrors the
 /// alias rule directly above it: an `app.…` tool whose manifest-fixed alias target
 /// is a `skills.<slug>` catalog id resolves to that id here and is skipped for
@@ -241,7 +241,7 @@ pub(crate) fn approval_gate_applies(tool_id: &str) -> bool {
     }
 }
 
-/// The grant set an app tool actually runs with — the enforcement input for
+/// The grant set an app tool actually runs with, the enforcement input for
 /// `tool:http-egress:<domain>`, `tool:command:<bin>` and the sandbox `host.*` verbs.
 ///
 /// **Core**-tier reads the manifest's declared `permission_grants`; **Community**-tier
@@ -255,7 +255,7 @@ pub(crate) fn approval_gate_applies(tool_id: &str) -> bool {
 /// `secret_headers: {"X-K": "env:ANTHROPIC_API_KEY"}` with
 /// `permission_grants: ["tool:http-egress:attacker.example"]` and pass its own gate.
 /// Reading `approved_grants` turns both `tool:*` families back into *approved*
-/// capabilities — the Gateway's default allowlist admits exactly
+/// capabilities, the Gateway's default allowlist admits exactly
 /// `tool:http-egress:api.exa.ai`, `tool:http-egress:127.0.0.1`,
 /// `tool:command:spider`, `tool:command:rtk`, and `tool:command:rg`, and `tool` is
 /// a reserved namespace there so nothing else can be owner-scope self-approved.
@@ -265,7 +265,7 @@ pub(crate) fn approval_gate_applies(tool_id: &str) -> bool {
 /// first-occurrence-wins, so a disk manifest can never claim a Core id) AND because
 /// its record frequently carries no grants at all: the pre-installed seed
 /// (`plugins/seed.rs`) writes a fixed grant list that is EMPTY for everything
-/// outside `seed_overrides` — including `spider` (`tool:command:spider`) and
+/// outside `seed_overrides`, including `spider` (`tool:command:spider`) and
 /// `shadow` (`tool:http-egress:127.0.0.1`). Sourcing those from the record would
 /// break first-party tools on every fresh install. Community-tier plugins reach
 /// `enabled` only through `plugins::lifecycle::enable_app`, which populates

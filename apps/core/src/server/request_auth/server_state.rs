@@ -12,7 +12,7 @@ pub struct WorktreeRun {
     /// refreshes this. It is the answer only once the worktree is gone (applied
     /// or cleaned up), when there is nothing left to read.
     pub diff: worktree::WorktreeDiff,
-    /// Live worktree guard — `Some` until apply is called, then `None`.
+    /// Live worktree guard: `Some` until apply is called, then `None`.
     pub guard: Option<worktree::WorktreeGuard>,
     /// When `diff` was computed. Bounds how often a client can make the node
     /// shell out for a fresh one (see `WORKTREE_DIFF_MAX_AGE`).
@@ -107,7 +107,7 @@ pub struct ServerState {
     /// or credentials; separate from the preference event stream.
     pub subscription_costs: Option<subscription_costs::SubscriptionCostStore>,
     /// Local support-access audit log (#546, P5). The append-only, user-held
-    /// record of every access to the local diagnostic channel — actor stamped on
+    /// record of every access to the local diagnostic channel, actor stamped on
     /// each row. Backed by `~/.ryu/support-access-audit.db`. Read by
     /// `GET /api/support-access/audit`; written on every diagnostic read/refusal.
     pub support_audit: crate::support_access::SupportAccessStore,
@@ -214,7 +214,7 @@ pub(crate) fn host_is_non_loopback(bind: &str) -> bool {
         other => other
             .parse::<std::net::IpAddr>()
             .map(|ip| !ip.is_loopback())
-            // A hostname we can't parse — assume reachable (fail-closed).
+            // A hostname we can't parse, assume reachable (fail-closed).
             .unwrap_or(true),
     }
 }

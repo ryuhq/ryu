@@ -17,7 +17,6 @@ export const DESKTOP_ONBOARDING_PHASES = [
 	"choose",
 	"connect",
 	"installing",
-	"agents",
 	"migrate",
 	"skills",
 	"node-setup",
@@ -62,12 +61,29 @@ const NON_RESUMABLE_PHASES = new Set<DesktopOnboardingPhase>([
 /** Legacy marker used by releases before node onboarding was introduced. */
 const LEGACY_DESKTOP_ONBOARDING_COMPLETE_KEY = "ryu_onboarding_complete";
 
-function migrateStoredPhase(stored: string | null): string | null {
+/**
+ * The step a checkpoint written by an older build resumes at. "agents" was the
+ * "Add your agents" picker, which onboarding no longer has: a setup stored on
+ * it resumes at "migrate", the step a fresh setup reaches once agent detection
+ * ends, and goes on through the first project to the node defaults from there.
+ * "organization" resumes at "local-default", whose Continue reloads the list.
+ */
+export function migrateStoredPhase(stored: string | null): string | null {
 	if (stored === "welcome") {
 		return "guidance";
 	}
 	if (stored === "starting") {
 		return "intro";
+	}
+	if (stored === "agents") {
+		return "migrate";
+	}
+	// The organization picker only has rows while the step that listed them
+	// is still mounted: a reload (sign-in return, org switch, restart) brought
+	// it back empty with Continue disabled. Resume one step earlier, whose
+	// Continue lists the organizations again and skips the picker for one.
+	if (stored === "organization") {
+		return "local-default";
 	}
 	return stored;
 }
@@ -81,8 +97,10 @@ export function phaseAfterIntro(tauriReady: boolean): DesktopOnboardingPhase {
 export function getDesktopOnboardingPhase(): DesktopOnboardingPhase | null {
 	try {
 		const storedPhase = localStorage.getItem(DESKTOP_ONBOARDING_PHASE_KEY);
-		// The former welcome step is now the guided setup summary, and the former
-		// auto-advancing "starting" step is now the welcome intro.
+		// The former welcome step is now the guided setup summary, the former
+		// auto-advancing "starting" step is now the welcome intro, and the removed
+		// agent picker resumes at the migrate step, and the organization picker
+		// resumes at the step that loads its list.
 		const phase = migrateStoredPhase(storedPhase);
 		const parsed = desktopOnboardingPhaseSchema.safeParse(phase);
 		if (parsed.success && !NON_RESUMABLE_PHASES.has(parsed.data)) {

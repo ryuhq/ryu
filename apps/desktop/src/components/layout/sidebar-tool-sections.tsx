@@ -29,7 +29,7 @@ import {
 	usePaged,
 } from "./sidebar-sort-paging.ts";
 
-/** MCP servers list in the sidebar — the servers registered on this node. Rows
+/** MCP servers list in the sidebar, the servers registered on this node. Rows
  *  and the "+" open the Tools page, where MCP servers are managed. Keyed by
  *  `name` (McpServer has no id). Hidden by default. */
 export function McpSection({

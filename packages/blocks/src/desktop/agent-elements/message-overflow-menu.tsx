@@ -44,7 +44,7 @@ function MemoryCitationsMenuItem({
 					<DropdownMenuItem closeOnClick={false} onClick={() => setOpen(true)}>
 						<HugeiconsIcon
 							aria-hidden="true"
-							className="size-3.5"
+							className="size-4"
 							icon={BookOpen02Icon}
 						/>
 						{action.label}
@@ -134,7 +134,7 @@ export function MessageOverflowMenu({
 					>
 						<HugeiconsIcon
 							aria-hidden="true"
-							className="size-3.5"
+							className="size-4"
 							icon={MoreHorizontalIcon}
 						/>
 					</Button>
@@ -147,11 +147,7 @@ export function MessageOverflowMenu({
 			>
 				{onEdit ? (
 					<DropdownMenuItem onClick={onEdit}>
-						<Icon
-							aria-hidden="true"
-							className="size-3.5"
-							icon="lucide:pencil"
-						/>
+						<Icon aria-hidden="true" className="size-4" icon="lucide:pencil" />
 						Edit message
 					</DropdownMenuItem>
 				) : null}
@@ -159,7 +155,7 @@ export function MessageOverflowMenu({
 					<DropdownMenuItem onClick={onRegenerate}>
 						<Icon
 							aria-hidden="true"
-							className="size-3.5"
+							className="size-4"
 							icon="lucide:refresh-cw"
 						/>
 						Regenerate reply
@@ -169,7 +165,7 @@ export function MessageOverflowMenu({
 					<DropdownMenuItem onClick={onBranch}>
 						<Icon
 							aria-hidden="true"
-							className="size-3.5"
+							className="size-4"
 							icon="lucide:git-branch"
 						/>
 						Fork chat from here
@@ -177,11 +173,7 @@ export function MessageOverflowMenu({
 				) : null}
 				{onRewind ? (
 					<DropdownMenuItem onClick={onRewind}>
-						<Icon
-							aria-hidden="true"
-							className="size-3.5"
-							icon="lucide:history"
-						/>
+						<Icon aria-hidden="true" className="size-4" icon="lucide:history" />
 						Rewind to here
 					</DropdownMenuItem>
 				) : null}
@@ -189,7 +181,7 @@ export function MessageOverflowMenu({
 					<DropdownMenuItem disabled={speaking} onClick={() => void speak()}>
 						<Icon
 							aria-hidden="true"
-							className="size-3.5"
+							className="size-4"
 							icon="lucide:volume-2"
 						/>
 						{speaking ? "Speaking…" : "Speak reply"}
@@ -224,7 +216,7 @@ export function MessageOverflowMenu({
 											{state.icon || state.active_icon ? (
 												<Icon
 													aria-hidden="true"
-													className="size-3.5"
+													className="size-4"
 													icon={
 														active
 															? (state.active_icon ?? state.icon ?? "")
@@ -254,7 +246,7 @@ export function MessageOverflowMenu({
 							{action.icon ? (
 								<Icon
 									aria-hidden="true"
-									className="size-3.5"
+									className="size-4"
 									icon={action.icon}
 								/>
 							) : null}

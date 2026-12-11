@@ -9,8 +9,8 @@ import { z } from "zod";
 //     CSS-blurred shape. Works everywhere; keeps the fluid split-morph. This is
 //     a tinted glass look, not a true desktop blur (CSS `backdrop-filter` cannot
 //     reach the desktop behind a transparent Electron window).
-//   - `acrylic`: a native OS material — Windows 11 acrylic (`backgroundMaterial`)
-//     or macOS vibrancy (`vibrancy`) — that truly blurs the desktop. Its window
+//   - `acrylic`: a native OS material, Windows 11 acrylic (`backgroundMaterial`)
+//     or macOS vibrancy (`vibrancy`), that truly blurs the desktop. Its window
 //     tracks the visible Island footprint so the backdrop stays with the surface.
 //   - `mica`: the Windows 11 Mica/Acrylic material through `mica-electron`,
 //     falling back to the built-in Acrylic material on other systems.
@@ -52,7 +52,7 @@ export interface IslandAppearance {
 }
 
 /**
- * Default appearance: `acrylic` — a content-tracked transparent window with native
+ * Default appearance: `acrylic`: a content-tracked transparent window with native
  * OS material, so the desktop behind the Island is visibly blurred. Translucent
  * remains selectable in desktop Settings → Appearance for the floating split
  * shape; its CSS backdrop filter cannot reach other desktop windows.

@@ -1,14 +1,14 @@
 // Real-browser spec for the chat date-grouping story (`e2e/harness/
 // chat-date-groups-story.{html,tsx}`), which mounts the REAL transcript over a
-// three-day history dated with `createdAt` — ChatPage's actual shape.
+// three-day history dated with `createdAt`, ChatPage's actual shape.
 //
 // The contract under test:
 //   • one centred separator per day run, labelled Today / Yesterday / weekday;
 //   • the floating chip names the day you are currently reading and swaps as
-//     you scroll past a boundary — but it only appears once that day's own
+//     you scroll past a boundary, but it only appears once that day's own
 //     inline separator has scrolled out of view, and it stays hidden while the
 //     reader rests at the live edge;
-//   • the chip and the pinned-user-message bar never overlap while both show —
+//   • the chip and the pinned-user-message bar never overlap while both show,
 //     that is what `sticky top-9` on the bar buys, and it is a rect question;
 //   • with the pin toggle OFF the chip does not move (its lane is reserved
 //     unconditionally);
@@ -17,9 +17,9 @@
 //     React #185 happened the first time; a second scroll-driven element that
 //     entered flow would bring it straight back.
 //
-// Everything above needs a real layout — separators are `content-visibility`
+// Everything above needs a real layout, separators are `content-visibility`
 // neighbours, the chip is absolutely positioned, and `currentAnchorId` only
-// is driven by an IntersectionObserver on the separators — so this is a
+// is driven by an IntersectionObserver on the separators, so this is a
 // browser spec rather than a render test.
 //
 // Deliberately NOT covered here: the grouping RULES (undated turns, midnight,

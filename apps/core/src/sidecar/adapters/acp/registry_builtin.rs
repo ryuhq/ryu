@@ -90,7 +90,7 @@ pub(super) fn cdn_registry_entries() -> Vec<AcpAgentEntry> {
                             .map(|p| p.spawn_cmd)
                     })
                     .unwrap_or_else(|| {
-                        npx_cmd("npx -y @agentclientprotocol/claude-agent-acp@latest")
+                        npx_cmd(&pinned_npx("@agentclientprotocol/claude-agent-acp"))
                     }),
             },
             recommended: false,
@@ -135,7 +135,7 @@ pub(super) fn cdn_registry_entries() -> Vec<AcpAgentEntry> {
                             .map(|p| p.spawn_cmd)
                     })
                     .unwrap_or_else(|| {
-                        npx_cmd("npx -y -- @google/gemini-cli@latest --experimental-acp")
+                        npx_cmd(&format!("{} --acp", pinned_npx("@google/gemini-cli")))
                     }),
             },
             recommended: false,

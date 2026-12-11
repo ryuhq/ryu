@@ -138,12 +138,22 @@ html {
 	font-size: var(--text-comfortable);
 }
 
-@utility type-miniature {
-	font-size: var(--text-miniature);
+/* Illustration-only sizes for scaled-down mockups; see --text-mock-* in
+   theme-utilities.css. App UI uses type-caption (11px) as its floor. */
+@utility type-mock-6 {
+	font-size: var(--text-mock-6);
 }
 
-@utility type-diagram {
-	font-size: var(--text-diagram);
+@utility type-mock-7 {
+	font-size: var(--text-mock-7);
+}
+
+@utility type-mock-8 {
+	font-size: var(--text-mock-8);
+}
+
+@utility type-mock-9 {
+	font-size: var(--text-mock-9);
 }
 
 @utility rounded-inherit {

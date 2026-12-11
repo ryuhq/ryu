@@ -46,7 +46,7 @@ export interface CatalogChannel {
 /** Registry detail for a browse-only integration descriptor. */
 export interface PluginCatalogDetail {
 	accentColor?: string | null;
-	/** The manifest's API surface — what installing this adds. Absent when the
+	/** The manifest's API surface, what installing this adds. Absent when the
 	 *  source could not read a manifest. */
 	apiSurface?: CatalogApiSurface | null;
 	/** True when the source repository is archived (it will not receive fixes). */
@@ -73,7 +73,7 @@ export interface PluginCatalogDetail {
 	disabled?: boolean;
 	/** Provenance of a community listing: which GitHub topic surfaced it, and the
 	 *  repository it came from. camelCase because it rides on the DETAIL payload
-	 *  (the card is snake_case — see the casing note on `CatalogEntry`). */
+	 *  (the card is snake_case, see the casing note on `CatalogEntry`). */
 	discoveredFrom?: { repositoryUrl?: string | null; topic: string } | null;
 	domain?: string | null;
 	/** Total downloads across all published release assets. */
@@ -81,7 +81,7 @@ export interface PluginCatalogDetail {
 	/** Minimum Ryu version this plugin declares. */
 	engines?: { ryu?: string | null } | null;
 	/** Why enrichment fell short (e.g. no manifest at the repository root). Drives
-	 *  the health scan's "reads cleanly" check — surfaced, never swallowed. */
+	 *  the health scan's "reads cleanly" check, surfaced, never swallowed. */
 	enrichmentError?: string | null;
 	examplePrompts?: string[];
 	/** Existing host capabilities and shell slots this listing extends. */
@@ -111,17 +111,17 @@ export interface PluginCatalogDetail {
 	openIssues?: number | null;
 	/** The PUBLISHING ORGANIZATION's identity is verified. camelCase because it
 	 *  rides on the DETAIL payload (the card spells it
-	 *  `org_verified`/`org_verified_tier` — see the casing note on
+	 *  `org_verified`/`org_verified_tier`, see the casing note on
 	 *  `discoveredFrom`).
 	 *
 	 *  Same three-axis warning as on the card: this is neither `reviewed` (did Ryu
 	 *  vet this listing's CODE) nor the web marketplace's `verification` (did the
-	 *  manifest SIGNATURE verify — install trust, and the field that already owns
+	 *  manifest SIGNATURE verify, install trust, and the field that already owns
 	 *  the bare word `verified` on that wire). This one is only "do we know who the
 	 *  publisher is". Server-derived, never self-asserted. */
 	orgVerified?: boolean;
 	/** The publishing org's verification tier ("official" | "partner" |
-	 *  "community"). Plain string on purpose — an unknown tier renders the badge
+	 *  "community"). Plain string on purpose, an unknown tier renders the badge
 	 *  unqualified rather than dropping it. */
 	orgVerifiedTier?: string | null;
 	/** Who listed this. `"community"` = automatic discovery, nobody vetted it. */
@@ -151,7 +151,7 @@ export interface PluginCatalogDetail {
 	screenshots?: string[];
 	stars?: number | null;
 	/** Host surfaces this plugin declares support for (desktop, island, mobile, …).
-	 *  Empty/absent means it is offered everywhere — never read it as "nowhere".
+	 *  Empty/absent means it is offered everywhere, never read it as "nowhere".
 	 *
 	 *  Typed as plain `string[]`, deliberately: a manifest written against a newer
 	 *  Ryu may name a surface this build has never heard of, and the catalog must
@@ -203,7 +203,7 @@ export interface AppsCatalogState {
 	 *  act on the current selection.
 	 *
 	 *  `options.channel` installs from a prerelease train instead of the stable
-	 *  release, and the node PERSISTS that choice — the listing keeps following the
+	 *  release, and the node PERSISTS that choice, the listing keeps following the
 	 *  train on later updates rather than being pulled back to stable. */
 	install: (
 		id?: string,
@@ -237,7 +237,7 @@ export interface AppsCatalogState {
 	 *  A distinct verb from `install` on purpose: switching is an update of
 	 *  something already present, and it can move the install BACKWARDS (every
 	 *  prerelease sorts below its stable release), which an install path has no
-	 *  business doing silently. Optional — a host with no update seam omits it and
+	 *  business doing silently. Optional, a host with no update seam omits it and
 	 *  the switch control never renders. */
 	switchChannel?: (id: string, channel: string | null) => Promise<void>;
 }

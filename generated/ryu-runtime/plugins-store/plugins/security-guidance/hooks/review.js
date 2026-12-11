@@ -5,7 +5,7 @@
 // This file is a FRAGMENT, not an ES module: Core splices it into an async IIFE
 // (apps/core/src/plugin_host/hook_program.rs `build_hook_program`) and it `return`s a hook
 // directive. That is why a top-level `return` is correct here, and why
-// plugins-store/*/*/hooks is excluded from Biome — a module parser rejects it.
+// plugins-store/*/*/hooks is excluded from Biome, a module parser rejects it.
 
 // `host.t` renders a sentence in the user's language through Core's catalog; a
 // host without it (an older Core, a test stub) gets the English source back.
@@ -34,7 +34,7 @@ if (
 }
 const code = lastAssistant.content;
 
-// Layer 1 — regex pattern warnings. Ported from the security-guidance
+// Layer 1: regex pattern warnings. Ported from the security-guidance
 // patterns.py rule set. File-path gating is dropped (a turn hook sees the
 // assistant text, not file paths), so the high-signal, API-specific rules are
 // kept and the bare eval(/exec( rules that rely on path context are omitted.
@@ -136,7 +136,7 @@ for (const r of RULES) {
 	}
 }
 
-// Layer 2 — LLM diff review over the code the assistant just produced. Routes
+// Layer 2: LLM diff review over the code the assistant just produced. Routes
 // through the Gateway via host.sideModel; the model is resolved swappably from
 // the `security-review-model` preference (never hardcoded).
 //

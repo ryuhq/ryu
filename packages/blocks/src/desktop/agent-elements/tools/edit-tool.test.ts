@@ -39,7 +39,7 @@ describe("diffLines", () => {
 	});
 
 	it("an empty old text is all additions; empty new text all removals", () => {
-		// `"".split("\n")` is `[""]` — one empty line — so a one-sided empty
+		// `"".split("\n")` is `[""]` (one empty line) so a one-sided empty
 		// diff emits that phantom line as a removed row (old side) or an added
 		// row (new side) plus the real rows. The callers guard against both
 		// being empty before reaching here; this pins the one-sided shape.

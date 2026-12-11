@@ -21,7 +21,7 @@ import {
 
 // ── Sidecar control (system apps: Ghost, Shadow) ──────────────────────────────
 
-/** `GET /api/sidecar/status` — fetch running state for all sidecars as a map.
+/** `GET /api/sidecar/status`: fetch running state for all sidecars as a map.
  *  Used by SystemAppCard to poll whether a built-in sidecar is running. */
 export async function fetchSidecarStatus(
 	target: ApiTarget
@@ -44,7 +44,7 @@ export async function fetchSidecarStatus(
 	return map;
 }
 
-/** `POST /api/setup/:name/install` — download and install a sidecar binary.
+/** `POST /api/setup/:name/install`: download and install a sidecar binary.
  *  Used for built-in system apps before they can be started. */
 export async function installSidecar(
 	target: ApiTarget,
@@ -137,7 +137,7 @@ export function previewSidecarUninstall(
 	);
 }
 
-/** `POST /api/sidecar/:name/start` — start a sidecar process. */
+/** `POST /api/sidecar/:name/start`: start a sidecar process. */
 export async function startSidecar(
 	target: ApiTarget,
 	name: string
@@ -154,7 +154,7 @@ export async function startSidecar(
 	}
 }
 
-/** `POST /api/sidecar/:name/stop` — stop a sidecar process. */
+/** `POST /api/sidecar/:name/stop`: stop a sidecar process. */
 export async function stopSidecar(
 	target: ApiTarget,
 	name: string

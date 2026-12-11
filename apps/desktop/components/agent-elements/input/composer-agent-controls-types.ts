@@ -1,4 +1,5 @@
 import type { ComposerModelSection } from "@ryu/blocks/composer/composer-acp-sections.ts";
+import type { FullAccessPick } from "@ryu/blocks/composer/composer-approval-sections.ts";
 import type { ReactNode } from "react";
 import type { ComposerSettingsSection } from "@/components/agent-elements/input/composer-settings-menu.tsx";
 import type { InputBarInfoBar } from "@/components/agent-elements/input-bar.tsx";
@@ -8,8 +9,8 @@ import type { AgentSummary } from "@/src/lib/api/agents.ts";
 import type { Team } from "@/src/lib/api/teams.ts";
 import type { BrowserSurface } from "@/src/lib/extension-host.ts";
 
-// `ComposerModelSection` — the caller-supplied override for the Model section
-// (the ACP-models / config-option / engine-catalog chain) — is owned by
+// `ComposerModelSection`: the caller-supplied override for the Model section
+// (the ACP-models / config-option / engine-catalog chain), is owned by
 // `@ryu/blocks/composer/composer-acp-sections`, alongside the derivation that
 // produces it, so desktop and the island cannot drift apart on its shape.
 
@@ -23,7 +24,7 @@ export interface ComposerAgentControlsConfig {
 	 * empty thread, the launchpad). Only affects the threshold-fallback notice:
 	 * a rule that swaps the whole agent applies at a conversation start only,
 	 * because an ACP agent owns its own session state. Defaults to false, the
-	 * conservative read — the notice then says "new conversations will start on
+	 * conservative read, the notice then says "new conversations will start on
 	 * X" instead of promising a switch to this thread.
 	 */
 	atConversationStart?: boolean;
@@ -43,13 +44,21 @@ export interface ComposerAgentControlsConfig {
 	 */
 	compactTrigger?: boolean;
 	/**
-	 * Extra `ComposerSettingsMenu` sections appended after Agent + Model — e.g.
-	 * ChatPage's Approval (permission mode) and any agent-advertised config
-	 * options. Empty sections are auto-hidden by the menu.
+	 * Extra `ComposerSettingsMenu` sections appended after Agent + Model, e.g.
+	 * the agent-advertised config options (reasoning effort, plan mode) and an
+	 * app's own selects. Empty sections are auto-hidden by the menu. The access
+	 * choice (permission mode, approval-like options) is NOT among them: it is
+	 * set in the agent editor's Permissions tab.
 	 */
 	extraSections?: ComposerSettingsSection[];
 	/** Keep the model control visible on setup surfaces at every interface level. */
 	forceModelPicker?: boolean;
+	/**
+	 * The active agent's current access choice when it skips permission prompts
+	 * (`useComposerAcpSections().fullAccessPick`). The bar then shows a read-only
+	 * "Full access" label, at the level where a turn sends the choice (Code).
+	 */
+	fullAccessPick?: FullAccessPick | null;
 	/** Hide all target/model/provider controls for the managed Bot product. */
 	managedProduct?: boolean;
 	/** Currently selected model id (used when `modelSection` is omitted). */
@@ -64,6 +73,8 @@ export interface ComposerAgentControlsConfig {
 	onCreateAgent?: () => void;
 	/** Persist a model pick for the active agent (used when `modelSection` omitted). */
 	onModelChange: (modelId: string) => void;
+	/** Open an agent's Permissions tab (the "Full access" label's action). */
+	onOpenAgentPermissions?: (agentId: string) => void;
 	/** Observe provider/model picks without replacing the normal provider action. */
 	onProviderModelSelection?: (selection: {
 		modelId: string | null;
@@ -97,17 +108,18 @@ export interface ComposerAgentControlsConfig {
  *
  *   [ Agent · Model · … settings ]  [ capability badges ]
  *
- * `leftActions` merges the agent/model/approval pickers into a single
+ * `leftActions` merges the agent/model/tuning pickers into a single
  * `ComposerSettingsMenu` (Codex-style: one trigger, sections inside), followed by
- * the read-only `CapabilityBadges`, derived from `agentId`, so every surface
- * that names an agent gets them for free.
+ * the read-only "Full access" label when the agent's access choice skips
+ * permission prompts, and the read-only `CapabilityBadges`, derived from
+ * `agentId`, so every surface that names an agent gets them for free.
  * `rightActions` is `null`: model selection lives in the settings menu.
  */
 export interface ComposerAgentControls {
 	/**
 	 * The threshold-fallback notice for the turn about to be sent, ready to spread
-	 * into `InputBar`'s `infoBar` prop — "Ryu credit is at $3.10 (under your $5.00
-	 * rule) — running this turn on gpt-5-mini."
+	 * into `InputBar`'s `infoBar` prop, "Ryu credit is at $3.10 (under your $5.00
+	 * rule), running this turn on gpt-5-mini."
 	 *
 	 * It lives HERE, next to the agent/model pickers, for the same reason the
 	 * badges do: every composer surface derives it from this one hook, so
@@ -133,9 +145,9 @@ export interface ComposerAgentControls {
 	renderBody: (close: () => void) => ReactNode;
 	rightActions: ReactNode;
 	/**
-	 * The composed Agent · Model · Approval/Thinking sections, exposed so the
-	 * trigger summary (`Ryu · Sonnet · Plan`) stays glanceable on a surface with
-	 * its own trigger. The body itself now comes from `renderBody`.
+	 * The composed Agent · Model · Thinking sections, exposed so the trigger
+	 * summary (`Ryu · Sonnet · High`) stays glanceable on a surface with its own
+	 * trigger. The body itself now comes from `renderBody`.
 	 *
 	 * Personality profiles are assigned on the agent editor, so the composer only
 	 * summarizes the target and its runtime controls.

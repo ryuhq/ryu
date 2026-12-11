@@ -5,7 +5,7 @@ import {
 // packages/core-client/src/inference.test.ts
 //
 // Tests for the launch-config transport (`isLocalEngine` lives in
-// pure-helpers.test). `getModelLaunchConfig` must FAIL OPEN — an unsaved config
+// pure-helpers.test). `getModelLaunchConfig` must FAIL OPEN, an unsaved config
 // (`launch_config: null`) and an unreachable endpoint (throw) both degrade to an
 // empty object so the editor still renders. `saveModelLaunchConfig` PUTs the
 // config and URL-encodes the model id (ids can contain slashes, e.g.

@@ -6,7 +6,7 @@ import { stepUpConfirmSentence } from "./copy.ts";
  * asked for a code: the website, the desktop app and the mobile app. The CLI
  * speaks the same three endpoints from Rust.
  *
- * Framework-free — no React, no env package, no
+ * Framework-free: no React, no env package, no
  * fetch wrapper. Each app differs only in where the API lives and how it proves
  * who it is (a cookie in the browser, a bearer token everywhere else), so those
  * are the two things it takes, and everything else is identical by construction
@@ -127,7 +127,7 @@ export function isStepUpBlocking(scope: StepUpScope): boolean {
 }
 
 export interface StepUpClientOptions {
-	/** API origin, no trailing slash — e.g. `https://api.ryuhq.com`. */
+	/** API origin, no trailing slash, e.g. `https://api.ryuhq.com`. */
 	baseUrl: string;
 	/** Swap in a different fetch (tests, or a platform that lacks a global). */
 	fetch?: typeof fetch;
@@ -371,7 +371,7 @@ export function stepUpPromptLine(input: {
  * How many characters each factor's code has.
  *
  * A backup code is 11: Better Auth generates ten characters from `a-z 0-9 A-Z`
- * and prints them hyphenated as `xxxxx-xxxxx`. Both facts matter to the UI —
+ * and prints them hyphenated as `xxxxx-xxxxx`. Both facts matter to the UI,
  * mixed case and a literal hyphen mean a backup code CANNOT go through a slot
  * grid that normalizes to upper-case alphanumerics, so surfaces render it as a
  * plain field. The sign-in 2FA page has always done this; the step-up prompt

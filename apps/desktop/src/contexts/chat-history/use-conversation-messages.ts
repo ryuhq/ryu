@@ -46,7 +46,7 @@ export function useConversationMessages({
 				// 404 is an ANSWER, not a failure: the node is up and says this
 				// conversation is gone (deleted, or never persisted). That is the
 				// "does not exist" state, which correctly falls through to the
-				// new-chat surface — unlike an unreachable node, which must not.
+				// new-chat surface, unlike an unreachable node, which must not.
 				if (!ownsAuthority()) {
 					return { messages: [], status: "error" };
 				}

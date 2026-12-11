@@ -88,7 +88,7 @@ where
                 vec![]
             };
             // Governed chat tool loop (R1 / A2): enabled ONLY on this
-            // branch — chat egress is via the healthy gateway, so every
+            // branch, chat egress is via the healthy gateway, so every
             // tool dispatch is governed through `/v1/exec/tool` (D5). The
             // agent's allowlist (resolved once per turn by
             // `turn_tool_allowlist`) narrows which tools are offered.
@@ -164,7 +164,7 @@ where
             )
             .await;
         }
-        // Gateway is configured but unreachable — fall through to the
+        // Gateway is configured but unreachable, fall through to the
         // direct provider path so chat keeps working in degraded mode.
         tracing::warn!(
             gateway_url = %crate::sidecar::gateway::gateway_url(),
@@ -222,7 +222,7 @@ where
     });
     // Direct-to-provider (registry agent or degraded gateway-down mode):
     // no gateway to govern tool dispatch, so the chat tool loop is OFF
-    // (no ungoverned dispatch path — D5).
+    // (no ungoverned dispatch path, D5).
     // The plane owns the run trace from here and finishes it at turn end.
     handoff_run_trace(run_trace);
     route_openai_stream(

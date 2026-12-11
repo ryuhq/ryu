@@ -45,7 +45,7 @@ function authToken(): string | null {
 	try {
 		return getActiveToken();
 	} catch {
-		// No storage — treated as signed out.
+		// No storage: treated as signed out.
 		return null;
 	}
 }
@@ -177,7 +177,7 @@ export interface SubscriptionStatus {
 	 * Server-driven rollout flags. Declared here so the SSE path carries them:
 	 * `BillingStatusEvent.subscription` IS this payload, so a frame lands them
 	 * at `frame.subscription.features`. Without the field the push path would
-	 * silently type-drop it while the TTL path kept working — the hardest
+	 * silently type-drop it while the TTL path kept working, the hardest
 	 * version of this bug to notice.
 	 *
 	 * Required by the established HTTP view and validated against the same

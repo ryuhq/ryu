@@ -1,5 +1,5 @@
 // Library `map` renderer: plots source rows that carry a coordinate on a
-// MapLibre GL map (OpenFreeMap tiles, no API key — the same stack as the
+// MapLibre GL map (OpenFreeMap tiles, no API key, the same stack as the
 // dashboard MapWidget). Each marker is a labelled button that opens its row.
 // Loaded lazily from LibraryView so MapLibre stays out of the main bundle.
 
@@ -21,7 +21,7 @@ import {
 } from "@/src/lib/library-map.ts";
 import { ensureMaplibreWorker } from "@/src/lib/maplibre-worker.ts";
 
-/** Public OpenFreeMap style — vector tiles, no key required. */
+/** Public OpenFreeMap style: vector tiles, no key required. */
 const OPENFREEMAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 const MAX_FIT_ZOOM = 14;
 const FIT_PADDING_PX = 40;

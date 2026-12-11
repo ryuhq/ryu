@@ -3,7 +3,7 @@
 
 use super::*;
 
-/// `GET /api/plugins/:id/uninstall-data` — return the optional data this app
+/// `GET /api/plugins/:id/uninstall-data`: return the optional data this app
 /// currently owns. Counts are best-effort and never include secret values.
 #[utoipa::path(
     get,

@@ -18,7 +18,11 @@
 import type { ReactNode } from "react";
 import { useCurrentTabId } from "@/src/contexts/TabsContext.tsx";
 import type { ApiTarget } from "@/src/lib/api/client.ts";
-import type { CloudTaskSelection } from "@/src/lib/cloud-task-selection.ts";
+import {
+	type CloudTaskSelection,
+	LOCAL_CLOUD_SELECTION,
+	useCloudTaskSelections,
+} from "@/src/lib/cloud-task-selection.ts";
 import { CloudEnvironmentPicker } from "./CloudEnvironmentPicker.tsx";
 import { CloudTaskBackendChooser } from "./CloudTaskBackendChooser.tsx";
 import { CloudTaskPanel } from "./CloudTaskPanel.tsx";
@@ -135,6 +139,23 @@ export function WorkspaceBar({
 			{cloudSelection?.mode === "cloud" && cloudBlockReason ? (
 				<p className="text-muted-foreground text-xs" role="status">
 					{cloudBlockReason}
+					{!(cloudSelection.locked || cloudSelection.environmentId) &&
+					cloudScope ? (
+						<>
+							{" "}
+							<button
+								className="font-medium text-foreground underline-offset-2 hover:underline"
+								onClick={() =>
+									useCloudTaskSelections
+										.getState()
+										.setSelection(cloudScope, LOCAL_CLOUD_SELECTION)
+								}
+								type="button"
+							>
+								Run on this computer instead
+							</button>
+						</>
+					) : null}
 				</p>
 			) : null}
 		</div>

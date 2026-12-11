@@ -4,10 +4,10 @@
 // the vertical tab rows (sidebar Tabs section).
 //
 // Only tabs whose title is an entity the user can actually rename get the
-// editor: a CHAT tab (`conversationId` set — the title is the conversation's,
+// editor: a CHAT tab (`conversationId` set, the title is the conversation's,
 // and the commit writes it through `renameConversation`, the same path the
 // sidebar's inline rename uses) or a SPACE PAGE tab (a `/spaces/:id/{doc,db}/:id`
-// or `/spaces/:id/app/:pluginId/:id` route — the title is the document's). A tab
+// or `/spaces/:id/app/:pluginId/:id` route, the title is the document's). A tab
 // on a shell route (Settings, Library, the store) or a bare "/chat" with no
 // thread yet has a route-derived title, so renaming it would be nonsense and the
 // double-click does nothing.
@@ -67,7 +67,7 @@ export function spaceDocumentRef(path: string): SpaceDocumentRef | null {
 /**
  * Whether double-clicking this tab should open the inline rename editor.
  * The two renamable families are the ones whose strip title is an entity name
- * the user owns — a conversation, or a Space page document. Everything else is
+ * the user owns, a conversation, or a Space page document. Everything else is
  * route-derived ("Settings", "Library", the store) and has nothing to rename.
  */
 export function isRenamableTab(tab: Tab): boolean {
@@ -80,7 +80,7 @@ export function isRenamableTab(tab: Tab): boolean {
  * the sidebar's inline rename uses (optimistic local title + best-effort write,
  * which marks it user-chosen so auto-rename never overwrites it).
  *
- * A Space page tab is NOT handled here — its editor page persists through
+ * A Space page tab is NOT handled here, its editor page persists through
  * `useTabTitleSync`, so this stays a two-line pure commit.
  */
 export function commitTabRename(
@@ -240,7 +240,7 @@ export function resolveTabTitleSync({
  * title, and without this the next debounced body save would write the OLD title
  * back to the server (and the in-page header would stay stale). This surfaces
  * the strip's change into the editor and persists it through the editor's own
- * save path, so one write path — the page's — owns the document title.
+ * save path, so one write path (the page's) owns the document title.
  *
  * `ready` gates the sync until the document is actually loaded: before that the
  * title ref is empty and a save would flush a blank body over the real content.

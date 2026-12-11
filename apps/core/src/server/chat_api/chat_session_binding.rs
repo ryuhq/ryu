@@ -133,8 +133,8 @@ pub(in crate::server) async fn enforce_team_agents_runnable(
 /// Wrapper around [`route_single_turn_once`] rather than logic inside it: the
 /// retry has to re-resolve the whole per-turn binding (engine, persona, skills,
 /// MCP bridge, identity slots) for the agent it moves to, and re-entering at
-/// this level is what gets that for free. Doing it at the failure site — 500
-/// lines inside the ACP stream generator — would mean rebuilding all of it by
+/// this level is what gets that for free. Doing it at the failure site, 500
+/// lines inside the ACP stream generator, would mean rebuilding all of it by
 /// hand from a scope that does not have it.
 ///
 /// Inert unless the node opted in: [`RetryPolicy::enabled`] is false by default,
@@ -167,7 +167,7 @@ pub(in crate::server) async fn route_single_turn(
     }
 
     // Attempt 1. `route_single_turn_once` returns as soon as the stream is set
-    // up — the body is lazy — so its head (status + SSE headers) is available to
+    // up (the body is lazy) so its head (status + SSE headers) is available to
     // reuse for whichever attempt ends up answering. Reusing it also means an
     // early non-stream refusal is forwarded with its own head intact rather than
     // being wrapped in a fabricated one.
@@ -182,7 +182,7 @@ pub(in crate::server) async fn route_single_turn(
         let mut upstream = body.into_data_stream();
         // Frames are held back only until the first assistant content appears.
         // After that a retry is impossible anyway, so the buffer is flushed and
-        // everything passes straight through — the hold-back can never grow to
+        // everything passes straight through, the hold-back can never grow to
         // the size of an answer.
         let mut buffered: Vec<axum::body::Bytes> = Vec::new();
         let mut gate = reactive::FrameGate::default();
@@ -208,7 +208,7 @@ pub(in crate::server) async fn route_single_turn(
         }
 
         // Nothing was shown. Either the turn simply produced no content, or it
-        // failed early — which is exactly the shape a vendor cap arrives in.
+        // failed early, which is exactly the shape a vendor cap arrives in.
         let Some(failure) = watch.retryable() else {
             for frame in buffered {
                 yield Ok::<_, std::convert::Infallible>(frame);
@@ -267,7 +267,7 @@ pub(in crate::server) async fn route_single_turn(
             detail = %failure.detail,
             "reactive failover: retrying the turn on another plan"
         );
-        // Attempt 1's frames are dropped wholesale — they are the error triple
+        // Attempt 1's frames are dropped wholesale, they are the error triple
         // and its preamble, and the client is about to be given a real answer.
         drop(buffered);
         let note = axum::body::Bytes::from({
@@ -282,14 +282,14 @@ pub(in crate::server) async fn route_single_turn(
         retry.agent_id = Some(target);
         // `target_agent_id` WINS over `agent_id` when resolving the effective
         // agent for a turn (`route_chat_stream`), so leaving it set would send
-        // the retry straight back to the plan that just ran out — a failover
+        // the retry straight back to the plan that just ran out, a failover
         // that looks like it works and never moves anything.
         retry.target_agent_id = None;
         // The user turn is already persisted by attempt 1; appending it again
         // would duplicate it in the thread.
         retry.skip_user_append = true;
         // The per-turn model pin belonged to the agent that ran out. Clearing it
-        // lets the agent we moved to run on its own binding — carrying it over
+        // lets the agent we moved to run on its own binding, carrying it over
         // would ask a different vendor for a model it does not have.
         retry.acp_model = None;
 
@@ -298,7 +298,7 @@ pub(in crate::server) async fn route_single_turn(
         let second = route_single_turn_once(&state, retry, reactive::TurnWatch::off()).await;
         let mut retry_stream = second.into_body().into_data_stream();
         // The note rides immediately behind the retry's opening frame so it
-        // attaches to the message the retry is about to write — emitting it
+        // attaches to the message the retry is about to write, emitting it
         // first would leave a data part with no message to belong to.
         let mut note = Some(note);
         while let Some(chunk) = retry_stream.next().await {

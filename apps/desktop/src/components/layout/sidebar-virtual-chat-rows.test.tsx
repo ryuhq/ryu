@@ -27,11 +27,11 @@ const EMPTY_CONTRIBUTIONS = { context_menu_items: [] };
 mock.module("@/src/hooks/usePluginContributions.ts", () => ({
 	usePluginContributions: () => EMPTY_CONTRIBUTIONS,
 }));
-// Counts row body renders (the progress glyph renders exactly when its row does).
+// Counts row body renders (the title renders exactly when its row does).
 const rowRenders = new Map<string, number>();
-mock.module("./SidebarTodoProgress.tsx", () => ({
-	SidebarTodoProgress: ({ conversation }: { conversation: Conversation }) => {
-		rowRenders.set(conversation.id, (rowRenders.get(conversation.id) ?? 0) + 1);
+mock.module("./sidebar-chat-row-title.tsx", () => ({
+	ChatRowTitle: ({ conv }: { conv: Conversation }) => {
+		rowRenders.set(conv.id, (rowRenders.get(conv.id) ?? 0) + 1);
 		return null;
 	},
 }));

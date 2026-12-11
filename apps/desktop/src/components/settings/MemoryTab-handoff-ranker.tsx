@@ -112,8 +112,8 @@ export function ContextHandoffSection({ target }: { target: ApiTarget }) {
 }
 
 // ── Tool / skill search ranking ──────────────────────────────────────────────
-// `tools.active_ranker` picks how the unified tool catalog — and the skill
-// search that reuses it — orders results. It lives here rather than beside a
+// `tools.active_ranker` picks how the unified tool catalog, and the skill
+// search that reuses it, orders results. It lives here rather than beside a
 // catalog-source picker because the desktop has no tool-catalog source selector,
 // and this is the tab that already owns how skills reach the model.
 

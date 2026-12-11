@@ -53,7 +53,7 @@ export function AcpSessionsSection({ agentId }: { agentId: string }) {
 	}
 
 	// Strict `!== false`: only a Core that positively reported "no close" hides
-	// the button. `undefined` — an older Core with no `sessionCapabilities` key —
+	// the button. `undefined`, an older Core with no `sessionCapabilities` key,
 	// keeps today's behaviour rather than silently removing a working control.
 	const canDelete =
 		config?.agentCapabilities?.sessionCapabilities?.close !== false;

@@ -6,7 +6,7 @@ use super::*;
 /// The guard this pins used to read `dest.exists()`, i.e. only
 /// `skills_dir()/<slug>/SKILL.md`. A slug already taken by the legacy flat
 /// `<root>/<slug>.md` form therefore looked free, so an out-of-allowlist create
-/// succeeded — and since the directory form beats the flat one inside a root
+/// succeeded, and since the directory form beats the flat one inside a root
 /// (`scan_skill_dir_opts`), the agent's text became what every consumer loads for
 /// that id. Same shape as the production two-root case (an id owned by
 /// `~/.agents/skills`), which is not reachable here: `RYU_SKILLS_DIR` collapses
@@ -19,7 +19,7 @@ async fn out_of_allowlist_create_refuses_a_slug_taken_by_the_legacy_flat_layout(
     let env = author_env();
     let reg = SkillRegistry::empty();
 
-    // An existing skill in the flat layout — a real id, no `<slug>/SKILL.md`.
+    // An existing skill in the flat layout, a real id, no `<slug>/SKILL.md`.
     let flat = env.skills_dir.join("theirs.md");
     std::fs::write(&flat, "---\nname: Theirs\n---\ntheir procedure text").expect("seed flat");
 
@@ -52,7 +52,7 @@ async fn out_of_allowlist_create_refuses_a_slug_taken_by_the_legacy_flat_layout(
 }
 
 /// The unscoped path (every agent-less caller: workflows, monitors, the approval
-/// engine) may take an id over — but it must not call that a fresh create.
+/// engine) may take an id over, but it must not call that a fresh create.
 /// `refined` used to be `dest.exists()`, so shadowing a flat/second-root skill
 /// reported `refined: false` *and* activated the shadowing text while telling the
 /// model it had authored something new.
@@ -87,7 +87,7 @@ async fn unscoped_author_of_a_taken_id_reports_a_refine_and_names_the_shadowed_f
     // Unscoped callers keep activate-on-author: authority they already have.
     assert_eq!(out["active"], json!(true));
 
-    // And the shadow is real — the new text is what loads for that id.
+    // And the shadow is real, the new text is what loads for that id.
     let loaded = dispatch("load", json!({ "id": "theirs" }), &reg, &[])
         .await
         .expect("load ok");
@@ -101,7 +101,7 @@ async fn unscoped_author_of_a_taken_id_reports_a_refine_and_names_the_shadowed_f
 /// `set_active`". Activation is keyed by **id** in a node-global set and
 /// `SkillRegistry::reload` ANDs `active.contains(id)` into `enabled`, so an orphan
 /// entry for the slug (a skill the user activated and later deleted) made the
-/// freshly created file active on the very reload `do_author` triggers — while the
+/// freshly created file active on the very reload `do_author` triggers, while the
 /// reply, the tool description and the module doc all claimed otherwise.
 #[tokio::test]
 async fn a_scoped_create_lands_inactive_even_when_its_id_is_already_active() {

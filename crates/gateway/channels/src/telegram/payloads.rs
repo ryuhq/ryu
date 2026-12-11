@@ -204,7 +204,7 @@ pub(super) fn localized_commands_payloads(cmds: &[ChannelCommand]) -> Vec<(Strin
 
 /// `answerGuestQuery` payload: one `InlineQueryResultArticle` carrying the reply.
 ///
-/// The result `id` is a short constant rather than the query id — it only has to
+/// The result `id` is a short constant rather than the query id, it only has to
 /// be unique within this answer, and `InlineQueryResult.id` is capped at 64 bytes.
 ///
 /// The title is in the guest's Telegram app language, which [`guest_inbound`]
@@ -233,12 +233,12 @@ pub(super) fn guest_reply_payload(query_id: &str, text: &str) -> Value {
 /// warn a guest chat id "may not coincide with other existing bot chats sharing
 /// the same identifier", so reusing it could splice a stranger's turn into an
 /// unrelated conversation's history. A guest query id is per-query, so each guest
-/// exchange is its own single-turn conversation — which is what a guest query is.
+/// exchange is its own single-turn conversation, which is what a guest query is.
 ///
 /// The PAIRING IDENTITY is the sender's user id instead, and the distinction is
 /// load-bearing: identity is what the access gate remembers. Keyed on the query
 /// id, every guest message would present as a new stranger, mint a new pairing
-/// code, and be approved into an identity that can never recur — guest mode
+/// code, and be approved into an identity that can never recur, guest mode
 /// would be a pairing-prompt generator. With `from.id` an approval sticks. When
 /// the sender is unknown, `identity()` falls back to the conversation key, which
 /// is the closed-by-default behaviour anyway.
@@ -296,7 +296,7 @@ pub(super) fn has_media(message: &Message) -> bool {
 ///
 /// Only the `file_id` is carried; resolving it to a URL is a second API call
 /// (`getFile`) that [`TelegramChannel::download_speech`] makes on demand. For a
-/// photo the LARGEST size is taken — Telegram returns the ladder smallest-first.
+/// photo the LARGEST size is taken, Telegram returns the ladder smallest-first.
 pub(super) fn attachments_from(message: &Message) -> Vec<Attachment> {
     let mut out = Vec::new();
     let mut push = |file: &TgFile, kind: AttachmentKind| {
@@ -322,7 +322,7 @@ pub(super) fn attachments_from(message: &Message) -> Vec<Attachment> {
         push(video, AttachmentKind::Video);
     }
     if let Some(document) = message.document.as_ref() {
-        // A document carries its own MIME, so let `resolved_kind` classify it —
+        // A document carries its own MIME, so let `resolved_kind` classify it,
         // "document" on Telegram covers an uncompressed image just as often as
         // it covers a PDF.
         out.push(Attachment {

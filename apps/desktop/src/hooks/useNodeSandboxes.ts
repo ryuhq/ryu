@@ -9,7 +9,7 @@
 // live.
 //
 // The query THROWS (rather than returning []) when the node is unreachable or on
-// an older Core without the surface, leaving `data` undefined — the caller uses
+// an older Core without the surface, leaving `data` undefined, the caller uses
 // that to hide the section, distinct from an empty array (which shows an explicit
 // "No sandboxes running").
 

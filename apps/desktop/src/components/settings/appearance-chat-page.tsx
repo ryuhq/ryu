@@ -77,7 +77,7 @@ export function AppearanceChatPage({ state }: { state: AppearanceTabState }) {
 					{/* At None there are no tool rows left for the first three to
 						    expand, so they are disabled rather than left as switches
 						    that flip and change nothing. Their stored values are
-						    untouched — step the ladder back up and they apply again
+						    untouched, step the ladder back up and they apply again
 						    exactly as set. "Expand code blocks" stays live: it also
 						    governs fenced code in the assistant's own reply. */}
 					{hideToolDetail ? (

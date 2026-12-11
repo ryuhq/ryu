@@ -16,7 +16,7 @@ use super::*;
 /// the managed Pi is in Gateway-routed mode (the default), routing every model
 /// call through the Ryu gateway firewall, budget, and audit pipeline. When the
 /// user has selected a direct provider ([`crate::pi_config::is_gateway_routing`]
-/// is false) the injection is skipped so Pi talks straight to that provider — a
+/// is false) the injection is skipped so Pi talks straight to that provider, a
 /// deliberate, user-chosen egress bypass.
 pub fn ryu_pi_acp_cmd(user_jwt: Option<&str>) -> Option<String> {
     ryu_pi_acp_cmd_for_agent(user_jwt, None, None, None, None, None)
@@ -40,11 +40,8 @@ pub fn ryu_pi_acp_cmd_for_agent(
         tracing::warn!("ryu Pi route refused an invalid host conversation id");
         return None;
     }
-    let bin = managed_pi_binary();
-    if !bin.exists() {
-        return None;
-    }
-    let pi_path = bin.to_string_lossy().into_owned();
+    let launch = managed_pi_launch()?;
+    let pi_path = launch.pi.to_string_lossy().into_owned();
     let gateway = crate::pi_config::is_gateway_routing();
     if gateway && crate::sidecar::gateway::remote_data_plane() {
         tracing::error!(
@@ -91,7 +88,7 @@ pub fn ryu_pi_acp_cmd_for_agent(
     };
     // Fail closed on a remote data plane (WS1): a hosted multi-tenant gateway must
     // reject the shared "ryu-local" literal, so refuse to route Pi rather than
-    // present it. Only needed when gateway routing is on — otherwise the token is
+    // present it. Only needed when gateway routing is on, otherwise the token is
     // unused (Pi talks straight to its own provider) and no bearer is resolved.
     let token = if gateway {
         match crate::sidecar::gateway::gateway_bearer_for_agent(
@@ -125,16 +122,62 @@ pub fn ryu_pi_acp_cmd_for_agent(
         host_conversation_id,
     ));
 
-    // The flagship bridge is pinned in the same generation as its engine.
+    let args = vec![super::super::acp_direct_spawn::process_path_argument(
+        &launch.bridge,
+    )];
+    acp_stdio_spawn_json("ryu-pi", launch.node, args, env).ok()
+}
+
+/// What a managed Pi launch needs on disk: the Pi shim, the ACP bridge pinned in
+/// the same generation as its engine, and a Node to run that bridge.
+struct ManagedPiLaunch {
+    pi: PathBuf,
+    bridge: PathBuf,
+    node: PathBuf,
+}
+
+/// The managed Pi launch files, or `None` while any of them is missing.
+fn managed_pi_launch() -> Option<ManagedPiLaunch> {
+    let pi = managed_pi_binary();
+    if !pi.exists() {
+        return None;
+    }
     let bridge = crate::required_update_runtime::bridge_entry(&managed_pi_dir());
     if !bridge.is_file() {
         return None;
     }
-    let command = resolve_in_path("node")?;
-    let args = vec![super::super::acp_direct_spawn::process_path_argument(
-        &bridge,
-    )];
-    acp_stdio_spawn_json("ryu-pi", command, args, env).ok()
+    let node = resolve_in_path("node")?;
+    Some(ManagedPiLaunch { pi, bridge, node })
+}
+
+/// Whether this host can start Ryu's engine, the route of `ryu`, Jay Jr. and
+/// Patrol: the managed Pi with its bridge and Node, or the launcher of the
+/// built-in `acp:pi` fallback on PATH. The server image ships neither (no Node,
+/// no npx), so unattended callers such as the scheduler skip engine work there
+/// instead of failing every run with "ACP: No such file or directory".
+pub fn ryu_engine_launchable() -> bool {
+    managed_pi_launch().is_some()
+        || launcher_program(&pi_acp_cmd()).is_some_and(|program| resolve_in_path(program).is_some())
+}
+
+/// The program a whitespace-separated ACP spawn command starts.
+fn launcher_program(spawn_cmd: &str) -> Option<&str> {
+    spawn_cmd.split_whitespace().next()
+}
+
+#[cfg(test)]
+mod launch_tests {
+    use super::launcher_program;
+
+    #[test]
+    fn launcher_program_is_the_first_word_of_the_spawn_command() {
+        assert_eq!(launcher_program("npx -y pi-acp"), Some("npx"));
+        assert_eq!(
+            launcher_program("cmd /c set PI_ACP_PI_COMMAND=pi.exe&& npx -y pi-acp"),
+            Some("cmd")
+        );
+        assert_eq!(launcher_program("   "), None);
+    }
 }
 
 /// Build the spawn command for an OpenAI-compatible ACP subprocess (Codex) with
@@ -153,11 +196,11 @@ pub fn ryu_pi_acp_cmd_for_agent(
 /// DEFERRED: Claude Code (Anthropic `/v1/messages`) and Gemini CLI (Google
 /// format) are NOT covered here. Claude Code is now governable via the gateway's
 /// Anthropic passthrough (`claude_gateway_cmd`), but Gemini CLI reads
-/// `GOOGLE_GEMINI_BASE_URL` / `CODE_ASSIST_ENDPOINT` (Google wire format) — never
-/// `OPENAI_BASE_URL` — and the gateway registers no Google-format ingress (only
+/// `GOOGLE_GEMINI_BASE_URL` / `CODE_ASSIST_ENDPOINT` (Google wire format), never
+/// `OPENAI_BASE_URL`, and the gateway registers no Google-format ingress (only
 /// Anthropic + OpenAI-Responses passthroughs, `apps/gateway/src/passthrough`), so
 /// pointing those at the gateway would 404 and break Gemini rather than govern it.
-/// Governing Gemini needs a new gateway Google passthrough — a follow-on unit,
+/// Governing Gemini needs a new gateway Google passthrough, a follow-on unit,
 /// out of scope here. See `docs/routing-planes.md` (chat-egress coverage matrix).
 #[cfg(target_os = "windows")]
 pub(super) fn codex_acp_cmd() -> String {
@@ -205,7 +248,7 @@ fn codex_acp_cmd_for_agent(agent_id: Option<&str>) -> String {
                 "/d".to_owned(),
                 "/s".to_owned(),
                 "/c".to_owned(),
-                "npx -y @agentclientprotocol/codex-acp@latest".to_owned(),
+                pinned_npx("@agentclientprotocol/codex-acp"),
             ],
         )
     } else {
@@ -213,7 +256,9 @@ fn codex_acp_cmd_for_agent(agent_id: Option<&str>) -> String {
             PathBuf::from("npx"),
             vec![
                 "-y".to_owned(),
-                "@agentclientprotocol/codex-acp@latest".to_owned(),
+                crate::sidecar::agents::acp_registry::pins::pinned_npm_spec(
+                    "@agentclientprotocol/codex-acp",
+                ),
             ],
         )
     };

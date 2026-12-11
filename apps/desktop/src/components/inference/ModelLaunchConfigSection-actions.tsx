@@ -18,7 +18,7 @@ export function LaunchRefreshError({
 }) {
 	const tl = useLiteralMessages();
 	return (
-		<div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2">
+		<div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-destructive/10 px-3 py-2">
 			<p className="text-status-destructive text-xs" role="alert">
 				{tl("Could not refresh {ownerLabel} launch config: {error}", {
 					error,

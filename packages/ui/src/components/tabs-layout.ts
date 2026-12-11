@@ -183,6 +183,21 @@ function writePersistedLayout(
 	}
 }
 
+/**
+ * Storage id for a tab list that has no `id` or `storageKey`: a short FNV-1a
+ * hash of its tab values, sorted so a reorder keeps the same id. React's
+ * `useId` cannot be used here: it changes between mounts, so a saved layout was
+ * never read back and every mount left a new localStorage entry behind.
+ */
+function tabSetStorageId(itemKeys: readonly string[]) {
+	let hash = 0x81_1c_9d_c5;
+	for (const char of [...itemKeys].sort().join("\u0000")) {
+		hash ^= char.charCodeAt(0);
+		hash = Math.imul(hash, 0x01_00_01_93);
+	}
+	return `set-${(hash >>> 0).toString(36)}`;
+}
+
 function getDefaultStorageKey(
 	id: string | undefined,
 	variant: string | undefined
@@ -397,6 +412,7 @@ export {
 	sameKeys,
 	TABS_DRAG_MIME,
 	type TabItem,
+	tabSetStorageId,
 	type TabsDragController,
 	tabValueKey,
 	writePersistedLayout,

@@ -149,6 +149,8 @@
 	--color-ring: var(--ring);
 	--color-input: var(--input);
 	--color-border: var(--border);
+	/* Fill for tracks, grips and scroll thumbs. Not a separator colour. */
+	--color-track: var(--border);
 	--color-destructive: var(--destructive);
 	--color-success: var(--success);
 	--color-success-foreground: var(--success-foreground);

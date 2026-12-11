@@ -1,7 +1,7 @@
 //! whisper.cpp voice engine (speech-to-text).
 //!
 //! Unlike the chat providers (llama.cpp / Ollama / vLLM / SGLang), a voice engine
-//! is **not** part of the mutually-exclusive `LOCAL_ENGINES` swap — you run
+//! is **not** part of the mutually-exclusive `LOCAL_ENGINES` swap, you run
 //! whisper *alongside* a resident chat engine. It is therefore managed as an
 //! ordinary opt-in sidecar (install / start / stop), and consumed by the Core
 //! `POST /api/voice/transcribe` data path (`server::voice`), which proxies audio
@@ -26,7 +26,7 @@ use crate::sidecar::{BoxFuture, HealthStatus, ProcessHandle, Sidecar};
 
 /// Canonical (release) loopback port the whisper voice server binds to.
 /// Deliberately distinct from llama.cpp's 8080 so a chat engine and the voice
-/// engine can run together. The concrete port is profile-aware — see
+/// engine can run together. The concrete port is profile-aware, see
 /// [`whisper_port`].
 pub const WHISPER_PORT_BASE: u16 = 8090;
 

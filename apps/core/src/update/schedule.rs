@@ -5,14 +5,14 @@
 //! the opposite: the machine updates and restarts ITSELF, there is no inbound
 //! auth path from the control plane into a node, and an unreachable node cannot
 //! be told to update anyway. Modelling it centrally would mean the control plane
-//! promising something it has no way to perform — which, for a promise the user
+//! promising something it has no way to perform, which, for a promise the user
 //! believes was kept, is the worst possible failure.
 //!
 //! So the record lives here, the quiet hour is computed in the node's own zone,
 //! and the existing scheduler tick applies it. Nothing outside has to be up.
 //!
 //! DURABLE, NOT A TIMER. The record is a file. An in-process timer would be lost
-//! on the very event this feature causes — a restart — so "install tonight"
+//! on the very event this feature causes (a restart) so "install tonight"
 //! would silently never happen after the first unrelated bounce.
 
 use std::path::PathBuf;
@@ -44,7 +44,7 @@ pub struct PendingUpdate {
     /// The asset PINNED when the user agreed to it.
     ///
     /// Re-resolving "latest" at 03:00 would install something the user never
-    /// saw and never approved — a different version, with different release
+    /// saw and never approved, a different version, with different release
     /// notes, on a machine they deliberately chose not to touch during the day.
     pub asset: ReleaseAsset,
     /// The version string shown to the user when they deferred.
@@ -57,7 +57,7 @@ pub struct PendingUpdate {
 
 /// This node's IANA zone, or UTC.
 ///
-/// `TZ` first — an operator who sets it means it, and a container defaults to
+/// `TZ` first: an operator who sets it means it, and a container defaults to
 /// UTC otherwise. Never fails: a node that cannot name its zone must still be
 /// able to defer an update, just to a less well-chosen hour.
 pub fn local_timezone() -> String {
@@ -89,7 +89,7 @@ pub fn local_timezone() -> String {
 ///
 /// DST is handled by asking `chrono-tz` to resolve the local time rather than
 /// doing offset arithmetic: on a spring-forward night the target hour may not
-/// exist, and on a fall-back night it exists twice. `LocalResult` covers both —
+/// exist, and on a fall-back night it exists twice. `LocalResult` covers both,
 /// a skipped hour falls through to the next day, and an ambiguous one takes its
 /// earlier occurrence, which is still genuinely quiet.
 pub fn next_quiet_window(now: DateTime<Utc>, zone: &str) -> (DateTime<Utc>, String) {
@@ -151,7 +151,7 @@ pub fn get_pending() -> Option<PendingUpdate> {
     serde_json::from_slice(&bytes).ok()
 }
 
-/// Forget the pending update. Idempotent — a missing file is success, since the
+/// Forget the pending update. Idempotent, a missing file is success, since the
 /// caller's intent ("there should be no pending update") already holds.
 pub fn clear_pending() -> std::io::Result<()> {
     match std::fs::remove_file(schedule_path()) {

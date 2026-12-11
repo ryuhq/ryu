@@ -13,7 +13,7 @@ import type { AgentCatalogEntry } from "@/src/lib/api/agents.ts";
 
 /**
  * Agents most people arrive looking for. A local list on purpose: "popular" here
- * means well-known, not measured — Core publishes no popularity signal, and
+ * means well-known, not measured, Core publishes no popularity signal, and
  * inventing one server-side to drive a store shelf would be a much bigger change
  * than the shelf deserves. Ids are Core's canonical catalog ids (`canonical_agent_id`
  * in `acp_registry.rs` maps the ACP registry's own ids onto these).
@@ -64,13 +64,13 @@ export const AGENT_GROUPS: { key: AgentGroupKey; label: string }[] = [
 
 /**
  * The one group an entry belongs to. First match wins, which is what makes the
- * groups mutually exclusive — an installed agent that is also on PATH appears
+ * groups mutually exclusive, an installed agent that is also on PATH appears
  * once, under Installed.
  *
  * `detected` is a tri-state: `true` (CLI found on PATH), `false` (we looked and
  * did not find it), and `null` for agents with nothing to look for (managed
  * sidecars, and `ryu` itself). Only an explicit `true` earns the "On this machine"
- * shelf — treating `null` as "not detected" would file every managed agent under a
+ * shelf, treating `null` as "not detected" would file every managed agent under a
  * heading that claims a check we never ran.
  */
 export function groupOf(entry: AgentCatalogEntry): AgentGroupKey {
@@ -80,8 +80,8 @@ export function groupOf(entry: AgentCatalogEntry): AgentGroupKey {
 	if (entry.detected === true) {
 		return "detected";
 	}
-	// An entry Core can't spawn (empty ACP spawn command) is still listed — it is
-	// discoverable and installable by hand — but it gets its own shelf rather than
+	// An entry Core can't spawn (empty ACP spawn command) is still listed, it is
+	// discoverable and installable by hand, but it gets its own shelf rather than
 	// scattering disabled "Unavailable" cards through the browsable groups.
 	if (!entry.available) {
 		return "unavailable";

@@ -1,4 +1,4 @@
-// The workspace Harbor panel — an object-first CRM driven entirely by the
+// The workspace Harbor panel, an object-first CRM driven entirely by the
 // `@ryu/crm` app's sidecar.
 //
 // This is a `panel: "native"` dock contribution (the `@ryu/browser` /

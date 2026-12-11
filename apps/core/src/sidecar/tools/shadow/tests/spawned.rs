@@ -23,6 +23,9 @@ const MODE_NO_ANSWER: &str = "no-answer";
 /// The child proves the token, but not the gate.
 const MODE_UNGATED: &str = "ungated";
 
+/// The child proves the token, but not the gate, and ignores `/stop`.
+const MODE_UNGATED_IGNORES_STOP: &str = "ungated-ignores-stop";
+
 /// The child proves the token and the gate.
 const MODE_GATED: &str = "gated";
 
@@ -36,19 +39,21 @@ const CHILD_LIFETIME: Duration = Duration::from_secs(180);
 type Slot = Arc<Mutex<Option<ShadowProcess>>>;
 
 /// In the child process: serve the fake Shadow that [`CHILD_ENV`] names until
-/// it is asked to stop, then return true. In the test process: return false.
+/// it is asked to stop (one mode ignores that) or ended, then return true. In
+/// the test process: return false.
 async fn served_as_the_child() -> bool {
     let Ok(spec) = std::env::var(CHILD_ENV) else {
         return false;
     };
     let (port, mode) = spec.split_once(':').expect("<port>:<mode>");
-    let (health, gate) = match mode {
-        MODE_NO_ANSWER => (FakeHealth::NoProof, FakeGate::NoProof),
-        MODE_UNGATED => (FakeHealth::Proves(TOKEN), FakeGate::Missing),
-        MODE_GATED => (FakeHealth::Proves(TOKEN), FakeGate::Proves),
+    let (health, gate, exits_on_stop) = match mode {
+        MODE_NO_ANSWER => (FakeHealth::NoProof, FakeGate::NoProof, true),
+        MODE_UNGATED => (FakeHealth::Proves(TOKEN), FakeGate::Missing, true),
+        MODE_UNGATED_IGNORES_STOP => (FakeHealth::Proves(TOKEN), FakeGate::Missing, false),
+        MODE_GATED => (FakeHealth::Proves(TOKEN), FakeGate::Proves, true),
         other => panic!("unknown child mode {other}"),
     };
-    FakeShadow::spawn_on(port.parse().expect("a port"), health, gate, true)
+    FakeShadow::spawn_on(port.parse().expect("a port"), health, gate, exits_on_stop)
         .await
         .serve_until_stopped(CHILD_LIFETIME)
         .await;
@@ -255,7 +260,7 @@ async fn a_spawned_child_that_proves_the_gate_passes_the_start_wait() {
     .await;
 }
 
-/// A Shadow without the gate gets no stop request, so Core ends it as a
+/// A Shadow without the gate that ignores the stop request is ended as a
 /// process. The record an earlier Core leaves behind is the PID file in
 /// Shadow's data dir, and the reaper signals that process only while it still
 /// runs the binary the caller names. Here that binary is this test binary,
@@ -268,7 +273,7 @@ async fn a_shadow_without_the_gate_that_an_earlier_core_recorded_is_ended_as_a_p
     with_shadow_env(async {
         let (port, slot, pid) = spawn_child_with_pid(
             "a_shadow_without_the_gate_that_an_earlier_core_recorded_is_ended_as_a_process",
-            MODE_UNGATED,
+            MODE_UNGATED_IGNORES_STOP,
         )
         .await;
         let client = reqwest::Client::new();
@@ -279,13 +284,57 @@ async fn a_shadow_without_the_gate_that_an_earlier_core_recorded_is_ended_as_a_p
         std::fs::create_dir_all(data_dir()).unwrap();
         std::fs::write(&record, pid.to_string()).unwrap();
         let binary = std::env::current_exe().unwrap();
+        // The stop request comes first and changes nothing here. The reaper
+        // is the second step.
         assert!(
-            stop_ungated(port, &binary).await,
+            stop_ungated(&client, port, &binary).await,
             "the Shadow without the gate still holds the port"
         );
         assert!(!record.exists());
         assert_eq!(
             check_peer(&client, &local_base_url(port), Some(TOKEN)).await,
+            ShadowPeer::Absent
+        );
+        // The child has ended. This collects it.
+        stop_child(&slot).await;
+    })
+    .await;
+}
+
+/// `stop` sends a listener that did not prove the token nothing and runs the
+/// PID file reaper, as `start` does. Without a record of its process the
+/// child stays up, and it would have exited on `/stop`, so no such request
+/// reached it. With the record an earlier Core leaves behind it is ended as a
+/// process.
+#[tokio::test]
+async fn stop_ends_an_unverified_listener_only_through_the_record_of_an_earlier_core() {
+    if served_as_the_child().await {
+        return;
+    }
+    with_shadow_env(async {
+        let (port, slot, pid) = spawn_child_with_pid(
+            "stop_ends_an_unverified_listener_only_through_the_record_of_an_earlier_core",
+            MODE_NO_ANSWER,
+        )
+        .await;
+        let client = reqwest::Client::new();
+        let base = local_base_url(port);
+        let binary = std::env::current_exe().unwrap();
+        // No record: the stop reports no error, and the child is still up.
+        stop_unowned(&client, port, &binary)
+            .await
+            .expect("the stop of an unverified listener reports no error");
+        let peer = check_peer(&client, &base, Some(TOKEN)).await;
+        assert!(matches!(peer, ShadowPeer::Unverified(_)), "{peer:?}");
+        // What a Core leaves behind when it ends without stopping its Shadow.
+        let record = data_dir().join("shadow.pid");
+        std::fs::create_dir_all(data_dir()).unwrap();
+        std::fs::write(&record, pid.to_string()).unwrap();
+        stop_unowned(&client, port, &binary)
+            .await
+            .expect("the stop of an unverified listener reports no error");
+        assert_eq!(
+            check_peer(&client, &base, Some(TOKEN)).await,
             ShadowPeer::Absent
         );
         // The child has ended. This collects it.

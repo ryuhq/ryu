@@ -9,13 +9,13 @@ import {
 //
 // A LobeChat "portal"-style inspector for a single rendered message part, shown
 // in the right panel. Pretty-prints the raw shape of whatever the transcript
-// clicked — a tool call, a generated image/file part, or the sources/citations
-// strip — so the user can read exactly what the agent sent and got back:
+// clicked, a tool call, a generated image/file part, or the sources/citations
+// strip, so the user can read exactly what the agent sent and got back:
 //
 //   • Type / tool name / call id / state (the identity line).
-//   • Arguments — the part's raw `input`.
-//   • Result    — the part's raw `output` (or legacy `result`).
-//   • Metadata  — any remaining fields (timing, provider metadata, citations …).
+//   • Arguments: the part's raw `input`.
+//   • Result: the part's raw `output` (or legacy `result`).
+//   • Metadata: any remaining fields (timing, provider metadata, citations …).
 //
 // The whole part copies as JSON with one click. Serialization is guarded for
 // large and circular payloads so a pathological part never crashes the panel.
@@ -71,7 +71,7 @@ const primitiveKinds = [
 ] as const;
 
 // JSON.stringify with a circular-reference guard, bigint coercion, and a length
-// cap. Never throws — a non-serializable value degrades to a readable message.
+// cap. Never throws, a non-serializable value degrades to a readable message.
 function safeStringify<TValue>(value: TValue): string {
 	const seen = new WeakSet<object>();
 	let json: string | undefined;
@@ -158,7 +158,7 @@ function CopyJsonButton({ value }: { value: string }) {
 				window.setTimeout(() => setCopied(false), COPIED_RESET_MS);
 			})
 			.catch(() => {
-				/* clipboard denied — leave the button idle */
+				/* clipboard denied: leave the button idle */
 			});
 	};
 	return (

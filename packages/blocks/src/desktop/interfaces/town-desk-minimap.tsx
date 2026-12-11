@@ -134,7 +134,7 @@ export function Minimap({
 					<rect
 						className={cn(
 							"cursor-pointer fill-card",
-							highlightId === "hall" ? "stroke-foreground" : "stroke-border"
+							highlightId === "hall" ? "stroke-foreground" : "stroke-track"
 						)}
 						height={block}
 						onClick={onHall}

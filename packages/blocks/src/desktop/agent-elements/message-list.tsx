@@ -207,7 +207,7 @@ export const MessageList = memo(function MessageList({
 						variant="separator"
 					>
 						<MarkerIcon>
-							<HugeiconsIcon icon={InformationCircleIcon} strokeWidth={2} />
+							<HugeiconsIcon icon={InformationCircleIcon} />
 						</MarkerIcon>
 						<MarkerContent>
 							<span className="font-medium">{notice.title}</span>
@@ -282,7 +282,7 @@ export const MessageList = memo(function MessageList({
 							variant="dots"
 						/>
 					) : (
-						<HugeiconsIcon icon={ArrowDown02Icon} strokeWidth={2} />
+						<HugeiconsIcon icon={ArrowDown02Icon} />
 					)}
 					{unreadMessageCount > 0 ? (
 						<span className="truncate text-xs tabular-nums">

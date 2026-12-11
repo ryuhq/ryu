@@ -9,9 +9,9 @@
 //! What lives here vs in [`ryu_notify`]: the dep-light wire types (`NotifyTarget`,
 //! `AlertDeliveryTargets`) and the pure HTTP send primitives live in the shared
 //! `ryu_notify` crate (Core and the out-of-process monitors engine both need
-//! them). The Core-coupled orchestration — the SQLite store, desktop event-bus
+//! them). The Core-coupled orchestration, the SQLite store, desktop event-bus
 //! mirror ([`crate::events`]), plugin-hook dispatch ([`crate::plugin_host`]), and
-//! the BYO SMTP send ([`ryu_email_send`]) — lives here, because nothing outside
+//! the BYO SMTP send ([`ryu_email_send`]), lives here, because nothing outside
 //! Core touches it.
 //!
 //! The out-of-process monitor engine delivers its alerts back here by POSTing them
@@ -223,7 +223,7 @@ async fn deliver_routed(
     route: DeliveryRoute<'_>,
 ) -> Result<String, String> {
     let id = format!("ntf_{}", uuid::Uuid::new_v4().simple());
-    // 1. App inbox (persisted — the one channel that must succeed), then
+    // 1. App inbox (persisted: the one channel that must succeed), then
     // 2. the desktop OS toast, scoped to the target member.
     app_linked::persist_and_toast_routed(store, &id, user_id, title, body, level, &route).await?;
     let DeliveryRoute {
@@ -289,7 +289,7 @@ async fn push_to_user(
 }
 
 /// Deliver a plain app-raised notification (no workflow gate) into the user's
-/// inbox + toast + push. `source_app_id` is the AUTHENTICATED calling app's id —
+/// inbox + toast + push. `source_app_id` is the AUTHENTICATED calling app's id,
 /// it is always derived from the sidecar identity, never taken from the request
 /// body, so a notification can only ever be attributed to the app that minted
 /// the token that sent it.
@@ -370,7 +370,7 @@ pub(crate) async fn persist_and_toast(
 
 /// Send a single-recipient alert email over the shared BYO SMTP transport.
 /// Best-effort: with no transport configured, or on a send failure, this logs and
-/// drops it — it never propagates and never blocks other targets.
+/// drops it, it never propagates and never blocks other targets.
 async fn send_email(to: &str, subject: &str, body: &str) {
     let Some(cfg) = ryu_email_send::resolve_transport() else {
         tracing::warn!("notify: email to {to} skipped — no SMTP transport configured");

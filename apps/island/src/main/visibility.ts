@@ -101,7 +101,7 @@ export function showWindow(): void {
 }
 
 /**
- * Show the island, make it interactive, and grab keyboard focus — the path the
+ * Show the island, make it interactive, and grab keyboard focus, the path the
  * global-hotkey command summon needs. Unlike {@link showWindow}, this disables
  * click-through (`setIgnoreMouseEvents(false)`) so the command palette accepts
  * typing even though the pointer is not over the (transparent, oversized) island

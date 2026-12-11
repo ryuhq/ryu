@@ -1,5 +1,6 @@
 "use client";
 
+import { useLiteralMessages } from "@ryu/i18n/react";
 import type { GlyphValue } from "@ryu/ui/components/glyph.ts";
 import { GlyphDisplay } from "@ryu/ui/components/glyph-display.tsx";
 import { type ReactNode, useState } from "react";
@@ -15,6 +16,7 @@ import styles from "./empty-state-header.module.css";
 
 const TRAILING_QUESTION = /\?\s*$/;
 const PATH_SEPARATOR = /[\\/]/;
+const TRAILING_PERIOD = /\.+$/;
 
 /** What the empty-state logo represents: a single engine, a custom uploaded
  *  agent image, or a fanned stack of engines (the Ryu flagship "home" identity,
@@ -60,7 +62,7 @@ function EmptyStateMark({ logo }: { logo: EmptyStateLogo }) {
 /**
  * A team's member logos as bare marks fanned along an arc. They sit with a
  * comfortable gap at rest and spread a little on hover of the mark (CSS only,
- * see `.markHost:hover .fan`) — no card chrome, no React hover state.
+ * see `.markHost:hover .fan`), no card chrome, no React hover state.
  */
 function FannedAgentLogos({ engines }: { engines: (string | null)[] }) {
 	const shown = engines.slice(0, 5);
@@ -90,7 +92,7 @@ export interface EmptyStateHeaderProps {
 	/**
 	 * The composer's composed Agent · Model · Approval/Thinking sections (from
 	 * `useComposerAgentControls().sections`). The logo opens the SAME dropdown as
-	 * the composer's settings menu — not just an agent list — so a mode/thinking
+	 * the composer's settings menu (not just an agent list) so a mode/thinking
 	 * level can be picked straight from the empty state.
 	 */
 	/**
@@ -103,6 +105,77 @@ export interface EmptyStateHeaderProps {
 	/** Build exposes project context here; Bot keeps the empty state focused. */
 	showProjectPicker?: boolean;
 	title?: string;
+}
+
+export interface ChatStartIntroProps {
+	interactiveLogo?: boolean;
+	logo: EmptyStateLogo;
+	/** Who this chat is with: the bot or team name. */
+	name?: string;
+	/** Replaces the default "start of your chat" line, for example in a
+	 *  temporary chat that will not be saved. */
+	note?: string;
+	renderBody?: (close: () => void) => ReactNode;
+	sections: ComposerSettingsSection[];
+}
+
+/**
+ * The start of a chat with a bot, like the first line of a message thread: the
+ * bot's mark and name sit at the bottom of the empty transcript, right above the
+ * message box, where the first messages will appear. The mark opens the same
+ * Agent · Model · Thinking menu as the composer.
+ */
+export function ChatStartIntro({
+	interactiveLogo = true,
+	logo,
+	name,
+	note,
+	renderBody,
+	sections,
+}: ChatStartIntroProps) {
+	const tl = useLiteralMessages();
+	const mark = interactiveLogo ? (
+		<ComposerSettingsMenu
+			align="start"
+			footer={(close) => <PickerSettingsMenu close={close} />}
+			renderBody={renderBody}
+			sections={sections}
+			side="top"
+			trigger={
+				<button
+					aria-label="Agent, model and mode settings"
+					className={`${styles.markHost} ${styles.logoTrigger}`}
+					type="button"
+				>
+					<EmptyStateMark logo={logo} />
+				</button>
+			}
+		/>
+	) : (
+		<div aria-hidden="true" className={styles.markHost}>
+			<EmptyStateMark logo={logo} />
+		</div>
+	);
+	const who = name?.trim() || "Ryu";
+	// "Jay Jr." must not end the sentence with two full stops.
+	const whoInSentence = who.replace(TRAILING_PERIOD, "");
+	return (
+		<div
+			className="mx-auto flex w-full max-w-[calc(var(--an-max-width,880px)_+_var(--spacing)*6)] items-center gap-3 px-3 pb-3"
+			data-chat-start-intro="true"
+		>
+			{mark}
+			<div className="flex min-w-0 flex-col">
+				<p className="truncate font-medium text-comfortable text-foreground">{who}</p>
+				<p className="text-muted-foreground text-sm">
+					{note ??
+						tl("This is the start of your chat with {name}.", {
+							name: whoInSentence,
+						})}
+				</p>
+			</div>
+		</div>
+	);
 }
 
 /**
@@ -134,7 +207,7 @@ export function EmptyStateHeader({
 	// greeting or the composer under it.
 	const mark = interactiveLogo ? (
 		// The logo opens the composer's full Agent · Model · Thinking dropdown
-		// (the shared ComposerSettingsMenu), not just an agent list — same
+		// (the shared ComposerSettingsMenu), not just an agent list, same
 		// sections, same behaviour, behind the empty-state mark.
 		<ComposerSettingsMenu
 			align="center"

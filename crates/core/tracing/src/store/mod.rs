@@ -61,7 +61,7 @@ const OUTPUT_PURPOSE: &str = "spans.output";
 /// A span row with `input` and `output` still as stored (possibly sealed).
 type RawSpan = (Span, Option<String>, Option<String>);
 
-/// SQLite-backed trace store.  Cheap to clone — all clones share one
+/// SQLite-backed trace store.  Cheap to clone, all clones share one
 /// connection, scope stack, content policy, and sink.
 #[derive(Clone)]
 pub struct TraceStore {
@@ -223,7 +223,7 @@ impl TraceStore {
         )
         .context("initializing trace schema")?;
 
-        // Additive migration guard — safe to call on every startup. Pre-v2 rows
+        // Additive migration guard: safe to call on every startup. Pre-v2 rows
         // keep NULLs in the hierarchical columns and stay readable.
         let existing: std::collections::HashSet<String> = {
             let mut stmt = conn.prepare("PRAGMA table_info(spans)")?;

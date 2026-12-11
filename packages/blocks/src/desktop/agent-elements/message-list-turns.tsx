@@ -109,10 +109,10 @@ export function useMessageListTurns({
 	// the list it would still emit a `MessageScrollerItem`: an empty row that
 	// occupies a scroll slot and carries a content-visibility placeholder, i.e.
 	// a blank gap in the transcript. So the turn is dropped OUTRIGHT rather than
-	// replaced with a minimal "n steps hidden" row — such a row is a tool row
+	// replaced with a minimal "n steps hidden" row, such a row is a tool row
 	// under another name and would defeat the point of the level. What keeps
 	// that safe: failed tool rows are never hidden, `type: "error"` parts are
-	// never hidden, and an interrupted turn counts as visible below — the
+	// never hidden, and an interrupted turn counts as visible below, the
 	// interruption marker is metadata now (`_interrupted`), not a text part, so
 	// a turn that died with nothing but hidden tool work would otherwise vanish
 	// entirely at None and take its crash notice with it.
@@ -122,9 +122,9 @@ export function useMessageListTurns({
 	// separator pointing at a turn that no longer exists.
 	//
 	// Two turns are always kept:
-	//  • one with a user message — the prompt is the user's own text, and an
+	//  • one with a user message, the prompt is the user's own text, and an
 	//    assistant reply that was pure tool work simply shows no reply bubble;
-	//  • the last one while `showPlanning` is on — it is the row's only home,
+	//  • the last one while `showPlanning` is on, it is the row's only home,
 	//    and dropping it would strand a running agent with no liveness cue.
 	const { turns, assistantHiddenTurns } = useMemo(() => {
 		if (!hideToolDetail) {
@@ -202,7 +202,7 @@ export function useMessageListTurns({
 
 	// Anchor ids in DOM order. The beUI MessageScroller owns scroll-follow but
 	// exposes no anchor API, so the transcript tracks "which turn is at the top"
-	// itself — including assistant-only page-tool results.
+	// itself, including assistant-only page-tool results.
 	const transcriptAnchorIds = useMemo(
 		() =>
 			turns
@@ -261,8 +261,8 @@ export function useMessageListTurns({
 	// `groupMessagesIntoTurns` opens a new turn on every user message and joins
 	// every assistant message to the current one, so `turn.assistantMsgs` IS the
 	// assistant run and already draws as ONE `Message` with one avatar and one
-	// header. A user run, by the same rule, spans consecutive TURNS — i.e.
-	// sibling `MessageScrollerItem`s — which is exactly why it cannot be a
+	// header. A user run, by the same rule, spans consecutive TURNS, i.e.
+	// sibling `MessageScrollerItem`s: which is exactly why it cannot be a
 	// wrapper element: `MessageScrollerContent`'s MutationObserver watches
 	// `childList` with no `subtree`, so a new turn appended inside a per-run
 	// wrapper would fire no mutation and scroll-new-turn-to-top would die
@@ -270,9 +270,9 @@ export function useMessageListTurns({
 	// item plus a computed avatar flag, never as a container.
 	//
 	// A run continues past turn i when all of these hold:
-	//  • turn i draws no assistant reply — the other party breaks a run;
+	//  • turn i draws no assistant reply, the other party breaks a run;
 	//  • a next turn exists AND opens with a user message;
-	//  • no day separator falls between them — a new day starts a fresh run,
+	//  • no day separator falls between them, a new day starts a fresh run,
 	//    which is what Telegram/WhatsApp do and what keeps the avatar attached
 	//    to the block the separator introduces.
 	// `assistantHiddenTurns` is consulted rather than `assistantMsgs.length`

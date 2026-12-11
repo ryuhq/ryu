@@ -48,7 +48,7 @@ export interface RyuAssistantChatProps
 }
 
 /**
- * The floating surfaces' empty start: §9.1's start page scaled down — one 32px
+ * The floating surfaces' empty start: §9.1's start page scaled down, one 32px
  * mark and a `text-lg` greeting above the composer, recent chats below it.
  */
 function RyuAssistantGreeting({ children }: { children: ReactNode }) {

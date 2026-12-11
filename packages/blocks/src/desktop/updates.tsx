@@ -38,7 +38,7 @@ export interface UpdatesViewProps {
 	onCheck?: () => void;
 	/**
 	 * Books the update for the machine's next quiet hour. Renders the row only
-	 * when supplied — the Gateway tab governs a node's binaries, which defer
+	 * when supplied, the Gateway tab governs a node's binaries, which defer
 	 * through the node's own scheduler, and leaves this off.
 	 */
 	onDeferInstall?: () => void;
@@ -49,12 +49,12 @@ export interface UpdatesViewProps {
 	onToggle?: (next: boolean) => void;
 	preparedUpdateNotice?: string;
 	/**
-	 * Set only for a lifetime owner: states through when updates are included, and —
-	 * once something is actually being withheld — how to get another year. Absent
+	 * Set only for a lifetime owner: states through when updates are included, and,
+	 * once something is actually being withheld, how to get another year. Absent
 	 * for everyone else, which leaves this tab exactly as it renders today.
 	 */
 	/**
-	 * The bundle's OS-registered name including its release channel — "Ryu
+	 * The bundle's OS-registered name including its release channel, "Ryu
 	 * (Nightly)", "Ryu (Research Preview)". Set by the App tab, which knows the
 	 * running bundle's version; the Gateway tab governs Core, which has no bundle
 	 * name, and leaves it off.
@@ -64,7 +64,7 @@ export interface UpdatesViewProps {
 	version?: string | null;
 }
 
-/** "Ryu (Nightly) — current version: v0.1.4-nightly.20260806.12." */
+/** "Ryu (Nightly): current version: v0.1.4-nightly.20260806.12." */
 function versionCaption(
 	version: string | null | undefined,
 	productName: string | null | undefined,

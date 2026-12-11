@@ -201,7 +201,7 @@ export const packageCommand: Command = {
 	},
 };
 
-/** `ryu action <id> <json> --agent <agent-id>` — invoke one canonical Action
+/** `ryu action <id> <json> --agent <agent-id>`, invoke one canonical Action
  * through Core. The explicit agent is required because Core's node token
  * authenticates the node, not the calling agent; omitting it would make the
  * allowlist/approval principal ambiguous. */

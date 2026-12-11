@@ -31,7 +31,7 @@ pub(in crate::server) fn build_runnable_registry_from_parts(
                     // Use block_in_place so the synchronous handler can await the
                     // async store call. Idempotent: an agent that already exists
                     // keeps everything the user set, and only has its identity
-                    // mode reconciled with the manifest's — narrowed when the
+                    // mode reconciled with the manifest's, narrowed when the
                     // user never changed it, otherwise left for the user to accept.
                     let result = tokio::task::block_in_place(|| {
                         tokio::runtime::Handle::current()
@@ -162,7 +162,7 @@ pub(in crate::server) fn build_runnable_registry_from_parts(
     // ── Engine handler ───────────────────────────────────────────────────────
     // Registers the plugin's declared engine binding into the app-contrib
     // registry so it becomes selectable via `GET /api/engines`. Every model call
-    // an engine ultimately makes still routes through the Gateway — this only
+    // an engine ultimately makes still routes through the Gateway, this only
     // exposes the engine as a choice (what Core runs), not a policy decision.
     {
         let app_contrib = app_contrib.clone();

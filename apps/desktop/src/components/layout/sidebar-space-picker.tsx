@@ -40,7 +40,7 @@ import {
  * The picker's document list: every space's pages, databases and files at once, or
  * just the selected space's.
  *
- * "All spaces" is an AGGREGATE fetch — one `listDocuments` per space, in parallel —
+ * "All spaces" is an AGGREGATE fetch, one `listDocuments` per space, in parallel,
  * because Core has no cross-space document endpoint. Three things keep that from
  * being reckless. It only mounts while the section is EXPANDED (`SidebarSection`
  * does not render collapsed children), so a collapsed section still costs nothing.
@@ -49,7 +49,7 @@ import {
  * system space alone accumulates every chat attachment and editor paste ever made
  * on this node, so an unpaged aggregate would put thousands of rows in the sidebar.
  * That last point is also why paging wraps the date-bucketed path here, unlike the
- * Chats section — there, the bucketed set is bounded by the chat list itself.
+ * Chats section, there, the bucketed set is bounded by the chat list itself.
  */
 export function SpacesPickerBody({
 	listDocuments,
@@ -158,7 +158,7 @@ export function SpacesPickerBody({
 						dateBucketStorageKeys(`spaces-picker:${spaceIds}`).collapsedKey
 					}
 					items={paged.visible}
-					// Remount when the scope changes — see the same `key` on
+					// Remount when the scope changes, see the same `key` on
 					// {@link SidebarChatList} for why.
 					key={spaceIds}
 					orderKey={dateBucketStorageKeys(`spaces-picker:${spaceIds}`).orderKey}
@@ -181,7 +181,7 @@ export function SpacesPickerBody({
 	);
 }
 
-/** Spaces list in the sidebar — mirrors Agents; rows open the Spaces tab.
+/** Spaces list in the sidebar, mirrors Agents; rows open the Spaces tab.
  *  The "+" opens the create dialog inline (shared with the Spaces page via the
  *  SpacesProvider), so a new space appears here and in the page immediately. */
 /**
@@ -307,7 +307,7 @@ function SpaceDocRows({
 /** Lazily-loaded list of a space's pages & databases, shown indented under its
  *  row (mirrors SidebarSideChats). Only mounted while the row is expanded, so
  *  collapsed rows never hit Core. Each entry opens its editor tab. Date-bucketed
- *  when the user's "Group lists by date" setting is on — which is how the Uploads
+ *  when the user's "Group lists by date" setting is on, which is how the Uploads
  *  space, the one that accumulates every attachment, becomes scannable. */
 export function SidebarSpaceDocs({
 	spaceId,

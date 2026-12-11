@@ -112,7 +112,7 @@ pub async fn send_request_as(
 ) -> Result<Value> {
     // Substitute path params. SECURITY: a path parameter is a SINGLE path
     // segment. The denylist ([`is_denied`]) is evaluated once, at descriptor
-    // build time, against the route *template* — so an unsanitized value like
+    // build time, against the route *template*, so an unsanitized value like
     // `../auth/x` or `..%2f..` would reshape the resolved path past the denylist
     // and hit an arbitrary Core endpoint under the node token (traversal / IDOR).
     // Reject any value that could escape its segment, then re-run the denylist on
@@ -211,7 +211,7 @@ pub(super) fn value_to_string(v: &Value) -> String {
 /// True when `v` is safe to substitute into a single path segment. Rejects the
 /// separators and encodings an attacker would use to escape the segment and
 /// reshape the resolved path (`/`, `\`, `..`, `%`-encoding) plus ASCII control
-/// characters. Empty is rejected too — a required path param must have a value.
+/// characters. Empty is rejected too, a required path param must have a value.
 pub(super) fn is_safe_path_segment(v: &str) -> bool {
     !v.is_empty()
         && !v.contains('/')

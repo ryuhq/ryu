@@ -62,7 +62,7 @@ export function useUniversalPickerFilters({
 	} = data;
 	const showAgents = mode !== "models";
 	const showProviders = mode !== "agents";
-	// Total rows across all sections — the search box only earns its space once the
+	// Total rows across all sections, the search box only earns its space once the
 	// list is long enough to need filtering. Counts the FLATTENED search space
 	// (providers, installable agents), not the compact root.
 	const totalRows =
@@ -88,19 +88,19 @@ export function useUniversalPickerFilters({
 	const recentModelRows = recentModels(recentRefs, providers);
 	const recentAgentRows = recentAgents(recentRefs, agents, ryuAgent);
 	const ryuVisible = ryuAgent ? matches(q, ryuAgent.name, "ryu") : false;
-	// The "Auto" row is always offered (empty query) and stays findable by search —
+	// The "Auto" row is always offered (empty query) and stays findable by search,
 	// unless a settings field suppresses it (`hideAuto`).
 	const autoVisible =
 		!data.hideAuto && matches(q, "auto routes best agent by your rules");
 	const autoActive = data.activeAgentId === AUTO_AGENT_ID;
 
 	// The Ryu agent is the active target whether it routes through the portal
-	// (gateway/local) or through one of its providers — the root row reflects both.
+	// (gateway/local) or through one of its providers, the root row reflects both.
 	const ryuRowActive = ryuActive || providers.some((p) => p.isActive);
 
 	// The active agent's LIVE model/approval/thinking sections (wired to the host's
-	// live handlers). Rendered under whichever row is the active target — Ryu or
-	// the active external agent — so tuning the current target updates the running
+	// live handlers). Rendered under whichever row is the active target, Ryu or
+	// the active external agent, so tuning the current target updates the running
 	// turn directly, instead of a second `useComposerAcpSections` instance whose picks
 	// wouldn't reach the host until a remount.
 	const activeSections: ComposerSettingsSection[] = [

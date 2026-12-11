@@ -1,4 +1,4 @@
-// Standalone browser story for the REAL transcript's day grouping — the
+// Standalone browser story for the REAL transcript's day grouping, the
 // centred date separators and the floating sticky date chip
 // (`packages/blocks/src/desktop/agent-elements/{date-groups,date-separator,
 // floating-date-header}.*`), mounted through the desktop's own `AgentChat`
@@ -10,13 +10,13 @@
 // not overlap" is a question about two rects, not about markup. Which day the
 // chip names is driven by `useMessageScrollerVisibility`, which only produces a
 // `currentAnchorId` once elements have been measured and observed. And the
-// regression this feature could most easily reintroduce — the React #185
-// "Maximum update depth" loop that a scroll-driven IN-FLOW element caused — is
+// regression this feature could most easily reintroduce, the React #185
+// "Maximum update depth" loop that a scroll-driven IN-FLOW element caused, is
 // only observable by scrolling a live document and watching the console.
 //
 // Two cases from one page, selected by query string:
-//   (default)      pinned user message ON  — chip and pin bar share the top
-//   ?pin=off       the Appearance toggle is off — the chip must not move
+//   (default)      pinned user message ON, chip and pin bar share the top
+//   ?pin=off       the Appearance toggle is off, the chip must not move
 //
 // The fixture spans three days and is dated through `createdAt`, the same field
 // ChatPage's `resolveCreatedAt` puts on every message. This is deliberately NOT
@@ -52,7 +52,7 @@ try {
 }
 
 const MS_PER_DAY = 86_400_000;
-/** Turns per day — enough that a day is more than one viewport tall. */
+/** Turns per day: enough that a day is more than one viewport tall. */
 const TURNS_PER_DAY = 8;
 /** How long ChatPage's history fetch is stood in for. */
 const HYDRATION_DELAY_MS = 60;
@@ -63,7 +63,7 @@ const HYDRATION_DELAY_MS = 60;
  */
 const DAY_OFFSETS = [2, 1, 0] as const;
 
-/** Midday on the day `daysAgo` back — comfortably inside the day in UTC. */
+/** Midday on the day `daysAgo` back, comfortably inside the day in UTC. */
 function stampFor(daysAgo: number, turn: number): Date {
 	const midnightToday = Math.floor(Date.now() / MS_PER_DAY) * MS_PER_DAY;
 	const noon = midnightToday - daysAgo * MS_PER_DAY + MS_PER_DAY / 2;

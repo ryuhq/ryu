@@ -117,7 +117,7 @@ export function useHomeDashboardActions({
 		]
 	);
 	// Open the AI builder and hand the assistant a starter prompt so the model
-	// authors the dashboard — the one-click "generate one for me" path. The
+	// authors the dashboard, the one-click "generate one for me" path. The
 	// prompt is queued only once the dashboard surface is the active takeover
 	// (see below); queued earlier, an already-open assistant would send it as
 	// plain chat without the builder's tools.

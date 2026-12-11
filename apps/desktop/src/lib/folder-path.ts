@@ -6,7 +6,7 @@
 // folder browser or composer picker handed back), a conversation's `folderPath`
 // (what Core stamped when the run started), and an imported thread's `cwd` (what
 // Claude Code / Codex wrote into its own transcript). Nothing forced those three
-// producers to agree on punctuation, and the union keyed on raw string equality —
+// producers to agree on punctuation, and the union keyed on raw string equality,
 // so a single trailing slash, or a doubled separator, split one project into two
 // sidebar folders with the same visible name. That is the "auto-import made its
 // own folder even though I already have chats there" report.

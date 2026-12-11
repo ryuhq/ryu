@@ -4,8 +4,8 @@
 // the ACTIVE source advertises, not a fixed low→xhigh ladder.
 //
 // Two sources feed it and neither is hardcoded here:
-//   - a Pi PROVIDER row  — `catalog.thinkingLevels` (use-universal-picker.ts),
-//   - an external ACP AGENT — its own `select` config option, classified by
+//   - a Pi PROVIDER row, `catalog.thinkingLevels` (use-universal-picker.ts),
+//   - an external ACP AGENT, its own `select` config option, classified by
 //     `isReasoningOption` in packages/blocks/src/composer/composer-acp-sections.ts.
 //
 // Both arrive as a `ComposerSettingsSection` whose `items` are already in the
@@ -19,7 +19,7 @@
 // purple across whatever levels the source advertises, so the top detent is
 // always the top of the ramp regardless of how many there are. That ramp lives
 // in `@/src/lib/level-ramp.ts` because every stepped level slider in the app
-// (Detail level, Interface level) paints with it — and because its top stop is a
+// (Detail level, Interface level) paints with it, and because its top stop is a
 // CSS variable the use site must declare (`LEVEL_RAMP_CLASS`), which is only
 // safe to copy around if the class and the function ship together.
 

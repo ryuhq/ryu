@@ -331,7 +331,7 @@ pub(crate) async fn index_memory_entry(state: &ServerState, entry: &memory::Long
     }
     // Denormalize the memory's owner onto its retrieval chunk so the per-caller
     // filter (`memory_tenancy_allows`) runs in-process. On an unbound node, or for a
-    // legacy `'local'`-owned row, stamp `shared()` — the retrieval memory filter is a
+    // legacy `'local'`-owned row, stamp `shared()`, the retrieval memory filter is a
     // no-op on an unbound node, and the bind-time backfill re-stamps legacy rows.
     let node_org = node_org_id();
     let owner = match (node_org.as_deref(), entry.owner_user_id.as_deref()) {

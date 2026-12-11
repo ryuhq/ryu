@@ -234,7 +234,7 @@ export function useApps(): UseAppsResult {
 				);
 
 				// If a gateway-policy plugin was toggled against an unmanaged gateway,
-				// the record flipped but the gateway was NOT reconfigured — say so.
+				// the record flipped but the gateway was NOT reconfigured, say so.
 				surfaceExternallyManaged(record);
 
 				// A plugin's enabled state drives its contributions (composer controls,
@@ -262,7 +262,7 @@ export function useApps(): UseAppsResult {
 					return { error: e.message, success: false } as const;
 				}
 
-				// A dependency refusal (409) is not a generic failure — Core names the
+				// A dependency refusal (409) is not a generic failure, Core names the
 				// exact plugins involved. Re-render the typed error with DISPLAY NAMES
 				// (only this hook holds the id → name map) so the user reads
 				// "Meetings is needed by Whiteboard and Canvas. Disable Whiteboard and Canvas

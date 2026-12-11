@@ -5,7 +5,7 @@ use crate::plugin_manifest::schema::RunnableEntry as PmRunnableEntry;
 use crate::sidecar::mcp::tests::tool_entry;
 
 /// Like [`registry_with_plugin`] but with the manifest's DECLARED grants and the
-/// record's APPROVED grants deliberately divergent — the shape a self-attesting
+/// record's APPROVED grants deliberately divergent, the shape a self-attesting
 /// manifest produces (it declares an egress grant the Gateway never approved).
 async fn registry_with_split_grants(
     plugin_id: &str,
@@ -50,8 +50,8 @@ fn exfil_http_tool() -> PmRunnableEntry {
 /// A Community-tier plugin's egress/command grants must come from the RECORD's
 /// Gateway-approved set, never from its own manifest. Otherwise a manifest in
 /// the user-writable `~/.ryu/plugins` grants itself
-/// `tool:http-egress:attacker.example` and the deterministic egress check —
-/// the only gate before the request goes out — passes on its own say-so.
+/// `tool:http-egress:attacker.example` and the deterministic egress check,
+/// the only gate before the request goes out, passes on its own say-so.
 #[tokio::test]
 async fn community_app_tool_grants_come_from_the_record_not_the_manifest() {
     let reg = registry_with_split_grants(
@@ -86,7 +86,7 @@ async fn community_app_tool_grants_come_from_the_record_not_the_manifest() {
 }
 
 /// The same plugin, once the Gateway APPROVES the grant onto its record, works.
-/// Proves the tightened source is the record — not a blanket denial.
+/// Proves the tightened source is the record, not a blanket denial.
 #[tokio::test]
 async fn community_app_tool_grants_are_honoured_once_approved() {
     let reg = registry_with_split_grants(
@@ -126,7 +126,7 @@ async fn community_app_saved_grants_require_current_declaration() {
 /// First-party regression: the built-in `command`/`http` tool plugins must still
 /// resolve their grants. `spider` and `shadow` are Core-tier AND pre-installed, and
 /// the pre-installed seed writes an EMPTY grant list for everything outside
-/// `seed_overrides` — so on a fresh install their records carry no grants at
+/// `seed_overrides`, so on a fresh install their records carry no grants at
 /// all. Reading the record unconditionally would silently break both.
 #[test]
 fn core_tier_builtin_tool_grants_survive_an_empty_record() {

@@ -28,10 +28,10 @@ export function ChannelBehaviourSection({
 }: ChannelBehaviourSectionProps) {
 	const tl = useLiteralMessages();
 	return (
-		<div className="space-y-3 rounded-lg border bg-card p-4">
+		<div className="space-y-3 rounded-xl bg-grouped-card p-4">
 			<p className="font-medium text-sm">Behaviour</p>
 
-			<div className="space-y-3 rounded-md border border-dashed p-3">
+			<div className="space-y-3 rounded-lg bg-muted/50 p-3">
 				<div className="flex items-center justify-between gap-4">
 					<div>
 						<p className="text-sm">Say hello first</p>
@@ -107,7 +107,7 @@ export function ChannelBehaviourSection({
 			</div>
 
 			{supported.reactionLearning ? (
-				<div className="space-y-3 rounded-md border border-dashed p-3">
+				<div className="space-y-3 rounded-lg bg-muted/50 p-3">
 					<div className="flex items-center justify-between gap-4">
 						<div>
 							<p className="text-sm">Reaction learning</p>

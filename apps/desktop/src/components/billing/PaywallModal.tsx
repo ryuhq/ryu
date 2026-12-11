@@ -89,7 +89,7 @@ export function PaywallModal({
 
 	// Bring-your-own-subscription: reuse the Claude Code / ChatGPT subscription
 	// you already pay for instead of Ryu-managed credits. Only Claude and ChatGPT
-	// have real subscription passthrough — do NOT widen this copy to other
+	// have real subscription passthrough, do NOT widen this copy to other
 	// providers. Learn more on the marketing /subscriptions page.
 	const handleByos = () => {
 		openExternal(`${FRONTEND_URL.replace(/\/$/, "")}/subscriptions`).catch(

@@ -107,7 +107,7 @@ impl Sidecar for VllmManager {
             // Resolve the model to serve, in precedence order: explicit
             // `with_model` (caller override) > the user's active-model selection
             // when it targets vLLM > `RYU_VLLM_MODEL` env > a sensible small
-            // default. vLLM cannot start without one, so we never error here —
+            // default. vLLM cannot start without one, so we never error here,
             // activation always has a model to bind. Keeping `with_model` first
             // preserves the documented contract.
             let model = launch_model(model).await;
@@ -140,7 +140,7 @@ impl Sidecar for VllmManager {
             *process.lock().unwrap() = Some(proc);
 
             // Readiness is the live child answering the OpenAI API with the
-            // model it was asked to serve — never a bare TCP connect, which a
+            // model it was asked to serve, never a bare TCP connect, which a
             // stale listener on the port would satisfy.
             let probe = readiness::ReadyProbe {
                 engine: "vllm",
@@ -205,7 +205,7 @@ impl Sidecar for VllmManager {
 
     fn uninstall(&self, delete_data: bool) -> crate::sidecar::BoxFuture<anyhow::Result<()>> {
         Box::pin(async move {
-            // vLLM is a Python package — uninstall via pip.
+            // vLLM is a Python package, uninstall via pip.
             let python = installer::python_cmd()
                 .await
                 .unwrap_or_else(|_| "python3".to_string());

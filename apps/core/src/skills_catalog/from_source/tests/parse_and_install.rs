@@ -441,7 +441,7 @@
 
     #[test]
     fn resolve_subdir_descends_single_top_and_blocks_traversal() {
-        // extract_root/<top>/skills/x  — resolve_subdir descends into <top> then subdir.
+        // extract_root/<top>/skills/x: resolve_subdir descends into <top> then subdir.
         let root = std::env::temp_dir().join(format!("ryu-resolve-subdir-{}", uniq()));
         let inner = root.join("repo-main").join("skills").join("x");
         std::fs::create_dir_all(&inner).unwrap();

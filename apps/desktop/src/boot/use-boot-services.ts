@@ -37,7 +37,7 @@ export function useBootServices(setNodesReady: (ready: boolean) => void): void {
 		// The gate inside the store makes a too-early `list_nodes` wait for Tauri's
 		// bridge, so this no longer rejects on a slow cold start. It can still fail
 		// for a real reason (a broken node file), and an uncaught rejection here is
-		// what surfaced as "Object.refresh(src/store/useNodeStore)" in production —
+		// what surfaced as "Object.refresh(src/store/useNodeStore)" in production,
 		// so the chain terminates in a catch rather than in the window.
 		initNodes()
 			.then((fn) => {

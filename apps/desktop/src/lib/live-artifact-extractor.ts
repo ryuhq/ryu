@@ -74,7 +74,7 @@ function messageText(message: ArtifactSourceMessage): string {
 
 /**
  * Scan the whole conversation for rendered/canvas artifacts. Only assistant (or
- * unlabelled) messages are considered — a user pasting HTML is input, not an
+ * unlabelled) messages are considered, a user pasting HTML is input, not an
  * artifact to render. Returns them in stream order; ids are stable per message.
  *
  * Two sources feed it: fenced blocks in the message text (html/svg/mermaid/code)

@@ -38,7 +38,7 @@ fn default_config_survives_toml_roundtrip() {
 ///
 /// [`default_config_survives_toml_roundtrip`] serializes
 /// `GatewayConfig::default()` first, and `toml::to_string_pretty` EMITS every
-/// non-skipped field — including all nine rates, already at their default
+/// non-skipped field, including all nine rates, already at their default
 /// values. The re-parse therefore reads a `[credits]` table in which each key
 /// is *present*, so serde never runs the absent-key branch. A round-trip test
 /// is structurally blind to a wrong `#[serde(default)]`: it can only prove
@@ -56,7 +56,7 @@ fn default_config_survives_toml_roundtrip() {
 /// grows past a `per_run_budget`, so `KillBudget` is unreachable too.
 ///
 /// An ABSENT `[credits]` table was never affected (it takes
-/// `impl Default for CreditsConfig` wholesale) — which is exactly why this
+/// `impl Default for CreditsConfig` wholesale), which is exactly why this
 /// needs its own fixture with the table present.
 #[test]
 fn published_credits_doc_toml_keeps_the_documented_sandbox_rates() {
@@ -123,7 +123,7 @@ timeout_ms = 3000
         credits.cost_per_sandbox_windows_vcpu_second_nano_usd,
         want.cost_per_sandbox_windows_vcpu_second_nano_usd
     );
-    // The two siblings that already had `default = "fn"` — asserted here so
+    // The two siblings that already had `default = "fn"`, asserted here so
     // the fixture covers the whole rate block, not just the repaired nine.
     assert_eq!(
         credits.sandbox_free_storage_gib,
@@ -138,12 +138,12 @@ timeout_ms = 3000
     assert_eq!(credits.cost_per_sandbox_gpu_h200_second_nano_usd, 1_261_000);
 }
 
-/// The same fixture, for the four MEDIA rates — the second half of the bug
+/// The same fixture, for the four MEDIA rates, the second half of the bug
 /// the sandbox test above covers, and the one that already reached production.
 ///
 /// `cost_per_image/video/tts/stt_micro_usd` were bare `#[serde(default)]`, so
-/// the published `[credits]` table below — present, partial, naming none of
-/// them — deserialized all four to 0. The media debit is guarded by
+/// the published `[credits]` table below, present, partial, naming none of
+/// them, deserialized all four to 0. The media debit is guarded by
 /// `if cost > 0`, so a 0 rate does not bill a little, it SKIPS THE DEBIT, and
 /// the provider invoices us anyway. That exact shape shipped once already as
 /// the async video job (see
@@ -155,7 +155,7 @@ timeout_ms = 3000
 /// [`published_credits_doc_toml_keeps_the_documented_sandbox_rates`]:
 /// `default_config_survives_toml_roundtrip` serializes a fully-populated
 /// `GatewayConfig::default()` first, and `toml::to_string_pretty` EMITS every
-/// non-skipped field — so the re-parse reads all four keys as *present* and
+/// non-skipped field, so the re-parse reads all four keys as *present* and
 /// serde never runs the absent-key branch. A round-trip can only prove that a
 /// value serde wrote survives being read back; it is blind to a wrong
 /// `#[serde(default)]` by construction. Only a hand-authored TOML that OMITS
@@ -200,9 +200,9 @@ timeout_ms = 3000
     assert_eq!(credits.cost_per_tts_micro_usd, want.cost_per_tts_micro_usd);
     assert_eq!(credits.cost_per_stt_micro_usd, want.cost_per_stt_micro_usd);
 
-    // Pinned against the derivation written on the accessor fns — each is a
+    // Pinned against the derivation written on the accessor fns, each is a
     // nominal job duration times Replicate's published L40S GPU-second
-    // ($0.000975/sec) — so a future "default" of 1 micro-USD is caught too.
+    // ($0.000975/sec), so a future "default" of 1 micro-USD is caught too.
     assert_eq!(credits.cost_per_image_micro_usd, 1_950, "2s x $0.000975/s");
     assert_eq!(
         credits.cost_per_video_micro_usd, 58_500,
@@ -274,11 +274,11 @@ timeout_ms = 3000
 /// Each resource is priced in ISOLATION (one dimension non-zero at a time,
 /// with a long enough window that the nano→micro round-half-up cannot swallow
 /// the result). Pricing a mixed workspace instead would let one healthy rate
-/// mask eight zeroed ones — the assertion would pass while eight of the nine
+/// mask eight zeroed ones, the assertion would pass while eight of the nine
 /// fields were still broken.
 #[test]
 fn each_documented_sandbox_rate_bills_a_nonzero_tick_on_its_own() {
-    // A present `[credits]` table naming no sandbox rate at all — the shape
+    // A present `[credits]` table naming no sandbox rate at all, the shape
     // the published doc produces.
     let doc_toml = r#"
 [credits]

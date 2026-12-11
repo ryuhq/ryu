@@ -7,7 +7,7 @@ import { usePersistedToggle } from "@/src/hooks/usePersistedToggle.ts";
 export const FLOATING_TABS_KEY = "ryu:floating-tabs";
 export const DEFAULT_FLOATING_TABS = true;
 
-/** `[enabled, setEnabled]` — synced across the titlebar and General settings. */
+/** `[enabled, setEnabled]`: synced across the titlebar and General settings. */
 export function useFloatingTabs(): [boolean, (value: boolean) => void] {
 	return usePersistedToggle(FLOATING_TABS_KEY, DEFAULT_FLOATING_TABS);
 }

@@ -46,7 +46,7 @@ fn effective_replay_tenancy_derives_owner_from_payload() {
         Tenancy::Unattributed
     );
 
-    // Bound: owned by the payload's author ("bob"), scoped to the node's org —
+    // Bound: owned by the payload's author ("bob"), scoped to the node's org,
     // never the context user ("device-owner").
     let ctx = Tenancy::Owned {
         user_id: "device-owner".to_owned(),

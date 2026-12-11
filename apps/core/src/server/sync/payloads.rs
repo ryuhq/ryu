@@ -149,7 +149,7 @@ pub async fn build_sync_payload(
 
     // Carry the source row's OWNER so the receiving node can attribute the replay
     // to its original author (not the pulling device). `None` on an unbound source
-    // (rows are NULL-tenanted there), which serializes away — byte-identical wire.
+    // (rows are NULL-tenanted there), which serializes away, byte-identical wire.
     let owner_user_id = store
         .get_access_meta(conversation_id)
         .await?
@@ -194,7 +194,7 @@ pub(super) fn node_bound() -> bool {
 ///   carrying the node's org. This is the resolved per-user principal: its presence
 ///   GATES the receive half (the device must be a real, logged-in org member), while
 ///   each replayed row's actual owner still comes from its own payload author (see
-///   [`effective_replay_tenancy`]). The account's `user_id` is the device's own —
+///   [`effective_replay_tenancy`]). The account's `user_id` is the device's own,
 ///   never stamped onto a pulled row.
 /// - **Bound node with NO resolvable account** → `None`: skip the receive half
 ///   (fail-closed), exactly as the device-token-only loop did before. The device
@@ -221,7 +221,7 @@ pub(super) fn resolve_replay_context() -> Option<Tenancy> {
 /// - Conversation row: upserted on first apply; on subsequent applies,
 ///   metadata is only overwritten when the incoming `updated_at` is strictly
 ///   newer than the stored value (last-writer-wins).
-/// - Messages: union-merged by `id` — messages absent from the local store
+/// - Messages: union-merged by `id`, messages absent from the local store
 ///   are inserted; messages already present are left unchanged (append-only).
 /// - Version tree: in a branched receiver, inserted rows keep their source
 ///   parent when the receiver holds it and it keeps the tree acyclic; rows
@@ -231,7 +231,7 @@ pub(super) fn resolve_replay_context() -> Option<Tenancy> {
 ///
 /// **Tenancy (fail-closed).** Replay is a CREATION path: a payload for a
 /// conversation this device has never seen mints the row. `tenancy` is the receiving
-/// node's CONTEXT, not the row owner — the owner is resolved from the payload's own
+/// node's CONTEXT, not the row owner, the owner is resolved from the payload's own
 /// author via [`effective_replay_tenancy`], so a pulled row lands owned by whoever
 /// wrote it, never the device that pulled it. On an ORG-BOUND node a replay whose
 /// payload carries no author resolves to [`Tenancy::Unattributed`] and is REFUSED
@@ -250,12 +250,12 @@ pub async fn apply_sync_payload(
 /// payload's ORIGINAL author and the receiving node's org **context**.
 ///
 /// - **Unbound node** (`ctx == Unattributed`): rows stay NULL-tenanted, exactly as
-///   before the ACL existed — byte-identical local-first behaviour. The payload's
+///   before the ACL existed, byte-identical local-first behaviour. The payload's
 ///   author is ignored (an unbound node has one principal; `RYU_TOKEN` is the
 ///   boundary).
 /// - **Bound node** (`ctx == Owned { org_id, .. }`): the row is owned by the
 ///   **payload's author**, scoped to THIS node's org. The context's `user_id` (the
-///   syncing device's own account) is deliberately NOT used as the owner — that would
+///   syncing device's own account) is deliberately NOT used as the owner, that would
 ///   re-attribute every pulled row to whoever's device pulled it. Where the payload
 ///   carries no author, the result is `Unattributed`, which the caller refuses
 ///   (fail-closed) rather than mis-attributing it to the local device.
@@ -269,7 +269,7 @@ pub(super) fn effective_replay_tenancy(payload: &SyncPayload, ctx: &Tenancy) -> 
     }
 }
 
-/// [`apply_sync_payload`] with the node's org-binding passed in — the pure form the
+/// [`apply_sync_payload`] with the node's org-binding passed in, the pure form the
 /// unit tests drive (they cannot register an org).
 ///
 /// `tenancy` is the receiving loop's **context** (the node's org + the signed-in

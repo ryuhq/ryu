@@ -6,7 +6,7 @@
 //
 // Targets the identity/control-plane server (:3000, BACKEND_URL) with the
 // Better-Auth session bearer. Onboarding opens a Stripe-hosted Express URL
-// externally (KYC, bank, tax) — Ryu never touches seller PII. Payout/onboarding
+// externally (KYC, bank, tax), Ryu never touches seller PII. Payout/onboarding
 // state is materialized from the `account.updated` webhook, so after returning
 // from Stripe the UI re-fetches status on window focus.
 //
@@ -57,7 +57,7 @@ function authHeaders() {
 			headers.set("Authorization", `Bearer ${token}`);
 		}
 	} catch {
-		// No storage — request will 401 and the UI prompts to sign in.
+		// No storage: request will 401 and the UI prompts to sign in.
 	}
 	return headers;
 }

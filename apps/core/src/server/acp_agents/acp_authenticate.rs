@@ -3,23 +3,23 @@
 
 use crate::server::*;
 
-/// `POST /api/agents/:id/authenticate` — run the ACP Authentication flow for an
+/// `POST /api/agents/:id/authenticate`: run the ACP Authentication flow for an
 /// agent using one of the methods it advertised (e.g. a subscription/OAuth
 /// login). The agent subprocess owns the login UX; this issues the ACP
 /// `authenticate` request and waits for completion, then invalidates the cached
 /// `acp-config` so the now-unlocked session config is re-read.
 ///
 /// **A successful RPC is not a successful login.** Agents may advertise methods
-/// that merely *describe* how to log in — pi-acp's `pi_terminal_login` ("start pi
+/// that merely *describe* how to log in, pi-acp's `pi_terminal_login` ("start pi
 /// in an interactive terminal") answers `authenticate` in about a second having
-/// done nothing — and reporting that as success is how the desktop came to toast
+/// done nothing, and reporting that as success is how the desktop came to toast
 /// "Connected" for a login that never happened. So when the caller names a
 /// subscription `provider_id`, this compares Pi's stored credential before and
 /// after the call and reports what it OBSERVED:
 ///
-/// - `authenticated` — a credential is now present (the only claim worth making).
-/// - `agentAccepted` — the ACP request itself returned without error.
-/// - `verified` — whether this agent's credential ground truth was checked.
+/// - `authenticated`: a credential is now present (the only claim worth making).
+/// - `agentAccepted`: the ACP request itself returned without error.
+/// - `verified`: whether this agent's credential ground truth was checked.
 ///   Unverified RPC acceptance never reports authentication or creates an account.
 #[utoipa::path(
     post,
@@ -119,7 +119,7 @@ pub(in crate::server) async fn acp_authenticate(
         .into_response();
     }
     // The agent accepted the request and no credential appeared: the advertised
-    // method does not perform a login on its own. 200, not an error status — the
+    // method does not perform a login on its own. 200, not an error status, the
     // request was handled correctly; the LOGIN is what did not happen.
     Json(serde_json::json!({
         "authenticated": false,
@@ -143,7 +143,7 @@ pub(in crate::server) fn acp_login_verification_provider<'a>(
     .flatten()
 }
 
-/// `POST /api/agents/:id/logout` — end an ACP agent's authenticated session (ACP
+/// `POST /api/agents/:id/logout`: end an ACP agent's authenticated session (ACP
 /// `logout`). Inverse of `authenticate`: the agent drops its credentials so the
 /// next `session/new` requires re-login. Best-effort; agents that don't support
 /// the `logout` capability return an error.
@@ -261,8 +261,8 @@ pub(in crate::server) struct AccountLabelChange {
     pub(in crate::server) label: String,
 }
 
-/// `GET /api/pi-config/providers/:id/accounts` — the accounts a provider holds
-/// in the sealed vault (labels, kinds, active flag — NEVER a credential).
+/// `GET /api/pi-config/providers/:id/accounts`: the accounts a provider holds
+/// in the sealed vault (labels, kinds, active flag, NEVER a credential).
 #[utoipa::path(
     get,
     path = "/api/pi-config/providers/{id}/accounts",

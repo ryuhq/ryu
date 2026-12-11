@@ -15,7 +15,7 @@ interface CycleSession {
  * Sequential (default): left-to-right strip order, wrapping.
  * Recent: most-recently-active order (current tab first). Holding Mod and
  * pressing Tab repeatedly walks the frozen list; releasing Mod commits the
- * selection and updates MRU — same hold-to-cycle pattern as Chrome / VS Code.
+ * selection and updates MRU, same hold-to-cycle pattern as Chrome / VS Code.
  */
 export function useTabCycleHotkeys() {
 	const { tabs, activeTabId, activateTab, focusTab } = useTabsContext();
@@ -98,7 +98,7 @@ export function useTabCycleHotkeys() {
 		session.index = (session.index + direction + len) % len;
 		const nextId = session.order[session.index];
 		if (nextId) {
-			// Preview without writing history — commit on Mod release.
+			// Preview without writing history, commit on Mod release.
 			focusTab(nextId);
 		}
 	});

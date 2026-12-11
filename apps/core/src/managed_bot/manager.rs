@@ -100,7 +100,7 @@ impl ManagerClient {
             // The manager answers 501 when Bot Management Mode is off, and 404 when
             // the managed-bot routes are not mounted at all. Both mean "no amount of
             // retrying helps", which is a different answer to the UI than "the
-            // manager is having a bad minute" — hence a typed error, not a message.
+            // manager is having a bad minute", hence a typed error, not a message.
             return Err(anyhow::Error::new(ManagerUnavailable {
                 status: status.as_u16(),
             }));
@@ -122,7 +122,7 @@ impl ManagerClient {
     }
 
     /// Step 6: poll for the token. 404 means unknown/expired and is a normal,
-    /// terminal answer — not an error.
+    /// terminal answer, not an error.
     pub async fn claim(&self, nonce: &str, claim_secret: &Secret) -> Result<ClaimStatus> {
         validate_nonce(nonce)?;
         let resp = self
@@ -160,7 +160,7 @@ impl ManagerClient {
         self.action("refresh", nonce, claim_secret).await
     }
 
-    /// Step 8 (rotate): `replaceManagedBotToken`. Destructive — the old token is
+    /// Step 8 (rotate): `replaceManagedBotToken`. Destructive: the old token is
     /// revoked, so the caller MUST land the returned one.
     pub async fn rotate(&self, nonce: &str, claim_secret: &Secret) -> Result<ManagedBot> {
         self.action("rotate", nonce, claim_secret).await

@@ -16,15 +16,15 @@ pub(in crate::server) async fn install_dependencies(
     use std::time::Duration;
 
     // One tracked row PER TOOLCHAIN, not one for the batch. These are the longest
-    // installs in the product — rustup, a Node runtime and a Python are each a
-    // multi-minute, multi-hundred-MB fetch — and until now the whole 5-minute call
+    // installs in the product, rustup, a Node runtime and a Python are each a
+    // multi-minute, multi-hundred-MB fetch, and until now the whole 5-minute call
     // was a single silent await with nothing on the Downloads page. Collapsing four
     // artifacts into one row would hide which one is actually running (and which one
     // is the slow one), so each gets its own.
     //
     // Each installer is blocking, so it runs on its own `spawn_blocking` awaited
     // inside its own registration; a cancel from the download center drops the join
-    // handle (the already-spawned installer runs to completion, as ever — killing a
+    // handle (the already-spawned installer runs to completion, as ever, killing a
     // half-written toolchain install is worse than letting it finish).
     let steps: [(&str, &str, fn() -> bool, fn() -> Result<(), String>); 4] = [
         ("git", "Git", || command_exists("git"), install_git),
@@ -51,7 +51,7 @@ pub(in crate::server) async fn install_dependencies(
     let mut results = serde_json::Map::new();
     for (key, label, is_installed, install) in steps {
         if is_installed() {
-            // Nothing to fetch — do not create a row that would instantly complete.
+            // Nothing to fetch: do not create a row that would instantly complete.
             results.insert(
                 key.to_string(),
                 json!({ "status": "already_installed", "success": true }),

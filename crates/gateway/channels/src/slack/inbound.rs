@@ -95,7 +95,7 @@ pub(super) fn backoff_for(attempt: u32) -> Duration {
 
 /// Pack a triggering message's `ts` together with the thread it arrived in.
 ///
-/// The parent anchor is only carried when it differs from `ts` — a top-level
+/// The parent anchor is only carried when it differs from `ts`, a top-level
 /// message is its own anchor, and packing it twice would be noise.
 pub(super) fn pack_message_id(ts: &str, thread_ts: Option<&str>) -> String {
     pack_thread(ts, thread_ts.filter(|parent| *parent != ts))
@@ -109,8 +109,8 @@ pub(super) fn thread_anchor(message_id: &str) -> &str {
     parent.unwrap_or(ts)
 }
 
-/// The Core `conversation_id` for a turn — the channel plus the thread the reply
-/// belongs in — so every thread keeps its own history.
+/// The Core `conversation_id` for a turn, the channel plus the thread the reply
+/// belongs in, so every thread keeps its own history.
 ///
 /// Idempotent on an already-packed `chat_id`: an existing thread wins over the
 /// message's anchor, so re-running it never re-roots a conversation.
@@ -164,7 +164,7 @@ pub(super) fn parse_envelope_id(raw: &str) -> Option<String> {
 pub(super) struct SlackInbound {
     /// The bare Slack channel id (`C…`, `D…`, `G…`).
     pub(super) channel: String,
-    /// The message text exactly as Slack sent it — mentions NOT stripped, because
+    /// The message text exactly as Slack sent it, mentions NOT stripped, because
     /// the mention gate has to see them.
     pub(super) text: String,
     /// True for a 1:1 DM (`channel_type == "im"`), which always gets a reply.
@@ -196,7 +196,7 @@ impl SlackInbound {
 ///
 /// We skip non-`events_api` frames (hello/disconnect), non-`message` events, any
 /// subtype outside [`ALLOWED_SUBTYPES`] (edits, joins, topic changes), and
-/// anything carrying a `bot_id` — including our own replies, which is the loop
+/// anything carrying a `bot_id`, including our own replies, which is the loop
 /// guard.
 pub(super) fn parse_inbound(raw: &str) -> Option<SlackInbound> {
     let value: Value = serde_json::from_str(raw).ok()?;
@@ -278,7 +278,7 @@ pub(super) fn parse_slash_command(raw: &str) -> Option<SlackInbound> {
 /// `url_private_download` is preferred over `url_private`: both need the bot
 /// token, but the former serves the raw bytes rather than Slack's viewer page.
 /// A Slack voice memo is tagged `subtype: "slack_audio"`, which is the one
-/// reliable way to tell "the user spoke" from "the user attached a song" — both
+/// reliable way to tell "the user spoke" from "the user attached a song", both
 /// are transcribed, but only the former reads as a voice message.
 pub(super) fn parse_files(event: &Value) -> Vec<Attachment> {
     let Some(files) = event.get("files").and_then(Value::as_array) else {
@@ -316,7 +316,7 @@ pub(super) fn parse_files(event: &Value) -> Vec<Attachment> {
 
 /// Did the bot write this itself?
 ///
-/// An empty `bot_user_id` (`auth.test` failed) is never a match — the same
+/// An empty `bot_user_id` (`auth.test` failed) is never a match, the same
 /// fail-open direction as [`mentions_bot`]. Matching on empty would drop every
 /// event whose author is unknown, which is the "silent dead bot" outcome the
 /// identity lookup is explicitly allowed to fail into.
@@ -324,7 +324,7 @@ pub(super) fn is_self_authored(sender_id: Option<&str>, bot_user_id: &str) -> bo
     !bot_user_id.is_empty() && sender_id == Some(bot_user_id)
 }
 
-/// `<@U123>` / `<@U123|name>` — the raw form a Slack mention takes in `text`.
+/// `<@U123>` / `<@U123|name>`: the raw form a Slack mention takes in `text`.
 /// True when `text` @mentions `bot_user_id`.
 ///
 /// An empty `bot_user_id` is never a match: without the guard the check would
@@ -355,8 +355,8 @@ pub(super) fn strip_mentions(text: &str) -> String {
 
 /// Decide whether to answer `inbound`, and with what text.
 ///
-/// DMs always answer. CHANNEL messages are gated by `mode`: in `Mentions` — the
-/// admin's default, and what the setup form has always shown — the bot only
+/// DMs always answer. CHANNEL messages are gated by `mode`: in `Mentions`, the
+/// admin's default, and what the setup form has always shown, the bot only
 /// answers when it is @mentioned or when the message lands in a thread it is
 /// already running. In `All` it answers everything.
 ///
@@ -365,7 +365,7 @@ pub(super) fn strip_mentions(text: &str) -> String {
 /// rather than going silent.
 ///
 /// Returns the text to route, or `None` to ignore the message. An EMPTY string is
-/// a legitimate answer when media was attached — [`handle_turn`] turns the
+/// a legitimate answer when media was attached, [`handle_turn`] turns the
 /// attachment into the prompt (a transcript, or a bracketed note).
 #[cfg(test)]
 pub(super) fn decide_reply(

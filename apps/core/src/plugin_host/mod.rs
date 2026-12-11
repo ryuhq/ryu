@@ -34,14 +34,14 @@
 //! `{kind:"none"}` | `{kind:"note", text}` (surface to the user, not in history)
 //! | `{kind:"continue", text}` (inject a follow-up user turn and loop) |
 //! `{kind:"replace", text}` (a `pre_user_turn` hook rewrites the outgoing user
-//! message before it reaches the model — the auto-expand prompt-improver).
+//! message before it reaches the model, the auto-expand prompt-improver).
 //!
 //! Placement (Core vs Gateway): a turn hook decides *what runs next* → Core. Any
 //! model call it makes still routes through the Gateway. The sandbox grants
 //! capabilities; the Gateway governs every model call.
 //!
 //! Availability: the sandbox is built in (`js-sandbox`). In a build without it the
-//! runtime no-ops (logged), so chat is never blocked — same graceful-degrade
+//! runtime no-ops (logged), so chat is never blocked, same graceful-degrade
 //! posture as the Python `external_runtime` plugins.
 
 pub mod action_stream;

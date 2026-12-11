@@ -1,7 +1,7 @@
 /**
  * Pure, dependency-free helpers for chat message quoting. Kept separate from
- * `quote.tsx` (which pulls in React / UI deps) so the encode/decode logic — the
- * load-bearing persistence contract — is unit-testable in isolation.
+ * `quote.tsx` (which pulls in React / UI deps) so the encode/decode logic, the
+ * load-bearing persistence contract, is unit-testable in isolation.
  */
 
 /** Elements whose text can be quoted carry this attribute; the selection

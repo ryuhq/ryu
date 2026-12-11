@@ -7,7 +7,7 @@ use crate::server::*;
 /// choice and make the machine match it: install that build if it isn't the one
 /// on disk, and restart the engine if it is currently resident.
 ///
-/// Refuses an accelerated build this node cannot run — that is the "don't
+/// Refuses an accelerated build this node cannot run, that is the "don't
 /// install the GPU version on GPU-less hardware" gate, enforced here rather than
 /// only in the UI so an API caller cannot route around it.
 pub(in crate::server) async fn apply_llamacpp_variant(
@@ -42,7 +42,7 @@ pub(in crate::server) async fn apply_llamacpp_variant(
     }
 
     // The build on disk is the wrong one. Stop the engine before replacing its
-    // directory — the install wipes it, and unlinking a running server's backend
+    // directory, the install wipes it, and unlinking a running server's backend
     // libraries is how you get a process that is alive but cannot serve.
     let was_resident = state.manager.active_local_engine().await.as_deref() == Some("llamacpp");
     if was_resident {
@@ -54,7 +54,7 @@ pub(in crate::server) async fn apply_llamacpp_variant(
         .ensure_variant_installed(&state.downloads, resolved)
         .await?;
     // The installer writes `versions.json`, but the manager's in-memory
-    // installed set is only seeded at boot — without this, choosing a build on a
+    // installed set is only seeded at boot, without this, choosing a build on a
     // node that never had llama.cpp installs it and then refuses to make it
     // resident ("llamacpp is not installed") until Core restarts.
     state.manager.mark_installed("llamacpp").await;
@@ -250,7 +250,7 @@ pub(in crate::server) async fn set_sandbox_backend(
     }
 }
 
-/// `GET /api/models/active` — the GGUF the local chat engine is serving.
+/// `GET /api/models/active`: the GGUF the local chat engine is serving.
 ///
 /// Reports the user-selected active model override (the local stem persisted in
 /// preferences and its originating Hugging Face repo when known) plus the

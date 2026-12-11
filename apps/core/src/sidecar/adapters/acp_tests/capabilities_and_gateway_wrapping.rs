@@ -35,9 +35,9 @@ fn read_agent_caps_and_json_reflect_initialize_response() {
 #[test]
 fn session_capabilities_are_read_from_a_real_claude_initialize() {
     // Verbatim from a captured claude-acp 0.66.0 `initialize` response. The
-    // agent advertises MORE than the pinned schema models — `fork`,
+    // agent advertises MORE than the pinned schema models, `fork`,
     // `additionalDirectories` (features off in Core) and `delete` (no field
-    // at all) — so this also pins that the unknown keys are dropped without
+    // at all), so this also pins that the unknown keys are dropped without
     // breaking the parse.
     let init: InitializeResponse = serde_json::from_value(serde_json::json!({
         "protocolVersion": 1,
@@ -70,7 +70,7 @@ fn session_capabilities_are_read_from_a_real_claude_initialize() {
 fn an_agent_without_close_is_reported_as_unable_to_delete() {
     // Verbatim from captured pi-acp 0.0.33: it advertises `delete` and
     // `list`, and NO `close`. `delete` is not a field in the pinned schema,
-    // so it must NOT be mistaken for close support — that confusion is what
+    // so it must NOT be mistaken for close support, that confusion is what
     // made the desktop show a Delete button whose request the agent rejects.
     let init: InitializeResponse = serde_json::from_value(serde_json::json!({
         "protocolVersion": 1,

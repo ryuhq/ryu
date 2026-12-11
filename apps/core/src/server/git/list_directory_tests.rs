@@ -64,7 +64,7 @@ async fn list_directory_defaults_to_home_when_path_absent() {
     let (status, json) = body_json(resp).await;
     assert_eq!(status, StatusCode::OK);
     // The emitted path must never carry the Windows verbatim (`\\?\`) prefix
-    // that `canonicalize` adds — `display_path` strips it. (Trivially true off
+    // that `canonicalize` adds, `display_path` strips it. (Trivially true off
     // Windows, where no path starts with that.) This locks the display fix.
     let path = json["path"].as_str().unwrap();
     assert!(!path.starts_with(r"\\?\"), "verbatim prefix leaked: {path}");

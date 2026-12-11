@@ -1,7 +1,7 @@
 use super::*;
 
 /// Resolve one ACP tool call's raw fields into the frame the client renders:
-/// the part-type name, its `dynamic` flag, and the input AS EMITTED — which is
+/// the part-type name, its `dynamic` flag, and the input AS EMITTED, which is
 /// not the raw input, because a question tool is reshaped into the desktop's
 /// Question card and the ACP `locations` ride along under a namespaced key.
 ///
@@ -25,7 +25,7 @@ pub(crate) fn acp_tool_frame(
     let mut emit_input = input.clone();
     // A structured "ask the user" call (Claude's AskUserQuestion or any ACP
     // agent's question tool): reshape it into the desktop's Question card.
-    // Guarded — only overrides when the reshape yields a well-formed question,
+    // Guarded: only overrides when the reshape yields a well-formed question,
     // so unrelated tools are untouched.
     // Ryu's own `ask_user` bridge tool renders its card through a Core-minted
     // QuestionRequest (so Core can register the answer waiter); reshaping the
@@ -57,8 +57,8 @@ pub(crate) fn acp_tool_frame(
 
 /// Whether a tool call's raw input carries nothing worth re-rendering.
 ///
-/// `null` and `{}` are both "the agent has not told us the arguments yet" — the
-/// literal shape pi-acp opens a streaming tool call with — so neither may
+/// `null` and `{}` are both "the agent has not told us the arguments yet", the
+/// literal shape pi-acp opens a streaming tool call with, so neither may
 /// overwrite arguments a previous frame already carried.
 pub(crate) fn is_blank_tool_input(input: &Value) -> bool {
     match input {
@@ -79,7 +79,7 @@ pub(crate) fn is_blank_tool_input(input: &Value) -> bool {
 /// carries options, else `text`.
 ///
 /// Returns `None` (leaving the call as an ordinary dynamic tool row) unless at
-/// least one well-formed question with a non-empty title results — so a tool we
+/// least one well-formed question with a non-empty title results, so a tool we
 /// misread never renders as a blank/null card.
 pub(crate) fn acp_question_input(title: &str, input: &Value) -> Option<Value> {
     let title_hints = {
@@ -171,11 +171,11 @@ pub(crate) fn acp_question_input(title: &str, input: &Value) -> Option<Value> {
     }))
 }
 
-/// `finish` part — marks the assistant message complete.
+/// `finish` part: marks the assistant message complete.
 /// A complete synthetic assistant message as UI frames: `start` → `text-start` →
 /// one `text-delta` → `text-end` → `finish`.
 ///
-/// For a reply Ryu produces WITHOUT calling a model — today, a `pre_user_turn`
+/// For a reply Ryu produces WITHOUT calling a model, today, a `pre_user_turn`
 /// hook returning [`HookDirective::Handled`], which ends the turn and supplies the
 /// answer itself. Such a reply must be indistinguishable on the wire from a
 /// streamed one or the client renders a turn that never opens or never closes.
@@ -183,7 +183,7 @@ pub(crate) fn acp_question_input(title: &str, input: &Value) -> Option<Value> {
 /// Lives here, next to the private `ui_*` part builders, rather than at the call
 /// site: the frame vocabulary has exactly one definition, so a change to the part
 /// shape cannot leave a second hand-rolled copy behind to drift. The terminal
-/// `[DONE]` is deliberately NOT included — the caller owns that, because one
+/// `[DONE]` is deliberately NOT included, the caller owns that, because one
 /// response may carry several turns but only ever one `[DONE]`.
 ///
 /// [`HookDirective::Handled`]: crate::plugin_host::HookDirective::Handled

@@ -6,7 +6,7 @@
 //
 // Selection and edit/new mode are controlled by the container (it needs the
 // selection to fetch snapshots/alerts). The only local state here is the create/
-// edit form's field values — plain UI state, not app/backend/Tauri state.
+// edit form's field values, plain UI state, not app/backend/Tauri state.
 
 import { Add01Icon, RefreshIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";

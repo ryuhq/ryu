@@ -5,6 +5,7 @@ import { dayLabel } from "./date-groups.ts";
 import { DateSeparator } from "./date-separator.tsx";
 import { getTextFromParts } from "./message-list-helpers.ts";
 import type { MessageListScope } from "./message-list-scope.ts";
+import { isSubagentCallPart } from "./tools/subagent-group-model.ts";
 import { renderTranscriptAssistantTurn } from "./transcript-assistant-turn.tsx";
 import {
 	type TranscriptTurnContext,
@@ -20,6 +21,10 @@ type TranscriptTurn = MessageListScope["turns"][number];
 
 // Whether a turn's reply has any prose yet. Keyed on the turn object, which
 // stays the same object while its messages do (see `reuseSettledTurns`).
+//
+// A subagent call counts like prose: its group is the only place that lists
+// the subagents while they work, and a model often delegates without writing
+// a word first. Every other tool still waits for the first prose.
 const assistantTextByTurn = new WeakMap<TranscriptTurn, boolean>();
 function turnHasAssistantText(turn: TranscriptTurn): boolean {
 	const cached = assistantTextByTurn.get(turn);
@@ -27,7 +32,9 @@ function turnHasAssistantText(turn: TranscriptTurn): boolean {
 		return cached;
 	}
 	const hasText = turn.assistantMsgs.some(
-		(msg) => getTextFromParts(msg.parts ?? [], "\n\n").trim().length > 0
+		(msg) =>
+			getTextFromParts(msg.parts ?? [], "\n\n").trim().length > 0 ||
+			(msg.parts ?? []).some(isSubagentCallPart)
 	);
 	assistantTextByTurn.set(turn, hasText);
 	return hasText;
@@ -62,9 +69,13 @@ function getTranscriptTurnContext(
 		(msg) => msg.id === firstUnreadMessageId
 	);
 	const hasAssistantText = turnHasAssistantText(turn);
+	// Guarded on a defined id: a turn with no user row (a reply that opens the
+	// chat) would otherwise match `undefined === undefined` and stay highlighted
+	// as the active search hit with no search open.
 	const isSearchActive =
-		searchActiveMessageId === turn.userMsg?.id ||
-		turn.assistantMsgs.some((msg) => msg.id === searchActiveMessageId);
+		searchActiveMessageId !== undefined &&
+		(searchActiveMessageId === turn.userMsg?.id ||
+			turn.assistantMsgs.some((msg) => msg.id === searchActiveMessageId));
 	return {
 		turn,
 		turnIndex,
@@ -152,7 +163,7 @@ const TranscriptTurnRow = memo(function TranscriptTurnRow({
 					// Detail level "None" and this turn was pure tool
 					// work: no reply bubble at all. The turn itself
 					// survives here only because it carries the user's
-					// own message (or the planning row) — see the
+					// own message (or the planning row); see the
 					// filter above.
 					!assistantHiddenTurns.has(turn) &&
 					// Keep the thinking-only row compact until output starts, then

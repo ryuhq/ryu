@@ -53,8 +53,8 @@ const authOptions = {
 		// second-factor step-up; first enrollment stays password-gated.
 		twoFactorStepUpGate(),
 		// LAST on purpose. Before-hooks run in `[config.hooks.before, ...plugins]`
-		// order, so this has to sit after `bearer` — which rewrites an
-		// `Authorization` header into the session cookie — or the gate resolves no
+		// order, so this has to sit after `bearer`, which rewrites an
+		// `Authorization` header into the session cookie, or the gate resolves no
 		// session for token callers and silently waves them through. See the note
 		// in lib/step-up-plugin.ts.
 		stepUpGate(),

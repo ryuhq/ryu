@@ -1,15 +1,15 @@
-// @ryuhq/protocol — the canonical agent system-prompt "rules" format.
+// @ryuhq/protocol: the canonical agent system-prompt "rules" format.
 //
 // An agent has a single stored `systemPrompt`, but editors present "Instructions"
 // (free-form markdown) and "Rules" (a +/- list of one-liners) as separate UI
 // sections. These pure helpers fold the rules into the prompt on save and split
 // them back out on load, so rules genuinely become part of the prompt (honored on
-// every route — ACP and openai-compat alike) while staying editable as a list.
+// every route, ACP and openai-compat alike) while staying editable as a list.
 // The rules live in a fenced block delimited by HTML comment markers so the
 // round-trip is unambiguous even if the user writes their own "## Rules" heading.
 //
 // This is a wire-format CONTRACT: any surface that edits an agent's system prompt
-// must preserve the same block, so it lives here (shared) rather than in one app —
+// must preserve the same block, so it lives here (shared) rather than in one app;
 // the desktop used to be its sole owner.
 
 const RULES_START = "<!--ryu:rules-->";

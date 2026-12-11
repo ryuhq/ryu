@@ -68,6 +68,23 @@ export function isConversationPanelKind(kind: string): boolean {
 	);
 }
 
+/**
+ * A chat panel whose chat is not open has nothing to show. A region that holds
+ * only such panels stays out of the way until that chat is open again.
+ */
+export function isDormantConversationPanel(
+	item: WorkbenchItem,
+	isChatOpen: (conversationId: string) => boolean
+): boolean {
+	const kind = shellPanelKind(item);
+	return (
+		kind !== null &&
+		isConversationPanelKind(kind) &&
+		item.scope.kind === "conversation" &&
+		!isChatOpen(item.scope.conversationId)
+	);
+}
+
 export function isProjectToolKind(kind: string): boolean {
 	return PROJECT_TOOL_PANELS.some((panel) => panel.kind === kind);
 }
@@ -106,6 +123,50 @@ function toolSource(kind: string): WorkbenchItem["source"] {
 	return { kind: "shell", panel: kind };
 }
 
+/** Joins a chat panel's label and its chat's title: `Context: Plan the launch`. */
+const CHAT_PANEL_TITLE_SEPARATOR = ": ";
+
+/** The panel name of a chat panel tab (`Context`), or null for any other tab. */
+function chatPanelLabel(item: WorkbenchItem): string | null {
+	const kind = shellPanelKind(item);
+	if (
+		item.scope.kind !== "conversation" ||
+		!kind ||
+		kind.startsWith(ARTIFACT_PANEL_PREFIX)
+	) {
+		return null;
+	}
+	const end = item.title.indexOf(CHAT_PANEL_TITLE_SEPARATOR);
+	return end > 0 ? item.title.slice(0, end) : null;
+}
+
+/**
+ * The text each tab in one strip shows. A chat panel shows just its name
+ * (`Context`): the tab is too narrow for the chat's title, which cut it to
+ * "Context: Hi Ryu…". The chat's title is added back only when two chats'
+ * panels of the same name share the strip. The full title stays the tooltip.
+ */
+export function workbenchTabLabels(
+	items: readonly WorkbenchItem[]
+): Map<string, string> {
+	const labels = new Map(items.map((item) => [item.id, chatPanelLabel(item)]));
+	const counts = new Map<string, number>();
+	for (const label of labels.values()) {
+		if (label) {
+			counts.set(label, (counts.get(label) ?? 0) + 1);
+		}
+	}
+	return new Map(
+		items.map((item) => {
+			const label = labels.get(item.id);
+			return [
+				item.id,
+				label && counts.get(label) === 1 ? label : item.title,
+			] as const;
+		})
+	);
+}
+
 /** A new workbench item for a tool, scoped to the open project when it needs one. */
 export function workbenchToolItem(
 	option: WorkbenchToolOption,
@@ -124,7 +185,7 @@ export function workbenchToolItem(
 		// artifact's own title already identifies it.
 		title:
 			option.conversation && !option.id.startsWith(ARTIFACT_PANEL_PREFIX)
-				? `${option.label}: ${option.conversation.title}`
+				? `${option.label}${CHAT_PANEL_TITLE_SEPARATOR}${option.conversation.title}`
 				: option.label,
 	};
 }

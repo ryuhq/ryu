@@ -1,4 +1,4 @@
-//! `canonicalize_dependency_ids` — the dependency-edge half of legacy-id
+//! `canonicalize_dependency_ids`: the dependency-edge half of legacy-id
 //! canonicalization, shared by the local loader and catalog fetches.
 
 use super::{canonicalize_dependency_ids, PluginManifest};

@@ -13,7 +13,7 @@ import { useAgentLinkHref } from "./outbound-link-tagging.ts";
 /**
  * A source cited by an assistant turn, mirroring the AI SDK "InlineCitation"
  * data model. Produced from the turn's web tool parts (WebFetch `input.url`,
- * WebSearch results) — see `utils/citations.ts`.
+ * WebSearch results), see `utils/citations.ts`.
  */
 export interface Citation {
 	description?: string;
@@ -218,7 +218,7 @@ export function CitationMarkLink({ citation }: { citation: Citation }) {
 	);
 }
 
-/** Hover pill with hostname — used when a compact labeled trigger is preferred. */
+/** Hover pill with hostname, used when a compact labeled trigger is preferred. */
 export function CitationPill({ citation }: { citation: Citation }) {
 	return (
 		<InlineCitation>

@@ -13,7 +13,7 @@ use std::path::Path;
 /// Atomically replace `path` with `bytes`, creating parent directories.
 ///
 /// The temporary file is created by `tempfile`, which uses mode `0o600` on
-/// Unix, so the replaced file is owner-only — suitable for secrets as well as
+/// Unix, so the replaced file is owner-only, suitable for secrets as well as
 /// ordinary state.
 pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let parent = path

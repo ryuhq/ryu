@@ -87,7 +87,7 @@ impl ConversationStore {
     /// sessions (both keyed by `conversation_id`) plus the conversation rows
     /// themselves (which carry the goal columns). Returns the number of
     /// conversations removed. This goes further than [`Self::delete_conversation`],
-    /// which leaves sessions orphaned — a full wipe should not.
+    /// which leaves sessions orphaned, a full wipe should not.
     ///
     /// The returned [`ClearedConversations::residue`] is read under the same
     /// lock as the deletes, so it names exactly the conversations removed (one

@@ -168,7 +168,7 @@ export function faceRect(scale: number) {
  *
  * Fetched to a blob rather than pointed at with `img.src`: a cross-origin image
  * drawn straight in marks the canvas as origin-unclean, and `toBlob` on an
- * unclean canvas throws — so the picture would fail at the copy step rather
+ * unclean canvas throws, so the picture would fail at the copy step rather
  * than at the draw, long after it could be diagnosed. A URL that will not fetch
  * simply returns null and the card renders as it does for a member with no
  * picture, which is a face the card already knows how to draw.

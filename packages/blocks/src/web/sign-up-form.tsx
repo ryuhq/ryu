@@ -264,7 +264,7 @@ export default function SignUpForm({
 
 	return (
 		<div className="mx-auto flex w-full max-w-md flex-col gap-6">
-			{/* Single reveal for the column — see the note in sign-in-form.tsx. */}
+			{/* Single reveal for the column, see the note in sign-in-form.tsx. */}
 			<StaggerReveal>
 				<PageHeader
 					stagger={false}
@@ -287,7 +287,7 @@ export default function SignUpForm({
 					}}
 				>
 					<FieldGroup>
-						{/* Labels are visually hidden, not absent — the placeholder is the
+						{/* Labels are visually hidden, not absent, the placeholder is the
 						    visual treatment, but it is not an accessible name. */}
 						<Field data-invalid={Boolean(visibleNameError)}>
 							<FieldLabel className="sr-only" htmlFor="name">

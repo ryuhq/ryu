@@ -22,7 +22,7 @@ fn a_declared_startup_banner_is_read_from_the_session_meta() {
 
 /// Every way an agent can decline to declare one. All of them must leave the
 /// slot empty, because an empty slot is what makes this whole path inert for
-/// agents other than pi-acp — no other agent's first chunk may ever be
+/// agents other than pi-acp, no other agent's first chunk may ever be
 /// reclassified as chrome.
 #[test]
 fn no_declared_banner_leaves_the_slot_empty() {
@@ -64,7 +64,7 @@ fn the_startup_banner_is_taken_at_most_once() {
 }
 
 /// A real reply must never be swallowed, however much it looks like the
-/// banner — which is exactly why this matches the declared string instead of
+/// banner, which is exactly why this matches the declared string instead of
 /// sniffing for a `## Skills` heading.
 #[test]
 fn a_reply_that_merely_discusses_skills_is_not_the_banner() {
@@ -125,7 +125,7 @@ fn prompt_tokens_include_cache_reads_and_writes_when_the_agent_excludes_them() {
     assert_eq!(inclusive.prompt_tokens_with_cache(), Some(42_012));
 }
 
-/// An absent optional counter must stay absent — never become a zero the UI
+/// An absent optional counter must stay absent, never become a zero the UI
 /// would render as a real "0 tokens" reading.
 #[test]
 fn absent_usage_counters_stay_absent() {
@@ -231,7 +231,7 @@ fn an_empty_slot_never_matches() {
     assert!(!take_startup_banner(&slot, "hello"));
 }
 
-/// A probe that FAILS must still be cached — the whole bug this path exists
+/// A probe that FAILS must still be cached, the whole bug this path exists
 /// to fix.
 ///
 /// Before the cache stored failures, nothing was recorded on the error path,

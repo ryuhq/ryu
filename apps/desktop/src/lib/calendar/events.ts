@@ -3,9 +3,9 @@
 // Turns the scheduled jobs returned by Core (`useSchedules`) into dated calendar
 // events for the Calendar page. Two sources feed the calendar:
 //
-//   • Past runs    — real executions from `job.history` (Core keeps up to 50 per
+//   • Past runs: real executions from `job.history` (Core keeps up to 50 per
 //                    job), each carrying a success/failure outcome.
-//   • Upcoming runs — projected fire times computed from the job's schedule:
+//   • Upcoming runs: projected fire times computed from the job's schedule:
 //                    cron expressions via `cron-parser` (the job's UTC/IANA
 //                    zone, matching Core's scheduler), fixed intervals via stepping.
 //
@@ -287,7 +287,7 @@ function cronOccurrences(
 		});
 		fires = iter.take(MAX_OCCURRENCES_PER_JOB).map((d) => d.toDate());
 	} catch {
-		// Unparseable cron — surface nothing rather than crashing the calendar.
+		// Unparseable cron: surface nothing rather than crashing the calendar.
 		return [];
 	}
 
@@ -395,7 +395,7 @@ export function buildCalendarEvents(
 			...pastOccurrences(job, windowStart, windowEnd, tl, workflowNames)
 		);
 
-		// Only project future runs for enabled jobs — a disabled job won't fire.
+		// Only project future runs for enabled jobs, a disabled job won't fire.
 		if (!job.enabled) {
 			continue;
 		}

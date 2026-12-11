@@ -1,5 +1,9 @@
+//! Native app icons for the Timeline: one PNG or SVG data URL per app of a
+//! Shadow journal, looked up through the operating system and cached for the
+//! life of the process.
+
 use std::collections::{HashMap, HashSet};
-use std::sync::{Mutex, OnceLock};
+use std::sync::{Mutex, OnceLock, PoisonError};
 
 use base64::{engine::general_purpose::STANDARD, Engine as _};
 use serde::{Deserialize, Serialize};
@@ -38,8 +42,38 @@ fn valid_key(key: &str) -> Option<String> {
     Some(trimmed.to_string())
 }
 
+/// One batch resolves at a time, as on the main thread before. A second
+/// caller waits here and then reads the first one's results from the cache.
+static RESOLVE_ORDER: Mutex<()> = Mutex::new(());
+
+/// Resolve the icons of a journal's apps.
+///
+/// Async on purpose: a command without `async` runs on the main thread, and
+/// an uncached icon costs a read of the app's executable plus a PNG encode.
+/// A journal of 30 apps held the window (move, resize, every other IPC call)
+/// for that whole time on the first Timeline open of a session.
 #[tauri::command]
-pub fn resolve_timeline_app_icons(apps: Vec<TimelineAppIconRequest>) -> Vec<TimelineAppIconResult> {
+pub async fn resolve_timeline_app_icons(
+    apps: Vec<TimelineAppIconRequest>,
+) -> Result<Vec<TimelineAppIconResult>, String> {
+    off_main_thread(move || resolve_batch(apps)).await
+}
+
+/// Run blocking work on the runtime's blocking pool and wait for its result.
+async fn off_main_thread<T, F>(work: F) -> Result<T, String>
+where
+    F: FnOnce() -> T + Send + 'static,
+    T: Send + 'static,
+{
+    tauri::async_runtime::spawn_blocking(work)
+        .await
+        .map_err(|error| format!("app icon task failed: {error}"))
+}
+
+fn resolve_batch(apps: Vec<TimelineAppIconRequest>) -> Vec<TimelineAppIconResult> {
+    // A poisoned lock only means an earlier batch panicked; it guards no data.
+    let _order = RESOLVE_ORDER.lock().unwrap_or_else(PoisonError::into_inner);
+    let mut native = NativeResolver::default();
     let mut seen = HashSet::new();
     let mut results = Vec::new();
 
@@ -57,7 +91,7 @@ pub fn resolve_timeline_app_icons(apps: Vec<TimelineAppIconRequest>) -> Vec<Time
             None
         }
         .unwrap_or_else(|| {
-            let icon_url = resolve_native(&app);
+            let icon_url = native.resolve(&app);
             if let Ok(mut cache) = icon_cache().lock() {
                 cache.insert(key.clone(), icon_url.clone());
             }
@@ -70,479 +104,48 @@ pub fn resolve_timeline_app_icons(apps: Vec<TimelineAppIconRequest>) -> Vec<Time
     results
 }
 
-fn resolve_native(app: &TimelineAppIconRequest) -> Option<String> {
-    #[cfg(target_os = "macos")]
-    {
-        return macos::resolve(app);
-    }
-
+/// Native state shared by the icons of one batch. Only Windows keeps any, and
+/// it is set up on first use, so a batch served from the cache makes no
+/// native call.
+#[derive(Default)]
+struct NativeResolver {
     #[cfg(target_os = "windows")]
-    {
-        return windows::resolve(app);
-    }
+    session: Option<windows::Session>,
+}
 
-    #[cfg(target_os = "linux")]
-    {
-        return linux::resolve(app);
-    }
+impl NativeResolver {
+    fn resolve(&mut self, app: &TimelineAppIconRequest) -> Option<String> {
+        #[cfg(target_os = "macos")]
+        {
+            return macos::resolve(app);
+        }
 
-    #[allow(unreachable_code)]
-    None
+        #[cfg(target_os = "windows")]
+        {
+            return self
+                .session
+                .get_or_insert_with(windows::Session::start)
+                .resolve(app);
+        }
+
+        #[cfg(target_os = "linux")]
+        {
+            return linux::resolve(app);
+        }
+
+        #[allow(unreachable_code)]
+        None
+    }
 }
 
 #[cfg(target_os = "macos")]
-mod macos {
-    use super::{data_url, TimelineAppIconRequest};
-    use cocoa::base::{id, nil};
-    use cocoa::foundation::NSString;
-    use objc::{class, msg_send, sel, sel_impl};
-    use std::path::Path;
-
-    pub fn resolve(app: &TimelineAppIconRequest) -> Option<String> {
-        // `NSWorkspace` and AppKit image conversion both use autoreleased
-        // objects. Keep the pool local to this IPC call so repeated journal
-        // polling cannot accumulate native image objects.
-        unsafe {
-            let pool: id = msg_send![class!(NSAutoreleasePool), new];
-            let result = resolve_inner(app);
-            let _: () = msg_send![pool, drain];
-            result
-        }
-    }
-
-    unsafe fn resolve_inner(app: &TimelineAppIconRequest) -> Option<String> {
-        let workspace: id = msg_send![class!(NSWorkspace), sharedWorkspace];
-        if workspace == nil {
-            return None;
-        }
-
-        let app_path = app
-            .app_path
-            .as_deref()
-            .map(str::trim)
-            .filter(|path| !path.is_empty());
-        let fallback_path = app_path
-            .map(str::to_string)
-            .or_else(|| application_path_for_name(&app.name));
-        let bundle_id = app
-            .bundle_id
-            .as_deref()
-            .map(str::trim)
-            .filter(|bundle_id| !bundle_id.is_empty());
-
-        let path: id = if let Some(bundle_id) = bundle_id {
-            let bundle_id = NSString::alloc(nil).init_str(bundle_id);
-            let url: id = msg_send![workspace, URLForApplicationWithBundleIdentifier: bundle_id];
-            if url == nil {
-                return fallback_path.as_deref().and_then(|path| {
-                    if !Path::new(path).exists() {
-                        return None;
-                    }
-                    let path = NSString::alloc(nil).init_str(path);
-                    icon_for_path(workspace, path)
-                });
-            }
-            msg_send![url, path]
-        } else if let Some(path) = fallback_path.as_deref() {
-            if !Path::new(path).exists() {
-                return None;
-            }
-            NSString::alloc(nil).init_str(path)
-        } else {
-            return None;
-        };
-
-        icon_for_path(workspace, path)
-    }
-
-    fn application_path_for_name(name: &str) -> Option<String> {
-        let mut roots = vec![
-            std::path::PathBuf::from("/Applications"),
-            std::path::PathBuf::from("/System/Applications"),
-        ];
-        if let Some(home) = std::env::var_os("HOME") {
-            roots.push(std::path::PathBuf::from(home).join("Applications"));
-        }
-
-        for root in roots {
-            let Ok(entries) = std::fs::read_dir(root) else {
-                continue;
-            };
-            for entry in entries.flatten() {
-                let path = entry.path();
-                if path.extension().and_then(|extension| extension.to_str()) != Some("app") {
-                    continue;
-                }
-                let Some(stem) = path.file_stem().and_then(|stem| stem.to_str()) else {
-                    continue;
-                };
-                if stem.eq_ignore_ascii_case(name.trim()) {
-                    return Some(path.to_string_lossy().into_owned());
-                }
-            }
-        }
-        None
-    }
-
-    unsafe fn icon_for_path(workspace: id, path: impl Into<id>) -> Option<String> {
-        let path: id = path.into();
-        if path == nil {
-            return None;
-        }
-        let icon: id = msg_send![workspace, iconForFile: path];
-        if icon == nil {
-            return None;
-        }
-        let tiff: id = msg_send![icon, TIFFRepresentation];
-        if tiff == nil {
-            return None;
-        }
-        let bitmap: id = msg_send![class!(NSBitmapImageRep), imageRepWithData: tiff];
-        if bitmap == nil {
-            return None;
-        }
-        // NSBitmapImageFileTypePNG is 4 in AppKit's public enum.
-        let png: id = msg_send![bitmap, representationUsingType: 4usize properties: nil];
-        if png == nil {
-            return None;
-        }
-        let length: usize = msg_send![png, length];
-        let bytes: *const u8 = msg_send![png, bytes];
-        if length == 0 || bytes.is_null() {
-            return None;
-        }
-        Some(data_url(
-            "image/png",
-            std::slice::from_raw_parts(bytes, length),
-        ))
-    }
-}
+mod macos;
 
 #[cfg(target_os = "windows")]
-mod windows {
-    use super::{data_url, TimelineAppIconRequest};
-    use std::mem::size_of;
-    use std::os::windows::ffi::OsStrExt;
-
-    use windows::core::PCWSTR;
-    use windows::Win32::Graphics::Imaging::{
-        CLSID_WICImagingFactory, GUID_ContainerFormatPng, GUID_WICPixelFormat32bppPBGRA,
-        IWICImagingFactory, WICBitmapEncoderCacheInMemory,
-    };
-    use windows::Win32::Storage::FileSystem::FILE_FLAGS_AND_ATTRIBUTES;
-    use windows::Win32::System::Com::{
-        CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_INPROC_SERVER,
-        COINIT_APARTMENTTHREADED, STATFLAG_NONAME, STATSTG, STREAM_SEEK_SET,
-    };
-    use windows::Win32::UI::Shell::{SHGetFileInfoW, SHFILEINFOW, SHGFI_ICON, SHGFI_LARGEICON};
-    use windows::Win32::UI::WindowsAndMessaging::DestroyIcon;
-
-    pub fn resolve(app: &TimelineAppIconRequest) -> Option<String> {
-        let path = app
-            .app_path
-            .as_deref()
-            .map(str::trim)
-            .filter(|path| !path.is_empty())?;
-        if path.contains('\0') {
-            return None;
-        }
-
-        let wide: Vec<u16> = std::ffi::OsStr::new(path)
-            .encode_wide()
-            .chain(std::iter::once(0))
-            .collect();
-        let mut file_info = SHFILEINFOW::default();
-        let found = unsafe {
-            SHGetFileInfoW(
-                PCWSTR(wide.as_ptr()),
-                FILE_FLAGS_AND_ATTRIBUTES(0),
-                Some(&mut file_info),
-                size_of::<SHFILEINFOW>() as u32,
-                SHGFI_ICON | SHGFI_LARGEICON,
-            )
-        };
-        if found == 0 || file_info.hIcon.0.is_null() {
-            return None;
-        }
-
-        let icon = unsafe { encode_icon(file_info.hIcon) };
-        unsafe {
-            let _ = DestroyIcon(file_info.hIcon);
-        }
-        icon.map(|bytes| data_url("image/png", &bytes))
-    }
-
-    unsafe fn encode_icon(icon: windows::Win32::UI::WindowsAndMessaging::HICON) -> Option<Vec<u8>> {
-        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
-        let result = encode_icon_inner(icon);
-        CoUninitialize();
-        result
-    }
-
-    unsafe fn encode_icon_inner(
-        icon: windows::Win32::UI::WindowsAndMessaging::HICON,
-    ) -> Option<Vec<u8>> {
-        let factory: IWICImagingFactory =
-            CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER).ok()?;
-        let bitmap = factory.CreateBitmapFromHICON(icon).ok()?;
-        let stream = windows::Win32::UI::Shell::SHCreateMemStream(None)?;
-        let encoder = factory
-            .CreateEncoder(&GUID_ContainerFormatPng, std::ptr::null())
-            .ok()?;
-        encoder
-            .Initialize(&stream, WICBitmapEncoderCacheInMemory)
-            .ok()?;
-
-        let mut frame = None;
-        let mut options = None;
-        encoder.CreateNewFrame(&mut frame, &mut options).ok()?;
-        let frame = frame?;
-        frame.Initialize(options.as_ref()).ok()?;
-
-        let mut width = 0;
-        let mut height = 0;
-        bitmap.GetSize(&mut width, &mut height).ok()?;
-        frame.SetSize(width, height).ok()?;
-        let mut pixel_format = GUID_WICPixelFormat32bppPBGRA;
-        frame.SetPixelFormat(&mut pixel_format).ok()?;
-        frame.WriteSource(&bitmap, std::ptr::null()).ok()?;
-        frame.Commit().ok()?;
-        encoder.Commit().ok()?;
-
-        let mut stat = STATSTG::default();
-        stream.Stat(&mut stat, STATFLAG_NONAME).ok()?;
-        stream.Seek(0, STREAM_SEEK_SET, None).ok()?;
-        let size = usize::try_from(stat.cbSize).ok()?;
-        if size == 0 {
-            return None;
-        }
-        let mut bytes = vec![0u8; size];
-        let mut read = 0u32;
-        stream
-            .Read(bytes.as_mut_ptr().cast(), size as u32, Some(&mut read))
-            .ok()
-            .ok()?;
-        bytes.truncate(read as usize);
-        Some(bytes)
-    }
-}
+mod windows;
 
 #[cfg(target_os = "linux")]
-mod linux {
-    use super::{data_url, TimelineAppIconRequest};
-    use std::path::{Path, PathBuf};
-
-    const MAX_ICON_SCAN_DEPTH: usize = 4;
-
-    pub fn resolve(app: &TimelineAppIconRequest) -> Option<String> {
-        let dirs = desktop_dirs();
-        let desktop = find_desktop_entry(app, &dirs);
-        let icon_name = desktop
-            .as_ref()
-            .and_then(|entry| entry.icon.as_deref())
-            .or_else(|| {
-                app.app_path
-                    .as_deref()
-                    .map(Path::new)
-                    .and_then(Path::file_stem)
-                    .and_then(|stem| stem.to_str())
-            })?;
-        let icon_path = find_icon_file(icon_name, &icon_roots())?;
-        let bytes = std::fs::read(&icon_path).ok()?;
-        let mime = match icon_path
-            .extension()
-            .and_then(|extension| extension.to_str())
-        {
-            Some("svg") => "image/svg+xml",
-            Some("png") => "image/png",
-            _ => return None,
-        };
-        Some(data_url(mime, &bytes))
-    }
-
-    #[derive(Debug)]
-    struct DesktopEntry {
-        exec: Option<String>,
-        icon: Option<String>,
-        name: Option<String>,
-    }
-
-    fn desktop_dirs() -> Vec<PathBuf> {
-        let mut dirs = Vec::new();
-        if let Some(home) = std::env::var_os("HOME") {
-            let home = PathBuf::from(home);
-            dirs.push(home.join(".local/share/applications"));
-            dirs.push(home.join(".local/share/flatpak/exports/share/applications"));
-        }
-        let data_dirs = std::env::var("XDG_DATA_DIRS")
-            .unwrap_or_else(|_| "/usr/local/share:/usr/share".to_string());
-        for data_dir in data_dirs.split(':').filter(|dir| !dir.is_empty()) {
-            dirs.push(PathBuf::from(data_dir).join("applications"));
-        }
-        dirs.push(PathBuf::from("/var/lib/flatpak/exports/share/applications"));
-        dirs.push(PathBuf::from("/var/lib/snapd/desktop/applications"));
-        dirs
-    }
-
-    fn icon_roots() -> Vec<PathBuf> {
-        let mut roots = Vec::new();
-        if let Some(home) = std::env::var_os("HOME") {
-            let home = PathBuf::from(home);
-            roots.push(home.join(".local/share/icons"));
-            roots.push(home.join(".icons"));
-        }
-        let data_dirs = std::env::var("XDG_DATA_DIRS")
-            .unwrap_or_else(|_| "/usr/local/share:/usr/share".to_string());
-        for data_dir in data_dirs.split(':').filter(|dir| !dir.is_empty()) {
-            roots.push(PathBuf::from(data_dir).join("icons"));
-            roots.push(PathBuf::from(data_dir).join("pixmaps"));
-        }
-        roots.push(PathBuf::from("/usr/share/pixmaps"));
-        roots
-    }
-
-    fn parse_desktop_entry(contents: &str) -> DesktopEntry {
-        let mut in_entry = false;
-        let mut entry = DesktopEntry {
-            exec: None,
-            icon: None,
-            name: None,
-        };
-        for raw_line in contents.lines() {
-            let line = raw_line.trim();
-            if line.starts_with('[') {
-                in_entry = line == "[Desktop Entry]";
-                continue;
-            }
-            if !in_entry {
-                continue;
-            }
-            let Some((key, value)) = line.split_once('=') else {
-                continue;
-            };
-            if key == "Name" && entry.name.is_none() {
-                entry.name = Some(value.trim().to_string());
-            } else if key == "Icon" && entry.icon.is_none() {
-                entry.icon = Some(value.trim().to_string());
-            } else if key == "Exec" && entry.exec.is_none() {
-                entry.exec = Some(value.trim().to_string());
-            }
-        }
-        entry
-    }
-
-    fn find_desktop_entry(app: &TimelineAppIconRequest, dirs: &[PathBuf]) -> Option<DesktopEntry> {
-        let path_stem = app
-            .app_path
-            .as_deref()
-            .map(Path::new)
-            .and_then(Path::file_stem)
-            .and_then(|stem| stem.to_str())
-            .map(str::to_lowercase);
-        let app_name = app.name.trim().to_lowercase();
-
-        for dir in dirs {
-            let Ok(entries) = std::fs::read_dir(dir) else {
-                continue;
-            };
-            for entry in entries.flatten() {
-                let path = entry.path();
-                if path.extension().and_then(|extension| extension.to_str()) != Some("desktop") {
-                    continue;
-                }
-                let Ok(contents) = std::fs::read_to_string(&path) else {
-                    continue;
-                };
-                let desktop = parse_desktop_entry(&contents);
-                let name_matches = desktop
-                    .name
-                    .as_deref()
-                    .is_some_and(|name| name.eq_ignore_ascii_case(&app_name));
-                let exec_matches = path_stem.as_deref().is_some_and(|stem| {
-                    desktop.exec.as_deref().is_some_and(|exec| {
-                        exec.split_whitespace().next().is_some_and(|command| {
-                            Path::new(command)
-                                .file_stem()
-                                .and_then(|value| value.to_str())
-                                .is_some_and(|command_stem| command_stem.eq_ignore_ascii_case(stem))
-                        })
-                    })
-                });
-                let file_matches = path_stem.as_deref().is_some_and(|stem| {
-                    path.file_stem()
-                        .and_then(|value| value.to_str())
-                        .is_some_and(|file_stem| file_stem.eq_ignore_ascii_case(stem))
-                });
-                if name_matches || exec_matches || file_matches {
-                    return Some(desktop);
-                }
-            }
-        }
-        None
-    }
-
-    fn find_icon_file(icon_name: &str, roots: &[PathBuf]) -> Option<PathBuf> {
-        let direct = Path::new(icon_name);
-        if direct.is_absolute() && direct.is_file() {
-            return Some(direct.to_path_buf());
-        }
-
-        for root in roots {
-            for extension in ["png", "svg"] {
-                let candidate = root.join(format!("{icon_name}.{extension}"));
-                if candidate.is_file() {
-                    return Some(candidate);
-                }
-            }
-            if let Some(found) = find_icon_recursive(root, icon_name, 0) {
-                return Some(found);
-            }
-        }
-        None
-    }
-
-    fn find_icon_recursive(root: &Path, icon_name: &str, depth: usize) -> Option<PathBuf> {
-        if depth > MAX_ICON_SCAN_DEPTH {
-            return None;
-        }
-        let entries = std::fs::read_dir(root).ok()?;
-        for entry in entries.flatten() {
-            let path = entry.path();
-            if path.is_dir() {
-                if let Some(found) = find_icon_recursive(&path, icon_name, depth + 1) {
-                    return Some(found);
-                }
-                continue;
-            }
-            let extension = path.extension().and_then(|extension| extension.to_str());
-            if !matches!(extension, Some("png") | Some("svg")) {
-                continue;
-            }
-            let Some(stem) = path.file_stem().and_then(|stem| stem.to_str()) else {
-                continue;
-            };
-            if stem == icon_name || stem.strip_suffix("-symbolic") == Some(icon_name) {
-                return Some(path);
-            }
-        }
-        None
-    }
-
-    #[cfg(test)]
-    mod tests {
-        use super::*;
-
-        #[test]
-        fn parses_desktop_entry_icon_and_exec() {
-            let entry = parse_desktop_entry(
-                "[Desktop Entry]\nName=WhatsApp\nIcon=whatsapp\nExec=/opt/WhatsApp/whatsapp %U\n",
-            );
-            assert_eq!(entry.name.as_deref(), Some("WhatsApp"));
-            assert_eq!(entry.icon.as_deref(), Some("whatsapp"));
-            assert_eq!(entry.exec.as_deref(), Some("/opt/WhatsApp/whatsapp %U"));
-        }
-    }
-}
+mod linux;
 
 #[cfg(test)]
 mod tests {
@@ -567,7 +170,7 @@ mod tests {
             key: key.clone(),
             name: "Missing app".to_string(),
         };
-        let results = resolve_timeline_app_icons(vec![request(), request()]);
+        let results = resolve_batch(vec![request(), request()]);
         assert_eq!(results.len(), 1);
         assert_eq!(results[0].key, key);
         assert_eq!(results[0].icon_url, None);
@@ -576,7 +179,7 @@ mod tests {
     #[cfg(target_os = "macos")]
     #[test]
     fn resolves_an_installed_macos_app_icon() {
-        let results = resolve_timeline_app_icons(vec![TimelineAppIconRequest {
+        let results = resolve_batch(vec![TimelineAppIconRequest {
             app_path: Some("/Applications/WhatsApp.app".to_string()),
             bundle_id: Some("com.whatsapp.WhatsApp".to_string()),
             key: "installed-whatsapp-proof".to_string(),
@@ -591,6 +194,51 @@ mod tests {
                 .is_some_and(|url| url.starts_with("data:image/png;base64,")),
             "expected a PNG data URL for the installed WhatsApp app"
         );
+    }
+
+    #[test]
+    fn command_runs_off_the_calling_thread_and_keeps_its_result() {
+        let caller = std::thread::current().id();
+        let worker =
+            tauri::async_runtime::block_on(off_main_thread(|| std::thread::current().id()))
+                .expect("the blocking task completes");
+        assert_ne!(worker, caller);
+
+        let key = format!("missing-async-test-{}", std::process::id());
+        let results = tauri::async_runtime::block_on(resolve_timeline_app_icons(vec![
+            TimelineAppIconRequest {
+                app_path: Some("/definitely/missing/application".to_string()),
+                bundle_id: None,
+                key: key.clone(),
+                name: "Missing app".to_string(),
+            },
+        ]))
+        .expect("the icon task completes");
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0].key, key);
+        assert_eq!(results[0].icon_url, None);
+    }
+
+    #[test]
+    fn a_cached_batch_is_answered_in_request_order() {
+        let first = format!("order-a-{}", std::process::id());
+        let second = format!("order-b-{}", std::process::id());
+        let request = |key: &str| TimelineAppIconRequest {
+            app_path: Some("/definitely/missing/application".to_string()),
+            bundle_id: None,
+            key: key.to_string(),
+            name: "Missing app".to_string(),
+        };
+        let cold = resolve_batch(vec![request(&second), request(&first)]);
+        let warm = resolve_batch(vec![request(&second), request(&first), request("  ")]);
+        let keys = |results: &[TimelineAppIconResult]| {
+            results
+                .iter()
+                .map(|result| result.key.clone())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(keys(&cold), vec![second.clone(), first.clone()]);
+        assert_eq!(keys(&warm), keys(&cold));
     }
 
     #[test]

@@ -22,13 +22,13 @@ export function ChatDisplayPrefs({ children }: { children: ReactNode }) {
 		"ryu:expand-code-blocks",
 		false
 	);
-	// Detail level "None" — the transcript shows no tool calls and no file edits
+	// Detail level "None": the transcript shows no tool calls and no file edits
 	// at all. Default FALSE; keep in step with APPEARANCE_DEFAULTS.hideToolDetail
 	// and DEFAULT_PREFS.hideToolDetail.
 	const [hideToolDetail] = usePersistedToggle("ryu:hide-tool-detail", false);
 	const [pinUserMessage] = usePersistedToggle("ryu:pin-user-message", true);
 	const [openAtBottom] = usePersistedToggle("ryu:open-chat-at-bottom", true);
-	// Default ON — keep in step with APPEARANCE_DEFAULTS.inferenceStats.
+	// Default ON: keep in step with APPEARANCE_DEFAULTS.inferenceStats.
 	const [inferenceStats] = usePersistedToggle("ryu:inference-stats", true);
 
 	// Two-level motion control: a global master ("Enable animations") and a

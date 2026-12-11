@@ -2,7 +2,7 @@
 //
 // Tests for the compact relative-age formatter used by the sidebar/recents.
 // Every branch is a boundary (59s vs 60s, 6d vs 7d, 29d vs 30d, 364d vs 365d),
-// so the clock must be pinned — a racing internal Date.now() would otherwise
+// so the clock must be pinned, a racing internal Date.now() would otherwise
 // flip a boundary a few ms after the value we pass in. We freeze time with
 // setSystemTime and restore it in afterEach so no frozen clock leaks into
 // sibling test files sharing this bun process.
@@ -30,7 +30,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-	setSystemTime(); // un-freeze — otherwise other files inherit a stuck clock
+	setSystemTime(); // un-freeze: otherwise other files inherit a stuck clock
 });
 
 describe("compactAge", () => {

@@ -366,7 +366,7 @@ export function ComposerEditor({
 						variant="comment"
 					>
 						<Editor
-							className="max-h-[240px] min-h-[40px] overflow-y-auto px-0 py-1.5 text-[14px] leading-[1.6]"
+							className="max-h-[240px] min-h-[40px] overflow-y-auto px-0 py-1.5 text-sm leading-[1.6]"
 							disabled={disabled}
 							onDragEnd={() => {
 								draggedMentionRef.current = null;

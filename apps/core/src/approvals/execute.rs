@@ -144,7 +144,7 @@ impl ApprovalEngine {
                 // The `healrun_` prefix is the never-heal-a-heal marker: the heal
                 // engine drops any failed event on a conversation with this prefix,
                 // so a heal-run that itself fails cannot trigger another heal. This
-                // is the DEFAULT heal path (`healing.auto-decide` is off — propose,
+                // is the DEFAULT heal path (`healing.auto-decide` is off, propose,
                 // the user disposes), so the prefix comes from the shared contract
                 // and not a literal: the engine reading it back lives in a separate
                 // binary, where a drift is an infinite heal loop, not a parse error.
@@ -228,8 +228,8 @@ impl ApprovalEngine {
             .await?;
         // The no-gate path can still return an identity `__ryu_elicitation__`
         // envelope (a bound domain is NEEDS_AUTH). That is NOT a successful
-        // run — the tool did not execute and no plane will consume the
-        // envelope here — so surface it as an error on the row rather than a
+        // run, the tool did not execute and no plane will consume the
+        // envelope here, so surface it as an error on the row rather than a
         // false "result", telling the user the connection needs a login.
         if result.get("__ryu_elicitation__").is_some() {
             return Err(anyhow::anyhow!(

@@ -35,7 +35,7 @@ describe("parseEdgeOffset", () => {
 
 	it("coerces an empty/whitespace string to 0, since Number('') is 0 (not the default)", () => {
 		// Number("") and Number("  ") are 0, which is finite, so the fallback is
-		// NOT taken — the value clamps to MIN_EDGE_OFFSET.
+		// NOT taken, the value clamps to MIN_EDGE_OFFSET.
 		expect(parseEdgeOffset("")).toBe(MIN_EDGE_OFFSET);
 		expect(parseEdgeOffset("   ")).toBe(MIN_EDGE_OFFSET);
 	});

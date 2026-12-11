@@ -17,7 +17,7 @@ import { gatewayJsonValueSchema } from "./gateway-json-contracts.ts";
 // That split is deliberate and load-bearing for security. The manager returns a
 // public `nonce` (it goes into a QR the user may hold up to a camera) AND a
 // `claim_secret` which is what actually authorizes redeeming the token. The
-// secret never leaves Core — see {@link ManagedBotPairing}, which has no field
+// secret never leaves Core, see {@link ManagedBotPairing}, which has no field
 // for it. The desktop only ever sees nonce + deep link + status.
 
 import type { LiteralMessage } from "@ryu/i18n/react";
@@ -28,13 +28,13 @@ import { ApiError, type ApiTarget, request } from "./client.ts";
 /**
  * Cross-unit seam, and the one place this file can silently disagree with Core:
  * these are literal paths in a different language, so nothing but a matching
- * constant couples them. Core owns the definitions —
+ * constant couples them. Core owns the definitions,
  * `apps/core/src/server/managed_bot_api.rs` keeps them as `PAIR_ROUTE` /
  * `POLL_ROUTE` / `CONFIRM_ROUTE` and asserts their exact spelling in a test, so
  * these three lines must be read against that file, not invented here.
  *
  * The poll route is `…/managed-bot/{nonce}`, NOT `…/status/{nonce}`: Core mounts a
- * single-segment `:nonce` param, and an extra segment matches no route at all —
+ * single-segment `:nonce` param, and an extra segment matches no route at all,
  * which arrives as a 404 and reads to the user as an expired link.
  */
 const PAIR_PATH = "/api/channels/managed-bot/pair";
@@ -50,7 +50,7 @@ const CONFIRM_SUFFIX = "/confirm";
  * render (that is why it can go in a QR code).
  */
 export interface ManagedBotPairing {
-	/** `https://t.me/<manager>?start=mb_<nonce>` — what the user opens in Telegram. */
+	/** `https://t.me/<manager>?start=mb_<nonce>`: what the user opens in Telegram. */
 	deep_link: string;
 	/** RFC3339 instant the pairing stops being redeemable (manager TTL, ~10 min). */
 	expires_at: string;
@@ -61,16 +61,16 @@ export interface ManagedBotPairing {
 /**
  * Poll result. The three arms are Core's own vocabulary, verbatim.
  *
- * `confirm` is the security-critical one. The pairing nonce is public — it rides a
- * QR the user may hold up to a camera — so the manager binds the pairing to
+ * `confirm` is the security-critical one. The pairing nonce is public, it rides a
+ * QR the user may hold up to a camera, so the manager binds the pairing to
  * whoever opens the deep link FIRST, which need not be the person at this desktop.
  * Core therefore holds the token unwritten and asks: is this bot yours? Only
  * {@link confirmManagedBot} lands it, and {@link cancelManagedBotPairing} refuses
  * it (which revokes the token, so a refused bot is left useful to nobody).
  *
  * `token` is optional on the ready arm on purpose: the node writes the channel row
- * itself — the pairing's claim secret has to be sealed into that row and must not
- * pass through a webview — so a ready status normally carries no token at all.
+ * itself, the pairing's claim secret has to be sealed into that row and must not
+ * pass through a webview, so a ready status normally carries no token at all.
  */
 export type ManagedBotStatus =
 	| { status: "waiting" }
@@ -94,7 +94,7 @@ export type ManagedBotStatus =
  *
  * It has to travel now, not at the end: the node writes the channel config itself
  * when the token lands, minutes after this dialog is gone. Anything omitted here is
- * a user choice that silently reverts to a server default — which is exactly how a
+ * a user choice that silently reverts to a server default, which is exactly how a
  * managed bot once arrived named after its @handle, bound to no agent, with the
  * default reply mode and enabled against the user's wishes.
  */
@@ -182,7 +182,7 @@ function unreachable(
  *
  * 501 is the contract's own "managed-bot endpoints stay OFF unless the manager
  * reports `can_manage_bots`" signal, and a 404 here means the route does not
- * exist — a Core too old to have it, or a manager that never mounted it. Both
+ * exist, a Core too old to have it, or a manager that never mounted it. Both
  * mean the same thing to the user, so both collapse to `unsupported`.
  */
 export function classifyPairError(
@@ -271,7 +271,7 @@ const managedBotCancelSchema = preserveManagedBotReply(
  * secret, and returns only what the desktop may show.
  *
  * `suggested_name` is a hint the manager can pre-fill into Telegram's create-bot
- * dialog. It is best-effort — Telegram documents no guarantee that the suggestion
+ * dialog. It is best-effort, Telegram documents no guarantee that the suggestion
  * is honoured, so nothing downstream depends on the created bot bearing it.
  */
 export function beginManagedBotPairing(
@@ -335,7 +335,7 @@ export function confirmManagedBot(
 }
 
 /**
- * "No, that is not mine" — or a plain cancel. Core drops the pairing and asks the
+ * "No, that is not mine", or a plain cancel. Core drops the pairing and asks the
  * manager to forget the record, which revokes the token it holds: refusing a bot
  * someone else created must leave nobody with a working credential.
  */

@@ -7,8 +7,8 @@ use super::METADATA_FETCH_TIMEOUT;
 
 // ── Sibling `.sha256` verification ────────────────────────────────────────────
 //
-// Publishers of release archives — this repo's own `.github/workflows/release.yml`
-// staging loop, and third parties like `pkgs.tailscale.com` — emit a `<asset>.sha256`
+// Publishers of release archives, this repo's own `.github/workflows/release.yml`
+// staging loop, and third parties like `pkgs.tailscale.com`, emit a `<asset>.sha256`
 // next to every asset. Verifying against it is what stops `DownloadCenter` from
 // executing bytes nobody checked, and this is the shared implementation every
 // downloader must use.
@@ -28,7 +28,7 @@ use super::METADATA_FETCH_TIMEOUT;
 // come from an operator env knob pointing at a self-built archive should warn and
 // continue, because failing closed there makes the documented override unusable.
 
-/// The sibling checksum URL for a release archive — an exact `<asset>.sha256`
+/// The sibling checksum URL for a release archive, an exact `<asset>.sha256`
 /// sibling, not a separate SHASUMS manifest.
 pub(crate) fn sha256_sibling_url(archive_url: &str) -> String {
     format!("{archive_url}.sha256")
@@ -42,7 +42,7 @@ pub(crate) fn sha256_sibling_url(archive_url: &str) -> String {
 /// `pkgs.tailscale.com`) emit that single-column form.
 ///
 /// Anything that is not exactly 64 hex characters is rejected rather than passed
-/// on, because `DownloadCenter` compares the value verbatim — a truncated or
+/// on, because `DownloadCenter` compares the value verbatim, a truncated or
 /// HTML-error-page "digest" would fail every transfer with a checksum mismatch
 /// and misdiagnose a missing file as a corrupt download.
 ///
@@ -63,7 +63,7 @@ pub(crate) fn parse_sha256_digest(body: &str) -> Option<String> {
 ///
 /// Only `https` URLs are followed. Several callers build the archive URL from an
 /// operator env knob, and a plaintext checksum fetched over `http` could be
-/// rewritten by whoever rewrote the archive — verification theatre rather than
+/// rewritten by whoever rewrote the archive, verification theatre rather than
 /// verification. A non-https URL therefore yields `None` (and the caller decides
 /// whether to refuse or to download unverified, loudly) instead of pretending.
 pub(crate) async fn fetch_sibling_sha256(
@@ -130,7 +130,7 @@ pub(crate) fn release_asset_digest(release: &serde_json::Value, asset: &str) -> 
 /// without a checksum. Third-party releases Ryu does not build publish their
 /// digest one of two ways: GitHub's own per-asset `digest`, or a checksum
 /// manifest asset. Either is read from the release the asset came from, over
-/// https. `None` when neither is available — the caller then fails closed.
+/// https. `None` when neither is available, the caller then fails closed.
 pub(crate) async fn github_release_asset_sha256(
     client: &reqwest::Client,
     release: &serde_json::Value,

@@ -77,7 +77,7 @@ pub(super) async fn persist_inner(inner: &Inner) {
 /// Append a finished download to the durable history log (newest first),
 /// de-duping by id so a re-download replaces its prior entry, then persist the
 /// capped list. Called when a task reaches a terminal state (Completed /
-/// Cancelled) — the only ones that leave the active registry.
+/// Cancelled), the only ones that leave the active registry.
 pub(super) async fn record_history(inner: &Inner, task: &DownloadTask) {
     let _persisting = inner.persist_lock.lock().await;
     let to_save = {

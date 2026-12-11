@@ -64,7 +64,7 @@ fn exec_scan_reply_renders_every_verdict() {
 /// THE test for this route. A `deny` must arrive as **HTTP 200** carrying the
 /// verdict, because the Pi extension reads any non-2xx as "the scanner is
 /// unreachable". That now also blocks, but with a generic outage reason
-/// instead of the policy's own — a 403 here would hide why it was refused.
+/// instead of the policy's own, a 403 here would hide why it was refused.
 ///
 /// The deny itself is produced the same way a real outage would produce it:
 /// the gate armed (nothing set) against an unreachable gateway, with the
@@ -113,7 +113,7 @@ async fn exec_scan_inherits_the_off_mode_short_circuit() {
 
 /// An empty command is answered `deny` at 200, not `400`: a 4xx is
 /// indistinguishable from an unreachable Core at the caller, so it would fail
-/// open. Also proves the route never reaches the gateway for it — the URL
+/// open. Also proves the route never reaches the gateway for it, the URL
 /// below would otherwise fail closed with a network reason.
 #[tokio::test]
 async fn exec_scan_answers_an_empty_command_with_a_200_deny() {

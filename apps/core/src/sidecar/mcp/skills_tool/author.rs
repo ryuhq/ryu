@@ -7,16 +7,16 @@ use super::*;
 /// and idempotent per slug: re-authoring the same slug overwrites the body in place
 /// (the refine-on-reuse loop).
 ///
-/// `skills_allowlist` scopes the **overwrite**, not the write — an agent carrying a
+/// `skills_allowlist` scopes the **overwrite**, not the write, an agent carrying a
 /// non-empty list may refine only slugs inside it, but may always *create* a slug
 /// that is free, because creating clobbers nothing. See the module doc ("`author`
 /// scoping") for why gating creation too was worse than the one bit of existence
 /// information this split reveals, and for why an out-of-scope create is written
 /// **inactive** (activation is node-global).
 ///
-/// "Free" is decided over the whole skill identity namespace — every root
+/// "Free" is decided over the whole skill identity namespace, every root
 /// [`ryu_skills::resolve_skill_md`] scans, plus the registry's in-memory
-/// `app_skills` bag — not over the single path this function writes to. Writing into
+/// `app_skills` bag, not over the single path this function writes to. Writing into
 /// root one for an id root two already owns is a shadow, which every consumer
 /// experiences as an overwrite; see the module doc for the full mechanism.
 ///
@@ -106,7 +106,7 @@ pub(super) fn do_author(
     //
     // - `resolve_skill_md` reads the filesystem, so it is never stale; the
     //   `list_all()` half can still list a disk skill deleted since the last reload,
-    //   which over-reports "taken" and so fails toward *refusing* — safe, self-heals.
+    //   which over-reports "taken" and so fails toward *refusing*, safe, self-heals.
     // - The `app_skills` bag half fails the other way. Read
     //   `crates/core/skills/src/lib.rs`: the bag is filled by `register_app_skill` on
     //   plugin **enable** and emptied by `unregister_app_skill` on disable; `reload()`
@@ -114,7 +114,7 @@ pub(super) fn do_author(
     //   absent from `list_all()`, this check reports the id free, and an out-of-scope
     //   agent may create `<write root>/app__<id>/SKILL.md`. When the plugin later
     //   registers, `do_load`'s lookup returns the disk record first (disk records
-    //   precede the bag in `enabled()`) — the agent has taken an id it was not
+    //   precede the bag in `enabled()`), the agent has taken an id it was not
     //   granted. Narrow (needs the `RYU_SKILLS_AUTHOR` opt-in plus that timing), but
     //   real, and not something the namespace check can see.
     //
@@ -129,7 +129,7 @@ pub(super) fn do_author(
     let exists = shadowed.is_some() || registry.list_all().iter().any(|s| s.id == slug);
     // … versus: is it an id this caller may claim at all? The reserved namespace is
     // not "taken" in the reporting sense (there may be no such plugin skill yet), so
-    // the two are kept apart — `refined` below is derived from `exists` only, or a
+    // the two are kept apart, `refined` below is derived from `exists` only, or a
     // create into `app__` would tell the model it had refined something imaginary.
     let reserved = slug.starts_with(APP_SKILL_PREFIX);
 
@@ -164,7 +164,7 @@ pub(super) fn do_author(
 
     if !may_refine {
         // Create-only mode: reached only when the namespace check above found the id
-        // free. `create_new` closes the window between that check and this write —
+        // free. `create_new` closes the window between that check and this write,
         // the "never take over a skill this agent was not given" guarantee has to be
         // atomic, and check + rename is not (a `SKILL.md` landing in between would be
         // silently overwritten). O_EXCL / CREATE_NEW makes the OS arbitrate, so the
@@ -178,7 +178,7 @@ pub(super) fn do_author(
         // it used to be.
         //
         // The cost of skipping tmp+rename here: a registry reload racing this write
-        // can read a short file. Bounded — `parse_skill_md` rejects it, that one
+        // can read a short file. Bounded, `parse_skill_md` rejects it, that one
         // skill is skipped with a warning, and the `reload()` below re-reads the
         // complete file a moment later.
         match std::fs::OpenOptions::new()
@@ -210,7 +210,7 @@ pub(super) fn do_author(
         // Inactive is *enforced*, not merely un-requested. Activation is keyed by id
         // in a node-global set, so an orphan entry for this id (a skill the user once
         // activated and later deleted) would otherwise make this file active on the
-        // reload below — `SkillRegistry::reload` computes
+        // reload below, `SkillRegistry::reload` computes
         // `enabled = enabled && active.contains(id)`. Clearing is safe because the
         // namespace check proved nothing resolves to this id, so any entry for it
         // pointed at nothing. Order matters: clear, THEN reload.
@@ -260,7 +260,7 @@ pub(super) fn do_author(
         "refined": refined,
         "active": true,
     });
-    // Say so when the previous definition was not overwritten but shadowed — the
+    // Say so when the previous definition was not overwritten but shadowed, the
     // bytes at that path still exist and are now unreachable, which is a materially
     // different thing to have done and the user may want to reconcile it.
     if let Some(prev) = shadowed.filter(|p| p != &dest) {
@@ -284,7 +284,7 @@ pub(super) fn do_author(
 /// `reserved_namespace` distinguishes the one case where nothing exists yet: an
 /// out-of-scope create into the plugin-owned [`APP_SKILL_PREFIX`] namespace. Saying
 /// "already exists" there would be false, and the model's recoverable move is the
-/// same either way. This branch leaks nothing new — the `app__` rule is static and
+/// same either way. This branch leaks nothing new, the `app__` rule is static and
 /// caller-independent, so the reply is derivable without making the call.
 pub(super) fn author_refusal(slug: &str, reserved_namespace: bool) -> Value {
     let error = if reserved_namespace {

@@ -97,7 +97,7 @@ pub(in crate::server) struct CallToolBody {
     /// Optional agent id whose allowlist gates this call.
     #[serde(default)]
     pub(in crate::server) agent_id: Option<String>,
-    /// Optional caller user id — selects the Composio entity (connected-account
+    /// Optional caller user id, selects the Composio entity (connected-account
     /// owner) and scopes per-user audit. Absent → env/`"default"` fallback.
     #[serde(default)]
     pub(in crate::server) user_id: Option<String>,
@@ -235,7 +235,7 @@ pub(in crate::server) enum AcpToolCallBody {
         arguments: serde_json::Value,
     },
     /// One assistant message's token usage (Pi's `Usage` shape), summed into
-    /// the turn's stats — pi-acp forwards only context occupancy.
+    /// the turn's stats, pi-acp forwards only context occupancy.
     ReportUsage {
         usage: serde_json::Value,
     },

@@ -69,7 +69,7 @@ export function ShareBuilder() {
 					Choose what this node may do while you are away.
 				</CardDescription>
 				<CardAction>
-					<Badge variant="outline">Preview</Badge>
+					<Badge variant="secondary">Preview</Badge>
 				</CardAction>
 			</CardHeader>
 			<CardContent spacing="generous">

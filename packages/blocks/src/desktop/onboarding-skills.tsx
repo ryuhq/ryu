@@ -1,12 +1,63 @@
 "use client";
+import { Tick02Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { useLiteralMessages } from "@ryu/i18n/react";
 import { Button } from "@ryu/ui/components/button";
-import { OnboardingCheckRow } from "./onboarding-agents.tsx";
+import { cn } from "@ryu/ui/lib/utils.ts";
+import type { ReactNode } from "react";
 import { OnboardingActions, OnboardingCta } from "./onboarding-shell.tsx";
 import type {
 	OnboardingSkillPackOption,
 	OnboardingViewProps,
 } from "./onboarding-types.ts";
+
+/** One selectable row: a check, the name, and one description line. In a
+ *  multi-select list the check alone carries the on state, so a fully selected
+ *  list does not turn into a stack of filled boxes. */
+export function OnboardingCheckRow({
+	children,
+	className,
+	disabled,
+	isSelected,
+	onToggle,
+	testId,
+}: {
+	children: ReactNode;
+	className?: string;
+	disabled?: boolean;
+	isSelected: boolean;
+	onToggle?: () => void;
+	testId?: string;
+}) {
+	return (
+		<button
+			aria-pressed={isSelected}
+			className={cn(
+				"flex w-full items-start gap-3 rounded-lg px-3 py-2 text-start transition-colors duration-150 hover:duration-0 disabled:opacity-50",
+				"hover:bg-muted",
+				className
+			)}
+			data-testid={testId}
+			disabled={disabled}
+			onClick={onToggle}
+			type="button"
+		>
+			<span
+				className={cn(
+					"mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border",
+					isSelected
+						? "border-primary bg-primary text-primary-foreground"
+						: "border-border"
+				)}
+			>
+				{isSelected ? (
+					<HugeiconsIcon icon={Tick02Icon} size={14} strokeWidth={2} />
+				) : null}
+			</span>
+			<span className="min-w-0 flex-1">{children}</span>
+		</button>
+	);
+}
 
 export function SkillPackRow({
 	pack,
@@ -71,7 +122,7 @@ export function SkillPackPicker({
 		<>
 			<div className="flex flex-col gap-1">
 				<div className="mb-1 flex flex-wrap items-center justify-between gap-2 px-3">
-					<p className="font-semibold text-foreground text-sm">
+					<p className="font-medium text-foreground text-sm">
 						Recommended skill collections
 					</p>
 					<div className="flex gap-1">
@@ -104,7 +155,7 @@ export function SkillPackPicker({
 							<p className="text-sm">
 								Couldn&apos;t load the skill collections.
 							</p>
-							<details className="text-detail text-muted-foreground">
+							<details className="motion-details text-detail text-muted-foreground">
 								<summary className="cursor-pointer">Details</summary>
 								<p className="mt-1 break-all">{skillPacksError}</p>
 							</details>

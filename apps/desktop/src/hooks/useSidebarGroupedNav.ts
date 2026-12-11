@@ -3,12 +3,12 @@
 // One shared, persisted toggle for HOW the sidebar's Projects and Spaces sections
 // present themselves.
 //
-// ON (the default) — each section is a single picker: "All projects" lists every chat
+// ON (the default): each section is a single picker: "All projects" lists every chat
 // across every project, "All spaces" lists every page, database and file across every
 // space, and choosing one narrows the list to it. A user with twenty imported folders
 // and a dozen spaces gets two rows of chrome instead of thirty-two collapsed headers.
 //
-// OFF — the original model: every project and every space is its own expandable row.
+// OFF: the original model: every project and every space is its own expandable row.
 // Kept as a real setting rather than dropped, because the flat model is genuinely
 // better at a handful of projects (everything is one click away, nothing is behind a
 // picker) and it is the layout existing users already have muscle memory for.

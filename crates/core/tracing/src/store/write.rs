@@ -218,7 +218,7 @@ impl TraceStore {
         Ok(self.insert_span(start, kind.to_owned()).await?.id)
     }
 
-    /// Close a span — set `ended_at` and optionally record an error.
+    /// Close a span: set `ended_at` and optionally record an error.
     pub async fn close_span(&self, span_id: &str, error: Option<&str>) -> Result<()> {
         self.end_span(span_id, SpanEnd::from_error(error)).await
     }

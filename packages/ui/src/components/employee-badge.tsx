@@ -9,18 +9,18 @@ import { Logo } from "./logo.tsx";
 import { PassCardShell } from "./pass-card-shell.tsx";
 
 /**
- * The agent's employee badge — the same physical card object the waitlist pass
+ * The agent's employee badge, the same physical card object the waitlist pass
  * is, with an agent's details on the front instead of a member's.
  *
  * It shares `PassCardShell`, so it is genuinely the same card: the metal ring
- * (see {@link EmployeeBadgeProps.ringed} — a grid turns it off), the generative
+ * (see {@link EmployeeBadgeProps.ringed}, a grid turns it off), the generative
  * dither backdrop seeded from the agent's name, real thickness, the slow float,
  * the pointer tilt, and drag-to-turn with the Ryu mark on the back. Only the
  * front-face content is written here.
  *
  * It used to be a flat bordered panel with a lanyard notch that merely evoked an
  * ID card. Reusing the shell rather than restyling this one to match is the
- * whole point — a copy would drift the moment either card changed.
+ * whole point, a copy would drift the moment either card changed.
  *
  * Colour comes from design tokens so it reads in light and dark.
  */
@@ -33,7 +33,7 @@ export interface EmployeeStat {
 export interface EmployeeBadgeProps {
 	/**
 	 * Accepted but unused: the card leads with the agent's NAME, and a *portrait*
-	 * competed with it — the same call the waitlist pass made. A brand mark is a
+	 * competed with it, the same call the waitlist pass made. A brand mark is a
 	 * different object and does have a home here; that is {@link logo}. Kept on
 	 * the interface so existing call sites keep type-checking.
 	 */
@@ -44,7 +44,7 @@ export interface EmployeeBadgeProps {
 	/**
 	 * Omit where there is no level to show. A catalog listing has never worked a
 	 * day, and printing "Lv 0" on every card in a grid states a fact nobody asked
-	 * for — the badge id alone is the right header there.
+	 * for, the badge id alone is the right header there.
 	 */
 	level?: number;
 	/**
@@ -52,12 +52,12 @@ export interface EmployeeBadgeProps {
 	 * above the name. It belongs on the card face rather than in a caller's footer
 	 * strip: these marks are how the agent is recognised, long before the name is
 	 * read, and a 20px glyph under the card read as a stray annotation. Sized by
-	 * the caller — the block reserves the room and does not scale it.
+	 * the caller, the block reserves the room and does not scale it.
 	 */
 	logo?: ReactNode;
 	/**
 	 * Which tuning of the metal ring to paint; pass the app's resolved theme.
-	 * Still read with {@link ringed} off — it also colours the milled edge and
+	 * Still read with {@link ringed} off, it also colours the milled edge and
 	 * decides which face the shader would be lit for.
 	 */
 	metalTheme?: "auto" | "dark" | "light";
@@ -70,7 +70,7 @@ export interface EmployeeBadgeProps {
 	/**
 	 * Paint the animated metal ring around the card. Defaults on for the one hero
 	 * badge on a settings page; a GRID passes `false`. The geometry does not move
-	 * either way (see `PassCardShell`'s `CardRingFrame`) — off simply drops the
+	 * either way (see `PassCardShell`'s `CardRingFrame`), off simply drops the
 	 * `metal-fx` WebGL instance, which is both the visual noise of twenty
 	 * shimmering rings on one screen and twenty live shader instances behind it.
 	 */
@@ -78,7 +78,7 @@ export interface EmployeeBadgeProps {
 	role?: string;
 	stats?: EmployeeStat[];
 	/**
-	 * Freeze the card's self-motion for a grid — see {@link PassCardShell}'s
+	 * Freeze the card's self-motion for a grid, see {@link PassCardShell}'s
 	 * `still`. Hover still tilts and glares; the badge simply stops turning and
 	 * floating on its own, because twenty of those on one screen is a fault
 	 * rather than a flourish.
@@ -142,7 +142,7 @@ export function EmployeeBadge({
 	const hiredLabel = formatHiredAt(hiredAt, locale);
 	const badgeId = formatEmployeeId(employeeId);
 	// Level sits in the header, not in the footer row. Prepending it there pushed
-	// a caller-supplied stat off the end of the slice — a silent data loss, since
+	// a caller-supplied stat off the end of the slice, a silent data loss, since
 	// both call sites pass exactly three.
 	const footerStats = (stats ?? []).slice(0, MAX_FOOTER_STATS);
 	// A clickable card is a button for the keyboard too, the way the Agents

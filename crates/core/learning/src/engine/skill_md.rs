@@ -10,7 +10,7 @@ use super::config::LEARNED_SKILL_PREFIX;
 /// (the `skill_md` rides in the approval request) and anyone auditing the library
 /// later must be able to see where it came from. Extra front-matter keys are
 /// ignored by `ryu_skills::parse_skill_md`, so these fields are audit metadata
-/// only — they never change how the skill loads or runs.
+/// only, they never change how the skill loads or runs.
 #[derive(Debug, Clone, Default)]
 pub struct SkillProvenance {
     /// The conversation the skill was distilled from.
@@ -88,7 +88,7 @@ pub fn build_skill_md(
 /// Extract the first balanced `{...}` that parses as JSON from a possibly-fenced
 /// answer. Crucially, if the first balanced object fails to parse (e.g. the answer
 /// opens with a prose brace like `{placeholders}`), keep scanning for the next
-/// candidate rather than bailing — the real JSON may come later in the string.
+/// candidate rather than bailing, the real JSON may come later in the string.
 /// (Structural chars are ASCII, so byte scanning is UTF-8 safe: continuation
 /// bytes never collide with `{`/`}`/`"`/`\`.)
 pub(super) fn extract_json_object(text: &str) -> Option<Value> {
@@ -101,7 +101,7 @@ pub(super) fn extract_json_object(text: &str) -> Option<Value> {
                 return Some(v);
             }
         }
-        // No object here, or it didn't parse — advance past this `{` and retry.
+        // No object here, or it didn't parse, advance past this `{` and retry.
         search_from = start + 1;
     }
     None

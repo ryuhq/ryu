@@ -3,7 +3,7 @@ use crate::sidecar::active_engine::is_local_engine;
 use crate::sidecar::providers::llamacpp::variant::{LlamaVariant, AUTO};
 
 // "Run llama.cpp on the CPU" is offered as an engine you can swap to, but it
-// is not a second resident engine — it is the same engine with a pinned
+// is not a second resident engine, it is the same engine with a pinned
 // build. These tests hold that seam in place.
 
 #[test]

@@ -122,7 +122,7 @@ export const CollapsibleText = memo(function CollapsibleText({
 
 	const showControls = canCollapse || expanded;
 	// Expanding swaps the cap class for the measured full height, and the browser
-	// tweens `max-height` between the two — no manual height bookkeeping.
+	// tweens `max-height` between the two, no manual height bookkeeping.
 	const showFullHeight = expanded && fullHeight > 0;
 
 	const controlTransition = reduceMotion

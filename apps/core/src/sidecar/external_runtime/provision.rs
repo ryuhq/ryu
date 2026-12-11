@@ -10,7 +10,7 @@ use super::*;
 ///
 /// Best-effort and idempotent: an existing venv is reused and an already-present
 /// asset is not re-fetched. The caller is responsible for the tier + grant gate
-/// ([`may_provision`], see the module security note) BEFORE calling this — by the
+/// ([`may_provision`], see the module security note) BEFORE calling this, by the
 /// time we are here, provisioning is permitted.
 pub async fn provision(
     cfg: &ExternalRuntimeConfig,

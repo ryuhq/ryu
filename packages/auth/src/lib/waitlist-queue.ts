@@ -1,5 +1,5 @@
 // Queue-position math. Kept in its own module (separate from the pure helpers in
-// ./waitlist) because it touches the database — the web app imports only the
+// ./waitlist) because it touches the database, the web app imports only the
 // pure `isAdminEmail`, so the `@ryu/db` dependency must not be on that path.
 import { User } from "@ryu/db/models/auth.model";
 import { WAITLIST_ROLE } from "./waitlist.ts";
@@ -16,7 +16,7 @@ const PENDING_FILTER = { role: WAITLIST_ROLE } as const;
  * one. Returns null for a user who isn't in the queue.
  *
  * `waitlistPriority` is ABSENT (not 0) for unboosted users because Better Auth
- * writes users via the raw mongo adapter and never fires the Mongoose default —
+ * writes users via the raw mongo adapter and never fires the Mongoose default,
  * so the comparison normalizes missing→0 with `$ifNull` (a literal `0` equality
  * would never match an absent field and undercount the peers ahead).
  */

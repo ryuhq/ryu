@@ -1,6 +1,6 @@
 // Thin container for the Updates settings tab. Talks to Core's unified updater
 // (version + shared auto-update toggle + manual check) and renders the shared
-// presentational `UpdatesView` (`@ryu/blocks/desktop/updates`) — the same view
+// presentational `UpdatesView` (`@ryu/blocks/desktop/updates`), the same view
 // the storyboard renders with mock data.
 
 import { UpdatesView } from "@ryu/blocks/desktop/updates.tsx";
@@ -112,7 +112,7 @@ export function UpdatesSettings() {
 					title: tl("Update available — v{latest}", { latest: verdict.latest }),
 					// Deliberately NOT gated on the app's own version the way the App
 					// Updates tab is: this tab governs the NODE's Core/Gateway binaries,
-					// so `verdict.current` — the answering Core's version — is exactly
+					// so `verdict.current` (the answering Core's version) is exactly
 					// the right thing to compare, even when this app bundle is newer.
 					description: updateToastBody({
 						notes: verdict.notes,
@@ -151,7 +151,7 @@ export function UpdatesSettings() {
 }
 
 /**
- * The sentinel for "no override" — clearing the field, not picking a zone.
+ * The sentinel for "no override", clearing the field, not picking a zone.
  *
  * A separate option rather than an empty value because the two are different
  * decisions: "follow whatever the machine reports" is the default a correctly
@@ -166,7 +166,7 @@ const TIME_ZONE_ITEMS = [
 ];
 
 /**
- * The zone a managed node's quiet hour is measured in — the hour a deferred
+ * The zone a managed node's quiet hour is measured in, the hour a deferred
  * update installs and a deferred resize powers the machine off.
  *
  * PER NODE, NOT PER ORG. An org with a node in Frankfurt and another in
@@ -174,8 +174,8 @@ const TIME_ZONE_ITEMS = [
  * restart into one of the two working days every time.
  *
  * Renders NOTHING unless the active node is a managed one carrying both ids.
- * The zone lives on a `ProvisionedServer` row, so a local, LAN, mesh — or
- * adopted/resumed — node has nowhere to store it, and a picker that can never
+ * The zone lives on a `ProvisionedServer` row, so a local, LAN, mesh, or
+ * adopted/resumed, node has nowhere to store it, and a picker that can never
  * save is worse than no picker. `!isLocalNode` would be the wrong predicate
  * here: it admits LAN and mesh nodes too.
  */
@@ -203,7 +203,7 @@ export function NodeTimeZonePicker() {
 				}
 			} catch (err) {
 				// A node whose row cannot be read is not an error worth shouting
-				// about — the section simply does not render. Reading is
+				// about, the section simply does not render. Reading is
 				// member-level, so this is a transport failure, not a permission one.
 				if (active) {
 					setZone(null);
@@ -239,13 +239,13 @@ export function NodeTimeZonePicker() {
 		}
 	};
 
-	// The override governs what the CONTROL PLANE schedules — resizes. It does
+	// The override governs what the CONTROL PLANE schedules, resizes. It does
 	// NOT reach this node's own deferred Core/Gateway update: `set_pending` in
 	// `apps/core/src/update/schedule.rs` computes the hour from the machine's own
 	// clock (TZ, /etc/timezone, /etc/localtime), and the zone travels one way
 	// only, node → control plane, on the resolve handshake. So when the two
 	// disagree, saying "restarts use 03:00 in <override>" would promise a quiet
-	// hour that the update path lands eight hours away from — the exact failure
+	// hour that the update path lands eight hours away from, the exact failure
 	// this whole feature exists to remove, restated as a settings caption.
 	const overrideDiverges =
 		zone.timeZone !== null &&
@@ -255,7 +255,7 @@ export function NodeTimeZonePicker() {
 	return (
 		<SettingsSection
 			caption={
-				// The EFFECTIVE zone, not the override — the override is null on a
+				// The EFFECTIVE zone, not the override, the override is null on a
 				// node that is correctly following its own clock, so rendering it
 				// directly would render a blank.
 				tl("Scheduled resizes use 03:00 in {timeZone}.", {

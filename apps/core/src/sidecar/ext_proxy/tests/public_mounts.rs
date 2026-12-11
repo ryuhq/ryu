@@ -6,7 +6,7 @@ use super::*;
 fn resolve_provider_route_maps_a_root_route_to_the_bare_mount() {
     // Sidecars nest their routers at the bare mount and axum does no
     // trailing-slash redirect, so a `"/"` capability route must not become
-    // `{mount}/` (which 404s upstream) — same rule as the inbound proxy.
+    // `{mount}/` (which 404s upstream), same rule as the inbound proxy.
     let m = provider_manifest(9099, Some("/api/rag"));
     let mut entry = m.provided_capabilities()[0].clone();
     entry.route = Some("/".to_owned());
@@ -32,7 +32,7 @@ fn resolve_provider_route_pins_sidecar_mount_and_path() {
 
 /// The refusal body must be diagnosable on its own: the sidecar key, the port, and
 /// a reason that distinguishes "another process holds the port" from "our process
-/// is down". And it must be 503, never 502 — 502 in this file is reserved for "we
+/// is down". And it must be 503, never 502, 502 in this file is reserved for "we
 /// dialed a sidecar we own and the hop failed", which is a different instruction to
 /// whoever is reading the log.
 #[tokio::test]
@@ -56,7 +56,7 @@ async fn refusal_is_a_503_naming_the_sidecar_port_and_reason() {
         "the not-registered reason must name the actual cause: {v}"
     );
 
-    // The other arm is a DIFFERENT reason — a status panel (and a human) must be
+    // The other arm is a DIFFERENT reason, a status panel (and a human) must be
     // able to tell "someone else owns this port" from "our own process crashed".
     let dead = ForwardDenied::NotRunning {
         name: "@ryu/monitors/ryu-monitors".to_owned(),
@@ -103,7 +103,7 @@ fn public_mount_routes_registers_bare_root_route() {
     // reachable at the bare mount (GET /api/x), not only at sub-paths. The bare
     // exact route is registered alongside the `/*rest` wildcard; building the
     // router exercises the `mount` (no-wildcard) path in `public_mount_routes`
-    // — a duplicate exact route (or a trailing-slash form) would panic here.
+    // a duplicate exact route (or a trailing-slash form) would panic here.
     let mut a = provider_manifest(9001, Some("/api/x"));
     a.id = "@ryu/teams".to_owned();
     if let Some(http) = a.sidecars[0].http.as_mut() {
@@ -178,7 +178,7 @@ fn public_mount_routes_include_compiled_opt_in_sidecars() {
         public_mount_routes(&manifests, Some("tok".to_owned())).expect("unique mounts");
 }
 
-/// The declared "/" route must forward to the BARE mount, never `{mount}/` —
+/// The declared "/" route must forward to the BARE mount, never `{mount}/`,
 /// sidecars nest at the bare mount and axum does no trailing-slash redirect.
 #[test]
 fn upstream_path_root_forwards_bare_mount() {
@@ -195,7 +195,7 @@ fn upstream_path_root_forwards_bare_mount() {
 /// Regression for the trailing-slash root 404: a real sidecar-shaped stub (router
 /// nested at the bare mount, list endpoint at its root) must be reachable through
 /// the forwarder via [`upstream_path_for`]'s root form. The `{mount}/` form the
-/// proxy used to build 404s against the very same stub — asserted here so the
+/// proxy used to build 404s against the very same stub, asserted here so the
 /// bare-mount requirement stays pinned to observed sidecar behavior.
 #[tokio::test]
 async fn root_forward_reaches_bare_mount_nested_sidecar() {
@@ -247,7 +247,7 @@ async fn root_forward_reaches_bare_mount_nested_sidecar() {
 /// axum's `*rest` catch-all cannot match an empty tail, so the wildcard-only shape
 /// 404s the bare `/api/ext/:id` (a third-party app whose list/create lives at "/").
 /// Adding the exact route alongside the catch-all makes both the root and sub-paths
-/// resolve — pinned here at the routing layer (the same two-route shape `ext_routes`
+/// resolve, pinned here at the routing layer (the same two-route shape `ext_routes`
 /// registers), which is where the bug lived.
 ///
 /// Uses a FLAT id deliberately: this pins raw axum matching, and a scoped id

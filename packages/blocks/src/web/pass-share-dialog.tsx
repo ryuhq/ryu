@@ -50,7 +50,7 @@ import { SvglIcon } from "./svgl-icon.tsx";
 //
 // This is the SHELL both share dialogs are: the format ladder, the ten-second
 // recording and its abort, the clipboard write, and the four actions under the
-// preview. Which card is being shared is entirely the `studio` prop's business —
+// preview. Which card is being shared is entirely the `studio` prop's business,
 // the shell never learns whether it is looking at a waitlist pass or a paid
 // tier, which is what stops a fix to the recorder's abort path or to Safari's
 // clipboard turn from having to be made twice.
@@ -96,7 +96,7 @@ export interface PassShareDialogProps {
 	onShareOnLinkedIn: () => void;
 	onShareOnX: () => void;
 	open: boolean;
-	/** The card. Build `face`/`backdrop` (or `content`) in a `useMemo` — they are
+	/** The card. Build `face`/`backdrop` (or `content`) in a `useMemo`, they are
 	 *  the scene's identity, and a fresh object rebuilds it. */
 	studio: PassShareStudioProps;
 	title: ReactNode;
@@ -299,14 +299,14 @@ export function PassShareDialog({
 					</div>
 
 					{/* The studio is mounted ONCE, outside the panels. Both tabs are the
-					    same scene — moving it inside a panel would tear down the shader
+					    same scene, moving it inside a panel would tear down the shader
 					    hosts on every tab change and re-warm the metal ring from black. */}
 					<PassStudio
 						{...studio}
 						formatId={formatId}
 						// The still tab holds the exact frame it exports. An animated
 						// preview beside a one-frame download makes the picture a
-						// surprise — you cannot choose an angle you cannot see.
+						// surprise, you cannot choose an angle you cannot see.
 						frame={tab === "image" ? PASS_STILL_TIME : undefined}
 						// The preview is page decoration and stops when asked. The
 						// exported file is not, and still turns.
@@ -395,7 +395,7 @@ export function PassShareDialog({
 					>
 						Share on
 						{/* One white mark in BOTH themes. The button is the primary
-						    variant, so its face is brand blue whichever theme is on —
+						    variant, so its face is brand blue whichever theme is on,
 						    the theme-paired spec was flipping in a black glyph on a blue
 						    button in dark mode, which is the one place it cannot read. */}
 						<SvglIcon alt="X" size={16} spec="x_dark" />

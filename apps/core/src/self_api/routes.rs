@@ -93,7 +93,7 @@ pub fn build_routes(spec: &Value) -> Vec<CoreApiRoute> {
                                 required.push(name.to_string());
                             }
                         }
-                        // header/cookie params are not agent-controllable — skip.
+                        // header/cookie params are not agent-controllable, skip.
                         _ => continue,
                     }
                     props.insert(name.to_string(), json!({ "type": ty, "description": desc }));
@@ -121,7 +121,7 @@ pub fn build_routes(spec: &Value) -> Vec<CoreApiRoute> {
 
             let id = format!("{ID_PREFIX}{method}_{}", slug(path));
             if !seen.insert(id.clone()) {
-                // Two operations slugged to the same id — keep the first, warn.
+                // Two operations slugged to the same id, keep the first, warn.
                 // Deterministic (METHODS order + IndexMap path order) so the same
                 // one always wins.
                 debug_assert!(false, "duplicate core-api tool id: {id} ({method} {path})");

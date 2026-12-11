@@ -219,13 +219,13 @@ pub(super) fn spawn_pooled(
     // different agent than last turn) this is the newly-chosen agent's first turn.
     //
     // TODO(cross-harness transcript replay, spec §2.3): a freshly-spawned agent's
-    // FIRST turn is already seeded with recent context — `build_acp_prompt` folds
+    // FIRST turn is already seeded with recent context: `build_acp_prompt` folds
     // the caller's `short_term` (a window of recent conversation turns) into the
     // prompt preamble, so the new harness is not blind to the conversation. What is
     // NOT yet replayed is the WHOLE conversation history (a full transcript
     // summary/prefix) into the new ACP session, and in-subprocess ephemeral state
-    // (open files the previous agent was editing) is intentionally not carried over
-    // — history is replayed, live subprocess state is not.
+    // (open files the previous agent was editing) is intentionally not carried over:
+    // history is replayed, live subprocess state is not.
     let (turns_tx, turns_rx) = mpsc::unbounded_channel();
     let _ = turns_tx.send(pending.expect("turn present"));
     let AcpLaunch {

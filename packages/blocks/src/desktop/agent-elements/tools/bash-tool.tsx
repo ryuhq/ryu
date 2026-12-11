@@ -10,10 +10,6 @@ import {
 	mapToolInvocationToStep,
 	mapToolStateToStepState,
 } from "../utils/tool-adapters.ts";
-import {
-	type ToolApproval,
-	ToolApprovalFooter,
-} from "./tool-approval-footer.tsx";
 
 function extractCommandSummary(cmd: string): string {
 	return cmd
@@ -25,7 +21,6 @@ function extractCommandSummary(cmd: string): string {
 }
 
 export interface BashToolTerminalCardProps {
-	approval?: ToolApproval;
 	/** When true, command output renders without the height cap. */
 	expandOutput?: boolean;
 	onComplete: () => void;
@@ -37,7 +32,6 @@ export function BashToolTerminalCard({
 	step,
 	state,
 	onComplete,
-	approval,
 	expandOutput = false,
 }: BashToolTerminalCardProps) {
 	const tl = useLiteralMessages();
@@ -70,7 +64,6 @@ export function BashToolTerminalCard({
 					) : null}
 				</div>
 			</ToolResult>
-			{approval && <ToolApprovalFooter isPending={isPending} {...approval} />}
 		</div>
 	);
 }
@@ -85,7 +78,6 @@ export const BashTool = memo(function BashTool({
 	part,
 	expandOutput = false,
 }: BashToolProps) {
-	const approval = part.input?.approval ?? part.args?.approval;
 	const step = mapToolInvocationToStep(part.toolCallId ?? part.id ?? "bash", {
 		toolName: "Bash",
 		args: part.input ?? part.args ?? {},
@@ -108,7 +100,6 @@ export const BashTool = memo(function BashTool({
 
 	return (
 		<BashToolTerminalCard
-			approval={approval}
 			expandOutput={expandOutput}
 			onComplete={noop}
 			state={stepState}

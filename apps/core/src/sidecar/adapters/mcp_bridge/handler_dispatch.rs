@@ -7,7 +7,7 @@ impl RyuMcpHandler {
     /// transports share one dispatch path byte for byte: the in-process ACP bridge
     /// (through the `ServerHandler` impl below) and the network JSON-RPC endpoint
     /// (through [`serve_http_jsonrpc`]). It takes no `RequestContext` because the
-    /// `ServerHandler` methods never read theirs — which is exactly why the HTTP
+    /// `ServerHandler` methods never read theirs, which is exactly why the HTTP
     /// transport could be hand-rolled instead of pulling in an rmcp server
     /// transport whose only contribution would have been to manufacture that
     /// unused context.
@@ -89,7 +89,7 @@ impl RyuMcpHandler {
 
         // Capability gate (defense in depth): these tools are filtered out of the
         // advertised set for an agent that lacks the capability, but a model can
-        // still emit a call to a tool it was never offered — refuse it here too.
+        // still emit a call to a tool it was never offered, refuse it here too.
         let normalized_tool_id = self.mcp.canonical_tool_id_for_registry(tool_id);
         let (annotations, http_method) = self.mcp.tool_effect_metadata(&normalized_tool_id).await;
         if let Err(error) = crate::agent_execution::ensure_tool_allowed_with_metadata(
@@ -225,14 +225,14 @@ impl RyuMcpHandler {
                     // THE AGENT-PLANE PRINCIPAL. `permission_scope_id` IS the host
                     // conversation id (`acp.rs` keys the whole instance by it), so
                     // the agent's tool calls are authorized as the OWNER of the
-                    // conversation the turn is running in — resolved fresh at
+                    // conversation the turn is running in, resolved fresh at
                     // dispatch, never cached at build time. This is what stops Bob's
                     // agent reading Alice's chats through `threads.read_thread` /
                     // `search_conversations.search`.
                     //
                     // On the HTTP transport it is `None` (there is no conversation),
                     // which lowers to a fail-closed `Unresolved` principal on a bound
-                    // node — the conversation-reading tools refuse rather than guess.
+                    // node, the conversation-reading tools refuse rather than guess.
                     // See [`serve_http_jsonrpc`] for why a client-supplied id must
                     // never be threaded in here to "fix" that.
                     self.permission_scope_id.as_deref(),
@@ -264,7 +264,7 @@ impl RyuMcpHandler {
         // planes, so a tool that resolves to a `WidgetBinding` emits the widget
         // side-channel here, keyed to the tool call, in addition to the normal
         // text result. Only on the interactive/streaming path (a `permission_tx`
-        // is present); headless callers — every HTTP caller included — get the
+        // is present); headless callers (every HTTP caller included) get the
         // text result and no widget.
         if let Some(tx) = &self.permission_tx {
             // ACP plane: the bridge does not know the ACP-side tool-call id, so it

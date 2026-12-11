@@ -1,4 +1,4 @@
-// Unit tests for the generic Core list reader (core/featureList.ts) — the TS port
+// Unit tests for the generic Core list reader (core/featureList.ts), the TS port
 // of apps/cli's fetch_feature_list that backs every "fetch a JSON array, show
 // title/subtitle/badge/id per row" tab. The load-bearing logic is untyped:
 // findArray (container-key resolution + bare-array fallback), pickField (the
@@ -172,7 +172,7 @@ test("a bare string element becomes {id, title} with the string for both", async
 test("a non-record, non-string element degrades to the em-dash row", async () => {
 	serve([42, null, true]);
 	const rows = await fetchFeatureList(target, baseConfig);
-	// null is an object but not a record → falls to the {id:"", title:"—"} branch;
+	// null is an object but not a record → falls to the {id:"", title:", "} branch;
 	// numbers/booleans likewise.
 	expect(rows).toEqual([
 		{ id: "", title: "—" },

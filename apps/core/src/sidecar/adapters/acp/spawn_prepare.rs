@@ -228,7 +228,7 @@ pub(super) fn pool_key_parts(
     additional_directories: &[PathBuf],
 ) -> PoolKeyParts {
     // One live subprocess/connection per CHAT, keyed by the conversation id (Ryu's
-    // interactive-permission scope) — chats never share an instance. A message with
+    // interactive-permission scope), chats never share an instance. A message with
     // no conversation id runs an ephemeral, un-pooled instance that dies after the
     // turn. `is_closed()` detects an instance that hit its idle TTL or crashed, so
     // the chat's next message transparently respawns it (auto-restore).

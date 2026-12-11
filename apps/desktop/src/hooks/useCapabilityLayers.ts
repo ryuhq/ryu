@@ -27,7 +27,7 @@
 //     `/api/capabilities`; the node dropdown's rule for that is "no layer rather
 //     than a fake one" (see the sandbox layer in NodeSelector).
 //
-// NOT `useAgentCapabilities` — that reports one agent's tool/vision support and
+// NOT `useAgentCapabilities`: that reports one agent's tool/vision support and
 // is unrelated to capability→provider binding.
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -66,7 +66,7 @@ export interface CapabilityLayerEntry {
 	 *
 	 * The reason the picker no longer needs a label column of its own: a closed
 	 * client-side table could only ever name the capabilities that shipped with it,
-	 * so a third-party toolkit rendered as its raw dotted id. App-supplied text —
+	 * so a third-party toolkit rendered as its raw dotted id. App-supplied text,
 	 * clamp it, never render it as markup.
 	 */
 	title: string | null;
@@ -81,7 +81,7 @@ export interface UseCapabilityLayersResult {
 	refresh: () => Promise<void>;
 	/**
 	 * Pin `capability` to `providerId` and reload. Rejects with a
-	 * `CapabilityBindingConflictError` when Core refuses the change (409) —
+	 * `CapabilityBindingConflictError` when Core refuses the change (409),
 	 * callers should surface `binding_error`, not swallow it.
 	 */
 	select: (capability: string, providerId: string) => Promise<void>;

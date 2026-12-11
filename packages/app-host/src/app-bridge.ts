@@ -286,7 +286,7 @@ export interface RyuAppBridge {
 	/**
 	 * Saved subscription accounts and their usage (grant `subscriptions:read`,
 	 * node owner/admin only). Labels may be email addresses: show them, never
-	 * persist them. Absent on hosts older than host API 1.19 — feature-detect.
+	 * persist them. Absent on hosts older than host API 1.19, feature-detect.
 	 */
 	subscriptions?: {
 		list(input?: RyuSubscriptionsListArgs): Promise<RyuSubscriptions>;

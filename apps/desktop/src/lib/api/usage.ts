@@ -6,8 +6,8 @@
 // When a subscription ACP agent is active in chat (Claude Code, Codex, Copilot,
 // Grok, GLM, Devin, OpenCode Go, or Ollama Cloud), Core reads that provider's
 // existing local credential and calls the vendor's usage endpoint, returning its
-// rolling rate-limit windows plus the non-percent figures — credit balances,
-// Codex's banked rate-limit resets and their per-credit expiry dates — à la
+// rolling rate-limit windows plus the non-percent figures, credit balances,
+// Codex's banked rate-limit resets and their per-credit expiry dates, à la
 // CodexBar / openusage. Ryu's own saved provider accounts are read through
 // `GET /api/usage/subscriptions*`, which reports per provider which accounts can
 // report usage (`capabilities.accountUsage`) so this side keeps no provider list.
@@ -17,7 +17,7 @@
 // the requests through the desktop's authenticated `request`.
 //
 // The agent route always returns 200: refusals carry `available: false` + a
-// `reason` rather than an error, so callers never branch on HTTP status — they
+// `reason` rather than an error, so callers never branch on HTTP status, they
 // hide the bar on `unsupported` and show a hint otherwise.
 
 import {
@@ -85,7 +85,7 @@ const USAGE_ENGINE_HINTS = [
  * Cheap client-side guess of whether an agent has a readable subscription usage
  * window, mirroring Core's `engine_for_agent`. Used to gate the poll so we don't
  * hit the endpoint every few minutes for agents that will always answer
- * `unsupported` (Core is the source of truth — this is just a poll filter).
+ * `unsupported` (Core is the source of truth, this is just a poll filter).
  */
 export function supportsUsage(agentId: string | null | undefined): boolean {
 	if (!agentId) {

@@ -42,10 +42,10 @@ pub(in crate::server) struct ToolExecResumeBody {
     pub(in crate::server) content: serde_json::Value,
 }
 
-/// `POST /api/tools/exec` — run a JS program in the sandbox, fanning out across
+/// `POST /api/tools/exec`: run a JS program in the sandbox, fanning out across
 /// tools via the `tools` proxy. Returns the flattened [`ExecOutcome`]
 /// (`completed` with the final value + logs, or `paused` awaiting a connect
-/// step). The invoker carries the agent's resolved allowlist — no escalation.
+/// step). The invoker carries the agent's resolved allowlist, no escalation.
 #[utoipa::path(
     post,
     path = "/api/tools/exec",
@@ -162,7 +162,7 @@ pub(in crate::server) async fn tools_exec(
     Json(serde_json::to_value(&outcome).unwrap_or_default()).into_response()
 }
 
-/// `POST /api/tools/exec/resume` — continue a paused execution after the user
+/// `POST /api/tools/exec/resume`: continue a paused execution after the user
 /// completed the auth/consent step. Unknown id → `404 execution_not_found`.
 #[utoipa::path(
     post,
@@ -202,7 +202,7 @@ pub(in crate::server) async fn tools_exec_resume(
                 .into_response();
         }
     }
-    // Validate the agent (fail-closed) — an unknown agent must not be able to
+    // Validate the agent (fail-closed), an unknown agent must not be able to
     // poke someone else's parked execution. The resolved agent id is then
     // ownership-checked against the parked execution inside `resume_parked`
     // (security M2): a different known agent gets a 404, not someone else's run.

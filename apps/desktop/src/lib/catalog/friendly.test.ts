@@ -132,7 +132,7 @@ describe("friendlyModelName", () => {
 	});
 
 	it("falls back to a title-case of the original when nothing remains", () => {
-		// Every segment is a token/size — keep something readable.
+		// Every segment is a token/size, keep something readable.
 		expect(friendlyModelName("it-gguf").length).toBeGreaterThan(0);
 	});
 });

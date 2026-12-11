@@ -150,7 +150,7 @@ fn validate_send_body(body: &SendBody) -> Result<(), String> {
     Ok(())
 }
 
-/// `POST /api/host/capability/email.send` — send through the node's configured
+/// `POST /api/host/capability/email.send`: send through the node's configured
 /// Ryu SMTP transport. The sidecar supplies message facts; Core owns the relay
 /// config and password resolver.
 pub(crate) async fn host_email_send(
@@ -228,7 +228,7 @@ pub(crate) async fn host_email_send(
     }
 }
 
-/// `POST /api/host/capability/email.status` — return only whether Ryu has a
+/// `POST /api/host/capability/email.status`: return only whether Ryu has a
 /// usable SMTP transport. The password never crosses the callback.
 pub(crate) async fn host_email_status(
     State(state): State<ServerState>,

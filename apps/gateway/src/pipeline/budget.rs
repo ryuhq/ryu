@@ -132,7 +132,7 @@ pub(super) fn enforce_budget_with(
     // Charged-cost budget decision (U21) and the credit-wallet-empty decision (#486)
     // are both expressed as a `BudgetDecision`; pick the more severe so a single
     // `match` applies one action. The wallet decision reuses the existing budget
-    // machinery — no new denial path (spec §4).
+    // machinery, no new denial path (spec §4).
     //
     // Per-session running cap (#510): one global rule, counter keyed by
     // x-ryu-session-id. Folded into the same most-severe chain so a session
@@ -357,12 +357,12 @@ pub(super) fn reserve_route_credit(
 /// The flag is set POST-call by the debit hook (the cost is only known after the
 /// response); this gate fires PRE-call on the NEXT request for that org. Returns
 /// the configured wallet-empty action (Stop by default, or Downgrade) so the
-/// shared `enforce_budget` machinery applies it — no new denial path (spec §4).
+/// shared `enforce_budget` machinery applies it, no new denial path (spec §4).
 /// Pre-flight credit gate for the multi-tenant data plane (§4). A managed-inference
 /// tenant (resolved from an `rgw_` token) whose control-plane-resolved remaining
 /// wallet balance is non-positive is rejected before dispatch with a hard
 /// `InsufficientCredits` (402). Reads only the resolved balance carried on the
-/// ctx — it is refreshed on the resolve cache's 60s TTL, so a top-up auto-recovers
+/// ctx, it is refreshed on the resolve cache's 60s TTL, so a top-up auto-recovers
 /// (no sticky flag to strand a re-funded org). Returns `None` for non-managed,
 /// uncapped (`None` budget), or positive-balance requests.
 ///
@@ -370,11 +370,11 @@ pub(super) fn reserve_route_credit(
 /// [`crate::credit_pools`]), and it is what makes the gate able to answer a
 /// question the total cannot: a wallet holding $50 of Bedrock grant and nothing
 /// else has a positive total, yet funds no Cloudflare token at all. With a pool,
-/// the spendable amount is the unrestricted buckets PLUS that one pool's grant —
+/// the spendable amount is the unrestricted buckets PLUS that one pool's grant,
 /// grants for every other pool are unreachable by construction, because no other
 /// entry of the map is ever added in.
 ///
-/// `pool == None` (the provider is not pool-tagged — `openai`, `anthropic`,
+/// `pool == None` (the provider is not pool-tagged, `openai`, `anthropic`,
 /// `local`, …) is NOT the pre-pool check. It gates on the UNRESTRICTED balance,
 /// because a restricted grant cannot pay an untagged provider: the debit that
 /// follows carries no pool, so `debitWallet` skips every grant row and drives
@@ -391,8 +391,8 @@ pub(super) fn reserve_route_credit(
 /// The provider chain to dispatch over: the fleet's own `fallback_chain` for the
 /// routed primary, re-ordered (never extended) by the node's stated preference.
 ///
-/// The single seam all three chain-expansion sites — non-stream `run`, streaming
-/// `run_stream`, and `run_multimodal` — go through, so they cannot drift. It owns
+/// The single seam all three chain-expansion sites, non-stream `run`, streaming
+/// `run_stream`, and `run_multimodal`, go through, so they cannot drift. It owns
 /// the `provider_snapshot(&state, &ctx).router.fallback_chain` call rather than taking a chain, which is
 /// what makes the swap a one-liner at each site: the multimodal path never runs
 /// `pre_process`, so a clamp result threaded out of `pre_process` would not have
@@ -401,7 +401,7 @@ pub(super) fn reserve_route_credit(
 /// The clamp is fed the REAL credit gate, so an entry the preference would
 /// promote is re-checked against its own credit pool. That matters because
 /// `preflight_credit_gate` in `enforce_budget` only ever saw the PRIMARY's pool,
-/// before this expansion — see [`node_routing`] for the full argument.
+/// before this expansion, see [`node_routing`] for the full argument.
 pub(super) fn clamped_fallback_chain(
     state: &AppState,
     ctx: &RequestContext,
@@ -429,7 +429,7 @@ pub(super) fn clamped_fallback_chain(
 
 /// Own supply is a billing decision, not interchangeable capacity: a request
 /// whose primary is one of Ryu's own-supply slots (reached through an alias,
-/// a namespace or own-supply routing) never fails over to ANOTHER slot — a
+/// a namespace or own-supply routing) never fails over to ANOTHER slot, a
 /// retry there would bill a different bucket under the same label, and the
 /// own-supply → Ryu Router fallback is `run`'s job, with the user's id. And a
 /// request whose primary is anything else (BYOK, OpenRouter, local) never

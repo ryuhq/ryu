@@ -1,4 +1,4 @@
-//! The **capability tool facade** — stable, provider-independent tool ids for the
+//! The **capability tool facade**, stable, provider-independent tool ids for the
 //! hot-swappable layers (search, extract, crawl, browser, computer-use, memory,
 //! verification).
 //!
@@ -7,7 +7,7 @@
 //! The capability binding registry (`crate::plugins::binding`) already lets a
 //! capability's provider be swapped: `provides`/`requires` edges resolve to a
 //! concrete app id, overridable per capability. What it does NOT do is keep the
-//! *model-visible tool surface* stable — binding lowers to a dependency-graph edge,
+//! *model-visible tool surface* stable, binding lowers to a dependency-graph edge,
 //! not to a tool route. So swapping Exa for Tavily used to rename `exa.search` to
 //! `tavily.search` and reshape its arguments, breaking every agent allowlist and
 //! every prompt that named the tool.
@@ -24,7 +24,7 @@
 //!
 //! * The **verb table** (`capability_tools/table.rs`) is the canonical contract:
 //!   ids, descriptions, input schemas, and the capability each verb belongs to. It
-//!   is generic mechanism — it names capabilities only, never a provider app id,
+//!   is generic mechanism, it names capabilities only, never a provider app id,
 //!   port, or vendor.
 //! * A **provider** declares, in its manifest's `provides[].tools`, which of its own
 //!   tools serves each verb plus the argument/response mapping
@@ -40,12 +40,12 @@
 //! * The facade adds no authority **relative to a direct tool call**: the re-entered
 //!   call is the provider's own tool, gated by the provider's own grants exactly as
 //!   calling that tool by its native id would be. The agent-facing boundary is the
-//!   per-agent tool allowlist, checked here on the stable verb id — which is the
+//!   per-agent tool allowlist, checked here on the stable verb id, which is the
 //!   point, since that permission then survives a provider swap.
 //!
 //!   Stated precisely, because it is an asymmetry worth knowing about: the facade
 //!   does NOT check [`ProvidesEntry::grant`], while the HTTP capability broker
-//!   (`sidecar::ext_proxy`) does. That is deliberate — `grant` expresses
+//!   (`sidecar::ext_proxy`) does. That is deliberate, `grant` expresses
 //!   *plugin → plugin* authority, and the broker's caller is another plugin that
 //!   declares `requires.capabilities`. A facade caller is an agent, which has no
 //!   grant set to check against; gating on one would refuse every facade call.
@@ -55,7 +55,7 @@
 //!   was left OUT of the table for exactly this reason, on an app that ships
 //!   pre-installed.
 //! * A verb is only listed when its capability resolves over the ENABLED set AND the
-//!   bound provider declares that verb — feature detection, never a tool that errors
+//!   bound provider declares that verb, feature detection, never a tool that errors
 //!   on first use.
 
 use std::collections::BTreeMap;
@@ -146,7 +146,7 @@ pub fn server_description(name: &str) -> Option<&'static str> {
     }
 }
 
-/// One canonical capability verb — a stable tool the model sees regardless of which
+/// One canonical capability verb, a stable tool the model sees regardless of which
 /// provider is bound.
 pub struct Verb {
     /// Fully-qualified tool id (`<server>.<name>`), e.g. `"web.search"`.

@@ -1,4 +1,4 @@
-//! The `ComposioHost` seam — the narrow inversion of the only kernel couplings
+//! The `ComposioHost` seam: the narrow inversion of the only kernel couplings
 //! this crate needs (the workflow/agent engines), so the crate has ZERO
 //! dependency on `apps/core`.
 //!
@@ -8,11 +8,11 @@
 //! `apps/core/src/composio_host.rs` is the kernel side.
 //!
 //! **Acceptance line (why the trait is only two run-fan-out methods):** every
-//! composio *decision* stays in this crate — key resolution, catalog/connect
+//! composio *decision* stays in this crate, key resolution, catalog/connect
 //! HTTP, the subscription store, poll, HMAC verification, action execution, and
 //! elicitation detection. The host performs only the two operations that are
 //! genuinely the orchestration kernel: seeding + starting a workflow run, and
-//! dispatching an agent run. Both take strings and return a run id — no workflow
+//! dispatching an agent run. Both take strings and return a run id, no workflow
 //! or agent types cross the crate boundary. If a composio decision ever moved
 //! into a host method this would be a facade, not an extraction.
 

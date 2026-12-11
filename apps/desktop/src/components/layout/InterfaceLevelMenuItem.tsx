@@ -5,7 +5,7 @@ import { useInterfaceLevel } from "@/src/hooks/useInterfaceLevel.ts";
 import { setInterfaceLevel } from "@/src/lib/interface-level.ts";
 
 /**
- * Account-menu item holding the Interface mode switch — the control that
+ * Account-menu item holding the Interface mode switch, the control that
  * decides whether the app shows a chat box or a cockpit (see
  * `@/src/lib/interface-level.ts`). It is intentionally inline in the main
  * account menu: changing modes should be one glance and one click, not a

@@ -185,7 +185,7 @@ fn parse_inbound_extracts_message() {
     .to_string();
     let inbound = parse_inbound(&raw).unwrap();
     assert_eq!(inbound.text, "hello bot");
-    // The chat id is the BARE channel — the group allowlist is keyed on it —
+    // The chat id is the BARE channel, the group allowlist is keyed on it,
     // and the thread only appears in the conversation key.
     assert_eq!(inbound.channel, "C999");
     assert_eq!(inbound.sender_id.as_deref(), Some("U1"));
@@ -297,7 +297,7 @@ fn slash_commands_are_addressed_without_a_message_thread_anchor() {
 }
 
 /// Verify that the conversation key derived from `parse_inbound` is stable per
-/// channel/thread — the same raw frame always yields the same conversation_id
+/// channel/thread, the same raw frame always yields the same conversation_id
 /// so multi-turn context is preserved across messages in the same thread.
 #[test]
 fn parse_inbound_chat_id_stable_per_thread() {

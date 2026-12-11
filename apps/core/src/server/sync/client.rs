@@ -180,7 +180,7 @@ impl SyncClient {
     /// Returns the number of conversations applied.
     ///
     /// `tenancy` is the receiving node's CONTEXT (its org + the signed-in device
-    /// account), not the owner written to a row — each replayed row is owned by its
+    /// account), not the owner written to a row, each replayed row is owned by its
     /// OWN payload author (see [`effective_replay_tenancy`]). [`apply_sync_payload`]
     /// REFUSES an author-less replay on an org-bound node rather than minting rows
     /// nobody can read.
@@ -266,7 +266,7 @@ impl SyncClient {
     ///
     /// Per the repo convention, SSE is read with a fetch-style byte stream (not
     /// an `EventSource`) so the bearer token rides the `Authorization` header.
-    /// The tiny frame parser mirrors [`parse_change_frame`] — `:` keepalive
+    /// The tiny frame parser mirrors [`parse_change_frame`], `:` keepalive
     /// comments and non-`data:` lines are ignored.
     pub async fn stream_changes(
         &self,
@@ -322,7 +322,7 @@ impl SyncClient {
         while let Some(chunk) = stream.next().await {
             let chunk = chunk?;
             buf.extend_from_slice(&chunk);
-            // SSE events are separated by a blank line — drain complete frames.
+            // SSE events are separated by a blank line, drain complete frames.
             while let Some(frame) = take_sse_frame(&mut buf) {
                 if frame_has_data(&frame) {
                     let Some(payload) = parse_change_frame_bytes(&frame) else {

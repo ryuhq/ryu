@@ -26,7 +26,10 @@ export function VoiceInputButton({
 			<Button
 				appearance="dictation-pending"
 				aria-label="Transcribing"
-				className={cn("size-8", className)}
+				className={cn(
+					"rounded-lg hover:bg-foreground/6 dark:hover:bg-foreground/8",
+					className
+				)}
 				loading
 				size="icon-sm"
 				title="Transcribing…"
@@ -40,14 +43,17 @@ export function VoiceInputButton({
 			<Button
 				appearance="dictation-recording"
 				aria-label="Stop recording"
-				className={cn("size-8", className)}
+				className={cn(
+					"rounded-lg hover:bg-foreground/6 dark:hover:bg-foreground/8",
+					className
+				)}
 				onClick={onStop}
 				size="icon-sm"
 				title="Stop recording"
 				type="button"
 				variant="ghost-muted"
 			>
-				<HugeiconsIcon className="size-3.5" icon={StopIcon} />
+				<HugeiconsIcon className="size-4" icon={StopIcon} />
 			</Button>
 		);
 	}
@@ -55,7 +61,10 @@ export function VoiceInputButton({
 		<Button
 			appearance="dictation-ready"
 			aria-label="Start voice input"
-			className={cn("size-8", className)}
+			className={cn(
+				"rounded-lg hover:bg-foreground/6 dark:hover:bg-foreground/8",
+				className
+			)}
 			disabled={disabled}
 			onClick={onStart}
 			size="icon-sm"

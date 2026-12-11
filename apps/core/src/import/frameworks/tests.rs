@@ -206,166 +206,80 @@ fn muse_export_reads_bank_memory() {
     let _ = fs::remove_dir_all(&root);
 }
 
+/// Mastra and LangChain (LangGraph included) are frameworks, not import
+/// sources: a project built on one scans as a plain folder, and no agent is
+/// read out of its source code.
 #[test]
-fn mastra_agents_with_static_instructions_are_extracted() {
-    let src = r#"
-import { Agent } from "@mastra/core/agent";
-import { openai } from "@ai-sdk/openai";
-
-const SUPPORT_PROMPT = `
-  You are a support agent.
-  Be kind.
-`;
-
-// new Agent({ name: "commented" })
-export const weatherAgent = new Agent({
-  name: "Weather Agent",
-  instructions: "You are a helpful weather assistant." + " Use metric units.",
-  model: openai("gpt-4o-mini"),
-  tools: { weatherTool },
-});
-
-export const supportAgent = new Agent({
-  id: "support",
-  instructions: SUPPORT_PROMPT,
-  model: "anthropic/claude-sonnet-4-6",
-});
-
-export const dynamicAgent = new Agent({
-  name: "dynamic",
-  instructions: ({ runtimeContext }) => `Hi ${runtimeContext.get("user")}`,
-  model: openai("gpt-4o"),
-});
-"#;
-    let found = extract_code_agents(src, Path::new("agents.ts"), Framework::Mastra);
-    assert_eq!(found.agents.len(), 2, "{found:?}");
-    assert_eq!(found.agents[0].name, "Weather Agent");
-    assert_eq!(
-        found.agents[0].instructions,
-        "You are a helpful weather assistant. Use metric units."
-    );
-    assert_eq!(found.agents[0].model.as_deref(), Some("openai/gpt-4o-mini"));
-    assert_eq!(found.agents[1].name, "support");
-    assert_eq!(
-        found.agents[1].instructions,
-        "You are a support agent.\nBe kind."
-    );
-    assert_eq!(
-        found.agents[1].model.as_deref(),
-        Some("anthropic/claude-sonnet-4-6")
-    );
-    assert_eq!(found.unresolved, vec!["dynamic".to_string()]);
-}
-
-#[test]
-fn langchain_python_and_js_agents_are_extracted() {
-    let py = r#"
-from langgraph.prebuilt import create_react_agent
-from langchain_anthropic import ChatAnthropic
-
-SYSTEM_PROMPT = """
-    You are a research assistant.
-    Cite sources.
-"""
-
-research_agent = create_react_agent(
-    model=ChatAnthropic(model="claude-sonnet-4-6", temperature=0),
-    tools=[search],
-    prompt=SYSTEM_PROMPT,
-)
-
-# create_agent(model="x", system_prompt="commented")
-writer = create_agent("openai:gpt-4o", tools=[], system_prompt=(
-    "You write "
-    "short posts."
-), name="writer")
-
-templated = create_agent(model="openai:gpt-4o", system_prompt=f"Hi {user}")
-"#;
-    let found = extract_code_agents(py, Path::new("graph.py"), Framework::LangChain);
-    assert_eq!(found.agents.len(), 2, "{found:?}");
-    assert_eq!(found.agents[0].name, "research_agent");
-    assert_eq!(
-        found.agents[0].instructions,
-        "You are a research assistant.\nCite sources."
-    );
-    assert_eq!(
-        found.agents[0].model.as_deref(),
-        Some("anthropic/claude-sonnet-4-6")
-    );
-    assert_eq!(found.agents[1].name, "writer");
-    assert_eq!(found.agents[1].instructions, "You write short posts.");
-    assert_eq!(found.unresolved, vec!["templated".to_string()]);
-
-    let js = r#"
-const agent = createReactAgent({
-  llm: new ChatOpenAI({ model: "gpt-4o" }),
-  tools,
-  prompt: 'You triage tickets.',
-});
-"#;
-    let found = extract_code_agents(js, Path::new("agent.ts"), Framework::LangChain);
-    assert_eq!(found.agents.len(), 1, "{found:?}");
-    assert_eq!(found.agents[0].name, "agent");
-    assert_eq!(found.agents[0].instructions, "You triage tickets.");
-    assert_eq!(found.agents[0].model.as_deref(), Some("openai/gpt-4o"));
-}
-
-#[test]
-fn code_projects_are_detected_and_items_round_trip() {
-    let root = temp_tree();
+fn framework_projects_scan_as_plain_folders() {
+    let mastra = temp_tree();
     write(
-        &root,
+        &mastra,
         "package.json",
         r#"{"dependencies":{"@mastra/core":"^0.20.0"}}"#,
     );
     write(
-            &root,
-            "src/mastra/agents/index.ts",
-            "export const a = new Agent({ name: 'a', instructions: 'Do A.', model: 'openai/gpt-4o' });\n",
+        &mastra,
+        "src/mastra/agents/index.ts",
+        "export const a = new Agent({ name: 'a', instructions: 'Do A.', model: 'openai/gpt-4o' });\n",
+    );
+    write(&mastra, ".env", "OPENAI_API_KEY=sk-test\n");
+
+    let langchain = temp_tree();
+    write(
+        &langchain,
+        "package.json",
+        r#"{"dependencies":{"@langchain/langgraph":"^1.0.0"}}"#,
+    );
+    write(
+        &langchain,
+        "agent.ts",
+        "const agent = createReactAgent({ llm, tools, prompt: 'You triage tickets.' });\n",
+    );
+
+    let langgraph = temp_tree();
+    write(&langgraph, "langgraph.json", "{}");
+    write(
+        &langgraph,
+        "pyproject.toml",
+        "[project]\ndependencies = [\"langgraph\", \"langchain-anthropic\"]\n",
+    );
+    write(
+        &langgraph,
+        "graph.py",
+        "research_agent = create_react_agent(model=m, tools=[], prompt=\"Cite sources.\")\n",
+    );
+
+    for root in [&mastra, &langchain, &langgraph] {
+        assert_eq!(detect(root), None, "{root:?}");
+        let scan = super::super::scan_source(root).unwrap();
+        assert_eq!(scan.source, None, "{root:?}");
+        assert!(scan.items.iter().all(|i| i.kind != kind::AGENT), "{root:?}");
+        assert!(
+            scan.warnings
+                .iter()
+                .all(|w| !w.contains("Mastra") && !w.contains("LangChain")),
+            "{:?}",
+            scan.warnings
         );
-    write(
-        &root,
-        "node_modules/x/index.js",
-        "new Agent({ name: 'dep', instructions: 'no' })",
-    );
-    let scan = super::super::scan_source(&root).unwrap();
-    assert_eq!(scan.source, Some("mastra"));
-    let agent = scan.items.iter().find(|i| i.kind == kind::AGENT).unwrap();
-    assert_eq!(agent.id, "agent/src/mastra/agents/index.ts#0");
-    assert_eq!(
-        scan.items.iter().filter(|i| i.kind == kind::AGENT).count(),
-        1
-    );
-    let (path, index) = super::super::resolve_agent_item(&root, &agent.id).unwrap();
-    assert_eq!(index, Some(0));
-    let parsed = parse_code_agent(&root, &path, 0).unwrap();
-    assert_eq!(parsed.instructions, "Do A.");
-    let _ = fs::remove_dir_all(&root);
+        let _ = fs::remove_dir_all(root);
+    }
 }
 
+/// An `agent/<file>#<n>` id saved by an older build (a code-defined agent)
+/// still resolves, and reads as no agent instead of failing the request.
 #[test]
-fn one_source_file_cannot_exceed_the_agent_cap() {
+fn code_agent_ids_from_an_older_scan_read_as_no_agent() {
     let root = temp_tree();
     write(
         &root,
-        "package.json",
-        r#"{"dependencies":{"@mastra/core":"^0.20.0"}}"#,
+        "src/agents.ts",
+        "export const a = new Agent({ name: 'a', instructions: 'Do A.' });\n",
     );
-    let cap = super::super::MAX_SUBAGENTS;
-    let src: String = (0..cap + 25)
-            .map(|i| {
-                format!(
-                    "export const a{i} = new Agent({{ name: 'a{i}', instructions: 'Do {i}.', model: 'openai/gpt-4o' }});\n"
-                )
-            })
-            .collect();
-    write(&root, "src/agents.ts", &src);
-    let scan = super::super::scan_source(&root).unwrap();
-    assert_eq!(
-        scan.items.iter().filter(|i| i.kind == kind::AGENT).count(),
-        cap
-    );
+    let id = "agent/src/agents.ts#0";
+    let (path, index) = super::super::resolve_agent_item(&root, id).unwrap();
+    assert_eq!(index, Some(0));
+    let parsed = super::super::parse_agent_item(&root, &path, index);
+    assert!(parsed.is_none());
     let _ = fs::remove_dir_all(&root);
 }
 

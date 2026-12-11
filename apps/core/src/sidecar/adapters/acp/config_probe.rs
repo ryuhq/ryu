@@ -14,7 +14,7 @@ pub(super) const ACP_PROBE_TIMEOUT: std::time::Duration = std::time::Duration::f
 // it is deliberately narrow.
 //
 // Plan mode on the flagship is entered by an in-band token in the prompt text
-// (`crate::pi_config::plan_mode_sentinel`) — the only per-turn channel pi-acp
+// (`crate::pi_config::plan_mode_sentinel`), the only per-turn channel pi-acp
 // leaves open. A typed token is a poor affordance, so Core advertises the toggle
 // as if the agent had reported it. The desktop already renders every advertised
 // config option generically (`use-composer-acp-sections.ts`), so the pill costs
@@ -46,7 +46,7 @@ pub(super) const PLAN_MODE_OFF: &str = "off";
 /// it is an error the agent rejects: pi-acp accepts exactly `model` and
 /// `thought_level` and throws `Unknown configId` on anything else. The rejection
 /// is logged and skipped, so the visible symptom would be a warn line per turn
-/// forever — noise that trains people to ignore the log. Filter instead.
+/// forever, noise that trains people to ignore the log. Filter instead.
 pub(super) fn is_core_synthesized_config_id(config_id: &str) -> bool {
     config_id == PLAN_MODE_CONFIG_ID
 }
@@ -58,7 +58,7 @@ pub(super) fn is_core_synthesized_config_id(config_id: &str) -> bool {
 /// placement. One caveat worth knowing before changing it: the composer hides the
 /// agent's own `modes` picker as soon as ANY config option carries
 /// `category: "mode"`. That costs nothing today only because the flagship's modes
-/// picker is *already* hidden for an unrelated reason — pi-acp advertises its
+/// picker is *already* hidden for an unrelated reason, pi-acp advertises its
 /// thinking levels twice, once as `modes` and once as the `thought_level` config
 /// option over the identical value set, which trips the composer's
 /// duplicate-detection. If pi-acp ever stops duplicating them, this category
@@ -70,7 +70,7 @@ pub(super) fn is_core_synthesized_config_id(config_id: &str) -> bool {
 /// capability. "Plan mode" is safe; "Planning effort" would silently vanish.
 ///
 /// `currentValue` is always `off`, even while plan mode is on. Core has no
-/// per-session plan state to read — the flag lives inside the Pi process, and this
+/// per-session plan state to read, the flag lives inside the Pi process, and this
 /// probe is cached per spawn command and shared by every conversation. The
 /// desktop overlays the user's own pick (`acpOptionValues[opt.id] ?? currentValue`)
 /// so the pill still shows what they chose; `off` is only the cold-start default.
@@ -92,14 +92,14 @@ pub(super) fn plan_mode_config_option() -> SessionConfigOption {
     .description("Research and write a plan before changing anything.".to_owned())
 }
 
-/// Append the synthesized plan-mode option to what an agent advertised — for the
+/// Append the synthesized plan-mode option to what an agent advertised, for the
 /// flagship only.
 ///
 /// Gated on [`RyuToolAccess::PiExtension`] rather than on an agent id: that is the
 /// SAME spawn-command predicate `run_acp_instance` uses to recognise the managed
 /// Pi, and it is true exactly when `ryu-plan.ts` has been shipped into the config
 /// dir the process will read. Offering the pill to an agent that cannot honour the
-/// sentinel would be a control that does nothing — and the user's `/plan` would
+/// sentinel would be a control that does nothing, and the user's `/plan` would
 /// reach that agent's model as literal text.
 ///
 /// `None` (the agent advertised no config options at all) becomes a one-element
@@ -119,7 +119,7 @@ pub(super) fn with_plan_mode_option(
     Some(options)
 }
 
-/// Probe an ACP agent for its advertised session config — `{ modes, models,
+/// Probe an ACP agent for its advertised session config, `{ modes, models,
 /// configOptions }`, each `null` when unsupported. Fully agent-reported apart
 /// from the one Core-synthesized option documented above; Ryu hardcodes nothing
 /// else. Cached per `spawn_cmd`.
@@ -131,7 +131,7 @@ pub async fn probe_acp_config(
 }
 
 /// Config-option values to apply to the probe session before reading what the
-/// agent advertises — `{ config_id → value_id }`, sorted so the same selections
+/// agent advertises, `{ config_id → value_id }`, sorted so the same selections
 /// always produce the same cache key.
 pub type SessionSelections = std::collections::BTreeMap<String, String>;
 
@@ -139,8 +139,8 @@ pub type SessionSelections = std::collections::BTreeMap<String, String>;
 ///
 /// The advertised option SET is not always a constant of the binary: an agent may
 /// only offer an option while some OTHER option holds a particular value. ACP
-/// exposes that directly — `session/set_config_option` answers with the whole
-/// refreshed `configOptions` list rather than an ack — and this is the client
+/// exposes that directly, `session/set_config_option` answers with the whole
+/// refreshed `configOptions` list rather than an ack, and this is the client
 /// half of that contract: apply what the user has picked, then report what the
 /// agent says it offers *given those picks*.
 ///
@@ -148,7 +148,7 @@ pub type SessionSelections = std::collections::BTreeMap<String, String>;
 /// category: "thought_level" }` only while the session's model has effort levels:
 /// `session/new` on its default model returns `[model, mode]`, and the same
 /// session answers `[model, effort, mode]` once a model with effort levels is
-/// applied. Nothing here names that agent — any agent whose options depend on
+/// applied. Nothing here names that agent, any agent whose options depend on
 /// another option's value gets the same treatment.
 ///
 /// Cached per (`spawn_cmd`, `selections`), so switching model re-probes once and
@@ -167,7 +167,7 @@ pub async fn probe_acp_config_with(
         ),
         &selections,
     );
-    // Cached answer (success OR failure) — see [`probe_cache`] for why failures
+    // Cached answer (success OR failure), see [`probe_cache`] for why failures
     // count and why a stale entry is served rather than awaited. The only probe
     // a user can block on is the first one for an agent never opened before.
     if let Some(hit) = probe_cache::lookup(&key) {

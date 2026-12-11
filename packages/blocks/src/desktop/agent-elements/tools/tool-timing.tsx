@@ -29,11 +29,11 @@ import { formatDurationParts, formatDurationUnit } from "../locale-format.ts";
  * conversation shows the SAME duration the user watched live.
  *
  * The older mount-based clock is kept as a fallback for parts that carry no
- * stamp — an older Core, or any producer that has not been taught to stamp. Its
+ * stamp: an older Core, or any producer that has not been taught to stamp. Its
  * limitation is the reason the server stamp exists: a row's own mount can only
  * time a call this client actually watched run, so reopening a conversation
  * re-mounts finished rows. `isRunning` starting false is what stops that
- * fallback from displaying a running timer on a call that completed days ago —
+ * fallback from displaying a running timer on a call that completed days ago,
  * at the cost of showing nothing at all for it. With a stamp, there is no such
  * cost.
  *
@@ -69,7 +69,7 @@ export interface ToolTimingSource {
  * sits under a dozen tool components (Bash, Edit, Todo, MCP, generic, …), and
  * every one of them would otherwise have to forward a value none of them use.
  * Nested subagent rows render their OWN parts, so they re-provide rather than
- * inherit — see `subagent-tool.tsx`.
+ * inherit. See `subagent-tool.tsx`.
  */
 const ToolTimingContext = createContext<ToolTimingSource | null>(null);
 
@@ -85,7 +85,7 @@ function finiteMs(value: NativePropertyValue): number | undefined {
  *
  * Returns null when the part carries none, which is the signal to fall back to
  * the mount clock. A `completedAt` that precedes `startedAt` is dropped rather
- * than rendered as a negative duration — a wall clock can step backwards mid
+ * than rendered as a negative duration, because a wall clock can step backwards mid
  * call (an NTP correction), and Core already floors its own `durationMs`.
  */
 export function readToolTiming<Part>(part: Part): ToolTimingSource | null {
@@ -178,7 +178,7 @@ export function formatToolClock(epochMs: number, withSeconds = false): string {
 
 /**
  * Elapsed milliseconds for one tool call, live while it runs and frozen once it
- * finishes. Returns null when there is nothing honest to show — either the call
+ * finishes. Returns null when there is nothing honest to show: either the call
  * was already complete on mount (see the note above), or it never ran.
  *
  * `startedAt` anchors the count to Core's stamp when there is one, so a row that

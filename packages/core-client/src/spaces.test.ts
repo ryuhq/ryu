@@ -4,7 +4,7 @@ import type { HttpFixtureBody } from "./test-support/http-fixture.ts";
 // Drift guard for the ONE sentence in this package that a language model reads.
 //
 // `searchSpace` here is what `apps/mcp/src/tools.ts` calls for the
-// `ryu_search_space` MCP tool, so its doc block is not internal prose — it is the
+// `ryu_search_space` MCP tool, so its doc block is not internal prose, it is the
 // text a maintainer copies into a tool description, and therefore the text an
 // agent uses to decide whether this tool can answer a multi-hop question. It said
 // "Run a KNN similarity search within a Space" for the whole life of the graph
@@ -12,16 +12,16 @@ import type { HttpFixtureBody } from "./test-support/http-fixture.ts";
 // entities, and stops asking. An under-claiming doc is a capability that ships
 // dark.
 //
-// The same prose exists in three independently published places — here, in
+// The same prose exists in three independently published places, here, in
 // `@ryuhq/client` (`packages/client/src/spaces.ts`, a class API with its own
 // bundled `dist/`), and in `apps/desktop/src/lib/api/spaces.ts` (coupled to the
 // desktop's `ApiTarget`/`GlyphValue`). There is no way to source them from one
 // module without adding a dependency edge between separately published packages
-// or generating code — both build-system changes. So each copy carries this
+// or generating code, both build-system changes. So each copy carries this
 // guard instead, and the guard has TWO halves on purpose:
 //
 //  1. A doc assertion. Fails if the copy regresses to calling this a KNN search.
-//  2. A Rust anchor. Fails if Core stops branching on the mode — at which point
+//  2. A Rust anchor. Fails if Core stops branching on the mode, at which point
 //     the *new* wording becomes the overclaim, and a doc-only test would happily
 //     keep passing while the docs lied in the other direction.
 
@@ -538,7 +538,7 @@ describe("the Core behaviour those docs now claim", () => {
 		const body = rustFnBody(spacesRs, SPACES_RS, "async fn apply_reranking(");
 		// The proof is positive and specific: the cross-encoder score is bound to
 		// `_score` and thrown away, and the surviving chunk is pushed through as a
-		// clone. A `not.toContain("distance =")` here would be theatre — the
+		// clone. A `not.toContain("distance =")` here would be theatre, the
 		// realistic mutation is a struct literal (`ChunkMatch { .., distance: score
 		// }`), which that string never matches.
 		expect(body).toContain(

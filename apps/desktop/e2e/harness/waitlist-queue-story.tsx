@@ -1,5 +1,5 @@
 // Standalone browser story for the REAL shared queue screen
-// (packages/ui/components/waitlist-queue.tsx) — the ONE definition that both
+// (packages/ui/components/waitlist-queue.tsx), the ONE definition that both
 // apps/web's waitlist-view and apps/desktop's WaitlistPage render.
 //
 // It exists because that screen used to be two hand-written copies that drifted:

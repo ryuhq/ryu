@@ -117,7 +117,7 @@ pub(crate) fn set_last_user_text(messages: &mut [UiMessage], text: String) -> bo
 }
 
 /// Append `extra` as additional context to the most recent `user` message
-/// (additive, not a replacement — the user's own text is kept). Used by the
+/// (additive, not a replacement, the user's own text is kept). Used by the
 /// plugin `Inject` directive (`session_start` / `pre_user_turn`) to fold
 /// plugin-supplied context into the outgoing turn. Returns `true` if a user
 /// message was found.
@@ -143,7 +143,7 @@ pub(crate) fn append_last_user_text(messages: &mut [UiMessage], extra: &str) -> 
 ///
 /// The `mime.starts_with("image/")` skip below is NOT a drop: non-image `file` parts
 /// are handled by [`message_document_parts`], which both call sites invoke alongside
-/// this one. Adding a third kind of part means extending that pair — a part type
+/// this one. Adding a third kind of part means extending that pair, a part type
 /// neither function claims reaches the model as nothing, which is exactly the bug
 /// this seam was split to fix.
 pub(super) fn message_image_parts(msg: &UiMessage) -> Vec<ImagePart> {
@@ -189,7 +189,7 @@ const MAX_DOCUMENT_PARTS: usize = 12;
 ///
 /// [`message_image_parts`] deliberately skips every `file` part whose mediaType is
 /// not `image/*`. Until this function existed, that `continue` was the end of the
-/// road: a PDF, a DOCX, a spreadsheet — anything not an image — reached the model as
+/// road: a PDF, a DOCX, a spreadsheet (anything not an image) reached the model as
 /// nothing at all, with no error anywhere in the stack. This is its sibling, so the
 /// two together account for every `file` part instead of one of them quietly eating
 /// the rest.
@@ -202,8 +202,8 @@ const MAX_DOCUMENT_PARTS: usize = 12;
 /// the user's message text on the client, because the user did not type it: a 60k
 /// character extraction rendered inside their own chat bubble is not a chat message.
 /// Keeping it a part lets the transcript render a document chip while the model
-/// receives the contents, and — because message parts are persisted (the sealed
-/// `parts` column) — a reloaded thread still carries the document without re-parsing
+/// receives the contents, and, because message parts are persisted (the sealed
+/// `parts` column), a reloaded thread still carries the document without re-parsing
 /// a file the user may have since deleted.
 ///
 /// ## Why it is resolved HERE and not further out
@@ -245,7 +245,7 @@ fn message_document_parts(msg: &UiMessage) -> Vec<(String, String)> {
 
         // A `file` part that is neither an image nor readable text is the case the
         // desktop no longer produces (it extracts before sending) but that any other
-        // client still can — native, TUI, the extension, a channel adapter. It gets a
+        // client still can, native, TUI, the extension, a channel adapter. It gets a
         // NOTE, not a skip. Dropping it is the original bug, and "the model was never
         // told there was a file" is precisely the failure mode that made it invisible
         // for so long: this way the assistant can say "I can see notes.pdf is attached
@@ -284,7 +284,7 @@ fn message_document_parts(msg: &UiMessage) -> Vec<(String, String)> {
 /// The attached documents of `msg` rendered as one context block, or `None`.
 ///
 /// Fenced and labelled with the source filename so the model can tell the user's own
-/// words from a file's contents — the same reason retrieved memory is delimited.
+/// words from a file's contents, the same reason retrieved memory is delimited.
 pub(super) fn document_context_block(msg: &UiMessage) -> Option<String> {
     let docs = message_document_parts(msg);
     if docs.is_empty() {
@@ -318,7 +318,7 @@ fn decode_text_data_url(url: &str) -> Option<String> {
 }
 
 /// Minimal percent-decode for a plain `data:` URL payload. Invalid escapes are kept
-/// verbatim rather than dropped — losing characters from a document silently is the
+/// verbatim rather than dropped, losing characters from a document silently is the
 /// class of bug this whole change exists to remove.
 fn percent_decode(s: &str) -> String {
     let bytes = s.as_bytes();
@@ -404,7 +404,7 @@ mod tests {
             "url": "data:image/png;base64,AAAA",
         });
         let m = user_with_parts("both", vec![image, doc_part("notes.md", "hello")]);
-        // Exactly one each — neither function eats the other's part, and nothing is
+        // Exactly one each: neither function eats the other's part, and nothing is
         // dropped by both (the bug this seam exists to close).
         assert_eq!(message_image_parts(&m).len(), 1);
         assert_eq!(message_document_parts(&m).len(), 1);
@@ -420,7 +420,7 @@ mod tests {
         });
         let m = user_with_parts("read it", vec![remote]);
         let block = document_context_block(&m).expect("declared, not silently dropped");
-        // The URL is never dereferenced — a client-supplied URL must not become a
+        // The URL is never dereferenced, a client-supplied URL must not become a
         // server-side fetch on the chat path.
         assert!(!block.contains("internal.example"), "got: {block}");
         assert!(block.contains("no text could be extracted"), "got: {block}");

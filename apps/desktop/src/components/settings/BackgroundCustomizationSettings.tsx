@@ -446,7 +446,7 @@ function SurfaceBackgroundEditor({ surface }: { surface: BackgroundSurface }) {
 				)}
 			</div>
 
-			{/* Effects — blur / transparency for the whole background layer. */}
+			{/* Effects: blur / transparency for the whole background layer. */}
 			<div className="space-y-3">
 				<div>
 					<p className="font-medium text-sm">Effects</p>

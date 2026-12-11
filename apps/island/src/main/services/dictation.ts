@@ -3,11 +3,11 @@
 // run an agent on the spoken question and paste the answer (agent-ask mode).
 //
 // Owned by the `dictation` apps-store app; Island is the OS surface. Stages:
-//   1. transcribe  — Core `/api/voice/transcribe` with the configured engine.
+//   1. transcribe: Core `/api/voice/transcribe` with the configured engine.
 //   2. task branch:
 //        - transcribe → optional Speech Processing cleanup (S1-mini by default), then insert
 //        - ask        → run agent/model from ask.selection, insert the answer
-//   3. insert       — type (ghost `ghost_type`) or paste (clipboard + paste chord).
+//   3. insert, type (ghost `ghost_type`) or paste (clipboard + paste chord).
 //
 // Cleanup resolve: non-empty postProcess selection keeps the legacy custom
 // agent/model path; otherwise the node's Speech Processing engine is used.
@@ -122,7 +122,7 @@ async function postProcess(
 
 /**
  * Run ask-mode: selection must produce an answer. Fails closed to empty when
- * unavailable — agent-ask should not silently paste the raw question.
+ * unavailable, agent-ask should not silently paste the raw question.
  */
 async function runAsk(
 	question: string,

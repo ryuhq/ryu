@@ -37,7 +37,7 @@ import {
 	listApprovals,
 	rejectApproval,
 } from "@/src/lib/api/approvals.ts";
-import { toTarget } from "@/src/lib/api/client.ts";
+import { AppDisabledError, toTarget } from "@/src/lib/api/client.ts";
 import {
 	fetchGatewayAudit,
 	pruneGatewayAudit,
@@ -130,7 +130,7 @@ export function buildPluginHostAppServices({
 	// The quest verbs go to the Quests app only, and three of them, with reduced
 	// rows, to the inbox app. A grant alone does not open the board.
 	return gateQuests(companion.pluginId, {
-		// Quests — the @ryu/quests companion drives Core's `/api/quests/*`
+		// Quests: the @ryu/quests companion drives Core's `/api/quests/*`
 		// auto-detecting-todo orchestration. Host-direct (the monitors pattern): the
 		// host holds the node token and calls the existing `/api/quests/*` client,
 		// forwarding Core's snake_case shapes verbatim over the bridge (quests:crud).
@@ -173,9 +173,9 @@ export function buildPluginHostAppServices({
 		questsJudge: ({ id }) =>
 			judgeQuest(toTarget(node), id).then(questJudgeResultSchema.parse),
 		// Shell navigation: open Settings at the Quests (detection) tab. Not a Core
-		// call — the companion's gear reaches the shell SettingsDialog through here.
+		// call: the companion's gear reaches the shell SettingsDialog through here.
 		questsOpenDetectionSettings: () => openGateway("app:@ryu/quests"),
-		// Activity feed — the @ryu/activity companion renders Core's read-only
+		// Activity feed: the @ryu/activity companion renders Core's read-only
 		// unified feed. Host-direct (the monitors pattern): the host holds the node
 		// token and calls the existing `/api/activity` read, forwarding Core's
 		// snake_case items verbatim over the bridge (activity:read).
@@ -262,13 +262,13 @@ export function buildPluginHostAppServices({
 				await importPromptTrace(target, resolvedSuite.id, run_id)
 			);
 		},
-		// Shell navigation: open the chat tab for an item's session. Not a Core call —
+		// Shell navigation: open the chat tab for an item's session. Not a Core call;
 		// the extracted page opened it via `useTabsContext().openTab` (same call here).
 		activityOpenSession: ({ session_id }) =>
 			openTab("/chat", { conversationId: session_id, title: "Chat" }),
-		// Timeline — the @ryu/timeline companion renders the activity replay
+		// Timeline: the @ryu/timeline companion renders the activity replay
 		// scrubber. Host-direct but device-LOCAL: Shadow (:3030) is machine-pinned,
-		// so these call the `shadow.ts` client WITHOUT `toTarget(node)` — the
+		// so these call the `shadow.ts` client WITHOUT `toTarget(node)`, the
 		// INVARIANT (the same host-direct-to-Shadow shape as `suggestions*` above).
 		// `frame` fetches the keyframe and returns a data URL (CSP img-src data:
 		// blob:). `openReview`/`openSettings` are shell-navigation verbs mirroring the
@@ -290,7 +290,7 @@ export function buildPluginHostAppServices({
 		timelineFrame: ({ tsMicros }) => fetchFrameDataUrl(tsMicros),
 		timelineOpenReview: () => openTab("/review", { title: "Weekly review" }),
 		timelineOpenSettings: () => openTab("/settings"),
-		// Agent Inboxes — the @ryu/mail companion drives Core's `/api/mail/*`
+		// Agent Inboxes: the @ryu/mail companion drives Core's `/api/mail/*`
 		// orchestration (inbox CRUD, message list/send, inbound-secret rotation).
 		// Host-direct (the monitors pattern): the host holds the node token and
 		// calls the existing `/api/mail/*` client (served by the out-of-process
@@ -325,7 +325,7 @@ export function buildPluginHostAppServices({
 			Promise.resolve({
 				url: `${node.url.replace(/\/+$/, "")}/api/mail/inbound/${inboxId}`,
 			}),
-		// Calendar — the @ryu/calendar companion renders the scheduled-runs
+		// Calendar: the @ryu/calendar companion renders the scheduled-runs
 		// calendar and schedules an agent routine. Host-direct (the monitors pattern): the
 		// host holds the node token and calls the existing `/heartbeat/jobs` (jobs),
 		// `/workflows` (names), and `/api/agents` (picker) reads, forwarding Core's
@@ -334,17 +334,24 @@ export function buildPluginHostAppServices({
 		// Core's validation error (bad cron/interval) propagates as the thrown message.
 		calendarJobs: () =>
 			fetchJobs(toTarget(node)).then(z.array(calendarJobRecordSchema).parse),
+		// Workflow names only label legacy workflow jobs; with the Workflows app
+		// off there are none to label, so that is an empty list, not a failure.
 		calendarWorkflows: () =>
-			fetchWorkflows(toTarget(node)).then(
-				z.array(calendarWorkflowRecordSchema).parse
-			),
+			fetchWorkflows(toTarget(node))
+				.catch((cause: unknown) => {
+					if (cause instanceof AppDisabledError) {
+						return [];
+					}
+					throw cause;
+				})
+				.then(z.array(calendarWorkflowRecordSchema).parse),
 		calendarAgents: () =>
 			fetchAgents(toTarget(node)).then(
 				z.array(calendarAgentRecordSchema).parse
 			),
 		calendarCreateAutomation: (args) =>
 			createScheduledAgentWorkflow(toTarget(node), args),
-		// Warmup — the @ryu/warmup companion keeps subscription usage windows
+		// Warmup: the @ryu/warmup companion keeps subscription usage windows
 		// open by scheduling a keep-alive ping per agent. Each verb goes through
 		// Core's app host bridge to the `warmup.*` kernel operation of the same
 		// name, so Core checks the app's approved grant (warmup:crud) and the
@@ -362,12 +369,12 @@ export function buildPluginHostAppServices({
 			applyWarmupJobs(toTarget(node), companion.pluginId, jobs),
 		warmupRunNow: (ping) =>
 			runWarmupJobNow(toTarget(node), companion.pluginId, ping),
-		// Learning — the @ryu/learning companion renders the read-only
+		// Learning: the @ryu/learning companion renders the read-only
 		// continual-learning surface. Host-direct (the monitors pattern): the host
 		// holds the node token and calls the existing `/api/learn/config` (config),
 		// `/api/experience/list` (buffer), and `/api/healing/status` (heal history)
 		// reads, forwarding Core's shapes verbatim over the bridge (learning:crud).
-		// All READ-ONLY — the skill approvals + heal inbox stay in the Inbox, the
+		// All READ-ONLY: the skill approvals + heal inbox stay in the Inbox, the
 		// opt-ins in Privacy settings.
 		learningConfig: () =>
 			getLearningConfig(toTarget(node)).then(learningConfigSchema.parse),
@@ -375,7 +382,7 @@ export function buildPluginHostAppServices({
 			listExperience(toTarget(node)).then(learningExperienceListSchema.parse),
 		learningHealing: () =>
 			getHealingStatus(toTarget(node)).then(learningHealingStatusSchema.parse),
-		// Inbox / Approvals — the @ryu/approvals companion renders the unified
+		// Inbox / Approvals: the @ryu/approvals companion renders the unified
 		// inbox. Host-direct (the monitors pattern): the host holds the node token
 		// and calls the existing `/api/approvals/*` (approve/reject),
 		// `/api/notifications/*` (the per-user feed, scoped by the host-resolved

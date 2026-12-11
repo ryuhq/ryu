@@ -48,3 +48,95 @@
    tree: PageTree.Root;
    tabs?: LayoutTab[] | GetLayoutTabsOptions | false;
    aiChat?: {
+--- a/dist/layouts/glass/page/index.js
++++ b/dist/layouts/glass/page/index.js
+@@ -17,7 +17,7 @@
+ 	return context;
+ }
+ const Empty = [];
+-function DocsPage({ full = false, toc = Empty, tableOfContent, children }) {
++function DocsPage({ full = false, toc = Empty, tableOfContent, footer, children }) {
+ 	return /* @__PURE__ */ jsx(PageContext, {
+ 		value: { full },
+ 		children: /* @__PURE__ */ jsxs(TOCProvider, {
+@@ -28,7 +28,7 @@
+ 				children: [
+ 					/* @__PURE__ */ jsx(Breadcrumb, {}),
+ 					children,
+-					/* @__PURE__ */ jsx(Footer, {})
++					/* @__PURE__ */ jsx(Footer, { ...footer })
+ 				]
+ 			}), /* @__PURE__ */ jsx(TOC, { ...tableOfContent })]
+ 		})
+--- a/dist/layouts/glass/page/index.d.ts
++++ b/dist/layouts/glass/page/index.d.ts
+@@ -1,4 +1,5 @@
+ import { MarkdownCopyButton, ViewOptionsPopover } from "../../shared/page-actions.js";
++import { FooterProps } from "./slots/footer.js";
+ import { TOCProps } from "./slots/toc.js";
+ import { ComponentProps } from "react";
+ import { TOCItemType } from "fumadocs-core/toc";
+@@ -12,11 +13,13 @@
+    */
+   full?: boolean | undefined;
+   tableOfContent?: TOCProps;
++  /** Props for the previous and next links that the page renders itself. */
++  footer?: FooterProps;
+ }
+ declare function useDocsPage(): {
+   full: boolean;
+ };
+-declare function DocsPage({ full, toc, tableOfContent, children }: DocsPageProps): import("react").JSX.Element;
++declare function DocsPage({ full, toc, tableOfContent, footer, children }: DocsPageProps): import("react").JSX.Element;
+ declare function EditOnGitHub(props: ComponentProps<'a'>): import("react").JSX.Element;
+ /**
+  * Add typography styles
+--- a/dist/layouts/glass/page/slots/footer.js
++++ b/dist/layouts/glass/page/slots/footer.js
+@@ -9,7 +9,7 @@
+ import { useMemo } from "react";
+ import { useTranslations } from "@fuma-translate/react";
+ //#region src/layouts/glass/page/slots/footer.tsx
+-function Footer({ items, children, className, ...props }) {
++function Footer({ items, descriptions, children, className, ...props }) {
+ 	const footerList = useFooterItems();
+ 	const pathname = usePathname();
+ 	const { previous, next } = useMemo(() => {
+@@ -30,14 +30,16 @@
+ 		...props,
+ 		children: [previous && /* @__PURE__ */ jsx(FooterItem, {
+ 			item: previous,
++			description: descriptions?.[previous.url],
+ 			index: 0
+ 		}), next && /* @__PURE__ */ jsx(FooterItem, {
+ 			item: next,
++			description: descriptions?.[next.url],
+ 			index: 1
+ 		})]
+ 	}), children] });
+ }
+-function FooterItem({ item, index }) {
++function FooterItem({ item, description, index }) {
+ 	const t = useTranslations({ note: "pagination" });
+ 	const Icon = index === 0 ? ChevronLeft : ChevronRight;
+ 	return /* @__PURE__ */ jsxs(Link, {
+@@ -48,7 +50,7 @@
+ 			children: [/* @__PURE__ */ jsx(Icon, { className: "-mx-1 size-4 shrink-0 rtl:rotate-180" }), /* @__PURE__ */ jsx("p", { children: item.name })]
+ 		}), /* @__PURE__ */ jsx("p", {
+ 			className: "text-fd-muted-foreground truncate",
+-			children: item.description ?? (index === 0 ? t("Previous Page") : t("Next Page"))
++			children: item.description ?? description ?? (index === 0 ? t("Previous Page") : t("Next Page"))
+ 		})]
+ 	});
+ }
+--- a/dist/layouts/glass/page/slots/footer.d.ts
++++ b/dist/layouts/glass/page/slots/footer.d.ts
+@@ -10,6 +10,8 @@
+     previous?: Item;
+     next?: Item;
+   };
++  /** Descriptions by page URL, shown for a neighbour whose own item carries none. */
++  descriptions?: Record<string, Item['description']>;
+ }
+ declare function Footer({ items, children, className, ...props }: FooterProps): import("react").JSX.Element;
+ //#endregion

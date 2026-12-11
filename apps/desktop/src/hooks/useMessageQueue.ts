@@ -9,7 +9,7 @@
 // Why this lives entirely on the client (and needs no ACP/Core change): the
 // queue never issues a second `sendMessage` until `status` returns to "ready",
 // so there is never more than one in-flight turn. From Core's perspective it is
-// ordinary multi-turn chat, just automated — the same approach Zed takes over
+// ordinary multi-turn chat, just automated, the same approach Zed takes over
 // ACP. The queue is purely a desktop-side turn scheduler.
 
 import { toast } from "@ryu/ui/components/sileo.tsx";
@@ -32,9 +32,9 @@ export interface UseMessageQueueOptions {
 	blocked?: boolean;
 	/** The real send path (ChatPage's handleSend). Receives one queued turn. */
 	send: SendFn;
-	/** The live chat status from `useChat` — drives auto-drain on "ready". */
+	/** The live chat status from `useChat`, drives auto-drain on "ready". */
 	status: ChatStatus;
-	/** Abort the in-flight run (useChat's `stop`) — used by force-send actions. */
+	/** Abort the in-flight run (useChat's `stop`), used by force-send actions. */
 	stop: () => void;
 }
 
@@ -63,12 +63,12 @@ function makeId(): string {
 }
 
 /**
- * A turn that ERRORED is finished — there is nothing left to wait for.
+ * A turn that ERRORED is finished, there is nothing left to wait for.
  *
  * This is the trap the state used to be: `useChat` parks at `"error"` and never
  * returns to `"ready"` on its own, so a queue that only drained on `"ready"`
  * held its messages forever and "send now" had a run to interrupt that was not
- * running. Sending from `"error"` is safe — the AI SDK's `makeRequest` sets
+ * running. Sending from `"error"` is safe, the AI SDK's `makeRequest` sets
  * `{ status: "submitted", error: undefined }` before it issues the request, so
  * the next send clears the error itself.
  */
@@ -76,7 +76,7 @@ export function isTerminalChatStatus(status: ChatStatus): boolean {
 	return status === "ready" || status === "error";
 }
 
-/** The inputs the drain decision is made from — see {@link shouldDrainQueue}. */
+/** The inputs the drain decision is made from, see {@link shouldDrainQueue}. */
 export interface QueueDrainSignal {
 	/** Core/Gateway unreachable: draining is suspended entirely. */
 	blocked: boolean;
@@ -95,8 +95,8 @@ export interface QueueDrainSignal {
  *    level: `send` churns identity on every message update while streaming, so
  *    a level-triggered effect would re-fire through a whole turn.
  *  - the queue GROWING while already parked in `"error"`. There is no status
- *    edge left to wait for in that state — the turn errored before the message
- *    was typed — so without this the first message after a failure would sit in
+ *    edge left to wait for in that state, the turn errored before the message
+ *    was typed, so without this the first message after a failure would sit in
  *    the queue for the rest of the session. Scoped to `"error"` on purpose: the
  *    ready path keeps its original edge-only semantics, since nothing enqueues
  *    while ready (an idle composer sends straight through).
@@ -158,8 +158,8 @@ export function useMessageQueue({
 	const forcedNextRef = useRef<string | null>(null);
 
 	// Edge-trigger drain: only dispatch when status *transitions* into a terminal
-	// state (or, in the errored state, when a new message arrives — see
-	// `shouldDrainQueue`). This is load-bearing — `send` (handleSend) churns
+	// state (or, in the errored state, when a new message arrives, see
+	// `shouldDrainQueue`). This is load-bearing, `send` (handleSend) churns
 	// identity on every message update during streaming, so a level-triggered
 	// effect would fire repeatedly; the prev-status guard makes it fire exactly
 	// once per completed turn and is also tolerant of StrictMode's double-invoke.

@@ -25,10 +25,8 @@ type OnboardingStepsInput = Pick<
 	| "loopLine"
 	| "mode"
 	| "onboardingSkills"
-	| "selected"
 	| "selectedSkillPackIds"
 	| "setOnboardingSkills"
-	| "setSelected"
 	| "setSelectedSkillPackIds"
 	| "setSkillsError"
 	| "setSkillsSubmitting"
@@ -47,7 +45,7 @@ type OnboardingStepsInput = Pick<
 	> &
 	Pick<
 		ReturnType<typeof useOnboardingNodeSetup>,
-		"finish" | "goToFeatures" | "loadOnboardingSkills"
+		"finish" | "loadOnboardingSkills"
 	>;
 
 /** Skills, mic, theme, safety, guidance, and finishing step handlers. */
@@ -56,7 +54,6 @@ export function useOnboardingSteps({
 	coreStatus,
 	finish,
 	getActiveNode,
-	goToFeatures,
 	loadOnboardingSkills,
 	localChecking,
 	loopLine,
@@ -64,11 +61,9 @@ export function useOnboardingSteps({
 	nodeOnboardingPending,
 	onboardingSkills,
 	phase,
-	selected,
 	selectedSkillPackIds,
 	setOnboardingSkills,
 	setPhase,
-	setSelected,
 	setSelectedSkillPackIds,
 	setSkillsError,
 	setSkillsSubmitting,
@@ -82,11 +77,11 @@ export function useOnboardingSteps({
 	// with no way out, so we render a dedicated error state with a restart button.
 	// Scoped to the LOCAL path: a user who picked the cloud or their own node has
 	// no local Core by design, and "stopped" is the correct, expected state for
-	// them — blocking them on it is what made the desktop unusable without an
+	// them, blocking them on it is what made the desktop unusable without an
 	// install in the first place.
 	// Not while the local pick is still working: `startLocalCore` may be several
 	// minutes into downloading the binary, which is longer than App.tsx's startup
-	// grace — reporting that as "Couldn't start Ryu" would replace a working
+	// grace, reporting that as "Couldn't start Ryu" would replace a working
 	// install with an error screen. A genuine failure there ends on `choose` with
 	// the unreachable card instead.
 	const coreFailed =
@@ -105,17 +100,6 @@ export function useOnboardingSteps({
 		} catch {
 			window.location.reload();
 		}
-	}, []);
-	const toggle = useCallback((id: string) => {
-		setSelected((prev) => {
-			const next = new Set(prev);
-			if (next.has(id)) {
-				next.delete(id);
-			} else {
-				next.add(id);
-			}
-			return next;
-		});
 	}, []);
 	const toggleSkillPack = useCallback((id: string) => {
 		setSelectedSkillPackIds((previous) => {
@@ -186,9 +170,6 @@ export function useOnboardingSteps({
 			setSkillsSubmitting(false);
 		}
 	}, [getActiveNode, skillsLoading, skillsSubmitting, selectedSkillPackIds]);
-	const handleContinue = useCallback(() => {
-		goToFeatures(Array.from(selected));
-	}, [goToFeatures, selected]);
 	// The mic answer (either way) hands off to the look-and-feel step, so the user
 	// lands in an app that already looks like theirs. Clearing `submitting` matters:
 	// the mic step sets it while the OS prompt is up, and leaving it pinned would
@@ -215,10 +196,10 @@ export function useOnboardingSteps({
 			// ignored (or focus-lost) TCC dialog leaves it pending forever. With both
 			// mic buttons disabled while `submitting`, that used to be a dead end;
 			// race it so onboarding always moves on. The grant still lands if the
-			// user answers later — we just stop waiting for them.
+			// user answers later, we just stop waiting for them.
 			await Promise.race([ensureMicPermission(), sleep(MIC_PROMPT_MAX_MS)]);
 		} catch {
-			// Permission prompt denied or unavailable — still continue onboarding.
+			// Permission prompt denied or unavailable, still continue onboarding.
 		}
 		if (cancelledRef.current) {
 			return;
@@ -270,9 +251,8 @@ export function useOnboardingSteps({
 			}
 			setSubmitting(true);
 			(async () => {
-				// Re-resolve the local node one last time: this is the call that actually
-				// ADDS the agents the user picked, and a tokenless target would 401 every
-				// one of them into Promise.allSettled's silent rejected bucket.
+				// Re-resolve the local node one last time: `finish` saves the node's
+				// setup state, and a tokenless target would be refused.
 				const active = getActiveNode();
 				const node = isLocalNode(active) ? await refreshLocalNode() : active;
 				await finish(toTarget(node), routeState);
@@ -302,7 +282,6 @@ export function useOnboardingSteps({
 		goToPrivacyStep,
 		goToSafety,
 		handleAllowMic,
-		handleContinue,
 		handleContinueSkills,
 		handleRestart,
 		handleSkipMic,
@@ -310,7 +289,6 @@ export function useOnboardingSteps({
 		selectAllSkillPacks,
 		subtitle,
 		title,
-		toggle,
 		toggleSkillPack,
 	};
 }

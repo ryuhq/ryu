@@ -2,7 +2,7 @@
 //
 // `builtins.ts` registers the shell's own pages at paths the shell decides. A
 // handful of pages are different: the page component ships in the shell (it is not a
-// sandboxed companion — there is no `ui/` bundle to mount), but the FEATURE belongs
+// sandboxed companion, there is no `ui/` bundle to mount), but the FEATURE belongs
 // to an app, which already declares where it wants to live via
 // `contributes.sidebar_buttons[].target`. The Home dashboard is the first of them:
 // `HomePage` renders the widget grid, while the store, the refresh loop and the
@@ -12,11 +12,11 @@
 //   - the PATH ("/home"), so moving the page meant editing shell code;
 //   - the EXISTENCE of the route, so a disabled/never-installed app still had a live
 //     route while its sidebar button was already correctly hidden (the app is
-//     not pre-installed — see `plugins::builtins`' CORE_PREINSTALLED note).
+//     not pre-installed, see `plugins::builtins`' CORE_PREINSTALLED note).
 //
 // Here both come from the live contributions feed instead: the table below names an
 // app id + button id (never a path, mirroring `WHITEBOARD_PLUGIN_ID`), and the route
-// is minted at whatever target that button currently declares — and torn down when
+// is minted at whatever target that button currently declares, and torn down when
 // the app is disabled.
 //
 // A disabled app still gets ONE route: `AppDisabledNotice` at the page's cold-start
@@ -73,7 +73,7 @@ export interface AppShellPage {
 	button: string;
 	/** The path the manifest currently declares, used ONLY to place the
 	 *  enable-this-app card while the app contributes nothing. Never used to mount the
-	 *  page itself — that path always comes from the live feed. */
+	 *  page itself, that path always comes from the live feed. */
 	fallbackPath: string;
 	/** The owning app's display name, for the disabled card's message. */
 	label: string;
@@ -199,8 +199,8 @@ export function useAppShellRoutes(): void {
 
 /**
  * The live path for one app-owned shell page, or `null` when no enabled app claims
- * it. For the surfaces that must decide whether to OFFER the destination at all — a
- * hotkey, a menu row — rather than render it.
+ * it. For the surfaces that must decide whether to OFFER the destination at all, a
+ * hotkey, a menu row, rather than render it.
  */
 export function useAppShellPath(plugin: string, button: string): string | null {
 	const { sidebar_buttons: buttons } = usePluginContributions();

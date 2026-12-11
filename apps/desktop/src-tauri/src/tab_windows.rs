@@ -9,7 +9,7 @@ use crate::window_chrome::apply_macos_titlebar_mask;
 use crate::{tab_transfer, window_registry};
 
 /// Monotonic counter for tear-off window labels, unique for the lifetime of the
-/// process. A new window per increment (`tab-1`, `tab-2`, …) — labels must be
+/// process. A new window per increment (`tab-1`, `tab-2`, …), labels must be
 /// unique and Tauri rejects reuse of a live one.
 pub(crate) static TAB_WINDOW_SEQ: std::sync::atomic::AtomicU64 =
     std::sync::atomic::AtomicU64::new(1);
@@ -135,7 +135,7 @@ pub(crate) fn close_current_window(window: tauri::WebviewWindow) -> Result<(), S
 /// The new window loads the same app shell; the `window=tab` query seeds a single
 /// tab focused on `conversation_id` and pinned to `node` (so a tab targeting a
 /// remote node keeps targeting it). Conversation state is server-side, so the new
-/// window simply re-fetches history by id. Closing this window never stops Core —
+/// window simply re-fetches history by id. Closing this window never stops Core,
 /// that is gated to the `main` window label in `on_window_event`.
 #[tauri::command]
 pub(crate) async fn open_tab_window(
@@ -202,7 +202,7 @@ pub(crate) async fn open_tab_window(
         .decorations(false)
         .transparent(true)
         // Let the webview's own HTML5 drag-and-drop work (tab reordering in the
-        // title bar) instead of Tauri intercepting it — mirrors the main window's
+        // title bar) instead of Tauri intercepting it, mirrors the main window's
         // `dragDropEnabled: false` in tauri.conf.json.
         .disable_drag_drop_handler()
         .zoom_hotkeys_enabled(true)
@@ -288,7 +288,7 @@ pub(crate) fn toggle_devtools(window: tauri::WebviewWindow) {
     }
 }
 
-/// Toggle the calling window between OS fullscreen and windowed — the Electron
+/// Toggle the calling window between OS fullscreen and windowed, the Electron
 /// `setFullScreen` analogue behind the global right-click menu's View group.
 ///
 /// A command rather than the JS `WebviewWindow.setFullscreen()` API because
@@ -308,7 +308,7 @@ pub(crate) fn toggle_fullscreen(window: tauri::WebviewWindow) -> Result<bool, St
 }
 
 /// Read the calling window's fullscreen state. Same capability reasoning as
-/// `toggle_fullscreen` — the JS `isFullscreen()` is granted for `main` only.
+/// `toggle_fullscreen`, the JS `isFullscreen()` is granted for `main` only.
 #[tauri::command]
 pub(crate) fn is_fullscreen(window: tauri::WebviewWindow) -> Result<bool, String> {
     window.is_fullscreen().map_err(|e| e.to_string())

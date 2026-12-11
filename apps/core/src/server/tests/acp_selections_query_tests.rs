@@ -15,7 +15,7 @@ fn parses_a_json_object_of_picks() {
 #[test]
 fn absent_or_unparseable_degrades_to_no_selections() {
     // A bad param must fall back to the plain `session/new` answer rather than
-    // failing the request — the pickers are worth more than the strictness.
+    // failing the request, the pickers are worth more than the strictness.
     assert!(parse_acp_selections(None).is_empty());
     assert!(parse_acp_selections(Some("not json")).is_empty());
     assert!(

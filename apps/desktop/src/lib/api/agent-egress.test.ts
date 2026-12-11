@@ -4,13 +4,13 @@
 // tells you an agent is filtered/budgeted/logged when it is not.
 //
 //  1. MIRROR tests. The four defaults this view reports live in Rust, in this
-//     repo, in four different modules — Pi, Claude, Codex, and routable generic
+//     repo, in four different modules, Pi, Claude, Codex, and routable generic
 //     ACP agents are governed by default. A
 //     stale copy here is silent:
 //     the page would print "Direct" over a governed Pi, or "Governed" over a
 //     Claude Code that is shipping tokens straight to Anthropic. So these tests
 //     PARSE the Rust and compare, in the same doctrine as `preferences.test.ts`
-//     — every anchor THROWS when its target is gone, because an assertion
+//     every anchor THROWS when its target is gone, because an assertion
 //     comparing `undefined` to `undefined` is how a guard like this dies quietly.
 //
 //  2. CLASSIFIER tests over the pure `classifyAgentEgress`, pinning the
@@ -21,7 +21,7 @@
 //     (no working toggle exists, so we must not render one).
 //
 // Since `agent_routing`'s split, every row also carries a SECOND, independent
-// verdict — whether Ryu's MCP tool bridge reaches the agent — and the last five
+// verdict (whether Ryu's MCP tool bridge reaches the agent) and the last five
 // describe blocks (agent-egress.tool-bridge.test.ts and
 // agent-egress.ryu-engine.test.ts) exist because the two verdicts must never be
 // derived from one another. Their inert sets are close to inverted: `acp:gemini`
@@ -84,7 +84,7 @@ describe("the four per-family defaults this view reports", () => {
 		// `is_gateway_routing()` reads settings.json's `x-ryu-routing` and only
 		// `"direct"` turns it off, so a node that has never been configured is
 		// governed. This is why `fetchEgressPrefs` falls back to "gateway" when
-		// `/api/pi-config` cannot be read — the opposite fallback would paint a
+		// `/api/pi-config` cannot be read, the opposite fallback would paint a
 		// fresh node as ungoverned.
 		expect(
 			anchor(
@@ -109,7 +109,7 @@ describe("the four per-family defaults this view reports", () => {
 	it("only the flagship is `recommended`, so nothing else inherits Pi's ON", () => {
 		// The Pi branch fires on `AgentSummary.recommended`. Every agent built from
 		// the upstream ACP registry must stay `recommended: false` or it would be
-		// painted "Through gateway" from Pi's default — the exact false positive
+		// painted "Through gateway" from Pi's default, the exact false positive
 		// this surface exists to remove.
 		expect(anchor(ACP_GATEWAY_CMDS_RS, "recommended: false,")).toBe(PRESENT);
 		const source = ACP_REGISTRY_RS.map(rustSource).join("\n");
@@ -195,7 +195,7 @@ describe("classifyAgentEgress mirrors Core's agent_route order", () => {
 		const row = classify({ id: "ryu", engine: "ryu", flagship: true });
 		expect(row.mechanism).toBe("pi-provider");
 		expect(row.governed).toBe(true);
-		// Not a boolean preference — it is decided by which provider is active,
+		// Not a boolean preference, it is decided by which provider is active,
 		// so offering a switch here would offer a control Core cannot honour.
 		// It must still say WHERE to change it: a status with no pointer is a
 		// dead end, and this is the only family that is on by default.
@@ -263,7 +263,7 @@ describe("classifyAgentEgress mirrors Core's agent_route order", () => {
 	});
 
 	it("an agent Core declared unroutable gets NO switch and no false negative", () => {
-		// gemini carries gateway_bypass — Core's own doc calls the generic
+		// gemini carries gateway_bypass: Core's own doc calls the generic
 		// injection "a genuine no-op" for it. A switch here would be a settable
 		// value that cannot take effect, and reporting the map's `true` as
 		// "governed" would be a status reporting healthy for a dead thing.

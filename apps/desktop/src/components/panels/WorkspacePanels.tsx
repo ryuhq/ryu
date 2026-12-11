@@ -41,10 +41,8 @@ import { useDockPanelRequests } from "./workspace-panels/use-dock-panel-requests
 import { useDockTabTypes } from "./workspace-panels/use-dock-tab-types.ts";
 import { useWorkspaceDockTabs } from "./workspace-panels/use-workspace-dock-tabs.ts";
 import {
-	MIN_CHAT_WIDTH,
 	PANEL_GUTTER,
 	PEEK_HIDE_DELAY,
-	PINNED_PANEL_WIDTH,
 	renderWorkspaceDockLayout,
 } from "./workspace-panels/workspace-dock-layout.tsx";
 import type { WorkspacePanelsProps } from "./workspace-panels/workspace-panels-types.ts";
@@ -333,7 +331,7 @@ function WorkspacePanelsImpl({
 			className="group flex h-3 w-full shrink-0 cursor-row-resize items-center justify-center"
 			onMouseDown={(e) => resizeBottom(e, bottomHeight)}
 		>
-			<div className="h-[3px] w-10 rounded-full bg-border/50 opacity-0 transition-opacity group-hover:opacity-100" />
+			<div className="h-[3px] w-10 rounded-full bg-track/50 opacity-0 transition-opacity group-hover:opacity-100" />
 		</div>
 	);
 
@@ -342,7 +340,7 @@ function WorkspacePanelsImpl({
 			className="group flex h-full w-3 shrink-0 cursor-col-resize items-center justify-center"
 			onMouseDown={(e) => resizeRight(e, rightWidth)}
 		>
-			<div className="h-10 w-[3px] rounded-full bg-border/50 opacity-0 transition-opacity group-hover:opacity-100" />
+			<div className="h-10 w-[3px] rounded-full bg-track/50 opacity-0 transition-opacity group-hover:opacity-100" />
 		</div>
 	);
 
@@ -353,15 +351,9 @@ function WorkspacePanelsImpl({
 	// snap.
 	const rightVisible = rightOpen || rightPeek;
 
-	// ── Pinned summary column (chat sidebar stacked against the right dock) ─────
-	//
-	// Docked by default: its own in-flow spacer pushes the chat, exactly like the
-	// right dock, and the two stack (pinned column left of the right panel) so
-	// both can be open at once. Measured against the container width: when
-	// docking it would squeeze the chat below MIN_CHAT_WIDTH, the panel
-	// auto-demotes to a floating overlay that stops affecting content width —
-	// the same idea as the left sidebar's floating mode. The demotion check uses
-	// the would-be-docked width, not the current mode, so it can't oscillate.
+	// The container's size drives the mobile overlay width and the bottom-dock
+	// cap. The pinned summary is a card inside the chat column
+	// (pinned-summary-slot.tsx), so it takes no width from the chat.
 	const containerRef = useRef<HTMLDivElement>(null);
 	const [containerWidth, setContainerWidth] = useState(0);
 	const [containerHeight, setContainerHeight] = useState(0);
@@ -395,17 +387,9 @@ function WorkspacePanelsImpl({
 		containerHeight > 0 ? Math.max(120, containerHeight - 120) : bottomHeight;
 	const effectiveBottomHeight = Math.min(bottomHeight, maxBottomHeight);
 
-	const pinnedRequested = Boolean(renderPinnedSummary);
-	// An overlaid right panel doesn't reserve width, so it must not shift the
-	// pinned column's offset or feed the demotion measurement either.
+	// An overlaid right panel doesn't reserve width, so it must not push the chat.
 	const rightDockWidth =
 		rightOpen && !rightOverlay ? rightWidth + PANEL_GUTTER : 0;
-	const pinnedColumnWidth = PINNED_PANEL_WIDTH + PANEL_GUTTER;
-	const pinnedFloating =
-		pinnedRequested &&
-		containerWidth > 0 &&
-		containerWidth - rightDockWidth - pinnedColumnWidth < MIN_CHAT_WIDTH;
-	const pinnedDocked = pinnedRequested && !pinnedFloating;
 	const closeBottom = () => {
 		onBottomOpenChange(false);
 	};
@@ -425,12 +409,8 @@ function WorkspacePanelsImpl({
 		containerRef,
 		dockTop,
 		effectiveBottomHeight,
-		floatingChrome,
 		hideRightPeek,
 		isMobile,
-		pinnedColumnWidth,
-		pinnedDocked,
-		pinnedFloating,
 		renderPinnedSummary,
 		rightCard,
 		rightDockWidth,
@@ -440,6 +420,5 @@ function WorkspacePanelsImpl({
 		rightResizing,
 		rightVisible,
 		showRightPeek,
-		titleBarClearsContent,
 	});
 }

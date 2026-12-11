@@ -17,6 +17,7 @@ import {
 	physicalSide,
 	type WorkbenchDirection,
 } from "./workbench-direction.ts";
+import { regionHasLiveTabs } from "./workbench-dock-bridge.tsx";
 
 const REGION_NAMES = {
 	bottom: "Bottom",
@@ -81,12 +82,6 @@ function branchPaths(
 	];
 }
 
-function regionHasTabs(state: WorkbenchState, region: WorkbenchRegion) {
-	return state.groups.some(
-		(group) => group.region === region && group.itemIds.length > 0
-	);
-}
-
 /**
  * Visible groups in reading order: Left, Center panes (split order), Right,
  * then Bottom. Used to cycle keyboard focus between panes.
@@ -98,7 +93,7 @@ export function visibleGroupOrder(
 	const sideGroup = (region: Exclude<WorkbenchRegion, "center">) =>
 		movableRegions.includes(region) &&
 		state.openRegions[region] &&
-		regionHasTabs(state, region)
+		regionHasLiveTabs(state, region)
 			? state.groups
 					.filter((group) => group.region === region)
 					.map((group) => group.id)
@@ -182,10 +177,12 @@ export function workbenchLayoutCommands({
 }): WorkbenchCommand[] {
 	const commands: WorkbenchCommand[] = [];
 	for (const region of ["right", "bottom"] as const) {
-		const open = state.openRegions[region];
+		// A region holding only panels of a chat that is not open has nothing to
+		// show, so it counts as closed and cannot be toggled until that changes.
+		const open = state.openRegions[region] && regionHasLiveTabs(state, region);
 		const name = tl(REGION_NAMES[physicalSide(region, dir)]);
 		commands.push({
-			disabled: !regionHasTabs(state, region),
+			disabled: !regionHasLiveTabs(state, region),
 			icon: region === "right" ? LayoutRightIcon : LayoutBottomIcon,
 			id: `workbench-toggle-${region}`,
 			keywords: `${open ? "hide" : "show"} toggle ${region} pane panel region layout`,

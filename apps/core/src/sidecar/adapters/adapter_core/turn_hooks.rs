@@ -4,8 +4,8 @@ use super::*;
 //
 // `server::run_chat_with_hooks` wraps the HTTP chat entry, and until now that was
 // the ONLY site firing the turn-BOUNDARY phases (`pre_user_turn`,
-// `post_assistant_turn`/`stop`). Every other caller of `route_chat_stream` — the
-// voice loop, the channel-bot reply, the team orchestrator — went straight to the
+// `post_assistant_turn`/`stop`). Every other caller of `route_chat_stream`, the
+// voice loop, the channel-bot reply, the team orchestrator, went straight to the
 // model, so a plugin's prompt rewrite, its injected context, and its outright
 // refusal silently did not apply to those turns.
 //
@@ -15,14 +15,14 @@ use super::*;
 // `post_tool_use`) fires INSIDE `route_chat_stream` / the shared tool-dispatch
 // core, which each bypassing caller does go through. Context engineering and
 // tool-result redaction already govern those turns. Only the turn boundary needed
-// a site — which is why the "no" decisions below cost a plugin its loop, never its
+// a site, which is why the "no" decisions below cost a plugin its loop, never its
 // redaction.
 //
 // `session_start` stays HTTP-only on purpose. It is defined as the first turn of a
 // conversation, and these transports pin one long-lived conversation id per
 // channel/WS session (a Telegram chat id outlives every process), so "the store
 // has no prior messages" would fire once in the lifetime of a channel and never
-// again — a boundary that does not correspond to a session on these surfaces.
+// again, a boundary that does not correspond to a session on these surfaces.
 
 /// The transcript window an off-HTTP turn hook sees. The same 20 as the HTTP
 /// wrapper's `build_hook_context`, so a hook reads the same amount of history no
@@ -45,7 +45,7 @@ pub(crate) enum PreUserTurn {
     ///
     /// The caller then owns persistence. `route_chat_stream` is what normally
     /// writes BOTH the user row and the assistant row, so a caller that skips it
-    /// must write both itself — persisting only the reply would drop the user's
+    /// must write both itself, persisting only the reply would drop the user's
     /// own message from history and a reload would show an answer to nothing.
     Handled {
         reply: String,
@@ -59,15 +59,15 @@ pub(crate) enum PreUserTurn {
 /// Honours the same directives as the HTTP wrapper, in the same order: the first
 /// non-empty `Replace` wins and stops the walk (a second rewrite would fight over
 /// the same message), every `Inject` is appended as additional context, and
-/// `Handled` ends the turn without a model call. Fail-open everywhere — already
-/// inside a hook, on timeout, on a hook error — by returning the caller's prompt
+/// `Handled` ends the turn without a model call. Fail-open everywhere, already
+/// inside a hook, on timeout, on a hook error, by returning the caller's prompt
 /// untouched.
 ///
 /// The prompt is passed as BOTH `ctx.input` (what a hook rewrites) and a
 /// one-message transcript, because a hook's declarative `run_when.commands` gate
 /// is evaluated against the last user message of `ctx.transcript`: leaving that
 /// empty would silently mis-gate every slash-command hook to "never run" on these
-/// transports. `ctx.flags` stays empty on purpose — flags are a per-request
+/// transports. `ctx.flags` stays empty on purpose, flags are a per-request
 /// composer toggle that no off-HTTP transport has, so a flag-gated hook correctly
 /// does not fire here.
 pub(crate) async fn run_pre_user_turn_hooks(
@@ -125,7 +125,7 @@ pub(crate) async fn run_pre_user_turn_hooks_with_channel_action(
                 let t = text.trim();
                 if !t.is_empty() {
                     // Same join as `append_last_user_text`, which is what the HTTP
-                    // wrapper uses — an injected block must read the same way on
+                    // wrapper uses, an injected block must read the same way on
                     // every transport or a hook's prompt engineering drifts.
                     if out.is_empty() {
                         out = t.to_owned();
@@ -165,7 +165,7 @@ pub(crate) async fn run_pre_user_turn_hooks_with_channel_action(
 }
 
 /// Persist a turn a `pre_user_turn` hook answered itself ([`PreUserTurn::Handled`])
-/// — the user's message and the hook's reply, in that order.
+/// the user's message and the hook's reply, in that order.
 ///
 /// Off-HTTP callers must do this explicitly because `route_chat_stream` is the
 /// only site that writes the user row (see its `skip_user_append` block) and a

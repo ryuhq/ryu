@@ -3,13 +3,13 @@
 // The unified Engines section in the Store. One tab, grouped by modality:
 // Text and Embedding · Image · Speech · Sandboxes. Each group lists that
 // modality's local engines (the catalog's `provider` / `media` / `voice`
-// categories) — NOT models.
+// categories), NOT models.
 //
 // Uses the shared Store master-detail layout (left list, right preview) like
 // Plugins, Models, MCP, and Skills.
 //
 // Two interaction models:
-//   - Text (chat) engines are mutually exclusive — exactly one is the resident
+//   - Text (chat) engines are mutually exclusive, exactly one is the resident
 //     engine, so the toggle SWAPS the active engine (re-points the gateway).
 //   - Image / Speech engines run *alongside* Chat, so their toggle is
 //     a plain start/stop of the engine's sidecar process.
@@ -177,8 +177,8 @@ export default function EnginesCatalogSection({
 				displayName: b.displayName,
 				description: sandboxDescription(tl, b),
 				status: b.isDefault ? ({ kind: "default" } as const) : null,
-				// Ryu never installs a sandbox backend — its runtime is detected on the
-				// node — so the row carries no install lifecycle at all.
+				// Ryu never installs a sandbox backend, its runtime is detected on the
+				// node, so the row carries no install lifecycle at all.
 				installState: null,
 				installed: b.detected,
 				available: b.supported,
@@ -203,7 +203,7 @@ export default function EnginesCatalogSection({
 	]);
 
 	// Card-level lifecycle, so an engine installs / starts / swaps straight from the
-	// list — the same affordance Apps and Plugins cards have. Each dispatches on the
+	// list, the same affordance Apps and Plugins cards have. Each dispatches on the
 	// row's kind to the hook that owns it, and goes through `runAction` so the row's
 	// pending + error state is the one the detail panel already shows.
 	const handleInstall = (item: EngineListItem) => {

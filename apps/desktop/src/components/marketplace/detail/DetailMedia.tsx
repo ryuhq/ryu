@@ -65,7 +65,7 @@ export function ScreenshotGallery({
 			<div className="scroll-fade-x flex gap-3 overflow-x-auto pb-2">
 				{safeScreenshots.map((url, i) => (
 					<button
-						className="shrink-0 overflow-hidden rounded-lg border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+						className="shrink-0 overflow-hidden rounded-lg bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 						key={url}
 						onClick={(event) => {
 							lightboxOriginRef.current = event.currentTarget;
@@ -115,7 +115,7 @@ export function SetupSection({ steps }: { steps: DetailSetupStep[] }) {
 			<ul className="flex flex-col gap-2">
 				{steps.map((step, i) => (
 					<li
-						className="flex items-start justify-between gap-3 rounded-lg border bg-card p-3"
+						className="flex items-start justify-between gap-3 rounded-lg bg-muted/50 p-3"
 						key={step.title ?? step.actionUrl ?? `step-${i}`}
 					>
 						<div className="min-w-0 flex-1">
@@ -130,7 +130,7 @@ export function SetupSection({ steps }: { steps: DetailSetupStep[] }) {
 						</div>
 						{step.actionUrl ? (
 							// Base UI: `render=`, not an `asChild` child (same rule as the
-							// header CTA above) — otherwise this is an <a> inside a <button>.
+							// header CTA above), otherwise this is an <a> inside a <button>.
 							<Button
 								nativeButton={false}
 								render={
@@ -191,7 +191,7 @@ export function RunnablesSection({
 			<ul className="flex flex-col gap-2">
 				{runnables.map((r) => (
 					<li
-						className="flex items-center justify-between gap-3 rounded-lg border bg-card p-3"
+						className="flex items-center justify-between gap-3 rounded-lg bg-muted/50 p-3"
 						key={r.id}
 					>
 						<div className="flex min-w-0 flex-1 items-start gap-2.5">

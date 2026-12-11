@@ -1,7 +1,7 @@
 // apps/desktop/src/hooks/useEngines.ts
 //
 // Backs the Engines page (DA4). A "local engine" is a swappable inference
-// runtime (llama.cpp / Ollama / vLLM) — exactly the catalog's `provider`
+// runtime (llama.cpp / Ollama / vLLM), exactly the catalog's `provider`
 // category. This hook unifies two Core views into one per-engine row:
 //   - install state, from the catalog (`/api/catalog`), so not-installed engines
 //     still appear (their switch is disabled);
@@ -35,7 +35,7 @@ import { useActiveNode } from "./useActiveNode.ts";
 export interface EngineEntry {
 	/** True when this engine is the resident/active local engine. */
 	active: boolean;
-	/** Catalog says this engine is superseded — never offer an update to it. */
+	/** Catalog says this engine is superseded, never offer an update to it. */
 	deprecated: boolean;
 	description: string;
 	displayName: string;
@@ -75,7 +75,7 @@ export function useEngines(): UseEnginesResult {
 	const queryClient = useQueryClient();
 	// Derive primitives, not an object: an object literal is a fresh identity every
 	// render, so depending on it would make `reload` (and the effect that calls it)
-	// re-run on every render — an infinite refetch loop that flickers the list.
+	// re-run on every render, an infinite refetch loop that flickers the list.
 	const url = activeNode.url;
 	const token = activeNode.token ?? null;
 	const userJwt = activeNode.userJwt ?? null;

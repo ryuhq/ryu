@@ -126,7 +126,7 @@ export function GroupSubmenu({ tab }: { tab: Tab }) {
 }
 
 // Per-tab "Split view" submenu: start a split (with a fresh chat or another open
-// tab), or — when the tab is already split — flip orientation, drop this pane, or
+// tab), or (when the tab is already split) flip orientation, drop this pane, or
 // dissolve the whole split. Pinned tabs are excluded as split partners.
 export function SplitSubmenu({ tab }: { tab: Tab }) {
 	const { t } = useI18n();

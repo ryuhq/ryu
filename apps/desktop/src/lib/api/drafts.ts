@@ -2,16 +2,16 @@ import { z } from "zod";
 import { gatewayJsonValueSchema } from "./gateway-json-contracts.ts";
 // apps/desktop/src/lib/api/drafts.ts
 //
-// Typed client for the `@ryu/drafts` sidecar — the durable outbox.
+// Typed client for the `@ryu/drafts` sidecar, the durable outbox.
 //
 // Data path: `/api/drafts/*` DIRECTLY. The app's manifest declares
 // `http.public_mount`, so Core mounts the sidecar at that prefix and the longer
 // `/api/ext/@ryu/drafts/*` form is not needed. Every path used below must also
-// appear in the manifest's `http.routes[]` — Core's ext-proxy 404s an undeclared
+// appear in the manifest's `http.routes[]`, Core's ext-proxy 404s an undeclared
 // path before it ever reaches the sidecar.
 //
 // THE SEND IS NOT HERE. A manifest sidecar holds no `RYU_TOKEN`, so it cannot reach
-// Core's chat API directly — but it does not need to: it sends through the granted
+// Core's chat API directly, but it does not need to: it sends through the granted
 // `chat.startTurn` kernel capability, from its own dispatcher
 // (`apps-store/drafts/backend/src/dispatch.rs`). That is what makes a queued draft
 // go out with no window open. This client is only the UI's view of the store.
@@ -26,7 +26,7 @@ export const DRAFTS_PLUGIN_ID = "@ryu/drafts";
 export const DRAFTS_BUTTON_ID = "home";
 
 /** The path the manifest currently declares. A cold-start default for callers that
- *  cannot read the live contributions feed — never a second source of truth (see
+ *  cannot read the live contributions feed, never a second source of truth (see
  *  `useAppShellPath`). */
 export const DRAFTS_DEFAULT_PATH = "/drafts";
 
@@ -41,7 +41,7 @@ export type DraftTrigger =
 	| { kind: "manual" }
 	| { below: number; kind: "concurrency" }
 	/** Send once the node has been seen BUSY and then goes quiet. Not the same as
-	 *  `concurrency { below: 1 }`, which fires immediately on an already-idle node —
+	 *  `concurrency { below: 1 }`, which fires immediately on an already-idle node,
 	 *  see `Trigger::AllDone` in the sidecar for why the transition matters. */
 	| { kind: "all_done" }
 	| { agent_id: string; below_percent: number; kind: "usage_reset" }
@@ -80,7 +80,7 @@ export interface DraftsSettings {
 
 /** One reading of the node, taken by the dispatcher. An ABSENT field means
  *  "unknown", and the sidecar holds every draft that depends on it rather than
- *  firing on a default — see `Trigger::is_satisfied`. */
+ *  firing on a default, see `Trigger::is_satisfied`. */
 export interface DraftReadings {
 	running?: number;
 	/** `agent id → that agent's fullest usage window, in percent used`. */
@@ -187,7 +187,7 @@ export interface SaveDraftInput {
 	trigger?: DraftTrigger;
 }
 
-/** Create or replace a draft. Blank text deletes it and resolves to `null` — that
+/** Create or replace a draft. Blank text deletes it and resolves to `null`, that
  *  is the user clearing the composer, not an error. */
 export async function saveDraft(
 	target: ApiTarget,

@@ -168,7 +168,7 @@ pub trait Sidecar: Send + Sync {
     /// Stable name, also the [`SidecarManager`] map key. Built-in sidecars return
     /// a `&'static str` literal; a manifest-declared sidecar
     /// ([`manifest_sidecar::ManifestSidecar`]) returns its owned, plugin-namespaced
-    /// name — hence `&str`, not `&'static str`.
+    /// name, hence `&str`, not `&'static str`.
     fn name(&self) -> &str;
     fn is_required(&self) -> bool;
     fn start(&self) -> BoxFuture<anyhow::Result<()>>;
@@ -176,17 +176,17 @@ pub trait Sidecar: Send + Sync {
     fn health_check(&self) -> BoxFuture<HealthStatus>;
     fn is_running(&self) -> bool;
 
-    /// Whether a child this sidecar spawned is held **and** has already exited —
+    /// Whether a child this sidecar spawned is held **and** has already exited,
     /// i.e. the process died on its own rather than being stopped.
     ///
-    /// Default `false`, which reads as "I hold no child, so I cannot tell" — the
+    /// Default `false`, which reads as "I hold no child, so I cannot tell", the
     /// honest answer for every sidecar that runs in-process, shells out per request,
     /// or adopted an external server. Only implementations backed by a
     /// [`process::ProcessHandle`] can answer, and they delegate to it.
     ///
     /// The health monitor uses this (not `!is_running()`) to decide a sidecar
     /// crashed: [`process::ProcessHandle::stop`] takes the child, so a deliberate
-    /// stop — plugin disable, idle scale-to-zero — leaves this `false` and is never
+    /// stop (plugin disable, idle scale-to-zero) leaves this `false` and is never
     /// recorded as a failure. It is also what cancels the monitor, which matters
     /// because the probe presents the plugin's `RYU_EXT_TOKEN` to whoever holds the
     /// port every 30s; against a crashed sidecar's vacated port that is a credential
@@ -200,13 +200,13 @@ pub trait Sidecar: Send + Sync {
     /// (see [`has_exited`]). Default: nothing to release.
     ///
     /// This is the crash-path counterpart of [`Sidecar::stop`]. A clean stop runs
-    /// `stop()` and can tear its own state down there; a crash runs *nothing* — the
-    /// child is simply gone — so any state whose validity is tied to a live process
+    /// `stop()` and can tear its own state down there; a crash runs *nothing*, the
+    /// child is simply gone, so any state whose validity is tied to a live process
     /// would otherwise survive until the next Core boot. For
     /// [`manifest_sidecar::ManifestSidecar`] that state is the registered model
     /// provider: `models.json` keeps
     /// `{ baseUrl: "http://127.0.0.1:<port>/v1", apiKey: "<the plugin's ext token>" }`,
-    /// and Pi dials that `baseUrl` **directly** — never through the ext proxy, so the
+    /// and Pi dials that `baseUrl` **directly**, never through the ext proxy, so the
     /// proxy's registration gate cannot help. The moment the crashed child's port is
     /// free, any other local process that binds it is handed the plugin's minted token
     /// and every inference request body. The boot-time
@@ -222,7 +222,7 @@ pub trait Sidecar: Send + Sync {
     fn on_crash_detected(&self) {}
 
     /// OS process id of this sidecar's resident child, when Core spawned and
-    /// still owns one. Default `None` — overridden only by sidecars that hold a
+    /// still owns one. Default `None`, overridden only by sidecars that hold a
     /// child process whose memory/CPU the resource sampler can attribute.
     ///
     /// Returns `None` (correctly, not as a failure) for sidecars that have no
@@ -236,7 +236,7 @@ pub trait Sidecar: Send + Sync {
     /// The fixed TCP port this sidecar's server binds to, when it has one. The
     /// [`SidecarManager`]'s port registry uses it to reject a manifest sidecar
     /// whose declared port would collide with a built-in (already bound) or another
-    /// plugin. Default `None` — built-in sidecars derive their port internally and
+    /// plugin. Default `None`, built-in sidecars derive their port internally and
     /// opt out of the registry; only manifest-declared sidecars
     /// ([`manifest_sidecar::ManifestSidecar`]) return `Some`.
     fn port(&self) -> Option<u16> {
@@ -298,11 +298,11 @@ pub struct SidecarStatus {
     pub name: String,
     pub running: bool,
     /// True when this sidecar is a **lazy** (spawn-on-first-use) manifest sidecar
-    /// that is currently scaled to zero — registered and reachable, its process
+    /// that is currently scaled to zero, registered and reachable, its process
     /// started on the next proxy/broker hit. Lets status UIs distinguish an
     /// intentional scale-to-zero (`running: false, lazy: true`) from a crash
     /// (`running: false, lazy: false`). Always present; `false` for eager/built-in
-    /// sidecars (additive — existing readers ignore it).
+    /// sidecars (additive, existing readers ignore it).
     pub lazy: bool,
     /// OS process id, when Core owns a resident child for this sidecar. Omitted
     /// otherwise (adopt-mode / serverless / in-process engines).
@@ -320,7 +320,7 @@ pub struct SidecarStatus {
     /// Why this manifest sidecar could not be REGISTERED, when that is what happened
     /// (e.g. `port 8003 is already in use on the host (bind probe failed: ...)`).
     ///
-    /// Distinct from `running: false`, which means "registered, process down" — a
+    /// Distinct from `running: false`, which means "registered, process down", a
     /// normal state for a lazy sidecar. A registration failure means Core never took
     /// ownership of the port at all, so the row is SYNTHESIZED: without it the sidecar
     /// would be missing from this list entirely (there is no `Sidecar` to report on),

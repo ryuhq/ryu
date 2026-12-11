@@ -7,7 +7,7 @@
 //!
 //! This is a byte-for-byte copy of Core's `win_process::NoWindow` (a tiny,
 //! cross-cutting std/tokio `Command` extension shared repo-wide). It is vendored
-//! rather than inverted through the host trait — it is a pure, dependency-free
+//! rather than inverted through the host trait, it is a pure, dependency-free
 //! `Command`-builder helper with no process-global state, so a host round-trip
 //! would add nothing. The `ryu-knowledge` extraction vendored the same util for
 //! the same reason.

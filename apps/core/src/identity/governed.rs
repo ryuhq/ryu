@@ -6,14 +6,14 @@
 //! layer: scope + audit). This module is the thin governance wrapper that ties the two together
 //! so every actual credential read is:
 //!
-//!   1. **grant-gated, fail-closed** — Core asks the Gateway to validate the
+//!   1. **grant-gated, fail-closed**: Core asks the Gateway to validate the
 //!      `identity.read` grant (`check_identity_grant`). A denied grant or an
 //!      unreachable gateway refuses the read (unless `RYU_ALLOW_GATEWAY_FALLBACK`
 //!      is set), so Core never approves a read on its own.
-//!   2. **audited, best-effort** — the read emits a `credential_read` audit row
+//!   2. **audited, best-effort**: the read emits a `credential_read` audit row
 //!      through the same Gateway exec-audit path other governed work uses
 //!      (`report_credential_read_audit`), queryable by session. The audit payload
-//!      carries only the domain + source — **never** the decrypted credential.
+//!      carries only the domain + source, **never** the decrypted credential.
 //!
 //! This is the single chokepoint later units (the tool-call-time credential
 //! consumer, the elicitation seam) call instead of `IdentityStore::open_state`
@@ -40,9 +40,9 @@ pub const IDENTITY_READ_SCOPE: &str = "identity.read";
 /// a best-effort `credential_read` audit row is emitted.
 ///
 /// Returns:
-///   - `Ok(Some(state))` — granted and the connection has sealed state.
-///   - `Ok(None)`        — granted but the connection has no state to read.
-///   - `Err(_)`          — the connection is unknown, or the grant was denied.
+///   - `Ok(Some(state))`: granted and the connection has sealed state.
+///   - `Ok(None)`: granted but the connection has no state to read.
+///   - `Err(_)`: the connection is unknown, or the grant was denied.
 ///
 /// **The returned [`SecretState`] must never be logged or placed in an API
 /// response.** `session_id` correlates the audit row to a Core session.
@@ -115,7 +115,7 @@ mod tests {
     }
 
     /// With no gateway reachable and fail-closed (the default), a credential read
-    /// is refused — the governance layer holds even for a connection that has sealed state.
+    /// is refused, the governance layer holds even for a connection that has sealed state.
     #[tokio::test]
     async fn read_is_denied_fail_closed_without_gateway() {
         ensure_test_cipher();

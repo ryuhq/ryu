@@ -3,12 +3,12 @@
 // The agent editor's per-agent view of the TWO independent gates Core keeps for
 // a generic ACP agent:
 //
-//   * MODEL EGRESS — `agent-gateway-routing`. Core injects OPENAI_BASE_URL +
+//   * MODEL EGRESS: `agent-gateway-routing`. Core injects OPENAI_BASE_URL +
 //     OPENAI_API_KEY into the agent's spawn command, so an agent whose client
 //     honours the OpenAI base URL sends its model calls through the gateway.
 //     Default ON for newly created/installed ACP agents; turning it off is the
 //     explicit opt-out to keep model egress direct.
-//   * RYU TOOLS — `agent-tool-bridge`. Core injects its own in-process MCP server
+//   * RYU TOOLS: `agent-tool-bridge`. Core injects its own in-process MCP server
 //     into the ACP session, so the agent can call the tools its allowlist already
 //     permits. Default ON, because it grants nothing the user has not configured.
 //
@@ -23,7 +23,7 @@
 // `AgentEditPage` mounts this ONLY when `chatModel === ACP_CUSTOM_ENGINE`, i.e.
 // for a BYO `acp-exec:<command>` agent. Pi, Claude Code and Codex have their own
 // dedicated egress controls and never reach this component. That render gate is
-// why the flagship's story is NOT told here — it would render nowhere. The
+// why the flagship's story is NOT told here, it would render nowhere. The
 // surface that lists every installed agent, flagship included, is
 // `components/gateway/AgentEgressSection.tsx`.
 //
@@ -31,7 +31,7 @@
 // Core's decision is `acp_bridge_supported(spawn_cmd) && is_tool_bridge_enabled(id)`,
 // and the first term is `!spawn_cmd.contains("pi-acp")`. A BYO command may well BE
 // pi-acp, in which case no preference value can give it the bridge. Rendering a
-// switch there would be a settable control that cannot take effect — the same
+// switch there would be a settable control that cannot take effect, the same
 // defect the egress column already refuses for `gateway_bypass` agents. So this
 // reuses `classifyToolBridge`, the one function that mirrors both of Core's terms,
 // instead of reading the preference directly and hoping.
@@ -113,7 +113,7 @@ export function GatewayRoutingConfig({
 						engine: record.engine,
 						flagship: false,
 					},
-					// A BYO `acp-exec:` engine resolves to no catalog entry — the same
+					// A BYO `acp-exec:` engine resolves to no catalog entry, the same
 					// `null` `classifyAgentEgress` threads through for that branch.
 					null,
 					{ tools: toolMap },
@@ -129,7 +129,7 @@ export function GatewayRoutingConfig({
 
 	// Both writes below `.catch(() => false)` rather than awaiting bare. The
 	// setters go through `getPreference`, which THROWS on a network failure
-	// instead of returning false — and the JSX call sites swallow rejections, so
+	// instead of returning false, and the JSX call sites swallow rejections, so
 	// an unguarded await would leave the switch showing the new value with no
 	// toast and no rollback: a control displaying a state the node does not hold,
 	// which is the one thing this whole surface exists not to do.

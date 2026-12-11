@@ -15,7 +15,7 @@ pub struct TextReplyResult {
 /// Builds a [`ChatStreamRequest`] from a `(conversation_id, agent_id, text)` turn,
 /// runs the full engine + memory path shared with the HTTP streaming handler, and
 /// drains the SSE stream to assemble the final reply `String`. Existing desktop/CLI
-/// chat continues to call [`route_chat_stream`] directly — this function is a thin
+/// chat continues to call [`route_chat_stream`] directly, this function is a thin
 /// wrapper that reuses every piece of that path without duplicating logic.
 ///
 /// `conversation_id` is set to the Telegram `chat_id` (or any stable per-channel
@@ -24,7 +24,7 @@ pub struct TextReplyResult {
 /// Returns `Err` only when the underlying route produces an SSE error frame;
 /// a missing reply (empty model response) returns `Ok("")`.
 ///
-/// This is a REAL user turn — a human typed it into Telegram/WhatsApp/Slack — so
+/// This is a REAL user turn (a human typed it into Telegram/WhatsApp/Slack) so
 /// it carries the full turn-boundary hook treatment ([`run_pre_user_turn_hooks`],
 /// [`run_post_assistant_turn_hooks`]), unlike the internal sub-turns that share
 /// [`run_text_turn_in`] underneath. The hooks are fired HERE rather than in
@@ -146,7 +146,7 @@ pub async fn run_reply_text_with_channel_action(
             prompt,
             author_name.clone(),
             true,
-            // Channel turns run the agent as configured — no per-turn pin.
+            // Channel turns run the agent as configured, no per-turn pin.
             None,
             None,
             Arc::clone(&registry),
@@ -164,7 +164,7 @@ pub async fn run_reply_text_with_channel_action(
         .await;
         let result = match turn_result {
             Ok(result) => result,
-            // The FIRST turn failing is the turn failing — the caller must hear
+            // The FIRST turn failing is the turn failing, the caller must hear
             // about it. A later turn is a hook's `continue`: the user already has a
             // real answer in hand, so a failed follow-up ends the loop rather than
             // erasing a reply that did land.

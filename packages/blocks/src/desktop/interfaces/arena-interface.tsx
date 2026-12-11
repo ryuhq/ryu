@@ -58,7 +58,7 @@ const FOCUS_REQUEST_TTL_MS = 2000;
 
 /**
  * Arena: mission control for every agent. A header of live aggregate numbers
- * and filter chips sits over a wall of agent cards from `projectArena` —
+ * and filter chips sits over a wall of agent cards from `projectArena`,
  * working agents first, then those waiting on you. Opening a card keeps the
  * wall in view (narrower) and shows the host's real conversation beside it.
  */

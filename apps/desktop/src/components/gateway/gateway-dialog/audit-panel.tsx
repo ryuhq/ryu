@@ -273,7 +273,7 @@ export function AuditPanel({ target }: { target: ApiTarget }) {
 // v1 scorers: latency / token_efficiency / policy_pass / optional substring_match.
 // LLM-judge scorers have since shipped, but not on this panel: it posts
 // `dataset: []`, so every run replays the gateway's built-in 3-case set, and
-// those cases carry no assertions — there is nothing here for a judge to score.
+// those cases carry no assertions, there is nothing here for a judge to score.
 // Authoring cases with an `llm_judge` rubric, and picking the judge model, is
 // Prompt Studio's surface; this panel still has no dataset import of its own.
 

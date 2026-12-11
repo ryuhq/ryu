@@ -115,7 +115,7 @@ async fn run_fanout_with_policy(
     let slots: Vec<(DelegateSpec, FanoutSlot)> = delegates
         .into_iter()
         .map(|spec| {
-            // Check for an existing checkpoint — skip the model call if found.
+            // Check for an existing checkpoint, skip the model call if found.
             let saved = checkpoint_key
                 .as_deref()
                 .and_then(|key| load_delegate_checkpoint(key, &spec.id));

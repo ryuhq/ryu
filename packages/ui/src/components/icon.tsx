@@ -7,7 +7,7 @@ import { cn } from "../lib/utils.ts";
 
 // Iconify's public SVG API. icons0.dev is Iconify-powered (it redistributes the
 // same collections via a shadcn registry), so a single Iconify resolver covers
-// BOTH catalogs — 200k+ icons across 150+ sets — plus the Hugeicons set the rest
+// BOTH catalogs (200k+ icons across 150+ sets) plus the Hugeicons set the rest
 // of the app authors against. Whiteboard/canvas already call this same host
 // (behind their CSP allowlist); the desktop shell CSP must allow it in `img-src`.
 const ICONIFY_API = "https://api.iconify.design";
@@ -17,9 +17,9 @@ const URL_OR_DATA = /^(https?:|data:)/;
 /**
  * Resolve an app-registered icon id to a hosted SVG URL. Supported id shapes:
  *
- *  - Iconify / icons0.dev id — `"prefix:name"` (e.g. `"lucide:heart"`,
+ *  - Iconify / icons0.dev id, `"prefix:name"` (e.g. `"lucide:heart"`,
  *    `"mdi:home"`, `"tabler:mic"`). Any of the 150+ collections resolve.
- *  - Bare name — `"ai-image"`, `"mic-01"`, `"shapes"` — treated as the Hugeicons
+ *  - Bare name (`"ai-image"`, `"mic-01"`, `"shapes"`) treated as the Hugeicons
  *    set (`hugeicons:<name>`), which is how the built-in app manifests author
  *    their `companion.icon`.
  *  - A ready HTTP(S) image URL or a safe raster `data:image` URI.
@@ -81,7 +81,7 @@ export function panelIconPresentationClasses(
 
 interface IconProps {
 	className?: string;
-	/** Icon id — an Iconify/icons0 `prefix:name`, a bare Hugeicons name, or a URL. */
+	/** Icon id: an Iconify/icons0 `prefix:name`, a bare Hugeicons name, or a URL. */
 	icon: string | null | undefined;
 	/** Accessible label; omit (or "") for a decorative icon. */
 	label?: string;
@@ -96,7 +96,7 @@ interface IconProps {
 /**
  * Render any registered icon by id, resolved through {@link iconToUrl}. The glyph
  * is painted with a CSS mask so it inherits `currentColor` (stays theme-aware)
- * instead of being a fixed-color raster — the same reason the app's static
+ * instead of being a fixed-color raster, the same reason the app's static
  * Hugeicons glyphs inherit text color. Monochrome/line icons render ideally;
  * multi-color sets flatten to a single-color silhouette.
  *

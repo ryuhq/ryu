@@ -32,7 +32,7 @@ const GRID = 3;
  * How close (in screen pixels) the island's center must be to a zone's landing
  * anchor for that zone to "grab" it. Inside this radius the island snaps to the
  * zone on release; outside every zone's radius the drag is free (the island stays
- * exactly where it was dropped). A tunable feel knob — bigger = stickier snapping,
+ * exactly where it was dropped). A tunable feel knob, bigger = stickier snapping,
  * smaller = more free placement.
  */
 export const SNAP_THRESHOLD_PX = 140;
@@ -94,7 +94,7 @@ export interface SnapResult {
  * center), and decide whether the island is close enough to snap. The anchor for
  * each zone is where the island's contour would land if snapped there
  * ({@link zoneAnchorPosition}); we measure to that anchor's center, so a drag only
- * snaps when it is genuinely near a dock position — anywhere else stays free.
+ * snaps when it is genuinely near a dock position, anywhere else stays free.
  *
  * Pure (no `screen`/Display objects) so the snap-vs-free boundary is unit-testable.
  */

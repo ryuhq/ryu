@@ -18,8 +18,7 @@ pub(crate) fn agent_route_with_user_jwt(
     // default so "ryu" never falls through to the plain-LLM path. Bots on Ryu's
     // engine (Jay Jr., Patrol) take the same managed route under their own agent
     // id.
-    if let Some(ryu_engine_agent) =
-        agent_id.filter(|id| *id == "ryu" || crate::agents::runs_on_ryu_engine(id))
+    if let Some(ryu_engine_agent) = agent_id.filter(|id| crate::agents::takes_ryu_engine_route(id))
     {
         return ryu_agent_route_with_user_jwt(
             ryu_engine_agent,
@@ -84,7 +83,7 @@ pub(crate) fn agent_route_with_user_jwt(
     // BYO arbitrary ACP agent (zero-lock-in escape hatch): an engine of the form
     // `acp-exec:<command>` runs that literal command as an ACP subprocess. This
     // makes EVERY ACP-compatible agent usable without being enumerated in the
-    // registry — a binary-only registry agent the user already installed (goose,
+    // registry: a binary-only registry agent the user already installed (goose,
     // cursor, opencode, …), a private/in-house agent, or a future one. It flows
     // through the same `run_acp_prompt` path, so session modes/models/effort,
     // interactive permissions, and diff rendering all apply uniformly. Like the
@@ -92,7 +91,7 @@ pub(crate) fn agent_route_with_user_jwt(
     // default gateway env injection applied when the client is routable. Its TOOLS
     // still arrive over the MCP bridge, which is a separate gate
     // (`agent-tool-bridge`, default ON) from the egress decision this
-    // branch is making — the two were one preference until they were split, and
+    // branch is making. The two were one preference until they were split, and
     // "tool egress" was the phrase that conflated them. Tools are not egress.
     if let Some(cmd) = engine.strip_prefix("acp-exec:") {
         let cmd = cmd.trim();
@@ -117,7 +116,7 @@ pub(crate) fn agent_route_with_user_jwt(
         }
     }
 
-    // 0. SDK app (`sdk:<package>`) — a developer SDK app managed by Core.
+    // 0. SDK app (`sdk:<package>`), a developer SDK app managed by Core.
     //    Routed direct to the loopback (via_gateway:false); gateway policy is
     //    enforced by env-injection into the SDK subprocess at spawn time.
     if sdk::is_sdk_app(engine) {
@@ -126,7 +125,7 @@ pub(crate) fn agent_route_with_user_jwt(
         return Some(AgentRoute::SdkApp { base_url, model });
     }
 
-    // 1. Local inference engine — needs a managed swap before streaming.
+    // 1. Local inference engine: needs a managed swap before streaming.
     if is_local_engine(engine) {
         let base_url = local_engine_base_url(engine)?;
         return Some(AgentRoute::LocalEngine {
@@ -146,14 +145,14 @@ pub(crate) fn agent_route_with_user_jwt(
     // reverts to base_url (direct), so chat keeps working even if the gateway is
     // not running.
     //
-    // NOTE: ACP subprocess agents make their own provider calls internally, so
+    // ACP subprocess agents make their own provider calls internally, so
     // Ryu cannot intercept their egress. The ones that honour OPENAI_BASE_URL
     // (Codex, Pi, the Ryu flagship) get the gateway env injected at spawn.
     // Claude Code (Anthropic format) is now governable too via the gateway's
     // transparent passthrough proxy by default (see the match arm below). The rest
-    // — Gemini CLI (Google format), OpenClaw (its own WebSocket
-    // gateway), Hermes (its own creds), and the self-fetching ACP-registry agents
-    // — still carry `gateway_bypass: true` (no base-URL hook we can transparently
+    // (Gemini CLI with its Google format, OpenClaw with its own WebSocket
+    // gateway, Hermes with its own creds, and the self-fetching ACP-registry agents)
+    // still carry `gateway_bypass: true` (no base-URL hook we can transparently
     // proxy yet).
     let entry = acp_registry.find_by_prefix(engine)?;
     Some(match &entry.transport {

@@ -10,7 +10,7 @@ import { ApiError, type ApiTarget, request } from "@/src/lib/api/client.ts";
  * One deletable row, exactly as Core serves it in `GET /api/data/counts`.
  *
  * Snake_case because these are wire fields, not ours to rename: a category is
- * either compiled into Core (chats/spaces/memory — no app owns that data) or
+ * either compiled into Core (chats/spaces/memory, no app owns that data) or
  * declared by an app's `contributes.data_categories`, and both arrive through the
  * same descriptor so this component cannot tell, or need to tell, them apart.
  */
@@ -21,7 +21,7 @@ export interface DangerCategory {
 	count: number;
 	/** What exactly disappears, shown in the confirm dialog. */
 	detail: string;
-	/** Wire id — the `category` a clear names. */
+	/** Wire id: the `category` a clear names. */
 	id: string;
 	/** Plural noun for the count line and the "N deleted" toast. */
 	noun: string;
@@ -44,7 +44,7 @@ interface DataCountsPayload {
  *
  * Only the kernel three, and deliberately: those are the categories every Core
  * that has ever shipped can clear, so listing them from an older node is safe. The
- * app-owned ones are omitted rather than guessed — an older Core cannot tell us
+ * app-owned ones are omitted rather than guessed, an older Core cannot tell us
  * whether Monitors is enabled here, and offering a delete for data the node may
  * not hold is the failure this whole change removes.
  */
@@ -78,7 +78,7 @@ const LEGACY_KERNEL_CATEGORIES = [
  * Read the danger-zone rows for a node.
  *
  * Goes through `request` rather than the `data-admin.ts` helpers because the set
- * of categories is now open-ended — apps contribute to it — and those helpers
+ * of categories is now open-ended (apps contribute to it) and those helpers
  * normalise the response down to five fixed numeric keys, which would drop the
  * descriptors on the floor.
  */
@@ -120,7 +120,7 @@ export async function clearCategory(
 
 /** Profiles a clean can target.
  *
- *  Mirrors `PROFILE_PORT_OFFSETS` (apps/core/src/profile.rs) — each has its own
+ *  Mirrors `PROFILE_PORT_OFFSETS` (apps/core/src/profile.rs): each has its own
  *  data folder, gateway config and keychain slot, so cleaning one leaves the
  *  others untouched. */
 export const CLEAN_PROFILES = [
@@ -165,7 +165,7 @@ export const CLEAN_DEPTHS = [
  *
  * This used to be a 15-key allowlist (onboarding flags plus the `STORAGE_KEYS`
  * theme entries). That is the wrong shape for "fresh install" and it silently
- * decayed: the desktop writes localStorage from dozens of call sites — the
+ * decayed: the desktop writes localStorage from dozens of call sites, the
  * workspace folder (`ryu_workspace_folder`), pinned dock tabs
  * (`ryu_pinned_dock_tabs`), the getting-started checklist (`ryu:getting-started`),
  * the library view, the ACP config, the agent/model selection, and a long tail of
@@ -178,8 +178,8 @@ export const CLEAN_DEPTHS = [
  *
  * An allowlist can only ever be as current as the last person who remembered to
  * append to it, and every miss looks like "the wipe didn't work". Nothing in
- * localStorage is authoritative — node identity and the node list live in Core's
- * data dir (`nodes.json`), not here — so clearing all of it loses no state that
+ * localStorage is authoritative, node identity and the node list live in Core's
+ * data dir (`nodes.json`), not here, so clearing all of it loses no state that
  * a fresh install would have had anyway.
  */
 export function clearClientStateForFreshNode(): void {

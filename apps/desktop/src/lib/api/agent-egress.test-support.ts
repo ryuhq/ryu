@@ -118,7 +118,7 @@ export const prefs = (over: Partial<EgressPrefs>): EgressPrefs => ({
 	claude: true,
 	codex: true,
 	piRouting: "gateway",
-	// Empty, i.e. no agent has an explicit tool-bridge entry — which is the state
+	// Empty, i.e. no agent has an explicit tool-bridge entry, which is the state
 	// every agent on a real node is in until someone touches the panel, and the
 	// state Core reads as ON.
 	tools: {},
@@ -155,7 +155,7 @@ export const CATALOG: AgentCatalogEntry[] = [
 	entry({ id: "acp:claude", gatewayBypass: true }),
 	entry({ id: "acp:codex" }),
 	entry({ id: "acp:gemini", gatewayBypass: true }),
-	// `registry_id: Some("pi-acp")` verbatim from Core's entry — it is one of the
+	// `registry_id: Some("pi-acp")` verbatim from Core's entry, it is one of the
 	// two ways the tool-bridge mirror recognises a pi-acp spawn.
 	entry({ id: "acp:pi", registryId: "pi-acp" }),
 	entry({ id: "openclaw", gatewayBypass: true }),

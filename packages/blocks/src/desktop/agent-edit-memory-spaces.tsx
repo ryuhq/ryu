@@ -16,7 +16,7 @@ import {
 // ── Memory / Spaces slot (live) ────────────────────────────────────────────────
 
 /** The five memory scope levels an agent may recall from. Leaving all personal
- * levels unchecked means "all personal levels" — the back-compat default Core
+ * levels unchecked means "all personal levels", the back-compat default Core
  * applies for agents configured before this slot existed. Organization memory
  * stays explicit because it is shared with every member of the organization. */
 const MEMORY_READ_LEVELS: { hint: string; label: string; value: string }[] = [

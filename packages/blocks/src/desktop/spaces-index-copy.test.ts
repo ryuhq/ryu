@@ -8,7 +8,7 @@ import { copyLiteral, indexNote, RENDERED } from "./spaces-test-source.ts";
 
 // ── "This file is stored, but its contents are not searchable" ────────────────
 //
-// The overclaim being retired here is not a sentence — it is a NUMBER. Every
+// The overclaim being retired here is not a sentence, it is a NUMBER. Every
 // document row carried a `<n> chunks` badge, files included, and a file whose text
 // was never read gets exactly one chunk: `title` + mime, the descriptor
 // `SpaceStore::create_file` embeds. So a 300-page PDF read "1 chunk", beside pages
@@ -18,12 +18,12 @@ import { copyLiteral, indexNote, RENDERED } from "./spaces-test-source.ts";
 //
 // Core now records WHY, in five states (`space_file_index.rs`), and the notes below
 // exist because those five states carry FOUR different user actions. The tests pin
-// that they stay distinguishable — collapsing them back into one "not searchable"
+// that they stay distinguishable, collapsing them back into one "not searchable"
 // sentence would leave a user with a fixable problem no way to learn it is fixable,
 // which is the same shape of defect as the badge itself.
 //
 // One negative is load-bearing and scoped rather than global: `unattempted` must NOT
-// tell the user to install anything (nobody has looked yet — installing a reader
+// tell the user to install anything (nobody has looked yet, installing a reader
 // does not retroactively read the file), while `skipped` MUST (nothing on this node
 // can read the format, and that is exactly what installing fixes). An earlier
 // revision of this file banned "install" across all of the copy, which was correct
@@ -103,7 +103,7 @@ describe("the four states carry four different actions", () => {
 describe("the document list", () => {
 	it("replaces the chunk count instead of showing both", () => {
 		// "1 chunk · Name only" invites the reading that one chunk of the file's
-		// TEXT is indexed — the same wrong belief in a smaller font. `indexBadgeLabel`
+		// TEXT is indexed, the same wrong belief in a smaller font. `indexBadgeLabel`
 		// returns null for "say nothing", and null is the ONLY branch that renders a
 		// count.
 		expect(RENDERED).toMatch(

@@ -96,7 +96,7 @@ pub struct RetryPolicy {
     /// to avoid retry storms. Default 0.0 (no jitter); out-of-range = ignored.
     #[serde(default)]
     pub jitter_fraction: f64,
-    /// Error substrings (case-insensitive) that must NOT be retried — a fast
+    /// Error substrings (case-insensitive) that must NOT be retried: a fast
     /// fail for known-unrecoverable errors. Substring match, not regex. Default
     /// empty (every error is retryable until the budget is spent).
     #[serde(default)]

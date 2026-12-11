@@ -3,11 +3,11 @@
 // Reader for Core's `GET /api/runs/stream` SSE feed (issue #128). The endpoint
 // is snapshot-first: the first frame is the full run list, then one frame per
 // run whose `run_status` transitions. This replaces the desktop's old 3s poll of
-// `/api/runs` — the completion-notification logic in `useRuns` keys off the same
+// `/api/runs`, the completion-notification logic in `useRuns` keys off the same
 // `running → completed/failed` transitions, now pushed instead of diffed.
 //
 // Follows the repo's fetch + ReadableStream reader convention (NOT EventSource)
-// so the node bearer token rides as an `Authorization` header — see
+// so the node bearer token rides as an `Authorization` header, see
 // `apps/desktop/src/lib/api/eventStream.ts` for the shared-connection variant.
 
 import type { RunSummary } from "@/src/hooks/useRuns.ts";

@@ -184,8 +184,8 @@ async fn author_is_a_noop_when_disabled() {
     );
 }
 
-/// The overwrite half of the scope rule: a scoped agent may not refine — or even
-/// truncate — a skill it was not given. Refusal is soft (the turn continues) and
+/// The overwrite half of the scope rule: a scoped agent may not refine, or even
+/// truncate, a skill it was not given. Refusal is soft (the turn continues) and
 /// the existing body is byte-for-byte untouched.
 #[tokio::test]
 async fn author_refuses_to_overwrite_a_skill_outside_the_agent_allowlist() {
@@ -221,7 +221,7 @@ async fn author_refuses_to_overwrite_a_skill_outside_the_agent_allowlist() {
 
     // The refusal must name the one move that CAN succeed. Without it the model's
     // rational next step is another name, and under the previous gate (which
-    // scoped creation too) no name could ever work — unbounded wasted rounds.
+    // scoped creation too) no name could ever work, unbounded wasted rounds.
     let error = denied["error"].as_str().expect("error message");
     assert!(
         error.contains("different slug"),
@@ -231,7 +231,7 @@ async fn author_refuses_to_overwrite_a_skill_outside_the_agent_allowlist() {
 
 /// The creation half: a **new** slug is by definition not in any allowlist, so
 /// gating creation on the allowlist made authoring impossible for every scoped
-/// agent. Creation clobbers nothing, so it is allowed — but it is NOT activated,
+/// agent. Creation clobbers nothing, so it is allowed, but it is NOT activated,
 /// because `ryu_skills::set_active` writes a node-global set and would inject a
 /// skill this agent was never granted into every other agent's prompt.
 #[tokio::test]
@@ -270,7 +270,7 @@ async fn a_scoped_agent_can_create_a_new_skill_but_it_lands_inactive() {
     );
 
     // Consequence, asserted rather than assumed: nobody sees it until a human
-    // activates it — not the author (also out of its allowlist), not an unscoped
+    // activates it, not the author (also out of its allowlist), not an unscoped
     // agent (inactive ⇒ not `enabled`).
     let searched = dispatch("search", json!({ "query": "method" }), &reg, &[])
         .await
@@ -291,7 +291,7 @@ async fn a_scoped_agent_can_create_a_new_skill_but_it_lands_inactive() {
 
 /// The accepted, documented leak: create and refuse are distinguishable, so an
 /// out-of-allowlist call reveals whether that slug exists. Pinned as a test so the
-/// trade-off is a decision, not an accident — the alternative that hides it (reply
+/// trade-off is a decision, not an accident, the alternative that hides it (reply
 /// with a fake successful create) would lie to the model about what is on disk.
 /// The allowlist is a scoping tool, not a confidentiality boundary (see
 /// [`dispatch`]), and every probe of a free slug leaves a real SKILL.md behind.

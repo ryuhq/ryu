@@ -77,7 +77,7 @@ pub(super) struct RawTeam {
     #[serde(default)]
     pub(super) org: String,
     /// Defaulted to the empty string, which [`OrgRole::from_ba_str`] maps to
-    /// `Viewer` — the least privilege, so a missing role can never widen access.
+    /// `Viewer`, the least privilege, so a missing role can never widen access.
     #[serde(default)]
     pub(super) role: String,
 }
@@ -145,7 +145,7 @@ pub async fn verify_jwt_with_expiry(token: &str) -> Result<(VerifiedClaims, i64)
     if header.alg != Algorithm::EdDSA {
         return Err(AuthError::UnsupportedAlg);
     }
-    // An empty-string kid is as useless as a missing one — reject it before it can
+    // An empty-string kid is as useless as a missing one, reject it before it can
     // slip through to trigger a JWKS refresh.
     let kid = header
         .kid
@@ -157,7 +157,7 @@ pub async fn verify_jwt_with_expiry(token: &str) -> Result<(VerifiedClaims, i64)
     let mut validation = Validation::new(Algorithm::EdDSA);
     validation.set_issuer(&[&base]);
     // NOTE (stage 3 verify): Better Auth sets `aud == BASE_URL`. If a live token
-    // is ever found to omit `aud`, this audience requirement would deny it — to
+    // is ever found to omit `aud`, this audience requirement would deny it, to
     // be confirmed against a real token when middleware wiring lands.
     validation.set_audience(&[&base]);
 

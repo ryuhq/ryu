@@ -98,7 +98,7 @@ pub trait Channel: Send + Sync {
     /// Show a typing indicator. Best-effort: platforms expire it after a few
     /// seconds, so [`keep_typing`] re-asserts it on [`Channel::typing_interval`].
     ///
-    /// `chat_id` is the PACKED conversation key, exactly like every other send —
+    /// `chat_id` is the PACKED conversation key, exactly like every other send,
     /// after [`Channel::open_thread`] it may be `"<chat>:<thread>"`. Unpack it
     /// with [`unpack_thread`] before calling the platform, or a threaded turn
     /// spends the whole agent call posting to a chat id that does not exist.
@@ -328,7 +328,7 @@ where
 ///
 /// This is the whole coupling between the channel-layer engine and the gateway.
 /// The host (implemented in `apps/gateway/src/channels_host.rs`) owns
-/// `RequestContext` construction — api-key namespacing, priority — and the
+/// `RequestContext` construction (api-key namespacing, priority) and the
 /// `pipeline::run` call. Keeping it behind this trait is what lets the
 /// transport adapters live in their own crate without dragging in `SharedState`,
 /// the pipeline, or `RequestContext` ("engine moves, wiring stays").

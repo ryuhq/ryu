@@ -13,7 +13,7 @@ import {
 import { Spinner } from "@ryu/ui/components/spinner.tsx";
 
 /**
- * The panel's centered state — startup, failure, and "nothing to show" all render
+ * The panel's centered state, startup, failure, and "nothing to show" all render
  * through this one shape so they cannot drift into three different-looking screens.
  * `busy` swaps the icon for a spinner; `onRetry` adds the action, disabled while
  * `retryDisabledFor` seconds remain (armed on press and counted down in place, so

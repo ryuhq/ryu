@@ -19,6 +19,8 @@ mod import_bot_archive;
 pub(in crate::server) use import_bot_archive::*;
 mod import_export_text;
 pub(in crate::server) use import_agents_commands::*;
+mod import_openbot;
+pub(in crate::server) use import_openbot::*;
 #[cfg(test)]
 mod import_hermes_bots_tests;
 #[cfg(test)]

@@ -156,7 +156,7 @@ export function useSpacesPageActions({
 			// The whiteboard is a Ryu App: create an app-owned Space document
 			// (kind `app:@ryu/whiteboard`) through the app's `spaces:docs`
 			// capability, then open it in the app's Companion. This REPLACES the
-			// built-in `create_whiteboard` — one implementation, still a first-class
+			// built-in `create_whiteboard`, one implementation, still a first-class
 			// Space document (persisted, search-embedded, backlinked, versioned).
 			// SAFETY: Core maps this exact spaces.createDoc method to spaces_create_doc; app_create_doc returns Rust Result<String>, the successful bridge serializes that ID into result, and pluginHostInvoke unwraps it after rejecting error responses.
 			const docId = (await pluginHostInvoke(

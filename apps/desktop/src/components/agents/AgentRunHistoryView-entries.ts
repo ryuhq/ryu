@@ -26,7 +26,7 @@ export interface HistoryEntry {
 	/** Lifecycle status from Core, including awaiting_input and interrupted. */
 	runStatus?: string;
 	title: string;
-	/** Unix ms of the last activity — used for ordering and the relative label. */
+	/** Unix ms of the last activity, used for ordering and the relative label. */
 	updatedAt: number;
 }
 

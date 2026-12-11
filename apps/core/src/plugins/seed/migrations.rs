@@ -6,7 +6,7 @@ use super::*;
 ///
 /// Each step below is gated on its OWN version (`current < N`), not just on this
 /// total. Re-running an earlier step at a later bump would re-assert a value the
-/// user is entitled to have changed since — e.g. bumping to 2 and letting v1 stores
+/// user is entitled to have changed since, e.g. bumping to 2 and letting v1 stores
 /// re-run the v1 grant backfill would re-grant `ghost:record` to everyone who
 /// revoked it between v1 and v2, which is exactly what
 /// `a_later_revocation_is_never_undone_by_a_second_run` forbids (that test cannot
@@ -32,7 +32,7 @@ pub(super) const STORE_SCHEMA_VERSION: i64 = 6;
 /// [`seed_preinstalled`] deliberately short-circuits on `Ok(Some(_)) => continue`: a
 /// plugin with any existing record is left alone, because the user's choice wins.
 /// That is right for enable/disable, but it means a built-in that starts REQUIRING a
-/// grant it never needed before is broken on every pre-existing install — the record
+/// grant it never needed before is broken on every pre-existing install, the record
 /// was written when the grant did not exist, and nothing else rewrites
 /// `approved_grants` (`set_enabled` is its only writer; `update_app` explicitly
 /// leaves it untouched).
@@ -41,8 +41,8 @@ pub(super) const STORE_SCHEMA_VERSION: i64 = 6;
 /// callbacks moved onto the generic `/api/host/capability/<cap>` seam: those routes
 /// previously required NO grant (the gate was the minted sidecar token plus a
 /// hardcoded app-id pin), and the generic seam correctly requires the capability
-/// grant the manifest declares. Fresh installs are fine. `recipes` — pre-installed, and
-/// the only pre-installed caller — would 403 on `ghost.*` on every existing install
+/// grant the manifest declares. Fresh installs are fine. `recipes`, pre-installed, and
+/// the only pre-installed caller, would 403 on `ghost.*` on every existing install
 /// until the user manually disabled and re-enabled it.
 ///
 /// # Why a one-time migration rather than a boot reconcile
@@ -54,7 +54,7 @@ pub(super) const STORE_SCHEMA_VERSION: i64 = 6;
 ///
 /// # Scope (deliberately narrow)
 ///
-/// Only COMPILED-IN built-ins (`is_compiled_in_manifest`) — a disk manifest under
+/// Only COMPILED-IN built-ins (`is_compiled_in_manifest`), a disk manifest under
 /// `~/.ryu/plugins` must never self-approve, which is the whole point of the Gateway
 /// gate. Only grants the built-in's own fixture declares, and only ADDITIVE
 /// (`add_approved_grants` can never revoke).
@@ -64,20 +64,20 @@ pub(super) const STORE_SCHEMA_VERSION: i64 = 6;
 /// One fn per schema version, each gated on `current < N` so a store that already ran
 /// an earlier step never re-runs it (see [`STORE_SCHEMA_VERSION`]):
 ///
-/// - v1 [`backfill_host_api_grants`] — the host-callback grant repair described above.
-/// - v2 [`restore_learning_consent_surface`] — re-enable `@ryu/learning`, whose
+/// - v1 [`backfill_host_api_grants`]: the host-callback grant repair described above.
+/// - v2 [`restore_learning_consent_surface`]: re-enable `@ryu/learning`, whose
 ///   record now owns the consent switches for a capture path the kernel runs anyway.
-/// - v4 [`rekey_legacy_plugin_ids`] — move lifecycle records and plugin KV onto the
+/// - v4 [`rekey_legacy_plugin_ids`]: move lifecycle records and plugin KV onto the
 ///   scoped ids (`@ryu/meetings` → `@ryu/meetings`).
-/// - v3 [`remove_legacy_disabled_seed_records`] — remove the never-enabled records
+/// - v3 [`remove_legacy_disabled_seed_records`]: remove the never-enabled records
 ///   that the old unconditional companion-ui seed wrote.
 ///   The seed change alone only fixes FRESH installs (the loop leaves every existing
 ///   record alone), so without this step every current machine keeps listing
 ///   Whiteboard/Canvas as installed forever.
-/// - v5 [`unseed_demoted_preinstalled_apps`] — the same repair for the five apps
+/// - v5 [`unseed_demoted_preinstalled_apps`]: the same repair for the five apps
 ///   demoted OUT of `CORE_PREINSTALLED`, which v3 cannot do because it refuses to
 ///   touch an enabled record and these were all seeded enabled.
-/// - v6 [`migrate_legacy_plugin_storage`] — preserve existing plugin state while
+/// - v6 [`migrate_legacy_plugin_storage`]: preserve existing plugin state while
 ///   enabling tenant-scoped storage for the active local account.
 pub async fn run_one_time_migrations(store: &PluginStore, manifests: &[PluginManifest]) {
     let current = match store.schema_version().await {
@@ -131,7 +131,7 @@ pub async fn run_one_time_migrations(store: &PluginStore, manifests: &[PluginMan
         // Not fatal, but not free either: a failed version write means every step is
         // attempted again next boot, and re-running a step RE-ASSERTS its value. If
         // the user changed that value in between, the re-run silently overrides them
-        // — v1 would re-grant a revoked `ghost:record`, v2 would re-enable a Learning
+        // v1 would re-grant a revoked `ghost:record`, v2 would re-enable a Learning
         // record the user just disabled. That is the same class of bug the version
         // gate exists to prevent, narrowed to the window between a failed PRAGMA
         // write and the next restart. Only a store that cannot be written to at all
@@ -140,11 +140,11 @@ pub async fn run_one_time_migrations(store: &PluginStore, manifests: &[PluginMan
     }
 }
 
-/// **v4** — move every install's lifecycle record and plugin KV from a legacy plugin
+/// **v4**: move every install's lifecycle record and plugin KV from a legacy plugin
 /// id onto its scoped form (`@ryu/meetings` → `@ryu/meetings`).
 ///
 /// The manifest loader canonicalizes ids at parse, so after the rename Core looks up
-/// `@ryu/meetings` — but the records on an existing machine are still filed under
+/// `@ryu/meetings`, but the records on an existing machine are still filed under
 /// `@ryu/meetings`. Without this step every installed app on every existing
 /// install silently reverts to *not installed*: disabled, with an empty
 /// `approved_grants`, and with its plugin KV (active goals, learning state,
@@ -189,7 +189,7 @@ pub(super) async fn rekey_legacy_plugin_ids(store: &PluginStore) {
     }
 }
 
-/// **v6** — the host bridge now prefixes plugin KV with the authenticated user
+/// **v6**: the host bridge now prefixes plugin KV with the authenticated user
 /// id. Existing local installs have unscoped rows, so move them once for the
 /// active account instead of making every hook appear to have lost its state.
 /// When Core has no active local account (for example a freshly provisioned

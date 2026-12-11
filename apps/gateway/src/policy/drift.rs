@@ -12,7 +12,7 @@
 //! `detect_drift` maps OpenClaw's concepts onto that surface and returns a list of
 //! drift warnings. Every rule here is a CONTRADICTION rule: a control is enabled
 //! while its compensating control is defeated. None of them fire on the stock
-//! defaults (`GatewayConfig::default()` + `EffectivePolicy::default()`) — that
+//! defaults (`GatewayConfig::default()` + `EffectivePolicy::default()`), that
 //! invariant is locked by a mandatory unit test, so the detector never trains
 //! operators to ignore a warning that trips out of the box.
 //!
@@ -27,7 +27,7 @@ use crate::config::{
 };
 
 /// A single policy-drift warning. Output-only: serialized into `GET /v1/config`
-/// and emitted via `warn!`. No `Deserialize` — nothing accepts these as input.
+/// and emitted via `warn!`. No `Deserialize`, nothing accepts these as input.
 #[derive(Debug, Clone, Serialize)]
 pub struct DriftWarning {
     /// Stable machine-readable identifier for the rule (e.g. `"exec_without_firewall"`).
@@ -201,7 +201,7 @@ mod tests {
             actions: vec!["GITHUB_CREATE_ISSUE".to_string()],
             ..Default::default()
         };
-        // Firewall enabled (default) + WarnAndContinue set explicitly — the R3
+        // Firewall enabled (default) + WarnAndContinue set explicitly, the R3
         // rule fires only for the advisory-only warn policy, which is no longer the
         // firewall default (that is now Block), so it must be opted into here.
         let firewall = FirewallConfig {

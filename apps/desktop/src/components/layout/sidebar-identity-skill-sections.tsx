@@ -38,7 +38,7 @@ import {
 	usePaged,
 } from "./sidebar-sort-paging.ts";
 
-/** Identities list in the sidebar — saved login profiles agents reuse. Each row
+/** Identities list in the sidebar, saved login profiles agents reuse. Each row
  *  is a profile (a named grouping of per-domain connections). Rows open the
  *  identities manage page focused on that profile; "+" opens create. Hidden by
  *  default. This is the picker; the manage tab is create/edit only. */
@@ -195,7 +195,7 @@ export function IdentitiesSection({
 	);
 }
 
-/** Skills list in the sidebar — the user's installed agent skills. Rows and the
+/** Skills list in the sidebar, the user's installed agent skills. Rows and the
  *  "+" open the Skills store page. Hidden by default (opt-in feature). Queries
  *  the installed set directly (not `useSkillsCatalog`, which also fetches the
  *  remote directory) so mounting the section stays cheap. */

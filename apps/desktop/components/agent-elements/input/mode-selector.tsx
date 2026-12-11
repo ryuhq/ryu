@@ -111,10 +111,8 @@ export function ModeMenuContent({
 				</span>
 				{isActive && (
 					<HugeiconsIcon
-						className="mt-0.5 shrink-0 text-muted-foreground"
+						className="mt-0.5 shrink-0 text-muted-foreground size-4"
 						icon={Tick02Icon}
-						size={16}
-						strokeWidth={2}
 					/>
 				)}
 			</Button>
@@ -213,9 +211,8 @@ export const ModeSelector = memo(function ModeSelector({
 			<span className="font-medium">{activeMode?.label}</span>
 			{hasMultiple && (
 				<HugeiconsIcon
-					className="text-muted-foreground"
+					className="text-muted-foreground size-3.5"
 					icon={ArrowDown01Icon}
-					size={12}
 				/>
 			)}
 		</>

@@ -30,7 +30,7 @@ export interface HostArtifact {
 }
 
 /**
- * The desktop-injected surface an inline artifact tool part renders through —
+ * The desktop-injected surface an inline artifact tool part renders through,
  * the same pattern as the widget host. `packages/blocks` renders the part, the
  * desktop owns the actual artifact card (it holds the Artifact model, the
  * sandboxed viewer and the node token needed to fetch a created artifact's
@@ -47,7 +47,7 @@ export interface ArtifactHostValue {
 	): Promise<Blob | null>;
 	/** Resolve a created artifact's content by fetching its blob URL (uses the
 	 *  host's node target). Returns null when the artifact carries no URL or the
-	 *  fetch failed — the surface then shows the download/open affordance. */
+	 *  fetch failed, the surface then shows the download/open affordance. */
 	fetchContent(
 		payload: NativeArtifactObservation,
 		id: string
@@ -65,7 +65,7 @@ export interface ArtifactHostValue {
 		id: string;
 	}>;
 	/** Send a follow-up user turn to the conversation (used by approval-style
-	 *  artifact actions — the user's choice becomes the agent's next prompt). */
+	 *  artifact actions, the user's choice becomes the agent's next prompt). */
 	submitFollowUp(text: string): void;
 }
 

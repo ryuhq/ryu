@@ -20,7 +20,7 @@ fn mode_parses_case_insensitively_and_defaults_smart() {
     assert_eq!(ApprovalMode::from_pref("MANUAL"), ApprovalMode::Manual);
     assert_eq!(ApprovalMode::from_pref(" smart "), ApprovalMode::Smart);
     assert_eq!(ApprovalMode::from_pref(" OFF "), ApprovalMode::Off);
-    // Unset/empty/unrecognized resolve to the fail-safe Smart default —
+    // Unset/empty/unrecognized resolve to the fail-safe Smart default,
     // only an explicit `off` disables Layer B.
     assert_eq!(ApprovalMode::from_pref(""), ApprovalMode::Smart);
     assert_eq!(ApprovalMode::from_pref("bogus"), ApprovalMode::Smart);
@@ -29,8 +29,8 @@ fn mode_parses_case_insensitively_and_defaults_smart() {
 #[test]
 fn governance_mutation_gates_unless_explicit_off() {
     // `budget.set` lets the agent raise/remove its own spend cap; the verb
-    // heuristic misses it, so the governance rule must gate it — including
-    // under the unset default — with only explicit `off` opting out.
+    // heuristic misses it, so the governance rule must gate it, including
+    // under the unset default, with only explicit `off` opting out.
     let t = "ryu.gateway.budget.set";
     let tags = should_require_approval_local(&[], t, ApprovalMode::Smart, None)
         .expect("governance mutation must gate under the default");
@@ -158,7 +158,7 @@ fn interface_switch_always_gates_and_page_opens_do_not() {
 ///
 /// The ids here are chosen so the test cannot pass for the wrong reason. `put`
 /// and `patch` are absent from `RISKY_PATTERNS` and the ids are not
-/// `ryu_api.*`, so *nothing else in this module* gates them — asserted
+/// `ryu_api.*`, so *nothing else in this module* gates them, asserted
 /// explicitly, because a POST/DELETE id would have been caught by the verb
 /// heuristic and this test would have been green with the new arm deleted.
 #[test]
@@ -196,7 +196,7 @@ fn non_get_derived_tool_requires_approval_under_smart() {
 
     // The id grammar puts the method at a FIXED position (the first token after
     // the last namespace separator), so a slug that merely contains a verb word no longer
-    // over-gates: `get_blog_post` is a read. That precision is the point — an
+    // over-gates: `get_blog_post` is a read. That precision is the point, an
     // earlier draft scanned every token, which read `post` out of the slug and
     // gated plain reads, and an operator who is prompted on reads stops reading
     // the prompts that guard the writes.
@@ -206,7 +206,7 @@ fn non_get_derived_tool_requires_approval_under_smart() {
 }
 
 /// The read path stays free. Derived GETs are the bulk of any OpenAPI surface,
-/// and gating them would train operators to click through prompts — which is
+/// and gating them would train operators to click through prompts, which is
 /// how the writes above stop being read either.
 #[test]
 fn get_derived_tool_does_not_require_approval() {
@@ -267,7 +267,7 @@ fn classify_uses_action_segment() {
 
 #[test]
 fn classify_flags_exec_and_mutating_verbs() {
-    // `rtk` executes arbitrary dev commands — it must classify risky so Smart
+    // `rtk` executes arbitrary dev commands, it must classify risky so Smart
     // mode gates it (security M6/M11). As a declarative `command` plugin tool
     // its callable id is now `app.rtk.run`, but `classify_risk` keys on the
     // action segment after the last namespace separator, so the `run` verb still classifies.
@@ -398,7 +398,7 @@ fn core_api_mutation_gates_in_every_mode_including_explicit_off() {
 fn core_api_mutation_gates_under_unset_default() {
     // The user mandate: mutations need HITL even under the default (unset)
     // approval mode. Unset pref (`None`) collapses to `ApprovalMode::Off`, but
-    // the CoreApi rule still gates it — only an *explicit* `off` opts out.
+    // the CoreApi rule still gates it, only an *explicit* `off` opts out.
     let put = "ryu_api.put_api_agents_id";
     let tags = should_require_approval_local(&[], put, ApprovalMode::Off, None)
         .expect("CoreApi mutation must gate under the unset default");
@@ -409,7 +409,7 @@ fn core_api_mutation_gates_under_unset_default() {
 
 #[test]
 fn non_core_api_tool_unchanged_under_unset() {
-    // Ordinary (non-CoreApi) tools are NOT gated under the unset default —
+    // Ordinary (non-CoreApi) tools are NOT gated under the unset default,
     // only the CoreApi-mutation rule fires on unset; Layer B stays `Off`.
     assert!(should_require_approval_local(&[], "web_fetch.get", ApprovalMode::Off, None).is_none());
     assert!(
@@ -424,7 +424,7 @@ fn core_api_get_flows_free() {
     let get = "ryu_api.get_api_quests";
     assert!(should_require_approval_local(&[], get, ApprovalMode::Smart, Some("smart")).is_none());
     assert!(should_require_approval_local(&[], get, ApprovalMode::Off, None).is_none());
-    // Manual still gates everything, including reads — that's Layer B, not B′.
+    // Manual still gates everything, including reads, that's Layer B, not B′.
     assert!(
         should_require_approval_local(&[], get, ApprovalMode::Manual, Some("manual")).is_some()
     );

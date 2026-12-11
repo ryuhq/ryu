@@ -11,6 +11,9 @@
  */
 
 @import "@ryu/ui/companion-theme.css";
+/* Accordions and `motion-details` fold-outs spring open and shut. */
+@import "@ryu/ui/springs.css";
+@import "@ryu/ui/fold-outs.css";
 
 /* Tailwind does not discover workspace dependencies through node_modules.
  * Bundle the canonical controls' utilities with every Companion, including

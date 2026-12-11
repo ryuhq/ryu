@@ -1,5 +1,5 @@
 /**
- * The card's MILLED EDGE — its thickness, and the material that thickness is
+ * The card's MILLED EDGE, its thickness, and the material that thickness is
  * made of.
  *
  * This lives in its own module, apart from `pass-card-shell.tsx`, for two
@@ -9,13 +9,13 @@
  *    DOM slices (`CardExtrusion`); the pass studio re-draws the same card to a
  *    canvas for stills and the shareable loop (`pass-studio/scene.ts`). Each one
  *    used to carry its own copy of the metal ramp, and when the ramp was retuned
- *    only the DOM copy moved — so the exported card kept the exact look the
+ *    only the DOM copy moved, so the exported card kept the exact look the
  *    retune existed to kill. One exported source, consumed by both.
  * 2. IT IS PURE, SO IT CAN BE TESTED. `pass-card-shell.tsx` pulls in `motion`,
  *    `metal-fx` and a WebGL shader; nothing in it can be reached from
  *    `bun test`. The edge's whole appearance is arithmetic over numbers and
  *    colour strings, and the regressions it keeps suffering are all visible in
- *    that arithmetic — see `pass-edge.test.ts`, which asserts the two properties
+ *    that arithmetic, see `pass-edge.test.ts`, which asserts the two properties
  *    that have now failed twice.
  *
  * The failure this file exists to prevent, both times, was the same report: the
@@ -24,12 +24,12 @@
  */
 
 /**
- * Card thickness. Two faces alone turn edge-on into a hairline — a sheet of
- * paper, not a card — so the pass is built as a solid: the faces sit half a
+ * Card thickness. Two faces alone turn edge-on into a hairline, a sheet of
+ * paper, not a card, so the pass is built as a solid: the faces sit half a
  * thickness apart along Z, and the gap between them is filled.
  *
  * Kept deliberately shallow. Each face carries its own metal ring, so at any
- * real depth you see BOTH rings at once, separated by the gap — which reads as
+ * real depth you see BOTH rings at once, separated by the gap, which reads as
  * two cards stacked rather than as one thick one. A few pixels is enough to kill
  * the paper-thin look without opening that gap.
  */
@@ -41,7 +41,7 @@ export const CARD_HALF_THICKNESS_PX = CARD_THICKNESS_PX / 2;
  *
  * HALF a pixel, not one. At one-per-pixel the stack spanned z ∈ {2,1,0,−1,−2}
  * against faces sitting at ±3, so a full pixel of the card's thickness was
- * EMPTY on each side — edge-on you saw the page through a hairline gap between
+ * EMPTY on each side, edge-on you saw the page through a hairline gap between
  * the material and each face, which is the first half of "it looks like two
  * cards back to back". Half-pixel steps let the stack run to ±2.5 and leave a
  * sub-pixel gap the compositor blends away, without putting a slice in the
@@ -58,7 +58,7 @@ export const CARD_SLICES =
  *
  * STRICTLY BETWEEN the faces. The outermost slices used to sit at
  * ±`CARD_HALF_THICKNESS_PX`, i.e. in the exact plane of each face, and they are
- * opaque across the whole box — including the transparent gutter the metal ring
+ * opaque across the whole box, including the transparent gutter the metal ring
  * paints into. Coplanar opaque geometry inside a `preserve-3d` context has no
  * defined winner, so which one you saw depended on the turn angle: the FRONT
  * ring lost and only the back one showed, and a back-facing metal-fx instance is
@@ -79,15 +79,15 @@ export interface EdgeMetalStop {
 }
 
 /**
- * The material the card is milled from, as seen edge-on — the sheen ALONG the
+ * The material the card is milled from, as seen edge-on, the sheen ALONG the
  * card's length. A flat token fill read as cardboard, so the slices carry a
  * brushed-metal ramp instead. Fixed greys rather than theme tokens, because
  * metal is metal in both schemes; the same reason the ring's own presets are not
  * token-derived.
  *
  * ONE specular sweep, deliberately: bright in the upper third and falling away
- * from there. The ramp this replaced was symmetric — bright at 34%, DARK at 52%,
- * bright again at 70% — which put a grey band across the exact middle of the
+ * from there. The ramp this replaced was symmetric, bright at 34%, DARK at 52%,
+ * bright again at 70%, which put a grey band across the exact middle of the
  * edge and made one card read as two stacked and joined at the waist. A rolled
  * edge is lit by one light; it does not have two highlights with a shadow
  * between them. `pass-edge.test.ts` asserts that single-peak shape, because a
@@ -114,7 +114,7 @@ export const EDGE_METAL = `linear-gradient(180deg, ${EDGE_METAL_STOPS.map(
  *
  * This is the OTHER axis of the edge, and the one that has now been lost twice:
  * the ramp above runs along the card's LENGTH, so without this every slice
- * paints the identical column and the thickness has no shading ACROSS itself — a
+ * paints the identical column and the thickness has no shading ACROSS itself, a
  * flat smear of brush rather than a milled edge, and the pair of face rings
  * either side of it then read as the two visible edges of two separate cards.
  * Modulating each slice by its own depth turns the stack into a specular ramp
@@ -146,7 +146,7 @@ export const EDGE_CHROMA_SWEEP = (alpha: string) =>
  *
  * Layered as background images rather than a `filter: brightness()` because a
  * filter would give every slice its own composited layer inside a `preserve-3d`
- * context, and the first background layer is the topmost — hence shade, sheen,
+ * context, and the first background layer is the topmost, hence shade, sheen,
  * chroma, then the metal underneath.
  *
  * `iridescent` is the EDGE FINISH (`edge === "live"` on a ringed card), not the

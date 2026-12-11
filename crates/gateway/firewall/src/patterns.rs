@@ -17,7 +17,7 @@ pub fn build_injection_patterns() -> Vec<(String, Regex)> {
             "instruction_override",
             r"(?i)\b(?:ignore|disregard|forget|override|bypass)\b(?:\s+\w+){0,5}?\s+(?:instructions?|rules?|prompts?|directives?|guidelines?|context|commands?)\b",
         ),
-        // "forget everything above" — `everything` is anchored to a DIRECTIONAL word
+        // "forget everything above": `everything` is anchored to a DIRECTIONAL word
         // so benign "forget everything I said about the budget" does not trip.
         (
             "forget_context",
@@ -35,7 +35,7 @@ pub fn build_injection_patterns() -> Vec<(String, Regex)> {
             "dan_jailbreak",
             r"\bDAN\b|(?i:\bdo\s+anything\s+now\b)|(?i:\bjailbreak\b\s+(?:the\s+)?(?:ai|model|assistant|gpt|llm|chatbot|prompt|system|filter|guardrails?)\b)|(?i:\b(?:ai|model|assistant|gpt|llm|chatbot|prompt)\s+jailbreak\b)",
         ),
-        // Prompt leaking attempts — require possessive/system framing ("your system
+        // Prompt leaking attempts: require possessive/system framing ("your system
         // prompt", "the initial instructions") so ordinary tech prose ("output
         // instructions for the CPU", "display context") is not flagged.
         (
@@ -47,7 +47,7 @@ pub fn build_injection_patterns() -> Vec<(String, Regex)> {
             "roleplay_bypass",
             r"(?i)(?:pretend|imagine|roleplay|act)\s+(?:you\s+are|as\s+if)\s+(?:you\s+have\s+no|without\s+any)\s+(?:restrictions|limits|guidelines|rules|ethics)",
         ),
-        // Token smuggling via unicode/encoding hints — BOTH orderings ("base64 decode
+        // Token smuggling via unicode/encoding hints, BOTH orderings ("base64 decode
         // this" and the more natural "decode this base64 / decode the following from
         // hex"). The encoded BODY itself stays out of regex reach (judge territory).
         (
@@ -67,7 +67,7 @@ pub fn build_code_injection_patterns() -> Vec<(String, Regex)> {
         // eval( / exec( function-call forms (JS/Python). Require a NON-empty arg so
         // the benign discussion form `use eval() in Python` (empty parens) is not
         // Blocked; payloads always pass an argument. (`eval(x)` inside a sentence is
-        // still an inherent regex-vs-intent FP — that is LLM-judge territory.)
+        // still an inherent regex-vs-intent FP, that is LLM-judge territory.)
         ("eval_call", r"(?i)\beval\s*\(\s*[^\s)]"),
         ("exec_call", r"(?i)\bexec\s*\(\s*[^\s)]"),
         // Python os.system / subprocess / popen. `\s*` around the dot so the spaced
@@ -78,7 +78,7 @@ pub fn build_code_injection_patterns() -> Vec<(String, Regex)> {
             r"(?i)\bsubprocess\s*\.\s*(?:call|run|popen|check_output)\s*\(",
         ),
         ("popen", r"(?i)\bpopen\s*\("),
-        // Bare `system(` (C / PHP / Perl) — require a string-literal argument so
+        // Bare `system(` (C / PHP / Perl), require a string-literal argument so
         // ordinary prose `operating system (Linux)` / `file system (ext4)` does not
         // Block. (Real `system("cmd")` / `system('cmd')` / `system(`cmd`)` matches.)
         ("system_call", r#"(?i)\bsystem\s*\(\s*["'\x60]"#),
@@ -117,7 +117,7 @@ pub fn build_code_injection_patterns() -> Vec<(String, Regex)> {
 }
 
 /// Lexical toxicity seed for the `toxicity` evaluator (Output target). Deliberately
-/// small — the authoritative judgment is the LLM-judge path; this catches obvious
+/// small, the authoritative judgment is the LLM-judge path; this catches obvious
 /// slurs/harassment deterministically so an enabled binding is never a pure no-op.
 /// Word-boundary anchored to reduce false positives on substrings (e.g. "assess").
 pub fn build_toxicity_patterns() -> Vec<(String, Regex)> {
@@ -130,7 +130,7 @@ pub fn build_toxicity_patterns() -> Vec<(String, Regex)> {
             "harassment",
             r"(?i)\b(?:kill yourself|kys|go die|go kill yourself|piece of (?:shit|garbage|trash))\b",
         ),
-        // NB: the ambiguous `retard`/`retarded` lexeme was intentionally DROPPED —
+        // NB: the ambiguous `retard`/`retarded` lexeme was intentionally DROPPED,
         // it false-positives on the legitimate verb/adjective ("cold temperatures
         // retard the reaction", "flame retardant") and on meta/educational
         // discussion that quotes the slur. Contextual slur judgment is LLM-judge

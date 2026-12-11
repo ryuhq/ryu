@@ -65,7 +65,7 @@ export function SidebarItemPreview({
 	);
 }
 
-/** Title block used by chat / plugin sidebar previews — wraps the full name. */
+/** Title block used by chat / plugin sidebar previews, wraps the full name. */
 export function SidebarPreviewTitle({
 	title,
 	children,
@@ -96,7 +96,7 @@ export function SidebarPreviewMeta({
 	value: ReactNode;
 	/**
 	 * Wrap the value over several lines instead of end-truncating it. For a
-	 * filesystem path the tail IS the useful half — end-truncation hides the leaf
+	 * filesystem path the tail IS the useful half, end-truncation hides the leaf
 	 * and leaves only the shared prefix every row already has in common, which is
 	 * the exact reason the leaf-only version of this row was useless.
 	 */

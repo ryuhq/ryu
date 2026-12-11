@@ -17,7 +17,7 @@ import { setAgentToolBridgeMany } from "./preferences.ts";
 // ── Why it is TOOLS-ONLY, and why that is not a half-measure ─────────────────
 // A one-click "configure every agent" that included egress would, on the very
 // first click, re-point Claude Code's Pro/Max sign-in at the local gateway and
-// move where that spend is counted — for every agent at once, from a button whose
+// move where that spend is counted, for every agent at once, from a button whose
 // label says "configure". Egress remains an explicit per-agent opt-out in Core
 // precisely because it is a decision per agent and per credential; a bulk control
 // should not overwrite a user's existing direct-egress choice.
@@ -25,14 +25,14 @@ import { setAgentToolBridgeMany } from "./preferences.ts";
 // The tools half has no such property (the bridge offers only the allowlist the
 // agent already has, re-checked per call), so it is the half a bulk action may
 // safely own. Egress stays exactly where it is: one row, one switch, one
-// deliberate act. This is stated in the plan itself — {@link ToolBridgePlan}
+// deliberate act. This is stated in the plan itself, {@link ToolBridgePlan}
 // carries `egressUntouched` so the confirming UI must show it rather than
 // remember to.
 //
 // ── Why it is a PLAN, not an apply ───────────────────────────────────────────
 // `planEnableToolsForAll` computes and returns; nothing is written until
 // `applyToolBridgePlan` is called with it. So the dialog above can render the
-// exact per-agent list — including the ones it will NOT touch and why — and the
+// exact per-agent list (including the ones it will NOT touch and why) and the
 // user confirms a specific, enumerated change rather than a verb.
 
 /**
@@ -40,7 +40,7 @@ import { setAgentToolBridgeMany } from "./preferences.ts";
  *
  * Skips are enumerated rather than filtered away. A preview that silently omits
  * the agents it cannot help lets the user believe the click covered everything,
- * and the single most important omission — the flagship and bare `acp:pi` — is
+ * and the single most important omission (the flagship and bare `acp:pi`) is
  * exactly the one they most need to read, because it is the answer to "why does
  * my Pi agent still ignore Ryu's tools".
  */
@@ -89,7 +89,7 @@ function skipReason(mechanism: ToolBridgeMechanism): string {
  * Apply a plan in ONE preference write.
  *
  * `setAgentToolBridgeMany` is a single read-merge-write. Looping the single-agent
- * setter would be a lost-update race against itself — every call reads the same
+ * setter would be a lost-update race against itself, every call reads the same
  * pre-write blob of the one shared key, so a five-agent bulk action could persist
  * one entry and silently drop four. That is a worse failure than not offering the
  * button, because the UI would report success.

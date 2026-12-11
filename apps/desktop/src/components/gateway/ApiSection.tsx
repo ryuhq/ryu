@@ -2,14 +2,14 @@
 //
 // The Gateway "API & traffic" surface. Three blocks, LM-Studio-style:
 //
-//  1. Endpoint URLs — copyable base URLs for OpenAI / Anthropic / Gemini
+//  1. Endpoint URLs: copyable base URLs for OpenAI / Anthropic / Gemini
 //     compatible clients to point at this node. Derived from the gateway's own
 //     reported URL (Core's status proxy), so a remote node shows its real
 //     address, not the loopback guess.
-//  2. API keys — list the node's gateway keys (from `auth.api_keys`), issue a
+//  2. API keys: list the node's gateway keys (from `auth.api_keys`), issue a
 //     new one locally (name + scoped limits), copy it once at creation (the
 //     gateway never returns plaintext on GET), and revoke by name.
-//  3. Live traffic — a dashboard fed by Core's `/api/gateway/traffic` SSE proxy:
+//  3. Live traffic: a dashboard fed by Core's `/api/gateway/traffic` SSE proxy:
 //     live tiles (requests, tokens, error rate), a per-minute request-rate
 //     sparkline, and a recent-requests table that streams new completions in.
 //
@@ -57,7 +57,7 @@ function CopyRow({
 			setCopied(true);
 			setTimeout(() => setCopied(false), COPIED_RESET_MS);
 		} catch {
-			// Clipboard unavailable — nothing actionable to show.
+			// Clipboard unavailable: nothing actionable to show.
 		}
 	};
 

@@ -57,9 +57,9 @@ async fn build_post_turn_hook_context(
 /// direction: a hook that cannot answer must never be able to wedge a bot into an
 /// unbounded loop.
 ///
-/// `Note` is dropped with a log. These transports have no out-of-band channel — a
+/// `Note` is dropped with a log. These transports have no out-of-band channel, a
 /// channel bot delivers exactly one message and the voice protocol has no note
-/// frame — so surfacing a note would mean folding it into the reply itself, which
+/// frame, so surfacing a note would mean folding it into the reply itself, which
 /// is precisely what a note must not do (it is "not in chat history"). A plugin
 /// that needs to say something on these surfaces uses `continue` or `replace`.
 pub(crate) async fn run_post_assistant_turn_hooks(
@@ -118,14 +118,14 @@ pub(crate) struct PostAssistantTurnResult {
     pub(crate) interactive_markup: Option<ryu_channel_contracts::InteractiveMarkup>,
 }
 
-/// Fire the `post_assistant_turn` hooks DETACHED for a completed voice turn —
+/// Fire the `post_assistant_turn` hooks DETACHED for a completed voice turn,
 /// observation only, so a `stop`-phase observer (session logging, the learning
 /// loop, a goal plugin's state keeping) sees voice turns like any other.
 ///
 /// Detached, and directives dropped, because voice is the one surface that can
 /// honour none of them. `Note` has no frame in the voice protocol, and `Continue`
 /// would have to re-enter the realtime loop that owns barge-in, the sentence
-/// accumulator and the TTS state machine — restarting a spoken turn from inside
+/// accumulator and the TTS state machine, restarting a spoken turn from inside
 /// that loop is the unbounded-talking hazard the cap exists to bound, and it is
 /// the one directive the surface gains least from. So the turn ends when the
 /// speaking ends, and the hooks observe it without the user waiting up to

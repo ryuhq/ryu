@@ -10,7 +10,7 @@ import { pluginString } from "./plugins-wire.ts";
 
 /** A typed dependency-graph failure, mirrored from Core's `DependencyError`
  *  (`apps/core/src/plugins/graph.rs`). Serde-tagged on `code` (snake_case), so a
- *  UI renders "Disable Meetings, Whiteboard first" from the ids — never by
+ *  UI renders "Disable Meetings, Whiteboard first" from the ids, never by
  *  string-parsing a prose message. Returned as `dependency_error` in the 409 body
  *  of `POST /api/plugins/:id/{enable,disable}`. */
 export type DependencyError =
@@ -97,7 +97,7 @@ export interface FutureDependencyFailure {
 	code: string;
 }
 
-/** Structured error from enable/disable — used to surface Gateway denial,
+/** Structured error from enable/disable, used to surface Gateway denial,
  *  unreachability, or an unsatisfiable dependency graph via the UI without
  *  leaking raw status codes. */
 export interface AppLifecycleError {
@@ -128,7 +128,7 @@ const BARE_PARTIAL_VERSION = /^\d+(?:\.\d+){0,2}$/;
  *  (`>= that version`). Mirrors `parse_min_version` in
  *  `crates/core/kernel-contracts`: anything else (`^1.2`, `~1.2`, `>=1.2, <2`,
  *  `1.*`) is comparator syntax Core honours as written, so a client must not
- *  render it as "X or newer" / "≥ X" — the installed version may be too NEW. */
+ *  render it as "X or newer" / "≥ X", the installed version may be too NEW. */
 export function isBareVersionFloor(requirement: string): boolean {
 	const trimmed = requirement.trim();
 	return BARE_FULL_VERSION.test(trimmed) || BARE_PARTIAL_VERSION.test(trimmed);
@@ -181,7 +181,7 @@ export function describeDependencyError(
 			return `${displayName(err.plugin)} is not installed.`;
 		default:
 			// A `code` this client does not know yet (Core added a variant). Never
-			// crash — fall back to a generic sentence.
+			// crash, fall back to a generic sentence.
 			return "This change conflicts with the current plugin dependencies.";
 	}
 }

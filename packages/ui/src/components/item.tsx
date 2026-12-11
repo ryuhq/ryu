@@ -30,7 +30,7 @@ function ItemGroup({
 				"group/item-group flex w-full flex-col gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2",
 				spacing === "flush" && "gap-0",
 				// iOS/macOS grouped table: a rounded card on `--grouped-card` (raised
-				// to the card surface inside a `grouped-pane`), with inset hairlines —
+				// to the card surface inside a `grouped-pane`), with inset hairlines,
 				// they start where the row's text starts (past an icon tile) and stop
 				// short of the trailing edge, never touching the card's sides.
 				appearance === "settings-group" &&

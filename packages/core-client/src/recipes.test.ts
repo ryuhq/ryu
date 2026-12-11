@@ -5,7 +5,7 @@ import {
 // packages/core-client/src/recipes.test.ts
 //
 // Tests for the ghost-recipes client. The load-bearing pure logic is
-// `draftRecipeFromEvents` — the OFFLINE FALLBACK that scaffolds an editable
+// `draftRecipeFromEvents`, the OFFLINE FALLBACK that scaffolds an editable
 // recipe from a captured AX action sequence when an older Core omits the draft.
 // Each event kind maps to a distinct step shape (type/press/hotkey/scroll/
 // app_switch/default-click), the task is slugified into a safe name, and the app

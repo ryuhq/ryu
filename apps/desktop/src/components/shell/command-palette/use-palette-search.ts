@@ -105,7 +105,7 @@ export function usePaletteSearch(
 			clearTimeout(handle);
 			controller.abort();
 		};
-		// Primitive deps only — `target` is a fresh object every render, so listing
+		// Primitive deps only: `target` is a fresh object every render, so listing
 		// it would re-run this effect each render and the early `setMessageResults([])`
 		// (a fresh array, never bailed) would spin into an infinite update loop.
 	}, [query, target.url, target.token, target.userJwt]);
@@ -205,7 +205,7 @@ export function usePaletteOpenTriggers(
 	// Tray quick actions (Rust emits these from src-tauri/src/tray.rs).
 	//
 	// `/timeline` is an app-owned path resolved through the companion-alias
-	// catch-all, and the owning app is not pre-installed — so the tray item is gated on
+	// catch-all, and the owning app is not pre-installed, so the tray item is gated on
 	// the same live feed the route mounts from, and does nothing when no enabled
 	// app claims it rather than opening an "App not enabled" tab. Same AFFORDANCE
 	// rule the `nav.timeline` hotkey in `Layout.tsx` already follows.
@@ -213,7 +213,7 @@ export function usePaletteOpenTriggers(
 	useEffect(() => {
 		// Routed through the ready-gate. This effect runs on the first render of the
 		// shell, which on a cold start can beat Tauri's injection of
-		// `window.__TAURI_INTERNALS__` — and a bare `listen()` then rejects reaching
+		// `window.__TAURI_INTERNALS__`, and a bare `listen()` then rejects reaching
 		// for `transformCallback`, which is the most frequent production signature
 		// (RUST-C, 66 events). The gate queues the subscribe until the bridge lands
 		// and degrades to a no-op unlisten when there is no bridge at all.
@@ -225,7 +225,7 @@ export function usePaletteOpenTriggers(
 		let disposed = false;
 		const unlisteners: UnlistenFn[] = [];
 		const track = (unlisten: UnlistenFn) => {
-			// Unmounted while the subscribe was still in flight — drop it immediately
+			// Unmounted while the subscribe was still in flight, drop it immediately
 			// rather than leaking a listener with no owner.
 			if (disposed) {
 				unlisten();

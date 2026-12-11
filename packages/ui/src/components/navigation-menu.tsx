@@ -78,7 +78,6 @@ function NavigationMenuTrigger({
 				aria-hidden="true"
 				className="relative top-px ms-1 size-3 transition duration-300 group-data-open/navigation-menu-trigger:rotate-180 group-data-popup-open/navigation-menu-trigger:rotate-180"
 				icon={ArrowDown01Icon}
-				strokeWidth={2}
 			/>
 		</NavigationMenuPrimitive.Trigger>
 	);
@@ -167,7 +166,7 @@ function NavigationMenuIndicator({
 			data-slot="navigation-menu-indicator"
 			{...props}
 		>
-			<div className="relative top-[60%] h-2 w-2 rotate-45 rounded-tl-sm bg-border" />
+			<div className="relative top-[60%] h-2 w-2 rotate-45 rounded-tl-sm bg-track" />
 		</NavigationMenuPrimitive.Icon>
 	);
 }

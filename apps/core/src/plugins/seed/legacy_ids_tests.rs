@@ -4,7 +4,7 @@ use super::*;
 /// Each step is gated on its OWN version, so bumping the schema for a later step
 /// must NOT drag the v1 grant backfill along for a store that already ran it:
 /// re-running it would re-grant the host-api grant to everyone who revoked it
-/// since — the same "a reconcile silently overrides the user" bug the version
+/// since, the same "a reconcile silently overrides the user" bug the version
 /// gate exists to prevent, invisible to the single-version revocation test above.
 #[tokio::test]
 async fn a_v1_store_gets_only_the_v2_step() {
@@ -47,7 +47,7 @@ async fn an_absent_record_is_left_absent() {
     assert!(store.get(MONITORS).await.unwrap().is_none());
 }
 
-/// **v3** — the upgrade case the seed change cannot reach on its own: every
+/// **v3**: the upgrade case the seed change cannot reach on its own: every
 /// existing install carries the disabled `@ryu/whiteboard` / `@ryu/canvas`
 /// record the old legacy seed wrote, and `seed_preinstalled` leaves existing records
 /// alone by design. Without this step the change ships as fresh-installs-only.
@@ -78,7 +78,7 @@ async fn v3_removes_the_never_enabled_legacy_seed_records() {
 
 /// The line v3 will not cross. `enabled` can only have come from a deliberate act
 /// (nothing ever seeded these two enabled), so removing the record would delete a
-/// working app out from under someone mid-use — the same "never override a later
+/// working app out from under someone mid-use, the same "never override a later
 /// user decision" rule v1 and v2 are built on.
 #[tokio::test]
 async fn v3_never_removes_an_enabled_record() {
@@ -162,8 +162,8 @@ async fn v5_removes_the_demoted_apps_even_though_the_seed_left_them_enabled() {
 }
 
 /// v5's licence to delete an enabled record must not leak onto v3's ids. The two
-/// steps disagree about what `enabled` MEANS — seeded, for the demoted five;
-/// deliberate, for whiteboard/canvas — and that is the entire reason
+/// steps disagree about what `enabled` MEANS, seeded, for the demoted five;
+/// deliberate, for whiteboard/canvas, and that is the entire reason
 /// [`DEMOTED_FROM_PREINSTALLED_V5`] is a frozen literal instead of a reference to
 /// the legacy disabled-seed list. Wiring v5 to the live list would turn this red.
 #[tokio::test]
@@ -195,7 +195,7 @@ async fn v5_leaves_the_v3_ids_alone() {
 
 /// Run-once, from the version gate alone: a user who re-installs Teams the day
 /// after upgrading keeps it through every later boot. Without this the change
-/// would be worse than the bug — an app the Store could install but never keep.
+/// would be worse than the bug, an app the Store could install but never keep.
 #[tokio::test]
 async fn v5_does_not_re_run_and_uninstall_a_later_install() {
     let manifests = crate::plugin_manifest::PluginManifestLoader::load_builtins();
@@ -219,7 +219,7 @@ async fn v5_does_not_re_run_and_uninstall_a_later_install() {
 
 /// The fresh-install half, which is what a node reset actually exercises: seeding
 /// an empty store must write NO record for any of the five. A pass here plus
-/// `v5_removes_…` above is the full claim — "wipe your state and they are gone",
+/// `v5_removes_…` above is the full claim, "wipe your state and they are gone",
 /// for new machines and upgraded ones alike.
 #[tokio::test]
 async fn a_fresh_seed_writes_no_record_for_the_demoted_apps() {

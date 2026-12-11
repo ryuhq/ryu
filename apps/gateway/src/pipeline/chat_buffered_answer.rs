@@ -176,7 +176,7 @@ pub(super) async fn finish_buffered_answer(
         error
     })?;
 
-    // 9b. Unified-evaluator inline guardrails — OUTPUT target (P3).
+    // 9b. Unified-evaluator inline guardrails, OUTPUT target (P3).
     // Runs the resolved per-agent policy's enabled output evaluators
     // (pii_leakage regex, toxicity/bias LLM-judge) over the response,
     // reusing the firewall block/sanitize machinery. No-op when no

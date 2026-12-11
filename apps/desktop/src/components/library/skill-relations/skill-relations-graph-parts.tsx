@@ -52,14 +52,12 @@ export function iconFor(kind: SkillRelationNode["kind"]) {
 
 export function relationNodeClass(node: SkillRelationNode): string {
 	if (node.kind === "agent") {
-		return "border-primary/40 bg-primary/10";
+		return "bg-primary/15";
 	}
 	if (node.kind === "tool") {
-		return "border-border bg-muted/60";
+		return "bg-foreground/8";
 	}
-	return node.enabled
-		? "border-chart-2/50 bg-chart-2/10"
-		: "border-border bg-muted opacity-75";
+	return node.enabled ? "bg-chart-2/15" : "bg-foreground/8 opacity-75";
 }
 
 export function nodeSize(node: SkillRelationNode): number {
@@ -85,7 +83,7 @@ export function RelationNode({ data, selected }: NodeProps<FlowRelationNode>) {
 	return (
 		<div
 			aria-label={skillRelationNodeLabel(data.kind, data.label, tl)}
-			className={`relative flex shrink-0 flex-col items-center justify-center rounded-full border px-2 py-2 text-center transition-[opacity,filter] ${relationNodeClass(data)} ${data.dimmed ? "opacity-20 grayscale" : ""} ${selected ? "ring-2 ring-ring ring-offset-2 ring-offset-background" : ""}`}
+			className={`relative flex shrink-0 flex-col items-center justify-center rounded-full px-2 py-2 text-center transition-[opacity,filter] ${relationNodeClass(data)} ${data.dimmed ? "opacity-20 grayscale" : ""} ${selected ? "ring-2 ring-ring ring-offset-2 ring-offset-background" : ""}`}
 			data-skill-relation-size=""
 			data-testid={`skill-relation-node-${data.kind}`}
 			onKeyDown={(event) => {

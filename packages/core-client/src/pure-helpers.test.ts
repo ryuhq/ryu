@@ -5,7 +5,7 @@ import { createFetchFixture } from "./test-support/http-fixture.ts";
 // core-client domain modules: version bumping, engine classification, download
 // lifecycle predicates, mesh-status normalization, ACP option flattening,
 // dependency-error rendering, gateway-key generation, and the chat/voice URL +
-// header builders. No network — every function here is side-effect-free.
+// header builders. No network, every function here is side-effect-free.
 
 import { describe, expect, test } from "bun:test";
 import { type AcpConfigOption, flattenConfigOptions } from "./acp.ts";

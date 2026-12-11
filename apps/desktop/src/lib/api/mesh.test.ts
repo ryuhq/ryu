@@ -1,6 +1,6 @@
 // apps/desktop/src/lib/api/mesh.test.ts
 //
-// Unit tests for the wire-facing helpers in `mesh.ts` — the ingress-kind label
+// Unit tests for the wire-facing helpers in `mesh.ts`, the ingress-kind label
 // map, the BYO ("own-relay") predicate, and the mesh `enabled` default that
 // every mesh-dependent settings surface gates on.
 //

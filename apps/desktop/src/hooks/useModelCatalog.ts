@@ -194,7 +194,7 @@ export function useModelCatalog(initialQuery = ""): UseModelCatalogResult {
 	const [selectedFormat, setSelectedFormat] = useState<ModelFormat>("gguf");
 
 	// Installed (local) models carry no Hugging Face task metadata, so a category
-	// filter can't apply offline — ignore it in the installed-only view.
+	// filter can't apply offline, ignore it in the installed-only view.
 	const task = installedOnly ? "" : MODEL_CATEGORY_TASK[category];
 
 	const listQuery = useInfiniteQuery(
@@ -209,7 +209,7 @@ export function useModelCatalog(initialQuery = ""): UseModelCatalogResult {
 					org,
 				}),
 				// Keep the previous list on screen while the next one loads (no flash on
-				// filter/sort changes) — pure-cache navigation feel.
+				// filter/sort changes), pure-cache navigation feel.
 				placeholderData: keepPreviousData,
 			}),
 			[target, debouncedQuery, sort, format, installedOnly, task, org]
@@ -422,7 +422,7 @@ export function useModelCatalog(initialQuery = ""): UseModelCatalogResult {
 		selectedId,
 		select,
 		detail: detailQuery.data ?? null,
-		// isLoading is true only when there's no cached data yet — revisiting a
+		// isLoading is true only when there's no cached data yet, revisiting a
 		// previously-opened model resolves from cache with no spinner.
 		detailLoading: detailQuery.isLoading && selectedId !== null,
 		detailError:

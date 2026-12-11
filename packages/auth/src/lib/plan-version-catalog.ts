@@ -37,7 +37,7 @@ export const PLAN_MONTHLY_PRICE_MICRO_USD = {
 } satisfies Record<PlanId, number>;
 
 /* -------------------------------------------------------------------------- *
- * PLAN VERSIONS — what a subscriber bought, not what we sell today.
+ * PLAN VERSIONS, what a subscriber bought, not what we sell today.
  * -------------------------------------------------------------------------- */
 
 /** One historical (price, pool) pairing for a plan. Append-only. */
@@ -97,7 +97,7 @@ export type ContractPromise = "pinned" | "notice_may_change";
  * The POOL was not grandfathered at all. `resolveEntitlement` read
  * `plan.monthlyCreditPoolMicroUsd` off the live catalog on every call, keyed
  * only by product id, so the moment the pool was raised for new buyers it rose
- * for EVERY existing subscriber — including the ones still paying the old, lower
+ * for EVERY existing subscriber, including the ones still paying the old, lower
  * price. That is the exact inverse of grandfathering, and it is a loss, not a
  * trimmed margin: a $39 Pro subscriber handed a $25 pool clears $4.54/mo and
  * **−$15.61 on the annual plan**.
@@ -107,12 +107,12 @@ export type ContractPromise = "pinned" | "notice_may_change";
  * row. Raising the pool in v2 then cannot reach a v1 subscriber.
  *
  * NOTHING IS BEING MIGRATED HERE. Production had zero subscriptions of any
- * status when this shipped, so v1 is not a legacy population to protect — it is
+ * status when this shipped, so v1 is not a legacy population to protect, it is
  * the cohort we START accumulating today, and every one of them is stamped at
  * checkout. The machinery is inert until v2 exists; that is the point of adding
  * it before the price rise rather than during it.
  *
- * APPEND ONLY. Never edit a shipped row — someone is still being billed against
+ * APPEND ONLY. Never edit a shipped row, someone is still being billed against
  * it, and rewriting history is how a grandfathered customer silently starts
  * losing money. To change pricing, push a new row that OWNS its Polar products
  * (`bindings`), point {@link CURRENT_PLAN_ROWS} at it, and declare every

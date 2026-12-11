@@ -173,7 +173,7 @@ pub(in crate::server) async fn mcp_event_authorization_expiry(
     }
 }
 
-/// `POST /mcp` — no agent named.
+/// `POST /mcp`: no agent named.
 ///
 /// Registered only so a client configured with the bare base URL gets an
 /// actionable 400 instead of a bare 404 from the router (matchit will not match
@@ -189,7 +189,7 @@ pub(in crate::server) async fn mcp_http_no_agent(
     mcp_http_inner(state, auth_token, resolved, String::new(), headers, body).await
 }
 
-/// `POST /mcp/:agent_id` — MCP over stateless JSON-RPC, scoped to one agent.
+/// `POST /mcp/:agent_id`: MCP over stateless JSON-RPC, scoped to one agent.
 #[utoipa::path(
     post,
     path = "/mcp/{agent_id}",

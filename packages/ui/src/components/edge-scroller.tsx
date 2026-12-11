@@ -14,14 +14,14 @@
 //     one-line strip that never overflows vertically still reserved (and, on a
 //     fractional layout height, PAINTED) a vertical bar. Every scroller here is
 //     `overflow-y-hidden` explicitly.
-//  2. `scrollbar-none` is not a utility in this codebase — only `scrollbar-hide`
+//  2. `scrollbar-none` is not a utility in this codebase, only `scrollbar-hide`
 //     is, and it is defined in `apps/desktop/src/index.css`, i.e. in ONE app's
 //     stylesheet. A shared package cannot rely on it: the class silently no-ops
 //     wherever that stylesheet is absent (the web store, the e2e harness). The
 //     hiding is arbitrary-property CSS on the element itself, so it cannot rot.
 //
 // The affordance is a chevron per overflowing edge, revealed on hover: no border,
-// no plate, no chrome at rest — just the glyph, over the same edge fade the strip
+// no plate, no chrome at rest, just the glyph, over the same edge fade the strip
 // already dissolved into. A visible scrollbar under a row of pills is the thing
 // being replaced, not decorated.
 
@@ -74,7 +74,7 @@ export interface HorizontalOverflowState {
  *
  * Measured in JS rather than with a scroll-driven CSS animation because this
  * component is consumed by more than one app (desktop shell, web marketplace, e2e
- * harness) and each builds its own stylesheet — a `@utility` defined in one is
+ * harness) and each builds its own stylesheet, a `@utility` defined in one is
  * dead everywhere else.
  */
 export function useHorizontalOverflowState(
@@ -184,7 +184,7 @@ function edgeStateName(start: boolean, end: boolean) {
 	return "none";
 }
 
-/** One edge chevron. Bare glyph — no border, no background plate. */
+/** One edge chevron. Bare glyph, no border, no background plate. */
 function EdgeChevron({
 	side,
 	onPress,
@@ -292,7 +292,7 @@ export function EdgeScroller({
 }
 
 /**
- * The chevrons WITHOUT the scroller — for a strip that already owns its own
+ * The chevrons WITHOUT the scroller, for a strip that already owns its own
  * scroll box and cannot give it up.
  *
  * The window tab bar is the case: its scroller carries a `pb-8` overflow trick

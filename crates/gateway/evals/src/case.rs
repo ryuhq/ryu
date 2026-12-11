@@ -23,7 +23,7 @@ pub struct EvaluatorScore {
     /// Human-readable explanation (match text, judge verdict, or why it was skipped).
     pub detail: String,
     /// Honesty flag: `true` only when a real score was computed. `false` for
-    /// evaluators that can't run offline yet (Code — P4), lack the data a text
+    /// evaluators that can't run offline yet (Code, P4), lack the data a text
     /// dataset provides (Image/Audio), or resolve to an unknown/inline-only id.
     pub executed: bool,
 }

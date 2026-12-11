@@ -18,7 +18,7 @@ import { SubscriptionAgreement } from "./subscription-agreement.tsx";
  * (Max and Teams). Collapsed by default; expands to reveal the Ryu Cloud
  * hosting ladder. The BASE node ships free with the plan (shown as "Included",
  * never a checkout); the 2X/3X performance tiers are paid add-ons priced on top
- * of the plan, each with its own checkout (separate monthly billing — the merge
+ * of the plan, each with its own checkout (separate monthly billing, the merge
  * is purely visual). Renders nothing when no tiers are supplied. `planLabel`
  * names the host plan in the copy.
  */

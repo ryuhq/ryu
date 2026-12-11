@@ -81,7 +81,7 @@ export interface PostReviewResult {
 
 /**
  * Create or update the caller's review (upsert). AUTH required. For paid items
- * only verified purchasers may review — the server returns 403 with
+ * only verified purchasers may review, the server returns 403 with
  * `requiresPurchase`, which we surface as a {@link MarketplaceError} of kind
  * "purchase" so the UI can render the verified-purchaser message. Free items are
  * open to any signed-in user.
@@ -99,7 +99,7 @@ export async function postReview(input: {
 		body: JSON.stringify(input),
 	});
 	if (!resp.ok) {
-		// Reviews reuse 403 for "verified purchasers only" — a different meaning
+		// Reviews reuse 403 for "verified purchasers only", a different meaning
 		// than toError's payout 403, so classify it here before delegating.
 		if (resp.status === 403) {
 			let message: string | undefined;

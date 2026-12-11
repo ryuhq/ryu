@@ -106,7 +106,7 @@ export function InputBarTurnProgressStrip({
 	return (
 		<div
 			aria-live="polite"
-			className="type-detail mb-2 flex flex-wrap items-center justify-center gap-1.5"
+			className="text-detail mb-2 flex flex-wrap items-center justify-center gap-1.5"
 		>
 			{turnProgress?.todos ? (
 				<Popover>

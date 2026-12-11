@@ -54,8 +54,8 @@ pub(super) enum GateVerdict {
     Run,
     /// Conditions were declared, none matched, and no stateful check applies: skip.
     Skip,
-    /// Nothing matched yet but a condition needs a read — the plugin's KV state
-    /// or the preferences behind a reply cadence — so the caller decides.
+    /// Nothing matched yet but a condition needs a read (the plugin's KV state
+    /// or the preferences behind a reply cadence), so the caller decides.
     CheckStateful,
 }
 
@@ -196,7 +196,7 @@ pub(super) fn leading_integer(value: &str) -> Option<i64> {
 
 /// A minimal glob for tool-name gates: supports a single leading and/or trailing
 /// `*`. `"*"` matches everything, `"bash*"` a prefix, `"*write"` a suffix,
-/// `"*edit*"` a substring, anything else an exact match. Deliberately tiny — this
+/// `"*edit*"` a substring, anything else an exact match. Deliberately tiny: this
 /// is a spawn-avoidance gate, not a full matcher.
 pub(super) fn glob_match(pattern: &str, name: &str) -> bool {
     match (pattern.strip_prefix('*'), pattern.strip_suffix('*')) {

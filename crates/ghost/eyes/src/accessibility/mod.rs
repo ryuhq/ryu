@@ -1,4 +1,4 @@
-// Accessibility tree primitives — copied from apps/shadow/src/capture/accessibility.rs
+// Accessibility tree primitives: copied from apps/shadow/src/capture/accessibility.rs
 // with shadow_core dependency removed.
 //! Cross-platform accessibility tree: shared types, pure resolution/verification
 //! helpers, and the per-OS backends (`uia` on Windows, `macos`, `linux`).

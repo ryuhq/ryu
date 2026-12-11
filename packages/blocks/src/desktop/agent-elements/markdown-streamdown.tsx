@@ -56,7 +56,7 @@ export function StreamdownMarkdown({
 	// Code blocks obey the same "Tool detail" level as tool calls: at anything
 	// below Detailed a long block is capped and scrolls in place. The switch is a
 	// data attribute rather than a prop on the code plugin because the fenced
-	// block is rendered by `@streamdown/code`, not by a component we own — the
+	// block is rendered by `@streamdown/code`, not by a component we own, the
 	// cap lands in CSS against its stable `data-streamdown` parts (agent-ui.css).
 	const { expandCodeBlocks, streamAnimation, animationsEnabled } =
 		useChatDisplayPrefs();

@@ -46,13 +46,28 @@ pub(in crate::server) async fn import_mcp_item(
             .titled(title_msg);
         }
     };
+    register_imported_mcp(state, &selection.id, &name, cfg).await
+}
+
+/// Register the entry `cfg` an import item `id` resolved to under `name`.
+/// This is the one way an imported MCP server reaches `~/.ryu/mcp.json`,
+/// whatever source it was read from.
+pub(in crate::server) async fn register_imported_mcp(
+    state: &ServerState,
+    id: &str,
+    name: &str,
+    cfg: crate::sidecar::mcp::McpServerConfig,
+) -> crate::import::ImportOutcome {
+    let title_msg =
+        crate::import::named_title(crate::i18n::messages::IMPORT_MCP_SERVER_TITLE_MESSAGE, name);
+    let title = crate::import::english(&title_msg);
     // Name + shape gates mirror `create_mcp_server` (no `__`, exactly-one of
     // command/url, SSRF screen on remote urls).
     let trimmed = name.trim();
     if trimmed.is_empty() || trimmed.contains("__") {
         return crate::import::ImportOutcome::failed_msg(
             crate::import::kind::MCP_SERVER,
-            &selection.id,
+            id,
             &title,
             crate::i18n::Message::new(
                 crate::i18n::messages::IMPORT_OUTCOME_INVALID_MCP_NAME_MESSAGE,
@@ -64,7 +79,7 @@ pub(in crate::server) async fn import_mcp_item(
     if cfg.url.is_some() == cfg.command.is_some() {
         return crate::import::ImportOutcome::failed_because(
             crate::import::kind::MCP_SERVER,
-            &selection.id,
+            id,
             &title,
             crate::i18n::messages::IMPORT_OUTCOME_MCP_TRANSPORT_MESSAGE,
         )
@@ -74,7 +89,7 @@ pub(in crate::server) async fn import_mcp_item(
         if let Err(e) = screen_agent_egress_url(url).await {
             return crate::import::ImportOutcome::failed_msg(
                 crate::import::kind::MCP_SERVER,
-                &selection.id,
+                id,
                 &title,
                 crate::i18n::Message::new(crate::i18n::messages::IMPORT_OUTCOME_UNSAFE_URL_MESSAGE)
                     .text("url", url.as_str())
@@ -83,29 +98,24 @@ pub(in crate::server) async fn import_mcp_item(
             .titled(title_msg);
         }
     }
-    match write_imported_mcp_entry(&name, cfg).await {
+    match write_imported_mcp_entry(name, cfg).await {
         Ok(()) => {
             state.mcp.reload();
-            crate::import::ImportOutcome::ok(crate::import::kind::MCP_SERVER, &selection.id, &title)
+            crate::import::ImportOutcome::ok(crate::import::kind::MCP_SERVER, id, &title)
         }
-        Err((StatusCode::CONFLICT, _)) => crate::import::ImportOutcome::already(
-            crate::import::kind::MCP_SERVER,
-            &selection.id,
-            &title,
-        ),
-        Err((_, msg)) => crate::import::ImportOutcome::failed(
-            crate::import::kind::MCP_SERVER,
-            &selection.id,
-            &title,
-            &msg,
-        )
-        .titled(title_msg),
+        Err((StatusCode::CONFLICT, _)) => {
+            crate::import::ImportOutcome::already(crate::import::kind::MCP_SERVER, id, &title)
+        }
+        Err((_, msg)) => {
+            crate::import::ImportOutcome::failed(crate::import::kind::MCP_SERVER, id, &title, &msg)
+                .titled(title_msg)
+        }
     }
 }
 
 /// Validate + hydrate + persist a plugin manifest found in the scanned folder,
 /// through the same sink as URL/bundle installs (installed **disabled** by
-/// design — grants must be reviewed before enable, mirroring the "finish setup
+/// design, grants must be reviewed before enable, mirroring the "finish setup
 /// after importing" card).
 pub(in crate::server) async fn import_plugin_item(
     state: &ServerState,

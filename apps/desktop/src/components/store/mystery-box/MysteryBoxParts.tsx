@@ -26,7 +26,7 @@ export const MysteryBoxScene = lazy(
 	() => import("@ryu/ui/components/mystery-box/mystery-box-scene.tsx")
 );
 
-/** Ribbon color of a closed box — neutral, so the tier is a surprise. */
+/** Ribbon color of a closed box, neutral, so the tier is a surprise. */
 export const CLOSED_ACCENT = "#d4d4d8";
 /** How long after the lid pops the card starts flying out. */
 export const REVEAL_DELAY_MS = 180;
@@ -73,7 +73,7 @@ export function FlatBox({
 						: { rotate: 0, scale: 1 }
 				}
 				aria-label="Open the mystery box"
-				className="flex size-36 items-center justify-center rounded-3xl bg-background font-semibold text-6xl"
+				className="flex size-36 items-center justify-center rounded-3xl bg-background font-medium text-6xl"
 				disabled={opening}
 				onClick={onActivate}
 				style={{ color: accent }}

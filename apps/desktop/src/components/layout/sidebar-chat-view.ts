@@ -1,9 +1,9 @@
 // Per-section chat view options: how a chat section groups and filters its rows.
 //
 // Every chat section (Pinned, Chats, Projects, Archived) keeps its own view, saved
-// next to the per-section sort and page size. This module is the pure half — the
+// next to the per-section sort and page size. This module is the pure half, the
 // vocabulary, the saved-state boundary, and the rules that classify, filter and
-// group conversations — so it can be tested without mounting the sidebar.
+// group conversations, so it can be tested without mounting the sidebar.
 
 import { z } from "zod";
 import { conversationRunStatusMeta } from "@/src/lib/conversation-run-status.ts";
@@ -175,7 +175,7 @@ export function chatEnvironmentOf(conversation: Conversation): ChatEnvironment {
 	return conversation.folderPath ? "workspace" : "chat";
 }
 
-/** The agent that last took the thread — the one its row leads with. */
+/** The agent that last took the thread, the one its row leads with. */
 export function latestChatAgentId(conversation: Conversation): string | null {
 	const participants = conversation.participants ?? [];
 	if (participants.length > 1) {

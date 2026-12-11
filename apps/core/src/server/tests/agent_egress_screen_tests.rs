@@ -48,7 +48,7 @@ fn allowlist_parsing_is_case_and_whitespace_insensitive() {
 /// This variable is shared with `tool_exec`, where the URL being screened comes
 /// from a model-supplied tool argument. So the developer who allowlists their
 /// local MCP server must not thereby hand every model-chosen URL the whole
-/// loopback interface — Core's own admin port included. Host-only entries stay
+/// loopback interface, Core's own admin port included. Host-only entries stay
 /// wide on purpose (they are the pre-existing format); the narrow form is the
 /// one the refusal message recommends.
 #[test]
@@ -84,7 +84,7 @@ fn allowlist_entry_with_a_port_does_not_grant_other_ports() {
 }
 
 /// The port-scoped entry has to work through the REAL screen, not just the
-/// parser — which means the port must be computed before the allowlist check.
+/// parser, which means the port must be computed before the allowlist check.
 /// If that ordering ever inverts, this fails while the pure test above passes.
 #[tokio::test]
 async fn the_screen_honours_a_port_scoped_allowlist_entry() {
@@ -134,7 +134,7 @@ async fn the_screen_honours_a_port_scoped_allowlist_entry() {
     );
 }
 
-/// A credential in the URL must never reach an error string — the `headers`
+/// A credential in the URL must never reach an error string, the `headers`
 /// map is deliberately never logged, and leaking the same secret through the
 /// URL instead would make that care pointless.
 #[test]
@@ -163,7 +163,7 @@ fn guarded_post_error_redacts_url_credentials() {
         crate::server::redact_url_for_display("http://127.0.0.1:3000/mcp"),
         "http://127.0.0.1:3000/mcp"
     );
-    // Unparseable input is redacted too — that is exactly when the caller
+    // Unparseable input is redacted too, that is exactly when the caller
     // cannot reason about what the string holds.
     assert!(!crate::server::redact_url_for_display("user:pw@ho st/x?k=v").contains("pw"));
 }
@@ -333,7 +333,7 @@ async fn pinned_fetch_reaches_exact_screened_address() {
 /// fetcher pins to exactly those. A caller that instead re-resolves pins to
 /// addresses nobody checked; a caller that additionally swallows a failed
 /// re-resolve as "must have been exempt" is fail-open, and an attacker who
-/// controls DNS walks straight through it — public answer passes the screen,
+/// controls DNS walks straight through it, public answer passes the screen,
 /// private answer fails the pin, request proceeds unpinned.
 #[tokio::test]
 async fn a_screened_host_yields_the_addresses_to_pin_to() {

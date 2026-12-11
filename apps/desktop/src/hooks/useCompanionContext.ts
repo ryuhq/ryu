@@ -3,7 +3,7 @@
 // Polls Shadow :3030 for the current screen context and latest proactive
 // suggestion. The hook is designed to be called on companion-overlay open so
 // the pill always shows fresh data. Polling is driven by a caller-controlled
-// `enabled` flag — when false (overlay hidden) no requests are made.
+// `enabled` flag, when false (overlay hidden) no requests are made.
 //
 // When Shadow is unreachable both fields resolve to null and `unavailable` is
 // set to true so the pill can render a graceful degraded state.

@@ -59,7 +59,7 @@ export const PLANNING_LABELS = {
  * with neither is still "Thinking".
  *
  * Deliberately not keyed on a tool part's `state`: a completed call followed by
- * nothing else still reads as work in progress, since the turn has not settled —
+ * nothing else still reads as work in progress, since the turn has not settled,
  * the row only exists while `isStreaming`.
  */
 export function getPlanningActivity(
@@ -138,7 +138,7 @@ export interface AssistantTurn {
 }
 
 /**
- * Module-level so the "nothing is hidden" branch hands back a stable identity —
+ * Module-level so the "nothing is hidden" branch hands back a stable identity,
  * a fresh empty Set would change the memo's result on every render and defeat
  * it.
  */

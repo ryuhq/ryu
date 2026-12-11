@@ -30,7 +30,7 @@ export interface SearchGroupRichProps {
 	/**
 	 * Human-readable result text, used when the tool returns prose/markdown
 	 * rather than a structured list (the common ACP WebSearch case). Shown in the
-	 * panel body and — when there are no titled `results` — keeps the row from
+	 * panel body and (when there are no titled `results`) keeps the row from
 	 * falsely claiming "0 results".
 	 */
 	bodyText?: string;
@@ -162,7 +162,7 @@ const WWW_PREFIX_RE = /^www\./;
 /**
  * Unwrap the payload shapes WebSearch actually arrives in: Core's
  * `{ status, output }` envelope, ACP content-block arrays (`[{type,text}]`),
- * and plain strings — flattening them all to human-readable text.
+ * and plain strings, flattening them all to human-readable text.
  */
 function toOutputText(value: NativeSdkValue): string {
 	if (value == null) {

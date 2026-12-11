@@ -1,6 +1,6 @@
 // apps/desktop/src/components/store/InstalledSection.tsx
 //
-// The Store's "Installed" section — the single "what I already have" surface,
+// The Store's "Installed" section, the single "what I already have" surface,
 // merging the former Apps page (launch + sidecar running-state + install/enable)
 // and Extensions page (enable/disable toggle, plain-English permission grants,
 // bundled runnable kinds, and the live extension-host demo).
@@ -126,7 +126,7 @@ export default function InstalledSection() {
 	const standaloneEnabled = (app: AppInfo): boolean =>
 		app.builtIn && app.sidecarName ? sidecarRunning(app) === true : app.enabled;
 
-	// The Installed tab shows only what is actually installed — a built-in counts
+	// The Installed tab shows only what is actually installed, a built-in counts
 	// once its sidecar reports a running-state, everything else once its record is
 	// installed. Not-installed items belong in their catalog tab, not here.
 	const isAppInstalled = (app: AppInfo): boolean =>
@@ -143,7 +143,7 @@ export default function InstalledSection() {
 
 	const hasInstalled = groupedApps.length > 0;
 
-	// The lifecycle control on each row — the same 3-dot menu the catalog tabs use.
+	// The lifecycle control on each row, the same 3-dot menu the catalog tabs use.
 	// Built-ins map Enable/Disable to sidecar start/stop and offer no uninstall;
 	// regular apps get Enable/Disable + Uninstall.
 	const renderAppAction = (app: AppInfo) => {
@@ -171,7 +171,7 @@ export default function InstalledSection() {
 			},
 		};
 		// Where this row's own settings live, or null when it declares none. Passed
-		// to every branch below — including the mandatory one, whose lifecycle verbs
+		// to every branch below, including the mandatory one, whose lifecycle verbs
 		// are all refused but whose settings are still perfectly reachable.
 		const openSettings = settingsOpener(app.id) ?? undefined;
 		// Required for Core: no lifecycle menu, because every verb in it (disable,
@@ -246,7 +246,7 @@ export default function InstalledSection() {
 		);
 	};
 
-	/** The card's right-click rows — the same three branches `renderAppAction`
+	/** The card's right-click rows, the same three branches `renderAppAction`
 	 *  takes. This surface lists ONLY installed apps, so before this the gesture
 	 *  did nothing anywhere on the page. */
 	const appContextMenu = (app: AppInfo) => {

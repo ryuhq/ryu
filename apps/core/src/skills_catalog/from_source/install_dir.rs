@@ -225,7 +225,7 @@ fn is_always_on_key(line: &str) -> bool {
 /// True when a source string is a direct `SKILL.md` document rather than a repo.
 ///
 /// Matched on the path only, so a `?token=…` query or `#fragment` does not defeat
-/// it. Deliberately narrow — it must be the `SKILL.md` filename itself, not any
+/// it. Deliberately narrow, it must be the `SKILL.md` filename itself, not any
 /// `.md`, so a README URL still falls through to the repo forms.
 fn is_direct_skill_md_url(raw: &str) -> bool {
     let source = raw.trim();
@@ -288,7 +288,7 @@ fn repo_name_for_root_skill_md<'a>(host: &str, dirs: &[&'a str]) -> Option<&'a s
 /// memory, rather than a git repo to clone.
 ///
 /// Three of the registries in [`crate::catalog_source::skill_registries`] serve
-/// the markdown itself and never expose a fetchable source repo — ClawHub returns
+/// the markdown itself and never expose a fetchable source repo, ClawHub returns
 /// it as `skill.description`, browse.sh as `skillMd`, and a LobeHub agent is
 /// synthesized into one. Without this they would be browse-only.
 ///

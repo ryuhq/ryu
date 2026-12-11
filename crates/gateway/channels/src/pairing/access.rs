@@ -130,7 +130,7 @@ impl PairingStore {
         self.persist().await;
     }
 
-    /// Block a sender. Idempotent, and permanent until explicitly removed — a
+    /// Block a sender. Idempotent, and permanent until explicitly removed, a
     /// blocked sender never receives another pairing code.
     pub async fn block(&self, platform: &str, sender_id: &str) {
         {
@@ -170,7 +170,7 @@ pub struct AccessPolicy {
 }
 
 impl AccessPolicy {
-    /// Decide a **group** message with no store lookup — group rules are static.
+    /// Decide a **group** message with no store lookup, group rules are static.
     pub fn decide_group(&self, chat_id: &str) -> Decision {
         match self.group {
             GroupPolicy::Disabled => Decision::Deny,
@@ -226,7 +226,7 @@ impl AccessPolicy {
     }
 }
 
-/// `"<platform>:<sender_id>"` — the store's key shape.
+/// `"<platform>:<sender_id>"`: the store's key shape.
 pub(super) fn entry_key(platform: &str, sender_id: &str) -> String {
     format!("{platform}:{sender_id}")
 }

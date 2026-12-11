@@ -68,7 +68,7 @@ fn planned_install_bytes_counts_the_projector_and_whole_snapshots() {
         planned_install_bytes(&vision, "model-Q4_K_M.gguf", ModelFormat::Gguf),
         Some(4500)
     );
-    // An unlisted file, or one without a size, is unknown — never a refusal.
+    // An unlisted file, or one without a size, is unknown, never a refusal.
     assert_eq!(
         planned_install_bytes(&vision, "other.gguf", ModelFormat::Gguf),
         None

@@ -259,7 +259,7 @@ impl FirewallRegistry {
     }
 
     /// Clone the active backend out under a brief read lock (recovering from a
-    /// poisoned lock), then run `f` against it — the arc holds no lock, matching
+    /// poisoned lock), then run `f` against it, the arc holds no lock, matching
     /// the old `with_firewall` closure semantics.
     pub fn with_active<F, T>(&self, f: F) -> T
     where

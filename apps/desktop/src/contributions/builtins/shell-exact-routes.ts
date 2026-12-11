@@ -21,6 +21,7 @@ import {
 	KnowledgeGraphPage,
 	PaneChooserPage,
 	ReviewPage,
+	RoutinesPage,
 	SettingsPage,
 	SharePage,
 	VaultPage,
@@ -52,6 +53,8 @@ export function registerShellExactRoutes(exact: ExactRouteRegistrar): void {
 		)
 	);
 	exact("/compute", () => createElement(ComputePage), ComputePage.preload);
+	// Every agent's routines, their calendar and their runs on one page.
+	exact("/routines", () => createElement(RoutinesPage), RoutinesPage.preload);
 	exact("/share", () => createElement(SharePage), SharePage.preload);
 	exact(
 		"/identities/new",
@@ -98,8 +101,8 @@ export function registerShellExactRoutes(exact: ExactRouteRegistrar): void {
 		() => createElement(WorkflowsPage, { initialWorkflowId: null }),
 		WorkflowsPage.preload
 	);
-	// `/approvals` itself needs no entry — the catch-all derives it from the app's
-	// companion id — but `/inbox` is the historic alias of the same surface, and no
+	// `/approvals` itself needs no entry, the catch-all derives it from the app's
+	// companion id, but `/inbox` is the historic alias of the same surface, and no
 	// convention can get there from "approvals".
 	exact("/inbox", () => companionAlias(APPROVALS_ALIAS));
 	exact(

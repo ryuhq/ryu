@@ -3,7 +3,7 @@
 use crate::sidecar::mcp::*;
 
 impl McpRegistry {
-    /// The ENABLED plugin manifests — the candidate set every capability binding is
+    /// The ENABLED plugin manifests, the candidate set every capability binding is
     /// resolved over. Enabled rather than merely installed because that is the set
     /// the binding registry's invariants (deterministic pick, disable safety) are
     /// stated over, and the set the broker actually sees at call time.

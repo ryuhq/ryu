@@ -1,5 +1,5 @@
-// Real-browser proof for the four workspace interfaces — Channels, Feed,
-// World 2D and World 3D — mounted by `e2e/harness/interfaces-story.{html,tsx}`
+// Real-browser proof for the four workspace interfaces, Channels, Feed,
+// World 2D and World 3D, mounted by `e2e/harness/interfaces-story.{html,tsx}`
 // from the REAL renderers in `packages/blocks/src/desktop/interfaces/`.
 //
 // The story is the host: it feeds one fixture snapshot (six agents, the
@@ -10,18 +10,18 @@
 // acted through the port instead of a side channel.
 //
 // Contract asserted per interface:
-//   • Channels — teams/projects are #channels, every agent has a DM, running
+//   • Channels: teams/projects are #channels, every agent has a DM, running
 //     work is marked, picking a thread opens the host view in the thread pane
 //     via the port, and switching channel closes it (as Slack does);
-//   • Feed — every thread is a post (pinned first), the Needs you tab, the
+//   • Feed, every thread is a post (pinned first), the Needs you tab, the
 //     Working view and search narrow the timeline, and opening a post shows
 //     the host view as replies;
-//   • World 2D — every agent stands on the map as a "Talk to" target; walking
+//   • World 2D, every agent stands on the map as a "Talk to" target; walking
 //     up to one with the arrow keys and pressing E opens that agent's
 //     dialogue box, M toggles the village map and the hotbar's map slot opens
 //     it, a hotbar slot visits an agent, and its reply box starts a thread
 //     through the port;
-//   • World 3D — the react-three-fiber canvas renders under headless WebGL
+//   • World 3D, the react-three-fiber canvas renders under headless WebGL
 //     (SwiftShader) with the same agents and the same walk-and-talk controls,
 //     and the dialogue's "New conversation" composer starts a thread through
 //     the port.

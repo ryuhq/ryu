@@ -57,6 +57,8 @@
   "Form unpublished. Its public link no longer accepts responses.": "Форма снята с публикации. Публичная ссылка больше не принимает ответы.",
   "Forms": "Формы",
   "Forms could not connect": "Не удалось подключиться к сервису «Формы»",
+  "Forms could not finish that request. Try again.": "Сервису «Формы» не удалось выполнить этот запрос. Повторите попытку.",
+  "Forms isn't running right now. Try again in a moment.": "Сервис «Формы» сейчас не запущен. Повторите попытку чуть позже.",
   "Helper text": "Подсказка",
   "Insert a question": "Вставить вопрос",
   "Insert anything": "Вставить что угодно",

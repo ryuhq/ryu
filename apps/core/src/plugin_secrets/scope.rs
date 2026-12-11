@@ -17,7 +17,7 @@ use super::kv;
 /// ships a field that only fails once a user presses Save.
 ///
 /// The `env:` fallback looks this name up verbatim, so anything that could not be
-/// an env var could never be read back — storing it would be a silent no-op the
+/// an env var could never be read back, storing it would be a silent no-op the
 /// user reads as "saved". The same rule keeps the value safe as a URL path segment
 /// (no `/`, no `..`, no `%`).
 pub fn is_valid_secret_key(key: &str) -> bool {
@@ -326,7 +326,7 @@ pub fn is_valid_scope_id(value: &str) -> bool {
             .all(|ch| !ch.is_control() && !ch.is_whitespace())
 }
 
-/// One entry in the "which secrets are set" listing. Carries NO value — by
+/// One entry in the "which secrets are set" listing. Carries NO value, by
 /// construction, not by omission at the call site.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SecretKeyInfo {

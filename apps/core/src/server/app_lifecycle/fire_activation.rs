@@ -11,12 +11,12 @@ use crate::server::*;
 /// recorded in the process-global fired set (so a plugin enabled *after* the
 /// event still sees it via the snapshot), then every enabled plugin is run
 /// through [`crate::runnable::RunnableRegistry::register_active`] against the
-/// snapshot — eager plugins (empty `activation_events`) always activate, gated
+/// snapshot, eager plugins (empty `activation_events`) always activate, gated
 /// plugins activate only once one of their declared events has fired.
 ///
 /// Idempotent and safe to call repeatedly: the Core handlers swallow re-register
 /// (the Agent handler treats UNIQUE-constraint as success; Workflow `save` and
-/// Tool `register_app_tool` overwrite in place). Best-effort — a per-Runnable
+/// Tool `register_app_tool` overwrite in place). Best-effort, a per-Runnable
 /// failure is logged, never fatal.
 ///
 /// `onStartup` is fired from `main.rs` once `ServerState` exists; `onChat` /
@@ -48,7 +48,7 @@ pub(in crate::server) async fn fire_activation_event_from_parts(
     // The set of installed+enabled plugins; only these may activate. Each entry
     // carries the record's GATEWAY-APPROVED grants, because the `onStartup`
     // MCP-server re-register below is gated on them exactly as `activate_plugin`
-    // is — without the record in scope that boot path would be an ungated second
+    // is, without the record in scope that boot path would be an ungated second
     // door into the same process-spawning seam.
     let enabled_ids: std::collections::HashMap<String, Vec<String>> = match app_store.list().await {
         Ok(records) => records
@@ -110,7 +110,7 @@ pub(in crate::server) async fn fire_activation_event_from_parts(
         // `McpRegistry::load` starts from built-ins + `mcp.json` only, so without
         // this an enabled plugin's `mcp_servers` would never reappear after a
         // restart. Gated on `onStartup` because `register_server` rebuilds the whole
-        // server map + clears the tool/resource caches — running it on every
+        // server map + clears the tool/resource caches, running it on every
         // unrelated event firing (`onChat`/`onCommand:*`/`onRoute`/…) would wipe the
         // MCP tool cache and force stdio servers to re-spawn on the next list. The
         // enable-time registration lives in `activate_plugin`, not here.
@@ -139,7 +139,7 @@ pub(in crate::server) async fn fire_activation_event_from_parts(
             }
             // Re-register this plugin's contributed output styles, for the same
             // reason and on the same seam: the registry's plugin bag is in-memory
-            // only (deliberately — it must survive a disk `reload()`), so without
+            // only (deliberately, it must survive a disk `reload()`), so without
             // this an enabled plugin's styles would vanish from the picker after a
             // restart while the plugin still read as enabled. Idempotent; unlike the
             // MCP re-register above it needs no grant gate, because a style body is
@@ -157,12 +157,12 @@ pub(in crate::server) async fn fire_activation_event_from_parts(
 /// process-global atomic so the expensive part (`fire_activation_event` lists
 /// plugins, builds the runnable registry, and runs the register loop) happens
 /// only on the very first chat turn. Concurrent first requests all race the
-/// `swap`, and exactly one wins — the rest return immediately, so we never
+/// `swap`, and exactly one wins, the rest return immediately, so we never
 /// rebuild the registry per-request (let alone per-chunk).
 ///
 /// The winning firing is spawned, not awaited: the chat path must never block
 /// streaming to wake activation-gated plugins. A plugin gated on `onChat`
-/// therefore activates just after the first turn begins, not before it — an
+/// therefore activates just after the first turn begins, not before it, an
 /// intentional trade in favor of latency (the task's "never block streaming").
 ///
 /// Note: turns initiated off the HTTP entry (e.g. the voice loop calling
@@ -196,7 +196,7 @@ pub(in crate::server) fn manifest_policy_types(
 /// Factored out because two readers must agree on what "enabled" means: the
 /// desktop's `GET /api/plugins/contributions` and the channel bots'
 /// `GET /api/channels/commands`. If they drifted, a bot would publish a command
-/// menu entry for a plugin whose `pre_user_turn` hook is not registered — tapping
+/// menu entry for a plugin whose `pre_user_turn` hook is not registered, tapping
 /// it would send a literal `/proof` to the model and get a shrug back, which is
 /// worse than the command not existing.
 ///
@@ -223,7 +223,7 @@ pub(in crate::server) async fn enabled_plugin_records(
 /// keys this Core build has never heard of.
 ///
 /// `surface = None` means "no filter" (an absent/unknown `x-ryu-surface`), which
-/// is the case for every non-desktop reader — a channel bot is not one of the
+/// is the case for every non-desktop reader, a channel bot is not one of the
 /// declared surfaces, so it sees the unfiltered set rather than nothing.
 pub(in crate::server) fn collect_plugin_slash_commands(
     manifests: &[crate::plugin_manifest::PluginManifest],

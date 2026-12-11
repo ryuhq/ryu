@@ -7,7 +7,7 @@ import { type RefObject, useEffect, useState } from "react";
 /**
  * Marks a sidebar row whose conversation is unread. The "More unreads" pills
  * read it straight from the DOM, so any row kind (chat, agent thread, …) opts
- * in by spreading `sidebarUnreadRowAttributes` — no list plumbing needed, and
+ * in by spreading `sidebarUnreadRowAttributes`, no list plumbing needed, and
  * rows hidden by a collapsed section or the overflow popover simply don't count.
  */
 export const SIDEBAR_UNREAD_ROW_ATTRIBUTE = "data-sidebar-unread";
@@ -35,7 +35,7 @@ export interface OffscreenUnreads {
 
 /**
  * Classify unread rows against the scroll viewport. A row counts as offscreen
- * once its vertical center has left the viewport — a row half under the scroll
+ * once its vertical center has left the viewport, a row half under the scroll
  * fade still reads as "seen", one mostly clipped does not.
  */
 export function findOffscreenUnreads(

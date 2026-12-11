@@ -19,7 +19,7 @@ import { registerDomWithNativeNetworking } from "./unswept-a.test-support.ts";
 // Better Auth client, org SDK, billing-status hook and app-wide QueryClient talk
 // to a loopback control plane that keeps one durable session row, enforces the
 // bearer token and membership on `set-active`, and scopes every org route to
-// the session's active org — the server contract the picker relies on.
+// the session's active org, the server contract the picker relies on.
 setDefaultTimeout(20_000);
 const NativeResponse = globalThis.Response;
 const nativeFetch = globalThis.fetch;

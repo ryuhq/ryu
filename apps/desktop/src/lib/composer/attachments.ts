@@ -29,7 +29,7 @@ export type ComposerAttachment = AttachedImage & {
  * Deliberately generous rather than clever: a file the bound backend cannot read is
  * refused with a reason on the chip, which is strictly better than a picker that
  * silently hides it. The authoritative list comes from
- * `GET /api/documents/parse/capability` — see {@link resolveAcceptAttribute}.
+ * `GET /api/documents/parse/capability`, see {@link resolveAcceptAttribute}.
  */
 export const FALLBACK_ACCEPT =
 	"image/*,.pdf,.doc,.docx,.odt,.rtf,.ppt,.pptx,.xls,.xlsx,.csv,.tsv,.txt,.md,.markdown,.rst,.org,.html,.htm,.xml,.json,.yaml,.yml,.eml,.msg,.epub,.log";
@@ -40,7 +40,7 @@ export const FALLBACK_ACCEPT =
  * Mirrors Core's `document_parse::MAX_PARSE_BYTES` (= `MAX_UPLOAD_BYTES`, 32 MiB).
  * Checked here as well as there because the route's `DefaultBodyLimit` rejects an
  * oversized body at the *layer*, before the handler's `{ code: "too_large" }` JSON
- * can run — so without this the chip would read a bare `Request failed (413)` after
+ * can run, so without this the chip would read a bare `Request failed (413)` after
  * uploading 50 MiB to learn nothing. `GET .../capability` reports the authoritative
  * number as `max_input_bytes`; this constant is the answer before it is asked.
  */
@@ -61,7 +61,7 @@ const acceptCache = new Map<string, string>();
  * "Unable to ask" includes the answer arriving *empty of provider formats*, which is
  * the common cold-start case and the subtle one. Core deliberately does not wake a
  * lazy sidecar to answer the capability probe, so on a fresh session the bound
- * backend contributes nothing and Core replies with the builtin floor alone — a 200,
+ * backend contributes nothing and Core replies with the builtin floor alone, a 200,
  * `available: true`, and no `.pdf`. Trusting that as the picker's `accept` (and
  * caching it) would hide PDFs behind the "+" button for the rest of the session
  * while drag and paste still worked: the original bug, wearing the button.
@@ -136,7 +136,7 @@ function nextId(prefix: string): string {
  * Encode extracted markdown as a `data:` URL.
  *
  * Base64 over UTF-8 bytes, not `btoa(text)`: `btoa` throws on any character above
- * U+00FF, so a document containing an em dash — let alone Japanese — would fail to
+ * U+00FF, so a document containing an em dash (let alone Japanese) would fail to
  * attach. `encodeURIComponent`/`unescape` round-trips through UTF-8 correctly.
  */
 export function markdownToDataUrl(markdown: string): string {
@@ -322,13 +322,13 @@ function patch(
  * Stage `files` into a composer's attachment list.
  *
  * Images take the path they always took: a `data:` URL for the model turn plus a
- * best-effort persist into the Uploads space. Unchanged, deliberately — this change
+ * best-effort persist into the Uploads space. Unchanged, deliberately, this change
  * is about what happens to everything else.
  *
  * Everything else gets a chip IMMEDIATELY (`state: "processing"`) and is sent to
  * Core's `document.parse` facade. The chip is inserted before the parse starts so a
  * 90-second OCR is visibly happening rather than looking like the old silent drop,
- * and so the user can send their message meanwhile — the composer never waits on
+ * and so the user can send their message meanwhile, the composer never waits on
  * this promise.
  *
  * Nothing is ever discarded quietly. A format no backend can read ends as
@@ -367,7 +367,7 @@ function stageImage(target: ApiTarget, file: File, update: Update): void {
 		.catch((err) => {
 			// The Uploads persist is already best-effort inside `stageImageUpload`;
 			// reaching here means the local read itself failed. Without this arm the
-			// promise rejected unhandled and the image vanished with no chip — the
+			// promise rejected unhandled and the image vanished with no chip, the
 			// same silent drop this module exists to end, just on the image path.
 			update((prev) => [
 				...prev,

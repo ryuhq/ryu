@@ -80,7 +80,7 @@ fn apply_forwarded_identity(headers: &HeaderMap, ctx: &mut pipeline::RequestCont
 ///
 /// The firewall half is chat-only in v1, and that was checked rather than
 /// assumed. `run_multimodal`'s inbound scan goes through `state.with_firewall`
-/// (the process-global node-base scanner), not `state.resolved_scanner` — its one
+/// (the process-global node-base scanner), not `state.resolved_scanner`, its one
 /// `resolved_scanner` call is an Image-modality *logging* branch that enforces
 /// nothing. So the request overlay has no seam to land on here. That is a
 /// pre-existing gap, not one this channel introduced: the org and per-agent
@@ -90,7 +90,7 @@ fn apply_forwarded_identity(headers: &HeaderMap, ctx: &mut pipeline::RequestCont
 ///
 /// Also deliberately NOT in v1: the modality MAP itself. Per-modality pins
 /// already travel as `x-ryu-slot-<modality>-provider` / `-model`, which these
-/// handlers read alongside it — a second, differently-clamped way to say the
+/// handlers read alongside it, a second, differently-clamped way to say the
 /// same thing would be two precedence rules to keep in agreement.
 fn node_routing_prefs(
     state: &SharedState,
@@ -143,7 +143,7 @@ fn insert_output_headers(response: &mut Response, output: &pipeline::PipelineOut
     }
 }
 
-/// POST /v1/images/generations — image generation routed through the pipeline.
+/// POST /v1/images/generations: image generation routed through the pipeline.
 pub async fn image_generations(
     State(state): State<SharedState>,
     headers: HeaderMap,
@@ -168,7 +168,7 @@ pub async fn image_generations(
     Ok(response)
 }
 
-/// POST /v1/audio/speech — TTS routed through the pipeline.
+/// POST /v1/audio/speech: TTS routed through the pipeline.
 pub async fn audio_speech(
     State(state): State<SharedState>,
     headers: HeaderMap,
@@ -200,7 +200,7 @@ pub async fn audio_speech(
     Ok(response)
 }
 
-/// POST /v1/audio/transcriptions — STT routed through the pipeline.
+/// POST /v1/audio/transcriptions: STT routed through the pipeline.
 pub async fn audio_transcriptions(
     State(state): State<SharedState>,
     headers: HeaderMap,
@@ -286,7 +286,7 @@ async fn authenticate_media_poll(
     authenticate(state, AuthInputs::with_key(raw_key)).await
 }
 
-/// POST /v1/videos/generations — submit a video-generation job (job-based; cloud
+/// POST /v1/videos/generations: submit a video-generation job (job-based; cloud
 /// video runs for minutes). Returns 202 with `{ id, status }`; poll the id via
 /// `GET /v1/videos/generations/{id}`.
 pub async fn video_generations(
@@ -300,7 +300,7 @@ pub async fn video_generations(
     Ok((StatusCode::ACCEPTED, Json(output)).into_response())
 }
 
-/// GET /v1/videos/generations/{id} — poll a submitted video job. Returns the
+/// GET /v1/videos/generations/{id}: poll a submitted video job. Returns the
 /// job envelope with current `status` and, once succeeded, the media `data`.
 pub async fn video_job_status(
     State(state): State<SharedState>,
@@ -312,7 +312,7 @@ pub async fn video_job_status(
     Ok(Json(output).into_response())
 }
 
-/// POST /v1/audio/generations — submit an audio-generation job (music or sound
+/// POST /v1/audio/generations: submit an audio-generation job (music or sound
 /// effects from a prompt, optionally with reference media). Job-based like
 /// video: returns 202 with `{ id, status }`; poll `GET
 /// /v1/audio/generations/{id}`. Speech from text stays on `/v1/audio/speech`.
@@ -327,7 +327,7 @@ pub async fn audio_generations(
     Ok((StatusCode::ACCEPTED, Json(output)).into_response())
 }
 
-/// GET /v1/audio/generations/{id} — poll a submitted audio-generation job.
+/// GET /v1/audio/generations/{id}: poll a submitted audio-generation job.
 pub async fn audio_job_status(
     State(state): State<SharedState>,
     headers: HeaderMap,
@@ -338,7 +338,7 @@ pub async fn audio_job_status(
     Ok(Json(output).into_response())
 }
 
-/// GET /v1/modalities — list available modalities and their configured providers.
+/// GET /v1/modalities: list available modalities and their configured providers.
 ///
 /// Authenticated like inference when `require_auth` is on (it reveals the
 /// operator's provider and model routing); anonymous in no-auth mode.

@@ -4,7 +4,7 @@ use super::*;
 
 /// Widget (Ryu Apps) governance config (§4.3). Governs the interactive widget
 /// tool calls and follow-up messages that a rendered app iframe makes back
-/// through the host — the traffic that arrives at the gateway carrying the
+/// through the host, the traffic that arrives at the gateway carrying the
 /// `widget: { instance_id, origin_server }` exec envelope.
 ///
 /// The gateway owns rate/scan governance for these round-trips (D5: `exec_tool`

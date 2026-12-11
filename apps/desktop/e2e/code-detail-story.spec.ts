@@ -5,7 +5,7 @@
 //
 // The contract under test: Settings → Appearance → Detail level reaches code
 // blocks, not just tool calls. Below the Detailed level a long block is CAPPED
-// AND SCROLLABLE — capped so one paste cannot bury the rest of a reply, scrollable
+// AND SCROLLABLE, capped so one paste cannot bury the rest of a reply, scrollable
 // because code the model wrote must never become unreachable. At Detailed it is
 // uncapped.
 //
@@ -72,7 +72,7 @@ test("the capped block is materially shorter than the uncapped one", async ({
 	page,
 }) => {
 	// The cross-check that neither variant is quietly getting the other's
-	// treatment — a single-variant assertion would pass if the pref were ignored
+	// treatment, a single-variant assertion would pass if the pref were ignored
 	// and BOTH rendered the same way.
 	await page.goto(STORY_URL);
 	const capped = page.getByTestId("capped").locator(BODY);

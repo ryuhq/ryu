@@ -321,7 +321,7 @@ export function HostedAgentPlanCard({
 }
 
 /**
- * Enterprise plan — the conversation-led tier beside Teams.
+ * Enterprise plan: the conversation-led tier beside Teams.
  *
  * The card is intentionally unpriced: procurement, security, onboarding, and
  * deployment are not honest candidates for a public seat calculator.
@@ -331,7 +331,7 @@ export function HostedAgentPlanCard({
  * carries no number to compare against, so it can only raise the reference
  * point.
  *
- * No self-serve checkout — the CTA goes to sales.
+ * No self-serve checkout: the CTA goes to sales.
  */
 export function EnterprisePlanCard({
 	isRecommended = false,

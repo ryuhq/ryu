@@ -1,11 +1,11 @@
-// The CSV import wizard — upload, map, dry-run, apply.
+// The CSV import wizard, upload, map, dry-run, apply.
 //
 // This is in v1 rather than deferred because an empty CRM is unusable, and the
 // import is the step every CRM defers and every user needs on day one.
 //
 // The dry run is the point of the whole flow. Nothing is written until Apply, and
 // the preview says exactly how many rows would be created, updated and skipped,
-// which rows conflict with an existing value, and which columns nobody mapped —
+// which rows conflict with an existing value, and which columns nobody mapped,
 // so "import 4,000 contacts" stops being an act of faith. The counts are exact for
 // the whole file even when the per-row sample list is truncated.
 //
@@ -46,7 +46,7 @@ import { importRowsLabel } from "./import-rows-label.ts";
 
 type Step = "apply" | "map" | "preview" | "upload";
 
-/** `null` field_id means "do not import this column" — an explicit decision the
+/** `null` field_id means "do not import this column", an explicit decision the
  *  server stores, distinct from a column nobody has looked at. */
 const SKIP = "__skip__";
 
@@ -94,7 +94,7 @@ export function ImportWizard({
 				);
 				setJob(created);
 				// Seed the mapping from the server's own per-column type guess, so a
-				// tidy file needs no mapping work at all — the user confirms rather
+				// tidy file needs no mapping work at all, the user confirms rather
 				// than assigns.
 				setMappings(
 					created.columns.map((column) => ({

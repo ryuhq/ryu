@@ -332,3 +332,37 @@ fn permission_skipping_modes_are_recognized_per_agent() {
         assert!(!mode_skips_permission_prompts(safe, true), "{safe}");
     }
 }
+
+#[test]
+fn asking_values_are_an_allow_list() {
+    for asking in [
+        "default",
+        "plan",
+        "acceptEdits",
+        "read-only",
+        "Read_Only",
+        "ACCEPT EDITS",
+        " plan ",
+    ] {
+        assert!(mode_asks_before_commands(asking, true), "{asking}");
+        assert!(mode_asks_before_commands(asking, false), "{asking}");
+    }
+    // Codex's `auto` asks on escalation; Claude Code's approves by classifier.
+    assert!(mode_asks_before_commands("auto", false));
+    assert!(!mode_asks_before_commands("auto", true));
+    // A value that skips prompts, and a value Ryu has never heard of.
+    for other in [
+        "bypassPermissions",
+        "dontAsk",
+        "full-access",
+        "danger_full_access",
+        "yolo",
+        "turbo",
+        "on",
+        "true",
+        "",
+    ] {
+        assert!(!mode_asks_before_commands(other, true), "{other}");
+        assert!(!mode_asks_before_commands(other, false), "{other}");
+    }
+}

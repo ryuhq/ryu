@@ -193,7 +193,7 @@ pub(super) fn read_scoped_target(
 }
 
 /// Serve `fs/write_text_file`, creating parent directories as needed. Confined
-/// to the session workspace root — an out-of-root path is refused (no directory
+/// to the session workspace root, an out-of-root path is refused (no directory
 /// is created, nothing is written).
 pub(super) fn write_text_file_scoped_in_roots(
     req: &WriteTextFileRequest,
@@ -252,9 +252,9 @@ pub(super) fn tool_content_to_output(content: &[ToolCallContent]) -> Option<serd
     }
 }
 
-/// If a tool's content carries an ACP `Diff` block — the protocol-standard,
+/// If a tool's content carries an ACP `Diff` block, the protocol-standard,
 /// agent-agnostic way an agent reports a file edit (the same signal Zed renders
-/// its diffs from) — surface it in the exact shape the desktop's Edit/Write diff
+/// its diffs from), surface it in the exact shape the desktop's Edit/Write diff
 /// card reads: `{ old_content, content, path }`. ACP edits arrive *here* (in the
 /// content block), not in the agent-specific `raw_input`, so without this the
 /// diff card renders empty for ACP agents. Returns `None` when no diff is present

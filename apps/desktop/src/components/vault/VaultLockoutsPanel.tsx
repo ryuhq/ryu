@@ -182,7 +182,7 @@ export function VaultLockoutsPanel({ target }: { target: ApiTarget }) {
 			caption="Machine identities that fail to log in too often are refused until the lock ends or an admin unlocks them."
 			title="Login lockout"
 		>
-			<SettingsCard className="divide-y p-0">
+			<SettingsCard className="p-0">
 				{lockoutsQuery.isLoading ? (
 					<SkeletonRows inset="panel" rows={2} />
 				) : lockoutsQuery.error ? (
@@ -196,16 +196,14 @@ export function VaultLockoutsPanel({ target }: { target: ApiTarget }) {
 				) : lockoutsQuery.data ? (
 					<>
 						{lockoutsQuery.data.locked.length ? (
-							<ul className="divide-y">
+							<ul className="flex flex-col py-1.5">
 								{lockoutsQuery.data.locked.map((row) => (
 									<li
 										className="flex items-center justify-between gap-4 px-4 py-3"
 										key={row.identity}
 									>
 										<div className="min-w-0">
-											<p className="truncate font-mono text-sm">
-												{row.identity}
-											</p>
+											<p className="truncate text-sm">{row.identity}</p>
 											<p className="mt-0.5 text-muted-foreground text-xs">
 												{tl("{failures} failed logins, locked until {until}", {
 													failures: row.failures,

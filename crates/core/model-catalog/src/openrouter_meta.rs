@@ -1,4 +1,4 @@
-//! OpenRouter model metadata cache — pricing, context, and modalities for models
+//! OpenRouter model metadata cache, pricing, context, and modalities for models
 //! that models.dev doesn't cover (or when the caller is on the OpenRouter provider).
 //!
 //! Fail-open: an unreachable OpenRouter leaves the cache empty and callers fall

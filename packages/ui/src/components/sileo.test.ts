@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { sileo } from "sileo";
 // Importing the wrapper is what installs the slot rules on the shared `sileo`
-// singleton — the ~40 call sites that import "sileo" directly rely on exactly
+// singleton, the ~40 call sites that import "sileo" directly rely on exactly
 // this side effect, so the test exercises the same entry point they do.
 import { Toaster } from "./sileo.tsx";
 

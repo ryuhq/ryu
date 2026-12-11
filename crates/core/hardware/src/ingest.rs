@@ -15,7 +15,7 @@
 //!
 //! [`MeetingIngest`] is the inversion. It exposes ONLY what the ambient path needs
 //! (open/resume the ambient meeting, append a captured audio segment), in terms of
-//! plain owned types — never a `ryu_meetings` type. Core provides the impl:
+//! plain owned types, never a `ryu_meetings` type. Core provides the impl:
 //!
 //! `meeting_capabilities::CapabilityMeetingIngest`, which calls the `meetings.get` /
 //! `meetings.start` / `meetings.appendAudio` capabilities on whichever enabled app
@@ -27,12 +27,12 @@
 //! [`session::HardwareSession::on_audio`] only accumulates each ~20 ms Opus frame,
 //! and the append fires once per ~1 s of buffered PCM (`AMBIENT_FLUSH_SAMPLES`). So
 //! the sidecar-backed impl's HTTP hop is ~1 POST/s/device carrying a ~32 KB WAV
-//! (transcription happens on the sidecar side) — acceptable at segment rate.
+//! (transcription happens on the sidecar side), acceptable at segment rate.
 //!
 //! ## What is deliberately absent: `finalize`
 //!
 //! There is no `finalize` on this seam. The device link never ends the ambient
-//! meeting — it is a continuous 24/7 transcript that a device *resumes* on each
+//! meeting, it is a continuous 24/7 transcript that a device *resumes* on each
 //! reconnect. Finalizing a meeting (stop capture → generate notes → save) is a
 //! user-driven action through the meetings API/UI, never the hardware path, so the
 //! seam only needs open/resume + append.
@@ -43,7 +43,7 @@ use async_trait::async_trait;
 /// path needs. Implemented by Core (in-process or sidecar-backed).
 #[async_trait]
 pub trait MeetingIngest: Send + Sync {
-    /// Whether a meeting with this id still exists — the ambient *resume* check
+    /// Whether a meeting with this id still exists, the ambient *resume* check
     /// (a device's saved `ambient_meeting_id` may have been deleted).
     async fn meeting_exists(&self, meeting_id: &str) -> bool;
 

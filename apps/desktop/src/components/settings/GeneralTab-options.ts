@@ -6,7 +6,7 @@ import type { TerminalPanelLocation } from "@/src/hooks/useTerminalPanelLocation
 import type { DefaultFileOpener } from "@/src/lib/default-file-opener.ts";
 import type { StartupSelectionMode } from "@/src/lib/startup-selection.ts";
 
-// What the window opens on at launch — a Chrome-style "On startup" choice.
+// What the window opens on at launch, a Chrome-style "On startup" choice.
 export const STARTUP_OPTIONS: { value: StartupBehavior; label: string }[] = [
 	{ value: "empty", label: "The launchpad (no tabs)" },
 	{ value: "home", label: "The Home page" },
@@ -83,7 +83,7 @@ export const TAB_UNLOAD_OPTIONS = [
 	{ value: "60", label: "After 1 hour" },
 ];
 
-// Ctrl/Cmd+Tab cycle order — sequential strip order (default) or MRU.
+// Ctrl/Cmd+Tab cycle order: sequential strip order (default) or MRU.
 export const TAB_SWITCH_OPTIONS: { value: TabSwitchBehavior; label: string }[] =
 	[
 		{ value: "sequential", label: "In tab order" },

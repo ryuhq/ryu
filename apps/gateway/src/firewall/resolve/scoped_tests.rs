@@ -139,7 +139,7 @@ fn locked_alert_tier_can_only_be_raised() {
         "Warn < Fanout is still a loosening"
     );
 
-    // Raising it is allowed — a lock is a floor, not a pin.
+    // Raising it is allowed, a lock is a floor, not a pin.
     let mut agent_overlays = HashMap::new();
     agent_overlays.insert(
         "a1".to_string(),
@@ -193,8 +193,8 @@ fn locked_alert_tier_can_only_be_raised() {
 
 /// `alert` must NOT be treated like `wrap_untrusted_tool_results`: it is a real
 /// per-scope value (the resolved config reaches `firewall_policy_alert` via
-/// `FirewallScanner::config()`), so `normalize_overlay` must leave it — and its
-/// lock — alone.
+/// `FirewallScanner::config()`), so `normalize_overlay` must leave it, and its
+/// lock, alone.
 #[test]
 fn normalize_overlay_keeps_alert_and_its_lock() {
     let ov = FirewallOverlay {

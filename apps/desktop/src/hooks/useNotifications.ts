@@ -40,12 +40,12 @@ export interface UseNotificationsResult {
  * Better Auth session id (falling back to the local account vault so it works
  * before the session query resolves / offline). Liveness comes from the global
  * `useNotificationEvents` hook, which invalidates the `notifications` query on
- * each SSE ping — mirroring how `useApprovals` stays live via `useApprovalEvents`.
+ * each SSE ping, mirroring how `useApprovals` stays live via `useApprovalEvents`.
  *
  * When `archived` is omitted, the hook serves all rows so a surface can compose
  * status and level filters locally. Passing `false` serves the live inbox and
  * `true` serves archived rows. `archive` moves a row to the archive;
- * `unarchive` restores it — both invalidate the feed so the tray and Inbox page
+ * `unarchive` restores it, both invalidate the feed so the tray and Inbox page
  * stay consistent.
  */
 export function useNotifications(archived?: boolean): UseNotificationsResult {

@@ -1,9 +1,7 @@
 import "./CrashBoundary.css";
-// apps/desktop/src/components/CrashBoundary.tsx
-//
 // Renderer error boundary for the crash reporting tier (#544, P3). Wraps the app so
 // an unhandled render error is (a) caught and shown a recoverable fallback instead
-// of a white screen, and (b) reported to Sentry — but ONLY when the user consented
+// of a white screen, and (b) reported to Sentry, but ONLY when the user consented
 // to crash reports AND a DSN is configured (the gate lives in reportError()).
 //
 // This is the renderer half of the Rust panic tier in apps/core/src/crash.rs. It
@@ -11,13 +9,13 @@ import "./CrashBoundary.css";
 // by crash.ts's beforeSend.
 //
 // BOUNDED SELF-RECOVERY (#60). A caught error no longer dead-ends on "Something
-// went wrong". The boundary first tries to remount the failed subtree — most
+// went wrong". The boundary first tries to remount the failed subtree: most
 // renderer crashes here are transient (a stale prop, one bad payload) and a
 // remount is invisible to the user. The policy behind that lives in
 // lib/crash-recovery.ts; the three rules that make it safe:
 //
 //   1. It is BUDGETED. The crash this was built for is React's "Maximum update
-//      depth exceeded" — a render loop, which re-throws the instant it remounts.
+//      depth exceeded", a render loop, which re-throws the instant it remounts.
 //      MAX_AUTO_RETRIES caps the spin; after that the terminal UI renders and
 //      stays. The budget is the feature, not a detail.
 //   2. It is LOUD. Every attempt is reported to Sentry with its attempt number,
@@ -27,7 +25,7 @@ import "./CrashBoundary.css";
 //      loop as an infinite loop, not as a self-healing app.
 //
 // The budget belongs to an *episode*, held in an instance field rather than in
-// state — see the comment on `episode` for why putting it in state would silently
+// state. See the comment on `episode` for why putting it in state would silently
 // unbound the retries.
 
 import { Button } from "@ryu/ui/components/button.tsx";
@@ -65,7 +63,7 @@ import {
  * it would turn "Maximum update depth exceeded" into a mysterious flicker and cost
  * a developer the stack that tells them which component to fix.
  *
- * Deliberately NOT gated on isDeveloperMode() as well — that is a toggle real
+ * Deliberately NOT gated on isDeveloperMode() as well: that is a toggle real
  * users turn on, and gating on it would strip recovery from exactly the people
  * this exists for.
  */
@@ -74,7 +72,7 @@ const AUTO_RETRY_ENABLED = !import.meta.env.DEV;
 interface CrashBoundaryProps {
 	children: ReactNode;
 	/**
-	 * Changing any of these clears a crash and starts a fresh budget — the
+	 * Changing any of these clears a crash and starts a fresh budget: the
 	 * "different screen, different bug" signal for a boundary that wraps something
 	 * narrower than the app. The root boundary in App.tsx passes none: it sits
 	 * outside the tabs context, so it cannot observe the route reactively and
@@ -86,7 +84,7 @@ interface CrashBoundaryProps {
 
 /** What the boundary is currently showing. */
 type CrashPhase =
-	/** No error — children render. */
+	/** No error: children render. */
 	| "ok"
 	/** Crashed, an automatic remount is scheduled: neutral placeholder, no scary copy. */
 	| "recovering"
@@ -104,7 +102,7 @@ interface CrashBoundaryState {
 }
 
 // Stack-frame parsing regexes (top-level per the code standards). Handle both
-// WebKit (`name@url`) and Chromium (`at name (url)`) frame formats — the desktop
+// WebKit (`name@url`) and Chromium (`at name (url)`) frame formats, because the desktop
 // runs in WKWebView but a dev may reproduce in Chromium.
 const FRAME_URL_RE = /https?:\/\/[^\s)]+/;
 const TRAILING_PARENS_RE = /\)+$/;
@@ -157,7 +155,7 @@ export class CrashBoundary extends Component<
 	 * An INSTANCE FIELD, not state, and that is load-bearing:
 	 * getDerivedStateFromError runs on every caught error and returns a fresh state
 	 * object, so a budget living in state would be reset by the very crash it is
-	 * supposed to be counting — an infinite retry loop wearing a budget's clothes.
+	 * supposed to be counting: an infinite retry loop wearing a budget's clothes.
 	 * Nothing here affects rendering, so it has no business in state anyway.
 	 */
 	private episode: RecoveryEpisode | null = null;
@@ -184,7 +182,7 @@ export class CrashBoundary extends Component<
 		// flash for one frame before an automatic retry takes it away. The budget
 		// decision proper happens in componentDidCatch, which can downgrade
 		// "recovering" to "terminal" when the budget turns out to be spent.
-		// NOTE: never return retryKey here — that would undo remounts.
+		// Never return retryKey here: that would undo remounts.
 		return {
 			phase: AUTO_RETRY_ENABLED ? "recovering" : "terminal",
 			error,
@@ -226,7 +224,7 @@ export class CrashBoundary extends Component<
 		}
 	}
 
-	/** Route path only — never the tab title, which is a conversation title. */
+	/** Route path only, never the tab title, which is a conversation title. */
 	private static routeKey(): string | null {
 		return getCrashRoute()?.path ?? null;
 	}
@@ -240,12 +238,12 @@ export class CrashBoundary extends Component<
 	 * effect. Until the tabs context has re-resolved its active tab, the singleton
 	 * reads null. A crash inside that window would look like "a different route",
 	 * planRecovery would hand it a FRESH budget, and a loop alternating
-	 * null → "/chat" → null would be attempt 1 forever — the budget bounding
+	 * null → "/chat" → null would be attempt 1 forever, the budget bounding
 	 * nothing at all.
 	 *
 	 * Holding the route means a genuine navigation only starts a new episode once
 	 * the current one is over (cleared by a clean render, a manual retry, or
-	 * resetKeys) — which is also the only time the user could actually have
+	 * resetKeys), which is also the only time the user could actually have
 	 * navigated, since the terminal screen has replaced the app.
 	 */
 	private episodeRouteKey(): string | null {
@@ -255,7 +253,7 @@ export class CrashBoundary extends Component<
 	componentDidCatch(error: Error, info: ErrorInfo): void {
 		// A new crash voids any in-flight timers. Clearing the stable timer is the
 		// subtle one: if it survived, it would fire after this crash, report a
-		// success that did not happen, and refund the budget — reopening the
+		// success that did not happen, and refund the budget, reopening the
 		// unbounded-retry hole from the other side.
 		this.clearTimers();
 
@@ -266,14 +264,14 @@ export class CrashBoundary extends Component<
 		this.episode = plan.episode;
 		const { decision } = plan;
 
-		// Keep the React component stack for the dev "Copy console" action — it names
+		// Keep the React component stack for the dev "Copy console" action: it names
 		// the failing component (e.g. <EditorRefPluginEffect>), which the raw JS stack
 		// often doesn't. State-only; never sent to the network.
 		this.setState({ componentStack: info.componentStack ?? null });
 
 		// Gated inside reportError(): a no-op unless crash reports are consented +
 		// a DSN is set. The error is PII-scrubbed in crash.ts's beforeSend. The
-		// context is counts and outcomes ONLY — no route, no title, no content.
+		// context is counts and outcomes ONLY: no route, no title, no content.
 		reportError(error, {
 			tags: {
 				crash_recovery: decision.kind === "retry" ? "auto-retry" : "terminal",

@@ -236,7 +236,7 @@ export function useChatAssistantIdentity({
 	// is genuinely on the same turn, so it contributes one mark per member; a
 	// single agent contributes its own. Built from the same `agents`/`teams`
 	// lookups as the identity above rather than from the transcript, because a
-	// turn that has produced nothing yet carries no agent attribution at all —
+	// turn that has produced nothing yet carries no agent attribution at all,
 	// and that is exactly when this row is on screen.
 	const assistantPlanningAvatars = useMemo<React.ReactNode[]>(() => {
 		// `AgentAvatar` with an explicit 16px class, NOT the `<Avatar size="sm">`

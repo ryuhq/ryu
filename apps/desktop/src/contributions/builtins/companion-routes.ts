@@ -16,7 +16,7 @@ import { useCompanionAlias } from "../use-companion-alias.ts";
  * untouched so the context-carrying deep links (`/timeline/:ts` → `focusTs`,
  * `/meetings/:id` → `meetingId`, `/workflows/:id` → `workflowId`,
  * `/skills/:id/edit` → `skillId`) keep baking their parameter into the sandboxed
- * frame as `window.ryu.context.*` — losing that would be a silent regression, since
+ * frame as `window.ryu.context.*`, losing that would be a silent regression, since
  * the sandbox cannot receive the window events the old desktop pages used.
  */
 export function CompanionAliasRoute({
@@ -45,12 +45,12 @@ export const companionAlias = <TMountContext>(
 	mountContext?: TMountContext
 ) => createElement(CompanionAliasRoute, { alias, mountContext });
 
-// SKILL_EDITOR_ALIAS + APPROVALS_ALIAS — the two legacy paths no app can derive from
-// its own id — moved to `companion-alias.ts`, because the surfaces that decide whether
+// SKILL_EDITOR_ALIAS + APPROVALS_ALIAS: the two legacy paths no app can derive from
+// its own id, moved to `companion-alias.ts`, because the surfaces that decide whether
 // to OFFER these paths (the sidebar footer's Inbox tray, an OS notification's click
 // target) need the same strings and must resolve them against the same feed. Both
 // still name a PATH, never a companion id, so they blank out when their app is
-// disabled — and both disappear the moment the owning manifest claims the path itself
+// disabled, and both disappear the moment the owning manifest claims the path itself
 // (a `sidebar_buttons[].target`-style route claim; see the manifest follow-up).
 
 /**
@@ -58,7 +58,7 @@ export const companionAlias = <TMountContext>(
  *
  * `CrashBoundary` used to exist only at the app root (`App.tsx`), so a render
  * error anywhere in a chat took the whole renderer down with it and recovery
- * remounted EVERY tab — a crash in one conversation cost the user the sidebar,
+ * remounted EVERY tab, a crash in one conversation cost the user the sidebar,
  * the tab strip, the titlebar and every other open tab, all of which were
  * perfectly healthy. Wrapping here narrows the blast radius to one tab's body:
  * `RouteOutlet` is mounted *inside* `Layout`, so the shell chrome sits above
@@ -66,7 +66,7 @@ export const companionAlias = <TMountContext>(
  *
  * WRAPPED AT THE ROUTE RATHER THAN INSIDE `ChatPage` for three reasons: it
  * catches crashes in ChatPage's own hooks and in `WorkspacePanels`, not just in
- * the transcript below them; `tab.conversationId` — the reset key — is already
+ * the transcript below them; `tab.conversationId` (the reset key) is already
  * in scope here and nowhere near the transcript; and the dock-hosted path
  * (`WorkspacePanels` renders the same `RouteOutlet`) gets the boundary for free.
  *
@@ -75,12 +75,12 @@ export const companionAlias = <TMountContext>(
  * composer together and `ChatSlots` exposes no `MessageList` seam, so the
  * narrowest boundary reachable from this side still contains both. Fixing that
  * properly means adding a `MessageList` slot to `ChatSlots` and wrapping only
- * the list — an edit inside `packages/blocks`, whoever owns it.
+ * the list, an edit inside `packages/blocks`, whoever owns it.
  *
  * `resetKeys` is the conversation id: opening a different chat in the same tab
  * is a different bug, so it clears the crash and hands the new conversation a
  * fresh retry budget instead of inheriting a spent one. `undefined` (a brand-new
- * chat that has not bound an id yet) is a legitimate key — `resetKeysChanged`
+ * chat that has not bound an id yet) is a legitimate key, `resetKeysChanged`
  * compares by `Object.is`, so `undefined → "<id>"` reads as a change exactly
  * once, when `ChatPage` binds the tab to its conversation.
  */

@@ -141,7 +141,7 @@ describe("hydrateHistoryMessage", () => {
 			NOW
 		);
 		// The surviving text is the ONLY text part. The interruption is metadata
-		// (`_interrupted`), which the transcript draws as a marker under the turn —
+		// (`_interrupted`), which the transcript draws as a marker under the turn,
 		// it is deliberately NOT spliced into the reply as an extra sentence, so it
 		// cannot be copied out with the answer or replayed to the model.
 		expect(textOf(out.parts)).toEqual(["Sure — here is the fi"]);
@@ -200,7 +200,7 @@ describe("hydrateHistoryMessage", () => {
 	});
 
 	it("leaves a blank assistant row that was written moments ago alone", () => {
-		// A turn that has only just started is not interrupted — it is running.
+		// A turn that has only just started is not interrupted, it is running.
 		const out = hydrateHistoryMessage(
 			{ id: "m7", role: "assistant", content: "", timestamp: JUST_NOW },
 			NOW
@@ -226,7 +226,7 @@ describe("hydrateHistoryMessage", () => {
 			timestamp: JUST_NOW,
 		};
 		// Reopening a tab re-runs the mapper; the surviving text must not be
-		// swallowed, and nothing may accumulate across passes — the bug that made
+		// swallowed, and nothing may accumulate across passes, the bug that made
 		// the old appended note stack up.
 		const first = hydrateHistoryMessage(row, NOW);
 		const second = hydrateHistoryMessage(row, NOW + 5000);

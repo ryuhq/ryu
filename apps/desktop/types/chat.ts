@@ -19,7 +19,7 @@ export interface Message {
 	content: string;
 	id: string;
 	/**
-	 * This assistant turn was cut off mid-stream and never finalized — the node
+	 * This assistant turn was cut off mid-stream and never finalized, the node
 	 * died while it was still being written, so `content`/`parts` hold only what
 	 * had been flushed. Stamped by Core's boot reconciliation (nothing can mark it
 	 * live: a process that dies never gets to say so), and rendered as an explicit
@@ -33,7 +33,7 @@ export interface Message {
 	parentMessageId?: string;
 	/**
 	 * Structured render parts (AI SDK reduced UIMessage `parts`) rehydrated from
-	 * Core when present — tool / text / file parts captured server-side as the turn
+	 * Core when present, tool / text / file parts captured server-side as the turn
 	 * streamed. Lets a reloaded conversation re-render its tool rows + cowork
 	 * context instead of collapsing to flat `content`. User text/file parts are
 	 * preserved too. Absent for legacy rows (fall back to a text part
@@ -79,7 +79,7 @@ export interface Conversation {
 	 * populated while the sidebar asks Core for previews (`?preview=1`); every
 	 * other load leaves it undefined. */
 	lastMessage?: string;
-	/** Unix ms of that message — distinct from `updatedAt`, which also moves on
+	/** Unix ms of that message, distinct from `updatedAt`, which also moves on
 	 * renames, pins and run-status writes. */
 	lastMessageAt?: number;
 	/** Role that wrote it, so a row can prefix "You: ". */

@@ -1,11 +1,11 @@
 //! Where Ghost keeps its state.
 //!
 //! Ghost is a first-party Ryu service, so everything it persists lives in the
-//! Ryu data dir (`RYU_DIR`, the Storage pointer, or the profile default — see
+//! Ryu data dir (`RYU_DIR`, the Storage pointer, or the profile default, see
 //! `ryu_sidecar_runtime::ryu_dir`):
 //!
-//! - `services/ghost/` — pid file, working dir, `recipes/`, `snapshots/`;
-//! - `models/vision/ghost/` — the ShowUI-2B vision model.
+//! - `services/ghost/`: pid file, working dir, `recipes/`, `snapshots/`;
+//! - `models/vision/ghost/`, the ShowUI-2B vision model.
 //!
 //! Core exports `GHOST_DATA_DIR` / `GHOST_MODELS_DIR` when it spawns Ghost, so
 //! a standalone run and a Core-managed run resolve the same folders.

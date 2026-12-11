@@ -6,7 +6,7 @@ import { gatewayJsonValueSchema } from "./gateway-json-contracts.ts";
 // Typed client for Core's sandbox-backend endpoint (`/api/sandbox/backend`).
 // A sandbox backend is the isolated runtime the agent's `sandbox_exec` tool runs
 // in (wasmtime / docker / microsandbox / opensandbox). Unlike Chat,
-// backends are NOT mutually exclusive — this picks the *default* used when a call
+// backends are NOT mutually exclusive, this picks the *default* used when a call
 // omits an explicit backend; a per-call `backend` argument always overrides it.
 
 import { track } from "@/src/lib/analytics.ts";

@@ -34,19 +34,22 @@ export const NO_HIDDEN_PRODUCTS: readonly string[] = [];
  * which the sheet's "All products" link opens, exactly as in the desktop menu.
  */
 export function productSheet(
-	hiddenProductIds: readonly string[]
+	hiddenProductIds: readonly string[],
+	/** Cloud links to /cloud instead of its product page (cloud-route.ts). */
+	cloudPageLive = false
 ): SheetGroup[] {
-	return [...productMenuGroupsFor(hiddenProductIds), FEATURE_NAV_GROUP].map(
-		(group) => ({
-			title: group.title,
-			links: group.items.map(({ description, label, href }) => ({
-				description,
-				label,
-				href,
-				external: false,
-			})),
-		})
-	);
+	return [
+		...productMenuGroupsFor(hiddenProductIds, cloudPageLive),
+		FEATURE_NAV_GROUP,
+	].map((group) => ({
+		title: group.title,
+		links: group.items.map(({ description, label, href }) => ({
+			description,
+			label,
+			href,
+			external: false,
+		})),
+	}));
 }
 
 export const PRODUCT_SHEET: readonly SheetGroup[] =
@@ -100,26 +103,36 @@ export const COMPANY_SHEET_GROUP: SheetGroup = {
 
 /**
  * Plans, then the desktop Resources menu's Learn, Updates, and Community, then
- * Company (mobile only, see COMPANY_SHEET_GROUP).
+ * Company (mobile only, see COMPANY_SHEET_GROUP), without the destinations the
+ * host has not rolled out (`hiddenHrefs`, the list the desktop Resources menu
+ * leaves out too: Challenges while its flag is off).
  */
-export const RESOURCE_SHEET: readonly SheetGroup[] = [
-	{
-		title: "Plans",
-		links: PLAN_LINKS.map((link) => ({ ...link, external: false })),
-	},
-	...resourceCategories.map((category) => ({
-		title: category,
-		links: resourcesByCategory(category).map((resource) => ({
-			description: resource.description,
-			label: resource.label,
-			href: resource.href,
-			// External entries (the Docs link among them) open in a new tab, as
-			// they do in the desktop Resources menu.
-			external: resource.external ?? false,
+export function resourceSheet(hiddenHrefs: readonly string[]): SheetGroup[] {
+	const shown = (link: { href: string }) => !hiddenHrefs.includes(link.href);
+	return [
+		{
+			title: "Plans",
+			links: PLAN_LINKS.map((link) => ({ ...link, external: false })),
+		},
+		...resourceCategories.map((category) => ({
+			title: category,
+			links: resourcesByCategory(category)
+				.filter(shown)
+				.map((resource) => ({
+					description: resource.description,
+					label: resource.label,
+					href: resource.href,
+					// External entries (the Docs link among them) open in a new tab,
+					// as they do in the desktop Resources menu.
+					external: resource.external ?? false,
+				})),
 		})),
-	})),
-	COMPANY_SHEET_GROUP,
-];
+		COMPANY_SHEET_GROUP,
+	];
+}
+
+/** Every resources destination, nothing hidden (the shared reference list). */
+export const RESOURCE_SHEET: readonly SheetGroup[] = resourceSheet([]);
 
 export const SHEET_TITLES = {
 	products: "Products",

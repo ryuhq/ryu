@@ -1,9 +1,7 @@
-use std::collections::HashSet;
-use std::sync::Mutex;
-use std::time::UNIX_EPOCH;
+//! Pieces shared by every install of an npm-distributed agent: finding the
+//! package's Node entry point and running npm with a scrubbed environment.
 
 use super::*;
-use crate::win_process::NoWindow;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct InstalledBin {
@@ -12,15 +10,8 @@ pub(super) struct InstalledBin {
     pub(super) installed_at: u64,
 }
 
-impl InstalledBin {
-    pub(super) fn is_stale(&self, now: SystemTime) -> bool {
-        let now = now
-            .duration_since(UNIX_EPOCH)
-            .map_or(0, |elapsed| elapsed.as_secs());
-        now.saturating_sub(self.installed_at) >= LATEST_REFRESH_AFTER.as_secs()
-    }
-}
-
+/// The copy a build from before version pins recorded for exactly `spec`
+/// (a folder named by its install time).
 pub(super) fn installed_bin(root: &Path, spec: &str) -> Option<InstalledBin> {
     let spec_dir = root.join(spec_key(spec));
     let stamp = std::fs::read_to_string(spec_dir.join(CURRENT_FILE)).ok()?;
@@ -91,43 +82,6 @@ pub(super) fn is_node_script(path: &Path) -> bool {
             .lines()
             .next()
             .is_some_and(|line| line.contains("node"))
-}
-
-pub(super) fn installs_in_flight() -> &'static Mutex<HashSet<String>> {
-    static IN_FLIGHT: OnceLock<Mutex<HashSet<String>>> = OnceLock::new();
-    IN_FLIGHT.get_or_init(|| Mutex::new(HashSet::new()))
-}
-
-pub(super) fn schedule_install(root: PathBuf, spec: String) {
-    let key = spec_key(&spec);
-    let claimed = installs_in_flight()
-        .lock()
-        .map(|mut in_flight| in_flight.insert(key.clone()))
-        .unwrap_or(false);
-    if !claimed {
-        return;
-    }
-    let release_key = key.clone();
-    let spawned = std::thread::Builder::new()
-        .name("acp-npm-install".to_owned())
-        .spawn(move || {
-            match install(&root, &spec) {
-                Ok(bin) => {
-                    tracing::info!(%spec, bin = %bin.display(), "installed ACP agent for direct spawn");
-                }
-                Err(error) => {
-                    tracing::warn!(%spec, %error, "ACP agent install failed; npx stays in use");
-                }
-            }
-            if let Ok(mut in_flight) = installs_in_flight().lock() {
-                in_flight.remove(&key);
-            }
-        });
-    if spawned.is_err() {
-        if let Ok(mut in_flight) = installs_in_flight().lock() {
-            in_flight.remove(&release_key);
-        }
-    }
 }
 
 pub(super) fn npm_command() -> std::process::Command {
@@ -223,55 +177,4 @@ where
         .arg(spec)
         .stdin(std::process::Stdio::null());
     command
-}
-
-pub(super) fn install(root: &Path, spec: &str) -> anyhow::Result<PathBuf> {
-    let name = package_name(spec).ok_or_else(|| anyhow::anyhow!("invalid package spec"))?;
-    let spec_dir = root.join(spec_key(spec));
-    let stamp = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |elapsed| elapsed.as_secs());
-    let prefix = spec_dir.join(stamp.to_string());
-    std::fs::create_dir_all(&prefix)?;
-    let output = npm_install_command(&prefix, spec, std::env::vars_os())
-        .no_window()
-        .output()?;
-    if !output.status.success() {
-        let _ = std::fs::remove_dir_all(&prefix);
-        anyhow::bail!(
-            "npm install exited with {}: {}",
-            output.status,
-            String::from_utf8_lossy(&output.stderr).trim()
-        );
-    }
-    let Some(bin) = resolve_package_bin(&prefix, name) else {
-        let _ = std::fs::remove_dir_all(&prefix);
-        anyhow::bail!("{name} has no Node bin to run directly");
-    };
-    let previous = std::fs::read_to_string(spec_dir.join(CURRENT_FILE)).ok();
-    let staged = spec_dir.join(format!("{CURRENT_FILE}.tmp"));
-    std::fs::write(&staged, stamp.to_string())?;
-    std::fs::rename(&staged, spec_dir.join(CURRENT_FILE))?;
-    prune_old_installs(&spec_dir, stamp, previous.as_deref().map(str::trim));
-    Ok(bin)
-}
-
-/// Keep the new install and the one it replaced (agents started from it may
-/// still be running). Older ones are removed best-effort; a directory still in
-/// use simply fails to delete and is retried after the next install.
-pub(super) fn prune_old_installs(spec_dir: &Path, current: u64, previous: Option<&str>) {
-    let Ok(entries) = std::fs::read_dir(spec_dir) else {
-        return;
-    };
-    for entry in entries.flatten() {
-        let name = entry.file_name();
-        let Some(name) = name.to_str() else {
-            continue;
-        };
-        let keep =
-            name == current.to_string() || Some(name) == previous || name.parse::<u64>().is_err();
-        if !keep && entry.path().is_dir() {
-            let _ = std::fs::remove_dir_all(entry.path());
-        }
-    }
 }

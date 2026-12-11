@@ -101,7 +101,7 @@ impl SkillsRegistry {
             };
             system_msg["content"] = Value::String(merged);
         } else {
-            // No system message — insert one at the front
+            // No system message: insert one at the front
             messages.insert(
                 0,
                 json!({

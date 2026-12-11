@@ -1,9 +1,9 @@
-// Wave — based on loading-ui.com (https://loading-ui.com/docs/components/wave).
+// Wave: based on loading-ui.com (https://loading-ui.com/docs/components/wave).
 //
 // Two modes, both rendered as the same FIVE rounded `bg-current` bars with the
 // loader's geometry, so live voice input looks like the original component:
 //   - default (no `levels`): the five bars play the built-in `loading-ui-wave`
-//     keyframe animation — a generic "listening / processing" indicator.
+//     keyframe animation, a generic "listening / processing" indicator.
 //   - live (`levels` provided): the five bars track the microphone loudness. Any
 //     length of amplitude history (0..1) the caller passes is bucketed down to
 //     exactly five bars; each bar is vertically centred so it grows up AND down

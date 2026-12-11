@@ -40,7 +40,7 @@ impl MemoryStore {
     }
 
     /// List entries for the management UI, filtered and newest-first. **Unfiltered
-    /// by tenancy** — the in-process / unbound full listing. See
+    /// by tenancy**, the in-process / unbound full listing. See
     /// [`list_visible`](Self::list_visible) for the per-caller form.
     pub async fn list(&self, filter: &MemoryFilter) -> Result<Vec<LongTermEntry>> {
         self.list_visible(filter, MemoryVisibility::unrestricted())

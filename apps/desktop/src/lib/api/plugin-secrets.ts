@@ -7,7 +7,7 @@ import { gatewayJsonValueSchema } from "./gateway-json-contracts.ts";
 // This closes the BYOK gap: a provider plugin declares an API key it needs
 // (`"secret_headers": {"Authorization": "Bearer env:RYU_EXA_API_KEY"}`) but the
 // declarative settings fields persist to PREFERENCES, which are readable plain
-// strings — the wrong substrate for a credential. Core keeps secrets in a
+// strings, the wrong substrate for a credential. Core keeps secrets in a
 // separate store and NEVER returns a stored value; the only readable state is
 // "is it set, and when was it last written". Every affordance in the desktop is
 // built around that: a masked input, a Save, a Clear, and a "Set · <when>"
@@ -15,14 +15,14 @@ import { gatewayJsonValueSchema } from "./gateway-json-contracts.ts";
 //
 // Field names are snake_case to match Core's serde shapes, as in every other
 // client module here. Distinct from `secrets.ts`, which is the Tauri OS-keychain
-// vault for first-party LLM provider keys — this one is per-plugin and lives on
+// vault for first-party LLM provider keys, this one is per-plugin and lives on
 // the node.
 
 import { type ApiTarget, request } from "./client.ts";
 
 /** One secret slot's state. The value itself is never sent to a client. */
 export interface PluginSecretState {
-	/** The slot id — see {@link secretKeyForField} for what the desktop sends. */
+	/** The slot id: see {@link secretKeyForField} for what the desktop sends. */
 	key: string;
 	/**
 	 * Whether the owning plugin is even allowed to read this name. Core gates a
@@ -34,7 +34,7 @@ export interface PluginSecretState {
 	set: boolean;
 	/**
 	 * An environment variable of the same name is exported in Core's process, and
-	 * the resolver prefers it. The stored value is real but inert — surfacing this
+	 * the resolver prefers it. The stored value is real but inert, surfacing this
 	 * is what stops a user debugging a "wrong key" that is not the key in use.
 	 */
 	shadowed_by_env?: boolean;
@@ -50,7 +50,7 @@ export interface PluginSecretState {
  *
  * The contract is settled: a `secret` field's `pref_key` IS the env var name the
  * plugin's `secret_headers` already interpolates (`RYU_EXA_API_KEY`), and Core
- * keys the store by that same name — which is exactly what lets an `env:` token
+ * keys the store by that same name, which is exactly what lets an `env:` token
  * fall back to the store with no second grammar. Core enforces it at manifest
  * import (a `secret` field whose `pref_key` is not env-var-shaped is rejected),
  * so this function is an identity by design rather than by coincidence.
@@ -116,9 +116,9 @@ export async function getPluginSecretState(
 /**
  * Why a write failed, when the reason is actionable by the user.
  *
- * Collapsing every failure into `false` renders Core's two REAL problems — the
+ * Collapsing every failure into `false` renders Core's two REAL problems, the
  * at-rest encryption key could not be loaded (503), and this key name is not one
- * the plugin may use (400) — as "check your connection and try again", which sends
+ * the plugin may use (400), as "check your connection and try again", which sends
  * the user to fix the wrong thing. Neither is transient and neither is retryable.
  */
 export function describeSecretFailure<TError>(

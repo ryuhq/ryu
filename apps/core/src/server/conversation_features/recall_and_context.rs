@@ -4,7 +4,7 @@
 use crate::server::*;
 
 /// Preference key for the FTS (full-text, lexical) session-search recall layer:
-/// the keyword complement to the semantic auto-recall half. DEFAULT OFF — an unset
+/// the keyword complement to the semantic auto-recall half. DEFAULT OFF, an unset
 /// pref means disabled; only an explicit enable token (`true`/`1`/`on`/`yes`, any
 /// case) turns it on. This is a *sub-source* of auto-recall: it contributes only
 /// when auto-recall is enabled (default on) AND this pref is enabled (default off),

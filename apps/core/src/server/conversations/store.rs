@@ -25,7 +25,7 @@ pub struct ConversationStore {
     /// (tests, CLI, headless). Indexing on append and lazy backfill on search are
     /// both best-effort: a failure here never affects message CRUD.
     pub(super) message_index: Option<ryu_search::MessageIndex>,
-    /// Optional full-text (FTS5) index over message bodies — the lexical/keyword
+    /// Optional full-text (FTS5) index over message bodies, the lexical/keyword
     /// complement to `message_index` (semantic KNN), backing the FTS session-search
     /// recall layer. `None` in contexts that don't wire it (tests, CLI, headless).
     /// Unlike the semantic index it needs NO embedder, so its lazy backfill on
@@ -179,7 +179,7 @@ impl ConversationStore {
         let cipher = ryu_crypto::global_cipher()?;
         // One-shot tenancy backfill for rows that pre-date the per-resource ACL.
         // Deliberately NOT in `init_schema` (which the in-memory test store also
-        // runs — it must never read the real account vault) and best-effort: a
+        // runs, it must never read the real account vault) and best-effort: a
         // failure here must never stop the node from opening its chat db.
         if let Err(e) = Self::backfill_tenancy(&conn) {
             tracing::warn!("conversation tenancy backfill skipped: {e:#}");

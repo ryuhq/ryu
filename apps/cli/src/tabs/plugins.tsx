@@ -1,12 +1,12 @@
 import { humanizeError } from "../core/native-errors.ts";
 /* @jsxImportSource @opentui/react */
-// Plugins tab — the REAL plugin lifecycle surface, backed by Core's `/api/plugins`
+// Plugins tab, the REAL plugin lifecycle surface, backed by Core's `/api/plugins`
 // (a manifest.json bundle + its installed/enabled record), NOT the sidecar catalog
 // that `apps.tsx` browses (`/api/catalog` + `/api/setup`). It mirrors apps/desktop's
 // Extensions page (useApps) over the terminal:
 //   - data:      GET /api/plugins -> AppInfo[] (manifests merged with lifecycle state;
 //                includes not-yet-installed manifests, which is the install-from-catalog
-//                path — install a row with installed===false).
+//                path, install a row with installed===false).
 //   - install:   POST /api/plugins/:id/install   (row not installed)
 //   - enable:    POST /api/plugins/:id/enable     (installed, disabled)
 //   - disable:   POST /api/plugins/:id/disable    (installed, enabled)

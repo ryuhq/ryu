@@ -33,7 +33,7 @@ export interface TeamDraft {
 	coordination: Coordination;
 	description: string | null;
 	leadAgentId: string | null;
-	/** Ordered member agent ids — order drives round-robin turns. */
+	/** Ordered member agent ids, order drives round-robin turns. */
 	members: string[];
 	name: string;
 }
@@ -105,7 +105,7 @@ export function TeamDialog({
 	};
 
 	// Keep member order stable: append on add, filter on remove. Never derive
-	// from the agents list — that would silently reorder round-robin turns.
+	// from the agents list, that would silently reorder round-robin turns.
 	const addMember = (id: string) =>
 		setMembers((prev) => (prev.includes(id) ? prev : [...prev, id]));
 	const removeMember = (id: string) => {

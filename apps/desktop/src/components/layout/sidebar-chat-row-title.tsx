@@ -23,7 +23,6 @@ export function ChatRowTitle({
 	inputRef,
 	interfaceLevel,
 	isEditing,
-	isRunning,
 	isUnread,
 	linkedPullRequests,
 	previewContent,
@@ -120,7 +119,7 @@ export function ChatRowTitle({
 				>
 					<FadeLabel
 						className={`flex-1 text-sm ${isUnread ? "font-medium" : ""}`}
-						shimmer={isRunning}
+						shimmer={false}
 						text={conv.title}
 					/>
 				</SidebarItemPreview>

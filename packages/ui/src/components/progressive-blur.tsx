@@ -27,7 +27,7 @@ export interface ProgressiveBlurProps {
  * ProgressiveBlur creates a frosted glass blur effect with a gradient mask.
  * Used for title bar backgrounds and other overlay effects.
  *
- * The fade color defaults to `var(--background)` — the CSS custom property that
+ * The fade color defaults to `var(--background)`, the CSS custom property that
  * the theme system writes onto `<html>` for the active preset (see
  * `@ryu/ui/theme/apply`). That makes the blur follow whatever theme is set in
  * settings, in both light and dark mode, and update live when it changes.

@@ -3,7 +3,7 @@ import visualStyles from "../../marketplace-visual.module.css";
 // packages/marketplace/src/catalog/chrome/pack-catalog-card.tsx
 //
 // The TCG-style **pack card** for the Skills catalog's Packs shelf. A pack is a
-// collectable: a booster pack of skills. So the card reads as one — a stack of
+// collectable: a booster pack of skills. So the card reads as one, a stack of
 // mini skill cards behind a face that carries the owner/org's mark, which fans
 // out on hover the way a hand of cards does, and "opens" (reveals the member
 // skills) on click.
@@ -12,13 +12,13 @@ import visualStyles from "../../marketplace-visual.module.css";
 //
 // - **It is not a `StoreCatalogCard` row.** That card is a horizontal
 //   icon+text row with a lifecycle action on the right; a pack is a *collectable
-//   object*, so this is a portrait tile — a fan of cards seen edge-on, a face
+//   object*, so this is a portrait tile, a fan of cards seen edge-on, a face
 //   mark, the pack name and "N skills" below.
 // - **The fan is decoration, not navigation.** The mini cards behind the face
 //   are inert (they carry no hit target, no aria role); the whole tile is one
 //   button that opens the pack. Each member's own card appears in the open view.
 // - **The avatar is the pack's mark.** A pack is an `owner/repo`, so the
-//   owner/org's GitHub avatar is what distinguishes one pack from another —
+//   owner/org's GitHub avatar is what distinguishes one pack from another,
 //   exactly the "logo spans the top half, centered" treatment the Skill cards
 //   now share. The `seeded` fallback tiles from the id when no avatar resolves.
 
@@ -133,7 +133,7 @@ export default function PackCatalogCard({
 	selected?: boolean;
 	/** Show the install spinner state. */
 	installing?: boolean;
-	/** Every member already installed — paints a done check. */
+	/** Every member already installed, paints a done check. */
 	installed?: boolean;
 	/** Opens the pack to reveal its members. */
 	onOpen: () => void;

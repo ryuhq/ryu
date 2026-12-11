@@ -1,6 +1,6 @@
 // packages/core-client/src/node-compat.ts
 //
-// Whether a client can talk to the node it is pointed at — shared by EVERY
+// Whether a client can talk to the node it is pointed at, shared by EVERY
 // surface rather than reimplemented per app.
 //
 // This lived only in `apps/desktop/src/lib/node-compat.ts`, so the island,
@@ -44,7 +44,7 @@ export interface NodeIdentity {
 	/** Advertised capability flags. Absent on nodes predating advertisement. */
 	capabilities?: string[];
 	/** Release channel (`stable` / `beta` / `nightly` / `canary`). Absent on nodes
-	 *  predating the field — derive it from `version` instead. */
+	 *  predating the field, derive it from `version` instead. */
 	channel?: string | null;
 	/** The protocol range the node reports (`{ min, max }`). Absent on nodes
 	 *  predating the protocol number, which count as protocol 0. Kept as the raw
@@ -58,7 +58,7 @@ export interface NodeIdentity {
 /** Parse "1.2.3" (or "v1.2.3") → [1,2,3]. Null if unparseable.
  *
  *  Deliberately ignores any prerelease suffix: a canary build of 0.0.18 really
- *  does clear a 0.0.18 floor. Channel is a separate axis — see `channelOf`. */
+ *  does clear a 0.0.18 floor. Channel is a separate axis, see `channelOf`. */
 function parseSemver(v: string): [number, number, number] | null {
 	const match = /^(\d+)\.(\d+)\.(\d+)/.exec(v.trim().replace(/^v/, ""));
 	if (!match) {
@@ -89,7 +89,7 @@ export function compareSemver(a: string, b: string): number {
  * prerelease, or `"stable"` when there is none.
  *
  * Mirrors Core's `channel_of` (apps/core/src/update/mod.rs) exactly, so both
- * sides agree on what a build is with nothing stored anywhere — a build is
+ * sides agree on what a build is with nothing stored anywhere, a build is
  * self-describing.
  */
 export function channelOf(version: string | null | undefined): string {
@@ -111,7 +111,7 @@ export function channelOf(version: string | null | undefined): string {
  * Whether a node advertises a capability.
  *
  * A node reporting NO capability list predates advertisement, and is treated as
- * having everything — otherwise upgrading the client would silently hide features
+ * having everything, otherwise upgrading the client would silently hide features
  * that actually work.
  */
 export function hasCapability(

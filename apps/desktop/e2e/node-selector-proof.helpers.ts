@@ -116,7 +116,7 @@ export async function openCompactMenu(
 export async function openEnginesPage(page: Page) {
 	const { menu } = await openCompactMenu(page);
 	await menu
-		.getByRole("menuitem", { name: /Engines, voice, toolkits/ })
+		.getByRole("menuitem", { name: /Engines, voice and toolkits/ })
 		.click();
 	await expect(page.getByRole("dialog", { name: "Computer" })).toBeVisible();
 	const dialog = page.getByRole("dialog");

@@ -27,7 +27,7 @@ describe("grantLabel — known grants", () => {
 	it("maps the app-capability grants that ship today", () => {
 		// Regression guard for a whole class of dead entry. `grantLabel` lowercases
 		// the grant before the lookup but the table's keys are used verbatim, and
-		// the keys must be the FULL grant string — a bare `warmup` key never
+		// the keys must be the FULL grant string, a bare `warmup` key never
 		// matches the `warmup:crud` grant that is actually issued. Both mistakes
 		// were live here: every one of these rendered as the humanizer's fallback
 		// ("Widget render", "Warmup crud", "Chat sendFollowUp") in the consent

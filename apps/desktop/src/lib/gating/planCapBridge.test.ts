@@ -2,7 +2,7 @@
 //
 // Tests for the numeric-cap (Bucket-3) enforcement primitives the desktop
 // entity-creation stores read through. The security-shaped invariants here are:
-//   - OFF the managed path (no billing auth) every limit is Infinity — a
+//   - OFF the managed path (no billing auth) every limit is Infinity, a
 //     self-hoster who never signs in stays completely uncapped.
 //   - Before the React layer first syncs the plan, caps FAIL OPEN (Infinity) so
 //     a payer is never falsely blocked before the entitlement resolves.
@@ -19,7 +19,7 @@
 //     `@/src/lib/gating/planCapBridge.ts` (it needs only a no-op `enforcePlanCap`).
 //     That mock leaks across files and would shadow the REAL module here. A
 //     distinct `?real` query forces bun to key this as a separate module and load
-//     the genuine implementation (its own singleton — exactly the isolation this
+//     the genuine implementation (its own singleton, exactly the isolation this
 //     test wants).
 //
 // The singleton `state.plan` starts `undefined` and is reset to it only by

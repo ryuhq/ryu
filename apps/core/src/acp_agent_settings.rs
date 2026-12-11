@@ -13,8 +13,8 @@
 //! | knob | Claude Code (`claude-agent-acp`) | Codex (`codex-acp`) |
 //! |---|---|---|
 //! | `configDir` | `CLAUDE_CONFIG_DIR` | `CODEX_HOME` (Core-managed, see below) |
-//! | `cliPath` | `CLAUDE_CODE_EXECUTABLE` | — (the CLI is built into the adapter) |
-//! | `autoCompact = false` | `DISABLE_AUTO_COMPACT=1` | — (no off switch) |
+//! | `cliPath` | `CLAUDE_CODE_EXECUTABLE` | none (the CLI is built into the adapter) |
+//! | `autoCompact = false` | `DISABLE_AUTO_COMPACT=1` | none (no off switch) |
 //! | `autoCompactTokens` | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` (100k–1M) | `-c model_auto_compact_token_limit=N` |
 //!
 //! Precedence: anything Core itself declares in the resolved spawn (Gateway

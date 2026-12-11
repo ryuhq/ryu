@@ -4,6 +4,7 @@ import {
 	joinHome,
 	MIGRATION_SOURCES,
 	migrationSourceLabel,
+	migrationSourceLogo,
 	newMigrationItems,
 	summarizeMigrationItems,
 } from "./agent-migration.ts";
@@ -59,6 +60,24 @@ test("labels Core sources and keeps home folders only for installed agents", () 
 		"cursor",
 		"openclaw",
 		"hermes",
+	]);
+});
+
+test("a source this build does not offer reads as a plain folder", () => {
+	// Mastra and LangChain are frameworks, not import sources; a scan an older
+	// Core still labels with one of them, or any source a newer Core adds,
+	// shows as a plain folder with no brand mark instead of a raw wire id.
+	for (const source of ["mastra", "langchain", "martian-framework"]) {
+		expect(migrationSourceLabel(source)).toBe("Folder");
+		expect(migrationSourceLogo(source)).toBeNull();
+	}
+	expect(MIGRATION_SOURCES.map((s) => s.id)).not.toContain("mastra");
+	expect(MIGRATION_SOURCES.map((s) => s.id)).not.toContain("langchain");
+	expect(MIGRATION_SOURCES.filter((s) => !s.homes).map((s) => s.id)).toEqual([
+		"chatgpt",
+		"claude-ai",
+		"muse",
+		"persona",
 	]);
 });
 

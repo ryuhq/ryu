@@ -1,4 +1,4 @@
-// Test-only helper. Not part of the package's public entry — nothing under
+// Test-only helper. Not part of the package's public entry, nothing under
 // `src/*.test.ts` imports it at runtime in a consumer build.
 
 /**

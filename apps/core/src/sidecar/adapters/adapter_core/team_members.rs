@@ -5,14 +5,14 @@ use super::*;
 // A team turn fans out one user message to several member agents per the team's
 // coordination strategy and merges their replies into ONE attributed SSE stream.
 // Every member runs through the exact same `route_chat_stream` path (so each
-// keeps its own engine binding, gateway routing, tools, persona) — the team
+// keeps its own engine binding, gateway routing, tools, persona), the team
 // layer only decides *which* members run, *what prompt* each sees, and *how* the
 // replies are stitched together.
 //
 // Persistence model (verified to reload identically): the orchestrator writes the
 // user turn once and a single combined assistant turn attributed to the team id;
 // member sub-requests run with `persist = false` so they never write their own
-// rows. Member replies are attributed inline with a `**Name**` markdown header —
+// rows. Member replies are attributed inline with a `**Name**` markdown header,
 // a guaranteed-render fallback that needs no client changes.
 
 /// Bundle of the stores a team turn needs, so the orchestrator and its
@@ -40,7 +40,7 @@ pub struct TeamRunDeps {
 /// Run a single team member for one turn and return its final assistant text.
 ///
 /// Reuses `route_chat_stream` wholesale (engine binding, gateway, tools, memory)
-/// with `persist = false` so the member's reply is not written to the store — the
+/// with `persist = false` so the member's reply is not written to the store, the
 /// orchestrator persists one combined turn itself. A real `conversation_id` is
 /// still passed so ACP members get short-term context (recent turns) for the
 /// conversation; `target_agent_id` binds the call to this member.
@@ -49,14 +49,14 @@ pub struct TeamRunDeps {
 /// would be a bug, not a fix. One user turn fans out to N members, so a
 /// `post_assistant_turn` hook would run N times for it: N notes for one question,
 /// and N independent `continue` loops each allowed [`crate::plugin_host::MAX_CONTINUE_TURNS`]
-/// — a cap written for one turn, silently multiplied by the member count. A
+/// a cap written for one turn, silently multiplied by the member count. A
 /// per-member `pre_user_turn` is just as wrong: it would rewrite the same prompt N
 /// times, once per member, each rewrite invisible to the others. The single
 /// legitimate rewrite happens once, upstream, in [`route_team_chat_stream`].
 ///
 /// A member turn is also not a state a post-turn hook can read: members run with
 /// `persist = false`, so the transcript such a hook loaded would show the PREVIOUS
-/// turn — it would review an answer that is not the one it was fired for.
+/// turn, it would review an answer that is not the one it was fired for.
 ///
 /// What still governs each member: `context` and the tool phases
 /// (`pre_tool_use` / `tool_result` / `post_tool_use`) fire inside
@@ -64,7 +64,7 @@ pub struct TeamRunDeps {
 /// so a context-engineering plugin and a tool-result redaction plugin both apply
 /// here in full. Only the turn-boundary loop is suppressed. (`message_end` fires
 /// too, but its rewrite targets persistence, which a `persist = false` member does
-/// not do — a member's text reaches the combined message ungoverned by that phase.
+/// not do, a member's text reaches the combined message ungoverned by that phase.
 /// That is a gap in how the team path persists, not something this decision
 /// creates or can close.)
 pub(crate) async fn run_member_text(
@@ -153,7 +153,7 @@ pub(crate) async fn run_member_text_with_flags(
         acp_model: None,
         lane_default: false,
         // Programmatic fan-out (delegate / threads / worker / scheduled / team
-        // member) — yield to a directly-typing user on the shared local engine.
+        // member), yield to a directly-typing user on the shared local engine.
         background: true,
         plugin_flags,
         // Unstyled, same scope rule as [`run_text_turn_in`].
@@ -204,7 +204,7 @@ pub(crate) async fn run_member_text_with_flags(
 /// Clone `original`, rewriting the last user message so `preamble` precedes its
 /// text. This is how cross-member context (round-robin transcript, debate
 /// synthesis brief, router instruction) is injected uniformly for BOTH ACP and
-/// OpenAI-compat members — ACP only forwards the last user message, so folding
+/// OpenAI-compat members, ACP only forwards the last user message, so folding
 /// context into that message reaches every engine without history threading.
 pub(crate) fn messages_with_preamble(original: &[UiMessage], preamble: &str) -> Vec<UiMessage> {
     let mut messages = original.to_vec();

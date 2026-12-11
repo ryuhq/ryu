@@ -6,6 +6,7 @@ import {
 	type LibraryCardData,
 	LibraryEmpty,
 	LibraryGrid,
+	LibraryLoading,
 } from "@ryu/blocks/desktop/library.tsx";
 import type {
 	LibraryViewMode,
@@ -85,11 +86,7 @@ export default function SidebarLibrarySection({
 	}, [items, query]);
 
 	if (loading && items.length === 0) {
-		return (
-			<div className="py-10 text-center text-muted-foreground text-sm">
-				Loading…
-			</div>
-		);
+		return <LibraryLoading />;
 	}
 
 	if (visible.length === 0) {

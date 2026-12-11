@@ -23,7 +23,7 @@ export type SpaceFileIndexState =
 /**
  * The badge on a file row whose bytes were never turned into text.
  *
- * Two words, because it replaces the chunk count rather than joining it — see
+ * Two words, because it replaces the chunk count rather than joining it, see
  * {@link FILE_INDEX_NOTES} for why showing both would be worse than showing
  * neither. It names what IS indexed ("name only") instead of what is not, so the row
  * is readable without the note; the note carries the consequence.
@@ -46,8 +46,8 @@ export const FILE_CONTENTS_PENDING_BADGE = "Reading…";
  * ## The overclaim this replaces
  *
  * Every document row used to carry a `<n> chunks` badge, files included. A file
- * whose text was never extracted gets exactly one chunk — `title` + mime, the
- * descriptor `SpaceStore::create_file` embeds — so a 300-page PDF sat in this list
+ * whose text was never extracted gets exactly one chunk, `title` + mime, the
+ * descriptor `SpaceStore::create_file` embeds, so a 300-page PDF sat in this list
  * reading "1 chunk", beside pages whose badge counts real extracted text, under a
  * heading with a search box. Nothing anywhere said the PDF's prose had never been
  * read. A user searching for a phrase they knew was in that PDF got no result and no
@@ -61,22 +61,22 @@ export const FILE_CONTENTS_PENDING_BADGE = "Reading…";
  *
  * Because there are four different things to do, and the reason a file is not
  * searchable is not observable from the file. Core distinguishes them on purpose:
- * `skipped` is *"nothing on this node can read this format — not an error, a missing
+ * `skipped` is *"nothing on this node can read this format, not an error, a missing
  * install"*; `failed` is *"something attempted the parse and could not finish it"*;
  * `unattempted` is *"nobody looked, as opposed to nobody could read it"*, which is
  * every file stored before extraction shipped. Collapsing those into "not
  * searchable" would leave a user with a fixable problem no way to learn it is
- * fixable — which is the same shape of defect as the badge itself.
+ * fixable, which is the same shape of defect as the badge itself.
  *
  * `skipped` is the only one that names an install, and it may do so **because it is
  * now true**: `create_file_indexed` really does route every upload through the
  * `document.parse` facade, so binding a provider changes the outcome of the next
- * upload. Naming a specific app is avoided anyway — which providers exist is the
+ * upload. Naming a specific app is avoided anyway, which providers exist is the
  * Store's business and this sentence should not go stale when a fifth one ships.
  *
  * `indexed` has no entry: a searchable file is the unremarkable case and gets the
  * ordinary chunk badge, like a page. Its {@link SpaceDocumentRow.indexWarnings} are
- * still surfaced — a parse that half-worked and says nothing is the silent-drop bug
+ * still surfaced, a parse that half-worked and says nothing is the silent-drop bug
  * wearing a hat.
  */
 export const FILE_INDEX_NOTES = {
@@ -95,7 +95,7 @@ export const FILE_INDEX_NOTES = {
 /**
  * The badge at the end of a document row.
  *
- * `null` is not a state — it is what an untold surface renders, i.e. the chunk
+ * `null` is not a state, it is what an untold surface renders, i.e. the chunk
  * count. Every branch that hides the count must be one the caller explicitly asked
  * for, never a fallback.
  *
@@ -150,13 +150,13 @@ export function docIcon(kind: SpaceDocumentRow["kind"]) {
 /**
  * The second line on a document row, or `null` for the common case of none.
  *
- * Exactly two things go here, and both are per-document — which is precisely why
+ * Exactly two things go here, and both are per-document, which is precisely why
  * they cannot live in the per-list notes:
  *
  * - a **`failed`** file's reason. A retry the user cannot diagnose is a retry they
  *   will make twice. Core guarantees `message` is never the document's contents.
  * - an **`indexed`** file's non-fatal warnings (a lossy decode, a missing OCR tool,
- *   a truncated result). This row's badge says the file IS searchable, and it is —
+ *   a truncated result). This row's badge says the file IS searchable, and it is,
  *   just not completely. A degraded parse the user cannot see is the silent-drop bug
  *   wearing a hat, which is the same defect as the badge this whole change adds.
  */

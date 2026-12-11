@@ -55,7 +55,7 @@ export function TrackingMeter({
 				return (
 					<span
 						className={cn(
-							"h-1 flex-1 rounded-full bg-border",
+							"h-1 flex-1 rounded-full bg-track",
 							index < reached && "bg-foreground/70",
 							stage === "delivered" && "bg-status-success",
 							isCurrent && stage === "exception" && "bg-destructive",

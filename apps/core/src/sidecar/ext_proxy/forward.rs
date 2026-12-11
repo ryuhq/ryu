@@ -8,7 +8,7 @@ use super::*;
 /// The 502/503 split is the file's discriminator and is load-bearing for whoever reads
 /// the log: 502 (in [`forward_to_sidecar`]) means Core dialed a sidecar it legitimately
 /// owns and the hop failed; 503 means Core refused to dial at all because it does not own
-/// that port. Naming the port is deliberate — the apps-store manifests publish them
+/// that port. Naming the port is deliberate, the apps-store manifests publish them
 /// already, so there is nothing to redact, and without it the operator cannot tell which
 /// port to free. The durable half of the diagnosis (why registration failed, visible even
 /// with no request in flight) rides `/api/sidecar/status` as `failure_reason`.
@@ -33,7 +33,7 @@ pub(super) fn sidecar_unavailable(denied: &ForwardDenied) -> Response {
 /// call it).
 pub(super) struct ForwardArgs<'a> {
     /// Proof that the manager registered this sidecar, still holds its port claim, and
-    /// the owning process is alive — carrying the port to dial. NOT a bare `u16` on
+    /// the owning process is alive, carrying the port to dial. NOT a bare `u16` on
     /// purpose: the only way to build one is [`crate::sidecar::SidecarManager::forward_target`]
     /// (outside `#[cfg(test)]`), so no caller can forward to a manifest-derived port that
     /// some *other* process on the host happens to be squatting on. See [`ForwardTarget`].
@@ -48,7 +48,7 @@ pub(super) struct ForwardArgs<'a> {
     pub(super) src_headers: &'a HeaderMap,
     /// The request body to forward verbatim.
     pub(super) body: Vec<u8>,
-    /// The plugin id whose minted [`ext_token`] is stamped as the upstream bearer —
+    /// The plugin id whose minted [`ext_token`] is stamped as the upstream bearer,
     /// for the inbound proxy this is the target plugin; for the broker it is the
     /// PROVIDER (so the consumer never sees the provider's token).
     pub(super) hop_plugin_id: &'a str,
@@ -106,7 +106,7 @@ pub(super) fn proxy_http_client() -> &'static reqwest::Client {
 
 /// Forward one buffered request to a sidecar on loopback, re-stamping the hop
 /// plugin's minted token, and translate the upstream response back. The single
-/// place the Core→sidecar hop is performed — shared by [`ext_proxy`] and the
+/// place the Core→sidecar hop is performed, shared by [`ext_proxy`] and the
 /// capability broker so their auth/token/hop-header handling can never drift.
 pub(super) async fn forward_to_sidecar(args: ForwardArgs<'_>) -> Response {
     let ForwardArgs {
@@ -134,7 +134,7 @@ pub(super) async fn forward_to_sidecar(args: ForwardArgs<'_>) -> Response {
     let port = target.port();
     let target = format!("http://127.0.0.1:{port}{upstream_path}{query}");
 
-    // Connect-timeout only — NO total-request timeout: the response body may be a
+    // Connect-timeout only: NO total-request timeout: the response body may be a
     // long-lived SSE stream that never completes (see [`PROXY_CONNECT_TIMEOUT`]).
     let client = proxy_http_client();
     let mut headers = reqwest::header::HeaderMap::new();
@@ -248,7 +248,7 @@ pub(super) async fn forward_to_sidecar(args: ForwardArgs<'_>) -> Response {
     let resp = match upstream {
         Ok(r) => r,
         Err(e) => {
-            // A dead/absent sidecar 502s on ITS OWN route only — Core is never blocked.
+            // A dead/absent sidecar 502s on ITS OWN route only, Core is never blocked.
             tracing::warn!("sidecar for '{hop_plugin_id}' unreachable at {target}: {e}");
             return (StatusCode::BAD_GATEWAY, "sidecar unreachable").into_response();
         }
@@ -281,11 +281,11 @@ pub(super) async fn forward_to_sidecar(args: ForwardArgs<'_>) -> Response {
     super::response_hardening::harden_response_headers(&mut out, trusted_first_party);
     // Stream the upstream body straight through rather than buffering it. An SSE
     // endpoint's body never ends, so the old `resp.bytes().await` held back ALL response
-    // headers until the whole body arrived — i.e. forever — which is why the SSE feeds
+    // headers until the whole body arrived (i.e. forever) which is why the SSE feeds
     // (dashboards `/events`, meetings `/stream`, quests/monitors events) hung with no
     // response headers. `bytes_stream()` → `Body::from_stream` emits status + headers
     // immediately and pipes each chunk as it lands. The response is streamed UNBOUNDED
-    // (matching the old unbounded `resp.bytes()` — there was never a response-size cap to
+    // (matching the old unbounded `resp.bytes()`, there was never a response-size cap to
     // preserve); only the REQUEST body stays capped (`to_bytes(body, max_body)`).
     // content-length + transfer-encoding are stripped as hop-by-hop above, so hyper
     // re-frames the outgoing stream itself.
@@ -305,7 +305,7 @@ pub(super) async fn forward_to_sidecar(args: ForwardArgs<'_>) -> Response {
 // ── WebSocket tunnel (/api/ext/ws/*) ──────────────────────────────────────────
 //
 // The HTTP ext-proxy (`reqwest`) cannot carry a WebSocket upgrade, so an interactive
-// sidecar stream — the desktop's live noVNC remote-desktop feed — needs its own lane.
+// sidecar stream (the desktop's live noVNC remote-desktop feed) needs its own lane.
 // This is that lane: it shares the SAME route-allowlist + auth model as the HTTP
 // proxy (a sidecar declares a `ws` route the same way it declares HTTP ones), then
 // bridges the caller's socket to the sidecar's loopback WS endpoint byte-for-byte.

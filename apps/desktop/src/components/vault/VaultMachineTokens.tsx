@@ -115,7 +115,7 @@ export function VaultMachineTokens({
 			) : tokens.length === 0 ? (
 				<p className="text-muted-foreground text-sm">No live tokens.</p>
 			) : (
-				<ul className="divide-y rounded-md border">
+				<ul className="flex flex-col rounded-lg bg-muted/50 py-1">
 					{tokens.map((token) => (
 						<VaultListRow
 							actions={
@@ -143,7 +143,7 @@ export function VaultMachineTokens({
 								.join(" · ")}
 							key={token.accessor}
 							title={
-								<span className="font-mono text-xs">{token.accessor}</span>
+								<span className="text-xs tabular-nums">{token.accessor}</span>
 							}
 						/>
 					))}

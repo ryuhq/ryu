@@ -32,14 +32,14 @@ export const DEFAULT_BUDGET_INCLUSION: BudgetChargeInclusion = {
 
 /**
  * A single per-agent or per-user budget rule.
- * Field names are snake_case — the gateway config API passes these through
+ * Field names are snake_case, the gateway config API passes these through
  * without camelCase normalization (unlike the status proxy).
  */
 export interface BudgetRule {
 	/** Action taken once the charged-cost cap is reached. */
 	action: BudgetAction;
 	/**
-	 * Notification fan-out tier when this rule matches — orthogonal to `action`.
+	 * Notification fan-out tier when this rule matches, orthogonal to `action`.
 	 * Optional on the wire (`#[serde(default)]` in Rust); `undefined` = `silent`.
 	 * Always write it through {@link buildBudgetRule}: a rule object assembled by
 	 * hand from a form used to drop this field, which silently demoted an
@@ -68,7 +68,7 @@ export interface BudgetRuleInput {
 	limit: number;
 	/**
 	 * Raw cap, as typed. Only kept when `action === "restrict"` AND it parses to a
-	 * positive integer — otherwise omitted so the gateway applies its own 256.
+	 * positive integer, otherwise omitted so the gateway applies its own 256.
 	 */
 	restrictMaxTokens?: number | string | null;
 }
@@ -81,14 +81,14 @@ export interface BudgetRuleInput {
  * duplicate of it, and `SessionBudgetEditor.handleSave`), each carrying only
  * `limit`/`action`/`downgrade_to`/`restrict_max_tokens`. Since `PUT /v1/config`
  * REPLACES the whole `BudgetConfig`, every one of those was a wipe of any field
- * they did not name — which is how `alert` stayed pinned at `silent` no matter
+ * they did not name, which is how `alert` stayed pinned at `silent` no matter
  * what an operator configured. Constructing rules anywhere else re-opens that.
  *
  * `alert` is always emitted, even at `silent`: the value the card shows and the
  * value on the wire then agree, and `silent` is the Rust default anyway, so this
  * is not a behaviour change for pre-existing rules.
  *
- * Pure and total — no throwing. Bad numbers are dropped rather than rejected,
+ * Pure and total: no throwing. Bad numbers are dropped rather than rejected,
  * mirroring what the dialogs already did (the dialogs validate `limit`
  * themselves; this only refuses to put junk on the wire). `limit` is charged
  * micro-USD (1_000_000 = $1), not a token count.
@@ -167,7 +167,7 @@ export interface GatewayBudgetConfig {
  *
  * `alert: "silent"` matches `impl Default for SessionBudgetConfig`
  * (`crates/gateway/budget/src/lib.rs`), which initialises `AlertTier::default()`
- * — so this fallback cannot claim a tier the gateway would not have.
+ * so this fallback cannot claim a tier the gateway would not have.
  */
 export const DEFAULT_SESSION_BUDGET: BudgetRule = {
 	include: { ...DEFAULT_BUDGET_INCLUSION },
@@ -438,7 +438,7 @@ export interface GatewayConfigPatch {
 	providerAccountStrategies?: Record<string, GatewayAccountStrategy>;
 	/**
 	 * Ryu's user-level routing config (persisted; takes effect after gateway restart).
-	 * Runs before any upstream provider routing — this is the governance layer. PUT
+	 * Runs before any upstream provider routing, this is the governance layer. PUT
 	 * replaces the ENTIRE routing object, so always read-modify-write the full
 	 * routing from GET before sending.
 	 */

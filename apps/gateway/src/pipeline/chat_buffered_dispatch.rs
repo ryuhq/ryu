@@ -179,7 +179,7 @@ pub(super) async fn dispatch_buffered(
             }
             ToolLoopKind::Plain => {
                 // Plain completion: no tool loop ⇒ no billable tool calls. Also the
-                // raw-passthrough target — the caller's own tools/tool_calls pass
+                // raw-passthrough target, the caller's own tools/tool_calls pass
                 // through untouched.
                 let affinity = account_affinity(&ctx, &body);
                 provider

@@ -2,7 +2,7 @@
 //
 // The implementation moved to `@ryuhq/core-client/node-compat` so every surface
 // shares one answer. It used to live here and ONLY here, which meant the island,
-// mobile, TUI, web and extension had no version awareness at all — they drove
+// mobile, TUI, web and extension had no version awareness at all, they drove
 // whatever node they were pointed at and failed in whatever way that particular
 // mismatch happened to fail.
 //
@@ -38,7 +38,7 @@ export {
 
 /**
  * Whether the desktop and the node it is driving are on different release
- * channels — e.g. a stable app pointed at a canary node.
+ * channels, e.g. a stable app pointed at a canary node.
  *
  * Kept as a desktop-level helper because the announcement/preflight UI wants just
  * this one axis, named for the two sides it compares; {@link assessNode} is the

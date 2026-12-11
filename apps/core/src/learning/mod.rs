@@ -6,28 +6,28 @@
 //! ZERO-dependency on `apps/core`. This module is the Core-owned remainder that
 //! could NOT leave the process because it is welded to kernel subsystems:
 //!
-//! - [`CoreLearningHost`] — the concrete [`LearningHost`] impl over [`ServerState`]
+//! - [`CoreLearningHost`]: the concrete [`LearningHost`] impl over [`ServerState`]
 //!   the engine calls back through (conversation store, Gateway side-model, approvals
 //!   inbox, skills registry, fine-tune dispatch, preference store). Fine-tune
 //!   dispatch names no app: it calls the `finetune.start` / `finetune.merge`
 //!   capabilities through the generic Core-as-consumer broker helper.
-//! - [`learning_ctx`] — builds a [`ryu_learning::LearningCtx`] (the durable store +
+//! - [`learning_ctx`]: builds a [`ryu_learning::LearningCtx`] (the durable store +
 //!   a boxed host) for a call site.
-//! - [`apply_message_feedback`] — the thumbs 👍/👎 fan-out, which writes the RAG
+//! - [`apply_message_feedback`]: the thumbs 👍/👎 fan-out, which writes the RAG
 //!   memory + retrieval stores (Core-owned) in addition to the experience buffer.
 //!   It stays here (not in the crate) because the memory sink is welded to Core's
 //!   `memory`/`retrieval` stores; it drives the engine only through the crate's
 //!   public resolvers + `ExperienceStore`.
-//! - [`global_state`] — the published [`ServerState`] handle for code with no `State`
+//! - [`global_state`]: the published [`ServerState`] handle for code with no `State`
 //!   extractor (the scheduler's learning job + two unrelated ServerState borrowers).
 //!
-//! # Adjudication (2026-07-18): Outcome B — the ENGINE stays IN-PROCESS
+//! # Adjudication (2026-07-18): Outcome B, the ENGINE stays IN-PROCESS
 //!
 //! Wave 4 extracted the engine + durable store into the zero-`apps/core`-dependency
 //! `ryu-learning` capability crate. The remaining question was whether the scheduled
 //! [`ryu_learning::run_cycle`] / [`ryu_learning::run_skills_pass`] should also run
 //! OUT-OF-PROCESS (Design B, the Self-Healing / app-capability sidecar model). The
-//! honest verdict is **no — keep it compiled-in**, for a concrete, non-cosmetic reason:
+//! honest verdict is **no, keep it compiled-in**, for a concrete, non-cosmetic reason:
 //!
 //! The healing/quests split works because the sidecar's compute is *self-contained*
 //! given a small pushed payload (a failed run), and Core only applies the welded
@@ -37,7 +37,7 @@
 //! [`LearningHost::run_side_model`], and every gate check
 //! ([`ryu_learning::resolve_enabled`] et al.) reads the Core preference store. The
 //! engine calls back through the [`LearningHost`] seam ~40 times across six live Core
-//! subsystems — conversation store, Gateway side-model, approvals inbox, skills
+//! subsystems, conversation store, Gateway side-model, approvals inbox, skills
 //! registry (an in-process Arc cache reload), fine-tune dispatch, and the preference
 //! store. "Sidecar computes, Core applies" therefore does **not** reduce coupling here;
 //! it would relocate a data-hungry consumer away from its data and force a bulk
@@ -49,18 +49,18 @@
 //! rationale as the `memory`/`rag` primitives: crate-extracted (swappable, zero
 //! `apps/core` dep) is the decoupling that matters; the process boundary is not.
 //! Consequences of this verdict, all already true in the tree:
-//! - The manifest (`apps-store/learning/manifest.json` — the single copy Core
+//! - The manifest (`apps-store/learning/manifest.json`: the single copy Core
 //!   `include_str!`s) is **companion-only**: no `public_mount`, no sidecar spec. Core
 //!   serves `/api/learn/*` in-process (`server/learning.rs`).
 //! - The app FACE therefore stays under `apps-store/learning/` (`manifest.json` +
 //!   `ui/`) while the ENGINE crate sits at `crates/core/learning`, with the other
 //!   extracted always-in-process Core capability crates (`ryu-activity`,
 //!   `ryu-predict`). `apps-store/*/backend` is for app backends that ship as their
-//!   own out-of-process sidecar — which Outcome B says this one never will.
+//!   own out-of-process sidecar, which Outcome B says this one never will.
 //! - Core never spawns/health-checks a learning sidecar (no `RYU_LEARNING_BIN`, no
 //!   port 8002 in `apps/core`). The `[[bin]] ryu-learning` in the crate is dormant
 //!   forward-scaffolding (proves the crate is process-shell-able; its `LearningHost`
-//!   degrades to `Err` on every welded callback) — kept, not wired.
+//!   degrades to `Err` on every welded callback), kept, not wired.
 //! - [`apply_message_feedback`] (the per-turn thumbs sink, welded to the Core
 //!   `memory`/`retrieval` stores) unconditionally stays Core-side.
 //!
@@ -149,7 +149,7 @@ pub fn global_state() -> Option<ServerState> {
 // Ctx + host: the Core seam the crate engine calls back through
 // ---------------------------------------------------------------------------
 
-/// Build a [`ryu_learning::LearningCtx`] for a call site — the durable experience
+/// Build a [`ryu_learning::LearningCtx`] for a call site, the durable experience
 /// buffer (`state.experience`) plus a boxed [`CoreLearningHost`] over the given
 /// state. Cheap (Arc-backed clones); the HTTP surface, scheduler, and feedback
 /// fan-out each build one on demand.

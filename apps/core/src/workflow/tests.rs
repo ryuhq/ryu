@@ -66,7 +66,7 @@ fn accepts_chat_input_when_root_is_input_node() {
 #[test]
 fn rejects_chat_input_without_a_root_input_node() {
     // The Input node is fed by a root Transform, so it is not an entry
-    // point — a message sent here would never be read by the run.
+    // point, a message sent here would never be read by the run.
     let wf = workflow(
         "wf2",
         "no-entry",

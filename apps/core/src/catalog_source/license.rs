@@ -426,8 +426,8 @@ pub async fn revalidate_items(
 ///
 /// A background pass has no request to borrow a buyer token from. An explicit
 /// `RYU_MARKETPLACE_TOKEN` (headless) is used as-is; otherwise the node's
-/// signed-in session token — the same bearer the desktop presents to the
-/// Marketplace — is put in scope. With neither, every probe is `Unavailable`
+/// signed-in session token, the same bearer the desktop presents to the
+/// Marketplace, is put in scope. With neither, every probe is `Unavailable`
 /// and the offline-grace rules decide.
 pub async fn revalidate_enabled_items(
     client: &reqwest::Client,

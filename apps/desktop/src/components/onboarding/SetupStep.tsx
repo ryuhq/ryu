@@ -84,7 +84,7 @@ export function SetupStep({ nodeUrl, token, onInstall }: SetupStepProps) {
 		return (
 			<div className="flex flex-col gap-6">
 				<div>
-					<h2 className="mb-1 font-semibold text-lg tracking-tight">
+					<h2 className="mb-1 font-medium text-lg tracking-tight">
 						Get Ryu ready
 					</h2>
 					<p className="text-muted-foreground text-sm">
@@ -156,7 +156,7 @@ export function SetupStep({ nodeUrl, token, onInstall }: SetupStepProps) {
 	return (
 		<div className="flex flex-col gap-4">
 			<div>
-				<h2 className="mb-1 font-semibold text-lg tracking-tight">
+				<h2 className="mb-1 font-medium text-lg tracking-tight">
 					Choose what to install
 				</h2>
 				<p className="text-muted-foreground text-sm">

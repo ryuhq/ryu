@@ -3,7 +3,7 @@ import { Plus } from "lucide-react";
 
 /**
  * The board's whole-surface empty states: no threads at all, or filters that
- * hide every thread. A short title, one plain line, and one way forward —
+ * hide every thread. A short title, one plain line, and one way forward,
  * no illustration, the way trackers keep an empty view quiet.
  */
 export function BoardEmptyState({

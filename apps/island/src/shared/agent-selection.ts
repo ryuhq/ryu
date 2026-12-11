@@ -15,7 +15,7 @@ export interface AgentSelection {
 	thinking_level: string;
 }
 
-/** All-unset selection — inherit the node default / fast local model. */
+/** All-unset selection: inherit the node default / fast local model. */
 export const EMPTY_AGENT_SELECTION: AgentSelection = {
 	access_mode: "",
 	agent_id: "",

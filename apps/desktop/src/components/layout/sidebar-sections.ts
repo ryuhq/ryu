@@ -1,20 +1,20 @@
 // apps/desktop/src/components/layout/sidebar-sections.ts
 //
-// The sidebar's SECTION VOCABULARY — the one place the shell describes its own
-// top-level sections — plus the order-persistence logic that reconciles a user's
+// The sidebar's SECTION VOCABULARY, the one place the shell describes its own
+// top-level sections, plus the order-persistence logic that reconciles a user's
 // saved layout against it.
 //
 // Why this is a module and not four parallel tables inside AppSidebar.tsx: a
 // section used to be spelled out five times (a closed `BuiltinSectionKey` union,
 // `DEFAULT_SECTION_ORDER`, a label record, an icon record, and the tab-strip icon
 // record derived from it). Five copies is how a section ends up in the order with
-// no label, or labelled but never rendered. Here there is exactly ONE list —
-// `BUILTIN_SECTIONS` — and the union, the default order, the labels and the icons
+// no label, or labelled but never rendered. Here there is exactly ONE list,
+// `BUILTIN_SECTIONS`, and the union, the default order, the labels and the icons
 // are all derived from it, so adding or retiring a built-in section is a single
 // entry and the compiler still proves every section has a label + a glyph.
 //
 // What is deliberately NOT here: apps. A Ryu App does not get an entry in this
-// list — it contributes `sidebar_sections`, which the shell mints into a
+// list, it contributes `sidebar_sections`, which the shell mints into a
 // `plugin:<pluginId>:<sectionId>` {@link DynamicSectionKey} it has never heard of
 // and renders generically. That is the open half of the vocabulary; this list is
 // the closed half, and it is closed on purpose: these are the shell's own pages
@@ -56,14 +56,14 @@ import { pluginDocumentSchema } from "@/src/lib/api/plugin-wire-values.ts";
  * `require_app_enabled` / the ext-proxy mount. With the app off every row inside
  * them fails, so each consumer hides its entry rather than leading to a dead page.
  *
- * One table because the fact is one fact. It used to be written twice — once as
+ * One table because the fact is one fact. It used to be written twice, once as
  * `SECTION_PLUGIN_OWNER` in `AppSidebar` (keyed by sidebar section) and once as
- * `SECTION_PLUGIN` in `LibraryPage` (keyed by library item type) — which is how
+ * `SECTION_PLUGIN` in `LibraryPage` (keyed by library item type), which is how
  * the sidebar and the Library came to disagree about who owns Agents. Consumers
  * map their own key onto a surface name here; nobody re-states the ownership.
  *
  * This is the grandfathered half. A genuinely new app-backed surface declares
- * `sidebar_sections` in its own manifest and needs no entry here at all — that is
+ * `sidebar_sections` in its own manifest and needs no entry here at all, that is
  * what `com.ryu.{meetings,canvas,whiteboard}` do, and why their visibility follows
  * the contributions feed instead of this table.
  */
@@ -118,7 +118,7 @@ export const BUILTIN_SECTIONS = [
 	{ key: "tools", label: "Tools", icon: Wrench01Icon },
 	{ key: "engines", label: "Engines", icon: LayerIcon },
 	{ key: "archived", label: "Archived", icon: Archive01Icon },
-	// Plugins sits at the bottom of the default order — the primary "work"
+	// Plugins sits at the bottom of the default order, the primary "work"
 	// sections come first and the store-adjacent surface trails. It is also
 	// default-HIDDEN (`DEFAULT_HIDDEN_SECTIONS` in `lib/features.ts`): a position
 	// here is the section's identity, not a promise that it renders.
@@ -133,7 +133,7 @@ export type BuiltinSectionKey = (typeof BUILTIN_SECTIONS)[number]["key"];
  *  built-in key and is recognisable by prefix in the order/persistence machinery. */
 export type DynamicSectionKey = `plugin:${string}`;
 
-/** The reorderable top-level sidebar sections — the fixed built-ins plus any
+/** The reorderable top-level sidebar sections, the fixed built-ins plus any
  *  app-registered dynamic sections from the contributions feed. */
 export type SectionKey = BuiltinSectionKey | DynamicSectionKey;
 
@@ -164,7 +164,7 @@ export const DEFAULT_SECTION_ORDER: BuiltinSectionKey[] = BUILTIN_SECTIONS.map(
  * {@link reconcileSectionOrder} compares a stored order against to detect "this
  * user never customised anything, they just have an older default persisted"
  * and migrate them onto the current default. Deriving them would make them track
- * the present and silently stop migrating anyone. Never edit an entry — append a
+ * the present and silently stop migrating anyone. Never edit an entry, append a
  * new snapshot if the default changes again.
  */
 const LEGACY_DEFAULT_SECTION_ORDERS: string[][] = [
@@ -370,8 +370,8 @@ export function migrateLegacySectionStorage(
  * the user has never seen back into its default neighbourhood (so a newly-added
  * section like Workflows lands next to Spaces rather than at the very bottom).
  *
- * Exported separately from {@link loadSectionOrder} so the reconciliation — the
- * part that must never lose a user's saved layout — is testable without a DOM.
+ * Exported separately from {@link loadSectionOrder} so the reconciliation, the
+ * part that must never lose a user's saved layout, is testable without a DOM.
  */
 export function reconcileSectionOrder(parsed: string[]): SectionKey[] {
 	const original = [...new Set(parsed)];

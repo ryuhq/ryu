@@ -165,7 +165,3 @@ pub fn is_credential_name(key: &str) -> bool {
             .iter()
             .any(|suffix| key.ends_with(suffix))
 }
-
-// ---------------------------------------------------------------------------
-// Code-defined agents (Mastra / LangChain)
-// ---------------------------------------------------------------------------

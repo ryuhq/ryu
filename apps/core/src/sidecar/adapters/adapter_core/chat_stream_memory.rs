@@ -72,7 +72,7 @@ pub(super) async fn load_turn_memory(
             temporary_context_flag_enabled,
         );
     // The per-REQUEST opt-in AND the per-NODE policy. The policy can only narrow
-    // what the request asked for — it can never turn memory on for a caller that
+    // what the request asked for, it can never turn memory on for a caller that
     // did not request it, which is what keeps privacy-by-default intact.
     let auto_recall_allowed = memory_policy.should_auto_recall(memory_context_enabled);
     // Auto-recall is independently resolved by the interactive handler. Keep a
@@ -130,7 +130,7 @@ pub(super) async fn load_turn_memory(
     .await;
 
     // External memory provider PREFETCH hook. Inert unless the user selected a
-    // provider other than the built-in store — the kernel already reads the built-in
+    // provider other than the built-in store, the kernel already reads the built-in
     // directly, and far more precisely (scoped recall, read levels, project filter).
     //
     // Placed here, after the recency block and before the persona merge, so it obeys

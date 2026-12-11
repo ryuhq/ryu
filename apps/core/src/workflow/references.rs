@@ -3,13 +3,13 @@
 
 use super::*;
 
-/// Whether a workflow can be driven from a chat composer — the "has a chat
+/// Whether a workflow can be driven from a chat composer, the "has a chat
 /// input" signal the composer filters on and the `workflow_id` chat-turn gate
 /// enforces.
 ///
 /// Read off the graph rather than a schema flag: a workflow is chat-triggerable
 /// iff at least one *root* node (no incoming edges) is an [`NodeKind::Input`]
-/// node — i.e. the run consumes a value from its initial input map. A workflow
+/// node, i.e. the run consumes a value from its initial input map. A workflow
 /// whose entry point never reads the run input would silently ignore everything
 /// the user types, so offering only these keeps the chat surface honest. Derived
 /// means an author who adds an `Input` node gets the chat target for free; an

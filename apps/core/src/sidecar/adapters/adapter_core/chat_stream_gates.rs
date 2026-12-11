@@ -180,11 +180,11 @@ pub(super) fn resolve_turn_style(
     agent_instructions: &Option<String>,
 ) -> (Option<String>, Option<String>) {
     // Build persona tone prefix (#410). Merged into the system prompt before
-    // dispatching — prepended to long_term_system for both adapters.
+    // dispatching, prepended to long_term_system for both adapters.
     let persona_prefix = persona_tone_prefix(persona.as_ref());
 
     // The output style for this turn (docs/output-styles.md §5), resolved ONCE here
-    // for both planes. Only the *text* is computed at this point — the injection
+    // for both planes. Only the *text* is computed at this point, the injection
     // happens further down, per plane, because the style has to land in front of the
     // skills block and the skills block is folded in later.
     //
@@ -193,7 +193,7 @@ pub(super) fn resolve_turn_style(
     // `keep-coding-instructions` composes against.
     //
     // Scope (design §5): the style applies to the MAIN conversation only, so every
-    // programmatic sub-turn is skipped — a delegated subagent's or team member's
+    // programmatic sub-turn is skipped, a delegated subagent's or team member's
     // reply is structured text the parent parses back, and reshaping it would corrupt
     // that. `background` is the existing discriminant for exactly this class
     // (sub-agent fan-out, worker, scheduled run), and skipping here rather than at the

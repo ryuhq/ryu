@@ -1,6 +1,6 @@
 // Desktop-parity composer shortcuts (Tab / Shift+Tab / Shift+M / Shift+T, or
 // whatever the user rebound in Settings → Keyboard shortcuts). Active only while
-// island voice mode is open — the typed chat composer wires the same handler
+// island voice mode is open, the typed chat composer wires the same handler
 // through MessageInput.
 
 import type { ComposerSettingsSection } from "@ryu/blocks/composer/composer-settings-menu";

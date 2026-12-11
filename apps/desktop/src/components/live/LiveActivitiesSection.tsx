@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import "./LiveActivitiesSection.css";
 // apps/desktop/src/components/live/LiveActivitiesSection.tsx
 //
-// The sidebar's "Live" section — a pinned, self-hiding block of live-activity
+// The sidebar's "Live" section, a pinned, self-hiding block of live-activity
 // cards (agent working, downloads, approvals, recording, contributed). Rendered
 // in the docked sidebar just above the announcements block, so ongoing work is
 // visible without opening a tab. Mirrors the `AnnouncementsSection` precedent:

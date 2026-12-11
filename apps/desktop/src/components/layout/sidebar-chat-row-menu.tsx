@@ -2,6 +2,7 @@
 // `sidebar-chat-row-context-menu.tsx`; both read `ChatRowMenuModel`.
 
 import {
+	ArrowDown01Icon,
 	ArrowUpRight01Icon,
 	Calendar04Icon,
 	ClipboardIcon,
@@ -41,7 +42,17 @@ import { OpenInNewWindowDropdownMenuItem } from "./OpenInNewWindowMenuItem.tsx";
 import type { ChatRowMenuModel } from "./sidebar-chat-row-menu-model.ts";
 import { copyChatValue } from "./sidebar-chat-row-types.ts";
 
-export function ChatRowDropdownMenu({ model }: { model: ChatRowMenuModel }) {
+export function ChatRowDropdownMenu({
+	model,
+	onToggleRowExpanded,
+	rowExpanded = false,
+}: {
+	model: ChatRowMenuModel;
+	/** Shows or hides the row's messages and side chats beneath it. The row
+	 *  itself has no leading disclosure glyph any more, so it lives here. */
+	onToggleRowExpanded?: () => void;
+	rowExpanded?: boolean;
+}) {
 	const tl = useLiteralMessages();
 	const {
 		archiveIcon,
@@ -105,10 +116,11 @@ export function ChatRowDropdownMenu({ model }: { model: ChatRowMenuModel }) {
 			    data-state, on the trigger. */}
 			<DropdownMenuTrigger
 				aria-label="Chat options"
+				className="size-6 rounded-md text-muted-foreground hover:bg-transparent hover:text-foreground"
 				onClick={(e) => e.stopPropagation()}
 				variant="conversation-options"
 			>
-				<HugeiconsIcon icon={MoreHorizontalIcon} size={14} />
+				<HugeiconsIcon className="size-4" icon={MoreHorizontalIcon} />
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end">
 				<DropdownMenuItem
@@ -186,6 +198,17 @@ export function ChatRowDropdownMenu({ model }: { model: ChatRowMenuModel }) {
 					<DirectionalIcon className="size-4" icon={MailReply01Icon} />
 					Quick reply
 				</DropdownMenuItem>
+				{onToggleRowExpanded ? (
+					<DropdownMenuItem
+						onClick={(e) => {
+							e.stopPropagation();
+							onToggleRowExpanded();
+						}}
+					>
+						<HugeiconsIcon className="size-4" icon={ArrowDown01Icon} />
+						{rowExpanded ? "Collapse chat details" : "Expand chat details"}
+					</DropdownMenuItem>
+				) : null}
 				<DropdownMenuSeparator />
 				{sideChatsEnabled ? (
 					<DropdownMenuItem
@@ -293,7 +316,7 @@ export function ChatRowDropdownMenu({ model }: { model: ChatRowMenuModel }) {
 				{schedulingEnabled ? (
 					<DropdownMenuItem onClick={() => onAddScheduledTask(conv.id)}>
 						<HugeiconsIcon className="size-4" icon={Calendar04Icon} />
-						Add scheduled task…
+						Add routine…
 					</DropdownMenuItem>
 				) : null}
 				<DropdownMenuSeparator />

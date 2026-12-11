@@ -117,7 +117,7 @@ impl PluginHookBridge {
         ))
     }
 
-    /// `host.subscriptions_list` / `host.subscriptions_usage` — the owner-tier
+    /// `host.subscriptions_list` / `host.subscriptions_usage`: the owner-tier
     /// (T1) subscription inventory with account labels. Fails closed: grant,
     /// then node owner/admin, then argument validation.
     pub(super) async fn subscriptions(&self, method: &str, args: Value) -> InvokeOutcome {
@@ -209,7 +209,7 @@ impl PluginHookBridge {
         )
     }
 
-    /// `host.gatewayBudgetSpend()` — read the Gateway-owned charged-spend
+    /// `host.gatewayBudgetSpend()`: read the Gateway-owned charged-spend
     /// counters and configured caps without exposing its admin credential.
     pub(super) async fn gateway_budget_spend(&self, _args: Value) -> InvokeOutcome {
         if !self.grants.contains(GRANT_USAGE_READ) {
@@ -283,7 +283,7 @@ impl PluginHookBridge {
         }
     }
 
-    /// `host.gatewayAudit({ limit })` — read administrative Gateway audit rows.
+    /// `host.gatewayAudit({ limit })`: read administrative Gateway audit rows.
     /// A separate audit grant and node administrator authority are both required;
     /// ordinary usage permission never authorizes cross-caller records.
     pub(super) async fn gateway_audit(&self, args: Value) -> InvokeOutcome {

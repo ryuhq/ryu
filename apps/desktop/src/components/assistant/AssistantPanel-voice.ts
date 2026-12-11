@@ -36,7 +36,7 @@ export function useAssistantVoice({
 	// same turn toggles playback off (`audio.play()` resolves at start, so the hover
 	// button re-enables mid-playback). A missing TTS sidecar throws; the message
 	// toolbar's speak button swallows it (silent no-op), so the surface degrades
-	// gracefully — the same posture as STT, which has no capability probe to gate on.
+	// gracefully, the same posture as STT, which has no capability probe to gate on.
 	const { play: playSpeech } = useSpeechPlayback();
 	const handleSpeak = useCallback(
 		async (text: string) => {

@@ -9,7 +9,7 @@ import { usePersistedToggle } from "@/src/hooks/usePersistedToggle.ts";
 
 const KEY = "ryu_developer_mode";
 
-/** Synchronous check — safe outside React (module init, event handlers). */
+/** Synchronous check: safe outside React (module init, event handlers). */
 export function isDeveloperMode(): boolean {
 	try {
 		return localStorage.getItem(KEY) === "true";

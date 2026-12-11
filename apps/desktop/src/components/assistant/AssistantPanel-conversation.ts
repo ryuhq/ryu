@@ -22,7 +22,7 @@ export function useAssistantConversation({
 	const [convId, setConvId] = useState<string>(
 		() => storeConvId ?? `conv-${Date.now()}`
 	);
-	// React only to the store's id changing — `convId` is the local mirror, read
+	// React only to the store's id changing, `convId` is the local mirror, read
 	// via the functional updater so it is not a dependency. A null store id means
 	// `newConversation()` was called, so start a brand-new thread.
 	useEffect(() => {

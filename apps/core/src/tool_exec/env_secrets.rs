@@ -6,23 +6,23 @@
 
 /// One `env:`/`vault:` token's resolution within a `secret_headers` template.
 ///
-/// `PartialEq`/`Debug` exist for the resolver's tests only — a real secret is
+/// `PartialEq`/`Debug` exist for the resolver's tests only, a real secret is
 /// never logged, and nothing on a production path formats this type.
 #[cfg_attr(test, derive(Debug, PartialEq, Eq))]
 pub(super) enum SecretToken {
-    /// The word is not a secret token — the caller keeps it verbatim (literal
+    /// The word is not a secret token, the caller keeps it verbatim (literal
     /// text such as the `Bearer` scheme prefix).
     Literal,
     /// The token resolved to a concrete secret value.
     Value(String),
     /// The token resolves to "absent" (missing env var / no bound vault
-    /// connection / empty value) — the WHOLE header is then omitted.
+    /// connection / empty value), the WHOLE header is then omitted.
     Absent,
 }
 
 /// Operator override naming the process env vars ANY plugin may read through an
 /// `env:` secret-header token, comma/whitespace separated. Additive on top of the
-/// per-plugin prefix below — the escape hatch for a deployment that wants a
+/// per-plugin prefix below, the escape hatch for a deployment that wants a
 /// Community plugin to reach a shared credential (`RYU_TOKEN`, a corporate proxy
 /// key) without shipping it a Core-tier id.
 pub(super) const ENV_SECRET_ALLOWLIST: &str = "RYU_PLUGIN_ENV_ALLOWLIST";
@@ -34,8 +34,8 @@ pub(super) const ENV_SECRET_ALLOWLIST: &str = "RYU_PLUGIN_ENV_ALLOWLIST";
 ///
 /// # Why the `RYU_PLUGIN_` infix rather than the bare `RYU_<ID>_` BYOK shape
 ///
-/// The obvious rule — mirror the shape first-party manifests already author, where
-/// `exa` reads `RYU_EXA_API_KEY` — puts the plugin namespace INSIDE Core's own
+/// The obvious rule: mirror the shape first-party manifests already author, where
+/// `exa` reads `RYU_EXA_API_KEY`, puts the plugin namespace INSIDE Core's own
 /// configuration namespace, and plugin ids are free-form (a bare kebab id like
 /// `ghost` or `rtk` is legal, see `validate_plugin_id`). A plugin is therefore free
 /// to name ITSELF after a Core config family and read that family's secrets: id
@@ -47,7 +47,7 @@ pub(super) const ENV_SECRET_ALLOWLIST: &str = "RYU_PLUGIN_ENV_ALLOWLIST";
 /// credentials it exists to protect.
 ///
 /// A denylist of Core's ~270 `RYU_*` vars would be hand-maintained and stale the
-/// moment someone adds a var — the same failure mode the audit flagged for the
+/// moment someone adds a var, the same failure mode the audit flagged for the
 /// Gateway's hand-listed grant allowlist. Carving out a sub-namespace Core never
 /// uses for its own configuration is structural instead: nothing in Core reads a
 /// `RYU_PLUGIN_*` var except [`ENV_SECRET_ALLOWLIST`], which this gate refuses
@@ -91,7 +91,7 @@ pub(super) fn plugin_env_prefix(plugin_id: &str) -> String {
 ///   with `include_str!`) reads any var. Its bytes ship inside the binary, and
 ///   several of them legitimately read a SHARED var that fits no per-plugin prefix:
 ///   `@ryu/advisor` and `shadow` both authenticate to loopback Core with
-///   `env:RYU_TOKEN`. Note this is deliberately NOT `tier_for` — `exa`, `rtk` and
+///   `env:RYU_TOKEN`. Note this is deliberately NOT `tier_for`, `exa`, `rtk` and
 ///   `@ryu/advisor` are all Community-tier yet compiled in, so a tier check
 ///   would break three first-party tools while protecting nothing extra.
 /// - A **disk** manifest (`~/.ryu/plugins/<id>/manifest.json`, which the loader
@@ -152,14 +152,14 @@ pub(crate) fn restrict_backend_env_sources(
     }
 }
 
-/// Resolve an `env:VARNAME` token to its value, from the process environment or —
-/// when the process has none — from the encrypted per-plugin secret store.
+/// Resolve an `env:VARNAME` token to its value, from the process environment or,
+/// when the process has none, from the encrypted per-plugin secret store.
 ///
 /// # Why the store is reached under the SAME name
 ///
 /// A BYOK plugin declares its key as `env:RYU_TAVILY_API_KEY` today. Introducing a
 /// second grammar (`secret:RYU_TAVILY_API_KEY`) would mean every existing manifest
-/// had to be edited before its key became settable from the UI — including
+/// had to be edited before its key became settable from the UI, including
 /// third-party ones nobody here can edit. Falling back under the identical name
 /// makes every plugin that already ships an `env:` token UI-configurable with ZERO
 /// manifest changes, which is the whole point of
@@ -174,7 +174,7 @@ pub(crate) fn restrict_backend_env_sources(
 /// value to be the one in effect, and expects `env | grep` to explain what the
 /// process is doing. If the store won, a forgotten UI entry would silently shadow
 /// the deployment's configuration and there would be nothing in the environment to
-/// point at. So env wins and the store is the fallback — the UI is how you set a
+/// point at. So env wins and the store is the fallback, the UI is how you set a
 /// key you have *not* otherwise configured, never a way to override one you have.
 ///
 /// # The namespace gate runs FIRST, before either source
@@ -182,8 +182,8 @@ pub(crate) fn restrict_backend_env_sources(
 /// [`may_read_env_secret`] restricts which names a disk manifest may name at all
 /// (its own [`plugin_env_prefix`] namespace plus the operator allowlist). It must
 /// gate the store lookup exactly as it gates the env read: without it, plugin A
-/// could name plugin B's key and — because the store is keyed by the CALLING
-/// plugin id — at minimum probe for, and at worst harvest, credentials outside its
+/// could name plugin B's key and, because the store is keyed by the CALLING
+/// plugin id, at minimum probe for, and at worst harvest, credentials outside its
 /// namespace. The gate is applied once, above the branch, so no future source can
 /// be added below it and miss the check.
 ///

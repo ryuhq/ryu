@@ -4,35 +4,35 @@
 // agent.
 //
 // ── Why this file exists ──────────────────────────────────────────────────────
-// Governing an ACP agent has four independent layers. Layer 1 — the model call
+// Governing an ACP agent has four independent layers. Layer 1, the model call
 // itself traversing the Ryu gateway, so the firewall/DLP, the spend budget and
-// the audit log see it — is NOT one setting. It is decided by four different
+// the audit log see it, is NOT one setting. It is decided by four different
 // mechanisms with different defaults, and until this module there was no
 // place that showed the combined answer:
 //
-//   flagship `ryu`  → `apps/core/src/pi_config`   — gateway-routed unless the
+//   flagship `ryu`  → `apps/core/src/pi_config`, gateway-routed unless the
 //                     active Pi provider is a BYOK one. Default ON (a fresh
 //                     node has no `x-ryu-routing` key and `is_gateway_routing()`
 //                     treats anything but `"direct"` as gateway).
-//   `acp:claude`    → `apps/core/src/claude_config` — governed by default; an
+//   `acp:claude`    → `apps/core/src/claude_config`: governed by default; an
 //                     explicit preference opts out to direct egress.
-//   `acp:codex`     → `apps/core/src/codex_config`  — governed by default; an
+//   `acp:codex`     → `apps/core/src/codex_config`: governed by default; an
 //                     explicit preference opts out to direct egress.
-//   everything else → `apps/core/src/agent_routing` — a per-agent JSON map read
+//   everything else → `apps/core/src/agent_routing`, a per-agent JSON map read
 //                     with a governed default; explicit false opts out.
 //
 // An agent with layer 1 off sends its model calls straight to the provider:
 // unmetered, unfiltered, absent from the audit log. That is a legitimate choice
-// (it is how you keep a subscription agent entirely outside Ryu egress) — but it
+// (it is how you keep a subscription agent entirely outside Ryu egress), but it
 // is a *choice*, and it was invisible.
 //
 // ── Why the answer is not a boolean ───────────────────────────────────────────
 // Core cannot redirect an agent it has no hook into. `AcpAgentEntry.gateway_bypass`
 // is Core's own machine-readable declaration of exactly that ("agent does not
-// honour OPENAI_BASE_URL — provider calls bypass the local gateway", see the
+// honour OPENAI_BASE_URL, provider calls bypass the local gateway", see the
 // `tracing::debug!` in `adapters/acp.rs`), and it is served on
 // `GET /api/agents/catalog`. For those agents the generic `agent-gateway-routing`
-// preference is writable but INERT — Core's own module doc calls it "a genuine
+// preference is writable but INERT, Core's own module doc calls it "a genuine
 // no-op". Rendering a switch there would be a settable value that cannot take
 // effect, and rendering "governed" after someone flipped it would be a status
 // reporting healthy for a dead thing. So `gateway_bypass` agents get no control
@@ -40,7 +40,7 @@
 //
 // ── Replaced `src/lib/agent-gateway.ts`, which is now DELETED ─────────────────
 // `apps/desktop/src/lib/agent-gateway.ts` and `hooks/useAgentGatewayGovernance.ts`
-// were a committed earlier attempt at the same mapping that NOTHING consumed —
+// were a committed earlier attempt at the same mapping that NOTHING consumed,
 // the hook was the only importer of the lib, and no component imported the hook.
 // Both are gone; this module is the single source of truth. They are recorded
 // here so the pair is not reconstructed from memory, because their
@@ -55,15 +55,15 @@
 // ── Scope: TWO layers, and they must never fuse back into one ─────────────────
 // This module now describes layer 1 (MODEL EGRESS) *and* layer 3 (the MCP TOOL
 // BRIDGE), as two independent fields on every row. It still says nothing about:
-//   layer 2 — the command-approval scan at the ACP `request_permission` seam,
+//   layer 2: the command-approval scan at the ACP `request_permission` seam,
 //             which is node-wide and armed by default (`exec-approval-mode`);
-//   layer 4 — plugin turn hooks.
+//   layer 4, plugin turn hooks.
 // The UI that renders these rows must say so.
 //
 // Layer 3 is here because until `agent_routing`'s split it was NOT separable:
 // ONE preference (`agent-gateway-routing`) gated both the base-URL swap and
 // whether `build_ryu_mcp_server` was injected into the ACP session. Their risk
-// profiles are different — egress moves a subscription credential and the billing
+// profiles are different, egress moves a subscription credential and the billing
 // path (hence a visible direct-egress opt-out), while the bridge offers only the tool allowlist
 // the user already configured for that agent and re-checks it on every call
 // (hence ON by default). Conflated, declining the credential swap ALSO removed every
@@ -72,7 +72,7 @@
 // So the invariant this file is responsible for, in code and in copy: **no field,
 // badge, count or word here may cover both layers at once.** `governed` is egress
 // and only egress; {@link AgentEgress.tools} is the bridge and only the bridge.
-// The moment one "Governed" badge stands for both, the bug is back — this time in
+// The moment one "Governed" badge stands for both, the bug is back, this time in
 // the UI, where it is harder to see than it was in Rust.
 
 import type { LiteralMessage } from "@ryu/i18n/react";
@@ -151,7 +151,7 @@ export function classifyAgentEgress(
 ): AgentEgress {
 	// Resolved once, here, and threaded into both halves. The `acp-exec:`/`sdk:`
 	// guard reproduces the original control flow, where those two branches
-	// returned before the lookup ever ran — an `acp-exec:` engine cannot prefix-
+	// returned before the lookup ever ran, an `acp-exec:` engine cannot prefix-
 	// match a registry id anyway, but relying on that would be relying on the
 	// current registry's id shapes rather than on the order Core actually uses.
 	const engineForLookup = agent.engine?.trim() || agent.id;

@@ -54,7 +54,7 @@ import { assistantDisplayMessages } from "./assistant-message-display.ts";
 import { ASSISTANT_SURFACE_CONTENT } from "./skin.ts";
 
 /**
- * The global "Ask Ryu" assistant panel — a Notion-AI-style chat that floats over
+ * The global "Ask Ryu" assistant panel, a Notion-AI-style chat that floats over
  * any page or docks as a right sidebar. It reuses the presentational `AgentChat`
  * (message list + composer) with its own lightweight chat transport, kept
  * deliberately minimal vs. the full ChatPage (no teams / ACP pickers / worktree /
@@ -62,7 +62,7 @@ import { ASSISTANT_SURFACE_CONTENT } from "./skin.ts";
  *
  * It is ALSO context-aware: when a builder page (agent edit, workflows) registers
  * a builder takeover in the assistant store (`useAssistantBuilder`), this one
- * panel becomes that page's builder — injecting the builder preamble, driving the
+ * panel becomes that page's builder, injecting the builder preamble, driving the
  * `*_builder.*` tools with `persist: false`, showing the tool-permission prompt,
  * and refreshing the page after each settled turn. That is what replaced the old
  * inline `AgentBuilderChat` / `WorkflowBuilderChat` panes. When no builder is
@@ -73,7 +73,7 @@ import { ASSISTANT_SURFACE_CONTENT } from "./skin.ts";
  * is fully unmounted on close. That is what lets the "open full screen" hand-off
  * mount a `/chat` tab on the SAME conversation id without two live `useChat`
  * instances colliding on that id (the per-tab-convId gotcha,
- * [[chat-history-per-tab-convid]]) — `handleOpenFullScreen` closes the panel as
+ * [[chat-history-per-tab-convid]]), `handleOpenFullScreen` closes the panel as
  * it opens the tab.
  *
  * `bare` renders just the panel body (header + context + chat), without the
@@ -138,7 +138,7 @@ export function AssistantPanel({ bare = false }: { bare?: boolean } = {}) {
 	const isAppSurface =
 		builder !== null && builder.kind !== "agent" && builder.kind !== "workflow";
 
-	// The big empty-state mark for the generic assistant — the driving agent's own
+	// The big empty-state mark for the generic assistant, the driving agent's own
 	// logo (or custom avatar), peeking out from behind the composer, exactly like
 	// the main chat page. Clicking it opens the same Agent · Model · Thinking menu.
 	const { agents } = useAgents();
@@ -294,7 +294,7 @@ export function AssistantPanel({ bare = false }: { bare?: boolean } = {}) {
 	});
 
 	// A first-party shell caller (browser / file annotations) queued a prompt
-	// while the panel was closed — the panel unmounts when closed, so the store
+	// while the panel was closed, the panel unmounts when closed, so the store
 	// held it. Send it once and clear the queue immediately, before the async send
 	// resolves, so a re-render can never send it twice. App-suggested text
 	// (`assistant.open({ prompt })`) is `pendingDraft` instead: composer only.
@@ -312,7 +312,7 @@ export function AssistantPanel({ bare = false }: { bare?: boolean } = {}) {
 
 	const handleOpenFullScreen = useCallback(() => {
 		// Carry THIS conversation into a full `/chat` tab, then close the panel so
-		// its `useChat` unmounts — two live hooks on one id would collide.
+		// its `useChat` unmounts, two live hooks on one id would collide.
 		setConversationId(convId);
 		openTab("/chat", { conversationId: convId });
 		close();
@@ -328,7 +328,7 @@ export function AssistantPanel({ bare = false }: { bare?: boolean } = {}) {
 	);
 
 	// Docked shell chrome tracks the app sidebar variant (must run before any
-	// early return — bare/closed paths still need a stable hook order). The rail
+	// early return, bare/closed paths still need a stable hook order). The rail
 	// also starts below the frosted titlebar when it's shown; auto-hide frees the
 	// full height instead.
 	const [sidebarVariant] = useSidebarVariant();
@@ -341,7 +341,7 @@ export function AssistantPanel({ bare = false }: { bare?: boolean } = {}) {
 
 	const isSidebar = mode === "sidebar";
 	// Dividers read fine on the opaque sidebar, but the floating window is
-	// deliberately borderless/backgroundless — drop them there.
+	// deliberately borderless/backgroundless, drop them there.
 	const divider = bare ? "" : "border-border border-b";
 	// An app-defined surface names itself (`label`); the built-in builders keep
 	// the "Build <target>" wording.
@@ -392,7 +392,7 @@ export function AssistantPanel({ bare = false }: { bare?: boolean } = {}) {
 				title={bare ? floatingTitle : "Chat"}
 			/>
 
-			{/* Page-context chips belong to generic chat and app-defined surfaces —
+			{/* Page-context chips belong to generic chat and app-defined surfaces,
 			    the built-in agent/workflow builders are scoped to the record they
 			    edit, not the page they happen to sit over. Generic floating chat drops
 			    them (the minimal window is just the conversation + composer islands),
@@ -480,7 +480,7 @@ export function AssistantPanel({ bare = false }: { bare?: boolean } = {}) {
 	// inset variant = flush rail (the main SidebarInset already wears the card).
 	// Both start below the titlebar while it's shown; with auto-hide the rail
 	// takes the full window height. Below `md` a 380px rail would be wider than
-	// the page it sits beside, so the panel spans the viewport instead — Layout
+	// the page it sits beside, so the panel spans the viewport instead, Layout
 	// drops its width reservation at the same breakpoint.
 	return (
 		<RyuAssistantWidgetFrame

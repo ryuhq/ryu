@@ -1,8 +1,8 @@
 // packages/marketplace/src/catalog/chrome/community-trust-notice.tsx
 //
 // The one "not reviewed by Ryu" disclosure, shared by desktop and web. Community
-// listings are discovered automatically from public GitHub topics — anyone can tag
-// a repo `ryu-app` / `ryu-plugin` and appear here — so every surface that shows one
+// listings are discovered automatically from public GitHub topics, anyone can tag
+// a repo `ryu-app` / `ryu-plugin` and appear here, so every surface that shows one
 // must also show this.
 //
 // It reads `openExternal` off the catalog host itself, so no caller threads a
@@ -40,7 +40,7 @@ const BOTH_TOPICS = `${COMMUNITY_TOPICS.app} / ${COMMUNITY_TOPICS.plugin}`;
  *
  * `tone="banner"` sits above the card grid; `tone="inline"` sits in the detail
  * panel directly above the install/affordance block, which is the load-bearing
- * placement — it is unavoidable in the reading path before any install action, in
+ * placement, it is unavoidable in the reading path before any install action, in
  * both the side-pane and the dialog preview.
  */
 export default function CommunityTrustNotice({

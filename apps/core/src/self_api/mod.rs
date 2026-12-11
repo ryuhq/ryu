@@ -17,7 +17,7 @@
 //!   host-capability bridge `/api/plugins/:id/host`, answering a chat question,
 //!   webhook signing secrets, Gateway provider keys and service accounts, hook
 //!   overrides, audit pruning, the approvals *mutations*, the tool routes
-//!   themselves — recursion — and the spec route) are NEVER exposed. Reviewable
+//!   themselves (recursion) and the spec route) are NEVER exposed. Reviewable
 //!   const below.
 //! - **Loopback carries the node token = full power.** On an unbound node there
 //!   is exactly one principal, so that is the right identity. On an org-bound

@@ -12,7 +12,7 @@ use super::*;
 /// reply still streaming [`REPLY_CHECKPOINT_INTERVAL`] after its first token gets
 /// its row created, then rewritten at most once per interval. The terminal
 /// [`persist_assistant_reply`] updates that row instead of appending a second
-/// one. A reply that finishes inside the first interval — most of them — makes
+/// one. A reply that finishes inside the first interval (most of them) makes
 /// exactly the single write it always did. The interval bounds both crash loss
 /// and the cost of rewriting the whole reply, as on the ACP path.
 #[derive(Clone)]

@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-server = ["laya==0.3.20"]
+server = ["laya==0.5.12"]
 
 [tool.setuptools.packages.find]
 include = ["ryu_laya*"]

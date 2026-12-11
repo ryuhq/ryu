@@ -1,4 +1,4 @@
-//! Local reranker server — a dedicated llama.cpp `--reranking` instance.
+//! Local reranker server: a dedicated llama.cpp `--reranking` instance.
 //!
 //! Mirrors the embeddings sidecar (`embed.rs`) but serves the bge cross-encoder
 //! GGUF on port 8082, exposing llama-server's `/rerank` endpoint (whose
@@ -10,7 +10,7 @@
 //! "what runs" → Core. The model + URL are swappable registry defaults
 //! (`local_reranker_model`), never hardcoded.
 //!
-//! Unlike the embeddings server, this sidecar is **off by default** — it is NOT
+//! Unlike the embeddings server, this sidecar is **off by default**, it is NOT
 //! in `startup_order`, so it consumes no memory until something needs it. The
 //! Spaces search path lazily starts it on first use (`SidecarManager::
 //! start_sidecar("llamacpp-rerank")`) and reranking fails open (returns the
@@ -22,7 +22,7 @@ use crate::sidecar::{BoxFuture, HealthStatus, Sidecar};
 
 /// Canonical (release) loopback port the reranker server binds to. Distinct from
 /// the chat engine's 8080 and the embeddings server's 8081 so all three can run
-/// together. The concrete port is profile-aware — see [`rerank_port`].
+/// together. The concrete port is profile-aware, see [`rerank_port`].
 pub const RERANK_PORT_BASE: u16 = 8082;
 
 /// Profile-aware reranker port (release 8082, dev 9082, …). The RAG client that
@@ -81,7 +81,7 @@ impl Sidecar for LlamaCppRerankManager {
             // competing process that would fail to bind the port. The common case on
             // the Spaces search path is that the answering server is our OWN child from
             // an earlier search, so it is classified rather than assumed to be foreign
-            // — otherwise the idle reaper's `stop` could never give the memory back.
+            // otherwise the idle reaper's `stop` could never give the memory back.
             if satellite.already_up().await {
                 return Ok(());
             }
@@ -93,7 +93,7 @@ impl Sidecar for LlamaCppRerankManager {
             satellite.install_llamacpp(downloads).await?;
 
             // Serve the reranker GGUF downloaded by onboarding. Like the embeddings
-            // server, this engine does NOT download the model itself — onboarding
+            // server, this engine does NOT download the model itself, onboarding
             // (`install_local_stack`) is the single owner of model downloads.
             let registry = crate::registry::ModelRegistry::from_env();
             let model_path =
@@ -108,7 +108,7 @@ impl Sidecar for LlamaCppRerankManager {
             let opts = LlamaCppStartOptions {
                 port: rerank_port(),
                 model_path: Some(model_path),
-                // The reranker model is text-only — no vision adapter.
+                // The reranker model is text-only, no vision adapter.
                 mmproj_path: None,
                 // bge-reranker-v2-m3 supports 8192-token inputs; match ctx + batch
                 // knobs so long (query, document) pairs aren't truncated/rejected.
@@ -140,7 +140,7 @@ impl Sidecar for LlamaCppRerankManager {
 
     fn uninstall(&self, _delete_data: bool) -> BoxFuture<anyhow::Result<()>> {
         Box::pin(async move {
-            // The binary is shared with the chat engine — do NOT remove it here.
+            // The binary is shared with the chat engine, do NOT remove it here.
             // Only drop the version-store marker for this sidecar. The reranker
             // GGUF under `models/rerank/` is left intact.
             crate::sidecar::remove_from_version_store("llamacpp-rerank");

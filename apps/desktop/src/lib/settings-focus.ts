@@ -6,8 +6,8 @@
 // frames later, or a few hundred ms later for a pane that fetches first).
 //
 // So the click leaves a one-shot "reveal this" request here, and the content
-// pane picks it up after it renders. If the row never appears — a row behind a
-// disclosure, a pane that failed to load — the user still ends up on the right
+// pane picks it up after it renders. If the row never appears, a row behind a
+// disclosure, a pane that failed to load, the user still ends up on the right
 // section, which is the outcome the old tab-only search gave at best.
 //
 // Anchoring is by `data-setting-id` when a row carries one, falling back to the

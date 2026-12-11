@@ -250,7 +250,7 @@ pub async fn submit_media_job(
         reservation: credit_reservation.map(Arc::new),
         org_limit_subject: crate::org_limits::subject_for(&ctx),
     };
-    // If the provider completed the job synchronously at submit, bill here — no
+    // If the provider completed the job synchronously at submit, bill here, no
     // later poll will observe a Queued→Succeeded transition. Idempotent via the
     // `{id}:{modality}` ref so it never double-charges against the poll debit.
     let terminal_success = media_job.status == crate::jobs::JobStatus::Succeeded;
@@ -274,7 +274,7 @@ pub async fn submit_media_job(
     if terminal_success && has_output {
         if let Some(org_id) = job_org.filter(|s| !s.is_empty()) {
             // PRICED FROM THE PROVIDER'S REPORTED COMPUTE TIME, exactly like the
-            // synchronous media path above — not from the flat rate.
+            // synchronous media path above, not from the flat rate.
             //
             // This read `media_cost_micro_usd(Video)` (the flat rate) and then
             // `if cost > 0`, which meant an async video job billed NOTHING under
@@ -282,7 +282,7 @@ pub async fn submit_media_job(
             // 0. The startup gate deliberately stopped guarding the video rate on
             // the grounds that "image and video are metered from the provider's
             // reported cost, so a flat rate of 0 there is an unreached fallback
-            // rather than a leak" — true of the sync path, false here, which is
+            // rather than a leak", true of the sync path, false here, which is
             // what made this silent. `to_response()` flattens the provider's
             // output, so `usage.compute_seconds` is present when the provider
             // reports it.
@@ -304,7 +304,7 @@ pub async fn submit_media_job(
                     .debit_amount_for_provider(Some(provider.name()), cost),
                 job_org_limit_subject.as_ref(),
             );
-            // Outside the `cost > 0` guard — see the sync media path above. A
+            // Outside the `cost > 0` guard, see the sync media path above. A
             // fallback priced at zero is precisely the case that must not be silent.
             if estimated {
                 warn!(

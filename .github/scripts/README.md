@@ -22,6 +22,7 @@ they do not depend on the executable bit.
 | `upload-release-assets.sh` | all three | Upload a directory through the assets endpoint. |
 | `stable-updater-feed.sh` | release | Publish `latest.json` and `latest-beta.json`. |
 | `release-signing-key-gate.mjs` | release | Stop the Core and Desktop builds while no release signing public key is set. |
+| `promote-release.sh` | release | Make a `vX.Y.Z` release stable. Any other tag stays a prerelease. |
 | `assert-glibc-ceiling.mjs` | all three, images | Fail when a Linux binary needs a newer glibc than the systems or the image it runs on. |
 | `smoke-start-image.sh` | images | Start each binary of a built image once before any tag is pushed or deploy hook is called. |
 
@@ -53,6 +54,12 @@ binaries. Ghost and Shadow archives are owned by the `amajorai/ghost` and
 `amajorai/shadow` satellite releases, so Core's downloaders resolve
 independently of this hub release. Tag the private repository for the complete
 train.
+
+One run per tag: a tag push and a manual dispatch for the same tag used to
+leave two full matrices competing for the small public macOS pool, so the
+concurrency group cancels the older run. `version-guard` fails a tag that
+differs from the mirrored source version, because Tauri names installers from
+the source and the mirror lags the private repository.
 
 The headless set is core and gateway (Rust) plus the TUI (Bun, shipped under the
 `ryu-cli` asset name) for linux-x86_64, macos-aarch64, macos-x86_64 and
@@ -148,10 +155,65 @@ variable `RYU_RELEASE_SIGNING_PUBKEY`, or the key in
 The canary and nightly workflows do not pass the variable, so their builds
 carry no key.
 
-The `build` and `notes` jobs check out the requested tag, so they run the
-scripts from that tag's tree. To dispatch a tag whose tree predates these
-scripts, run the workflow from that tag so its own inline steps are used:
-`gh workflow run release.yml --ref <tag> -f tag=<tag>`.
+### Stable is an allowlist
+
+`promote`, the last job, makes a release stable and `releases/latest` only
+when its tag has the exact form `vX.Y.Z`. Every other tag, such as
+`v1.0.0-rc.1` or `v1.0.0-beta.2`, stays the prerelease that `notes` created
+and is never given `--latest`. `stable-updater-feed.sh` follows the same rule:
+`latest.json` and `latest-beta.json` are uploaded for a `vX.Y.Z` tag only, and
+any other tag gets no feed file at all. Without this rule a release
+candidate would be offered to `install.sh`, `install.ps1` and every stable
+desktop, because all three resolve `releases/latest`. Core applies the same
+rule to itself: stable means no prerelease suffix (`apps/core/src/update/mod.rs`).
+The generated release workflow of the apps-store satellites follows it too
+(`tools/mirror-satellites-lib/workflows.sh` in the private repository).
+
+`upload-release-assets.sh` replaces a file of the same name (`--clobber`). A
+second run for a tag that is already stable therefore replaces published
+assets. Once a release carries a signed `SHA256SUMS`, clients built with the
+key refuse the replaced files until the manifest is signed again.
+
+Every job checks out the requested tag as `refs/tags/<tag>`, so it builds the
+tag and runs the scripts from that tag's tree, also on a manual dispatch from
+another ref. A branch of the same name is never built as the tag. To dispatch
+a tag whose tree predates these scripts, run the workflow from that tag so its
+own inline steps are used: `gh workflow run release.yml --ref <tag> -f tag=<tag>`.
+
+### Who may write
+
+The workflow token of `release.yml` only reads. Four jobs raise it, and none
+of them installs or compiles anything: `notes` creates the prerelease,
+`publish` attests and uploads the assets, `updater-feed` uploads the feed and
+`promote` flips the release.
+
+The jobs that run code this repository does not hold are `tui`, `desktop`,
+`island` and `build`. They run the install scripts of electron, esbuild,
+koffi, llama.rn and uiohook-napi and every cargo build script, and they keep
+the read-only token. Each
+ends with "Hand over to publish", an `upload-artifact` step, and `publish`
+downloads those artifacts in a fresh job. A dependency script can therefore
+not leave a changed `PATH`, `GITHUB_ENV` or script behind for a step that
+holds a write token. That token could replace the assets of any release.
+
+- Every install is `bun install --frozen-lockfile`, and no checkout keeps its
+  token in `.git/config` (`persist-credentials: false`).
+- The provenance attestation is made in `publish`, under the published names,
+  for `refs/tags/<tag>` on a tag push. A manual dispatch from a branch is
+  attested for that branch, so a check with `--source-ref refs/tags/<tag>`
+  refuses its files. A release that is to be signed comes from a tag push.
+- The hand-over artifacts are kept for 3 days. `gh run rerun --failed` after
+  that finds no files from the legs that passed earlier; start a new run.
+- `tools/hub-release-least-privilege.test.mjs` in the private repository pins
+  all of this.
+
+Settings that only an owner of the public repository changes, never a
+workflow and never an agent: immutable releases (turn them on once `promote`
+exists there, so a published stable release can no longer have its assets
+replaced), the tag ruleset for `v*`, and the environment that will hold the
+OS signing certificates (tags `v*` only, a required reviewer, no bypass for
+administrators). The environment must exist with those rules before any job
+names it, because GitHub creates a missing environment without rules.
 
 ### Desktop signing is optional
 

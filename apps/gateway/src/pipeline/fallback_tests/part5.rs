@@ -162,7 +162,7 @@ async fn pool_fallback_checks_the_next_members_credit_pool() {
     let output = run(state, make_ctx(50_000), body.clone())
         .await
         .expect("funded fallback should complete");
-    // The secondary (retail) member served it — see the call counts; a
+    // The secondary (retail) member served it, see the call counts; a
     // managed caller reads it as Ryu Router.
     assert_eq!(output.provider_used, "ryu");
     assert_eq!(output.model_used, "second-model");

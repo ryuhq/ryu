@@ -51,7 +51,7 @@ export function useChatModelSelection({
 	// This tab's OWN conversation id, independent of the shared focused-tab
 	// `activeConversationId`. Every chat tab stays mounted at once (Layout), and
 	// AI SDK's `useChat({ id })` shares ONE Chat instance across all hooks that
-	// pass the same id — so keying every mounted tab off the single global id
+	// pass the same id, so keying every mounted tab off the single global id
 	// made a newly-opened conversation collide with an already-mounted tab and
 	// render empty (the new mount's blank initial state clobbered the loaded
 	// history). Keying each tab off its own id keeps the threads independent.
@@ -230,14 +230,14 @@ export function useChatModelSelection({
 	// ── ACP session controls (Zed-style, data-driven per active agent) ──
 	// The agent's advertised Model + Thinking/approval + config selectors, plus the
 	// effective per-turn selections, come from the ONE shared hook the launchpad and
-	// Ask Ryu dock also use — so every composer's dropdown is identical (and shows
+	// Ask Ryu dock also use, so every composer's dropdown is identical (and shows
 	// them even before a chat exists). Selections persist per agent and ride each
 	// turn's request body; Core re-applies them via set_mode / set_config_option /
 	// set_model. `modelSection`/`extraSections` feed the composer's settings menu.
 	// An agent-INITIATED permission-mode switch seen on the live stream (Core's
 	// `data-ryu-acp-mode` part). Derived from `messages` further below and fed
 	// back into the composer hook so the Approval picker reflects a mode the
-	// agent changed on its own — not only the user's clicks.
+	// agent changed on its own, not only the user's clicks.
 	const [streamedAcpMode, setStreamedAcpMode] = useState<string | null>(null);
 	// The emission's `messageId:partIndex`, so the composer adopts a new
 	// emission of the same mode (another agent switching to it) as a change.
@@ -246,7 +246,7 @@ export function useChatModelSelection({
 	);
 	// The same shape one level up: session CONFIG values the agent asked the client
 	// to update (Core's `data-ryu-acp-config` part). Derived from `messages` below
-	// and fed back into the composer hook, which adopts and persists them — so a
+	// and fed back into the composer hook, which adopts and persists them, so a
 	// pick the agent's own action invalidated stops being re-sent next turn. The
 	// emission `key` rides along so both sides dedupe on the PART, not the value.
 	const [streamedAcpConfig, setStreamedAcpConfig] =
@@ -256,7 +256,7 @@ export function useChatModelSelection({
 	const [streamedAcpControl, setStreamedAcpControl] =
 		useState<StreamedAcpControl | null>(null);
 	// The agent's config option DEFINITIONS as re-published against the LIVE
-	// session (Core's `data-ryu-acp-config-options` part) — the answer to
+	// session (Core's `data-ryu-acp-config-options` part), the answer to
 	// `session/set_config_option`, which by protocol returns the whole refreshed
 	// set. Distinct from `streamedAcpConfig`, which carries option VALUES.
 	//

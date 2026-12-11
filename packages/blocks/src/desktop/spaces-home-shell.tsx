@@ -50,13 +50,13 @@ function SpaceHomeRail({
 	return (
 		<aside
 			aria-label="Space navigation"
-			className="hidden w-[94px] shrink-0 flex-col border-border/80 border-e bg-space-rail py-3 text-space-rail-foreground sm:flex dark:bg-space-rail-dark dark:text-space-rail-foreground-dark"
+			className="hidden w-[94px] shrink-0 flex-col bg-muted/40 py-3 text-muted-foreground sm:flex"
 			data-testid="spaces-home-rail"
 		>
-			<div className="flex flex-col gap-2 px-2">
+			<div className="flex flex-col gap-1 px-2">
 				<button
 					aria-current="page"
-					className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-md border-2 border-space-navigation-active bg-white text-space-navigation-foreground shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-space-navigation-surface-dark dark:text-space-navigation-foreground-dark"
+					className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-foreground/10 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
 					onClick={onHome}
 					type="button"
 				>
@@ -64,7 +64,7 @@ function SpaceHomeRail({
 					<span className="type-caption">Home</span>
 				</button>
 				<button
-					className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-md border border-transparent outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-white/5"
+					className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl outline-none transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
 					onClick={onNewPage}
 					type="button"
 				>
@@ -72,7 +72,7 @@ function SpaceHomeRail({
 					<span className="type-caption">New</span>
 				</button>
 				<button
-					className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-md border border-transparent outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-white/5"
+					className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl outline-none transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
 					onClick={onOpenFiles}
 					type="button"
 				>
@@ -80,9 +80,9 @@ function SpaceHomeRail({
 					<span className="type-caption">Open</span>
 				</button>
 			</div>
-			<div className="mt-auto flex flex-col gap-3 border-border/70 border-t px-2 pt-3">
+			<div className="mt-auto flex flex-col gap-3 px-2 pt-3">
 				<div className="flex flex-col items-center gap-1 text-center">
-					<div className="flex size-7 items-center justify-center rounded-md bg-space-rail-icon text-muted-foreground dark:bg-space-rail-icon-dark">
+					<div className="flex size-7 items-center justify-center rounded-lg bg-foreground/5 text-muted-foreground">
 						<HugeiconsIcon className="size-4" icon={LibraryIcon} />
 					</div>
 					<span className="type-compact max-w-16 truncate">{spaceName}</span>
@@ -143,7 +143,7 @@ export function SpaceHomeShell({
 
 	return (
 		<div
-			className="flex min-h-full bg-space-home text-space-home-foreground dark:bg-space-home-dark dark:text-space-home-foreground-dark"
+			className="flex min-h-full bg-background text-foreground"
 			data-testid="spaces-home"
 		>
 			<SpaceHomeRail
@@ -157,14 +157,11 @@ export function SpaceHomeShell({
 				ref={homeScrollRef}
 			>
 				<div className="mx-auto max-w-[1120px] px-5 py-6 sm:px-8 sm:py-8">
-					<header
-						className="border-border/70 border-b pb-5"
-						data-testid="spaces-hero"
-					>
+					<header className="pb-2" data-testid="spaces-hero">
 						<div className="flex flex-wrap items-start justify-between gap-4">
 							<div>
 								<p className="text-muted-foreground text-sm">{space.name}</p>
-								<h1 className="mt-1 font-heading font-semibold text-2xl tracking-space-greeting sm:text-3xl">
+								<h1 className="mt-1 font-heading font-medium text-2xl tracking-space-greeting sm:text-3xl">
 									{greetingLabel()}
 								</h1>
 							</div>
@@ -178,7 +175,7 @@ export function SpaceHomeShell({
 
 					<section aria-labelledby="new-documents-title" className="pt-6">
 						<h2
-							className="flex items-center gap-1 font-semibold text-sm"
+							className="flex items-center gap-1 font-medium text-sm"
 							id="new-documents-title"
 						>
 							<HugeiconsIcon className="size-3.5" icon={ArrowDown01Icon} />
@@ -247,7 +244,7 @@ export function SpaceHomeShell({
 						</div>
 						<div className="mt-6">
 							<h2
-								className="font-heading font-semibold text-xl"
+								className="font-heading font-medium text-xl"
 								id="recent-documents-title"
 							>
 								Recent
@@ -255,7 +252,7 @@ export function SpaceHomeShell({
 						</div>
 						<div
 							aria-label="Document views"
-							className="mt-3 flex items-center gap-5 border-border/70 border-b"
+							className="mt-3 flex items-center gap-1"
 							role="tablist"
 						>
 							{(
@@ -267,7 +264,7 @@ export function SpaceHomeShell({
 							).map(([value, label]) => (
 								<button
 									aria-selected={activeTab === value}
-									className={`border-b-2 px-0.5 py-2 text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring ${activeTab === value ? "border-space-navigation-active font-semibold text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+									className={`rounded-lg px-2.5 py-1.5 text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring ${activeTab === value ? "bg-foreground/10 font-medium text-foreground" : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"}`}
 									key={value}
 									onClick={() => setActiveTab(value)}
 									role="tab"
@@ -278,7 +275,7 @@ export function SpaceHomeShell({
 							))}
 						</div>
 						<div
-							className="mt-2 overflow-hidden rounded-md border bg-card"
+							className="mt-2 overflow-hidden rounded-xl bg-muted/40 p-1"
 							data-testid="spaces-recent-list"
 						>
 							{activeTab === "recent" && recentDocuments.length > 0 ? (

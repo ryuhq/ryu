@@ -52,7 +52,7 @@ pub(in crate::server) async fn latest_assistant_reply(
         .map(|message| message.content))
 }
 
-/// `POST /api/proactive/opening` — generate the first Ryu message without a
+/// `POST /api/proactive/opening`: generate the first Ryu message without a
 /// synthetic user row. The same Core contract is used by desktop and gateway
 /// channel runtimes, so readiness, persistence, and idempotency are shared.
 #[utoipa::path(

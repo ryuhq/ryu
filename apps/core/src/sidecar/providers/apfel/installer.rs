@@ -1,11 +1,11 @@
-//! apfel installer — node-gate + PATH detection + best-effort `brew install`.
+//! apfel installer: node-gate + PATH detection + best-effort `brew install`.
 //!
 //! [apfel](https://github.com/Arthur-Ficial/apfel) exposes Apple's on-device
 //! Foundation Models (Apple Intelligence) as an **OpenAI-compatible HTTP server**
 //! (`apfel --serve` on `http://localhost:11434/v1`). It is therefore adopted like
-//! Ollama — a binary Ryu drives, not a weight file it downloads. Apple FM runs
+//! Ollama, a binary Ryu drives, not a weight file it downloads. Apple FM runs
 //! ONLY on Apple Silicon Macs on macOS 26+ with Apple Intelligence enabled, so
-//! every entry point gates on [`registry::supported_on_node("apfel")`] first —
+//! every entry point gates on [`registry::supported_on_node("apfel")`] first,
 //! the check is on the CORE NODE's own OS/arch/version (authoritative because the
 //! desktop driving it may be a remote machine).
 //!
@@ -52,7 +52,7 @@ pub async fn is_installed() -> bool {
 
 /// Ensure apfel is available: PATH-detect first, else attempt a best-effort
 /// `brew install apfel`. Records presence in the version store so the catalog
-/// reports it installed. Never downloads model weights — Apple FM is a built-in
+/// reports it installed. Never downloads model weights, Apple FM is a built-in
 /// OS model with nothing to fetch.
 pub async fn ensure_installed() -> Result<()> {
     ensure_supported()?;
@@ -69,7 +69,7 @@ pub async fn ensure_installed() -> Result<()> {
         return Ok(());
     }
 
-    // Not on PATH — try Homebrew. `brew` is near-universal on Mac dev machines
+    // Not on PATH: try Homebrew. `brew` is near-universal on Mac dev machines
     // and is apfel's documented install path (`brew install apfel`).
     let brew_ok = Command::new("brew")
         .arg("--version")

@@ -3,7 +3,7 @@ import type { FileDiffLine } from "@ryu/ui/components/agents/file-diff";
 /**
  * A minimal line diff over two strings, emitting the beUI `FileDiffLine` shape
  * (added / removed / context rows with running old/new line numbers). LCS-based
- * so the common edit — a small change in the middle of a big file — keeps its
+ * so the common edit (a small change in the middle of a big file) keeps its
  * unchanged context instead of re-emitting every line as a removal + addition.
  *
  * Lives here (a pure module with only a type-only `@ryu/ui` import) rather than

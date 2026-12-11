@@ -10,7 +10,7 @@ import type {
 } from "@/src/lib/resource-visibility.ts";
 import { loadIdSet, saveIdSet } from "./sidebar-panel-state.tsx";
 
-/** Chat history — loose chats only (folder-scoped chats live nested under the
+/** Chat history: loose chats only (folder-scoped chats live nested under the
  *  single Projects section, rendered as ProjectsSection above this one). */
 // ---------------------------------------------------------------------------
 // Nested sub-sections (date buckets under Chats, folders under Projects)
@@ -55,7 +55,7 @@ function saveOrder(key: string, order: string[]) {
 	}
 }
 
-/** The date-bucketing primitive itself lives in `lib/sidebar/date-buckets.ts` —
+/** The date-bucketing primitive itself lives in `lib/sidebar/date-buckets.ts`,
  *  generic over the row type, so every list below can use it rather than only
  *  Chats. {@link DateGroupedRows} is the render half. */
 

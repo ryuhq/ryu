@@ -42,7 +42,7 @@ export const identityServerEnv = {
 	// Cross-subdomain auth cookie domain. The frontend (ryuhq.com) and the
 	// auth API (api.ryuhq.com) are different subdomains, so a host-only
 	// session cookie set by the API is never sent on a navigation to the
-	// apex — the SSR portal gate then reads "no session" and bounces to
+	// apex, the SSR portal gate then reads "no session" and bounces to
 	// /login, which (client-side) has the session and bounces back, an
 	// infinite loop. Setting this to the shared parent (e.g. "ryuhq.com")
 	// makes the cookie cross-subdomain so SSR can read it. Leave UNSET in
@@ -66,7 +66,7 @@ export const identityServerEnv = {
 	// (docs/encryption-at-rest.md slice 4). Base64 of exactly 32 random
 	// bytes. Optional in the schema so Docker builds can set
 	// SKIP_ENV_VALIDATION; **required at runtime when NODE_ENV=production**
-	// (enforced after createEnv — see the throw below). Legacy plaintext rows
+	// (enforced after createEnv, see the throw below). Legacy plaintext rows
 	// still read once a key is configured so lazy migration can upgrade them
 	// on the next write. The local-only RYU_DB_ALLOW_PLAINTEXT_SECRETS escape is
 	// read by @ryu/db from the raw process env, never declared here.
@@ -88,7 +88,7 @@ export const identityServerEnv = {
 	// desired-state snapshots; fleet enrollment/reconciliation is unavailable
 	// when it is absent rather than falling back to an ephemeral trust root.
 	RYU_FLEET_SIGNING_PRIVATE_KEY: z.string().optional(),
-	// Email (useSend — self-hosted Resend-compatible API)
+	// Email (useSend: self-hosted Resend-compatible API)
 	USESEND_API_KEY: z.string().optional(),
 	// Base URL of the useSend instance (e.g. https://send.amajor.ai). When
 	// unset, @ryu/email falls back to the documented default host.

@@ -1,14 +1,14 @@
-//! Predictive-typing kernel switch — the process-global on/off flag owned by the
+//! Predictive-typing kernel switch: the process-global on/off flag owned by the
 //! built-in **Predict** plugin.
 //!
 //! The completion **engine** (config, per-app allowlist, secure-field denylist,
 //! prompt assembly, reply cleanup, and the `/api/predict/*` HTTP surface) now lives
 //! in the extracted [`ryu_predict`] crate. What stays here is the tiny kernel
 //! coupling that crate must not own: the process-global "predictive typing is on"
-//! flag. Installing/enabling the Predict plugin is the *single* switch — Core seeds
+//! flag. Installing/enabling the Predict plugin is the *single* switch, Core seeds
 //! [`set_enabled`] from the plugin's persisted state at boot (`main.rs`) and flips
 //! it live from the plugin enable/disable path (`apply_policy`'s `predict` arm).
-//! There is no separate config toggle — the plugin **is** the switch (CLAUDE.md
+//! There is no separate config toggle, the plugin **is** the switch (CLAUDE.md
 //! "nothing hardcoded, one source of truth").
 //!
 //! The moved engine reads this flag through
@@ -34,7 +34,7 @@ pub const PREDICT_PLUGIN_ID: &str = "predict";
 static ENABLED: AtomicBool = AtomicBool::new(false);
 
 /// Set the predictive-typing enabled flag. Called from boot seeding and the
-/// plugin enable/disable path (`apply_policy`'s `predict` arm) — never inline in
+/// plugin enable/disable path (`apply_policy`'s `predict` arm), never inline in
 /// the request handler.
 pub fn set_enabled(on: bool) {
     ENABLED.store(on, Ordering::Relaxed);

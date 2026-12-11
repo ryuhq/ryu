@@ -13,7 +13,7 @@
  * Everything printed here is something the public profile page already shows.
  * The usage block is optional because the owner can hide it; a profile whose
  * usage section is off prints its name, handle and joined month and nothing
- * else — never a zero standing in for a hidden number.
+ * else, never a zero standing in for a hidden number.
  */
 
 import { formatCount } from "../../lib/number-format.ts";
@@ -109,7 +109,7 @@ export function profileMetaLine(
 }
 
 /**
- * The four footer stats, in the profile page's order — or none at all when the
+ * The four footer stats, in the profile page's order, or none at all when the
  * usage section is private.
  */
 export function profileStats(

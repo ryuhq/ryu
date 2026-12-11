@@ -37,7 +37,7 @@ export function ImageEditorResizePanel({
 	return (
 		<section
 			aria-label="AI resize options"
-			className="absolute top-14 left-1/2 z-30 grid w-[min(30rem,calc(100vw-1.5rem))] -translate-x-1/2 gap-3 rounded-xl border bg-popover/95 p-4 text-popover-foreground shadow-2xl backdrop-blur-xl"
+			className="absolute top-14 left-1/2 z-30 grid w-[min(30rem,calc(100vw-1.5rem))] -translate-x-1/2 gap-3 rounded-xl bg-popover p-4 text-popover-foreground shadow-2xl"
 		>
 			<div>
 				<h3 className="font-medium text-sm">Resize with AI</h3>

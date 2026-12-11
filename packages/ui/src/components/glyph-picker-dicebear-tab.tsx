@@ -74,7 +74,7 @@ export function GlyphPickerDicebearTab({ state }: { state: GlyphPickerState }) {
 												size: 40,
 											})}
 										/>
-										<span className="type-compact w-full truncate text-center text-muted-foreground leading-tight">
+										<span className="type-caption w-full truncate text-center text-muted-foreground leading-tight">
 											{dicebearStyleLabel(style)}
 										</span>
 									</button>

@@ -107,11 +107,11 @@ where
     }
     let model = resolve_local_engine_model(&engine, model).await;
     // Local engines have no provider key; persist the reply on completion.
-    // No fallback chain for local-engine routes — they are the fallback.
+    // No fallback chain for local-engine routes, they are the fallback.
     // Local engines go direct; slot overrides are gateway-only so we pass
     // an empty default here.
     // Local engines go direct (no gateway hop), so the governed chat tool
-    // loop is OFF here — dispatch must be gateway-governed (D5). A local
+    // loop is OFF here, dispatch must be gateway-governed (D5). A local
     // model served THROUGH the gateway takes the OpenAiCompat branch above.
     let native_turn_control = if engine == "llamacpp" {
         turn_control::NativeTurnControl::new(
@@ -208,7 +208,7 @@ where
         url = %base_url,
         "route_chat_stream: routing to SDK app loopback"
     );
-    // No fallback chain and no gateway on this hop — the SDK app owns its
+    // No fallback chain and no gateway on this hop, the SDK app owns its
     // own provider routing (via injected OPENAI_BASE_URL).
     // The SDK app owns its own provider routing (injected OPENAI_BASE_URL);
     // no gateway on this hop, so the governed chat tool loop is OFF (D5).

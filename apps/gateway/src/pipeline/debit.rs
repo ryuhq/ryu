@@ -2,7 +2,7 @@ use super::*;
 
 /// The `POST /api/credits/debit` request body. Pulled out of
 /// [`debit_wallet_for_request`] so the wire contract with the control plane is
-/// assertable without a live endpoint — this is the one place the gateway tells
+/// assertable without a live endpoint, this is the one place the gateway tells
 /// the ledger which donated allowance a spend came out of, and a silently
 /// dropped or misnamed `pool` key books frontier tokens against the free pool.
 ///
@@ -14,7 +14,7 @@ use super::*;
 /// A struct rather than seven more positional parameters: `debit_wallet_for_request`
 /// already takes seven, and the fields here are all `Option` of two or three
 /// types, so positional args would be trivially transposable at six call sites
-/// with no compiler error to catch it — `provider` and `model` are both
+/// with no compiler error to catch it, `provider` and `model` are both
 /// `Option<String>`.
 ///
 /// Every field is optional and every absent field is OMITTED from the wire body,
@@ -22,7 +22,7 @@ use super::*;
 /// byte-identical legacy body, which is the same additive contract `alertTier`
 /// and `pool` already follow.
 ///
-/// PURELY DESCRIPTIVE. Nothing downstream branches on any of it — these become
+/// PURELY DESCRIPTIVE. Nothing downstream branches on any of it, these become
 /// receipt lines on a ledger row so a customer can be told what a charge was for.
 /// That is exactly why a missing value is fine and a wrong one is not worth a
 /// failed debit for work already served.
@@ -115,7 +115,7 @@ pub(super) fn debit_request_body(
             let trimmed = v.trim();
             // A blank is not information. Sending `""` would land an
             // empty-string model on the row, which renders as a present but
-            // nameless value — worse than an honest absence.
+            // nameless value, worse than an honest absence.
             if !trimmed.is_empty() {
                 obj.insert(key.to_string(), Value::String(trimmed.to_string()));
             }
@@ -221,7 +221,7 @@ pub(super) async fn debit_wallet_for_request(
     // of the provider that ACTUALLY served the request (see
     // [`crate::credit_pools`]). Deliberately a required parameter rather than a
     // defaulted one: every debit site has to make the attribution decision
-    // explicitly, because an accidental `None` is silent — the spend simply never
+    // explicitly, because an accidental `None` is silent, the spend simply never
     // draws grant money and never appears in per-pool burn.
     pool: Option<&'static str>,
     // What the charge was for. `Default::default()` at a site that genuinely
@@ -243,7 +243,7 @@ pub(super) async fn debit_wallet_for_request(
 
     // `/api` IS PART OF THE ROUTE, and leaving it out cost real money. The control
     // plane mounts `creditsRouter` at `/api/credits` (`packages/api/src/routers/index.ts`),
-    // and `credits.base_url` defaults to `control_plane.base_url` — the bare origin,
+    // and `credits.base_url` defaults to `control_plane.base_url`, the bare origin,
     // because the sibling resolve call spells its own prefix out in full
     // (`{}/api/control-plane/gateway/resolve` in `policy/mod.rs`). This join did
     // not, so in production every debit POSTed to the wrong path and got a
@@ -351,7 +351,7 @@ pub(super) async fn debit_wallet_for_request(
             // failed debit is recorded in the durable audit log (#486 AC) so
             // unbilled usage is observable and reconcilable later. When fail-closed
             // is on for a managed tenant (§5), also flip the org's wallet-empty flag
-            // so the NEXT request is refused — the failure is made sticky, not
+            // so the NEXT request is refused, the failure is made sticky, not
             // silently swallowed.
             let status = r.status();
             warn!(

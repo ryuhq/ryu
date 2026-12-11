@@ -75,8 +75,8 @@ pub fn view_action_outcome(
 
 /// Relay a `view.action` intent to `plugin_id`'s own `view_action` hooks.
 ///
-/// * **Own hooks only** — `plugin_id` comes from the HTTP path, never the body.
-/// * **No privilege gain** — each hook runs with the intersection of its manifest
+/// * **Own hooks only**: `plugin_id` comes from the HTTP path, never the body.
+/// * **No privilege gain**: each hook runs with the intersection of its manifest
 ///   grants and the Gateway-approved grants the caller already validated.
 /// * The verified caller is carried so the hook's storage/notifications stay
 ///   tenant-scoped exactly as on the chat path.

@@ -3,8 +3,8 @@
 //! info bar renders.
 //!
 //! `GET /api/routing/advice` is what makes the feature visible instead of
-//! spooky. It answers the question the user asks by sending a message — "given
-//! what's left, what will actually run?" — *before* they send it, using the same
+//! spooky. It answers the question the user asks by sending a message, "given
+//! what's left, what will actually run?", *before* they send it, using the same
 //! evaluator and the same cached signals the turn itself will use, so the bar
 //! cannot disagree with what happens. It is a pure read: no rule is applied, no
 //! turn is dispatched, and calling it never changes what a later turn does.
@@ -38,7 +38,7 @@ pub struct AdviceQuery {
     /// one. Clients send `true` on an empty thread (the launchpad, a fresh chat).
     ///
     /// It matters because a rule that swaps the *agent* only applies at a
-    /// conversation start — an ACP agent owns its session state. Passing it here
+    /// conversation start, an ACP agent owns its session state. Passing it here
     /// is what keeps the info bar's prediction identical to what the turn will
     /// actually do; defaulting to `false` is the conservative read (the bar says
     /// "new conversations will start on X" rather than promising a switch).
@@ -46,7 +46,7 @@ pub struct AdviceQuery {
     pub at_conversation_start: bool,
 }
 
-/// `GET /api/routing/advice?agent_id=&model=` — what the next turn would do.
+/// `GET /api/routing/advice?agent_id=&model=`: what the next turn would do.
 ///
 /// Always 200. A node with no rules answers `severity: "continue"` with
 /// `effective == original`, which the info bar renders as nothing at all.
@@ -74,7 +74,7 @@ pub async fn advice(
     Json(routing_policy::advice_for_turn(&state.preferences, &target).await)
 }
 
-/// `GET /api/routing/policy` — the node's rule list, plus what a rule may name.
+/// `GET /api/routing/policy`: the node's rule list, plus what a rule may name.
 ///
 /// The `credit_providers` list rides along because a settings form has to OFFER
 /// the providers whose balance can actually be read. Only a handful of vendors
@@ -97,11 +97,11 @@ pub async fn get_policy(State(state): State<ServerState>) -> impl IntoResponse {
     }))
 }
 
-/// `PUT /api/routing/policy` — replace the node's rule list.
+/// `PUT /api/routing/policy`: replace the node's rule list.
 ///
 /// Writing drops the cached signal readings. Without that, a rule saved with a
 /// fresh threshold would be judged against numbers fetched under the old
-/// configuration — the user would change "$5" to "$50", send a message, and see
+/// configuration, the user would change "$5" to "$50", send a message, and see
 /// nothing happen for up to five minutes.
 ///
 /// A provider-scoped subscription rule is validated before it is stored: it must
@@ -161,7 +161,7 @@ pub async fn put_policy(
     )
 }
 
-/// `GET /api/routing/retry-policy` — the node's reactive failover config, plus
+/// `GET /api/routing/retry-policy`: the node's reactive failover config, plus
 /// the agents a `candidates` list may name.
 ///
 /// The candidate pool rides along for the same reason `credit_providers` does on
@@ -184,7 +184,7 @@ pub async fn get_retry_policy(State(state): State<ServerState>) -> impl IntoResp
     }))
 }
 
-/// `PUT /api/routing/retry-policy` — replace the node's reactive failover config.
+/// `PUT /api/routing/retry-policy`: replace the node's reactive failover config.
 ///
 /// Unlike [`put_policy`] this does NOT invalidate the signal cache: the reactive
 /// path deliberately reads windows uncached at the moment of failure (see

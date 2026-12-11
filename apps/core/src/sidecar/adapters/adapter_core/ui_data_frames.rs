@@ -1,6 +1,6 @@
 use super::*;
 
-/// Custom `data-<name>` part — an arbitrary structured payload the desktop reads
+/// Custom `data-<name>` part: an arbitrary structured payload the desktop reads
 /// off `message.parts` (Vercel AI SDK data parts). Used for ACP control events
 /// that are neither text nor tool calls: agent-initiated mode changes,
 /// interactive tool-permission prompts, and slash-command advertisements.
@@ -42,7 +42,7 @@ pub(crate) fn ui_memory_citations(citations: &[MemoryCitation]) -> Vec<u8> {
     ui_data("ryu-memory-citations", &memory_citations_payload(citations))
 }
 
-/// The `data-ryu-failover` part announcing a reactive failover verdict — which
+/// The `data-ryu-failover` part announcing a reactive failover verdict, which
 /// plan ran out, what happened about it, and when the first window reopens.
 ///
 /// A data part rather than injected text: the decision is metadata about the
@@ -57,7 +57,7 @@ pub(crate) fn ui_failover_note(verdict: &crate::routing_policy::reactive::Verdic
     )
 }
 
-/// The same verdict as a visible **text** part — a self-contained text block
+/// The same verdict as a visible **text** part, a self-contained text block
 /// carrying the note sentence.
 ///
 /// The data part above is a machine-readable record; this is what a human
@@ -65,7 +65,7 @@ pub(crate) fn ui_failover_note(verdict: &crate::routing_policy::reactive::Verdic
 /// endpoint. The TUI, the native app and the island all POST to it and none of
 /// them renders `data-*` frames, so shipping the explanation only as a data part
 /// would mean those surfaces silently receive an answer from a *different
-/// subscription* than the one selected — the exact silent-loss-of-control this
+/// subscription* than the one selected, the exact silent-loss-of-control this
 /// feature is supposed to prevent.
 ///
 /// Emitted by the failover wrapper, which sits OUTSIDE the inner turn's

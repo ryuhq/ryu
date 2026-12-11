@@ -24,7 +24,7 @@ export function MarkdownThumbnail({
 	return (
 		<div
 			aria-hidden="true"
-			className="relative h-[76px] w-14 shrink-0 overflow-hidden rounded-glyph-compact border border-space-paper-border bg-space-paper p-1.5 text-start text-space-paper-foreground shadow-space-paper dark:border-space-paper-border-dark dark:bg-space-paper-dark dark:text-space-paper-foreground-dark"
+			className="relative h-[76px] w-14 shrink-0 overflow-hidden rounded-glyph-compact bg-space-paper p-1.5 text-start text-space-paper-foreground shadow-space-paper dark:bg-space-paper-dark dark:text-space-paper-foreground-dark"
 		>
 			<div className="absolute inset-y-0 start-0 w-0.5 bg-space-paper-accent" />
 			{document.previewLoading && !document.preview ? (
@@ -35,13 +35,13 @@ export function MarkdownThumbnail({
 					<Skeleton className="h-1 w-2/3" tone="paper-line" />
 				</div>
 			) : (
-				<div className="type-diagram space-y-1 pt-0.5 leading-tight">
+				<div className="type-mock-6 space-y-1 pt-0.5 leading-tight">
 					{previewLines(document.preview)
 						.slice(0, 5)
 						.map((line, index) => (
 							<p
 								className={
-									index === 0 ? "type-miniature font-semibold" : "opacity-75"
+									index === 0 ? "type-mock-7 font-medium" : "opacity-75"
 								}
 								key={`${line}-${index}`}
 							>
@@ -77,11 +77,11 @@ export function SpaceTemplateCard({
 	return (
 		<button
 			aria-label={tl("Create {label}", { label })}
-			className={`group flex w-36 shrink-0 flex-col gap-2 rounded-lg p-1.5 text-start outline-none transition-colors hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-white/5 ${featured ? "ring-2 ring-foreground/70" : ""}`}
+			className={`group flex w-36 shrink-0 flex-col gap-2 rounded-xl p-1.5 text-start outline-none transition-colors hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring ${featured ? "bg-foreground/5" : ""}`}
 			onClick={onClick}
 			type="button"
 		>
-			<div className="relative flex h-24 items-center justify-center overflow-hidden rounded-md border border-black/10 bg-white shadow-sm dark:border-white/10 dark:bg-space-template-surface-dark">
+			<div className="relative flex h-24 items-center justify-center overflow-hidden rounded-lg bg-muted dark:bg-space-template-surface-dark">
 				{kind === "table" ? (
 					<div className="grid w-20 grid-cols-3 gap-px border border-space-template-grid bg-space-template-grid opacity-80">
 						{Array.from({ length: 12 }, (_, index) => (
@@ -89,14 +89,14 @@ export function SpaceTemplateCard({
 						))}
 					</div>
 				) : kind === "board" ? (
-					<div className="flex size-16 items-center justify-center rounded-md border border-space-template-grid border-dashed bg-space-template-board dark:bg-space-template-board-dark">
+					<div className="flex size-16 items-center justify-center rounded-lg bg-space-template-board dark:bg-space-template-board-dark">
 						<HugeiconsIcon
-							className="size-6 text-space-template-accent"
+							className="size-6 text-muted-foreground"
 							icon={CanvasIcon}
 						/>
 					</div>
 				) : (
-					<div className="flex h-[76px] w-14 flex-col gap-1 rounded-xs border border-space-paper-border bg-space-paper p-2 text-space-template-paper-foreground shadow-sm dark:border-space-paper-border-dark dark:bg-space-template-paper-dark dark:text-space-paper-foreground-dark">
+					<div className="flex h-[76px] w-14 flex-col gap-1 rounded-xs bg-space-paper p-2 text-space-template-paper-foreground shadow-sm dark:bg-space-template-paper-dark dark:text-space-paper-foreground-dark">
 						{kind === "blank" ? null : (
 							<span className="h-1.5 w-4/5 rounded bg-space-template-heading opacity-70" />
 						)}
@@ -127,7 +127,7 @@ export function RecentDocumentRow({
 	return (
 		<button
 			aria-label={tl("Open {title}", { title })}
-			className="flex w-full items-center gap-3 border-border/70 border-b px-3 py-3 text-start outline-none transition-colors last:border-b-0 hover:bg-black/[0.035] focus-visible:bg-black/[0.035] dark:focus-visible:bg-white/[0.035] dark:hover:bg-white/[0.035]"
+			className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start outline-none transition-colors hover:bg-foreground/5 focus-visible:bg-foreground/5"
 			onClick={() => onOpenDoc?.(document.id, title)}
 			type="button"
 		>
@@ -178,7 +178,7 @@ export function DocumentRow({
 		<li>
 			<button
 				aria-label={tl("Open {title}", { title: doc.title || tl("Untitled") })}
-				className="flex w-full items-center gap-2 rounded-md border px-3 py-2 text-start hover:bg-accent/50"
+				className="flex w-full items-center gap-2 rounded-lg bg-muted/60 px-3 py-2 text-start hover:bg-muted"
 				onClick={() => onOpenDoc?.(doc.id, doc.title)}
 				type="button"
 			>
@@ -221,11 +221,11 @@ export function DocumentRow({
 					</Badge>
 				) : (
 					// Replaces the chunk badge rather than joining it — see
-					// FILE_INDEX_NOTES. `outline` (not `destructive`) even for `failed`:
+					// FILE_INDEX_NOTES. `secondary` (not `destructive`) even for `failed`:
 					// nothing is lost, the file is stored and opens; only its reach is
 					// narrower than the row above it, and a red badge on a working file
 					// reads as data loss.
-					<Badge variant="outline">{badge}</Badge>
+					<Badge variant="secondary">{badge}</Badge>
 				)}
 			</button>
 		</li>

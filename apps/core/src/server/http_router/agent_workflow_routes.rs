@@ -63,7 +63,7 @@ pub(in crate::server) fn agents_routes(state: &ServerState) -> Router<ServerStat
             post(import_agent_thread_handler),
         )
         // ── Import agent *setup* from a scanned local folder (instructions,
-        //    skills, MCP servers, plugins, Claude memories) — ChatGPT/Codex
+        //    skills, MCP servers, plugins, Claude memories), ChatGPT/Codex
         //    `/import` parity. Scan lists; run imports the selection. ──
         .route("/api/import/scan", post(scan_import_handler))
         .route("/api/import/run", post(run_import_handler))
@@ -176,7 +176,7 @@ pub(in crate::server) fn agents_routes(state: &ServerState) -> Router<ServerStat
 /// The PROTECTED workflow surface, gated on the **Workflows App** being enabled.
 ///
 /// A governance-shell leaf: no `requires`. Pre-installed, so the gate is transparent on
-/// a fresh install. This router holds ONLY the protected routes — the template
+/// a fresh install. This router holds ONLY the protected routes, the template
 /// catalog (`/api/workflows/catalog/*`) plus the DAG CRUD (`/workflows/*`, no `/api`
 /// prefix). The static `catalog` segments are registered before the `:id` DAG routes
 /// so they match first (the original inline order is preserved).
@@ -187,7 +187,7 @@ pub(in crate::server) fn agents_routes(state: &ServerState) -> Router<ServerStat
 /// intentionally NOT in this sub-router: gating it would break inbound triggers from
 /// external systems, so it stays reachable regardless of the app's enabled bit.
 ///
-/// Only the HTTP surface is gated — the in-process workflow executor keeps serving
+/// Only the HTTP surface is gated, the in-process workflow executor keeps serving
 /// the scheduler `JobTarget::Workflow` jobs, durable execution, healing, and
 /// approvals, so it is never behind a cargo feature (the impl must always compile).
 pub(in crate::server) fn workflow_routes(app_store: &PluginStore) -> Router<ServerState> {
@@ -242,8 +242,8 @@ pub(in crate::server) fn workflow_routes(app_store: &PluginStore) -> Router<Serv
 /// A governance-shell leaf: no `requires`. Pre-installed, so the gate is transparent on
 /// a fresh install. This router holds ONLY the protected device-management routes.
 ///
-/// The PUBLIC device channel — the realtime `/api/hardware/ws` and the TRMNL
-/// `/api/hardware/display/*` polling routes — is registered on the PUBLIC router
+/// The PUBLIC device channel, the realtime `/api/hardware/ws` and the TRMNL
+/// `/api/hardware/display/*` polling routes, is registered on the PUBLIC router
 /// (they authenticate a per-device Bearer in-handler, which the global
 /// `require_auth` layer cannot gate). Pairing (`/api/hardware/pair` and
 /// `/api/hardware/pair/{begin,reveal,confirm,cancel}`) and

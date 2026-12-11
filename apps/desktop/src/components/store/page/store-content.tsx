@@ -45,7 +45,7 @@ export function StoreContent({
 	section: StoreSection;
 	/** Seed query carried over from the store-wide search (searchable realms only). */
 	initialQuery?: string;
-	/** Open this item's preview on arrival — a Home shelf card's id. Forwarded only
+	/** Open this item's preview on arrival, a Home shelf card's id. Forwarded only
 	 *  to the six sections that own a per-item preview; Integrations, Engines,
 	 *  Account and app-registered tabs have no such concept. */
 	initialSelectedId?: string;
@@ -179,7 +179,7 @@ export function StoreContent({
 	if (section === "sell") {
 		return <SellTab />;
 	}
-	// App-registered tab. EVERY one renders from its declarative spec — there is no
+	// App-registered tab. EVERY one renders from its declarative spec, there is no
 	// per-plugin component table any more. The Workflows tab was the last holder of
 	// one, purely so its preview could draw the template graph; that is now the
 	// `spec.detail.graph` primitive, which any app can declare (see

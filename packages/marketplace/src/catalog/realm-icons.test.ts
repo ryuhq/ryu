@@ -1,6 +1,6 @@
 // The realm→glyph map is the single source of truth shared by the tab nav and
 // the card fallback, so they can never drift. Pin that every realm has a glyph
-// and the glyphs are distinct (the drift this map exists to prevent — skills
+// and the glyphs are distinct (the drift this map exists to prevent, skills
 // wearing the plugins puzzle, workflows using a mismatched variant).
 
 import { describe, expect, test } from "bun:test";

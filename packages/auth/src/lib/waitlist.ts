@@ -57,7 +57,7 @@ export function isVerifiedAdminEmail(user: {
  * EXPLICITLY, alongside `isAdmin`, rather than each re-reading `process.env`
  * behind a private helper (which is how the variable came to be unset in
  * production while every page in front of it looked fine). It is deliberately
- * not part of `isAdmin` — see the note there. Same fail-closed shape as
+ * not part of `isAdmin`, see the note there. Same fail-closed shape as
  * `adminEmails()`: unset contributes nobody.
  */
 export function marketplaceAdminEmails(): Set<string> {
@@ -109,7 +109,7 @@ export function waitlistEnabledOverride(): boolean | null {
 }
 
 /**
- * True when the waitlist gate is bypassed — i.e. the waitlist is OFF.
+ * True when the waitlist gate is bypassed, i.e. the waitlist is OFF.
  *
  * `WAITLIST_ENABLED` decides this outright when it is set. When it is not set
  * (the default), the state is derived from `ADMIN_EMAILS` as it always has
@@ -169,7 +169,7 @@ export const APPROVED_ROLE = "user";
 // The Better Auth admin-plugin role (default member of `adminRoles`). Support
 // staff (the `ADMIN_EMAILS` allowlist) get this real role so the admin plugin's
 // impersonation primitive (`auth.api.impersonateUser`, used by support access,
-// #545) accepts them — the plugin gates impersonation on the acting session's
+// #545) accepts them, the plugin gates impersonation on the acting session's
 // role being in `adminRoles` (default ["admin"]). Anything that isn't exactly
 // WAITLIST_ROLE (incl. this) is off the waitlist.
 export const ADMIN_ROLE = "admin";
@@ -183,7 +183,7 @@ export const ADMIN_ROLE = "admin";
  *
  * The env allowlist is server-only, so on the client this resolves to the role
  * check alone. The route guard (`requireAdminSession`) and every client-side
- * admin affordance MUST use this single predicate — otherwise a role-only admin
+ * admin affordance MUST use this single predicate, otherwise a role-only admin
  * is shown an Admin entry that the guard then bounces back to /console, and
  * every API route behind an admin page must use it too, or the page loads and
  * every request on it 403s. That was the bug this predicate exists to prevent.
@@ -198,11 +198,11 @@ export const ADMIN_ROLE = "admin";
  * referral PAYOUT SWEEP, the certification queue that serves answer keys, and
  * waitlist approvals. Folding it in here would hand every future marketplace
  * moderator all of that silently. The marketplace and affiliate routers accept
- * it explicitly alongside this predicate — see `isMarketplaceAdminEmail` — which
+ * it explicitly alongside this predicate (see `isMarketplaceAdminEmail`) which
  * keeps a marketplace-only admin scoped to the marketplace.
  *
  * The other gate deliberately NOT on this predicate is the fleet-global key
- * vault (`packages/api/src/routers/key-vault.ts`) — see the comment there.
+ * vault (`packages/api/src/routers/key-vault.ts`), see the comment there.
  */
 export function isAdmin(user: {
 	role?: string | null;
@@ -243,7 +243,7 @@ export function reconciledAdminRole(user: {
 /**
  * True when this user is still in the queue. Admins (env allowlist, verified
  * address) never are,
- * and nobody is when the waitlist is bypassed (no admins configured — see
+ * and nobody is when the waitlist is bypassed (no admins configured, see
  * `isWaitlistBypassed`), which also unblocks accounts stamped `WAITLIST_ROLE`
  * before `ADMIN_EMAILS` was emptied. Anonymous sessions remain gated while
  * guest mode is disabled because they have no durable account admission to
@@ -277,8 +277,8 @@ export function webOrigin(): string {
 }
 
 /**
- * A shareable referral link. Short by design — `/r/CODE` rather than a
- * query-string form — because this is a link people paste to friends, and
+ * A shareable referral link. Short by design, `/r/CODE` rather than a
+ * query-string form, because this is a link people paste to friends, and
  * `?view=signup&ref=` reads as machinery. The web app's `/r/[code]` route
  * handler stores the code and forwards to the SIGN-UP view (not sign-in), so a
  * referred new user still converts in one step and the referrer is credited.
@@ -313,7 +313,7 @@ export const INVITE_RATE_WINDOW_DAYS = 28;
  * Approvals needed in the window before the measurement is trusted.
  *
  * Below this, one busy afternoon dominates the average and the estimate swings
- * wildly between reads — worse than the configured constant, because it looks
+ * wildly between reads, worse than the configured constant, because it looks
  * derived. Under the threshold we fall back rather than publish noise.
  */
 const MIN_APPROVALS_FOR_RATE = 5;
@@ -323,7 +323,7 @@ const DAYS_PER_WEEK = 7;
  * Invites per week as actually OBSERVED, or null when there is not enough
  * history to say.
  *
- * `invitesPerWeek()` is a configured constant — what someone once intended to
+ * `invitesPerWeek()` is a configured constant, what someone once intended to
  * send, not what is being sent. An estimate built on it drifts from reality the
  * moment the real pace differs, and it never self-corrects. This measures the
  * approvals that actually happened in the trailing window instead, so a queue

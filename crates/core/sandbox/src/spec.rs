@@ -5,10 +5,10 @@
 //! (implementer B), which imports `GpuKind` / `OsKind` from `apps/gateway/src/
 //! config.rs` (implementer A). Core is a separate crate, so per the FROZEN
 //! CONTRACT (§2) it duplicates the struct and both enums here with the exact
-//! serde strings — the two sides interoperate only through the wire JSON, so the
+//! serde strings, the two sides interoperate only through the wire JSON, so the
 //! serde renames MUST match on the byte, not the identifier.
 //!
-//! Frozen wire strings (do not "clean up" with `rename_all` — it mishandles the
+//! Frozen wire strings (do not "clean up" with `rename_all`, it mishandles the
 //! digit-bearing variants):
 //!   - `GpuKind` → `"none" | "h200" | "h100" | "rtx_pro_6000" | "rtx_5090" | "rtx_4090"`
 //!   - `OsKind`  → `"linux" | "windows"`
@@ -58,7 +58,7 @@ pub enum OsKind {
 ///
 /// `gpu_count` defaults to `0`; when `gpu != None` and `gpu_count == 0` the
 /// Gateway treats it as `1` (see the cost math in the contract §4). Core does not
-/// re-derive cost — it only reports this spec.
+/// re-derive cost, it only reports this spec.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub struct SandboxSpec {
     /// Virtual CPU count.

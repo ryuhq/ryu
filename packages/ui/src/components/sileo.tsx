@@ -25,7 +25,7 @@ type ToasterProps = Omit<NativeSileoToasterProps, "theme"> & {
 //
 // sileo only mounts its `aria-live` viewport while a toast is showing. A modal
 // dialog hides everything outside itself from assistive tech when it opens,
-// sparing only the `[aria-live]` regions that exist at that moment — so a toast
+// sparing only the `[aria-live]` regions that exist at that moment, so a toast
 // raised from inside an open dialog was born into the hidden subtree and never
 // announced. This anchor is always mounted: `aria-live="off"` makes it count as
 // a live region for that check without announcing anything itself (sileo's own
@@ -57,8 +57,8 @@ const Toaster = ({ options, ...props }: ToasterProps) => {
 // sonner. Exposed as `toast` so app code stays toast-library-agnostic.
 type ToastInput = string | ToastOptions;
 
-// Callers overwhelmingly write sonner's two-argument form —
-// `toast.success("Saved", { description: "…" })` — so the rest object is
+// Callers overwhelmingly write sonner's two-argument form,
+// `toast.success("Saved", { description: "…" })`, so the rest object is
 // merged over the title here. Without it those calls type-error (70 of them in
 // apps/desktop alone) and, worse, the whole second argument was DROPPED at
 // runtime: every one of those descriptions silently never rendered.

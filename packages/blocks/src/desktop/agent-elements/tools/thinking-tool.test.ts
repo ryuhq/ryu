@@ -1,6 +1,6 @@
 // The regression this file exists for: a "Thinking" row kept shimmering and
 // counting up on turns that had already ended. The part's own state is not
-// enough — a crashed, cancelled or Core-restarted turn never sends the closing
+// enough, a crashed, cancelled or Core-restarted turn never sends the closing
 // frame that would move it off `input-available`, so the row stayed "animating"
 // forever, and started counting from zero again on every reopen of the thread.
 
@@ -42,7 +42,7 @@ describe("resolveThinkingStepState", () => {
 
 	test("freezes an old turn read back from history", () => {
 		// message-list passes `undefined` for anything that is not the live last
-		// message — the same value `getToolStatus` already treats as not pending.
+		// message, the same value `getToolStatus` already treats as not pending.
 		expect(
 			resolveThinkingStepState({
 				stateFromPart: true,
@@ -53,7 +53,7 @@ describe("resolveThinkingStepState", () => {
 
 	test("leaves a caller-driven state alone", () => {
 		// A surface passing `state` explicitly is not reading the part, so there
-		// is nothing to second-guess — and it may not track chatStatus at all.
+		// is nothing to second-guess, and it may not track chatStatus at all.
 		expect(
 			resolveThinkingStepState({
 				stateFromPart: false,

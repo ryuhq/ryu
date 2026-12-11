@@ -8,10 +8,10 @@ import { z } from "zod";
  *   Workflows, Chats, …), all visible at once.
  * - "tabbed": the section labels become a row of buttons at the top; clicking a
  *   button reveals just that one section's list below, like browser tabs.
- * - "agent": BOT MODE — a focused stacked view with messaging-style agent rows
+ * - "agent": BOT MODE: a focused stacked view with messaging-style agent rows
  *   and each bot's direct threads inline. Other chats remain available below the
  *   roster without a second tab strip.
- * - "computers": ALL COMPUTERS — one group per configured computer, the default
+ * - "computers": ALL COMPUTERS: one group per configured computer, the default
  *   one first with its regular sections, the others as read-only thread lists.
  *
  * - `plugin:<pluginId>:<modeId>`: an app-registered mode from a manifest's
@@ -21,7 +21,7 @@ import { z } from "zod";
  * machinery "tabbed" already owns (`tabbedKeys`, `activeTabbedKey`, the section
  * renderer's `forceExpanded` path), so nothing downstream needs a new branch.
  *
- * The descriptors behind all four live in `layout/sidebar-modes.ts` — including
+ * The descriptors behind all four live in `layout/sidebar-modes.ts`, including
  * the built-ins, which are ordinary entries there rather than branches in the
  * renderer, so a contributed mode can do anything Bot mode does. This module
  * only owns the stored KEY.

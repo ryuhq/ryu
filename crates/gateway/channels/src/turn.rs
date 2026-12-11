@@ -8,7 +8,7 @@ use super::*;
 /// Handle one inbound message end to end: gate it, ingest its media, run it, and
 /// deliver the reply with the best verbs the platform has.
 ///
-/// This is what makes channel registration reusable — every adapter funnels
+/// This is what makes channel registration reusable: every adapter funnels
 /// through here, so only the transport and the platform verbs differ per channel.
 pub async fn handle_turn<C: Channel + 'static>(
     channel: Arc<C>,
@@ -247,7 +247,7 @@ pub async fn handle_turn_with_delivery<C: Channel + 'static>(
         }
     }
 
-    // 8. Optional spoken reply, alongside (never instead of) the text — a voice
+    // 8. Optional spoken reply, alongside (never instead of) the text, because a voice
     //    note the user cannot skim is worse than one they can.
     if runtime.cfg.voice_reply.should_speak(message.is_voice()) && channel.caps().voice {
         let delivery = media::wav_delivery(platform);
@@ -270,22 +270,22 @@ pub async fn handle_turn_with_delivery<C: Channel + 'static>(
     ChannelTurnOutcome::Completed
 }
 
-// NOTE: the legacy `handle_message(&C, host, InboundMessage)` entry point is
+// The legacy `handle_message(&C, host, InboundMessage)` entry point is
 // deliberately GONE rather than kept as a deprecated shim. It could not honestly
 // be made backwards compatible: the shared path now runs the pairing gate, media
 // ingest and thread packing, so a "compatible" shim would have quietly changed
-// the behaviour of every caller that kept using it — including gating inbound
+// the behaviour of every caller that kept using it, including gating inbound
 // that used to flow. Deleting it turns that into a compile error at each call
 // site, which is where the decision belongs. Every adapter calls `handle_turn`.
 
-/// The platform rejected the adapter's own credential — its token is no longer
+/// The platform rejected the adapter's own credential: its token is no longer
 /// valid, and no amount of retrying with it will help.
 ///
 /// This exists as a distinct type rather than a string an operator greps for
 /// because it is the one transport failure a *supervisor* must act on instead of
 /// back off on: a Telegram token can be replaced out from under a running
 /// adapter (the owner rotates it in Telegram, or `replaceManagedBotToken` mints a
-/// new one), and the only recovery is a fresh token plus a new adapter — the
+/// new one), and the only recovery is a fresh token plus a new adapter. The
 /// token is baked into the API base at construction, so it cannot be mutated in
 /// place. Treated as a generic transport error it becomes an unauthorized poll
 /// every few seconds, forever, with the bot silently deaf.
@@ -330,9 +330,9 @@ pub fn spawn_channel<C: Channel + 'static>(
 /// Register a channel and await its inbound loop on the *current* task,
 /// returning why it ended.
 ///
-/// Split out of [`spawn_channel`] so a caller that must observe the outcome —
-/// the gateway's token-rotation supervisor, which respawns a Telegram adapter
-/// whose token was replaced ([`TokenRejected`]) — runs the same registration
+/// Split out of [`spawn_channel`] so a caller that must observe the outcome
+/// (the gateway's token-rotation supervisor, which respawns a Telegram adapter
+/// whose token was replaced, see [`TokenRejected`]) runs the same registration
 /// path (the DM-policy warning, the `registering channel` line) instead of
 /// re-deriving it and drifting from it.
 ///

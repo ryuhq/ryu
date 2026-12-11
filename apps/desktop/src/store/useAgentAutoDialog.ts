@@ -4,7 +4,7 @@ import { create } from "zustand";
 // Plane B "pick which agent serves the turn" rules, surfaced as the universal
 // picker's "Auto" row). Mirrors `useGatewayDialog`: the dialog is rendered once
 // (next to the Gateway dialog in NodeSelector) and reads this store, so there is
-// a single instance regardless of how many places trigger it — which also keeps
+// a single instance regardless of how many places trigger it, which also keeps
 // it clear of the picker dropdown's portal, so opening it never races the
 // dropdown's own dismiss-on-outside-click teardown.
 interface AgentAutoDialogState {

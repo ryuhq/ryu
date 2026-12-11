@@ -6,7 +6,7 @@
 // the hooks' mutations invalidate by (`invalidateQueries({ queryKey: ["skills",
 // "list", url] })`). A descriptor that reordered or renamed its prefix would keep
 // compiling, keep prefetching, and silently stop being invalidated after an
-// install — the list would go on showing "Install" for something already on disk.
+// install, the list would go on showing "Install" for something already on disk.
 
 import { describe, expect, test } from "bun:test";
 import type { ApiTarget } from "@/src/lib/api/client.ts";

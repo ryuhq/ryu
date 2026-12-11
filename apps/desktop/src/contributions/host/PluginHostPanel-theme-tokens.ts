@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 
 /** Read the host's LIVE resolved theme tokens (the desktop's active light/dark/
  *  custom theme) so the theme-token bridge can inject them into the sandboxed
- *  companion at mount — one mechanism that makes every companion render native to
+ *  companion at mount, one mechanism that makes every companion render native to
  *  the surface's current theme. Returns only the tokens the host actually resolves
  *  (a blank value is skipped, so the companion falls back to its own default for
  *  that token). Runs in the trusted webview (getComputedStyle on the host root). */

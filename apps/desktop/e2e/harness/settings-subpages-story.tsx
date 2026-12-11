@@ -12,7 +12,7 @@
 // about two rendered states, not about markup.
 //
 // Two cases from one page, selected by query string:
-//   (default)      the index — intro, tiled nav rows, outro
+//   (default)      the index: intro, tiled nav rows, outro
 //   ?open=motion   the same pane with a sub-page pushed (back button + title)
 //
 import {

@@ -1,4 +1,4 @@
-// DesktopStreamPanel — the "Virtual Desktop" workspace panel.
+// DesktopStreamPanel: the "Virtual Desktop" workspace panel.
 //
 // Live, INTERACTIVE stream of the active node's virtual desktop. The `@ryu/desktop`
 // sidecar brings up headless Linux displays on the node, and this panel connects an
@@ -7,7 +7,7 @@
 // Bot screen. The Virtual Desktop satellite owns those sessions end to end.
 //
 // Managed cloud nodes allocate one screen per Bot. Self-hosted and local Linux nodes
-// retain the legacy single-screen lane. The stream rides Core's existing port — no
+// retain the legacy single-screen lane. The stream rides Core's existing port, no
 // new firewall rule, and no sidecar port is ever exposed. When the app is disabled or
 // the sidecar reports no display, the panel degrades to a clear prompt instead of a
 // dead canvas.

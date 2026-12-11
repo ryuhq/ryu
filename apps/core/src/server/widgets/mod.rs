@@ -1,15 +1,15 @@
 //! Ryu Apps widget instances + governed widget routes (U4).
 //!
 //! Three responsibilities:
-//! 1. [`WidgetInstanceStore`] — the authoritative, per-render identity record a
+//! 1. [`WidgetInstanceStore`]: the authoritative, per-render identity record a
 //!    minted widget carries. Minting enforces the per-session concurrency cap
 //!    (D4). The MCP bridge mints at emit time; the governed routes resolve.
-//! 2. `POST /api/widgets/tools/call` — the **provenance gate** (Core identity)
+//! 2. `POST /api/widgets/tools/call`: the **provenance gate** (Core identity)
 //!    then forward to the Gateway `POST /v1/exec/tool` which owns scan → budget →
 //!    forward → audit (D5). Core never decides policy inline.
-//! 3. `POST /api/widgets/follow-up` — provenance gate + firewall/DLP scan +
+//! 3. `POST /api/widgets/follow-up`: provenance gate + firewall/DLP scan +
 //!    audit, then return the provenance-tagged user turn for injection.
-//! 4. `POST /api/widgets/state` — persist `widgetState` server-side (D4) so it
+//! 4. `POST /api/widgets/state`: persist `widgetState` server-side (D4) so it
 //!    survives reload.
 //!
 //! Placement (AGENTS.md §1): executing the tool / injecting a turn = Core;

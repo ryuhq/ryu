@@ -44,7 +44,7 @@ export const ACTION_DESCRIPTIONS = {
 // into sinks: `dispatch` in `apps/core/src/policy_alerts/mod.rs`. `email` sends to
 // the node's email recipients INSTEAD OF the webhook/Telegram/push targets, because
 // Core's tier match arms are exclusive. The gateway's `AlertTier` doc used to claim
-// "fan out AND send email" — it has since been corrected and now agrees, but read
+// "fan out AND send email", it has since been corrected and now agrees, but read
 // `dispatch` rather than either comment if this copy ever needs changing.
 
 /** Short tier names, for inline summaries. */
@@ -64,7 +64,7 @@ const ALERT_TIER_DESCRIPTIONS = {
 } satisfies Record<GatewayAlertTier, string>;
 
 /**
- * `Label — clause` options, ascending in severity (the Rust `Ord` order). Each
+ * `Label: clause` options, ascending in severity (the Rust `Ord` order). Each
  * is one whole literal message so a catalog translates it as a unit; the
  * selected value shows this text.
  */
@@ -144,7 +144,7 @@ export function AlertTierSelect({
 	onChange: (next: GatewayAlertTier) => void;
 }) {
 	// No `disabled` prop: both call sites are inside a budget editor whose other
-	// selects (`budget-action`, `session-budget-action`) are always enabled too —
+	// selects (`budget-action`, `session-budget-action`) are always enabled too,
 	// the permission gate on those surfaces is on the Save button, not the fields.
 	const tl = useLiteralMessages();
 	const options = alertTierOptions(tl);

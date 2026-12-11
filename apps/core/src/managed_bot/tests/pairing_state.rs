@@ -63,7 +63,7 @@ fn an_expired_pairing_is_dropped_and_unusable_not_merely_hidden() {
 #[test]
 fn a_manager_expiry_inside_the_ceiling_wins() {
     let now = 1_700_000_000_000;
-    // 2033 — far beyond the ceiling, so the ceiling applies.
+    // 2033: far beyond the ceiling, so the ceiling applies.
     assert_eq!(
         effective_expiry_ms("2033-01-01T00:00:00Z", now),
         now + PAIRING_MAX_TTL_MS
@@ -200,7 +200,7 @@ fn a_claimed_token_waits_for_a_human_before_it_lands() {
     // pairing was taken by someone else.
     assert_eq!(view.owner_telegram_user_id, Some(4242));
 
-    // Every later poll answers from local state — no second claim, no write —
+    // Every later poll answers from local state, no second claim, no write,
     // and the decision does NOT time out: the bot already exists, and Telegram
     // gives its owner no way to delete it.
     for step in [0, MIN_POLL_INTERVAL_MS * 10, PAIRING_MAX_TTL_MS + 1] {
@@ -243,7 +243,7 @@ fn a_refused_bot_is_dropped_and_hands_back_the_secret_that_revokes_it() {
     );
 
     // The secret comes back because the caller needs it to tell the manager to
-    // forget — and revoke — the bot; the token itself never goes anywhere.
+    // forget (and revoke) the bot; the token itself never goes anywhere.
     let secret = store.take_for_cancel(nonce).expect("claim secret");
     assert_eq!(secret.expose(), "s3cr3t-claim-secret-0123456789ab");
     assert!(store.take_confirmed(nonce).is_none());
@@ -257,7 +257,7 @@ fn a_refused_bot_is_dropped_and_hands_back_the_secret_that_revokes_it() {
 
 /// A landed pairing must NOT be cancellable: cancelling revokes the token on the
 /// manager, and by then that token is sealed in a channel config the gateway is
-/// running — revoking it leaves a channel that 401s forever.
+/// running, revoking it leaves a channel that 401s forever.
 #[test]
 fn a_landed_pairing_cannot_be_cancelled_into_a_dead_channel() {
     let nonce = "landcxl0123456789abcdef012345678";

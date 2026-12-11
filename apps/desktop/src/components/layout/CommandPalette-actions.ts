@@ -173,7 +173,7 @@ export function buildCommandPaletteActions(
 		});
 	}
 
-	// App-registered sidebar buttons (Home, Memory, …) — navigable entries from
+	// App-registered sidebar buttons (Home, Memory, …), navigable entries from
 	// the contributions feed, so the palette isn't a second hardcoded nav list.
 	// Skip any whose target already appears in NAV_ITEMS to avoid a dupe row.
 	const navTargets = new Set<string>(NAV_ITEMS.map((n) => n.to));
@@ -193,7 +193,7 @@ export function buildCommandPaletteActions(
 	}
 
 	// App-registered sidebar sections' live items (meeting notes, canvas boards,
-	// …), each searchable and grouped under its section name — so the palette
+	// …), each searchable and grouped under its section name, so the palette
 	// reaches an app's own lists without the shell knowing they exist.
 	for (const section of contributedSectionItems) {
 		const itemTarget = section.itemTarget;
@@ -243,8 +243,8 @@ export function buildCommandPaletteActions(
 	}
 
 	// Commands registered directly into the contribution registry (the seam the
-	// plugin extension host #446 registers into). Merged in alongside — never
-	// replacing — the built-in actions and the API-driven plugin commands above.
+	// plugin extension host #446 registers into). Merged in alongside, never
+	// replacing, the built-in actions and the API-driven plugin commands above.
 	// A non-reactive singleton read: nothing calls `registerCommand` until the
 	// plugin host lands, so the list is static at render time (fine for PR-1).
 	for (const entry of contributionRegistry.listCommands()) {
@@ -300,7 +300,7 @@ export function buildCommandPaletteActions(
 		}
 	}
 
-	// "Search everything" + "remember" — only when there is a real query.
+	// "Search everything" + "remember", only when there is a real query.
 	const q = query.trim();
 	if (q.length >= 2) {
 		for (const [i, r] of shadowResults.entries()) {
@@ -318,7 +318,7 @@ export function buildCommandPaletteActions(
 				onSelect: () => handleOpenCapture(r.ts),
 			});
 		}
-		// Exact + semantic message hits — jump straight to the conversation that
+		// Exact + semantic message hits, jump straight to the conversation that
 		// contains the matching message.
 		for (const [i, hit] of messageResults.entries()) {
 			const snippet =
@@ -362,7 +362,7 @@ export function buildCommandPaletteActions(
 			});
 		}
 		// "Remember" is listed last so it's never the auto-highlighted default
-		// Enter target for an unmatched query — pressing Enter on a stray search
+		// Enter target for an unmatched query, pressing Enter on a stray search
 		// should land on a real result, not silently create a junk memory.
 		items.push({
 			id: "remember-query",

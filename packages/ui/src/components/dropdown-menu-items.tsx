@@ -99,7 +99,7 @@ function DropdownMenuItem({
 				purpose === "interface-level" && "py-2",
 				purpose === "layer-action" && "py-1",
 				purpose === "provider-heading" &&
-					"type-compact rounded-md px-1 py-0 text-muted-foreground/50",
+					"type-caption rounded-md px-1 py-0 text-muted-foreground/50",
 				purpose === "node-choice" &&
 					"items-start gap-2 rounded-lg px-2.5 py-2.5",
 				tone === "destructive" && "text-status-destructive",
@@ -147,7 +147,7 @@ function DropdownMenuCheckboxItem({
 				data-slot="dropdown-menu-checkbox-item-indicator"
 			>
 				<MenuPrimitive.CheckboxItemIndicator>
-					<HugeiconsIcon icon={Tick02Icon} strokeWidth={2} />
+					<HugeiconsIcon icon={Tick02Icon} />
 				</MenuPrimitive.CheckboxItemIndicator>
 			</span>
 			{localizedChildren}
@@ -192,7 +192,7 @@ function DropdownMenuRadioItem({
 				data-slot="dropdown-menu-radio-item-indicator"
 			>
 				<MenuPrimitive.RadioItemIndicator>
-					<HugeiconsIcon icon={Tick02Icon} strokeWidth={2} />
+					<HugeiconsIcon icon={Tick02Icon} />
 				</MenuPrimitive.RadioItemIndicator>
 			</span>
 			{localizedChildren}

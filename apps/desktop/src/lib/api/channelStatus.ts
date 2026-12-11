@@ -6,7 +6,7 @@ import { abortableDelay } from "@/src/lib/abortable-delay.ts";
 // sidebar to paint an online/offline dot next to the bound agent.
 //
 // Like channels.ts this targets the control plane (:3000, BACKEND_URL), not a
-// Core node — so it can't ride the shared node SSE mux (eventStream.ts). Instead
+// Core node, so it can't ride the shared node SSE mux (eventStream.ts). Instead
 // it opens ONE reconnecting socket to `/api/channels/status/stream` and fans the
 // latest per-channel state out to subscribers. The socket is reference-counted:
 // it opens on the first subscriber, closes when the last leaves, and reconnects
@@ -119,7 +119,7 @@ function dispatchFrame(frame: string): void {
 		}
 	}
 	if (event !== "status" || dataLines.length === 0) {
-		// Pings and untagged frames carry no state — ignore them.
+		// Pings and untagged frames carry no state, ignore them.
 		return;
 	}
 	try {
@@ -176,7 +176,7 @@ async function runConnection(signal: AbortSignal): Promise<void> {
 				await pump(token, signal);
 				backoff = INITIAL_BACKOFF_MS; // a clean end resets the backoff
 			} catch {
-				// Connect/read failed (sign-out, control-plane restart) — reconnect.
+				// Connect/read failed (sign-out, control-plane restart), reconnect.
 			}
 		}
 		if (!running || signal.aborted) {
@@ -205,7 +205,7 @@ export function subscribeChannelStatus(listener: Listener): () => void {
 		// runConnection swallows its own errors and loops until torn down; the
 		// catch keeps the promise non-floating without a disallowed `void`.
 		runConnection(controller.signal).catch(() => {
-			// Unreachable — runConnection never rejects.
+			// Unreachable: runConnection never rejects.
 		});
 	}
 

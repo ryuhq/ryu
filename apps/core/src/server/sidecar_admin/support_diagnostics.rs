@@ -5,7 +5,7 @@ use crate::server::*;
 
 /// Gather a bounded window of recent redacted trace spans for the support bundle.
 /// Spans are content-free by construction (`args_hash`, never raw args); this
-/// merely caps the count. Best-effort — a read failure yields an empty list.
+/// merely caps the count. Best-effort, a read failure yields an empty list.
 pub(in crate::server) async fn collect_recent_redacted_spans(
     state: &ServerState,
 ) -> Vec<crate::support_access::RedactedSpan> {
@@ -40,7 +40,7 @@ pub(in crate::server) async fn collect_recent_redacted_spans(
     out
 }
 
-/// `POST /api/diagnostics/otlp/test-span` — send one `ryu.test` span to the
+/// `POST /api/diagnostics/otlp/test-span`: send one `ryu.test` span to the
 /// configured OTLP destination and flush it, so the user can verify the endpoint
 /// and auth. Refuses (409) unless diagnostics export consent is on and an
 /// endpoint is active; a failed flush is a 502. Nothing egresses on refusal.
@@ -77,10 +77,10 @@ pub(in crate::server) async fn diagnostics_otlp_test_span() -> (StatusCode, Json
     }
 }
 
-/// `GET /api/support-access/audit` — the local, user-readable, append-only audit
+/// `GET /api/support-access/audit`: the local, user-readable, append-only audit
 /// log of every support-access event (#546, P5). Not gated on the grant: the
 /// user can always read their own record of what support saw, even after the
-/// grant lapses (that's the point — they hold the record).
+/// grant lapses (that's the point, they hold the record).
 #[utoipa::path(
     get,
     path = "/api/support-access/audit",
@@ -100,7 +100,7 @@ pub(in crate::server) async fn support_access_audit(
     }
 }
 
-/// `GET /api/system/status` — the merged system-status spine in ONE call.
+/// `GET /api/system/status`: the merged system-status spine in ONE call.
 ///
 /// Composes the active-engine, sidecar, gateway, and mesh probes Core already
 /// exposes individually, applying the degrade rules in one place so every client
@@ -118,7 +118,7 @@ pub(in crate::server) async fn support_access_audit(
 pub(in crate::server) async fn system_status(
     State(state): State<ServerState>,
 ) -> Json<serde_json::Value> {
-    // Reuse each existing handler verbatim, concurrently — no probe logic is
+    // Reuse each existing handler verbatim, concurrently, no probe logic is
     // duplicated here; only the merge shape lives in Core.
     let (engine, sidecars, gateway, mesh) = tokio::join!(
         get_active_engine(State(state.clone())),
@@ -258,7 +258,7 @@ pub(in crate::server) async fn get_active_engine(
         "running": running,
         "available": available,
         // Which llama.cpp build is installed, so a picker can render
-        // "LlamaCpp — CPU only" without a second round trip. `null` until the
+        // "LlamaCpp, CPU only" without a second round trip. `null` until the
         // engine has been installed once.
         "llamacpp_variant": crate::sidecar::providers::llamacpp::variant::installed_variant()
             .map(|v| v.as_str()),
@@ -275,7 +275,7 @@ pub(in crate::server) struct SetActiveEngineBody {
 ///
 /// These are aliases rather than entries in `LOCAL_ENGINES` on purpose. A second
 /// engine name would mean a second manager, a second port and a second row in
-/// every "which engine serves GGUF" decision — while resolving, on GPU-less
+/// every "which engine serves GGUF" decision, while resolving, on GPU-less
 /// hardware, to byte-identical bits on the same port. The user gets the
 /// swap-to-CPU action they asked for; Core keeps one resident engine.
 pub(in crate::server) fn llamacpp_variant_alias(name: &str) -> Option<&'static str> {

@@ -34,7 +34,7 @@ pub(super) async fn run_cli_modes() -> Option<bool> {
         eprintln!("offline test bootstrap active: unrelated discovery, provisioning and auto-start disabled");
     }
 
-    // Emit the OpenAPI spec and exit — keeps stdout clean (before tracing init)
+    // Emit the OpenAPI spec and exit, keeps stdout clean (before tracing init)
     // so `ryu-core --dump-openapi > core-openapi.json` is well-formed. The spec
     // is static (derived from handler annotations), so no server state is needed.
     if std::env::args().any(|a| a == "--dump-openapi") {

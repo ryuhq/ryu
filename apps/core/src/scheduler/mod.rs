@@ -17,6 +17,7 @@
 pub(crate) mod agent_run_access;
 pub(crate) mod app_jobs;
 pub mod cron;
+mod engine_gate;
 pub(crate) mod legacy_quest_jobs;
 pub(crate) mod legacy_targets;
 pub mod store;
@@ -377,6 +378,16 @@ impl Scheduler {
                 continue;
             }
             if !self.is_due(&job, now).await {
+                continue;
+            }
+            if !engine_gate::may_run(&job, crate::sidecar::adapters::acp::ryu_engine_launchable) {
+                // Use up this slot, so the job is checked again at its next
+                // firing rather than on every tick.
+                self.inner
+                    .last_fired
+                    .lock()
+                    .await
+                    .insert(job.id.clone(), now);
                 continue;
             }
             if let JobTarget::AppJob { plugin_id, .. } = &job.target {

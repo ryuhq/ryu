@@ -6,7 +6,7 @@ use crate::server::*;
 /// List agents the user can actually pick: the flagship `ryu` plus any built-in
 /// agents they have added via the catalog, unioned with custom agents persisted
 /// in the SQLite store. Catalog-only built-ins (Claude Code, Codex, Gemini CLI,
-/// Pi, OpenClaw, …) are hidden until added — browse + add them via
+/// Pi, OpenClaw, …) are hidden until added, browse + add them via
 /// `GET /api/agents/catalog`. Built-in rows are represented by the richer
 /// registry info, so we skip their DB rows.
 #[utoipa::path(
@@ -35,7 +35,7 @@ pub(in crate::server) async fn list_agents(
     }
     // Load the registry once per request so the default_agent_id is consistent
     // across both the ACP registry entries and the DB-backed custom records.
-    // Config is authoritative for `enabled` (AC4 of U041 — not a DB column).
+    // Config is authoritative for `enabled` (AC4 of U041, not a DB column).
     let registry = crate::registry::ProviderRegistry::load();
     let default_agent_id = &registry.default_agent_id;
 
@@ -68,7 +68,7 @@ pub(in crate::server) async fn list_agents(
                 // Built-in agents are sourced from the in-code registry above (which
                 // has no persona data), so their DB row is otherwise skipped. But a
                 // user can still set a custom avatar on a built-in (e.g. Claude Code),
-                // and it's persisted on that row — merge it onto the registry entry so
+                // and it's persisted on that row, merge it onto the registry entry so
                 // the sidebar/chat render the custom image instead of the engine logo.
                 if record.built_in {
                     if let Some(existing) = agents.iter_mut().find(|a| a.id == record.id) {
@@ -115,7 +115,7 @@ pub(in crate::server) async fn list_agents(
                     version_status: None,
                     locked: locked_flag,
                     enabled,
-                    // Custom agents from the DB don't carry bypass metadata — they
+                    // Custom agents from the DB don't carry bypass metadata, they
                     // go through the normal OpenAI-compat path.
                     gateway_bypass: None,
                     avatar_url,
@@ -165,7 +165,7 @@ pub(in crate::server) fn builtin_agent_display_name<'a>(
 /// independent flags so the onboarding/store UI can both *detect* what the user
 /// already has and show what they have *added*:
 ///   - `detected`: the agent's CLI binary is on PATH (`null` for agents with no
-///     detectable binary — managed sidecars like OpenClaw, and `ryu` itself).
+///     detectable binary, managed sidecars like OpenClaw, and `ryu` itself).
 ///   - `added`: the agent is in the installed set (shows in the picker). `ryu`
 ///     is always `true`.
 /// Query for `GET /api/agents/catalog`.
@@ -179,9 +179,9 @@ pub(in crate::server) struct AgentCatalogQuery {
     /// and is bounded only by the client's timeout. Detection (`detected`) and
     /// membership (`added`) are local filesystem reads and cost nothing.
     ///
-    /// A caller that only needs "what does this machine have" — onboarding's
+    /// A caller that only needs "what does this machine have", onboarding's
     /// agent step, which was silently skipping itself whenever the versioned
-    /// call timed out — passes `?versions=0` and gets the same rows in
+    /// call timed out, passes `?versions=0` and gets the same rows in
     /// milliseconds, with the version fields null. The Store, which exists to
     /// show update state, keeps the default.
     ///

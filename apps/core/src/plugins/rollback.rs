@@ -4,7 +4,7 @@
 //! the bundled `ui_code` in the store (plus the channel pin and the captured
 //! provenance). Before the update writes either, the handler saves the previous
 //! set here; `POST /api/plugins/:id/rollback` restores it. Only the most recent
-//! previous version is kept — a rollback swaps the snapshot with the version it
+//! previous version is kept, a rollback swaps the snapshot with the version it
 //! replaced, so a second rollback re-applies the update.
 //!
 //! The snapshot holds a manifest that was already verified when it was

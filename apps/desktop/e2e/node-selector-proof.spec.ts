@@ -93,7 +93,7 @@ test("keeps Decision Models keyboard-usable in narrow light RTL layout with redu
 	await trigger.focus();
 	await page.keyboard.press("Enter");
 	const expand = page.getByRole("menuitem", {
-		name: /Engines, voice, toolkits/,
+		name: /Engines, voice and toolkits/,
 	});
 	await expect(expand).toBeVisible();
 	await expand.focus();

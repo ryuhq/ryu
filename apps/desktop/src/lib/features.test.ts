@@ -1,6 +1,6 @@
 // apps/desktop/src/lib/features.test.ts
 //
-// Tests for the sidebar feature-toggle store — the thin, friendly layer over the
+// Tests for the sidebar feature-toggle store, the thin, friendly layer over the
 // hidden-sections / hidden-chrome localStorage sets that Onboarding, Settings →
 // Features, and the sidebar Customize dialog all read and write.
 //
@@ -12,7 +12,7 @@
 // later un-hide is never re-applied.
 //
 // `features.ts` runs `seedDefault*` at module load (touching localStorage), so
-// register happy-dom and import it dynamically afterwards — mirroring
+// register happy-dom and import it dynamically afterwards, mirroring
 // `useDownloadsStore.test.ts`. Real `track()` is a no-op in test (no POSTHOG_KEY),
 // so analytics is intentionally left unmocked.
 
@@ -21,8 +21,8 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator";
 // `isRegistered` is the registrator's OWN state, and it is the only thing
 // `register()` actually checks before throwing. The previous guard tested
 // `globalThis.window`, which is a different question: bun runs every file in this
-// package in ONE process, so the registrator module — and its private
-// `#registered` flag — is shared across files while `globalThis.window` is not a
+// package in ONE process, so the registrator module, and its private
+// `#registered` flag, is shared across files while `globalThis.window` is not a
 // reliable proxy for it. The result was "Happy DOM has already been globally
 // registered" thrown from whichever file happened to be evaluated second,
 // failing 25 tests across 9 files that all pass individually.
@@ -115,7 +115,7 @@ describe("setFeatureEnabled", () => {
 		persistHiddenSections(new Set(["workflows"]));
 		// This surface, holding no knowledge of that, disables "spaces".
 		setFeatureEnabled("spaces", false);
-		// Both must be hidden — the fresh read merged, it did not overwrite.
+		// Both must be hidden, the fresh read merged, it did not overwrite.
 		const hidden = loadHiddenSections();
 		expect(hidden.has("workflows")).toBe(true);
 		expect(hidden.has("spaces")).toBe(true);

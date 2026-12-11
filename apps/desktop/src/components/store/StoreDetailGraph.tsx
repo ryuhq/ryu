@@ -1,13 +1,11 @@
-// apps/desktop/src/components/store/StoreDetailGraph.tsx
-//
 // A READ-ONLY React Flow canvas that draws the graph a Store tab declares through
 // `spec.detail.graph` (see `StoreDetailGraphSpec`). It began life as the workflow
 // template preview and is now the generic primitive behind it: any app whose
-// catalog rows have a shape — a workflow, a pipeline, a routing table — declares
+// catalog rows have a shape (a workflow, a pipeline, a routing table) declares
 // the graph in its manifest instead of the shell allowlisting a component for it.
 //
 // Rows carry nodes + edges but NO positions (position is a UI concern), so we
-// auto-lay them out left-to-right by longest-path depth — a DAG reads best that
+// auto-lay them out left-to-right by longest-path depth, because a DAG reads best that
 // way. Interaction is fully disabled (no drag/connect/zoom/select): this is a
 // picture, not an editor. React Flow's base CSS is imported globally in index.css.
 
@@ -28,7 +26,7 @@ const NODE_WIDTH = 150;
 
 /** Longest-path layering: x = depth (edge distance from a root), y = order within
  *  the layer. Nodes in a cycle (durable `while` bodies) that never resolve keep
- *  depth 0 and cluster at the left — acceptable for a small preview. */
+ *  depth 0 and cluster at the left, which is acceptable for a small preview. */
 function layoutNodes(nodes: StoreGraphNode[], edges: StoreGraphEdge[]): Node[] {
 	const remaining = new Map<string, number>();
 	for (const n of nodes) {
@@ -81,8 +79,8 @@ function layoutNodes(nodes: StoreGraphNode[], edges: StoreGraphEdge[]): Node[] {
 				width: NODE_WIDTH,
 				padding: "6px 10px",
 				borderRadius: 10,
-				border: "1px solid var(--border)",
-				background: "var(--card)",
+				border: "none",
+				background: "var(--background)",
 				color: "var(--foreground)",
 				fontSize: 11,
 			},
@@ -118,7 +116,7 @@ export default function StoreDetailGraph({
 	}
 
 	return (
-		<div className="h-56 w-full overflow-hidden rounded-xl border border-border bg-muted/20">
+		<div className="h-56 w-full overflow-hidden rounded-xl bg-muted/40">
 			<ReactFlow
 				ariaLabelConfig={ariaLabels}
 				edges={flowEdges}

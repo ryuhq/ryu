@@ -1,7 +1,7 @@
 // apps/desktop/src/hooks/useAcpSessions.ts
 //
 // Loads (and deletes) the sessions an ACP agent persists, for the agent-edit
-// "Sessions" section. Most agents — including the flagship Pi — don't track
+// "Sessions" section. Most agents (including the flagship Pi) don't track
 // sessions and return `unsupported`/empty, so the section self-hides; this is
 // for external agents (Claude Code, Codex, …) that keep a session list. Cached
 // per (node, agent); only fetched when an agent id is present. Every decision

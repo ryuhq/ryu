@@ -7,7 +7,7 @@ use super::*;
 
 impl ConversationStore {
     /// Append a message and bump the conversation's `updated_at`. Returns the new
-    /// message id. **Creates the conversation if it does not exist yet** — which is
+    /// message id. **Creates the conversation if it does not exist yet**, which is
     /// why it takes a [`Tenancy`]: an append that mints a row on an org-bound node
     /// must stamp its owner or the row is born invisible to everybody.
     ///

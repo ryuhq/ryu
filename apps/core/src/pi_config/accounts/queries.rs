@@ -5,7 +5,7 @@ use super::*;
 
 impl AccountVault {
     /// List a scope's accounts, active first then newest write first. **Names,
-    /// kinds and timestamps only** — the ciphertext columns are not selected.
+    /// kinds and timestamps only**, the ciphertext columns are not selected.
     pub fn list(&self, scope: &str) -> Result<Vec<AccountInfo>> {
         let conn = self.conn.lock().expect("pi-accounts mutex");
         let mut stmt = conn

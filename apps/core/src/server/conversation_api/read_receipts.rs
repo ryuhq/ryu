@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `GET /api/conversations/:id/read-receipts` — hydrate all durable read
+/// `GET /api/conversations/:id/read-receipts`. Hydrate all durable read
 /// markers for a conversation in one read. The route shares the normal
 /// conversation ACL, so viewers can see the roster only when they can read the
 /// conversation itself.
@@ -68,7 +68,7 @@ pub(in crate::server) async fn get_conversation_read_receipts_handler(
 ///
 /// Deliberately NOT [`memory_owner_user_id`]: that one collapses to `LOCAL_USER`
 /// on an *unbound* node even for a verified caller, because memory is scoped per
-/// tenant. A reaction is per **person** — collapsing two signed-in users onto one
+/// tenant. A reaction is per **person**: collapsing two signed-in users onto one
 /// id would merge their reactions in the `(message_id, user_id, emoji)` key.
 pub(in crate::server) fn reaction_user_id(
     caller: &Option<crate::identity_verify::VerifiedCaller>,
@@ -82,7 +82,7 @@ pub(in crate::server) fn reaction_user_id(
 /// `POST|DELETE /api/conversations/:id/messages/:message_id/reactions` body.
 #[derive(serde::Deserialize)]
 pub(in crate::server) struct MessageReactionBody {
-    /// The emoji to add/remove. Required — a missing field is a 422, not a silent
+    /// The emoji to add/remove. Required: a missing field is a 422, not a silent
     /// no-op. The reacting user is NOT in this body; it comes from the JWT.
     pub(in crate::server) emoji: String,
 }
@@ -90,7 +90,7 @@ pub(in crate::server) struct MessageReactionBody {
 /// Longest accepted `emoji` in bytes. Comfortably covers the longest real
 /// grapheme cluster (a ZWJ family sequence with skin-tone modifiers is ~35 bytes)
 /// while stopping the field being used as an unbounded per-message write
-/// primitive — it lands in a TEXT PRIMARY KEY column with no other constraint.
+/// primitive, since it lands in a TEXT PRIMARY KEY column with no other constraint.
 pub(in crate::server) const MAX_REACTION_EMOJI_BYTES: usize = 64;
 
 /// Validate and normalize a reaction emoji, or return the 400 to send back.
@@ -113,13 +113,13 @@ pub(in crate::server) fn normalize_reaction_emoji(
     Ok(trimmed.to_owned())
 }
 
-/// `POST /api/conversations/:id/messages/:message_id/reactions` — add an emoji
+/// `POST /api/conversations/:id/messages/:message_id/reactions`. Add an emoji
 /// reaction to a persisted message, as the verified caller.
 ///
 /// 404s when the message is not in this conversation, which is also the
 /// **persistence gate**: a still-streaming reply carries a client-generated id
 /// that has no row yet, so it cannot be reacted to until it lands. There is
-/// deliberately no `allow_latest_fallback` twin of the feedback retarget hack —
+/// deliberately no `allow_latest_fallback` twin of the feedback retarget hack:
 /// retargeting a *per-person* row at "the newest assistant message" would attach
 /// someone's reaction to a message they never saw.
 #[utoipa::path(
@@ -168,7 +168,7 @@ pub(in crate::server) async fn add_message_reaction_handler(
     }
 }
 
-/// `DELETE /api/conversations/:id/messages/:message_id/reactions` — remove the
+/// `DELETE /api/conversations/:id/messages/:message_id/reactions`. Remove the
 /// caller's own `{ emoji }` reaction. Removing one that was never placed is a
 /// success (idempotent un-react); an unknown message is still a 404.
 #[utoipa::path(
@@ -217,7 +217,7 @@ pub(in crate::server) async fn remove_message_reaction_handler(
     }
 }
 
-/// `GET /api/conversations/:id/reactions` — every reaction bucket of a
+/// `GET /api/conversations/:id/reactions`. Every reaction bucket of a
 /// conversation as `{ reactions: [{ message_id, emoji, count, reacted_by_me }] }`.
 ///
 /// ONE call fetched alongside the transcript, exactly like the feedback read and
@@ -261,7 +261,7 @@ pub(in crate::server) struct AgentUiStateBody {
     pub(in crate::server) state: serde_json::Value,
 }
 
-/// `GET /api/conversations/:id/ui-state` — every saved `ui.render` widget state in
+/// `GET /api/conversations/:id/ui-state`. Every saved `ui.render` widget state in
 /// a conversation as `{ states: { "<tool_call_id>": <state> } }`. One call fetched
 /// alongside the transcript, like reactions, so widgets reopen as the user left
 /// them without inflating `get_messages`.
@@ -297,7 +297,7 @@ pub(in crate::server) async fn get_agent_ui_state_handler(
     }
 }
 
-/// `PUT /api/conversations/:id/ui-state/:tool_call_id` — save one widget's state.
+/// `PUT /api/conversations/:id/ui-state/:tool_call_id`. Save one widget's state.
 /// Last write wins; the widget is shared by everyone who can write the
 /// conversation, like the transcript itself.
 #[utoipa::path(

@@ -1,8 +1,8 @@
 //! Composio API key resolution.
 //!
-//! A process-global Composio API key, resolved **preferences-first** — the user
+//! A process-global Composio API key, resolved **preferences-first**, the user
 //! sets it in desktop Settings → Integrations, persisted to
-//! `~/.ryu/preferences.db` under [`COMPOSIO_API_KEY_PREF_KEY`] — then falls back
+//! `~/.ryu/preferences.db` under [`COMPOSIO_API_KEY_PREF_KEY`], then falls back
 //! to the `RYU_COMPOSIO_API_KEY` / `COMPOSIO_API_KEY` environment variables for
 //! headless setups. Mirrors [`crate::hf_auth`].
 //!
@@ -15,8 +15,8 @@
 //!   2. [`crate::composio_catalog`] uses it to browse the user's toolkits.
 //!
 //! Placement note (Core vs Gateway): this is a user-supplied credential for
-//! reaching the user's own Composio account — *what the user picked*, not org
-//! policy — so it lives in Core. The key is never logged.
+//! reaching the user's own Composio account, *what the user picked*, not org
+//! policy, so it lives in Core. The key is never logged.
 //!
 //! Managed nodes (D8): a Ryu-managed node never holds a Ryu Composio key. Its
 //! process env is provisioned by Ryu, so a key found there would be Ryu's, and

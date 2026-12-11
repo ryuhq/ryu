@@ -5,13 +5,13 @@
 // Composio's toolkit catalog, and the public tool catalogs (Ryu's own and
 // Treg's, each row labelled by source). Selecting a
 // brand opens a preview that gathers
-// everything which connects to it — Skills, MCP servers, Plugins, Agents — by
+// everything which connects to it (Skills, MCP servers, Plugins, Agents) by
 // running the store-wide search for the brand name and grouping the hits per
 // realm, each with a "See all" jump into that realm's own tab (pre-filtered).
 //
 // The brand card itself is still a pointer rather than an installable unit, but
 // its preview is NOT read-only: every normalized provider option carries the
-// action it can honestly take — connect, import REST/GraphQL, find an MCP
+// action it can honestly take, connect, import REST/GraphQL, find an MCP
 // server, or open an agent setup chat. The catalog stays one list even when a
 // service exists in only one source.
 

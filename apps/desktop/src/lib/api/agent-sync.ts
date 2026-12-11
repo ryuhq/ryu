@@ -9,12 +9,20 @@ import {
 	type ImportSelection,
 	importItemKindSchema,
 } from "./import.ts";
+import {
+	asPlainFolderParts,
+	FRAMEWORK_SCAN_SOURCES,
+	isFrameworkScanSource,
+} from "./import-framework-scan.ts";
 
 /**
  * Every provider Core's `normalize_provider` accepts
- * (`apps/core/src/server/agent_sync.rs`). The one list the {@link SyncProvider}
- * type and the provider response codec are derived from, so a provider added
- * here is readable on every profile and scan response without a second edit.
+ * (`apps/core/src/server/agent_sync/projection.rs`). The one list the
+ * {@link SyncProvider} type and the provider response codec are derived from,
+ * so a provider added here is readable on every profile and scan response
+ * without a second edit. Mastra and LangChain are frameworks, not providers:
+ * a profile or scan an older Core still reports with one of them reads as
+ * `other`, a plain folder (see `import-framework-scan.ts`).
  */
 export const SYNC_PROVIDERS = [
 	"claude",
@@ -23,8 +31,6 @@ export const SYNC_PROVIDERS = [
 	"openclaw",
 	"hermes",
 	"muse",
-	"mastra",
-	"langchain",
 	"persona",
 	"chatgpt",
 	"claude-ai",
@@ -421,7 +427,10 @@ export function resolveAgentSyncConflict(
 }
 
 // Response codecs validate the consumed native DTO fields and retain JSON extension fields.
-const syncProviderResponseCodec = z.enum(SYNC_PROVIDERS);
+const syncProviderResponseCodec = z.union([
+	z.enum(SYNC_PROVIDERS),
+	z.enum(FRAMEWORK_SCAN_SOURCES).transform((): SyncProvider => "other"),
+]);
 const agentSyncProfileResponseCodec = z
 	.object({
 		conflictCount: z.number(),
@@ -477,12 +486,28 @@ const agentSyncScanResponseCodec = z
 		agentId: z.union([z.string(), z.null()]),
 		capabilities: agentSyncCapabilitiesResponseCodec,
 		items: z.array(agentSyncScanItemResponseCodec),
-		provider: syncProviderResponseCodec,
+		provider: z.union([z.enum(SYNC_PROVIDERS), z.enum(FRAMEWORK_SCAN_SOURCES)]),
 		root: z.string(),
 		threads: z.array(nativeThreadResponseCodec),
 		warnings: z.array(z.string()),
 	})
-	.catchall(gatewayJsonValueSchema);
+	.catchall(gatewayJsonValueSchema)
+	.transform((scan) => {
+		if (!isFrameworkScanSource(scan.provider)) {
+			return { ...scan, provider: scan.provider as SyncProvider };
+		}
+		const plain = asPlainFolderParts({
+			items: scan.items,
+			notices: [],
+			warnings: scan.warnings,
+		});
+		return {
+			...scan,
+			items: plain.items,
+			provider: "other" as SyncProvider,
+			warnings: plain.warnings,
+		};
+	});
 const responseCodec3 = z
 	.object({
 		already_imported: z.boolean().optional(),

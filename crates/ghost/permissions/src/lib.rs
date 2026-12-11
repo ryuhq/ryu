@@ -94,6 +94,9 @@ pub fn request_input_monitoring() -> bool {
     request(Capability::InputMonitoring)
 }
 
+mod session;
+pub use session::{headless_session, HEADLESS_ENV};
+
 // ── Cross-platform API tests ────────────────────────────────────────────────
 // These exercise the platform-independent surface (labels, the capability list,
 // and the derived traits). They never call `granted`/`request`, which on macOS

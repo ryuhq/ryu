@@ -30,8 +30,8 @@ impl McpRegistry {
 
         // A capability verb id (`web.search`, `browser.navigate`, …) is reserved
         // by the facade. Letting a plugin register one would shadow the swappable
-        // layer with a fixed implementation — the exact coupling the facade exists
-        // to prevent — so the registration is refused rather than silently winning
+        // layer with a fixed implementation, the exact coupling the facade exists
+        // to prevent, so the registration is refused rather than silently winning
         // or silently losing. The plugin's own native id is unaffected; only the
         // reserved verb id is off limits.
         if capability_tools::verb_by_id(&id).is_some() {
@@ -104,7 +104,7 @@ impl McpRegistry {
     ///
     /// `sidecar_key` is the manager's namespaced sidecar name
     /// (`<plugin_id>/<spec.name>`, minted by
-    /// [`crate::sidecar::manifest_sidecar::namespaced_name`]) — never the bare plugin
+    /// [`crate::sidecar::manifest_sidecar::namespaced_name`]), never the bare plugin
     /// id, except in the degenerate wrapper below.
     ///
     /// ## Why the key is the SIDECAR and not the plugin
@@ -114,14 +114,14 @@ impl McpRegistry {
     /// sidecar's declared `http.routes`. Keying the map by plugin instead made the two
     /// halves disagree: the moment a manifest carried two `http` sidecars, whichever
     /// reported healthy second would *overwrite* the first's rows, and the re-wake
-    /// guard would then answer "already lowered" for the plugin as a whole — so the
+    /// guard would then answer "already lowered" for the plugin as a whole, so the
     /// loser never got a second chance and the winner was decided by health-poll
     /// ordering, i.e. differently on every boot.
     ///
     /// That is latent rather than live only by luck: exactly one shipped manifest
     /// (`finetune`) declares two sidecars today, and its second one happens to carry
     /// no `http` block, so nothing is armed for it. The next app that declares a
-    /// second HTTP sidecar — or the next time `finetune`'s second sidecar grows one —
+    /// second HTTP sidecar, or the next time `finetune`'s second sidecar grows one,
     /// would silently lose half its derived tools with no error anywhere. Keying by
     /// sidecar removes the failure mode instead of relying on that coincidence.
     ///
@@ -136,7 +136,7 @@ impl McpRegistry {
     /// ## The two caps, and why this plane has them when `app_tools` does not
     ///
     /// [`Self::register_app_tool_tagged`] has **neither** a cardinality cap nor an
-    /// ownership check — its removal is a bare `retain(|t| t.id != id)`, so any
+    /// ownership check, its removal is a bare `retain(|t| t.id != id)`, so any
     /// caller can unregister any tool, and any app may register unboundedly many.
     /// Those are real gaps in that plane; they are survivable there only because
     /// every app tool is *hand-declared* in a manifest a human wrote, so the count
@@ -149,7 +149,7 @@ impl McpRegistry {
     /// does **not** inherit those gaps:
     ///
     /// - keyed by owning plugin, so a clear can only ever remove that plugin's own
-    ///   rows — the ownership check `app_tools` lacks;
+    ///   rows, the ownership check `app_tools` lacks;
     /// - [`EXT_API_PER_PLUGIN_CAP`] bounds a single app's contribution;
     /// - [`EXT_API_GLOBAL_CAP`] bounds the node-wide total, so N installed apps
     ///   cannot each sit under the per-plugin cap and still collectively make
@@ -157,8 +157,8 @@ impl McpRegistry {
     ///
     /// Both caps **truncate rather than reject**: a partially derived app is still
     /// useful, an empty one is not, and the surviving prefix is deterministic
-    /// (`lower` mints GET-first in a stable order, so the reads — the safe,
-    /// high-value half — are the half that survives). The global cap is spent
+    /// (`lower` mints GET-first in a stable order, so the reads, the safe,
+    /// high-value half, are the half that survives). The global cap is spent
     /// first-come, which means "app 7 gets 12 of its 60 because apps 1-6 filled the
     /// budget" is possible and order-dependent. That is accepted deliberately: the
     /// alternative is a fair-share re-balance that would silently *remove* rows
@@ -201,7 +201,7 @@ impl McpRegistry {
             routes.truncate(plugin_budget);
         }
 
-        // The node-wide budget counts every OTHER entry's rows — this sidecar's
+        // The node-wide budget counts every OTHER entry's rows, this sidecar's
         // previous rows are about to be replaced, so counting them would make a
         // re-wake shrink an app that fit perfectly well a moment ago.
         let others: usize = map
@@ -230,8 +230,8 @@ impl McpRegistry {
     /// Single-sidecar convenience over [`Self::set_ext_api_routes_for_sidecar`], where
     /// the key IS the plugin id.
     ///
-    /// That degenerate form is legal under the keying invariant — `ext_api_key_owned_by`
-    /// matches a key equal to the plugin id as well as one under `<plugin_id>/` — so a
+    /// That degenerate form is legal under the keying invariant, `ext_api_key_owned_by`
+    /// matches a key equal to the plugin id as well as one under `<plugin_id>/`, so a
     /// plugin-scoped clear still reaches it. Kept for callers (and tests) that only ever
     /// deal with one contribution per app; the production Healthy-edge path uses the
     /// sidecar-keyed form so two HTTP sidecars cannot overwrite each other.
@@ -243,12 +243,12 @@ impl McpRegistry {
     ///
     /// **Plugin-scoped on purpose, while the store is sidecar-keyed.** Both call sites
     /// (`deactivate_plugin`, `update_app_handler`) know only the plugin id, and the
-    /// event they are reacting to — the app is gone, or its manifest changed — retires
+    /// event they are reacting to (the app is gone, or its manifest changed) retires
     /// *every* sidecar that app owns. So this sweeps by ownership rather than removing
     /// one key; a plain `map.remove(plugin_id)` would leave a second sidecar's rows
     /// searchable and callable for an app that is no longer enabled.
     ///
-    /// Still ownership-scoped by construction — it cannot reach another app's rows the
+    /// Still ownership-scoped by construction, it cannot reach another app's rows the
     /// way an id-matching `retain` over one flat bag could. Idempotent.
     pub fn clear_ext_api_routes(&self, plugin_id: &str) {
         if let Ok(mut map) = self.ext_api.lock() {
@@ -259,12 +259,12 @@ impl McpRegistry {
     /// Whether **any** sidecar of `plugin_id` has had its spec lowered in this process.
     ///
     /// The read model's question ("does this app contribute derived tools yet"), NOT
-    /// the re-wake guard — see [`Self::has_ext_api_routes_for_sidecar`] for that. Using
+    /// the re-wake guard, see [`Self::has_ext_api_routes_for_sidecar`] for that. Using
     /// this one at the latch is precisely the bug the sidecar keying exists to fix: it
     /// answers `true` as soon as the app's *first* HTTP sidecar has lowered, which
     /// would make every later sidecar of the same app skip its own fetch forever.
     ///
-    /// True for a plugin whose lowering produced **zero** routes as well — that is
+    /// True for a plugin whose lowering produced **zero** routes as well, that is
     /// a completed lowering with an empty result, not a missing one.
     pub fn has_ext_api_routes(&self, plugin_id: &str) -> bool {
         self.ext_api
@@ -275,15 +275,15 @@ impl McpRegistry {
     /// Whether THIS sidecar has already had its spec lowered in this process.
     ///
     /// **The re-wake guard.** A manifest sidecar can cross into Healthy many times
-    /// in one session (restart, health flap, upgrade), and lowering is not free —
+    /// in one session (restart, health flap, upgrade), and lowering is not free,
     /// it fetches and parses the sidecar's OpenAPI document. The Healthy-edge
     /// handler tests this first and skips the whole fetch when the answer is yes,
     /// so the work happens once per activation per sidecar rather than once per flap.
-    /// [`Self::clear_ext_api_routes`] on deactivate is what re-arms it — and because
+    /// [`Self::clear_ext_api_routes`] on deactivate is what re-arms it, and because
     /// that clear is plugin-scoped, it re-arms every sidecar of the app at once, which
     /// is the pairing this two-method split exists to keep straight.
     ///
-    /// True for a sidecar whose lowering produced **zero** routes as well — that is
+    /// True for a sidecar whose lowering produced **zero** routes as well, that is
     /// a completed lowering with an empty result, not a missing one, and re-running
     /// it would produce the same empty result.
     pub fn has_ext_api_routes_for_sidecar(&self, sidecar_key: &str) -> bool {
@@ -297,7 +297,7 @@ impl McpRegistry {
     /// Scans every plugin's rows rather than parsing the owner back out of the id:
     /// the id carries the plugin *slug*, and slugification is lossy (`@ryu/crm` and
     /// `ryu-crm` both slug to `ryu_crm`), so recovering the key from the id would be
-    /// a guess. The scan is over a bounded set — see the caps on
+    /// a guess. The scan is over a bounded set, see the caps on
     /// [`Self::set_ext_api_routes`].
     pub(in crate::sidecar::mcp) fn ext_api_route(
         &self,

@@ -11,15 +11,15 @@
 //! and dropped turns can be summarized instead of silently lost.
 //!
 //! This mirrors Jan AI's `context-manager` (`trimMessages` + `compactMessages`)
-//! and is **opt-in / off by default** — nothing changes unless the user sets a
+//! and is **opt-in / off by default**, nothing changes unless the user sets a
 //! context budget (see `server::resolve_context_window`). Two modes:
 //!
-//! * **trim** — a token-budgeted sliding window: keep the newest turns that fit
+//! * **trim**: a token-budgeted sliding window: keep the newest turns that fit
 //!   the input budget, always keeping at least the last user turn and every
 //!   `system` message. Older turns are dropped. The cut snaps to stable
 //!   checkpoints (see [`stable_drop_count`]) so the replayed prefix stays
 //!   byte-identical across turns and provider prompt caches keep hitting.
-//! * **compact** (`auto_compact`) — instead of dropping the older turns, send
+//! * **compact** (`auto_compact`): instead of dropping the older turns, send
 //!   them to a side model for a concise summary, injected as a leading system
 //!   block. The stable cut keeps the dropped set unchanged for many turns, so the
 //!   summary memo (keyed by that set) hits and a new summarization round-trip is
@@ -34,11 +34,11 @@
 //! Both modes are observable and steerable by plugins: whenever turns are about to
 //! leave the window the `session_before_compact` phase fires (detached), and a
 //! produced summary is offered to `session_compact` (awaited, bounded) before it is
-//! merged back. Both fire on BOTH planes — the OpenAI-compat array and the ACP
-//! short-term replay — so one plugin governs every agent.
+//! merged back. Both fire on BOTH planes, the OpenAI-compat array and the ACP
+//! short-term replay, so one plugin governs every agent.
 //!
 //! Token accounting is a deliberately conservative `len / 3.5` char heuristic
-//! (no tokenizer), matching Jan. Base64 image payloads are **not** counted —
+//! (no tokenizer), matching Jan. Base64 image payloads are **not** counted,
 //! a flat per-image cost is used so a vision chat does not look like 100k tokens.
 
 use std::collections::hash_map::DefaultHasher;

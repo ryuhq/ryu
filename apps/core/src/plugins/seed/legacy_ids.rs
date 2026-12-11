@@ -13,7 +13,7 @@ pub(super) const LEGACY_DISABLED_SEED_IDS: &[&str] = &[
     crate::plugin_manifest::WHITEBOARD_PLUGIN_ID,
     crate::plugin_manifest::CANVAS_PLUGIN_ID,
     // Every remaining opt-in companion. These were already not pre-installed, so this
-    // changes nothing about what RUNS on a fresh install — only about what the
+    // changes nothing about what RUNS on a fresh install, only about what the
     // Store claims is on the machine.
     //
     // Why they are here now: not pre-installed still left each one holding a DISABLED
@@ -21,14 +21,14 @@ pub(super) const LEGACY_DISABLED_SEED_IDS: &[&str] = &[
     // bundle), so a brand-new machine listed eleven apps nobody had asked for
     // under *Installed*, and an uninstall was silently undone by the next boot's
     // re-seed. The reported version of that: "I did a full reset and Workflows is
-    // STILL installed." It was — by design, and the design was wrong. An app the
+    // STILL installed." It was, by design, and the design was wrong. An app the
     // user has never enabled should not appear on their machine at all.
     //
     // Safe for the same two reasons `whiteboard`/`canvas` were: `install_app`
     // sources the compiled-in bundle via `compiled_in_ui_code`, so Install →
     // Enable from the Store still mounts a real UI with no seeded record; and
     // none of these ids is in `SYSTEM_PLUGINS` or `CORE_PREINSTALLED`, so
-    // `is_uninstall_protected` was already false for all of them — this is what
+    // `is_uninstall_protected` was already false for all of them, this is what
     // makes their uninstall STICK across a reboot.
     crate::plugin_manifest::FINETUNE_PLUGIN_ID,
     crate::plugins::builtins::MEETINGS_PLUGIN_ID,
@@ -44,12 +44,12 @@ pub(super) const LEGACY_DISABLED_SEED_IDS: &[&str] = &[
     // Automated Reasoning. An opt-in companion that DOES carry a compiled-in bundle,
     // so `install_app` sources it via `compiled_in_ui_code` and Install → Enable from
     // the Store mounts a real UI with no seeded record. It belongs here for the
-    // ordinary reason — a fresh machine should not list an app nobody asked for as
-    // *Installed* — plus one of its own: the app is inert until someone writes a
+    // ordinary reason, a fresh machine should not list an app nobody asked for as
+    // *Installed*, plus one of its own: the app is inert until someone writes a
     // policy, so an automatically-created record would advertise a feature that could not do
     // anything yet.
     crate::plugin_manifest::REASONING_PLUGIN_ID,
-    // Deep Read. Same shape as Automated Reasoning directly above — an opt-in
+    // Deep Read. Same shape as Automated Reasoning directly above, an opt-in
     // companion that DOES carry a compiled-in bundle, so `install_app` sources it via
     // `compiled_in_ui_code` and Install → Enable from the Store mounts a real UI with
     // no seeded record. It belongs here for the ordinary reason, plus one specific to
@@ -59,13 +59,13 @@ pub(super) const LEGACY_DISABLED_SEED_IDS: &[&str] = &[
     crate::plugins::builtins::RLM_PLUGIN_ID,
     // Tuition and Wire. Both carry a compiled-in companion bundle, so `install_app`
     // sources it via `compiled_in_ui_code` and Install → Enable from the Store mounts
-    // a real UI with no seeded record. They belong here for the ordinary reason — a
-    // fresh machine should not list an app nobody asked for as *Installed* — plus one
+    // a real UI with no seeded record. They belong here for the ordinary reason, a
+    // fresh machine should not list an app nobody asked for as *Installed*, plus one
     // of their own: each is empty until the user adds a subject or a feed, so a
     // automatically-created record would advertise a surface with nothing behind it.
     crate::plugins::builtins::TUITION_PLUGIN_ID,
     crate::plugins::builtins::NEWS_PLUGIN_ID,
-    // Outpost. Same posture as mail — an opt-in companion that DOES carry a
+    // Outpost. Same posture as mail, an opt-in companion that DOES carry a
     // compiled-in bundle, so `install_app` sources it via `compiled_in_ui_code` and
     // Install → Enable from the Store mounts a real UI with no seeded record. It
     // belongs here for the ordinary reason (a fresh machine should not list an app
@@ -74,7 +74,7 @@ pub(super) const LEGACY_DISABLED_SEED_IDS: &[&str] = &[
     // automatically arriving would put
     // a publishing daemon one accidental toggle away on every fresh store.
     crate::plugins::builtins::SOCIAL_PLUGIN_ID,
-    // Subtitles. Same posture as Outpost — an opt-in companion that DOES carry a
+    // Subtitles. Same posture as Outpost, an opt-in companion that DOES carry a
     // compiled-in bundle, so `install_app` sources it via `compiled_in_ui_code` and
     // Install → Enable from the Store mounts a real UI with no seeded record. The
     // ordinary reason applies (a fresh machine should not list an app nobody asked for
@@ -86,7 +86,7 @@ pub(super) const LEGACY_DISABLED_SEED_IDS: &[&str] = &[
     // Blueprint. Same posture as Automated Reasoning above, and for a sharper version
     // of its second reason: the app is not merely inert until someone uses it, it is
     // inert until an *agent* publishes a plan into it. Every plan arrives over
-    // `blueprint.plan_publish`, so a fresh store has literally nothing to show — a
+    // `blueprint.plan_publish`, so a fresh store has literally nothing to show, a
     // automatically-created record would list a plan-review surface with no plans and no way
     // for the user to make one by hand. It carries a compiled-in bundle
     // (`BLUEPRINT_UI_HTML`), which is what keeps this side of the either/or safe:
@@ -129,7 +129,7 @@ pub(super) const LEGACY_DISABLED_SEED_IDS: &[&str] = &[
 /// 1. **v5 is allowed to remove an ENABLED record and v3 is not** (see
 ///    [`unseed_demoted_preinstalled_apps`] for why that is sound *only* for ids that
 ///    were seeded enabled). Pointing v5 at the live list would extend that licence
-///    to every id ever added to the legacy disabled-row list — including whiteboard/canvas,
+///    to every id ever added to the legacy disabled-row list, including whiteboard/canvas,
 ///    where an enabled record IS a deliberate user act and v3 deliberately protects
 ///    it.
 /// 2. **A migration is a historical statement.** It describes one specific store

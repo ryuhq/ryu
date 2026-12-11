@@ -77,7 +77,7 @@ pub(in crate::server) fn plugin_companion_rows(
                 "id": format!("app__{}", entry.id),
                 "name": entry.name,
                 "label": cfg.label,
-                "icon": cfg.icon,
+                "icon": companion_row_icon(cfg.icon.as_deref(), manifest),
                 "shortcut": cfg.shortcut,
                 "plugin_id": manifest.id,
                 "approved_grants": record.approved_grants,
@@ -91,7 +91,7 @@ pub(in crate::server) fn plugin_companion_rows(
                 // (extension-host invariant #6). A first-party app is already named by
                 // the tab that opened it, so the bar is pure noise there. Deliberately
                 // `is_compiled_in_manifest` and not `CORE_PLUGINS` (privilege) or
-                // `find_system_plugin` (the 5 sidecar system apps) — those answer
+                // `find_system_plugin` (the 5 sidecar system apps), those answer
                 // different questions over different sets.
                 "first_party": crate::plugins::builtins::is_exact_compiled_manifest(manifest),
                 // A declared CSP can widen the sandbox egress lock, so the policy is
@@ -109,6 +109,35 @@ pub(in crate::server) fn plugin_companion_rows(
     }
     companions
 }
+
+/// The glyph id a companion row carries. Built-in apps declare their icon on the
+/// manifest (`companion.icon`, then the listing `icon`), not inside each companion
+/// runnable's `config`, so reading the runnable config alone sent `icon: null`
+/// for every app and the desktop painted one generic glyph everywhere. A
+/// runnable-level `icon` still wins when set. Blank ids count as absent, so the
+/// desktop keeps its generic fallback for an app that declares nothing.
+pub(in crate::server) fn companion_row_icon(
+    runnable_icon: Option<&str>,
+    manifest: &crate::plugin_manifest::PluginManifest,
+) -> Option<String> {
+    [
+        runnable_icon,
+        manifest
+            .companion
+            .as_ref()
+            .and_then(|surface| surface.icon.as_deref()),
+        manifest.icon.as_deref(),
+    ]
+    .into_iter()
+    .flatten()
+    .map(str::trim)
+    .find(|icon| !icon.is_empty())
+    .map(str::to_owned)
+}
+
+#[cfg(test)]
+#[path = "contribution_rows_icon_tests.rs"]
+mod icon_tests;
 
 /// The installed app ids and the enabled records, by id, for
 /// [`plugin_contributions`], from one read of the lifecycle store.
@@ -167,7 +196,7 @@ pub(in crate::server) fn manifest_policies(
 /// The **config-pack** payload a `firewall` policy plugin may carry in its
 /// `PolicyConfig.definition`. Today the one live-swappable config-pack target is a
 /// firewall pattern pack: a set of `custom_patterns` (kept as raw JSON so Core
-/// stays decoupled from the gateway's `CustomPattern` type — the gateway
+/// stays decoupled from the gateway's `CustomPattern` type, the gateway
 /// deserializes them). Absent/empty ⇒ the plugin is a pure on/off switch (the
 /// built-in `firewall` fixture), exactly as before. This is the seam where a
 /// policy plugin declares its bundle; enabling PUSHES the pack into the live
@@ -192,7 +221,7 @@ impl FirewallPolicyBundle {
 /// so the toggle never resets the operator's other routing settings to defaults
 /// (the gateway's `PUT /v1/config` is full-replacement per section).
 ///
-/// NOTE — `firewall` no longer uses this: its toggle sources the section from the
+/// NOTE: `firewall` no longer uses this: its toggle sources the section from the
 /// gateway's LIVE config (`GET /v1/config` via [`crate::sidecar::gateway::fetch_config`]),
 /// because Core's local toml is empty for a REMOTE gateway and a full-replacement
 /// firewall PUT built from `{}` would silently downgrade enforcement (reset `policy`
@@ -201,12 +230,12 @@ impl FirewallPolicyBundle {
 /// `routing` persisted on the remote disk), but its only live-swapped field is
 /// `smart_routing.enabled`; `model_map`/`fallback_chain` are restart-only snapshots,
 /// so the live toggle is unaffected. A clean routing fix needs a full-routing live
-/// source (the `RoutingView` GET is lossy — it omits `eval_routing`/`modality_map`),
+/// source (the `RoutingView` GET is lossy, it omits `eval_routing`/`modality_map`),
 /// which is out of scope for this round.
 ///
 /// Known edge (routing): a field set ONLY via a spawn-time env override with no
-/// `gateway.toml` is invisible here; the dominant case — config persisted by a prior
-/// PUT / the web UI — round-trips correctly.
+/// `gateway.toml` is invisible here; the dominant case, config persisted by a prior
+/// PUT / the web UI, round-trips correctly.
 pub(in crate::server) fn read_gateway_section(section: &str) -> serde_json::Value {
     gateway_config_path()
         .and_then(|p| std::fs::read_to_string(&p).ok())
@@ -223,12 +252,12 @@ pub(in crate::server) fn read_gateway_section(section: &str) -> serde_json::Valu
 /// the full-replacement PUT untouched).
 ///
 /// Two DECOUPLED effects, keyed off whether this plugin carries a config-pack:
-/// - A **pure on/off switch** (empty config-pack — the built-in `firewall` fixture)
+/// - A **pure on/off switch** (empty config-pack, the built-in `firewall` fixture)
 ///   drives the GLOBAL `firewall.enabled` flag to the toggle direction. This is the
 ///   ONE plugin shape allowed to arm/disarm the whole firewall.
 /// - A **pattern-pack** plugin (non-empty config-pack) contributes ONLY its
 ///   `custom_patterns` (union by `name` on enable, remove-by-`name` on disable) and
-///   NEVER writes `enabled` — so removing one narrow add-on pack can never silently
+///   NEVER writes `enabled`, so removing one narrow add-on pack can never silently
 ///   disarm the whole firewall (nor the patterns of every still-enabled pack). This
 ///   closes the "any one firewall plugin drives the global switch" finding.
 ///
@@ -252,7 +281,7 @@ pub(in crate::server) fn build_firewall_patch(
         obj.insert("enabled".to_owned(), json!(enabled));
     }
 
-    // The names contributed by this pack — dropped first (idempotent re-apply /
+    // The names contributed by this pack, dropped first (idempotent re-apply /
     // clean removal), then re-added only when enabling.
     let pack_names: std::collections::HashSet<String> = bundle
         .custom_patterns

@@ -1,4 +1,4 @@
-//! oMLX installer — Apple-Silicon, **PATH-adopt + best-effort install**.
+//! oMLX installer: Apple-Silicon, **PATH-adopt + best-effort install**.
 //!
 //! Unlike mlx-lm / mlx-vlm, oMLX (jundot/omlx) is **not on PyPI as a plain
 //! package**: the documented installs are Homebrew (`brew tap jundot/omlx … &&
@@ -39,7 +39,7 @@ pub fn ensure_supported() -> Result<()> {
 }
 
 /// Resolve the `omlx` console-script binary. Tries the bare name first (so a
-/// `PATH` entry wins), then the usual install locations — Homebrew on Apple
+/// `PATH` entry wins), then the usual install locations, Homebrew on Apple
 /// Silicon (`/opt/homebrew/bin`) and Intel (`/usr/local/bin`), a pip `--user`
 /// console script (`~/.local/bin`), and Ryu's own bin dir. Returns the first
 /// candidate whose `omlx --help` exits successfully.
@@ -99,7 +99,7 @@ pub async fn ensure_installed() -> Result<()> {
         return Ok(());
     }
     if VersionStore::load().versions.contains_key(VERSION_KEY) {
-        // Recorded previously but the binary moved/uninstalled — fall through to
+        // Recorded previously but the binary moved/uninstalled, fall through to
         // re-install rather than trusting a stale record.
         tracing::warn!("oMLX recorded but binary not found — attempting (re)install");
     }

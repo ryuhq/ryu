@@ -2,8 +2,8 @@
 //
 // The right-click menu for a Library item, in ONE place.
 //
-// The Library lists the same entities the sidebar lists — chats, agents,
-// spaces, workflows, channels, identities, teams, meetings — but its cards had
+// The Library lists the same entities the sidebar lists, chats, agents,
+// spaces, workflows, channels, identities, teams, meetings, but its cards had
 // no context menu at all, so "rename this chat" meant leaving the page you were
 // browsing on and finding the sidebar row. This module renders those verbs for
 // a card, using the same vocabulary the sidebar rows and the tab menu already
@@ -13,8 +13,8 @@
 // contributed half comes from `useContributedRowsFor`, the anchor-agnostic
 // factory that module exports precisely so a THIRD surface can offer the same
 // app-registered rows without hardcoding an anchor (the bug its header comment
-// documents). The shell-owned half differs — a card can be renamed and deleted,
-// which a tab cannot — so only the verbs, not the rendering, live here.
+// documents). The shell-owned half differs, a card can be renamed and deleted,
+// which a tab cannot, so only the verbs, not the rendering, live here.
 //
 // Nothing here fetches. Every mutation arrives as a callback from the page that
 // already loaded the collection, so the menu adds no second data source.
@@ -58,11 +58,11 @@ import {
  * The switch below IS the type→anchor table: each arm names the
  * `context_menu_items[].anchor` (and the payload key its id travels under) that
  * a Library type maps to. Only the five anchors the plugin surface actually
- * defines appear — the same set `tab-entity-menu.tsx` derives from a route.
+ * defines appear, the same set `tab-entity-menu.tsx` derives from a route.
  * Types with no anchor (team, meeting, identity) get no contributed rows rather
  * than being invented a vocabulary no app declares against.
  *
- * The five `useContributedRowsFor` calls are unconditional and in fixed order —
+ * The five `useContributedRowsFor` calls are unconditional and in fixed order,
  * this is a hook, and the alternative (calling it per card, inside the list
  * render) is exactly what React forbids. The returned function is safe to call
  * anywhere, including inside `.map`.
@@ -113,7 +113,7 @@ export interface LibraryMenuItem {
 	onRequestDelete?: () => void;
 	onToggleFavorite: () => void;
 	/** Why deletion is refused, when it is (a system Space). The row renders
-	 *  disabled with this as its tooltip — a menu that silently drops a row reads
+	 *  disabled with this as its tooltip, a menu that silently drops a row reads
 	 *  as a bug, which is the same call the sidebar's Spaces row makes. */
 	removeBlockedReason?: string;
 	type: LibraryItemType;
@@ -124,7 +124,7 @@ export interface LibraryMenuItem {
  * open verbs, then the type's own verbs, then favorite, then app contributions,
  * then delete last and destructive.
  *
- * Returns a Fragment — a wrapper element inside `ContextMenuContent` breaks the
+ * Returns a Fragment: a wrapper element inside `ContextMenuContent` breaks the
  * menu's roving-focus keyboard navigation.
  */
 export function LibraryItemMenuContent({

@@ -5,7 +5,7 @@ import {
 	isNativeText,
 } from "../lib/native-primitive-observation.ts";
 
-// svgl.app brand marks, resolved by id — the colour half of the icon story.
+// svgl.app brand marks, resolved by id, the colour half of the icon story.
 //
 // {@link iconToUrl} (icon.tsx) covers Iconify: 200k+ *monochrome* glyphs, painted
 // with a CSS mask so they inherit `currentColor`. That is exactly wrong for a brand
@@ -13,7 +13,7 @@ import {
 // single-colour silhouette. So branded listings resolve through here instead and
 // render as a real `<img>`, in the brand's own colours.
 //
-// An id is `svgl:<slug>` — the slug svgl serves at `/library/<slug>.svg`. A brand
+// An id is `svgl:<slug>`, the slug svgl serves at `/library/<slug>.svg`. A brand
 // whose mark needs a different treatment per theme can spell both out,
 // `svgl:<light>|<dark>`; otherwise {@link useSvglRoute} fills the dark variant in
 // from svgl's own API, which is where the per-brand `route` (a string, or a
@@ -133,7 +133,7 @@ function buildIndex(entries: SvglApiEntry[]): Map<string, SvglRoute> {
 		}
 		if (entry.title) {
 			const key = normalizeTitle(entry.title);
-			// A slug is the more precise key — never let a title collision shadow one.
+			// A slug is the more precise key, never let a title collision shadow one.
 			if (key && !map.has(key)) {
 				map.set(key, resolved);
 			}
@@ -171,8 +171,8 @@ function ensureIndex(): void {
 /**
  * Resolve one `svgl:` id to its brand mark.
  *
- * The direct `/library/<slug>.svg` URL is returned immediately — nothing waits on
- * the network — and svgl's API index, once it lands, only ever ADDS the dark
+ * The direct `/library/<slug>.svg` URL is returned immediately, nothing waits on
+ * the network, and svgl's API index, once it lands, only ever ADDS the dark
  * variant for brands whose mark needs one. An explicit `svgl:<light>|<dark>` in
  * the manifest always wins over what the index says.
  */
@@ -203,7 +203,7 @@ function subscribe(listen: () => void): () => void {
 }
 
 /** The module-level index IS the snapshot: it is replaced exactly once (or never),
- *  so its identity is a stable, correct `getSnapshot` — no per-render allocation
+ *  so its identity is a stable, correct `getSnapshot`, no per-render allocation
  *  and no tearing. */
 function getIndex(): Map<string, SvglRoute> | null {
 	return index;
@@ -216,7 +216,7 @@ function getServerIndex(): null {
 
 /**
  * Subscribe to the svgl index, kicking off its one fetch on first use. Returns
- * null until it lands (and forever if it fails) — callers must stay useful then.
+ * null until it lands (and forever if it fails), callers must stay useful then.
  *
  * `useSyncExternalStore` rather than local state: the index is process-wide, so a
  * grid of cards shares one fetch and one snapshot, and a card that mounts in the

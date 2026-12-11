@@ -28,6 +28,7 @@ pub(crate) const BUILTIN_SERVER_NAMES: &[&str] = &[
     super::ui_tool::SERVER_NAME,
     super::consent_tool::SERVER_NAME,
     super::feedback_tool::SERVER_NAME,
+    super::shopping_tool::SERVER_NAME,
     super::tasks_tool::SERVER_NAME,
     super::workspace_tool::SERVER_NAME,
     super::routines_tool::SERVER_NAME,

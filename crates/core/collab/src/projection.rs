@@ -6,7 +6,7 @@
 //! ## Why this exists
 //!
 //! Once a Spaces document room goes collaborative, the desktop editor **stops**
-//! PUTting `source` — it hands that job to Core (see the "Persistence split" note
+//! PUTting `source`, it hands that job to Core (see the "Persistence split" note
 //! on `SpaceDatabaseEditorPage`, which disables its per-edit full-JSON PUT and
 //! says "Core owns materializing the source back for the embed/RAG readers").
 //! Until this module existed, Core did no such thing: [`super::DocRegistry::materialize`]
@@ -19,14 +19,14 @@
 //! [`project_database`] is an **exact** port of the client's `snapshotDatabase` +
 //! the `stripRowIds` its own save path applies (`apps/desktop/src/lib/realtime/
 //! yjs-database.ts`, `SpaceDatabaseEditorPage.tsx`). A database's `source` is a
-//! *data model* — `{columns, rows, views}` JSON round-tripped through
-//! `parseDatabaseDoc` — so reproducing it in Rust is a mechanical transcription
+//! *data model*, `{columns, rows, views}` JSON round-tripped through
+//! `parseDatabaseDoc`, so reproducing it in Rust is a mechanical transcription
 //! with no fidelity risk: semantic JSON equality is the whole contract.
 //!
 //! A **page's** `source` is markdown produced by Plate's client-side Slate ->
 //! markdown serializer. Projecting it would mean reimplementing that serializer
 //! in Rust, and `materialize_to_spaces` writes any `Some(source)` straight into
-//! `documents.source` with no kind check — so a Rust serializer that drifted from
+//! `documents.source` with no kind check, so a Rust serializer that drifted from
 //! Plate's by even one construct would **silently rewrite the user's real page
 //! body** on every quiescence, and that column also re-seeds fresh CRDT rooms and
 //! feeds version snapshots. Corrupting content is strictly worse than a stale
@@ -43,14 +43,14 @@ const ROWS_KEY: &str = "rows";
 /// Root `Y.Array<Y.Map>` holding the database's saved views.
 const VIEWS_KEY: &str = "views";
 
-/// Reserved row-map key: the stable row id. STRIPPED from the projection — the
+/// Reserved row-map key: the stable row id. STRIPPED from the projection, the
 /// client strips it too (`stripRowIds` in `SpaceDatabaseEditorPage`) and
 /// `seedDatabase` mints a fresh id on reseed, so persisting it would be churn.
 const ROW_ID_KEY: &str = "__id";
-/// Reserved row-map key: the fractional-index order string. STRIPPED — it is
+/// Reserved row-map key: the fractional-index order string. STRIPPED, it is
 /// positional CRDT bookkeeping, and the projected row array is already sorted.
 const ROW_ORDER_KEY: &str = "__order";
-/// Reserved row-map key: the row's body-page document id. KEPT — the client
+/// Reserved row-map key: the row's body-page document id. KEPT, the client
 /// persists it (`makeRowMap` reads it back on seed), so dropping it would break
 /// the row -> page link on the next reseed.
 const ROW_PAGE_KEY: &str = "__page";
@@ -58,7 +58,7 @@ const ROW_PAGE_KEY: &str = "__page";
 /// Project a document's authoritative `yrs` replica into the `documents.source`
 /// text, or `None` when this doc has no projection Core can safely produce.
 ///
-/// `None` means "leave `documents.source` alone" — the caller must NOT write.
+/// `None` means "leave `documents.source` alone", the caller must NOT write.
 /// Today that covers every page doc (see the module docs) and any doc whose CRDT
 /// roots we do not recognise (whiteboards, an unseeded empty room).
 pub fn project(doc: &Doc) -> Option<String> {
@@ -72,7 +72,7 @@ pub fn project(doc: &Doc) -> Option<String> {
 /// `stripRowIds` the client applies before its own `saveDocument`, so a Core
 /// write-back and a client title-flush produce the SAME shape and never fight:
 ///
-/// - rows sort by `(__order, __id)` — the `__id` tiebreak is what makes two
+/// - rows sort by `(__order, __id)`, the `__id` tiebreak is what makes two
 ///   concurrent appends (which compute an identical `__order`) converge to the
 ///   same order on every peer;
 /// - `__order` and `__id` are stripped, `__page` is kept;
@@ -85,7 +85,7 @@ pub fn project(doc: &Doc) -> Option<String> {
 /// unseeded empty room both miss here and fall through to "do not write".
 pub fn project_database(doc: &Doc) -> Option<String> {
     // A READ transaction, and ONLY `Option`-returning getters. `get_or_insert_*`
-    // would CREATE the root types on a page doc — polluting the very snapshot and
+    // would CREATE the root types on a page doc, polluting the very snapshot and
     // state vector `materialize` is about to encode, persist, and rebroadcast to
     // every peer. Never mutate the doc to inspect it.
     let txn = doc.transact();
@@ -113,7 +113,7 @@ pub fn project_database(doc: &Doc) -> Option<String> {
                 Value::String(string_at(&map, &txn, "label")),
             );
             // `cell` is a plain JS object (`{variant, ...}`) written straight into
-            // the Y.Map, so it decodes as an `Any` — pass it through verbatim
+            // the Y.Map, so it decodes as an `Any`, pass it through verbatim
             // rather than re-deriving a shape we would only get wrong.
             column.insert(
                 "cell".to_owned(),
@@ -123,7 +123,7 @@ pub fn project_database(doc: &Doc) -> Option<String> {
         }
     }
 
-    // Rows, sorted by (__order, __id) — the deterministic cross-peer order.
+    // Rows, sorted by (__order, __id), the deterministic cross-peer order.
     let mut entries: Vec<(String, String, MapRef)> = Vec::new();
     if let Some(root) = &rows_root {
         for out in root.iter(&txn) {
@@ -146,7 +146,7 @@ pub fn project_database(doc: &Doc) -> Option<String> {
                 }
             }
             for column_id in &column_ids {
-                // A cell the row never got is absent, not null — `JSON.stringify`
+                // A cell the row never got is absent, not null, `JSON.stringify`
                 // drops `undefined` keys, so this matches the client byte for byte.
                 if let Some(cell) = value_at(map, &txn, column_id) {
                     row.insert(column_id.clone(), cell);
@@ -177,7 +177,7 @@ pub fn project_database(doc: &Doc) -> Option<String> {
                     kind
                 }),
             );
-            // Optional, and omitted (not null) when unset — same as the client.
+            // Optional, and omitted (not null) when unset, same as the client.
             if let Some(Value::String(group_by)) = value_at(&map, &txn, "groupByColumnId") {
                 if !group_by.is_empty() {
                     view.insert("groupByColumnId".to_owned(), Value::String(group_by));
@@ -197,7 +197,7 @@ pub fn project_database(doc: &Doc) -> Option<String> {
     serde_json::to_string(&Value::Object(out)).ok()
 }
 
-/// The client's `defaultView()` — the table view every database falls back to.
+/// The client's `defaultView()`: the table view every database falls back to.
 fn default_view() -> Value {
     let mut view = Map::new();
     view.insert("id".to_owned(), Value::String("view_table".to_owned()));
@@ -239,7 +239,7 @@ fn value_at<T: ReadTxn>(map: &MapRef, txn: &T, key: &str) -> Option<Value> {
     serde_json::to_value(&any).ok()
 }
 
-/// Read one key as a string, defaulting to `""` — mirrors the client's
+/// Read one key as a string, defaulting to `""`, mirrors the client's
 /// `String(map.get(k) ?? "")`.
 fn string_at<T: ReadTxn>(map: &MapRef, txn: &T, key: &str) -> String {
     match value_at(map, txn, key) {
@@ -318,7 +318,7 @@ mod tests {
         assert_eq!(value["columns"][0]["label"], "Name");
         assert_eq!(value["columns"][0]["cell"]["variant"], "short-text");
 
-        // Rows are sorted by `__order` — NOT by insertion position.
+        // Rows are sorted by `__order`, NOT by insertion position.
         assert_eq!(value["rows"][0]["col_name"], "First");
         assert_eq!(value["rows"][1]["col_name"], "Second");
 
@@ -373,7 +373,7 @@ mod tests {
     fn page_doc_projects_to_none_and_is_not_mutated() {
         // THE load-bearing guard. A page's root is an `XmlText` named `content`; it
         // has no database roots, so it must project to `None` (leave
-        // `documents.source` — the user's real Plate-serialized markdown — alone).
+        // `documents.source` (the user's real Plate-serialized markdown) alone).
         let doc = Doc::new();
         let _content = doc.get_or_insert_xml_fragment("content");
         let body = doc.get_or_insert_text("body");
@@ -407,7 +407,7 @@ mod tests {
 
     #[test]
     fn empty_unseeded_room_projects_to_none() {
-        // A brand-new room nobody has seeded has no roots at all — there is nothing
+        // A brand-new room nobody has seeded has no roots at all, there is nothing
         // to write back, and writing `{"columns":[],"rows":[]}` would CLOBBER the
         // source the client is about to seed FROM.
         assert!(project(&Doc::new()).is_none());

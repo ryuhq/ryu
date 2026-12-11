@@ -138,8 +138,8 @@ function recordRpcResult(message: unknown): void {
 }
 
 // Observe the real ExtensionHost port (it is the only MessageChannel this page
-// creates) so the proof sees every RPC the frame attempts — including ones the
-// capability gate denies before any host service runs — and how each settled.
+// creates) so the proof sees every RPC the frame attempts, including ones the
+// capability gate denies before any host service runs, and how each settled.
 function observeBridgePort(port: MessagePort): void {
 	port.addEventListener("message", (event: MessageEvent<unknown>) =>
 		recordRpcRequest(event.data)

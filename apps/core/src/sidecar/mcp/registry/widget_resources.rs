@@ -145,7 +145,7 @@ impl McpRegistry {
     }
 
     /// The fully-qualified ids of the widget-accessible (companion) tools on
-    /// `server` — used to bound which tools a mounted widget may `callTool`.
+    /// `server`, used to bound which tools a mounted widget may `callTool`.
     pub async fn widget_accessible_tool_ids(&self, server: &str) -> Vec<String> {
         let mut ids: Vec<String> = self
             .tools_for_server(server)

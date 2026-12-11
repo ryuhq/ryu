@@ -28,7 +28,7 @@ pub(super) async fn run_one(
 /// Call the sub-agent with a clean context (task prompt only) and the preset's
 /// capability hints. Routes through the Gateway (`gateway_url()`/`gateway_token()`)
 /// so every delegate model call passes through the Gateway firewall, DLP, budget,
-/// and audit pipeline — never direct to a provider.
+/// and audit pipeline, never direct to a provider.
 ///
 /// Fail-closed: if the gateway URL resolves to the default and is unreachable,
 /// the call returns an error (matching the hard constraint for `via_gateway=true`).
@@ -153,7 +153,7 @@ async fn call_sub_agent(
     // (an LLM-authored "dynamic subagent" with no registered `agent_id`) overrides
     // the preset-derived model and system prompt; otherwise the preset supplies
     // both. Either way this is a single clean-context completion routed through the
-    // Gateway — no parent conversation history is ever included.
+    // Gateway, no parent conversation history is ever included.
     let env_model = || {
         std::env::var("RYU_DEFAULT_LLM_MODEL")
             .ok()
@@ -217,7 +217,7 @@ async fn call_sub_agent(
 
     match result {
         Err(e) => {
-            // Gateway unreachable — fail-closed unless fallback is opted in.
+            // Gateway unreachable: fail-closed unless fallback is opted in.
             let allow_fallback = std::env::var("RYU_ALLOW_GATEWAY_FALLBACK")
                 .map(|v| v == "1")
                 .unwrap_or(false);

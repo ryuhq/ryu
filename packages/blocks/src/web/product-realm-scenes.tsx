@@ -45,7 +45,7 @@ export function ProductRealmScene({ id }: { id: SceneId }) {
 											<LiteralText text={detail} />
 										</p>
 									</div>
-									<span className="type-micro hidden font-mono text-muted-foreground sm:block">
+									<span className="type-mock-9 hidden font-mono text-muted-foreground sm:block">
 										{scope}
 									</span>
 								</div>
@@ -173,7 +173,7 @@ export function ProductRealmScene({ id }: { id: SceneId }) {
 											<LiteralText text={subject ?? ""} />
 										</p>
 									</div>
-									<span className="type-micro text-muted-foreground">
+									<span className="type-mock-9 text-muted-foreground">
 										<LiteralText text={time ?? ""} />
 									</span>
 								</div>

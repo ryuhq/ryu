@@ -71,7 +71,7 @@ export function useLayoutHotkeys({
 		}
 	});
 	useHotkey("chat.new", handleNewConversation);
-	// "Go home" opens whatever path the Dashboards app declares — and does nothing
+	// "Go home" opens whatever path the Dashboards app declares, and does nothing
 	// when no enabled app claims it, so the shortcut can't land the user on an
 	// "App not enabled" card for a feature they never turned on.
 	const dashboardPath = useAppShellPath(
@@ -232,7 +232,7 @@ export function useLayoutHotkeys({
 	}, [canSwitchInterface, canSwitchToConsole, interfaceShown, switchBinding]);
 	// The floating Ryu chat. `open("floating")` explicitly, never the bare
 	// `open()`: that restores the LAST layout, and when that was `sidebar` the
-	// AssistantDock renders nothing — the key would look broken.
+	// AssistantDock renders nothing, the key would look broken.
 	useHotkey("assistant.toggle", () => {
 		const { mode, open, close } = useAssistantStore.getState();
 		if (mode === "closed") {
@@ -242,7 +242,7 @@ export function useLayoutHotkeys({
 		}
 	});
 	// allowInInput: the default binding (F11) is a bare key, which the dispatcher
-	// otherwise suppresses while a field has focus — i.e. most of the time, since
+	// otherwise suppresses while a field has focus, i.e. most of the time, since
 	// the composer holds focus on the main surfaces.
 	useHotkey(
 		"window.fullscreen-toggle",

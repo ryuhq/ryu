@@ -77,7 +77,7 @@ pub async fn dispatch(http: &Client, tool: &str, arguments: Value) -> Result<Val
             // same guard web_fetch/spider use (`screen_agent_egress_url`) before
             // any request; the https requirement above stays (the shared screen
             // also accepts http). A screened-out URL returns a structured
-            // refusal so the agent's turn continues — `Err` stays reserved for
+            // refusal so the agent's turn continues, `Err` stays reserved for
             // malformed calls.
             if let Err(reason) = crate::server::screen_agent_egress_url(url).await {
                 return Ok(json!({
@@ -91,7 +91,7 @@ pub async fn dispatch(http: &Client, tool: &str, arguments: Value) -> Result<Val
             // the same firewall the workflow `ChannelSend` node uses so this
             // agent-callable path can't be an ungoverned egress bypass. A tripped
             // guardrail (or a fail-closed unreachable gateway) returns a structured
-            // refusal so the agent's turn continues — `Err` stays reserved for
+            // refusal so the agent's turn continues, `Err` stays reserved for
             // malformed calls.
             let outbound = format!("POST {url}\n{text}");
             if let Err(reason) = crate::sidecar::gateway::govern_egress(&outbound).await {

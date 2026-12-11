@@ -20,7 +20,7 @@ export interface RunnableEntry {
 }
 
 /** The eight host surfaces a plugin may target. These are Core's `Surface` enum
- *  tokens verbatim (`#[serde(rename_all = "kebab-case")]`) — also the vocabulary
+ *  tokens verbatim (`#[serde(rename_all = "kebab-case")]`), also the vocabulary
  *  of the `x-ryu-surface` request header Core filters `GET /api/plugins` on. */
 export type Surface =
 	| "gateway"

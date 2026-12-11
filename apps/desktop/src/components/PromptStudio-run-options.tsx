@@ -66,7 +66,7 @@ export function PromptRunOptions({
 				</p>
 			</div>
 
-			<details className="rounded-lg bg-muted/20 p-3" open>
+			<details className="motion-details rounded-lg bg-muted/20 p-3" open>
 				<summary className="cursor-pointer font-medium text-xs">
 					Run options and Promptfoo defaults
 				</summary>

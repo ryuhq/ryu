@@ -22,7 +22,7 @@ pub(super) struct DataPathExportReq {
     passphrase: String,
 }
 
-/// `GET /api/data-path` — current data-folder location, default, size, free space.
+/// `GET /api/data-path`: current data-folder location, default, size, free space.
 /// All path logic lives in Core (`crate::data_path`); the desktop only renders it.
 #[utoipa::path(
     get,
@@ -42,7 +42,7 @@ pub(super) async fn get_data_path() -> impl IntoResponse {
     }
 }
 
-/// `POST /api/data-path/validate` — check a candidate target folder (writable,
+/// `POST /api/data-path/validate`: check a candidate target folder (writable,
 /// empty, not nested in the current folder, enough free space for a copy).
 #[utoipa::path(
     post,
@@ -68,7 +68,7 @@ pub(super) async fn validate_data_path(Json(req): Json<DataPathTarget>) -> impl 
     }
 }
 
-/// `POST /api/data-path/switch` — point-only relocation (NO copy). Writes the
+/// `POST /api/data-path/switch`: point-only relocation (NO copy). Writes the
 /// pointer; takes effect on the next Core restart. The old data stays intact, so
 /// this is the "start fresh in a new folder" path. (Copy-and-migrate runs as the
 /// offline `data-path migrate` subcommand the desktop invokes while Core is down.)
@@ -100,7 +100,7 @@ pub(super) async fn switch_data_path(Json(req): Json<DataPathTarget>) -> impl In
     }
 }
 
-/// `POST /api/data-path/reset` — revert to the default `~/.ryu` (point-only).
+/// `POST /api/data-path/reset`: revert to the default `~/.ryu` (point-only).
 #[utoipa::path(
     post,
     path = "/api/data-path/reset",
@@ -119,7 +119,7 @@ pub(super) async fn reset_data_path() -> impl IntoResponse {
     }
 }
 
-/// `POST /api/data-path/export` — zip the current data folder to `out`, encrypted
+/// `POST /api/data-path/export`: zip the current data folder to `out`, encrypted
 /// under the request's `passphrase` (refused without one). Read-only
 /// on the data folder, so it runs online (no restart). Import/restore is offline
 /// (the `data-path import` subcommand) because it overwrites the live DB files.
@@ -136,10 +136,10 @@ pub(super) async fn export_data_path(
     Json(req): Json<DataPathExportReq>,
 ) -> impl IntoResponse {
     // ── ACL ──────────────────────────────────────────────────────────────────
-    // This zips the ENTIRE data folder — every user's conversations, documents and
-    // memory DBs — so on an org-bound node it is inherently cross-tenant and there is
+    // This zips the ENTIRE data folder, every user's conversations, documents and
+    // memory DBs, so on an org-bound node it is inherently cross-tenant and there is
     // no scoped variant. Mirror `data_clear`'s danger-zone posture:
-    //   - Node UNBOUND (personal): one principal, `RYU_TOKEN` is the boundary — the
+    //   - Node UNBOUND (personal): one principal, `RYU_TOKEN` is the boundary, the
     //     user backing up their own machine. Behaves exactly as before.
     //   - Node ORG-BOUND: a whole-folder export dumps other users' data. Even a
     //     signed-in member must not exfiltrate the shared node, so REFUSE outright.

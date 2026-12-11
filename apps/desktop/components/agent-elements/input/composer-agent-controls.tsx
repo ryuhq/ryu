@@ -1,10 +1,10 @@
 "use client";
 
-import { CpuIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { acpHarnessSuffix } from "@ryu/blocks/composer/composer-trigger-summary.ts";
 import { useMemo } from "react";
 import { CapabilityBadges } from "@/components/agent-elements/input/capability-badges.tsx";
+import { ComposerFullAccessLabel } from "@/components/agent-elements/input/composer-full-access-label.tsx";
+import { ComposerModelTrigger } from "@/components/agent-elements/input/composer-model-trigger.tsx";
 import {
 	ComposerSettingsMenu,
 	type ComposerSettingsSection,
@@ -40,7 +40,7 @@ import { isComposerPluginSectionKey } from "@/src/components/composer/plugin-com
 // controlled — the caller owns the agent/team/model
 // selection state (localStorage on the launchpad, a `BuilderRuntime` in the dock,
 // ChatPage's own state) — and surfaces with a richer picker (ChatPage's ACP model
-// chain + approval/config sections) feed those in via `modelSection`/`extraSections`.
+// chain + config sections) feed those in via `modelSection`/`extraSections`.
 // The capability badges are derived from `agentId` inside the hook, so every
 // surface that names an agent gets them for free. The composer shows no usage
 // meter: a bot draws from an account pool, so usage lives in the rings at the
@@ -78,6 +78,9 @@ export {
 	useComposerAgentModes,
 } from "./composer-agent-modes.tsx";
 
+/** The sampling-preset section's key (see `ModelParametersComposer`). */
+const MODEL_PARAMETERS_SECTION_KEY = "model-parameters";
+
 export function useComposerAgentControls(
 	config: ComposerAgentControlsConfig
 ): ComposerAgentControls {
@@ -97,8 +100,10 @@ export function useComposerAgentControls(
 		modelOptions,
 		model,
 		onModelChange,
+		onOpenAgentPermissions,
 		modelSection,
 		forceModelPicker = false,
+		fullAccessPick = null,
 		managedProduct = false,
 		modelLabel,
 		extraSections = [],
@@ -164,10 +169,13 @@ export function useComposerAgentControls(
 		label: "Auto",
 		icon: AutoModeIcon,
 	};
+	// The "New agent…" row is an action, never the active agent. Falling back to
+	// `modes[0]` while the registry loads put "New agent…" in the trigger.
+	const agentModes = modes.filter((m) => m.id !== CREATE_AGENT_MODE);
 	const activeMode =
 		agentId === AUTO_AGENT_ID
 			? autoMode
-			: (modes.find((m) => m.id === activeAgentValue) ?? modes[0]);
+			: (agentModes.find((m) => m.id === activeAgentValue) ?? agentModes[0]);
 
 	const activeAgent = agents.find((a) => a.id === agentId);
 	// Which ACP harness is actually driving, when the agent's own name does not
@@ -190,11 +198,16 @@ export function useComposerAgentControls(
 			activeMode?.label && harness
 				? `${activeMode.label} (${harness})`
 				: activeMode?.label,
-		items: modes.map((m) => ({
-			id: m.id,
-			name: m.label,
-			description: m.description,
-		})),
+		// No agent yet means the registry is still loading: the trigger shows
+		// its loading spinner until one arrives.
+		loading: !activeMode,
+		items: activeMode
+			? modes.map((m) => ({
+					id: m.id,
+					name: m.label,
+					description: m.description,
+				}))
+			: [],
 		value: activeAgentValue,
 		onChange: handleModeChange,
 		renderContent: (onSelect) => (
@@ -256,7 +269,7 @@ export function useComposerAgentControls(
 	// Interface mode decides how much of this bar exists at all (see
 	// `@/src/lib/interface-level.ts`). At Ryu Work the composer is the agent picker
 	// and nothing else; Code adds the model and tuning
-	// sections (approval mode, thinking budget, and agent config). Gating happens HERE,
+	// sections (thinking budget and agent config). Gating happens HERE,
 	// in the one hook all three composer surfaces
 	// share, so the chat page, the launchpad and the Ask Ryu dock cannot disagree
 	// about what a mode means.
@@ -278,10 +291,28 @@ export function useComposerAgentControls(
 		() => (showTuningSections ? extraSections : []),
 		[extraSections, showTuningSections]
 	);
+	// The access choice has no picker here (it is set in the agent's Permissions
+	// tab). The one thing the bar still says about it is that the next message
+	// runs without asking first, and only where a turn sends the stored choice:
+	// at Code. Ryu Work sends the agent's safe default instead, and a managed bot
+	// shows no target controls at all.
+	const fullAccessLabel =
+		showTuningSections && fullAccessPick && agentId ? (
+			<ComposerFullAccessLabel
+				modeName={fullAccessPick.item.name}
+				onOpen={
+					onOpenAgentPermissions
+						? () => onOpenAgentPermissions(agentId)
+						: undefined
+				}
+			/>
+		) : null;
 
-	// The trigger summary reads `Ryu · Sonnet · Plan` — the agent, what it runs on,
-	// and how it is allowed to act. Those are the facts that change what the NEXT
-	// message does, and they are worth permanent space.
+	// The trigger summary reads `Ryu · Sonnet · High`: the agent, what it runs on,
+	// and how hard it thinks. Those are the facts that change what the NEXT
+	// message does, and they are worth permanent space. (How it is allowed to act
+	// is set in the agent's Permissions tab; the bar says so only through the
+	// "Full access" label above.)
 	//
 	// Contributed pickers are not. An app's own mode `select` is a setting you set once
 	// and leave, so spelling its current value out on the trigger buys a word of chrome
@@ -295,8 +326,18 @@ export function useComposerAgentControls(
 	// so dropping the contributed ones there would not hide a value — it would
 	// silently repoint the shortcut at a different setting, or leave it with
 	// nothing to cycle.
+	//
+	// The sampling-preset section (`model-parameters`, from
+	// `ModelParametersComposer`) is the same kind of set-once setting, and its
+	// trigger name is the literal word "Model": it made the trigger read
+	// `Ryu · Model` right beside the real model button.
 	const summaryExtraSections = useMemo(
-		() => extraSections.filter((s) => !isComposerPluginSectionKey(s.key)),
+		() =>
+			extraSections.filter(
+				(s) =>
+					!isComposerPluginSectionKey(s.key) &&
+					s.key !== MODEL_PARAMETERS_SECTION_KEY
+			),
 		[extraSections]
 	);
 	// The summary has to describe the popover it opens, so it is filtered by the
@@ -320,8 +361,8 @@ export function useComposerAgentControls(
 
 	// The universal picker body (Ryu (providers nested) · External Agents) that
 	// replaces the sibling-submenu list. The trigger summary still derives from
-	// `sections`, so `Ryu · Sonnet · Plan` is unchanged; only the popover changes.
-	// The active agent's live model/approval/thinking sections are threaded in so
+	// `sections`, so `Ryu · Sonnet · High` is unchanged; only the popover changes.
+	// The active agent's live model/thinking sections are threaded in so
 	// tuning the current target still wires to the host's live handlers.
 	const { renderBody } = useUniversalPicker({
 		agents,
@@ -364,7 +405,7 @@ export function useComposerAgentControls(
 		leading = <ActiveIcon className="size-4 shrink-0" />;
 	}
 
-	// Compact trigger: `[logo] agent ⌄`. Model and approval stay inside the
+	// Compact trigger: `[logo] agent ⌄`. Model and tuning stay inside the
 	// dropdown. Shared by the dense chat-with-history composer and the narrow-panel
 	// (Ask Ryu) one; both keep the cluster left-aligned in the stacked controls row.
 	const settingsMenu = managedProduct ? null : (
@@ -379,23 +420,7 @@ export function useComposerAgentControls(
 			{showModelSection && (
 				<ProviderCommandDialog
 					renderBody={(close) => renderBody(close, "models")}
-					trigger={
-						<button
-							aria-label="Choose provider and model"
-							className="composer-model-trigger max-w-44 truncate rounded-md px-2 py-1 text-muted-foreground text-xs hover:bg-muted/50 hover:text-foreground"
-							title={activeModelName}
-							type="button"
-						>
-							<HugeiconsIcon
-								aria-hidden="true"
-								className="composer-model-icon size-3.5 shrink-0"
-								icon={CpuIcon}
-							/>
-							<span className="composer-model-name truncate">
-								{activeModelName}
-							</span>
-						</button>
-					}
+					trigger={<ComposerModelTrigger modelName={activeModelName} />}
 				/>
 			)}
 		</>
@@ -404,8 +429,8 @@ export function useComposerAgentControls(
 		<div
 			className={
 				placement === "tab-bar"
-					? "flex min-w-0 max-w-[18rem] items-center gap-0.5"
-					: undefined
+					? "flex min-w-0 max-w-[18rem] items-center gap-1"
+					: "flex min-w-0 items-center gap-1"
 			}
 			data-testid="chat-model-agent-picker"
 		>
@@ -417,8 +442,9 @@ export function useComposerAgentControls(
 	// the full controls row after that textarea wraps; this hook does not fork a
 	// second right-aligned arrangement.
 	const leftActions = managedProduct ? null : (
-		<div className="flex min-w-0 items-center gap-0.5">
+		<div className="flex min-w-0 items-center gap-1">
 			{placement === "composer" ? picker : null}
+			{fullAccessLabel}
 			{/* Read-only capability badges (tools / thinking / vision) — local
 			    models / flagship Ryu only; hidden for external ACP harnesses. */}
 			{showCapabilityBadges && (

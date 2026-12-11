@@ -14,3 +14,5 @@ pub(in crate::server) use marketplace_package::*;
 mod account_limit_claim_tests;
 /// Plan limits Core enforces on its own data, as `crate::server::plan_limits`.
 pub(crate) mod plan_limits;
+/// The plan limit on published sites, as `crate::server::site_limit`.
+pub(crate) mod site_limit;

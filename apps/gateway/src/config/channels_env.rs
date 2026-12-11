@@ -5,7 +5,7 @@ use super::*;
 /// Read a channel's group-reply mode from `<PLATFORM>_GROUP_REPLY_MODE`
 /// (e.g. `TELEGRAM_GROUP_REPLY_MODE=all`). `None` when unset or unrecognised, so
 /// the caller falls back to the config file and ultimately to the safe default
-/// (mentions-only) — an env bot never gets talkative in groups by accident.
+/// (mentions-only), an env bot never gets talkative in groups by accident.
 pub(super) fn group_reply_mode_from_env(platform: &str) -> Option<GroupReplyMode> {
     match std::env::var(format!("{platform}_GROUP_REPLY_MODE")) {
         Ok(v) if v.trim().eq_ignore_ascii_case("all") => Some(GroupReplyMode::All),

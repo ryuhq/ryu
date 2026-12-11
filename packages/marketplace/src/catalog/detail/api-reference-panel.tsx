@@ -4,7 +4,7 @@ import { isNativeNumber } from "@ryu/ui/lib/native-primitive-observation.ts";
 // The API-reference tab: everything installing a plugin adds to the machine,
 // read straight off its manifest.
 //
-// The organising question is "what can this thing do, and what makes it do it?" —
+// The organising question is "what can this thing do, and what makes it do it?",
 // so the sections run: the callable surface (commands, tools, agents, workflows),
 // the servers it registers, the HTTP routes it exposes, what wakes it up, and
 // what it serves to other plugins. Each section renders only when the manifest
@@ -46,7 +46,7 @@ import {
 import { RawToken } from "./api-reference-raw-token.tsx";
 
 /** True when the manifest declared anything worth an API-reference tab. Used to
- *  decide whether the tab exists at all — an empty tab is worse than no tab. */
+ *  decide whether the tab exists at all, an empty tab is worse than no tab. */
 export function hasApiSurface(surface?: CatalogApiSurface | null): boolean {
 	if (!surface) {
 		return false;

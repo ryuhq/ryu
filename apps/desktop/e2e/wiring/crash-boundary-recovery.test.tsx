@@ -2,7 +2,7 @@
 //
 // The pure policy (budget arithmetic) is covered by src/lib/crash-recovery.test.ts.
 // What that CANNOT see is the half that actually spins forever when it's wrong:
-// the boundary's own lifecycle — whether a remount really happens, whether the
+// the boundary's own lifecycle, whether a remount really happens, whether the
 // budget survives `getDerivedStateFromError` (which returns a fresh state object
 // on every single crash), and whether the "recovered, refund the budget" timer is
 // cancelled when a second crash lands. So this file mounts the REAL component and
@@ -24,7 +24,7 @@ import "./setup-dom.ts";
 
 // --- Sentry capture spy ------------------------------------------------------
 // crash.ts is a no-op without VITE_SENTRY_DSN, so the real module could never show
-// us what WOULD be reported. Mock it and assert the call shape instead — that is
+// us what WOULD be reported. Mock it and assert the call shape instead, that is
 // the honest evidence for the observability requirement.
 
 interface CapturedReport {
@@ -75,7 +75,7 @@ const { createRoot } = await import("react-dom/client");
 
 /** Flipped by each test to make the child throw or behave. */
 let shouldThrow = true;
-/** How many times the child has been constructed — i.e. how many mounts happened. */
+/** How many times the child has been constructed, i.e. how many mounts happened. */
 let mountCount = 0;
 
 function Boom(): React.ReactElement {
@@ -209,7 +209,7 @@ describe("CrashBoundary self-recovery", () => {
 
 	it("gives up after the budget and renders the terminal UI", async () => {
 		await mountBoundary();
-		// Never stops throwing — the render-loop shape this feature is bounded for.
+		// Never stops throwing: the render-loop shape this feature is bounded for.
 		await waitForText("Something broke", FULL_BUDGET_MS);
 
 		expect(text()).toContain("Something broke");
@@ -254,14 +254,14 @@ describe("CrashBoundary self-recovery", () => {
 
 	it("spends attempt 2 on a second crash that follows a successful recovery", async () => {
 		// THE discriminating case. A stale stable-render timer, or an episode kept
-		// in state, would hand this second crash a fresh budget — and a render loop
+		// in state, would hand this second crash a fresh budget, and a render loop
 		// that takes ~100ms to blow up would then retry forever.
 		await mountBoundary();
 		shouldThrow = false;
 		await advance(RETRY_BACKOFF_MS[0] + 200);
 		expect(text()).toContain("alive");
 
-		// Render cleanly for a while — but less than STABLE_RENDER_MS, so the
+		// Render cleanly for a while, but less than STABLE_RENDER_MS, so the
 		// episode has NOT been forgiven yet.
 		await advance(500);
 

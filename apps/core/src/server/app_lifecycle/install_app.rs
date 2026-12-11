@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/apps/:id/install` — record the app as installed (disabled).
+/// `POST /api/apps/:id/install`: record the app as installed (disabled).
 #[utoipa::path(
     post,
     path = "/api/plugins/{id}/install",
@@ -74,7 +74,7 @@ pub(in crate::server) async fn install_app_handler(
     // Without this, the whole built-in branch was invisible to the global tracker:
     // `/api/plugins/:id/install` is a bare store write with nothing to download,
     // and it is the branch the desktop takes for every `source === "built-in"`
-    // listing — i.e. most shipped items. So "install a plugin" was the one
+    // listing, i.e. most shipped items. So "install a plugin" was the one
     // long-running action in the app that the download center never mentioned.
     //
     // The wrapped future is deliberately just the store write: it is small and
@@ -128,7 +128,7 @@ pub(in crate::server) async fn install_app_handler(
                 );
                 crate::stats_beacon::record_marketplace_event("app", &id, true);
             }
-            // Live contributions refresh — same lossy `system:plugins` nudge as
+            // Live contributions refresh: same lossy `system:plugins` nudge as
             // the enable handler, so a newly installed plugin's presence reaches
             // subscribed shells immediately.
             state.realtime.broadcast_event(

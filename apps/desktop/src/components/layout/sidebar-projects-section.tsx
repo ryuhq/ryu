@@ -63,7 +63,7 @@ import {
 	usePaged,
 } from "./sidebar-sort-paging.ts";
 
-/** Every project as its own expandable row — the original model, kept behind the
+/** Every project as its own expandable row, the original model, kept behind the
  *  "Projects & Spaces as pickers" setting. */
 function ProjectsListBody({
 	groupBy,
@@ -156,7 +156,7 @@ function ProjectsListBody({
 
 /** All workspace projects under one section. The list is the union of the composer's
  *  recent folders and the folders of existing conversations (minus any the user
- *  removed) — the same synced store the project picker reads, so importing or
+ *  removed), the same synced store the project picker reads, so importing or
  *  removing in either surface reflects in both.
  *
  *  Two presentations, chosen by the "Projects & Spaces as pickers" setting: a picker
@@ -218,7 +218,7 @@ export function ProjectsSection({
 		PROJECT_SELECTION_KEY,
 		options
 	);
-	// What the picker is currently showing — the one selected project, or all of
+	// What the picker is currently showing, the one selected project, or all of
 	// them. Also the scope of the header's "Delete all chats": a header action that
 	// reached past the visible list would be a destructive scope mismatch.
 	const shown = useMemo(
@@ -230,9 +230,9 @@ export function ProjectsSection({
 	);
 	const headerScope = groupedNav ? shown : projects;
 
-	// The `+` opens the SAME command dialog as the composer's folder picker —
+	// The `+` opens the SAME command dialog as the composer's folder picker,
 	// recent folders, "New project" (the node-aware NodeFolderBrowser), "Clone
-	// from Git", and "Start from scratch" — via ProjectCommandDialog. The
+	// from Git", and "Start from scratch", via ProjectCommandDialog. The
 	// create/browse/clone dialogs live OUTSIDE it so they survive it closing.
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [createOpen, setCreateOpen] = useState(false);
@@ -245,7 +245,7 @@ export function ProjectsSection({
 		});
 	};
 
-	// Activating a folder must NOT remove it on failure — removal is the row's
+	// Activating a folder must NOT remove it on failure, removal is the row's
 	// explicit remove action only. A transient failure leaves the row in place.
 	const handleSetActive = (path: string) => {
 		setFolder(path).catch(() => {
@@ -397,7 +397,7 @@ export function ProjectsSection({
 	);
 }
 
-/** Archived chats — a top-level section, consistent with the others. Hidden
+/** Archived chats: a top-level section, consistent with the others. Hidden
  *  when empty; starts collapsed so it stays out of the way until needed. */
 export function ArchivedSection({
 	chatView,

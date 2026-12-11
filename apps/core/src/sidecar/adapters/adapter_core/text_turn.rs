@@ -14,7 +14,7 @@ use super::*;
 /// turn. A caller that IS a user opening a turn opts in at its own entry
 /// ([`run_reply_text`] does). Firing here instead would give a `post_assistant_turn`
 /// hook a `continue` loop around every workflow step and every delegated sub-agent
-/// — turns whose caller already owns the "what runs next" decision — and a
+/// turns whose caller already owns the "what runs next" decision, and a
 /// `pre_user_turn` rewrite of prompts no user ever wrote. The message-plane and
 /// tool hooks still fire for these turns inside [`route_chat_stream`], so nothing
 /// here escapes a plugin's context engineering or its tool-result redaction.
@@ -127,7 +127,7 @@ pub(crate) async fn run_text_turn_with_metadata(
 ///
 /// No turn-boundary hooks here either, for the reason spelled out on
 /// [`run_text_turn`]: a coordinator worker's turn is opened by the coordinator, not
-/// by a user, and it is also the landing site of a hook's own `host.runAgent` — so
+/// by a user, and it is also the landing site of a hook's own `host.runAgent`, so
 /// firing the phases here is the one shape that could re-enter itself across the
 /// spawned task boundary the `IN_CHAT_HOOK` guard cannot see.
 #[allow(clippy::too_many_arguments)]
@@ -265,7 +265,7 @@ async fn run_text_turn_in_with_metadata(
         lane_default: false,
         max_tokens_cap,
         // Programmatic fan-out (delegate / threads / worker / scheduled / team
-        // member) — yield to a directly-typing user on the shared local engine.
+        // member), yield to a directly-typing user on the shared local engine.
         background: true,
         plugin_flags: std::collections::HashMap::new(),
         // Never styled: docs/output-styles.md §5 scopes output styles to the main

@@ -166,7 +166,7 @@ async fn decide_is_idempotent() {
     assert_eq!(r1.status, ApprovalStatus::Rejected);
     assert_eq!(r1.note.as_deref(), Some("no"));
 
-    // Second decide (approve) must NOT flip it — already decided.
+    // Second decide (approve) must NOT flip it, already decided.
     let r2 = engine
         .decide(&req.id, true, None, None)
         .await

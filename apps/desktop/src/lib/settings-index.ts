@@ -1,4 +1,4 @@
-// A searchable index of individual settings — the rows, not the tabs.
+// A searchable index of individual settings, the rows, not the tabs.
 //
 // The search box in either settings dialog used to filter the NAV: you typed
 // "dark" and it told you which of nineteen tabs was called something like that.
@@ -18,8 +18,8 @@
 //
 // KEEPING IT HONEST: `settings-index.test.ts` re-reads the settings source files
 // and asserts every indexed label still exists in the file that owns its
-// section. Rename a row and the test names the stale entry. It also reports —
-// but does not fail on — labels present in source and missing here, because some
+// section. Rename a row and the test names the stale entry. It also reports,
+// but does not fail on, labels present in source and missing here, because some
 // rows are readouts (a metric, a status line) and are deliberately not indexed.
 //
 // COVERAGE (stated plainly rather than implied):
@@ -27,7 +27,7 @@
 //     Privacy, Storage, Encryption, Danger zone, Network, Integrations,
 //     Connections, Routing, Budgets, Updates (Gateway dialog).
 //   - GROUP-LEVEL only: Keys, Guardrails, Providers, Workspace, Defaults, Usage,
-//     Audit, Evals, Permissions, Access, Email alerts — these render bespoke
+//     Audit, Evals, Permissions, Access, Email alerts, these render bespoke
 //     cards (key vaults, provider grids, permission matrices) whose "rows" are
 //     data, not settings. They are indexed by their group name so a search still
 //     lands you on the right pane.
@@ -50,7 +50,7 @@ export type SettingsDialogId = SettingsDialogKind;
 export interface SettingsEntry {
 	/** Hidden outside the native desktop shell. */
 	desktopOnly?: boolean;
-	/** Which dialog renders it — decides where a result click navigates. */
+	/** Which dialog renders it, decides where a result click navigates. */
 	dialog: SettingsDialogId;
 	/** The `SettingsSection` header above the row. Empty for ungrouped rows. */
 	group: string;
@@ -58,7 +58,7 @@ export interface SettingsEntry {
 	id: string;
 	/** Extra search terms not present in the label. Space-separated. */
 	keywords?: string;
-	/** The row's visible title, verbatim — this is also the DOM anchor. */
+	/** The row's visible title, verbatim, this is also the DOM anchor. */
 	label: string;
 	/**
 	 * The level the setting belongs to (app, account, org, computer, bot),
@@ -74,7 +74,7 @@ export interface SettingsEntry {
 	 * The sub-page inside that section, for a pane that drills in
 	 * ({@link SettingsSubpages}) instead of scrolling. Load-bearing for search: a
 	 * row inside a closed sub-page is not in the DOM, and the reveal gives up
-	 * after five seconds of polling — so without this a hit would land on the
+	 * after five seconds of polling, so without this a hit would land on the
 	 * section and highlight nothing.
 	 *
 	 * Most entries leave it unset and let {@link subpageFor} derive it from the
@@ -279,7 +279,7 @@ function scoreToken(entry: SettingsEntry, token: string): number {
  * match both words somewhere on the same entry, which is what makes a two-word
  * query narrow rather than widen the list.
  *
- * Returns entries, best first, capped at `limit`. An empty query returns [] —
+ * Returns entries, best first, capped at `limit`. An empty query returns [],
  * "show me everything" is the nav's job, not search's.
  */
 export function searchSettings(query: string, limit = 40): SettingsEntry[] {

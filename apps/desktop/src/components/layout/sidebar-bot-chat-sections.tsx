@@ -60,6 +60,7 @@ import {
 	draggedSidebarChatIds,
 	useSidebarChatSelection,
 } from "./sidebar-chat-selection.tsx";
+import { SidebarChatList } from "./sidebar-chat-list.tsx";
 import { ChatRowList } from "./sidebar-conversation-list.tsx";
 import type { ChatRowHandlers } from "./sidebar-conversation-rows.tsx";
 import {
@@ -412,7 +413,6 @@ export function BotModeChatSectionsBody({
 					) : undefined
 				}
 				collapsed={nested.isCollapsed(sectionId)}
-				count={conversations.length}
 				dnd={nested.dnd}
 				icon={
 					isProjects
@@ -427,6 +427,9 @@ export function BotModeChatSectionsBody({
 				sectionKey={sectionId}
 				size="md"
 				testId={`bot-chat-section-${sectionId}`}
+				// The loose chats sit straight under the Chats header, date
+				// grouped, instead of under a second "Chats" label of their own.
+				variant={isUnorganized ? "headless" : "default"}
 				visibilityDrop={{
 					accept: "chat",
 					canDrop: (payload) => conversationIds.has(payload.id),
@@ -445,18 +448,27 @@ export function BotModeChatSectionsBody({
 			>
 				{childKeys.length > 0 && (
 					<div
-						className="ms-3 space-y-0.5 border-border border-s ps-1"
+						className="ms-3 space-y-0.5 ps-1"
 						data-testid={`bot-chat-section-children-${sectionId}`}
 					>
 						{childKeys.map(renderSection)}
 					</div>
 				)}
 				{conversations.length > 0 ? (
-					<ChatRowList
-						conversations={conversations}
-						handlers={handlers}
-						sessionsFor={sessionsFor}
-					/>
+					isUnorganized ? (
+						<SidebarChatList
+							conversations={conversations}
+							handlers={handlers}
+							scope="bot:unorganized"
+							sessionsFor={sessionsFor}
+						/>
+					) : (
+						<ChatRowList
+							conversations={conversations}
+							handlers={handlers}
+							sessionsFor={sessionsFor}
+						/>
+					)
 				) : childKeys.length > 0 || isProjects || isUnorganized ? null : (
 					// An empty group collapses to its label; the drop hint shows only
 					// while something is being dragged.

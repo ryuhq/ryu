@@ -1,13 +1,13 @@
 "use client";
 
 /*
- * The Island's shape vocabulary — sizes, springs, glass skins, the Siri-border
- * CSS and the mini-island action pills — factored out of `global-island.tsx` so
+ * The Island's shape vocabulary, sizes, springs, glass skins, the Siri-border
+ * CSS and the mini-island action pills, factored out of `global-island.tsx` so
  * more than one surface can draw a 1:1 island without re-typing the constants.
  *
  * Two surfaces use it today:
- *   - `global-island.tsx` — the draggable, persistent site chrome.
- *   - `hero-workflow-loop.tsx` — the scripted landing-page demo island.
+ *   - `global-island.tsx`: the draggable, persistent site chrome.
+ *   - `hero-workflow-loop.tsx`: the scripted landing-page demo island.
  *
  * Everything here is copied verbatim from the real desktop Island
  * (apps/island `Island.tsx` + `island-config.ts`); keep it that way, since the
@@ -54,7 +54,7 @@ export const CONTENT_SPRING = {
 	duration: 0.35,
 } as const;
 
-/* ── shape skins (verbatim from Island.tsx — the "latest" Siri-border look) ── */
+/* ── shape skins (verbatim from Island.tsx, the "latest" Siri-border look) ── */
 
 export const ISLAND_SURFACE_BASE = `${styles.siriBorder} relative shrink-0 overflow-hidden shadow-2xl`;
 export const TRANSLUCENT_SKIN =

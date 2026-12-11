@@ -1,7 +1,7 @@
 /* @jsxImportSource @opentui/react */
 // The terminal SHELL around a plugin-contributed declarative view: src/ui/
 // DeclarativeView.tsx draws the spec, and this component owns everything that
-// needs the node's credentials —
+// needs the node's credentials,
 //   - **source fetch**: a `list-detail` spec with a declarative `source` is fetched
 //     at mount (and after every successful action) through the active Core node,
 //     then mapped to items with the shared vocabulary helper. The spec never sees a
@@ -11,7 +11,7 @@
 //     route outside its own app mount.
 //   - **actions**: `action.http` runs the declarative CRUD tier (templated path +
 //     body); anything else is relayed to the owning app as a grant-gated
-//     `view.action` dispatch on `POST /api/plugins/:id/host` — exactly the split the
+//     `view.action` dispatch on `POST /api/plugins/:id/host`, exactly the split the
 //     desktop `PluginViewPage` and the island `ContributedView` make, over the
 //     terminal's own fetch seam.
 //
@@ -136,7 +136,7 @@ export function ContributedViewPanel({ focused, view }: ContributedViewProps) {
 			})
 			.catch(() => {
 				// A failed source read degrades to the spec's empty state rather than
-				// an error screen — the view itself is still valid.
+				// an error screen, the view itself is still valid.
 				if (!cancelled) {
 					setSourceItems([]);
 				}

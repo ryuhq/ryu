@@ -20,14 +20,10 @@
 	width: var(--workspace-width);
 	transition: var(--workspace-transition);
 }
-.pinnedPanel {
-	inset-inline-end: var(--workspace-right);
-	display: var(--workspace-display);
-	width: var(--workspace-width);
-	transition: var(--workspace-transition);
-}
-.floatingPinned {
-	inset-inline-end: var(--workspace-right);
+/* The pinned summary card starts where the transcript starts: below the title
+   bar, or a small gap from the top when the bar is hidden. */
+.pinnedSummarySlot {
+	top: max(var(--ryu-titlebar-inset, 3rem), 0.5rem);
 }
 .rightPanel {
 	width: var(--workspace-width);

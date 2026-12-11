@@ -1,11 +1,11 @@
 //! Core's implementation of the extracted [`ryu_mcp_catalog::McpCatalogHost`]
 //! seam.
 //!
-//! The `ryu-mcp-catalog` crate owns the MCP server catalog primitive — the
+//! The `ryu-mcp-catalog` crate owns the MCP server catalog primitive, the
 //! tolerant `server.json` wire parser, catalog card/detail shaping, registry
 //! pagination, and the security-hardened install-plan builder (package /
-//! version / remote-URL validation). What it cannot own — because it is a
-//! kernel utility — is the one coupling its fetch needs: the **SSRF-guarded
+//! version / remote-URL validation). What it cannot own, because it is a
+//! kernel utility, is the one coupling its fetch needs: the **SSRF-guarded
 //! HTTP GET** ([`crate::server::guarded_get_bytes`]: https-only, resolved-IP
 //! screening + pinning against DNS-rebind, redirects disabled). A registry base
 //! URL is operator/source supplied, so it must be fetched through that guard,
@@ -24,7 +24,7 @@ pub fn install() {
     ryu_mcp_catalog::set_global_host(Arc::new(CoreMcpCatalogHost));
 }
 
-/// Core's `McpCatalogHost` — the kernel side of the MCP-catalog seam.
+/// Core's `McpCatalogHost`: the kernel side of the MCP-catalog seam.
 pub struct CoreMcpCatalogHost;
 
 #[async_trait::async_trait]

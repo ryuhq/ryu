@@ -256,7 +256,7 @@ pub(in crate::server) struct CreateJobBody {
     #[serde(default)]
     pub(in crate::server) require_approval: bool,
     /// Manifest id of the App creating this job, when one is. Recorded so the
-    /// tick loop can stop the job while its App is disabled — see
+    /// tick loop can stop the job while its App is disabled, see
     /// [`crate::scheduler::store::ScheduledJob::owner_app`].
     #[serde(default)]
     pub(in crate::server) owner_app: Option<String>,

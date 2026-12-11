@@ -5,17 +5,17 @@
 //! `Condition` node can fork execution down a `true`/`false` path.
 //!
 //! This module owns the *definition* and *graph* layer:
-//!   - [`Workflow`] — the persisted definition (nodes + edges).
-//!   - [`NodeKind`] — the typed node kinds. Data/logic (Input, Output, Prompt,
+//!   - [`Workflow`], the persisted definition (nodes + edges).
+//!   - [`NodeKind`], the typed node kinds. Data/logic (Input, Output, Prompt,
 //!     Condition, Transform, SetState, Delay, Note, While, Guardrails, Webhook),
 //!     orchestration (SubWorkflow, ForEach, Parallel, AgentDelegate, Awakeable),
 //!     desktop automation
 //!     (Recipe, GhostAction), the **Runnable** nodes that run any executable
 //!     Ryu object as a step: Agent, Skill, Mcp, and Plugin, and Code, which
 //!     runs or checks a Lean, Bend, or BAML program.
-//!   - [`RetryPolicy`] / [`RepeatPolicy`] — per-node policies that re-run one
+//!   - [`RetryPolicy`] / [`RepeatPolicy`], per-node policies that re-run one
 //!     step on failure, or loop it on its own output.
-//!   - [`WorkflowGraph`] — a validated petgraph DAG built from a [`Workflow`].
+//!   - [`WorkflowGraph`], a validated petgraph DAG built from a [`Workflow`].
 //!
 //! Per the Core-vs-Gateway rule this is **Core**: it decides *what runs*
 //! (which node, in what order). It never enforces policy; a `Prompt` node hands
@@ -117,7 +117,7 @@ pub struct WorkflowEdge {
 /// sources qualify:
 /// - **Composio** delivers via a subscription webhook (`composio_triggers`).
 /// - A generic **[`WorkflowTrigger::Webhook`]** covers *any* other integration,
-///   app, or service that can POST — the universal "beyond Composio" path
+///   app, or service that can POST: the universal "beyond Composio" path
 ///   (`POST /api/workflows/:id/webhook`, HMAC-authenticated per-trigger secret).
 ///
 /// The remaining candidates have no event source to hang a trigger on: skills are
@@ -125,7 +125,7 @@ pub struct WorkflowEdge {
 /// (design-only, `AGENTS.md` §4), and the MCP servers in the registry are
 /// request/response with no push. Adding trigger arms for those would be dead UI
 /// wired to nothing. When one genuinely needs to poll, that is already expressible
-/// as `Schedule` + a `Tool`/`Mcp` step + a `Condition` (poll-and-diff) — no new
+/// as `Schedule` + a `Tool`/`Mcp` step + a `Condition` (poll-and-diff) with no new
 /// trigger kind required. Revisit only when a real push source appears (e.g. MCP
 /// resource-subscriptions, or a plugin runtime that emits events).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -163,7 +163,7 @@ pub enum WorkflowTrigger {
         #[serde(default)]
         connected_account_id: Option<String>,
     },
-    /// Run when an **app event** fires — an event some installed app declared in
+    /// Run when an **app event** fires: an event some installed app declared in
     /// its manifest `contributes.hook_events` and raised through the `events.emit`
     /// kernel capability (`@example/meetings#meeting.ended`).
     ///
@@ -178,7 +178,7 @@ pub enum WorkflowTrigger {
     /// [`WorkflowTrigger::Composio`], this creates **no external resource** and so
     /// needs no reconciliation: the emit path scans saved workflows for a matching
     /// trigger, exactly as the webhook ingress does. That also means a workflow may
-    /// subscribe to an event whose provider is not installed yet — it simply never
+    /// subscribe to an event whose provider is not installed yet. It simply never
     /// fires until it is, which is the behaviour you want when a user builds the
     /// automation before installing the app.
     Event {

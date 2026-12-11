@@ -1,8 +1,8 @@
 // apps/desktop/src/lib/crash-recovery.ts
 //
 // The retry policy behind CrashBoundary's bounded self-recovery. Kept as a pure
-// module (no React, no DOM, no env reads) so the part that must never regress —
-// the BUDGET — is unit-testable on its own.
+// module (no React, no DOM, no env reads) so the part that must never regress,
+// the BUDGET, is unit-testable on its own.
 //
 // Why a budget at all: the crash this exists for is React's "Maximum update depth
 // exceeded", i.e. a render loop. Remounting the failed subtree fixes the transient
@@ -12,8 +12,8 @@
 // when it runs out the terminal error UI renders and stays.
 //
 // An "episode" is one crash and everything that follows from it. A later, unrelated
-// crash must get its own full budget — otherwise a single early hiccup permanently
-// disarms recovery for the rest of the session — so an episode ends when the user
+// crash must get its own full budget, otherwise a single early hiccup permanently
+// disarms recovery for the rest of the session, so an episode ends when the user
 // moves to a different route, or when the boundary has rendered cleanly for
 // STABLE_RENDER_MS (see CrashBoundary.confirmRecovered).
 
@@ -24,7 +24,7 @@ export const MAX_AUTO_RETRIES = 2;
  * Backoff before each automatic remount, indexed by attempt number - 1. Short: the
  * user is staring at a placeholder for the whole window, and the worst case
  * (every retry spent, then the terminal UI) must still feel like a hitch rather
- * than a hang — here 0.3s + 1.2s = 1.5s.
+ * than a hang, here 0.3s + 1.2s = 1.5s.
  */
 export const RETRY_BACKOFF_MS = [
 	300, 1200,
@@ -33,7 +33,7 @@ export const RETRY_BACKOFF_MS = [
 /**
  * How long the boundary must render its children without throwing before the
  * episode counts as recovered and the budget is refunded. Long enough that a
- * render loop — which re-throws within a frame or two — can never clear it.
+ * render loop (which re-throws within a frame or two) can never clear it.
  */
 export const STABLE_RENDER_MS = 10_000;
 
@@ -63,7 +63,7 @@ function freshEpisode(routeKey: string | null): RecoveryEpisode {
  * Decide what to do about a freshly caught error.
  *
  * `previous` is the episode in flight (null when this is the first crash since the
- * last recovery). `autoRetryEnabled` is the caller's kill switch — CrashBoundary
+ * last recovery). `autoRetryEnabled` is the caller's kill switch, CrashBoundary
  * passes false in dev builds so a render loop stays loud for the developer instead
  * of being quietly papered over.
  */
@@ -101,7 +101,7 @@ export function planRecovery(
 
 /**
  * The user pressed "Try again" on the terminal screen. That is an explicit ask, so
- * it refunds the automatic budget — but it is still counted, so the Sentry report
+ * it refunds the automatic budget, but it is still counted, so the Sentry report
  * for a crash that only settled after three manual clicks doesn't read as a clean
  * first-try recovery.
  */

@@ -4,12 +4,14 @@ import { type LiteralMessage, useLiteralMessages } from "@ryu/i18n/react";
 import {
 	ToolApproval,
 	type ToolApprovalChoice,
-	ToolApprovalCode,
 } from "@ryu/ui/components/agents/tool-approval.tsx";
 import { cn } from "@ryu/ui/lib/utils.ts";
 import { memo, useMemo } from "react";
 import {
-	ENDPOINT_ROW_ID,
+	PermissionCallRows,
+	permissionOptionLabel,
+} from "./permission-call-rows.tsx";
+import {
 	standingChoice,
 	summarizePermissionCall,
 } from "./permission-call-summary.ts";
@@ -96,26 +98,6 @@ function promptCopy(
 	};
 }
 
-/**
- * A choice's label: Core's message for Ryu's own prompts, with the one-word
- * "Deny" catalogued here (Core's extractor skips one-word sources); a
- * third-party agent's option keeps its own name.
- */
-function optionLabel(
-	option: AcpPermissionOption,
-	i18n: PermissionI18n | null,
-	tl: LiteralMessage
-): string {
-	if (!i18n) {
-		return option.name;
-	}
-	const label = i18n.optionLabels.get(option.optionId);
-	if (label) {
-		return label;
-	}
-	return option.kind === "reject_once" ? tl("Deny") : option.name;
-}
-
 function toneForKind(kind: string): ToolApprovalChoice["tone"] {
 	if (kind === "allow_once") {
 		return "primary";
@@ -162,7 +144,7 @@ export const PermissionPrompt = memo(function PermissionPrompt({
 		() =>
 			permission.options.map((option) => ({
 				id: option.optionId,
-				label: optionLabel(option, i18n, tl),
+				label: permissionOptionLabel(option, i18n, tl),
 				tone: toneForKind(option.kind),
 				onSelect: () => onRespond(option.optionId),
 			})),
@@ -191,41 +173,12 @@ export const PermissionPrompt = memo(function PermissionPrompt({
 				tool={copy.tool}
 			>
 				{command || summary.call.length > 0 ? (
-					<div className="grid gap-2">
-						{/* Always show the command: it is what the user is approving, and the
-						    title/description above are agent-supplied text. */}
-						{command ? (
-							<ToolApprovalCode code={command} language="bash" />
-						) : null}
-						{summary.call.length > 0 ? (
-							<dl
-								className="grid gap-2 rounded-lg bg-muted p-3"
-								data-permission-call=""
-							>
-								{summary.call.map((row) => (
-									<div
-										className="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] items-start gap-3 text-xs"
-										key={row.id}
-									>
-										<dt className="text-muted-foreground">
-											{row.id === ENDPOINT_ROW_ID ? tl("Endpoint") : row.label}
-										</dt>
-										<dd className="max-h-24 min-w-0 overflow-y-auto break-words font-mono text-foreground">
-											{row.value}
-										</dd>
-									</div>
-								))}
-							</dl>
-						) : null}
-						{standing ? (
-							<p className="text-status-warning text-xs leading-5">
-								{tl(
-									"“{choice}” also allows every later call to this endpoint in this chat, with any arguments and without asking again.",
-									{ choice: optionLabel(standing, i18n, tl) }
-								)}
-							</p>
-						) : null}
-					</div>
+					<PermissionCallRows
+						standingLabel={
+							standing ? permissionOptionLabel(standing, i18n, tl) : null
+						}
+						summary={summary}
+					/>
 				) : null}
 			</ToolApproval>
 		</div>

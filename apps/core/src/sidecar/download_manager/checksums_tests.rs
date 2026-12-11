@@ -59,7 +59,7 @@ fn parse_sha256_digest_reads_the_two_column_shasum_form() {
         Some(hex.clone())
     );
     // BSD `shasum` on some hosts emits a single space; and a bare digest is
-    // what hand-rolled mirrors — and pkgs.tailscale.com — produce.
+    // what hand-rolled mirrors (and pkgs.tailscale.com) produce.
     assert_eq!(
         parse_sha256_digest(&format!("{hex} ghost.tar.gz")),
         Some(hex.clone())
@@ -71,7 +71,7 @@ fn parse_sha256_digest_reads_the_two_column_shasum_form() {
 #[test]
 fn parse_sha256_digest_lowercases() {
     // `DownloadCenter` compares against `hex::encode`'s lowercase output, so an
-    // uppercase digest would fail every transfer as a "checksum mismatch" —
+    // uppercase digest would fail every transfer as a "checksum mismatch",
     // a corrupt-download diagnosis for a perfectly good file.
     let upper = "A1B2C3D4".repeat(8);
     assert_eq!(upper.len(), 64);
@@ -93,7 +93,7 @@ fn parse_sha256_digest_rejects_anything_that_is_not_a_digest() {
     assert_eq!(parse_sha256_digest("<!DOCTYPE html><html>Not Found"), None);
     assert_eq!(parse_sha256_digest(&"a".repeat(63)), None, "too short");
     assert_eq!(parse_sha256_digest(&"a".repeat(65)), None, "too long");
-    // 64 chars but not hex — `g` is the classic off-by-one past `f`.
+    // 64 chars but not hex, `g` is the classic off-by-one past `f`.
     assert_eq!(parse_sha256_digest(&"g".repeat(64)), None);
     // A trailing filename must not be mistaken for the digest when the digest
     // column itself is malformed.

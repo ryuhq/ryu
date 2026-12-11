@@ -137,8 +137,22 @@ describe("AgentSettingsForm identity and account access", () => {
 		expect(html).toContain(">Identity<");
 		expect(html).toContain("Identity picker");
 		expect(html).toContain('data-setting-id="agent.identity-mode"');
-		expect(html.indexOf("Identity picker")).toBeLessThan(
-			html.indexOf("Lifecycle panel")
+		// The lifecycle and safety card moved to the Permissions tab, which comes
+		// after Tools & knowledge in the strip (agent-edit.permissions.test.tsx).
+		expect(html).not.toContain("Lifecycle panel");
+		const permissions = renderToStaticMarkup(
+			<AgentSettingsForm
+				{...baseProps({
+					executionPolicyPanel: <div>Lifecycle panel</div>,
+					identityModePanel: <div>Identity picker</div>,
+					initialTab: "permissions",
+					simple: true,
+				})}
+			/>
+		);
+		expect(permissions).toContain("Lifecycle panel");
+		expect(permissions.indexOf("Tools &amp; knowledge")).toBeLessThan(
+			permissions.indexOf(">Permissions<")
 		);
 	});
 

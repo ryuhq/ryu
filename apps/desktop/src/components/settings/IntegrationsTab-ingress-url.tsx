@@ -8,7 +8,7 @@
  * loopback bind address (it would report a green ingress on an
  * address no sender can reach), so with no base the ingress errors
  * and stays down. This input is the only writer of the
- * `webhook.ingress.url` pref — the other supplier is the
+ * `webhook.ingress.url` pref, the other supplier is the
  * `RYU_WEBHOOK_INGRESS_URL` env var, which the client cannot see.
  *
  * It renders whenever the picker OFFERS the self-hosted relay, not

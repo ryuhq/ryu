@@ -242,9 +242,9 @@ function CarouselPrevious({
 			{...props}
 		>
 			{orientation === "horizontal" ? (
-				<DirectionalIcon icon={ArrowLeft01Icon} strokeWidth={2} />
+				<DirectionalIcon icon={ArrowLeft01Icon} />
 			) : (
-				<HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} />
+				<HugeiconsIcon icon={ArrowLeft01Icon} />
 			)}
 			<span className="sr-only">Previous slide</span>
 		</Button>
@@ -276,9 +276,9 @@ function CarouselNext({
 			{...props}
 		>
 			{orientation === "horizontal" ? (
-				<DirectionalIcon icon={ArrowRight01Icon} strokeWidth={2} />
+				<DirectionalIcon icon={ArrowRight01Icon} />
 			) : (
-				<HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} />
+				<HugeiconsIcon icon={ArrowRight01Icon} />
 			)}
 			<span className="sr-only">Next slide</span>
 		</Button>

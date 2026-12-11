@@ -53,7 +53,7 @@ function CopyButton({
 			onPointerDown={(event) => {
 				event.stopPropagation();
 			}}
-			size="icon"
+			size="icon-sm"
 			title={copied ? "Message copied" : "Copy message"}
 			type="button"
 			variant="ghost"
@@ -90,7 +90,7 @@ function ReplyButton({ onReply }: { onReply: () => void }) {
 			onPointerDown={(event) => {
 				event.stopPropagation();
 			}}
-			size="icon"
+			size="icon-sm"
 			title="Reply to message"
 			type="button"
 			variant="ghost"
@@ -139,12 +139,12 @@ export function VersionPager({
 				aria-label="Previous version"
 				disabled={index <= 0}
 				onClick={() => go(-1)}
-				size="icon"
+				size="icon-sm"
 				tabIndex={-1}
 				type="button"
 				variant="ghost"
 			>
-				<DirectionalIcon className="size-3.5" icon={ArrowLeft01Icon} />
+				<DirectionalIcon className="size-4" icon={ArrowLeft01Icon} />
 			</Button>
 			<span className="tabular-nums">
 				{formatNumber(index + 1)}/{formatNumber(count)}
@@ -154,12 +154,12 @@ export function VersionPager({
 				aria-label="Next version"
 				disabled={index >= count - 1}
 				onClick={() => go(1)}
-				size="icon"
+				size="icon-sm"
 				tabIndex={-1}
 				type="button"
 				variant="ghost"
 			>
-				<DirectionalIcon className="size-3.5" icon={ArrowRight01Icon} />
+				<DirectionalIcon className="size-4" icon={ArrowRight01Icon} />
 			</Button>
 		</div>
 	);

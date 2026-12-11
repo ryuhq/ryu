@@ -17,7 +17,7 @@ export function useComposerMediaGeneration({
 }) {
 	// Image generation: take the composer text as the prompt, hand it to the host
 	// (which calls Core's /api/images/generate and surfaces the result), then clear
-	// the composer. An in-flight flag disables the button while the engine works —
+	// the composer. An in-flight flag disables the button while the engine works,
 	// sd-server runs on CPU and can be slow, so the control must not look dead.
 	const [isGenerating, setIsGenerating] = useState(false);
 	const handleGenerateImage = useCallback(() => {

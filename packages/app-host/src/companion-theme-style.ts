@@ -68,8 +68,8 @@ export const COMPANION_THEME_ALIASES = {
  *  selector/declaration. */
 const THEME_TOKEN_NAME_RE = /^--[a-z0-9-]+$/;
 
-/** A token VALUE may contain the characters real design-system values use —
- *  `oklch(… / …%)`, `0.625rem`, `#fff` — but NEVER a CSS-structural char that could
+/** A token VALUE may contain the characters real design-system values use,
+ *  `oklch(… / …%)`, `0.625rem`, `#fff`, but NEVER a CSS-structural char that could
  *  break out of the `:root{…}` block or the `<style>` element. A value with any of
  *  `{ } ; < >` is rejected (the whole entry dropped, fail-safe). */
 const THEME_TOKEN_VALUE_UNSAFE_RE = /[{}<>;]/;
@@ -89,7 +89,7 @@ const safeThemeTokenValueSchema = z
  * inject.
  *
  * The selector is `html:root` (specificity 0,1,1), not `:root` (0,1,0), so it wins
- * over the companion's own `:root{…}` token block REGARDLESS of source order — the
+ * over the companion's own `:root{…}` token block REGARDLESS of source order, the
  * host injects the already-resolved values for the active theme. The bootstrap also
  * applies the reserved mode/state values before the app's own styles run.
  *

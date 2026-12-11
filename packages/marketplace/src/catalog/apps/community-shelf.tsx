@@ -18,7 +18,7 @@ import {
  * discovered from the public GitHub topics, shown inside the Apps and Plugins
  * tabs instead of in a tab of their own.
  *
- * It renders NOTHING at all when the feed is empty — an always-present heading
+ * It renders NOTHING at all when the feed is empty, an always-present heading
  * over a blank grid would just be a permanent reminder of a section that has no
  * content, which is the failure mode a merged shelf is supposed to avoid.
  *
@@ -63,7 +63,7 @@ export function CommunityShelf({
 	// `marketplace.json`) render grouped under their own sub-headings inside the
 	// "Community Marketplaces" section; standalone topic-discovered repos keep the
 	// flat "From the community" shelf. Both are unreviewed, so ONE trust notice
-	// sits at the top of the whole community area — see `groupCommunityMarketplaces`.
+	// sits at the top of the whole community area, see `groupCommunityMarketplaces`.
 	const { marketplaces, standalone } = groupCommunityMarketplaces(items);
 
 	// One card renderer for every grid in this section: a marketplace entry and a
@@ -73,8 +73,8 @@ export function CommunityShelf({
 		<StoreCatalogCard
 			action={
 				// Install, like every other card in the store. A community row is
-				// not a different KIND of listing — it is an app or plugin nobody
-				// at Ryu reviewed — so giving it a "Details" button while its
+				// not a different KIND of listing, it is an app or plugin nobody
+				// at Ryu reviewed, so giving it a "Details" button while its
 				// neighbours say "Install" made provenance look like a capability
 				// difference, and left the shelf's one useful action two clicks
 				// away behind a preview.
@@ -85,7 +85,7 @@ export function CommunityShelf({
 				// the gate: it is the same request the store's own "Install from
 				// URL" field already makes, with the URL filled in from the row
 				// the user is looking at instead of pasted by hand. The
-				// unreviewed-code disclosure is unchanged — every row here still
+				// unreviewed-code disclosure is unchanged, every row here still
 				// sits under the trust notice at the top of the section.
 				//
 				// A row Core gave no repository for keeps the old browse-only
@@ -114,7 +114,7 @@ export function CommunityShelf({
 			iconUrl={it.entry.icon_url}
 			key={it.entry.id}
 			layers={it.entry.layers}
-			// A community listing has no marketplace document — the namespace
+			// A community listing has no marketplace document, the namespace
 			// key is the whole reason it can be liked at all. See the model.
 			likeNamespace={it.entry.id}
 			name={it.entry.name}
@@ -151,7 +151,7 @@ export function CommunityShelf({
 			{marketplaces.length > 0 ? (
 				<>
 					{/* The section's BIG header. The SHARED shelf heading primitive,
-					    not a hand-rolled copy — the same one the Agents tab's
+					    not a hand-rolled copy, the same one the Agents tab's
 					    community shelf and every category shelf above use. */}
 					<StoreShelfHeading
 						className="mb-0"
@@ -162,7 +162,7 @@ export function CommunityShelf({
 					<CommunityTrustNotice tone="banner" />
 					{marketplaces.map((marketplace) => (
 						<div className="flex flex-col gap-3" key={marketplace.id}>
-							{/* Each marketplace's SMALLER sub-heading — the category
+							{/* Each marketplace's SMALLER sub-heading, the category
 							    treatment at one size down, so it reads as nested under
 							    "Community Marketplaces". */}
 							<h3 className="px-1 font-medium text-sm tracking-tight">

@@ -7,7 +7,7 @@
 //! Expo push + BYO SMTP email) and mirror to SSE for the live desktop.
 //!
 //! Placement (AGENTS.md §1): the Gateway owns "what is allowed/measured" (it
-//! stamps the verdict); Core owns "what runs" — opening the delivery sockets. The
+//! stamps the verdict); Core owns "what runs", which means opening the delivery sockets. The
 //! Gateway never delivers and never stores; this module is the delivery leg.
 //!
 //! Best-effort throughout: a bad header is a silent no-op (never a 500), and a
@@ -48,7 +48,7 @@ pub enum AlertTier {
 }
 
 /// The wire shape stamped by the Gateway. A lean mirror of the gateway
-/// `PolicyAlert` — Core only needs to READ it, so every field is owned + optional
+/// `PolicyAlert`. Core only needs to READ it, so every field is owned + optional
 /// defaults keep the decode lenient against a partial stamp.
 #[derive(Debug, Clone, Deserialize)]
 pub struct PolicyAlert {
@@ -78,7 +78,7 @@ mod text;
 
 impl PolicyAlert {
     /// Build the transient [`FanoutAlert`] this policy alert fans out as. Nothing
-    /// is persisted — it is a carrier for the notify fan-out only. `title` and
+    /// is persisted; it is a carrier for the notify fan-out only. `title` and
     /// `message` are the English rendering; `hook_event.i18n` carries the
     /// messages the notify kernel renders per recipient locale.
     fn to_fanout(&self) -> FanoutAlert {
@@ -163,7 +163,7 @@ pub async fn dispatch(alert: PolicyAlert, http: reqwest::Client, store: NotifySt
             .await
         {
             Ok(true) => {}
-            // Still in cooldown — a duplicate of an alert we already delivered.
+            // Still in cooldown: a duplicate of an alert we already delivered.
             Ok(false) => return,
             // On a claim error, skip rather than risk an unbounded duplicate storm.
             Err(e) => {
@@ -204,7 +204,7 @@ pub async fn dispatch(alert: PolicyAlert, http: reqwest::Client, store: NotifySt
     };
 
     match alert.alert_tier {
-        // Warn is the SSE-only tier — no external fan-out.
+        // Warn is the SSE-only tier, with no external fan-out.
         AlertTier::Silent | AlertTier::Warn => {}
         // Fanout: webhook / Telegram / Expo push (no email).
         AlertTier::Fanout => {

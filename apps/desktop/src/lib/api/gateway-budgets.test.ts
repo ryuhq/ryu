@@ -33,7 +33,7 @@ describe("ALERT_TIERS mirrors the Rust AlertTier", () => {
 		// variant lands here rather than in a shipped build, because the failure mode
 		// on the wire is invisible: serde rejects nothing it was not asked to reject,
 		// and a tier value the gateway does not recognise is a setting that silently
-		// never fires. Order is asserted, not just membership — the Rust `Ord` derive
+		// never fires. Order is asserted, not just membership, the Rust `Ord` derive
 		// is what `pipeline::max_tier` uses to pick the winning tier across rules.
 		// Widened to `string[]` deliberately: the parser returns whatever Rust says, so
 		// comparing it against the literal-union array would be a type error rather
@@ -46,7 +46,7 @@ describe("ALERT_TIERS mirrors the Rust AlertTier", () => {
 
 	it("starts at the Rust `#[default]`, so an unset tier reads as the UI's first option", () => {
 		// Every pre-existing config has no `alert` key at all (`#[serde(default)]`), so
-		// the desktop coalesces a missing tier to ALERT_TIERS[0] — on fetch, in the
+		// the desktop coalesces a missing tier to ALERT_TIERS[0], on fetch, in the
 		// guardrails row, in the budget edit dialog's seed, and in the session editor's
 		// initial state. If Rust's default stopped being the quietest variant, every one
 		// of those would be inventing a tier the operator never chose.
@@ -65,7 +65,7 @@ describe("ALERT_TIERS mirrors the Rust AlertTier", () => {
 		// The tier crosses a PROCESS boundary, and the two sides do not share a type:
 		// the gateway stamps `x-ryu-policy-alert` from `ryu_gw_contracts::AlertTier`,
 		// Core decodes it into its own `policy_alerts::AlertTier`. Nothing makes them
-		// agree at compile time, and the failure is silent in both directions —
+		// agree at compile time, and the failure is silent in both directions,
 		// `from_header` is deliberately lenient, so an unrecognised tier decodes to
 		// `None` and the alert is dropped with no error logged anywhere.
 		//
@@ -94,7 +94,7 @@ describe("ALERT_TIERS mirrors the Rust AlertTier", () => {
 		// And the rename rules really are the two different ones claimed above: the
 		// helper rejects the attribute before it parses a single variant, so this
 		// establishes only that Core's enum carries `snake_case` and NOT `lowercase`.
-		// It says nothing about the variant lists — the arity pin above is what keeps
+		// It says nothing about the variant lists, the arity pin above is what keeps
 		// the equality assertion from passing on two empty arrays.
 		expect(() =>
 			rustEnumWireVariants(
@@ -109,7 +109,7 @@ describe("ALERT_TIERS mirrors the Rust AlertTier", () => {
 
 describe("the alert tier exists on every Rust struct the desktop writes it onto", () => {
 	// Three separate save paths carry a tier, and each one is a different Rust
-	// struct. A TS field with no Rust counterpart is dropped by serde on arrival —
+	// struct. A TS field with no Rust counterpart is dropped by serde on arrival,
 	// the save succeeds, the setting evaporates.
 	it("is a field on the firewall config (the guardrails card's node base)", () => {
 		expect(
@@ -139,7 +139,7 @@ describe("buildBudgetRule", () => {
 	it("carries the alert tier onto the rule", () => {
 		// The bug this function exists to close: three hand-built literals in
 		// GatewayDialog.tsx named limit/action/downgrade_to/restrict_max_tokens and
-		// nothing else, and `PUT /v1/config` replaces the whole BudgetConfig — so every
+		// nothing else, and `PUT /v1/config` replaces the whole BudgetConfig, so every
 		// save reset the tier to silent no matter what the operator picked.
 		expect(
 			buildBudgetRule({ limit: 100, action: "stop", alert: "email" }).alert
@@ -165,7 +165,7 @@ describe("buildBudgetRule", () => {
 
 	it("emits the tier even at silent, so the wire equals what the card shows", () => {
 		// Omitting it would also deserialize to Silent, but then a rule read back has
-		// no key while the dialog displays one — the ambiguity that made the original
+		// no key while the dialog displays one, the ambiguity that made the original
 		// wipe hard to see.
 		expect(
 			Object.hasOwn(buildBudgetRule({ limit: 0, action: "notify" }), "alert")
@@ -298,7 +298,7 @@ describe("DEFAULT_SESSION_BUDGET", () => {
 describe("the save transport leaves the firewall alert tier alone", () => {
 	it("carries `firewall.alert` through the inspector normalization", () => {
 		// `withResolvedInspectorModels` rebuilds the firewall section when it resolves a
-		// blank inspector model. It spreads, so the tier rides along — asserted because
+		// blank inspector model. It spreads, so the tier rides along, asserted because
 		// a future rewrite into an explicit field list is exactly how a new field gets
 		// dropped on the way to the wire.
 		const patch: GatewayConfigPatch = {
@@ -333,7 +333,7 @@ describe("the save transport leaves the firewall alert tier alone", () => {
 describe("the firewall alert tier is lockable on both sides", () => {
 	// A lock toggle is a promise about ANOTHER PROCESS: the dialog only writes the
 	// string `"alert"` into `firewall.locked_fields`, and whether that does anything
-	// is decided by the gateway's resolver. The pair below is the drift guard —
+	// is decided by the gateway's resolver. The pair below is the drift guard,
 	// either half alone can regress silently. (This row shipped WITHOUT a toggle,
 	// justified by the resolver having no `alert` arm; the arm landed in the same
 	// batch, which is exactly the cross-file assumption this test pins down.)
@@ -353,7 +353,7 @@ describe("the firewall alert tier is lockable on both sides", () => {
 	it("has a resolver arm that honours the lock by RAISING, never lowering", () => {
 		// `apply_overlay`'s `alert` arm must consult the lock set and, when locked,
 		// go through `louder_alert`. A plain `cfg.alert = tier` would let a narrower
-		// scope silence a locked tier — the no-loosen invariant, in tier form.
+		// scope silence a locked tier, the no-loosen invariant, in tier form.
 		const applyOverlay = rustBlock(
 			resolveRs,
 			"apps/gateway/src/firewall/resolve.rs",
@@ -386,7 +386,7 @@ describe("the firewall alert tier is lockable on both sides", () => {
 	it("leaves `alert` UNLOCKED by default", () => {
 		// A notification dial is not a protection dial. Locking it out of the box
 		// would freeze every org/agent at the node's tier, and both the dialog's and
-		// the resolver's comments claim it does not — so assert the claim.
+		// the resolver's comments claim it does not, so assert the claim.
 		expect(
 			rustBlock(
 				gatewayConfigRs,
@@ -405,7 +405,7 @@ describe("the budget dialogs go through buildBudgetRule", () => {
 	// helper nothing calls is the failure family this file was written for.
 	//
 	// `rustSource` is reused purely as "read a repo file, throw loudly if missing"
-	// — the name is about its other callers, not a claim about this one.
+	// the name is about its other callers, not a claim about this one.
 	const dialog = gatewayDialogSource();
 
 	it("calls the shared builder", () => {
@@ -414,7 +414,7 @@ describe("the budget dialogs go through buildBudgetRule", () => {
 
 	it("builds no BudgetRule literal of its own", () => {
 		// `const rule: BudgetRule = {` / `const next: BudgetRule = {` were the exact
-		// forms of the three wipes. Annotated literals only — a rule assembled with no
+		// forms of the three wipes. Annotated literals only, a rule assembled with no
 		// annotation at all would slip past this, which is why the builder's own unit
 		// tests above carry the correctness weight and this only guards the shape that
 		// actually regressed.

@@ -1,3 +1,6 @@
+use super::npm_steps::{acp_initialize_probe, block_on, npm_install_tarball, npm_pack};
+use super::staged::{choose_copy, install_pinned, CopyChoice, InstallOutcome, InstallSteps};
+use super::store::{FailureKind, PackageStore, PinRecord, RETRY_AFTER};
 use super::*;
 use crate::win_process::NoWindow;
 
@@ -20,7 +23,10 @@ fn from_spawn(spawn_cmd: &str) -> McpServerStdio {
 mod codex;
 mod installer;
 mod parse;
+mod real_steps;
 mod rewrite;
+mod staged_install;
+mod store_layout;
 
 fn fake_install(root: &Path, spec: &str, stamp: u64, bin_field: serde_json::Value, bin_file: &str) {
     let name = package_name(spec).unwrap();
@@ -39,52 +45,53 @@ fn fake_install(root: &Path, spec: &str, stamp: u64, bin_field: serde_json::Valu
     std::fs::write(spec_dir.join(CURRENT_FILE), stamp.to_string()).unwrap();
 }
 
-/// Real npm, no network: install a local package through the same path a
-/// registry spec takes, then run the resolved bin with node.
-#[test]
-fn installs_with_npm_and_the_resolved_bin_runs_under_node() {
-    let Some(node) = super::super::acp::resolve_in_path("node") else {
-        return;
-    };
-    let source = tempfile::tempdir().unwrap();
+/// One staged copy in the pinned layout. `record` adds the file a checked
+/// install writes, so the copy counts as the pinned one.
+fn fake_copy(root: &Path, name: &str, version: &str, folder: &str, record: Option<&PinnedSpec>) {
+    let prefix = root.join(spec_key(name)).join(folder);
+    let package_dir = name
+        .split('/')
+        .fold(prefix.join("node_modules"), |dir, part| dir.join(part));
+    std::fs::create_dir_all(&package_dir).unwrap();
     std::fs::write(
-        source.path().join("package.json"),
-        r#"{"name":"fake-acp","version":"1.0.0","bin":{"fake-acp":"index.js"}}"#,
+        package_dir.join("package.json"),
+        serde_json::json!({ "name": name, "version": version, "bin": "index.js" }).to_string(),
     )
     .unwrap();
-    std::fs::write(
-        source.path().join("index.js"),
-        "#!/usr/bin/env node\nprocess.stdout.write('fake-acp ' + process.argv.slice(2).join(' '))\n",
-    )
-    .unwrap();
-    let root = tempfile::tempdir().unwrap();
-    let spec = format!(
-        "fake-acp@file:{}",
-        source.path().to_string_lossy().replace('\\', "/")
-    );
-
-    let bin = install(root.path(), &spec).expect("npm install");
-    let installed = installed_bin(root.path(), &spec).expect("current install");
-    assert_eq!(installed.bin, bin);
-
-    let invocation = parse_npx_tokens(&[
-        "npx".to_owned(),
-        "-y".to_owned(),
-        spec.clone(),
-        "--acp".to_owned(),
-    ])
-    .unwrap();
-    let stdio = rewrite(
-        McpServerStdio::new("agent", PathBuf::from("npx")),
-        &invocation,
-        &node,
-        &installed,
-    );
-    let output = std::process::Command::new(&stdio.command)
-        .args(&stdio.args)
-        .output()
+    std::fs::write(package_dir.join("index.js"), "#!/usr/bin/env node\n").unwrap();
+    if let Some(pinned) = record {
+        PackageStore::write_record(
+            &prefix,
+            &PinRecord {
+                package: name.to_owned(),
+                version: version.to_owned(),
+                integrity: pinned
+                    .integrity
+                    .clone()
+                    .unwrap_or_else(|| "sha512-unchecked".to_owned()),
+                hash_checked: pinned.integrity.is_some(),
+                agent_name: Some(name.to_owned()),
+                agent_version: Some(version.to_owned()),
+                installed_at: 1,
+            },
+        )
         .unwrap();
-    assert_eq!(String::from_utf8_lossy(&output.stdout), "fake-acp --acp");
+    }
+}
+
+fn point(root: &Path, name: &str, file: &str, folder: &str) {
+    std::fs::write(root.join(spec_key(name)).join(file), folder).unwrap();
+}
+
+fn pin(name: &str, version: &str, floor: Option<&str>) -> PinnedSpec {
+    PinnedSpec {
+        name: name.to_owned(),
+        version: version.to_owned(),
+        integrity: None,
+        min_version: floor.map(str::to_owned),
+        blocked: Vec::new(),
+        requires: Vec::new(),
+    }
 }
 
 #[test]

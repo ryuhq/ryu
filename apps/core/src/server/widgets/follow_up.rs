@@ -21,7 +21,7 @@ pub struct WidgetFollowUpBody {
     prompt: String,
 }
 
-/// `POST /api/widgets/follow-up` — provenance gate + exec scan + firewall
+/// `POST /api/widgets/follow-up`: provenance gate + exec scan + firewall
 /// content gate (secrets, prompt injection; fail-closed) + audit,
 /// then return the provenance-tagged user turn (`source:"widget"`). The desktop
 /// sends the returned turn through the normal chat transport; scanning it here

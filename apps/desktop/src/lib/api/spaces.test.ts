@@ -7,7 +7,7 @@
 // that wrote a field nothing read. `CreateSpaceBody` in Core is a plain
 // `#[derive(serde::Deserialize)]` with NO `deny_unknown_fields`, so a create body
 // carrying `retrievalMode` (camelCase), or `retrieval-mode`, or a mode spelled
-// `"graphrag"`, is not a 400 — serde discards the unknown key and Core cheerfully
+// `"graphrag"`, is not a 400, serde discards the unknown key and Core cheerfully
 // creates a vector Space and returns 200. The user picks Graph, sees success, and
 // gets a Space that never builds an entity graph. Nothing surfaces, ever.
 //
@@ -27,7 +27,7 @@
 // The anchors read `apps/core/src/server/mod.rs` and
 // `crates/core/spaces/src/lib.rs`, neither of which is owned by whoever owns this
 // file. A Core author who renames `set_retrieval_mode` or re-spells a JSON key
-// gets a failure in a desktop test they have never opened — which is the point,
+// gets a failure in a desktop test they have never opened, which is the point,
 // and why each failure names the file, the item, and what to do about it.
 
 import { describe, expect, it } from "bun:test";
@@ -56,7 +56,7 @@ describe("retrieval-mode wire spellings mirror Core", () => {
 		const asStr = rustItemBody(spacesRs, SPACES_RS, "pub fn as_str(self)");
 		// Every `"…"` inside `as_str`, which is the ONE place the column/wire form
 		// is defined. A third mode added in Rust fails here until this client and
-		// the `RetrievalMode` union learn about it — which is the desired outcome:
+		// the `RetrievalMode` union learn about it, which is the desired outcome:
 		// a mode the UI cannot name is a mode the UI must not silently mis-send.
 		const spellings = [...asStr.matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort();
 		const clientModes: RetrievalMode[] = ["graph", "vector"];
@@ -65,7 +65,7 @@ describe("retrieval-mode wire spellings mirror Core", () => {
 
 	it("sends the field name Core's create body actually deserializes", () => {
 		// `CreateSpaceBody` has no `deny_unknown_fields`, so a mis-spelled key here
-		// would be DISCARDED with a 200 rather than rejected — the silent failure
+		// would be DISCARDED with a 200 rather than rejected, the silent failure
 		// this whole file exists to prevent.
 		expect(
 			rustAnchor(
@@ -152,7 +152,7 @@ describe("retrieval-mode wire spellings mirror Core", () => {
 	it("reads every field the completed status reports", () => {
 		// Each of these maps to a field of `RetrievalModeChange` in spaces.ts. A key
 		// renamed in Core would arrive as `undefined` and fall through this client's
-		// `??` defaults — reporting "0 entities" for a rebuild that mapped hundreds.
+		// `??` defaults, reporting "0 entities" for a rebuild that mapped hundreds.
 		const keys = [
 			"change",
 			"previous_mode",

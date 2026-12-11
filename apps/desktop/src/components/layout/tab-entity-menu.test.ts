@@ -14,7 +14,7 @@ const { deriveTabEntity } = await import("./tab-entity-menu.tsx");
 // silent: derive nothing and an app's declared row never appears; derive the
 // WRONG anchor/id and the row appears but dispatches a capability against
 // something that isn't there. The list-vs-detail routes (`/agents/new/edit`) are
-// the trap — they look exactly like a detail route to a naive split.
+// the trap, they look exactly like a detail route to a naive split.
 
 function tab(overrides: Partial<Tab>): Tab {
 	return { id: "t1", path: "/home", title: "Tab", ...overrides };
@@ -40,7 +40,7 @@ describe("deriveTabEntity", () => {
 	});
 
 	it("keeps a nested space route anchored to the space itself", () => {
-		// `/spaces/s1/doc/d1` is still a space tab — the doc is a view inside it.
+		// `/spaces/s1/doc/d1` is still a space tab, the doc is a view inside it.
 		expect(deriveTabEntity(tab({ path: "/spaces/s1/doc/d1" }))).toEqual({
 			anchor: "space",
 			id: "s1",
@@ -58,7 +58,7 @@ describe("deriveTabEntity", () => {
 		expect(deriveTabEntity(tab({ path: "/spaces" }))).toBeNull();
 		expect(deriveTabEntity(tab({ path: "/settings" }))).toBeNull();
 		expect(deriveTabEntity(tab({ path: "/store/agents" }))).toBeNull();
-		// A launchpad chat tab has no conversation yet — nothing to act on.
+		// A launchpad chat tab has no conversation yet, nothing to act on.
 		expect(deriveTabEntity(tab({ path: "/chat" }))).toBeNull();
 	});
 

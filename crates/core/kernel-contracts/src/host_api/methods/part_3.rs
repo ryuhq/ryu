@@ -280,7 +280,7 @@ pub(in crate::host_api) const ROWS: &[HostApiMethod] = &[
     // The app-event catalog behind the `event` workflow trigger's picker: every
     // event any ENABLED app declares in its `contributes.hook_events`. Another
     // read-only node-config picker, so it joins the existing `workflows.catalogs`
-    // capability rather than minting a new one — the canvas already holds it, and a
+    // capability rather than minting a new one, the canvas already holds it, and a
     // separate grant would gate a strictly-less-sensitive read than the ones it
     // already makes.
     m(

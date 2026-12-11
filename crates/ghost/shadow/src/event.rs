@@ -2,10 +2,10 @@ use serde::{Deserialize, Serialize};
 
 /// Minimal header extracted from a raw MessagePack event.
 /// Supports both v1 (ts/track/type only) and v2 (full envelope) events.
-/// The full event may have many more fields — we only extract what the index needs.
+/// The full event may have many more fields, we only extract what the index needs.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EventHeader {
-    // Core fields (v1 compat — always present)
+    // Core fields (v1 compat, always present)
     pub ts: u64,
     pub track: u8,
     #[serde(default)]
@@ -40,7 +40,7 @@ pub struct EventHeader {
     #[serde(default)]
     pub app_path: Option<String>,
 
-    // AX enrichment fields (Mimicry Phase A1 — added to mouse_down events)
+    // AX enrichment fields (Mimicry Phase A1, added to mouse_down events)
     #[serde(default)]
     pub ax_role: Option<String>,
     #[serde(default)]
@@ -48,7 +48,7 @@ pub struct EventHeader {
     #[serde(default)]
     pub ax_identifier: Option<String>,
 
-    // Click coordinates (Mimicry — stored for training data generation)
+    // Click coordinates (Mimicry: stored for training data generation)
     #[serde(default)]
     pub click_x: Option<i32>,
     #[serde(default)]
@@ -69,7 +69,7 @@ impl EventHeader {
 
 /// Parse just the header fields from a raw MessagePack event.
 pub fn parse_event_header(data: &[u8]) -> Result<EventHeader, rmp_serde::decode::Error> {
-    // Deserialize into EventHeader — serde will ignore unknown fields
+    // Deserialize into EventHeader: serde will ignore unknown fields
     rmp_serde::from_slice(data)
 }
 

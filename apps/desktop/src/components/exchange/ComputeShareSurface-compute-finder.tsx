@@ -42,7 +42,7 @@ export function ComputeFinder() {
 				<CardTitle>Find capacity</CardTitle>
 				<CardDescription>Set the shape of the next lease.</CardDescription>
 				<CardAction>
-					<Badge variant="outline">Preview</Badge>
+					<Badge variant="secondary">Preview</Badge>
 				</CardAction>
 			</CardHeader>
 			<CardContent spacing="generous">

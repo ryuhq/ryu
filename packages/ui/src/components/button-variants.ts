@@ -7,10 +7,12 @@ export const imageViewerControlClasses =
 	"grid size-9 place-items-center rounded-full border border-image-viewer-foreground/10 bg-image-viewer-background/50 text-image-viewer-foreground outline-none backdrop-blur-sm transition-image-viewer-control duration-150 hover:border-image-viewer-foreground/25 hover:bg-image-viewer-background/70 focus-visible:ring-2 focus-visible:ring-image-viewer-foreground/60";
 
 const buttonVariantClasses = cva(
-	"group/button inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-4xl border border-transparent bg-clip-padding font-medium text-sm outline-none transition-[color,background-color,border-color,box-shadow,opacity,scale,translate] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 has-[>div.flex-col]:items-stretch aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+	"group/button inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-lg border border-transparent bg-clip-padding font-medium text-sm outline-none transition-[color,background-color,border-color,box-shadow,opacity,scale,translate] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 has-[>div.flex-col]:items-stretch aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
 	{
 		variants: {
 			typography: { default: "", compact: "text-xs", caption: "type-caption" },
+			// Buttons are rounded-lg by default. A component that wants a pill asks
+			// for `radius="pill"`.
 			radius: { default: "", pill: "rounded-full", small: "rounded-sm" },
 			variant: {
 				default:
@@ -32,32 +34,38 @@ const buttonVariantClasses = cva(
 				progress:
 					"relative overflow-hidden bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] active:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_10%)]",
 			},
+			// Three heights: 28 (xs and the dense aliases), 32 (sm), 36 (default).
+			// Three icon squares: 24 (icon-xs), 28 (icon-sm), 32 (icon).
+			// 28px buttons read at 13px (text-detail); 32 and 36 at 14px (text-sm).
+			// The 13px size is written as a length so `cn` keeps the variant's
+			// text colour: it reads a bare `text-detail` as a colour and drops it.
+			// `lg` is the onboarding hero size (sign-in), never chrome.
 			size: {
-				"transcript-follow-icon": "size-9 h-8 w-8",
+				"transcript-follow-icon": "size-8",
 				"transcript-follow-unread":
-					"h-8 h-8 gap-1 gap-1.5 px-3 px-3 has-data-[icon=inline-start]:ps-2 has-data-[icon=inline-end]:pe-2",
+					"h-8 gap-1.5 px-3 has-data-[icon=inline-start]:ps-2 has-data-[icon=inline-end]:pe-2",
 				compact:
-					"h-7 gap-1 px-3 text-xs has-data-[icon=inline-start]:ps-2 has-data-[icon=inline-end]:pe-2",
+					"text-(length:--text-detail) h-7 gap-1 px-3 leading-(--text-detail--line-height) has-data-[icon=inline-start]:ps-2 has-data-[icon=inline-end]:pe-2",
 				dense:
-					"h-7 gap-1 px-2 text-xs has-data-[icon=inline-start]:ps-2 has-data-[icon=inline-end]:pe-2",
+					"text-(length:--text-detail) h-7 gap-1 px-2 leading-(--text-detail--line-height) has-data-[icon=inline-start]:ps-2 has-data-[icon=inline-end]:pe-2",
 				default:
 					"h-9 gap-1.5 px-3 has-data-[icon=inline-start]:ps-2.5 has-data-[icon=inline-end]:pe-2.5",
-				xs: "h-6 gap-1 px-2.5 text-xs has-data-[icon=inline-start]:ps-2 has-data-[icon=inline-end]:pe-2 [&_svg:not([class*='size-'])]:size-3",
+				xs: "text-(length:--text-detail) h-7 gap-1 px-2.5 leading-(--text-detail--line-height) has-data-[icon=inline-start]:ps-2 has-data-[icon=inline-end]:pe-2 [&_svg:not([class*='size-'])]:size-3.5",
 				sm: "h-8 gap-1 px-3 has-data-[icon=inline-start]:ps-2 has-data-[icon=inline-end]:pe-2",
-				tiny: "h-6 gap-1 px-2 text-xs has-data-[icon=inline-start]:ps-2 has-data-[icon=inline-end]:pe-2",
+				tiny: "text-(length:--text-detail) h-7 gap-1 px-2 leading-(--text-detail--line-height) has-data-[icon=inline-start]:ps-2 has-data-[icon=inline-end]:pe-2",
 				"compact-panel":
-					"type-compact h-7 gap-1 px-3 has-data-[icon=inline-start]:ps-2 has-data-[icon=inline-end]:pe-2",
+					"text-(length:--text-detail) h-7 gap-1 px-3 leading-(--text-detail--line-height) has-data-[icon=inline-start]:ps-2 has-data-[icon=inline-end]:pe-2",
 				caption:
-					"type-caption h-7 gap-1 px-3 has-data-[icon=inline-start]:ps-2 has-data-[icon=inline-end]:pe-2",
+					"text-(length:--text-detail) h-7 gap-1 px-3 leading-(--text-detail--line-height) has-data-[icon=inline-start]:ps-2 has-data-[icon=inline-end]:pe-2",
 				"micro-dense":
-					"type-compact h-7 gap-1 px-1.5 has-data-[icon=inline-start]:ps-2 has-data-[icon=inline-end]:pe-2",
+					"text-(length:--text-detail) h-7 gap-1 px-1.5 leading-(--text-detail--line-height) has-data-[icon=inline-start]:ps-2 has-data-[icon=inline-end]:pe-2",
 				micro:
-					"type-compact h-6 gap-1 px-1.5 has-data-[icon=inline-start]:ps-2 has-data-[icon=inline-end]:pe-2",
+					"text-(length:--text-detail) h-7 gap-1 px-1.5 leading-(--text-detail--line-height) has-data-[icon=inline-start]:ps-2 has-data-[icon=inline-end]:pe-2",
 				lg: "h-14 gap-2 px-6 has-data-[icon=inline-start]:ps-5 has-data-[icon=inline-end]:pe-5",
-				icon: "size-9",
-				"icon-xs": "size-6 [&_svg:not([class*='size-'])]:size-3",
-				"icon-sm": "size-8",
-				"icon-lg": "size-10",
+				icon: "size-8",
+				"icon-xs": "size-6 [&_svg:not([class*='size-'])]:size-3.5",
+				"icon-sm": "size-7",
+				"icon-lg": "size-8",
 			},
 			spacing: {
 				default: "",
@@ -94,12 +102,18 @@ const buttonVariantClasses = cva(
 					"h-auto w-full items-center justify-start gap-1.5 rounded-2xl px-1.5 py-1 text-start font-medium text-sm",
 					"items-start bg-accent",
 				],
+				// Composer text controls (agent picker): the composer's one 28px
+				// control height, 8px radius, 13px regular. Hover is a foreground
+				// tint so it still shows on the composer's filled surface.
 				"composer-settings":
-					"h-7 gap-1 rounded-md px-1.5 text-[12px] text-muted-foreground leading-4",
+					"text-(length:--text-detail) h-7 gap-1 rounded-lg px-2 font-normal text-muted-foreground leading-5 hover:bg-foreground/6 aria-expanded:bg-foreground/6 dark:aria-expanded:bg-foreground/8 dark:hover:bg-foreground/8",
 				"composer-settings-foreground": [
-					"h-7 gap-1 rounded-md px-1.5 text-[12px] text-muted-foreground leading-4",
-					"text-foreground hover:bg-muted",
+					"text-(length:--text-detail) h-7 gap-1 rounded-lg px-2 font-normal text-muted-foreground leading-5 hover:bg-foreground/6 aria-expanded:bg-foreground/6 dark:aria-expanded:bg-foreground/8 dark:hover:bg-foreground/8",
+					"text-foreground",
 				],
+				// Composer icon buttons: 28px square, 8px radius.
+				"composer-icon":
+					"size-7 rounded-lg hover:bg-foreground/6 aria-expanded:bg-foreground/6 dark:aria-expanded:bg-foreground/8 dark:hover:bg-foreground/8",
 				"workbench-status": "type-caption h-5 px-1.5",
 				"workbench-tab-close":
 					"size-5 opacity-0 focus-visible:opacity-100 group-hover/workbench-tab:opacity-100",
@@ -149,28 +163,30 @@ const buttonVariantClasses = cva(
 				"agent-integration-option":
 					"h-auto w-full justify-start gap-2 rounded-none px-3.5 py-2.5 font-normal",
 				"bot-decision": "type-caption h-7 px-2",
-				"bot-feed-action": "type-compact h-7 gap-1 px-2",
-				"bot-feed-action-liked": "type-compact h-7 gap-1 px-2 text-primary",
-				"bot-feed-submit": "type-compact h-7 px-2",
-				"bot-retry": "type-compact h-7 px-2.5",
+				"bot-feed-action": "type-caption h-7 gap-1 px-2",
+				"bot-feed-action-liked": "type-caption h-7 gap-1 px-2 text-primary",
+				"bot-feed-submit": "type-caption h-7 px-2",
+				"bot-retry": "type-caption h-7 px-2.5",
 				"bot-goal-action": "h-8 text-xs",
-				"bot-summary": "type-compact h-6 px-1.5",
+				"bot-summary": "type-caption h-6 px-1.5",
 				"account-menu-menubar":
 					"flex size-[24px] items-center justify-center rounded-lg p-0 text-white/70 transition-colors hover:bg-white/10 hover:text-white",
 				"account-menu-sidebar":
 					"flex w-full items-center justify-start gap-2 rounded-xl py-1.5 ps-1 pe-2 text-start transition-colors hover:bg-muted",
+				// The composer's trailing action: one 32px round slot. Send and Stop
+				// are foreground-filled (the primary button), never an accent fill.
 				"composer-stop":
-					"size-7 rounded-full bg-foreground text-background hover:bg-foreground/90 disabled:opacity-100",
+					"size-8 rounded-full bg-foreground text-background hover:bg-foreground/90 disabled:opacity-100",
 				"composer-call":
-					"size-7 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-100",
+					"size-8 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-100",
 				"composer-recording":
-					"size-7 rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90 disabled:opacity-100",
+					"size-8 rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90 disabled:opacity-100",
 				"composer-pending":
-					"size-7 rounded-full bg-muted text-muted-foreground disabled:opacity-100",
+					"size-8 rounded-full bg-foreground/8 text-muted-foreground disabled:opacity-100",
 				"composer-dictation":
-					"size-7 rounded-full bg-muted text-foreground hover:bg-muted/70 disabled:opacity-100",
+					"size-8 rounded-full bg-foreground/8 text-foreground hover:bg-foreground/12 disabled:opacity-100",
 				"composer-send":
-					"size-7 rounded-full bg-primary text-primary-foreground disabled:opacity-100",
+					"size-8 rounded-full bg-foreground text-background hover:bg-foreground/90 disabled:opacity-100",
 				"voice-call-end":
 					"h-8 gap-1.5 rounded-full bg-destructive px-3 text-destructive-foreground hover:bg-destructive/90",
 				"voice-call-muted":
@@ -184,12 +200,16 @@ const buttonVariantClasses = cva(
 				"drawing-swatch": drawingStyles.swatch,
 				"drawing-close": drawingStyles.close,
 				"drawing-attach": drawingStyles.attach,
-				"transcript-copy": "size-6 rounded-md opacity-50 hover:opacity-100",
+				// Message action row: 28px icon buttons, 8px radius, muted until
+				// hovered.
+				"transcript-copy":
+					"size-7 rounded-lg text-muted-foreground hover:text-foreground",
 				"transcript-version":
-					"size-5 rounded-md opacity-60 hover:opacity-100 disabled:opacity-25",
-				"transcript-more": "size-6 rounded-md opacity-60 hover:opacity-100",
+					"size-7 rounded-lg text-muted-foreground hover:text-foreground disabled:opacity-40",
+				"transcript-more":
+					"size-7 rounded-lg text-muted-foreground hover:text-foreground",
 				"transcript-follow":
-					"rounded-full border-border bg-background/85 text-muted-foreground shadow-sm backdrop-blur-sm transition-colors hover:text-foreground",
+					"rounded-full border-border bg-background text-muted-foreground shadow-sm transition-colors hover:text-foreground",
 				"queued-message-action": "size-5 rounded-sm text-muted-foreground/70",
 				"queue-send-all": "h-5 rounded-sm px-1.5",
 				"clipboard-format-copy":

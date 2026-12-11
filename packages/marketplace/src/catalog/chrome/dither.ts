@@ -61,12 +61,12 @@ const TWO_TONE_SPREAD = 34;
  *  This is a LEGIBILITY question, not a cosmetic one, which is why it is a shared
  *  predicate instead of an inline `=== "transparent"` at each painting site. A
  *  two-tone ramp covers its whole box, so white-on-dither always reads. One that
- *  dissolves leaves the far end at whatever is behind it — on a light surface that
+ *  dissolves leaves the far end at whatever is behind it, on a light surface that
  *  end is nearly white, and a white glyph on it disappears entirely. Every surface
  *  that hardcodes a light foreground over a dither must branch on this. */
 export function ditherDissolves(dither: SafeDither | null): boolean {
 	// An ABSENT `to` counts. `normalizeDither` omits a `to` it could not resolve,
-	// and `DitherGradient` defaults the prop to "transparent" — so an omitted one
+	// and `DitherGradient` defaults the prop to "transparent", so an omitted one
 	// paints the same dissolve as an explicit one, and treating it as opaque would
 	// put a white glyph on a see-through square.
 	return !dither || dither.to === undefined || dither.to === "transparent";
@@ -76,7 +76,7 @@ export function ditherDissolves(dither: SafeDither | null): boolean {
  *  light colour and so cannot survive a dissolve (the detail hero and its tile).
  *
  *  A dissolving spec becomes a two-tone ramp in its OWN hue, so the standardized
- *  colour a manifest declares still drives the surface — it just stays opaque. Only
+ *  colour a manifest declares still drives the surface, it just stays opaque. Only
  *  a numeric hue can be offset; a named palette colour has no arithmetic, so it is
  *  returned unchanged and that caller keeps whatever contrast it had before. */
 export function opaqueDither(dither: SafeDither | null): SafeDither | null {

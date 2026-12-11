@@ -20,7 +20,7 @@ pub(super) fn rows() -> [SeedSpec; 10] {
             id: REASONING_PLUGIN_ID,
             // Its sandboxed frame authors formal policies and runs the solver
             // playground, driving the `ryu-reasoning` sidecar through ONE generic
-            // `reasoning.request` forwarder (the Outpost shape) — so the seven sidecar
+            // `reasoning.request` forwarder (the Outpost shape), so the seven sidecar
             // routes cost one bridge verb and a route added later costs none. Ships a
             // prebuilt companion UI. Core-tier, so it must NOT declare `sidecar:process`
             // (the Gateway denies that grant at enable); the sidecar is spawned by the
@@ -56,7 +56,7 @@ pub(super) fn rows() -> [SeedSpec; 10] {
             id: crate::plugins::builtins::RLM_PLUGIN_ID,
             // Its sandboxed frame loads a corpus, browses the outline, asks questions
             // and reads run traces, driving the `ryu-rlm` sidecar through ONE generic
-            // `rlm.request` forwarder (the Outpost shape) — so the ten sidecar routes
+            // `rlm.request` forwarder (the Outpost shape), so the ten sidecar routes
             // cost one bridge verb and a route added later costs none. Ships a prebuilt
             // companion UI. Core-tier, so it must NOT declare `sidecar:process` (the
             // Gateway denies that grant at enable); the sidecar is spawned by the
@@ -68,7 +68,7 @@ pub(super) fn rows() -> [SeedSpec; 10] {
             // app can read nothing at all), `hook:run-agent` is the turn hook's only
             // route to the engine (the plugin sandbox has no HTTP), and `mcp:rlm`
             // registers the app's own MCP server so `rlm.ask` exists for agents and
-            // workflow `mcp` nodes — which is this app's main surface, not a side one.
+            // workflow `mcp` nodes, which is this app's main surface, not a side one.
             grants: &[
                 "rlm:query",
                 "hook:side-model",
@@ -80,9 +80,9 @@ pub(super) fn rows() -> [SeedSpec; 10] {
         },
         SeedSpec {
             id: crate::plugins::builtins::BLUEPRINT_PLUGIN_ID,
-            // Its sandboxed frame renders a published plan — markdown blocks, the
+            // Its sandboxed frame renders a published plan, markdown blocks, the
             // `@xyflow/react` dependency graph derived from `steps[].depends_on`, the
-            // annotation rail — and drives the `ryu-blueprint` sidecar through ONE
+            // annotation rail, and drives the `ryu-blueprint` sidecar through ONE
             // generic `blueprint.request` forwarder (the Outpost/Reasoning shape), so
             // the eleven sidecar routes cost one bridge verb and a route added later
             // costs none. Ships a prebuilt companion UI. Core-tier, so it must NOT
@@ -94,10 +94,10 @@ pub(super) fn rows() -> [SeedSpec; 10] {
             // `mcp:blueprint`
             // registers the app's own MCP server so `blueprint.plan_publish` /
             // `plan_status` / `plan_get` / `step_update` exist for agents and workflow
-            // `mcp` nodes — the ONLY way a plan ever gets published, since the app
+            // `mcp` nodes, the ONLY way a plan ever gets published, since the app
             // ships no turn hooks (the plugin sandbox has no HTTP, so a hook could not
             // reach the sidecar that owns the plans). No `hook:side-model`: nothing
-            // here asks a model anything — block and step extraction is deterministic
+            // here asks a model anything, block and step extraction is deterministic
             // markdown parsing in Rust, which is also why the ids are stable across
             // revisions and why annotations can anchor to them at all.
             //
@@ -135,7 +135,7 @@ pub(super) fn rows() -> [SeedSpec; 10] {
         },
         SeedSpec {
             id: crate::plugins::builtins::RECIPES_PLUGIN_ID,
-            // Recipes ships NO frame (no `ui_code`) — it is here purely for the grant.
+            // Recipes ships NO frame (no `ui_code`), it is here purely for the grant.
             // Its out-of-process sidecar proxies replay + the recording session back to
             // Core over the `ghost.{replay,recordStart,recordStatus,recordStop}` kernel
             // capabilities, which are gated on `ghost:record` (declared ∩ approved).
@@ -144,7 +144,7 @@ pub(super) fn rows() -> [SeedSpec; 10] {
             // `CORE_PREINSTALLED` (see the block there), so `preinstalled_specs` never
             // looks it up and its Enable routes through `enable_app`, which persists
             // the Gateway-approved set instead. Kept, not deleted, for the reason
-            // stated on mail — it mirrors the manifest's `permission_grants` exactly,
+            // stated on mail, it mirrors the manifest's `permission_grants` exactly,
             // so it is the correct value the instant recipes is ever pre-installed again,
             // and deleting it would silently reintroduce the 403-on-every-replay bug
             // it was added to fix.
@@ -154,7 +154,7 @@ pub(super) fn rows() -> [SeedSpec; 10] {
         SeedSpec {
             id: crate::plugins::builtins::MAIL_PLUGIN_ID,
             // Mail is OPT-IN by product choice (an unconfigured inbox should not
-            // surface on a fresh install — see `CORE_PREINSTALLED`), so this row's
+            // surface on a fresh install, see `CORE_PREINSTALLED`), so this row's
             // `grants` are inert today: `preinstalled_specs` never looks it up (mail is
             // not in `CORE_PREINSTALLED`) and the opt-in pass writes only `ui_code`,
             // leaving `enable_app` to persist the Gateway-approved set. They are

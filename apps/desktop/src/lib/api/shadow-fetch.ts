@@ -11,7 +11,7 @@ import { isLocalNode, useNodeStore } from "@/src/store/useNodeStore.ts";
  * every Shadow/Timeline/companion call in this module MUST stay pinned to the
  * local machine and must NEVER route through the per-tab node store
  * (`useActiveNode` / `ApiTarget`). Compute (chat, agents, Ghost) is swappable
- * across nodes; sensors are not — capturing a remote/headless node's screen would
+ * across nodes; sensors are not, capturing a remote/headless node's screen would
  * surface another machine's activity as if it were yours.
  *
  * Do not parameterize this with a node URL. If you need Shadow on a different box,

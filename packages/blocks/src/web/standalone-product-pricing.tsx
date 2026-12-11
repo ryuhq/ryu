@@ -248,7 +248,7 @@ export function StandaloneProductPricingSection({ slug }: { slug: string }) {
 						<LinkArrow />
 					</Link>
 					{details.length > 0 ? (
-						<details className="min-w-0">
+						<details className="motion-details min-w-0">
 							<summary className="inline-flex min-h-10 cursor-pointer items-center rounded-sm font-medium text-foreground text-sm underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
 								Usage details
 							</summary>

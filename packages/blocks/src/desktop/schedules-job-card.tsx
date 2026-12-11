@@ -58,7 +58,7 @@ export function JobCard({
 	const runCount = runs.length;
 
 	return (
-		<Card>
+		<Card className="bg-grouped-card shadow-none">
 			<CardHeader>
 				<CardTitle layout="badge-row">
 					<HugeiconsIcon className="size-4 opacity-70" icon={ZapIcon} />
@@ -87,7 +87,7 @@ export function JobCard({
 						{tl("Last run: {lastRunLabel}", { lastRunLabel: job.lastRunLabel })}
 					</span>
 				</div>
-				<div className="border-t pt-3">
+				<div className="pt-1">
 					<div className="mb-1.5 flex items-center justify-between gap-2">
 						<span className="font-medium text-muted-foreground text-xs">
 							Last 24 hours

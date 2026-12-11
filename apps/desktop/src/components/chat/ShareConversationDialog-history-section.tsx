@@ -121,7 +121,7 @@ export function ShareConversationHistorySection({
 								)}
 							</p>
 						) : null}
-						<details className="mt-3">
+						<details className="motion-details mt-3">
 							<summary className="cursor-pointer font-medium">
 								Review redacted transcript
 							</summary>

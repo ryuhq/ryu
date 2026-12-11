@@ -3,7 +3,7 @@
 // Required for this package for the same reason `packages/api` needs it, but a
 // different global: happy-dom. Nine suites call `GlobalRegistrator.register()`,
 // which replaces `window`, `localStorage`, `Response`, `ReadableStream` and
-// `TransformStream` on `globalThis` for the WHOLE process — and `bun test`
+// `TransformStream` on `globalThis` for the WHOLE process, and `bun test`
 // imports every file before running any test, so those swaps land before the
 // first assertion regardless of file order.
 //
@@ -57,7 +57,7 @@ const childEnv: NodeJS.ProcessEnv = { ...process.env, NODE_ENV: "test" };
 // Setting NODE_ENV alone is NOT enough. `bun run` already loaded
 // `.env.development` into THIS process before any of this code ran, and bun does
 // not let a `.env` value override a variable that is already present in the
-// environment — so the dev port would be inherited by every child no matter what
+// environment, so the dev port would be inherited by every child no matter what
 // NODE_ENV says. Drop the keys that file defines and let each child resolve them
 // from the `.env` its own NODE_ENV selects.
 const devEnvPath = ".env.development";

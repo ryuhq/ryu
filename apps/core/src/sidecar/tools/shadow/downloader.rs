@@ -24,7 +24,7 @@ fn bin_path() -> PathBuf {
     crate::paths::bin_dir().join(name)
 }
 
-/// The release asset this host needs — `shadow-<os>-<arch>.<ext>`.
+/// The release asset this host needs, `shadow-<os>-<arch>.<ext>`.
 fn artifact_name() -> String {
     let ext = if cfg!(target_os = "windows") {
         "zip"

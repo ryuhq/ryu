@@ -300,7 +300,7 @@ export function ModelLaunchConfigSection({
 				open={open}
 			>
 				<CollapsibleTrigger className="group/disclosure flex h-10 w-full items-center gap-2 rounded-lg px-2 text-start outline-none transition-colors duration-150 hover:bg-muted hover:duration-0 focus-visible:ring-2 focus-visible:ring-ring">
-					<span className="font-semibold text-sm">
+					<span className="font-medium text-sm">
 						{isEngineScope ? "Engine launch settings" : "Engine / Hardware"}
 					</span>
 					{subtitle ? (
@@ -355,7 +355,7 @@ export function ModelLaunchConfigSection({
 								{configQuery.isLoading && !configQuery.data ? (
 									<SkeletonRows label="Loading config…" spacing="comfortable" />
 								) : configQuery.isError && !configQuery.data ? (
-									<div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2">
+									<div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-destructive/10 px-3 py-2">
 										<p className="text-status-destructive text-xs" role="alert">
 											{tl(
 												"Could not load {ownerLabel} launch config: {error}",

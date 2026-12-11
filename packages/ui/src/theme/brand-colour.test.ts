@@ -22,7 +22,7 @@ import { DEFAULT_DARK_ID, DEFAULT_LIGHT_ID, findVariantIn } from "./presets.ts";
  * A token that is ALREADY a hex passes straight through. The brand tokens are
  * deliberately authored that way: `oklch()` is not gamut-clamped, so on a
  * Display-P3 screen the browser renders those coordinates outside sRGB and paints
- * a visibly different blue from the `#0099ff` the brand is defined as — and from
+ * a visibly different blue from the `#0099ff` the brand is defined as, and from
  * the literal `#0099ff` the app uses elsewhere. Storing the hex is what makes the
  * rendered colour match the specified one on wide-gamut displays.
  */
@@ -99,7 +99,7 @@ function cssFilesUnder(dir: string): string[] {
 	try {
 		entries = readdirSync(dir, { withFileTypes: true });
 	} catch {
-		return found; // root absent in this checkout — nothing to check
+		return found; // root absent in this checkout, nothing to check
 	}
 
 	for (const entry of entries) {
@@ -129,7 +129,7 @@ function sourceCssFiles(): string[] {
 			}
 		}
 	} catch {
-		// no apps/ dir (mirrored checkout) — packages/ui alone still guards
+		// no apps/ dir (mirrored checkout), packages/ui alone still guards
 	}
 
 	const files: string[] = [];
@@ -218,8 +218,8 @@ describe("Ryu brand colour", () => {
 	// `--brand` is the Plate editor's accent, and it was a SECOND blue: the
 	// vendored Plate defaults (Tailwind blue-500 light / blue-400 dark) that
 	// nobody rebased onto the Ryu brand. Only apps/desktop imports editor.css,
-	// so the desktop's editor chrome — selection, focus ring, block selection,
-	// caret overlay, comment avatars, table drop line, suggestion chrome —
+	// so the desktop's editor chrome, selection, focus ring, block selection,
+	// caret overlay, comment avatars, table drop line, suggestion chrome,
 	// painted a blue no other app could reproduce and no preset could reach.
 	//
 	// The fix removes the standalone declaration and maps `--color-brand`

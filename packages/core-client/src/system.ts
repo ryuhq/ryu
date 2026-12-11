@@ -154,7 +154,7 @@ export interface HealthResult {
  * The merged system-status snapshot from Core (`GET /api/system/status`). Core
  * composes the engine/sidecar/gateway/mesh probes and applies the degrade rules
  * in one place, so every client makes ONE call instead of 4+ and re-deriving the
- * merge. Shadow is NOT included — it is a device-local sensor probed directly.
+ * merge. Shadow is NOT included, it is a device-local sensor probed directly.
  */
 export interface SystemStatusSnapshot {
 	activeEngine: string | null;

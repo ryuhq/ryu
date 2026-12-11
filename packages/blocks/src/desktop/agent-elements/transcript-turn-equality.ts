@@ -74,7 +74,6 @@ const NOT_COMPARED_KEYS = new Set<ScopeKey>([
 	// `CustomToolRenderer`, which are compared.
 	"className",
 	"conversationKey",
-	"hasOlderMessages",
 	"historyNotice",
 	"historyNotices",
 	"initialScrollBehavior",

@@ -137,7 +137,7 @@ declare module "@tanstack/react-table" {
 		/** Size a column to fit its header and cell contents (Excel's double-click on the border). */
 		onColumnAutoFit?: (columnId: string) => void;
 		onColumnClick?: (columnId: string) => void;
-		/** Open the column (property) editor — rename / change type / edit options. */
+		/** Open the column (property) editor, rename / change type / edit options. */
 		onColumnEdit?: (columnId: string) => void;
 		onContextMenuOpenChange?: (open: boolean) => void;
 		onDataUpdate?: (params: CellUpdate | CellUpdate[]) => void;

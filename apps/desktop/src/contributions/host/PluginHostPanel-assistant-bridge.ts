@@ -48,7 +48,7 @@ export function usePluginAssistantBridge(assistantOwner: string) {
 	}, [isActiveTab, assistantOwner]);
 
 	// A closed page is not "what the user is looking at". Drop this app's slice and
-	// its takeover when the panel unmounts — an app that crashed or was navigated
+	// its takeover when the panel unmounts, an app that crashed or was navigated
 	// away from must not keep steering the assistant.
 	useEffect(() => {
 		return () => {

@@ -10,7 +10,7 @@ pub(super) use core_proof_epoch::agent_route_proof_keys;
 mod core_proof_cache_tests;
 pub use core_proof_epoch::has_core_proof_key;
 
-/// Constant-time string equality — no early return on the first differing byte, so
+/// Constant-time string equality with no early return on the first differing byte, so
 /// comparing a caller-supplied key against the configured master key leaks no timing
 /// signal about how many leading bytes matched. Length mismatch short-circuits (key
 /// length is not secret). The Gateway defaults to a `0.0.0.0` bind, making a naive

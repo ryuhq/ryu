@@ -1,6 +1,6 @@
 // The widget catalog: one entry per widget kind, binding its display label,
 // default grid size, config schema, and renderer together. This is the single
-// place a new widget kind is registered — WidgetCard (render), AddWidgetDialog
+// place a new widget kind is registered, WidgetCard (render), AddWidgetDialog
 // (picker options + default sizes), and the AI builder preamble (allowed kinds)
 // all read from here instead of repeating the list. Adding a kind means: add its
 // schema in ./schema.ts, its body component, and one entry below.

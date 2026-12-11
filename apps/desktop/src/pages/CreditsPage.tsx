@@ -2,7 +2,7 @@
 //
 // Thin container for the desktop Credits (platform wallet) page. Loads the wallet
 // via `useCreditsWallet()`, drives Polar top-up checkout, and renders the shared
-// presentational `CreditsView` (`@ryu/blocks/desktop/credits`) — the same view
+// presentational `CreditsView` (`@ryu/blocks/desktop/credits`), the same view
 // the storyboard renders with mock data.
 //
 // The wallet lives in the control-plane server (lib/api/credits.ts -> :3000),
@@ -61,12 +61,12 @@ const LEDGER_PAGE_SIZE = 10;
  * Written HERE and not read from `CreditPool.description`, which is explicitly
  * operator-facing and names the vendor behind each pool (Cloudflare, Llama, AWS
  * Bedrock, Claude). The pool catalog's headline invariant is that a user never
- * sees a provider — the pool's `label` plus a capability phrase is the whole
+ * sees a provider, the pool's `label` plus a capability phrase is the whole
  * vocabulary. An unrecognized pool id gets no phrase at all rather than a
  * guessed one; the label and the amount are still truthful on their own.
  *
  * The residual `default` tier is deliberately absent. It has no capability story
- * to tell — and the obvious phrase ("any model Ryu offers") would be a lie about
+ * to tell, and the obvious phrase ("any model Ryu offers") would be a lie about
  * money: a grant against that pool is restricted to its own supply exactly like
  * every other grant.
  */
@@ -81,7 +81,7 @@ function spendableOnForPool(poolId: string): string | undefined {
 		: undefined;
 }
 
-/** `null` for a missing or unparseable timestamp — a grant with no readable
+/** `null` for a missing or unparseable timestamp, a grant with no readable
  *  expiry renders as one with no expiry, never as "Invalid Date". */
 function formatExpiry(tl: LiteralMessage, iso: string | null): string | null {
 	if (!iso) {

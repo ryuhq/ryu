@@ -11,13 +11,13 @@
 // does not offer a second editor. `PUT /v1/config { routing }` assigns the
 // routing section WHOLESALE (`apps/gateway/src/api/config.rs`), so any save
 // path that does not round-trip every field it did not touch silently erases
-// the rest — that is the documented A7 defect behind
+// the rest, that is the documented A7 defect behind
 // `routingViewIncludesModalityMap`. One save path, in one place, is the whole
 // mitigation; a second one here would be a new way to lose a hand-written
 // `[routing.modality_map]`.
 //
-// So this surface answers "what serves this capability?" — which previously had
-// no answer outside a node dialog most people never open — and hands editing
+// So this surface answers "what serves this capability?", which previously had
+// no answer outside a node dialog most people never open, and hands editing
 // back to the card that already owns it.
 
 import { useLiteralMessages } from "@ryu/i18n/react";
@@ -89,7 +89,7 @@ export function CapabilityProvidersSettings() {
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	// Whether the two cloud media providers hold a key. Presence alone activates
-	// them in the gateway, so this IS their configured state — there is no
+	// them in the gateway, so this IS their configured state, there is no
 	// separate enable switch to read.
 	const [mediaKeys, setMediaKeys] = useState<{
 		fal: boolean;
@@ -108,7 +108,7 @@ export function CapabilityProvidersSettings() {
 				}
 			})
 			.catch(() => {
-				// Unreadable preferences are not worth an error state here — the rows
+				// Unreadable preferences are not worth an error state here, the rows
 				// below simply omit the key hint.
 				if (!cancelled) {
 					setMediaKeys(null);

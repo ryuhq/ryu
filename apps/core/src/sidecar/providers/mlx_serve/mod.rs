@@ -283,7 +283,7 @@ impl Sidecar for MlxServeManager {
             // Ryu does not own the Homebrew/release installation. Uninstalling
             // the Ryu entry clears our marker; package removal remains an
             // operator action. With `delete_data`, only Ryu's own default model
-            // store goes — never a `RYU_MLX_SERVE_MODEL_DIR` the operator chose.
+            // store goes, never a `RYU_MLX_SERVE_MODEL_DIR` the operator chose.
             crate::sidecar::remove_from_version_store(installer::VERSION_KEY);
             if delete_data {
                 crate::sidecar::remove_dir(&default_model_dir()).await;

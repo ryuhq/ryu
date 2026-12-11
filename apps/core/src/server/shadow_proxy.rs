@@ -1,20 +1,20 @@
-//! `/api/shadow/*` — a thin authenticated proxy onto the device-local Shadow
+//! `/api/shadow/*`: a thin authenticated proxy onto the device-local Shadow
 //! sidecar's HTTP surface.
 //!
 //! Shadow's API is bearer-gated and rejects every browser-context request
-//! outright (any `Origin` header ⇒ 403 — the CSRF/DNS-rebind kill-switch in
+//! outright (any `Origin` header ⇒ 403, the CSRF/DNS-rebind kill-switch in
 //! `apps/shadow/src/server.rs`). The desktop webview's companion/review/search
 //! surfaces used to `fetch` Shadow directly on `:3030`; that lane is now closed
 //! by design, so they route through Core instead: this proxy rides the
 //! PROTECTED router (node bearer via `require_auth`, loopback-dev `None` ⇒
-//! allow — the same posture as every other `/api/*` route), strips the
+//! allow, the same posture as every other `/api/*` route), strips the
 //! browser-context headers, stamps Shadow's shared-secret bearer
 //! ([`crate::sidecar::tools::shadow::verified_api_token`]), and streams the
 //! response back (the `/agent` SSE stream and `/frame` JPEG bytes both pass
-//! through). The bearer — and the request itself — go only to a listener that
+//! through). The bearer (and the request itself) go only to a listener that
 //! proved it is Shadow; anything else on the port gets a 502 instead.
 //!
-//! Only an explicit allowlist of Shadow's read/control endpoints is forwarded —
+//! Only an explicit allowlist of Shadow's read/control endpoints is forwarded,
 //! the ones the desktop actually uses. Mutation lanes that belong to other
 //! clients (`/ingest`, `/stop`, `/clips/*`, `/meeting/*`) are NOT exposed here:
 //! clips/meetings have their own sidecars and `/stop` stays Core-internal
@@ -54,7 +54,7 @@ fn shadow_http_client() -> &'static reqwest::Client {
     })
 }
 
-/// The Shadow sub-paths this proxy forwards, per method. Everything else 404s —
+/// The Shadow sub-paths this proxy forwards, per method. Everything else 404s,
 /// undeclared paths are never forwarded (the ext-proxy's exact-route safety).
 const GET_ALLOWLIST: &[&str] = &[
     "timeline",
@@ -83,7 +83,7 @@ const POST_ALLOWLIST: &[&str] = &[
 ];
 
 /// True when `sub_path` (no leading slash) is a forwardable Shadow endpoint for
-/// `method`. Exact match only — no parametric or wildcard routes exist in the
+/// `method`. Exact match only, no parametric or wildcard routes exist in the
 /// allowlisted set, so string equality IS the gate.
 fn is_allowed(method: &axum::http::Method, sub_path: &str) -> bool {
     if *method == axum::http::Method::GET {
@@ -160,7 +160,7 @@ async fn shadow_proxy(
     // this proxy sees no conversation, so it enforces nothing of the kind.
 
     // Resolve the bearer first: it is released only when the listener proved it
-    // is Shadow. Without that, forward nothing — the request itself (prompts,
+    // is Shadow. Without that, forward nothing, the request itself (prompts,
     // config) is as private as the token.
     let Some(token) = crate::sidecar::tools::shadow::verified_api_token().await else {
         return (

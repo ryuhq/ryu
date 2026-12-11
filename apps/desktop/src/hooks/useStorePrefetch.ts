@@ -6,13 +6,13 @@
 // The sections are already cached (one QueryClient, `staleTime` 5m / `gcTime`
 // 30m), so returning to a tab you have opened is instant. What was not free is
 // the FIRST visit to each tab: switching tabs meant a spinner per tab, once per
-// session, which reads as "the store reloads every time" — six spinners on the
+// session, which reads as "the store reloads every time", six spinners on the
 // way to finding one thing.
 //
 // So the Store mounts this once and prefetches the default view of each realm in
 // the background. It is a cache warm-up, not a second data path: every query is
 // built from the SAME descriptor its hook uses (`skillListQuery`,
-// `pluginCatalogQuery`, …), so a prefetch cannot land under a key no hook reads —
+// `pluginCatalogQuery`, …), so a prefetch cannot land under a key no hook reads,
 // the one failure mode of prefetching that looks like it worked and warms
 // nothing. Anything a section fetches on demand (details, next pages, community)
 // is deliberately left alone.
@@ -53,7 +53,7 @@ import {
  * Prefetch every Store tab's opening view, once per node, in the background.
  *
  * Mount it from the Store page. Failures are swallowed: a warm-up that could not
- * reach Core must never surface an error the user did not ask for — the tab they
+ * reach Core must never surface an error the user did not ask for, the tab they
  * actually open will report it in its own empty state.
  */
 export function useStorePrefetch(): void {
@@ -70,7 +70,7 @@ export function useStorePrefetch(): void {
 		const target: ApiTarget = { url, token, userJwt };
 		const ignore = () => undefined;
 
-		// Apps + Plugins — both tabs read ONE catalog query (the variant filter is
+		// Apps + Plugins: both tabs read ONE catalog query (the variant filter is
 		// client-side), so this warms two tabs.
 		qc.prefetchQuery(pluginSourcesQuery(target)).catch(ignore);
 		qc.prefetchQuery(installedAppsQuery(target)).catch(ignore);
@@ -78,12 +78,12 @@ export function useStorePrefetch(): void {
 			pluginCatalogQuery(target, {
 				query: "",
 				// The hook's default view is every marketplace at once, not the node's
-				// server-side active source — match it or this warms an unread key.
+				// server-side active source, match it or this warms an unread key.
 				source: ALL_PLUGIN_SOURCES_ID,
 			})
 		).catch(ignore);
 
-		// Skills — browse the same live all-marketplaces view as the section.
+		// Skills: browse the same live all-marketplaces view as the section.
 		qc.prefetchQuery(skillSourcesQuery(target)).catch(ignore);
 		qc.prefetchQuery(
 			skillListQuery(target, {
@@ -93,10 +93,10 @@ export function useStorePrefetch(): void {
 			})
 		).catch(ignore);
 		qc.prefetchQuery(installedSkillsQuery(target)).catch(ignore);
-		// Skill packs — the Packs shelf above the skills list.
+		// Skill packs: the Packs shelf above the skills list.
 		qc.prefetchQuery(skillPacksQuery(target)).catch(ignore);
 
-		// MCP — same source-keyed shape, plus the registered-servers read the
+		// MCP: same source-keyed shape, plus the registered-servers read the
 		// section derives installed-state from.
 		qc.ensureQueryData(mcpSourcesQuery(target))
 			.then((sources) =>

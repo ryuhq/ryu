@@ -9,7 +9,7 @@
 // One source of truth, so editing this block changes the real desktop too.
 //
 // Scope note: this block extracts the browse grid + item card (the
-// money-affordance surface) — the part the storyboard exercises. The Licenses /
+// money-affordance surface), the part the storyboard exercises. The Licenses /
 // Sell tabs and the storyboard's "detail" variant have no shared structure and
 // stay as faithful reconstructions (see the storyboard screen).
 

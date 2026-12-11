@@ -79,7 +79,7 @@ export function useCommandPaletteSearch(
 			clearTimeout(handle);
 			controller.abort();
 		};
-		// Primitive deps only — `target` is a fresh object every render, so listing
+		// Primitive deps only: `target` is a fresh object every render, so listing
 		// it would re-run this effect each render and the early `setMessageResults([])`
 		// (a fresh array, never bailed) would spin into an infinite update loop.
 	}, [query, target.url, target.token, target.userJwt]);

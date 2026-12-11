@@ -16,6 +16,7 @@
 // panel renders only when that read succeeds: non-ACP agents answer 404 and
 // callers without edit access 403.
 
+import { FullAccessSelectionProvider } from "@ryu/blocks/composer/full-access-warning.tsx";
 import { useLiteralMessages } from "@ryu/i18n/react";
 import { sentenceLabel } from "@ryu/i18n/sentence-label";
 import { Button } from "@ryu/ui/components/button.tsx";
@@ -47,19 +48,39 @@ import {
 	modelConfigOption,
 	toDraft,
 } from "./AcpAgentSettingsPanel-draft.ts";
-import { ChoiceSelect, TextRow } from "./AcpAgentSettingsPanel-fields.tsx";
+import {
+	ChoiceSelect,
+	GuardedChoiceSelect,
+	TextRow,
+} from "./AcpAgentSettingsPanel-fields.tsx";
 
-export function AcpAgentSettingsPanel({
-	agentId,
-	disabled,
-	limitedOnManagedPi = false,
-}: {
+interface AcpAgentSettingsPanelProps {
 	agentId: string;
 	disabled: boolean;
 	/** The agent runs on Ryu's built-in engine while its accounts are limited,
 	 * so Core serves it no launch settings (the read answers 404). */
 	limitedOnManagedPi?: boolean;
-}) {
+}
+
+/**
+ * The panel, inside the full access confirm. "Default mode" and the default of
+ * an approval-like option are stored in Core and apply to every turn that
+ * carries no pick of its own, so choosing one that skips permission prompts
+ * asks first, exactly as the agent's Access picker does.
+ */
+export function AcpAgentSettingsPanel(props: AcpAgentSettingsPanelProps) {
+	return (
+		<FullAccessSelectionProvider>
+			<AcpAgentSettingsForm {...props} />
+		</FullAccessSelectionProvider>
+	);
+}
+
+function AcpAgentSettingsForm({
+	agentId,
+	disabled,
+	limitedOnManagedPi = false,
+}: AcpAgentSettingsPanelProps) {
 	const tl = useLiteralMessages();
 	const queryClient = useQueryClient();
 	// One reactive target for reads and writes: the same (per-tab aware) node
@@ -404,11 +425,12 @@ export function AcpAgentSettingsPanel({
 					{modes.length > 0 ? (
 						<SettingsItem
 							actions={
-								<ChoiceSelect
+								<GuardedChoiceSelect
 									ariaLabel="Default mode"
 									choices={modes}
 									disabled={busy}
 									onChange={(defaultMode) => patch({ defaultMode })}
+									sectionLabel="Approval"
 									value={draft.defaultMode}
 								/>
 							}
@@ -418,7 +440,7 @@ export function AcpAgentSettingsPanel({
 					{options.map((option) => (
 						<SettingsItem
 							actions={
-								<ChoiceSelect
+								<GuardedChoiceSelect
 									ariaLabel={tl("Default {name}", { name: option.name })}
 									choices={flatOptions(option).map((value) => ({
 										id: value.value,
@@ -434,6 +456,7 @@ export function AcpAgentSettingsPanel({
 												: rest,
 										});
 									}}
+									sectionLabel={option.name}
 									value={draft.defaultConfigOptions[option.id] ?? ""}
 								/>
 							}

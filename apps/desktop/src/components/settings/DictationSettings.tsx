@@ -421,7 +421,7 @@ export function DictationSettings() {
 					) : null}
 				</SettingsGroup>
 				{/* Outside the group on purpose: a prompt is a tall text block, so it
-				    goes `bare` — the row to itself, full width — instead of a 288px
+				    goes `bare` (the row to itself, full width) instead of a 288px
 				    box crammed into the row's right column on top of the card fill. */}
 				{prefs.postProcess.enabled ? (
 					<SettingsItem

@@ -7,7 +7,7 @@
 //
 // The store lives in @/src/lib/timezone.ts. This component subscribes through
 // `useTimezone()` so the live preview under the row repaints the instant the
-// zone changes — that preview is also the user's proof the setting took.
+// zone changes, that preview is also the user's proof the setting took.
 
 import { Search01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -53,7 +53,7 @@ export function TimezoneSetting() {
 	const tl = useLiteralMessages();
 	const [timezone, setTimezone] = useTimezone();
 	// The preview is a clock, so it has to move on its own as well as when the
-	// zone changes — otherwise it goes stale the moment the tab is left open.
+	// zone changes, otherwise it goes stale the moment the tab is left open.
 	const [now, setNow] = useState(() => Date.now());
 
 	useEffect(() => {
@@ -76,8 +76,8 @@ export function TimezoneSetting() {
 	);
 
 	// Search matches the LABEL and the raw IANA id, with `_` and space treated as
-	// the same character. The label deliberately reads `America/Los Angeles` — the
-	// underscore is stripped because it looks like a typo in a settings row — but
+	// the same character. The label deliberately reads `America/Los Angeles`, the
+	// underscore is stripped because it looks like a typo in a settings row, but
 	// the default filter only sees that label, so typing the id you actually know
 	// (`Los_Angeles`, the string in every config file and error message) matched
 	// nothing and the list went empty. Comparing against the id as well means both

@@ -103,7 +103,7 @@ pub(crate) fn default_whatsapp_personal_path() -> String {
 ///
 /// BlueBubbles is a bridge the operator runs on a Mac: it talks to Messages.app
 /// locally and exposes an HTTP API plus an outbound webhook. So unlike the other
-/// channels there is no vendor cloud in the middle — the "credentials" are the
+/// channels there is no vendor cloud in the middle, the "credentials" are the
 /// bridge's own URL and password, and the gateway must be reachable *from* that
 /// Mac for the webhook to land.
 #[derive(Debug, Clone, Deserialize, Serialize)]

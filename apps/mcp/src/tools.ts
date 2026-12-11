@@ -3,7 +3,7 @@
 // node). Reads are safe; the few writes (set active model, install skill, run
 // workflow, call a registered MCP tool) are deliberate and clearly described.
 //
-// All logging MUST go to stderr — stdout is the JSON-RPC channel.
+// All logging MUST go to stderr, stdout is the JSON-RPC channel.
 
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { fetchAgents } from "@ryuhq/core-client/agents";
@@ -37,7 +37,7 @@ import { requirePathId } from "./tool-path-id.ts";
 type ToolText = CallToolResult;
 
 const ok = <Value>(value: Value): ToolText => ({
-	content: [{ type: "text", text: JSON.stringify(value, null, 2) }],
+	content: [{ type: "text", text: JSON.stringify(value) }],
 });
 
 const fail = <ErrorValue>(err: ErrorValue): ToolText => ({

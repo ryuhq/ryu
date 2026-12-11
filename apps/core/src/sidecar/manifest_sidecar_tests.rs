@@ -54,7 +54,7 @@ fn binary_spec() -> SidecarSpec {
     }
 }
 
-/// The `models.json` row for `id`, read straight off disk — the persisted form Pi
+/// The `models.json` row for `id`, read straight off disk, the persisted form Pi
 /// actually loads, not an in-memory projection of it.
 fn provider_row(id: &str) -> Option<serde_json::Value> {
     let raw = std::fs::read_to_string(crate::pi_config::config_dir().join("models.json")).ok()?;
@@ -132,7 +132,7 @@ impl ManagedBinSlot {
         Self { command, path }
     }
 
-    /// The binary lands — deliberately WITHOUT the `<command>.version` marker
+    /// The binary lands: deliberately WITHOUT the `<command>.version` marker
     /// `ensure_local_sidecar_present` demands before it reuses a bin. The marker is
     /// download-lifecycle policy; the MCP resolver rung only asks "is there a file
     /// here", so this is also the dev-box shape (a locally built binary).
@@ -150,7 +150,7 @@ impl Drop for ManagedBinSlot {
 }
 
 /// A manifest declaring exactly one `mcp_servers` entry whose `command` is the bare
-/// name of a Ryu-managed binary — the shape the managed-bin resolver rung exists for
+/// name of a Ryu-managed binary, the shape the managed-bin resolver rung exists for
 /// (no `command_env` for anything to seed).
 fn manifest_declaring_mcp_server(
     plugin_id: &str,
@@ -182,7 +182,7 @@ fn manifest_declaring_mcp_server(
 // ── The ext-API fetch hook ────────────────────────────────────────────────
 
 /// A one-shot loopback server that counts connections and answers every request
-/// with a bare 404 — the shape of a real sidecar that serves no OpenAPI document,
+/// with a bare 404, the shape of a real sidecar that serves no OpenAPI document,
 /// which is the case the latch has to terminate on. Returns its port plus the
 /// live hit counter.
 ///
@@ -195,12 +195,12 @@ fn spawn_counting_probe() -> (u16, Arc<std::sync::atomic::AtomicUsize>) {
 
 /// What a [`spawn_probe`] listener answers with. Each variant is a classification
 /// the fetch hook has to get right, and each one is a different code path out of
-/// `import_openapi` — which is why they share one listener instead of three.
+/// `import_openapi`, which is why they share one listener instead of three.
 #[derive(Clone, Copy)]
 enum ProbeReply {
     /// A bare status with an empty body (404 ⇒ definitive, 503 ⇒ transient).
     Status(u16),
-    /// A 200 whose body is `bytes` long — used to cross
+    /// A 200 whose body is `bytes` long, used to cross
     /// [`EXT_API_SPEC_MAX_BYTES`]. The declared `content-length` is deliberately a
     /// LIE (it claims a small body), so passing this test proves the *streaming*
     /// total is what bounds the read, not the header pre-check a hostile or buggy
@@ -229,7 +229,7 @@ fn spawn_probe(reply: ProbeReply) -> (u16, Arc<std::sync::atomic::AtomicUsize>) 
                 counter.fetch_add(1, Ordering::SeqCst);
                 let mut buf = [0u8; 2048];
                 let _ = sock.read(&mut buf).await;
-                // Chunked, so the client cannot pre-empt on `content-length` — the
+                // Chunked, so the client cannot pre-empt on `content-length`, the
                 // read has to be stopped by the running total or not at all.
                 let _ = sock
                     .write_all(
@@ -238,7 +238,7 @@ fn spawn_probe(reply: ProbeReply) -> (u16, Arc<std::sync::atomic::AtomicUsize>) 
                     )
                     .await;
                 // 64 KB of filler per chunk; the JSON is never valid, which is fine
-                // — the cap must trip long before anything tries to parse it.
+                // the cap must trip long before anything tries to parse it.
                 let chunk = vec![b'x'; 64 * 1024];
                 let header = format!("{:x}\r\n", chunk.len());
                 let mut sent = 0usize;

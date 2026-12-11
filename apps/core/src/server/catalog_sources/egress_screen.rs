@@ -44,7 +44,7 @@ pub(in crate::server) async fn screen_egress_url_pinned_with_allowlist_mode(
         // themselves in one line.
         //
         // The message recommends the NARROW `host:port` form, because this same
-        // variable also governs model-supplied URLs in `tool_exec` — a bare host
+        // variable also governs model-supplied URLs in `tool_exec`, a bare host
         // entry added to reach one dev server opens every port on that host to
         // whatever URL a model puts in a tool argument. See
         // [`host_is_allowlisted_in`].
@@ -97,7 +97,7 @@ pub(in crate::server) fn pin_screened_http_client(
 /// `reqwest::Client` physically cannot carry it.
 ///
 /// Returns the client plus the parsed URL (callers that need the host/path).
-/// `https`-only on purpose — this is the first-party catalog/model/skill fetch
+/// `https`-only on purpose: this is the first-party catalog/model/skill fetch
 /// path. The http-tolerant variant is [`guarded_post_json`], which routes its
 /// scheme decision through [`screen_agent_egress_url`] instead.
 pub(crate) async fn guarded_client(url: &str) -> Result<(reqwest::Client, url::Url), String> {
@@ -125,7 +125,7 @@ pub(crate) async fn guarded_client(url: &str) -> Result<(reqwest::Client, url::U
 }
 
 /// How long a single MCP HTTP round-trip may take. Matches the client's
-/// `RPC_TIMEOUT` so the transport is never the thing that gives up first —
+/// `RPC_TIMEOUT` so the transport is never the thing that gives up first,
 /// the driver's own deadline stays the one that reports the failure.
 pub(in crate::server) const MCP_HTTP_TIMEOUT: std::time::Duration =
     std::time::Duration::from_secs(60);
@@ -139,7 +139,7 @@ pub(in crate::server) const MCP_HTTP_TIMEOUT: std::time::Duration =
 ///
 /// 1. **`http` is allowed.** The guarded-`get` family is `https`-only and
 ///    rejects `localhost` outright, which would block `http://127.0.0.1:3000/mcp`
-///    — the single most common remote-MCP development target, and the first thing
+///    the single most common remote-MCP development target, and the first thing
 ///    anyone tries. Rejecting it makes the whole feature look broken.
 /// 2. **The screen is [`screen_agent_egress_url`]**, not a bare
 ///    `resolve_guarded_host`. That is the same pre-installed screen the agent
@@ -147,7 +147,7 @@ pub(in crate::server) const MCP_HTTP_TIMEOUT: std::time::Duration =
 ///    escape hatch for reaching a loopback or internal MCP endpoint, rather than
 ///    this path inventing a second, undocumented one.
 ///
-/// This is not a relaxation of the SSRF posture — it is the *same* posture with a
+/// This is not a relaxation of the SSRF posture, it is the *same* posture with a
 /// documented, opt-in override. The screen still refuses `http://169.254.169.254/`
 /// (cloud metadata), RFC1918, link-local, ULA and CGNAT by default.
 ///
@@ -163,13 +163,13 @@ pub(in crate::server) const MCP_HTTP_TIMEOUT: std::time::Duration =
 /// OOM Core with a multi-GB "SSE stream". A non-2xx status is **returned, not
 /// raised**: the MCP transport needs the status and body to report a useful error
 /// (a `401` from a bad `Authorization` header must not read as a network failure).
-/// Invalid header names are skipped and **header values are never logged** — they
+/// Invalid header names are skipped and **header values are never logged**, they
 /// routinely carry the user's API token. For the same reason the URL is never
 /// formatted raw into an error: it is passed through [`redact_url_for_display`]
 /// first, because a hosted MCP endpoint's credential is as likely to be in the URL
 /// (userinfo, `?api_key=`) as in a header, and these errors reach logs and API
 /// responses. Callers that build their own message about this endpoint must do the
-/// same — see `sidecar::mcp::client`.
+/// same, see `sidecar::mcp::client`.
 pub(crate) async fn guarded_post_json(
     url: &str,
     headers: &[(String, String)],

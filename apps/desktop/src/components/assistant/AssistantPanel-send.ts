@@ -58,11 +58,11 @@ export function useAssistantSend({
 	// The context block last sent on this thread. Context is re-injected whenever
 	// it CHANGES, not only on the first turn: a live surface (dashboard, canvas)
 	// looks different by turn three, and the old first-turn-only rule meant every
-	// later question was answered against a stale board — or against nothing at
+	// later question was answered against a stale board, or against nothing at
 	// all if the user opened the panel after typing. Unchanged context is not
 	// re-sent, so a static document still ships exactly once.
 	const lastSentContextRef = useRef<string>("");
-	// A new thread has been told nothing yet — re-arm so the next send carries the
+	// A new thread has been told nothing yet, re-arm so the next send carries the
 	// full context again (New chat, or reopening on a different conversation).
 	useEffect(() => {
 		lastSentContextRef.current = "";
@@ -84,7 +84,7 @@ export function useAssistantSend({
 			const session = builderRef.current;
 			if (session && session.kind !== "agent" && session.kind !== "workflow") {
 				// App-defined surface: its preamble rides the transport, and the page
-				// context the user can see (and remove) rides the turn — the same
+				// context the user can see (and remove) rides the turn, the same
 				// change-only rule as generic chat.
 				const clipText = takeClipTextRef.current();
 				const files = takeImagesRef.current();
@@ -148,7 +148,7 @@ export function useAssistantSend({
 			// Drain the composer's staged attachments SYNCHRONOUSLY, before the async
 			// context resolve. A page's `getText` may genuinely await, and anything the
 			// composer re-renders in that window would take the staged images/clip with
-			// it — the turn would then send without the files the user attached.
+			// it, the turn would then send without the files the user attached.
 			const clipText = takeClipTextRef.current();
 			const files = takeImagesRef.current();
 			// Resolving `getText` is async, so the send is too. The composer has

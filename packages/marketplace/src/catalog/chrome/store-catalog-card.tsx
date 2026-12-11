@@ -7,14 +7,14 @@
 //
 // The row is NOT a single <button> (that would nest the action button inside it).
 // It is a positioned container with a STRETCHED, transparent click target
-// (`absolute inset-0`) as its first child, and every interactive control — the
-// heart, the lifecycle action — painted above it with `relative z-10`.
+// (`absolute inset-0`) as its first child, and every interactive control, the
+// heart, the lifecycle action, painted above it with `relative z-10`.
 //
 // That shape is what lets the heart sit BESIDE THE TITLE. The title lives in the
 // text column, so an inline heart inside the old icon+text <button> would have
 // been a <button> inside a <button>: invalid HTML that browsers "repair" by
 // dropping the inner one, so the control simply vanishes with no type error and
-// no failing build. The overlay dissolves the nesting entirely — nothing is
+// no failing build. The overlay dissolves the nesting entirely, nothing is
 // inside the click target, everything is on top of it.
 //
 // The stretched target is an <a href> when the surface has a real destination
@@ -28,14 +28,14 @@
 // an exceptional state (deprecated, unstable, community, membership). Layer
 // chips, bundle sizes and community stats live in the detail pane.
 // The platform-surface badges used to sit here too and were the one thing that made
-// a two-column grid of rows look busy — six chips under every app, mostly identical.
+// a two-column grid of rows look busy, six chips under every app, mostly identical.
 // They now live in the preview's stat strip (`ListingStatStrip`), which is where the
 // rest of the "will this work for me?" metadata already is.
 //
 // The icon square is NOT rendered here: it is `AppIcon`, the one component every
 // surface that shows an app uses. This file used to carry its own copy of that
 // square AND its own copy of the untrusted-dither validator, which is how it drifted
-// out from under the legibility rule the shared code already enforced — the copy
+// out from under the legibility rule the shared code already enforced, the copy
 // here painted a hardcoded white glyph on any valid dither, and every packaged
 // manifest now declares a wash that DISSOLVES to transparent, so on a light theme
 // the far end of the square is nearly white and the glyph vanished on it. One
@@ -106,7 +106,7 @@ export default function StoreCatalogCard({
 	const catalog = density === "catalog";
 	// The stretched, transparent click target. First child so every control that
 	// follows paints over it, and `absolute inset-0` so the WHOLE row is the hit
-	// area — the icon, the name and the description are all inert (their column
+	// area, the icon, the name and the description are all inert (their column
 	// carries `pointer-events-none`) and the click lands here instead.
 	const linkProps = href
 		? {

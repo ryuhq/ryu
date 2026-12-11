@@ -30,7 +30,7 @@ import { ServiceRow, usageCaption } from "./NodeSelector-service-row.tsx";
 
 /** The run-alongside modality groups the CATALOG drives, in display order. These
  *  map to the catalog's SidecarCategory: voice=speech, media=image.
- *  The `provider` (chat) category is NOT here — it is the single mutually-
+ *  The `provider` (chat) category is NOT here, it is the single mutually-
  *  exclusive slot and gets its own swap layer. Agents/tools aren't engines.
  *
  *  `embedding` is deliberately absent even though the category exists. No
@@ -38,7 +38,7 @@ import { ServiceRow, usageCaption } from "./NodeSelector-service-row.tsx";
  *  `catalog/registry.rs`, test-locked at `embedding.len() == 0`): the local
  *  embeddings server is backing infrastructure that auto-starts, so it is
  *  rendered below as a status-driven row instead. Listing it here produced a
- *  group that was filtered out for having zero items on every node ever — i.e.
+ *  group that was filtered out for having zero items on every node ever, i.e.
  *  the reason the dropdown had no Embeddings row at all. */
 const RUN_ALONGSIDE_GROUPS: Array<{
 	category: CatalogItem["category"];
@@ -68,7 +68,7 @@ const RETRIEVAL_ENGINES: Array<{
 		key: "llamacpp-embed",
 		label: "Embeddings",
 		icon: Database01Icon,
-		// In `startup_order` — down really does mean broken here.
+		// In `startup_order`: down really does mean broken here.
 		idleCaption: "Stopped · semantic search falls back to keywords",
 	},
 	{
@@ -137,7 +137,7 @@ function EngineQueueBadge({
  * The node's engine spine: the catalog (what's installed), a live sidecar sample
  * (running + memory/CPU), the resident chat and the admission-queue depth.
  *
- * Both engine-bearing sections share this ONE query — same key, same fetcher, so
+ * Both engine-bearing sections share this ONE query, same key, same fetcher, so
  * React Query serves them from a single 5s poll instead of two.
  */
 export function useNodeEngines(target: ApiTarget) {
@@ -246,7 +246,7 @@ export function EnginesSection({ target }: { target: ApiTarget }) {
 		await refresh();
 	};
 
-	/** Swap the resident chat. NOT a sidecar start/stop — the mutually-
+	/** Swap the resident chat. NOT a sidecar start/stop, the mutually-
 	 *  exclusive slot moves via `/api/engine/active`, which also stops the engine
 	 *  it displaced and refreshes the gateway's model list. */
 	const activate = async (item: CatalogItem) => {
@@ -380,7 +380,7 @@ export function EnginesSection({ target }: { target: ApiTarget }) {
 							detail: item.installedVersion,
 							select: () => activate(item),
 							// Never offer to remove the engine currently bound to local
-							// agents — swap off it first, then it becomes removable.
+							// agents, swap off it first, then it becomes removable.
 							uninstall:
 								item.name === activeChatName
 									? undefined
@@ -443,7 +443,7 @@ export function EnginesSection({ target }: { target: ApiTarget }) {
 				);
 			})}
 			{/* The retrieval engines. Both are llama.cpp processes on their own
-			    ports, started/stopped as sidecars — not swappable, so they get a
+			    ports, started/stopped as sidecars, not swappable, so they get a
 			    status row each rather than a catalog-backed group. */}
 			{retrieval.map((engine) => (
 				<ServiceRow

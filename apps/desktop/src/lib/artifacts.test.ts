@@ -124,7 +124,7 @@ describe("extractArtifacts — the LARGE_CODE gate", () => {
 
 	it("does NOT promote a large but language-less block (blank lang is non-code)", () => {
 		// "" is a member of NON_CODE_LANGS, so even a 20-line untagged block that
-		// isn't html/svg stays out of the panel — it reads as prose, not canvas.
+		// isn't html/svg stays out of the panel, it reads as prose, not canvas.
 		const body = Array.from({ length: 20 }, () => "a").join("\n");
 		expect(extractArtifacts([msg("m1", [fence("", body)])])).toHaveLength(0);
 	});

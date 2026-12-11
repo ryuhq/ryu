@@ -3,7 +3,7 @@
 // Built-in live-activity adapter for DOWNLOADS. Reads the existing downloads
 // store (fed by `useDownloadsStream`, mounted app-wide) and publishes one card
 // per in-flight task with live progress. Terminal tasks are removed once they
-// settle — the download center is the durable history, not the dock.
+// settle, the download center is the durable history, not the dock.
 
 import type { LiveActivity } from "@ryu/app-host/live-activity";
 import type { LiteralMessage } from "@ryu/i18n";

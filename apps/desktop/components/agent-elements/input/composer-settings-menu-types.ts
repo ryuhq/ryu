@@ -21,11 +21,17 @@ export interface ComposerSettingsSection {
 	ariaLabel: string;
 	/**
 	 * Optional per-item colour + icon (e.g. the approval section's CLI-style mode
-	 * tones — accept-edits purple, plan green, bypass red, auto amber). Applied to
+	 * tones, accept-edits purple, plan green, bypass red, auto amber). Applied to
 	 * both the submenu rows and the sub-trigger's active-value summary. Returning
 	 * `undefined` for an item leaves it plain.
 	 */
 	decorate?: (item: ComposerSettingItem) => ItemDecoration | undefined;
+	/**
+	 * Whether the section's active value is summarised in the trigger. Default
+	 * true. Set false for a section with no meaningful active value (model
+	 * parameter presets), which stays reachable inside the menu.
+	 */
+	inTrigger?: boolean;
 	items: ComposerSettingItem[];
 	key: string;
 	/** Section header + the muted prefix in the trigger summary. */
@@ -33,7 +39,7 @@ export interface ComposerSettingsSection {
 	/**
 	 * The section's options are still being probed (the per-agent ACP capability
 	 * fetch is in flight). Keeps the section visible with a "Detecting…" spinner
-	 * instead of silently hiding it while `items` is momentarily empty — so
+	 * instead of silently hiding it while `items` is momentarily empty, so
 	 * switching to an agent whose model/thinking pickers are still loading reads
 	 * as loading, not missing.
 	 */
@@ -47,7 +53,7 @@ export interface ComposerSettingsSection {
 	value: string | undefined;
 	/**
 	 * How the section's options are picked. `"list"` (the default) is the checked
-	 * submenu; `"slider"` renders them inline as a stepped slider — one detent per
+	 * submenu; `"slider"` renders them inline as a stepped slider, one detent per
 	 * item, in the order the source advertised them. Reserved for ORDERED scales
 	 * (reasoning effort: off → low → … → max), never for unordered sets, and the
 	 * detent count is always the live list's length rather than a fixed ladder, so
@@ -75,7 +81,7 @@ export interface ComposerSettingsMenuProps {
 	 */
 	footer?: ReactNode | ((close: () => void) => ReactNode);
 	/**
-	 * A mark rendered at the START of the default trigger, before the summary —
+	 * A mark rendered at the START of the default trigger, before the summary,
 	 * the active agent's engine logo or custom avatar image in compact mode. It
 	 * must be a non-button node (a logo `<img>`/svg) so it nests safely inside
 	 * the trigger `<button>`.
@@ -83,7 +89,7 @@ export interface ComposerSettingsMenuProps {
 	leading?: ReactNode;
 	/**
 	 * Replaces the default sibling-submenu body (one `DropdownMenuSub` per
-	 * section) with a caller-owned dropdown body — the universal picker's
+	 * section) with a caller-owned dropdown body, the universal picker's
 	 * grouped `Ryu (providers nested) · External Agents` layout. The trigger
 	 * summary still derives from `sections` (so `Ryu · Sonnet · Plan` stays
 	 * glanceable); only the popover body changes. `close` is for navigation
@@ -97,7 +103,7 @@ export interface ComposerSettingsMenuProps {
 	/** Side the dropdown content opens toward. Defaults to `"top"` (composer). */
 	side?: "top" | "bottom" | "left" | "right";
 	/**
-	 * A custom trigger element rendered in place of the default summary Button —
+	 * A custom trigger element rendered in place of the default summary Button,
 	 * e.g. the empty-state agent logo. It receives the dropdown's open/close
 	 * wiring via base-ui's `render`, so a caller gets the EXACT same Agent ·
 	 * Model · Thinking dropdown behind a different-looking trigger. When omitted,

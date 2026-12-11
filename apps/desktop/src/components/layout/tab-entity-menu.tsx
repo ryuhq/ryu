@@ -2,13 +2,13 @@
 //
 // The ENTITY half of a tab's right-click menu.
 //
-// A tab menu used to offer only tab-level verbs — pin/unload/split/duplicate/
-// close — which act on the strip. But a tab is also *showing* something: a chat,
+// A tab menu used to offer only tab-level verbs, pin/unload/split/duplicate/
+// close, which act on the strip. But a tab is also *showing* something: a chat,
 // a space, an agent, a workflow. Everything you could do to that thing lived in
 // the sidebar row's menu, so "pin this chat" meant leaving the tab, finding the
 // row, right-clicking it. This module renders those entity verbs as a separate
 // section (after a separator, matching the strip's existing grouping) in every
-// tab menu — the horizontal strip's pinned + regular pills and the sidebar's
+// tab menu, the horizontal strip's pinned + regular pills and the sidebar's
 // vertical rows.
 //
 // Nothing app-specific is hardcoded. The built-ins are the shell's own flags
@@ -16,7 +16,7 @@
 // from `contributes.context_menu_items` filtered to the anchor this tab derives
 // to, exactly as the sidebar chat row already consumes it. An app that declares
 // `anchor: "space"` gets its row in the tab menu of every space tab with no
-// change here — and disabling the app removes the row.
+// change here, and disabling the app removes the row.
 //
 // Rows dispatch the declared capability through the owning plugin's granted host
 // seam (`pluginHostInvoke`), never inline code.
@@ -68,7 +68,7 @@ function segments(path: string): string[] {
 /**
  * Route shapes that carry an entity id in the path. Each entry names the leading
  * segment, where the id sits, and which anchor + payload key it maps to. Adding
- * an anchor is one row here — the rendering below is anchor-agnostic.
+ * an anchor is one row here, the rendering below is anchor-agnostic.
  *
  * Deliberately absent: `project` and `skill`. Neither has a route that encodes an
  * id in a tab path (`/skills` is a list; a project reaches a chat tab as the
@@ -111,7 +111,7 @@ const PATH_ANCHORS: Array<{
 /**
  * The entity a tab is showing, or `null` for a tab that shows no single entity
  * (`/settings`, `/store`, a launchpad chat with no conversation yet). A `null`
- * entity must render NOTHING — not an empty separator.
+ * entity must render NOTHING, not an empty separator.
  */
 export function deriveTabEntity(tab: Tab): TabEntity | null {
 	if (tab.conversationId) {
@@ -147,12 +147,12 @@ export interface EntityRow {
 }
 
 /**
- * The app-contributed rows for one entity, ready to render — no shell built-ins.
+ * The app-contributed rows for one entity, ready to render, no shell built-ins.
  *
  * Split out of `useTabEntityRows` so a surface that is NOT a tab can offer the
  * same rows. The sidebar was the gap: its chat row rendered contributions by
  * hardcoding `anchor === "conversation"`, so an app anchoring to `space`, `agent`
- * or `workflow` had its row appear on the tab menu and nowhere else — the sidebar
+ * or `workflow` had its row appear on the tab menu and nowhere else, the sidebar
  * is where those entities are actually listed. Anchoring stays data-driven here
  * rather than growing a second per-surface copy that can drift from this one.
  */
@@ -162,7 +162,7 @@ export function useContributedRowsFor(
 ): (id: string) => EntityRow[] {
 	const { context_menu_items } = usePluginContributions();
 	// Filter + sort ONCE per anchor, not once per row. The sidebar calls the
-	// returned factory inside a list render, and a hook cannot be called there —
+	// returned factory inside a list render, and a hook cannot be called there,
 	// which is the shape that pushed the chat row into hardcoding its anchor in the
 	// first place.
 	const items = useMemo(
@@ -251,7 +251,7 @@ export function useTabEntityRows(tab: Tab): EntityRow[] {
 
 		// Shell built-ins. Only conversations have flags the shell owns; the other
 		// anchors are contribution-only until they grow shell-owned verbs of their
-		// own. Labels say "chat", never "tab" — the tab menu already has "Pin tab"
+		// own. Labels say "chat", never "tab", the tab menu already has "Pin tab"
 		// right above, and two rows labelled "Pin" would be indistinguishable.
 		if (entity.anchor === "conversation") {
 			const id = entity.id;
@@ -309,7 +309,7 @@ export function useTabEntityRows(tab: Tab): EntityRow[] {
 /**
  * A row's glyph. Built-ins carry a Hugeicon straight from the icon set; a
  * contributed row carries an id string the shell's Icon primitive resolves, and
- * falls back to the neutral ⋯ glyph when the app declared none — the same
+ * falls back to the neutral ⋯ glyph when the app declared none, the same
  * fallback the sidebar chat row uses for contributed rows.
  */
 export function EntityRowGlyph({ row }: { row: EntityRow }) {
@@ -327,7 +327,7 @@ export function EntityRowGlyph({ row }: { row: EntityRow }) {
  * Renders `null` (not a dangling separator) when the tab has no entity and no
  * app contributes to it.
  *
- * Returns a Fragment on purpose — a wrapper element inside `ContextMenuContent`
+ * Returns a Fragment on purpose, a wrapper element inside `ContextMenuContent`
  * breaks the menu's roving-focus keyboard navigation.
  */
 export function TabEntityMenuSection({ tab }: { tab: Tab }) {

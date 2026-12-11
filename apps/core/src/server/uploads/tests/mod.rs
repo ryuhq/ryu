@@ -33,7 +33,7 @@ async fn post_bytes(router: axum::Router, len: usize) -> StatusCode {
 }
 
 /// The same body an unlayered route refuses is accepted once the route declares
-/// the limit this module compiles in — which is what makes [`MAX_UPLOAD_BYTES`]
+/// the limit this module compiles in, which is what makes [`MAX_UPLOAD_BYTES`]
 /// the number `/api/uploads` truly enforces, and therefore the only upload
 /// ceiling a settings panel may print.
 /// The premise the test below rests on, checked at COMPILE time: if

@@ -26,22 +26,14 @@ export const AttachmentButton = memo(function AttachmentButton({
 	onClick,
 	icon = "plus",
 }: AttachmentButtonProps) {
-	const iconClassName = "w-4 h-4 text-muted-foreground";
+	const iconClassName = "size-4 text-muted-foreground";
 	let iconNode: ReactNode;
 	if (isIconName(icon)) {
 		iconNode =
 			icon === "paperclip" ? (
-				<HugeiconsIcon
-					className={iconClassName}
-					icon={Attachment01Icon}
-					strokeWidth={2}
-				/>
+				<HugeiconsIcon className={iconClassName} icon={Attachment01Icon} />
 			) : (
-				<HugeiconsIcon
-					className={iconClassName}
-					icon={Add01Icon}
-					strokeWidth={2}
-				/>
+				<HugeiconsIcon className={iconClassName} icon={Add01Icon} />
 			);
 	} else {
 		iconNode = icon;
@@ -49,11 +41,10 @@ export const AttachmentButton = memo(function AttachmentButton({
 
 	return (
 		<Button
+			appearance="composer-icon"
 			aria-label="Attach"
-			className="size-7"
 			onClick={onClick}
-			radius="pill"
-			size="icon"
+			size="icon-sm"
 			type="button"
 			variant="ghost"
 		>

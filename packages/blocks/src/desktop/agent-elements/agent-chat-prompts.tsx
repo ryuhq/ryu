@@ -127,7 +127,7 @@ export function useAgentChatPrompts({
 
 	// ChatGPT-style follow-up chips: shown between the transcript and the
 	// composer once a turn settles (never while streaming, never in the empty
-	// state). Selecting one runs it immediately — this is the "one click to do
+	// state). Selecting one runs it immediately, this is the "one click to do
 	// the next task" affordance, distinct from empty-state chips that only seed
 	// the draft.
 	const followUpItems = followUps?.items ?? [];

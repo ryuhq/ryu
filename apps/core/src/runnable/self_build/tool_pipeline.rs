@@ -99,8 +99,8 @@ pub(super) async fn write_tool(args: Value) -> Result<Value> {
     }))
 }
 
-/// Write the authored half of a tool package — the body file (`tools/<slug>.js`,
-/// the source form) and `cases.json` (the case table) — beside the manifest
+/// Write the authored half of a tool package (the body file `tools/<slug>.js`,
+/// the source form, and `cases.json`, the case table) beside the manifest
 /// `write_manifest_to_disk` already laid down.
 async fn write_tool_sources(app_dir: &Path, slug: &str, body: &str, cases: Value) -> Result<()> {
     let tools_dir = app_dir.join("tools");
@@ -156,8 +156,8 @@ pub(super) async fn verify_tool(args: Value) -> Result<Value> {
     }))
 }
 
-/// Make a self-built tool callable. Re-runs the gate and REFUSES on failure —
-/// this is the only path that ever exposes an AI-authored tool, so the gate is
+/// Make a self-built tool callable. Re-runs the gate and REFUSES on failure.
+/// This is the only path that ever exposes an AI-authored tool, so the gate is
 /// load-bearing rather than advisory.
 pub(super) async fn install_tool(
     args: Value,

@@ -2,12 +2,12 @@
 //! models a user's free credit currently pays for.
 //!
 //! The control plane publishes them at `GET /api/own-supply/free-models` as
-//! `{version, ids[]}` — ids only, never the supplier behind a model. Core
+//! `{version, ids[]}`, ids only, never the supplier behind a model. Core
 //! refreshes this every 10 minutes and keeps the last good list on disk, so the
 //! picker tag survives a restart while offline.
 //!
 //! UNDER-PROMISES: before the first successful fetch (and with no disk cache)
-//! the list is EMPTY — no model is tagged Free rather than tagging one the
+//! the list is EMPTY, no model is tagged Free rather than tagging one the
 //! routing would not serve for free.
 
 use std::path::Path;

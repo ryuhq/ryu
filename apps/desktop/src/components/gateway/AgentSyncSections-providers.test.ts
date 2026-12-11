@@ -1,7 +1,9 @@
 import { expect, test } from "bun:test";
 import {
 	HOME_PROVIDERS,
+	PROVIDERS,
 	providerHomePath,
+	providerLabel,
 } from "./AgentSyncSections-providers.ts";
 
 function homeProvider(value: string) {
@@ -28,4 +30,21 @@ test("other providers keep their dot folder on every platform", () => {
 	expect(providerHomePath("/home/ada", homeProvider("openclaw"))).toBe(
 		"/home/ada/.openclaw"
 	);
+});
+
+test("the provider list offers neither framework, and other reads as a folder", () => {
+	// Mastra and LangChain are frameworks, not import sources.
+	expect(PROVIDERS.map((entry) => entry.label)).toEqual([
+		"Claude",
+		"Codex",
+		"Cursor",
+		"OpenClaw",
+		"Hermes",
+		"ChatGPT",
+		"Claude.ai",
+		"Muse",
+		"Dots",
+	]);
+	expect(providerLabel("other")).toBe("Folder");
+	expect(providerLabel("persona")).toBe("Dots");
 });

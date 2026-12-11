@@ -17,7 +17,7 @@ import styles from "./shell.module.css";
 // primitive's NON-`collapsible="none"` branch using viewport-`fixed` positioning.
 // That positioning escapes a constrained container, so we keep
 // `collapsible="none"` (which lays out cleanly in a constrained container) and
-// reproduce the floating panel manually on an inner wrapper — matching
+// reproduce the floating panel manually on an inner wrapper, matching
 // `packages/ui/src/components/sidebar.tsx` `sidebar-inner` + the `p-2` gap.
 
 import {

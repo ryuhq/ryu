@@ -3,7 +3,7 @@ import { useCallback, useSyncExternalStore } from "react";
 /**
  * How sidebars sit against the main content.
  *
- * - "floating": the default — sidebars are rounded, bordered cards that float
+ * - "floating": the default: sidebars are rounded, bordered cards that float
  *   over the window, and the main content fills the rest flush.
  * - "inset": sidebars sit flush (no card chrome) and the main content is pulled
  *   in as its own rounded, shadowed card (an "inset" canvas).

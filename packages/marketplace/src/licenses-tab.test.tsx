@@ -2,7 +2,7 @@
 // LicensesBody state machine off the injected MarketplaceHost: signed-out,
 // no-org, load-failure, empty, and a populated list whose rows carry the item
 // name, kind, localized price, and a destructive badge for a refunded/disputed
-// license. Static markup, no DOM — mirrors host.test.tsx.
+// license. Static markup, no DOM, mirrors host.test.tsx.
 
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";

@@ -137,10 +137,10 @@ pub(in crate::server) async fn set_conversation_model_selection_handler(
     }
 }
 
-/// `GET /api/conversations/:id/context` — what currently occupies this
+/// `GET /api/conversations/:id/context`: what currently occupies this
 /// conversation's context window, itemized.
 ///
-//// `POST /api/conversations/:id/icon` — set or clear a conversation glyph.
+//// `POST /api/conversations/:id/icon`: set or clear a conversation glyph.
 #[utoipa::path(
     post,
     path = "/api/conversations/{id}/icon",
@@ -173,7 +173,7 @@ pub(in crate::server) async fn set_conversation_icon_handler(
     }
 }
 
-/// `POST /api/conversations/:id/visibility` — share a conversation with the
+/// `POST /api/conversations/:id/visibility`: share a conversation with the
 /// organization or return it to the owner-only private scope.
 #[utoipa::path(
     get,

@@ -1,5 +1,5 @@
-// Real-browser proof for the ten workspace interfaces — Card Table, Sheet,
-// Canvas, Calendar, Notebook, Mission Control, Ticker, Focus, Aquarium and Planets —
+// Real-browser proof for the ten workspace interfaces, Card Table, Sheet,
+// Canvas, Calendar, Notebook, Mission Control, Ticker, Focus, Aquarium and Planets,
 // mounted by `e2e/harness/interfaces-story.{html,tsx}` from the REAL renderers
 // in `packages/blocks/src/desktop/interfaces/`.
 //

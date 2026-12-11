@@ -26,39 +26,18 @@ const Toaster = ({ ...props }: ToasterProps) => {
 			className="group"
 			icons={{
 				success: (
-					<HugeiconsIcon
-						className="size-4"
-						icon={CheckmarkCircle02Icon}
-						strokeWidth={2}
-					/>
+					<HugeiconsIcon className="size-4" icon={CheckmarkCircle02Icon} />
 				),
-				info: (
-					<HugeiconsIcon
-						className="size-4"
-						icon={InformationCircleIcon}
-						strokeWidth={2}
-					/>
-				),
-				warning: (
-					<HugeiconsIcon
-						className="size-4"
-						icon={Alert02Icon}
-						strokeWidth={2}
-					/>
-				),
+				info: <HugeiconsIcon className="size-4" icon={InformationCircleIcon} />,
+				warning: <HugeiconsIcon className="size-4" icon={Alert02Icon} />,
 				error: (
 					<HugeiconsIcon
 						className="size-4"
 						icon={MultiplicationSignCircleIcon}
-						strokeWidth={2}
 					/>
 				),
 				loading: (
-					<HugeiconsIcon
-						className="size-4 animate-spin"
-						icon={Loading03Icon}
-						strokeWidth={2}
-					/>
+					<HugeiconsIcon className="size-4 animate-spin" icon={Loading03Icon} />
 				),
 			}}
 			style={

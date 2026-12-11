@@ -4,7 +4,7 @@ use super::*;
 // data part rather than dropped, and kept OUT of the assistant
 // `reply` buffer. No-op for empty chunks.
 //
-// INERT FORWARD-PLUMBING — `data-ryu-acp-user` has NO consumer
+// INERT FORWARD-PLUMBING: `data-ryu-acp-user` has NO consumer
 // anywhere in the repo (`git grep ryu-acp-user` returns only this
 // line), and there is no generic unknown-`data-*` fallback. Do
 // NOT "finish" it by adding a renderer without first fixing the
@@ -17,12 +17,12 @@ use super::*;
 //      that sends `initialize` + `LoadSessionRequest` and reads
 //      the response; this arm lives on the LIVE prompt
 //      connection. So the only way it fires is an agent echoing
-//      the message the user just sent — which a renderer would
+//      the message the user just sent, which a renderer would
 //      DOUBLE on screen.
 //   2. Nothing calls the resume path anyway: the route
 //      `POST /api/agents/:id/sessions/:sid/load` has no caller in
 //      the desktop, core-client or TUI.
-//   3. `emit` fans out to the live stream only — it never
+//   3. `emit` fans out to the live stream only; it never
 //      reaches the `PartsAccumulator`, so this cannot survive a
 //      reload. And that accumulator is the ASSISTANT row's parts
 //      array, so pushing a user turn into it would persist a user
@@ -45,8 +45,8 @@ pub(crate) fn acp_forward_user_text(em: &AcpEmitter, text: String) {
 
 // The agent's `session/new` startup banner (pi-acp's skills /
 // commands listing and available-update notice). It arrives as
-// an `agent_message_chunk` but is not an answer to anything —
-// the user has not spoken yet — so it gets the same treatment
+// an `agent_message_chunk` but is not an answer to anything
+// (the user has not spoken yet), so it gets the same treatment
 // as the user-echo above: surfaced as a data part the client
 // can render as agent chrome, and kept OUT of the assistant
 // `reply` buffer so it is never persisted as an assistant
@@ -58,7 +58,7 @@ pub(crate) fn acp_forward_user_text(em: &AcpEmitter, text: String) {
 // ryu-acp-startup` returns only this line). The suppression half
 // shipped and works; the render half never did, so this content
 // is currently invisible rather than relocated. That is the
-// safer of the two states — rendering it as an ordinary message
+// safer of the two states: rendering it as an ordinary message
 // bubble would recreate the exact bug the suppression fixed, and
 // the probe captures show no agent sending the
 // `_meta.piAcp.startupInfo` this reads. If a consumer is ever
@@ -156,7 +156,7 @@ impl AcpTurnState {
         // reply survives a client disconnect.
         if let Some(ref conv_id) = persist_conversation_id {
             if self.persisted_msg_id.is_none() {
-                // First chunk — insert the row with whatever we have so far.
+                // First chunk: insert the row with whatever we have so far.
                 match persist_store
                     .append_message_as(
                         conv_id,
@@ -178,7 +178,7 @@ impl AcpTurnState {
                     }
                 }
             } else if self.bytes_since_flush >= INCREMENTAL_FLUSH_BYTES {
-                // Periodic flush — update the existing row.
+                // Periodic flush: update the existing row.
                 if let Some(ref mid) = self.persisted_msg_id {
                     if let Err(e) = persist_store.update_message_content(mid, &self.reply).await {
                         tracing::warn!("failed to flush incremental reply: {e:#}");
@@ -214,7 +214,7 @@ impl AcpTurnState {
         // Thinking is output: it is on screen the moment it streams,
         // and it also fills `acc`. Not marking it would make the
         // failover wrapper hold every thought back until the first
-        // text delta — turning a reasoning-heavy turn into a long
+        // text delta, turning a reasoning-heavy turn into a long
         // dead pause followed by a dump.
         watch.mark_content();
         self.close_text(em);

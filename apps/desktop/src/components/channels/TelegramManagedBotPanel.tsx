@@ -6,7 +6,7 @@
 // node, which then saves it exactly where a pasted token would have gone.
 //
 // Lives in its own file because the pairing flow is a small state machine with
-// two timers, and AddChannelDialog is already a long form — the dialog stays the
+// two timers, and AddChannelDialog is already a long form, the dialog stays the
 // host and owns the submit, this owns only "get a token".
 //
 // Security note: the manager issues a public `nonce` AND a `claim_secret`, and
@@ -53,7 +53,7 @@ export function TelegramManagedBotPanel({
 	onReady,
 	onUnsupported,
 }: {
-	/** False whenever the dialog is closed or another platform/mode is selected —
+	/** False whenever the dialog is closed or another platform/mode is selected,
 	 *  the dialog stays mounted after Cancel, so without this the poll would keep
 	 *  running in the background. */
 	active: boolean;
@@ -62,13 +62,13 @@ export function TelegramManagedBotPanel({
 	 *  before one exists would create a real bot we then refuse to save. */
 	botName: string;
 	/** The rest of the add-channel form. Sent when the pairing STARTS, because the
-	 *  node writes the channel config itself minutes later — anything not sent now
+	 *  node writes the channel config itself minutes later, anything not sent now
 	 *  is a user choice that quietly reverts to a server default. */
 	form: Omit<ManagedBotPairingRequest, "name" | "suggested_name">;
 	/** A token arrived (or the node saved the row itself, hence the optional).
 	 *  The dialog completes through its normal submit path from here. */
 	onReady: (token: string | undefined) => void;
-	/** Managed bots are not available at all — the dialog falls back to the
+	/** Managed bots are not available at all, the dialog falls back to the
 	 *  manual token fields rather than leaving the user at a dead end. */
 	onUnsupported: (message: string) => void;
 }) {
@@ -126,7 +126,7 @@ export function TelegramManagedBotPanel({
 
 	/**
 	 * The pairing to abandon if the panel goes away, or null when there is nothing to
-	 * abandon. Held in a ref so the teardown effect below does not re-run — and, more
+	 * abandon. Held in a ref so the teardown effect below does not re-run, and, more
 	 * importantly, so it can tell "the user walked away mid-pairing" from "the token
 	 * landed and the dialog closed itself". Abandoning in the second case would revoke
 	 * the token of the bot we just connected.
@@ -174,7 +174,7 @@ export function TelegramManagedBotPanel({
 		}
 	}, [target, botName, reset]);
 
-	// Countdown. Purely cosmetic — the hard stop lives in the poll effect, so a
+	// Countdown. Purely cosmetic: the hard stop lives in the poll effect, so a
 	// backgrounded window that never ticks still cannot poll past expiry.
 	useEffect(() => {
 		if (phase !== "waiting" || !pairing) {
@@ -382,14 +382,14 @@ export function TelegramManagedBotPanel({
 							)}
 				</p>
 				{/* The one question only the person sitting here can answer. The setup
-				    link is public — anyone who saw the QR could have opened it first —
+				    link is public, anyone who saw the QR could have opened it first,
 				    so the handle above is what proves this is the bot they just made. */}
 				<p className="text-detail text-muted-foreground">
 					Connect it only if you just created it. Nothing has been saved yet,
 					and discarding revokes its token.
 				</p>
-				{/* The Enabled switch is honoured rather than forced on — same as the
-				    paste-a-token path — so say what that means here, where "Connect"
+				{/* The Enabled switch is honoured rather than forced on, same as the
+				    paste-a-token path, so say what that means here, where "Connect"
 				    would otherwise read as a promise the switch overrides. */}
 				{form.enabled === false ? (
 					<p className="text-detail text-muted-foreground">

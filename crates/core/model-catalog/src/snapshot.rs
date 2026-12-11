@@ -5,7 +5,7 @@ use super::*;
 /// Reject a snapshot repo-relative path that isn't a safe weight/config file
 /// under the snapshot directory. Unlike [`validate_gguf_filename`] (a single
 /// component), a snapshot mirrors a nested repo tree, so multi-component paths
-/// are allowed — but every component must be normal: no `..`, no absolute path,
+/// are allowed, but every component must be normal: no `..`, no absolute path,
 /// no Windows drive/UNC prefix, no leading separator, no leading-dot component.
 /// The extension must be one of the format's weight/config extensions. This is a
 /// fresh security boundary because each path becomes an on-disk write target.
@@ -115,7 +115,7 @@ pub async fn install_snapshot(
         size_bytes: (total > 0).then_some(total),
         format,
         // Snapshot (safetensors/MLX) engines resolve their own vision tower from
-        // the repo config — the GGUF `mmproj` companion concept does not apply.
+        // the repo config, the GGUF `mmproj` companion concept does not apply.
         mmproj: None,
         finetune_base: None,
     })?;

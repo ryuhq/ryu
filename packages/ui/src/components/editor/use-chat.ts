@@ -23,7 +23,7 @@ import { useEditorRef, usePluginOption } from "platejs/react";
 import { useEffect, useMemo } from "react";
 
 // System prompt for the editor's inline AI. Keep outputs as clean Markdown the
-// editor can splice in directly — no preamble, no fences around the whole reply.
+// editor can splice in directly, no preamble, no fences around the whole reply.
 const EDITOR_AI_SYSTEM =
 	"You are an inline writing assistant embedded in a Markdown document editor. " +
 	"Follow the user instruction precisely (continue writing, improve, fix grammar, " +
@@ -116,7 +116,7 @@ function createChatTransport({
 				headers,
 			});
 
-			// `convertToModelMessages` is async in ai@7 — the pre-mock-removal code
+			// `convertToModelMessages` is async in ai@7, the pre-mock-removal code
 			// passed the un-awaited Promise straight to `streamText`, which threw and
 			// was swallowed into the fake stream. That is how a broken real path went
 			// unnoticed for so long: never swallow, and never fabricate.
@@ -166,7 +166,7 @@ export const useChat = () => {
 
 	// Push the latest chat helpers into the plugin option whenever the chat's
 	// observable state changes. `chat` itself is a fresh object every render, and
-	// `editor.setOption` re-renders this hook's subtree — so depending on `chat`'s
+	// `editor.setOption` re-renders this hook's subtree, so depending on `chat`'s
 	// identity here would re-fire the effect on its own update and loop forever
 	// ("Maximum update depth exceeded"). Depend only on the values that actually
 	// change; `chat` is read fresh inside without being a dependency.

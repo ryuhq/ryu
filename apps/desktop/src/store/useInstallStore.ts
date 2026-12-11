@@ -4,12 +4,12 @@
 // item's catalog id.
 //
 // Before this, five surfaces each invented their own flag: the apps catalog
-// hook's instance-wide `installing` boolean (which the Store mounts TWICE — the
-// first-party feed and the community feed — so an add started in one was
+// hook's instance-wide `installing` boolean (which the Store mounts TWICE, the
+// first-party feed and the community feed, so an add started in one was
 // invisible to the other), the catalog section's write-only `pending` latch, the
 // installed list's `Record<string, boolean>`, and the contributed section's local
 // `busy`/`pendingId`. The same item could therefore read "Adding…" in the detail
-// dialog and "Add" on its own card at the same moment — and a second click on
+// dialog and "Add" on its own card at the same moment, and a second click on
 // that armed card raced the first request into Core's 409 "already installed".
 //
 // This is deliberately NOT derived from `useDownloadsStore`: a built-in listing
@@ -32,7 +32,7 @@ interface InstallState {
 	end: (id: string) => void;
 	/** In-flight call count per catalog id (absent = idle). */
 	inFlight: Record<string, number>;
-	/** Drop every flag (node switch — ids are node-scoped). */
+	/** Drop every flag (node switch, ids are node-scoped). */
 	reset: () => void;
 }
 
@@ -56,7 +56,7 @@ export const useInstallStore = create<InstallState>((set) => ({
 	reset: () => set(() => ({ inFlight: {} })),
 }));
 
-/** Non-reactive helpers for callers that are not React components — the catalog
+/** Non-reactive helpers for callers that are not React components, the catalog
  *  mutations write the store from `onMutate`/`onSettled`, which run outside
  *  render. */
 export function beginInstall(id: string): void {

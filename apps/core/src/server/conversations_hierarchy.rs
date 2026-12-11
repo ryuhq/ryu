@@ -1,4 +1,4 @@
-//! Projects › Bots/Groups › Sessions — the generic hierarchy primitives.
+//! Projects › Bots/Groups › Sessions, the generic hierarchy primitives.
 //!
 //! Users mostly talk to **main threads** (a project's coordinator thread, a bot's
 //! own thread, or a group's coordinator thread). Work happens in **sessions**:
@@ -10,7 +10,7 @@
 //! Everything here is deliberately app-agnostic. `project_id` is an OPAQUE scope
 //! id: the Projects app (`@ryu/projects`) owns project records and hands Core the
 //! id when it starts turns, but Core never interprets it beyond filtering, memory
-//! scoping and the defaults lookup — the same contract `MemoryScope::Project`
+//! scoping and the defaults lookup, the same contract `MemoryScope::Project`
 //! already has for its `scope_id`.
 //!
 //! Lives as a child module of `conversations` so it can use the store's private

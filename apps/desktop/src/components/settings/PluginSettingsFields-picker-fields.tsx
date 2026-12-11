@@ -35,7 +35,7 @@ export function ModelPickerField({
 	};
 
 	// The SAME provider/model picker the chat composer uses (brand logos +
-	// per-provider model lists), controlled — replaces the old free-text box so a
+	// per-provider model lists), controlled, replaces the old free-text box so a
 	// plugin's "which model runs this" is a precise catalog pick, not a typo-prone
 	// string.
 	return (
@@ -82,8 +82,8 @@ export function AgentPickerField({ field, target }: FieldControlProps) {
 		};
 	}, [target, field.prefKey]);
 
-	// The FULL composer target — agent, provider, model, thinking, effort, access
-	// mode — persisted as one selection. A plugin that can be served by an agent
+	// The FULL composer target, agent, provider, model, thinking, effort, access
+	// mode, persisted as one selection. A plugin that can be served by an agent
 	// (not only a raw model call) declares this instead of `model_picker`; left
 	// unset, it inherits the node-wide default from the Gateway dialog.
 	const commit = (next: AgentSelection) => {

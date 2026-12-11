@@ -427,7 +427,7 @@ export function ComposerQuotePreview({
 				className="mt-0.5 size-3.5 shrink-0 text-muted-foreground"
 				icon={QuoteDownIcon}
 			/>
-			<p className="type-detail line-clamp-3 min-w-0 flex-1 whitespace-pre-wrap text-muted-foreground leading-snug">
+			<p className="line-clamp-3 min-w-0 flex-1 whitespace-pre-wrap text-detail text-muted-foreground leading-snug">
 				{text}
 			</p>
 			{onDismiss && (

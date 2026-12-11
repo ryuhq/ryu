@@ -306,9 +306,12 @@ export function ChatsSection({
 					<p className="flex h-8 items-center px-2 text-detail text-muted-foreground">
 						No chats match the filters
 					</p>
-				) : view.groupBy === "default" || view.groupBy === "visibility" ? (
+				) : view.groupBy === "visibility" ? (
+					// Private and Team stay one Group by choice away; the default
+					// Chats list is one plain list, date-grouped like any chat app.
 					orderedVisibilityGroups.map(renderVisibilityGroup)
-				) : view.groupBy === "none" ? (
+				) : view.groupBy === "none" ||
+					(view.groupBy === "default" && !groupByDate) ? (
 					<>
 						<ChatRowList
 							conversations={loosePaged.visible}

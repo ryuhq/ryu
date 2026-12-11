@@ -1,10 +1,8 @@
-// apps/desktop/src/components/settings/QuestsSettings.tsx
-//
 // Settings for the quests feature (the auto-detecting todo list): how aggressive
 // auto-detection is, the judge model that decides whether a task looks done, its
 // effort, and how often each open quest is checked. All persist via Core's
 // `/api/quests/detection-config`; Core resolves the model at runtime and routes
-// the judge call through the Gateway — nothing is hardcoded (blank model = the
+// the judge call through the Gateway; nothing is hardcoded (blank model = the
 // system default).
 
 import { type LiteralMessage, useLiteralMessages } from "@ryu/i18n/react";

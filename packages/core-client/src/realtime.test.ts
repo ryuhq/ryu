@@ -2,7 +2,7 @@
 //
 // Codec + URL tests for the realtime transport. These are the pure, deterministic
 // parts (the WS lifecycle needs a live Core to verify end-to-end). The DocSync
-// framing must byte-match `apps/core/src/collab` — these vectors mirror the Rust
+// framing must byte-match `apps/core/src/collab`, these vectors mirror the Rust
 // `docsync_framing_round_trips` test.
 
 import { expect, test } from "bun:test";

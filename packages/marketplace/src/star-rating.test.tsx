@@ -2,7 +2,7 @@
 // carries the accessible average as an aria-label (rounded to one decimal) and an
 // optional review count; the interactive StarRatingInput exposes one labeled
 // button per star in a keyboard-accessible radiogroup. Static markup,
-// no DOM — the same idiom as the rest of the package.
+// no DOM, the same idiom as the rest of the package.
 
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";

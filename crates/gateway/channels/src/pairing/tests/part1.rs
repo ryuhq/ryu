@@ -364,7 +364,7 @@ async fn approve_code_rejects_unknown_and_expired_codes() {
     assert!(store.approve_code("ZZZZZZ").await.is_none());
 
     // An expired pending entry is not approvable. Age the entry by rewriting
-    // its `issued_at`, then RELEASE the lock before calling `approve_code` —
+    // its `issued_at`, then RELEASE the lock before calling `approve_code`,
     // it takes the same write lock, so holding one across the call deadlocks.
     store.challenge("telegram", "u2").await;
     let key = entry_key("telegram", "u2");

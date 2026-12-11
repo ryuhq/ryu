@@ -78,7 +78,7 @@ impl SlackChannel {
     /// upload flow: reserve a URL, PUT the bytes at it, then complete the upload
     /// so the file is shared into the conversation.
     ///
-    /// The legacy `files.upload` fallback is deliberately not implemented — it is
+    /// The legacy `files.upload` fallback is deliberately not implemented, it is
     /// retired, and every failure mode here (missing `files:write`, a workspace
     /// that refuses the upload) is reported to the caller, which already has a
     /// text reply in the conversation to fall back on.
@@ -129,7 +129,7 @@ impl SlackChannel {
             .await?
             .error_for_status()?;
 
-        // 3. Share it into the conversation. `channel_id` is singular here — the
+        // 3. Share it into the conversation. `channel_id` is singular here, the
         //    legacy `channels` list belongs to the retired `files.upload`.
         let mut payload = json!({
             "files": [{ "id": file_id, "title": filename }],
@@ -157,7 +157,7 @@ impl SlackChannel {
     /// Slack file URLs are private: they answer only to the bot token presented
     /// as a bearer header (an unauthenticated GET quietly returns a login page,
     /// not a 401), which is why the download lives here and not in the kernel.
-    /// Non-speech media is not downloaded at all — [`handle_turn`] annotates it
+    /// Non-speech media is not downloaded at all, [`handle_turn`] annotates it
     /// from the filename, and pulling a 20 MB video the agent cannot read would
     /// buy nothing.
     pub(super) async fn ingest_attachments(&self, message: &mut InboundMessage) {
@@ -165,7 +165,7 @@ impl SlackChannel {
             return;
         }
         // Downloading and transcribing is the expensive part of a turn, and it runs
-        // ahead of the access gate inside `handle_turn` — so an unadmitted sender
+        // ahead of the access gate inside `handle_turn`, so an unadmitted sender
         // could otherwise spend the operator's STT budget just by attaching audio.
         // `already_admitted` is that gate's read-only twin; the kernel still
         // answers an unknown sender with a pairing prompt.

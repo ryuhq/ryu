@@ -194,7 +194,7 @@ export function useChatPresence({
 	const prevStatus = useRef(status);
 	useEffect(() => {
 		// Keep the tab chip in sync with the live stream so the spinner/shimmer
-		// appear as soon as the user sends — before Core's run_status catches up.
+		// appear as soon as the user sends, before Core's run_status catches up.
 		if (currentTabId) {
 			const busy = status === "streaming" || status === "submitted";
 			updateTabBusy(
@@ -203,7 +203,7 @@ export function useChatPresence({
 				getChatTabBusySpeed(status, acp.acpMode, acp.acpOptionValues)
 			);
 		}
-		// A new turn is in flight — drop stale chips and cancel any pending fetch.
+		// A new turn is in flight, drop stale chips and cancel any pending fetch.
 		// This runs on every message update of the turn, so keep the empty list
 		// as it is: a fresh `[]` re-rendered the whole page once more per update.
 		if (status === "streaming" || status === "submitted") {
@@ -214,13 +214,13 @@ export function useChatPresence({
 		}
 		// Any transition INTO "ready", not only from "streaming": a turn that is
 		// answered without ever emitting a stream chunk goes submitted → ready, and
-		// gating on "streaming" meant such a turn never re-synced the sidebar — its
+		// gating on "streaming" meant such a turn never re-synced the sidebar, its
 		// row kept the draft's title and stayed in the loose Chats bucket for the
 		// rest of the session, even though Core had already stamped the folder.
 		if (prevStatus.current !== "ready" && status === "ready") {
 			refresh();
 			// The run has finished writing files, so this is the moment the working
-			// tree changed — re-read git now rather than waiting for the safety-net
+			// tree changed, re-read git now rather than waiting for the safety-net
 			// poll. Cheap: once per turn, not once per chunk.
 			invalidateGitStatus();
 			// The run belongs to THIS TAB's conversation. Never the shared

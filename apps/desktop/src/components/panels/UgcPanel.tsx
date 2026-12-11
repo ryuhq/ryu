@@ -10,7 +10,7 @@
 // Data path: `/api/ugc/*` DIRECTLY. The app's manifest declares `http.public_mount`,
 // so Core mounts the sidecar at that prefix and the longer `/api/ext/@ryu/ugc/*`
 // form the Browser panel uses (its manifest declares no public mount) is not needed
-// here. Every path below must also appear in the manifest's `http.routes[]` — Core's
+// here. Every path below must also appear in the manifest's `http.routes[]`, Core's
 // ext-proxy 404s an undeclared path before it ever reaches the sidecar.
 //
 // Money is integer cents on the wire and stays integer until `formatCents` divides
@@ -99,7 +99,7 @@ function UgcWorkspace() {
 	useEffect(() => {
 		let cancelled = false;
 		const load = async () => {
-			// The bare mount is the sidecar's cross-campaign rollup — the one read
+			// The bare mount is the sidecar's cross-campaign rollup, the one read
 			// that answers "what is the state of everything" without a campaign.
 			const [overviewData, creatorData, platformData] = await Promise.all([
 				call("").then(ugcOverviewSchema.parse),
@@ -176,7 +176,7 @@ function UgcWorkspace() {
 						)}
 					</span>
 				) : null}
-				{/* The roster is the entry point of the whole flow — a submission binds a
+				{/* The roster is the entry point of the whole flow, a submission binds a
 				    creator to a campaign, so with an empty roster nothing can be
 				    recorded and nothing ever accrues. It lives in the workspace header
 				    rather than inside the submission dialog because the roster spans

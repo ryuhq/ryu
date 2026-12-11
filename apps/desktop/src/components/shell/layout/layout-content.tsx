@@ -2,7 +2,6 @@ import { SidebarInset, useSidebar } from "@ryu/ui/components/sidebar.tsx";
 import { useIsMobile } from "@ryu/ui/hooks/use-mobile.ts";
 import { cn } from "@ryu/ui/lib/utils.ts";
 import { type ComponentProps, lazy, Suspense, useRef } from "react";
-import { AutoUpdater } from "@/src/components/updater/AutoUpdater.tsx";
 import {
 	useAppSurface,
 	useHostBackButtonSync,
@@ -38,11 +37,11 @@ import { TitleBar } from "../../layout/TitleBar.tsx";
 import { TabDndProvider } from "../../layout/tabDnd.tsx";
 import { WindowNavigationCluster } from "../../layout/WindowNavigationCluster.tsx";
 import { isMac } from "./layout-constants.ts";
+import { ShellBannerOverlay } from "./shell-banner-overlay.tsx";
 import {
 	buildOsWindows,
 	ConversationOverlays,
 	layoutCssVariables,
-	ShellBanners,
 	ShellOverlays,
 } from "./shell-overlays.tsx";
 import {
@@ -115,7 +114,7 @@ export function LayoutContent({
 	// widths. `isMobile` (<768px) is the single layout-mode switch: the sidebar
 	// stops being dockable and becomes the primitive's Sheet, and everything
 	// that needs a second column beside the content (assistant rail, split
-	// panes, hover-peek) stands down. It is a *width* test, not a Tauri test —
+	// panes, hover-peek) stands down. It is a *width* test, not a Tauri test,
 	// native window chrome (traffic lights, drag regions) still keys off
 	// `isMac`. The two never collide because the Tauri window's minWidth is
 	// 800px, so `isMobile` only ever fires in a browser.
@@ -187,7 +186,7 @@ export function LayoutContent({
 	// Auto-hide frees the top clearance so content fills the window; the bar
 	// overlays on hover. Mobile never auto-hides (see TitleBar). Fullscreen forces
 	// the same treatment without touching the saved pref. Shared hook keeps this
-	// in lockstep with `effectiveAutoHide` in TitleBar — or the bar slides away
+	// in lockstep with `effectiveAutoHide` in TitleBar, or the bar slides away
 	// while the row it occupied stays reserved (a blank strip on screen).
 	const titleBarClearsContent = useTitleBarClearsContent();
 	const alternateTabView = tabLayout === "scroll" || tabLayout === "canvas";
@@ -196,11 +195,11 @@ export function LayoutContent({
 
 	// The split (if any) the focused tab belongs to, its computed pane/gutter
 	// geometry, and the ids of the panes to show (in the tree's pane order).
-	// With no split, only the focused tab is shown — exactly as before. Every
+	// With no split, only the focused tab is shown, exactly as before. Every
 	// other tab stays mounted but hidden so its state survives.
 	// Splits need two readable columns side by side, which a phone width has no
 	// room for, so the focused tab takes the whole pane area and every split
-	// member stays mounted-but-hidden. The split tree itself is untouched —
+	// member stays mounted-but-hidden. The split tree itself is untouched,
 	// widening the viewport brings the layout straight back.
 	const activeSplit =
 		isMobile || alternateTabView ? null : findSplit(tabs, splits, activeTabId);
@@ -224,7 +223,7 @@ export function LayoutContent({
 
 	// Floating Ryu (Ask Ryu dock) launcher, restored. Hidden only when a chat pane
 	// is already visible (that pane IS the assistant, so the dock is redundant
-	// there — see `chatPaneVisible` above).
+	// there, see `chatPaneVisible` above).
 	const showAssistantDock = !(botProduct || osProduct);
 
 	const { handleRailPointerDown, resizingRef } = useSidebarRailResize(
@@ -362,7 +361,7 @@ export function LayoutContent({
 
 			{/* Start-edge hover zone for floating sidebar. Hover-to-peek has no touch
 			    equivalent, and a 288px panel pinned over a 375px viewport would just
-			    shadow the Sheet that `<AppSidebar>` already renders at this width —
+			    shadow the Sheet that `<AppSidebar>` already renders at this width,
 			    so the whole hand-rolled float stands down on mobile. */}
 			{!(
 				open ||
@@ -462,24 +461,13 @@ export function LayoutContent({
 					/>
 				)}
 
-				{/* Status banners stack as inline strips just below the titlebar so
-				    they never push the content down or break the under-the-bar
-				    scroll. When the titlebar auto-hides, they sit at the top edge.
-				    z-40 lifts them above the workbench chrome layer (z-30) that hosts
-				    the titlebar and its blur fade, and below dialogs (z-50). */}
 				{!osProduct && (
-					<div
-						className={cn(
-							"pointer-events-none absolute inset-x-0 z-40 flex flex-col [&>*]:pointer-events-auto",
-							titleBarClearsContent ? "top-14" : "top-0"
-						)}
-					>
-						<ShellBanners
-							botProduct={botProduct}
-							reconnectRetryState={reconnectRetryState}
-						/>
-						{canUpdateDesktopApp ? <AutoUpdater /> : null}
-					</div>
+					<ShellBannerOverlay
+						botProduct={botProduct}
+						canUpdateDesktopApp={canUpdateDesktopApp}
+						reconnectRetryState={reconnectRetryState}
+						titleBarClearsContent={titleBarClearsContent}
+					/>
 				)}
 			</SidebarInset>
 

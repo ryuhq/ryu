@@ -97,7 +97,7 @@ function DropdownMenuTrigger({
 							: variant === "chat-picker"
 								? mergeNavigationTriggerClasses(
 										className,
-										"inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-md border border-input bg-background px-4 py-2 font-medium text-sm ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 sm:w-auto"
+										"inline-flex h-9 w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-input/50 px-3 font-medium text-sm outline-none transition-colors duration-150 ease-out hover:bg-input/80 hover:duration-0 focus-visible:ring-3 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-expanded:bg-input/80 sm:w-auto"
 									)
 								: variant === "conversation-action"
 									? mergeNavigationTriggerClasses(

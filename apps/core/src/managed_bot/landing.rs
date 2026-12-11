@@ -6,7 +6,7 @@ use super::*;
 
 /// Write a managed token into the channel config the gateway already reads.
 ///
-/// Creates when `channel_id` is `None`, otherwise PATCHes — the control plane's own
+/// Creates when `channel_id` is `None`, otherwise PATCHes, the control plane's own
 /// `POST /api/channels` / `PATCH /api/channels/:id`, with the signed-in device
 /// account's bearer, so there is exactly ONE channel-config writer and one place
 /// that seals the secrets. Returns the config id.
@@ -105,7 +105,7 @@ pub(super) async fn land_token_with(
 
 /// Name for a newly-created config. The control plane requires a non-empty name,
 /// and the name is not known when the pairing starts (the bot does not exist yet),
-/// so the bot's own username is the fallback — with the numeric id as a last resort
+/// so the bot's own username is the fallback, with the numeric id as a last resort
 /// for a manager that omitted the username.
 pub fn channel_name(requested: Option<&str>, bot_username: &str, bot_id: i64) -> String {
     if let Some(name) = requested.map(str::trim).filter(|n| !n.is_empty()) {

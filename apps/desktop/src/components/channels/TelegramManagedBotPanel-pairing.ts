@@ -57,7 +57,7 @@ export interface CreatedBot {
 	ownerTelegramUserId: number | null;
 }
 
-/** `4:07` — a countdown the user can read against Telegram's 10-minute window. */
+/** `4:07`: a countdown the user can read against Telegram's 10-minute window. */
 export function formatRemaining(ms: number): string {
 	const total = Math.max(0, Math.ceil(ms / TICK_MS));
 	const minutes = Math.floor(total / SECONDS_PER_MINUTE);

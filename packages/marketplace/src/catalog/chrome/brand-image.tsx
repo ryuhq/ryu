@@ -5,10 +5,10 @@
 //
 // Two things vary and both come from {@link resolveCardIcon}:
 //
-//   • `brand` — a BRAND mark (an `svgl:` id, a vendor's own logo) is letterboxed
+//   • `brand`: a BRAND mark (an `svgl:` id, a vendor's own logo) is letterboxed
 //     inside the tile. Publisher cover art still fills it, which is what makes a
 //     designed app tile read as a tile rather than a stamp on a coloured square.
-//   • `dark` — svgl declares a per-theme pair for marks that need one. Both are
+//   • `dark`: svgl declares a per-theme pair for marks that need one. Both are
 //     rendered and CSS picks, so switching theme never refetches or flashes.
 //
 // …and one that comes from the MANIFEST: `padding`, the author's own answer to
@@ -18,7 +18,7 @@
 // Any padding other than `none` also forces `object-contain`. That coupling is the
 // whole point of the field rather than an implementation detail: a listing that
 // declares a bare `iconUrl` and no `icon` is NOT in the brand lane, so it is
-// painted `object-cover` — and inset on a cropped image is invisible. Padding
+// painted `object-cover`, and inset on a cropped image is invisible. Padding
 // without fit would have fixed the two svgl listings and silently done nothing for
 // the raw-logo one, which is the case that needed it most.
 

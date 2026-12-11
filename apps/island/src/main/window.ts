@@ -39,7 +39,7 @@ import { supportsBuiltInAcrylic } from "./windows-material.ts";
 // `mica-electron` is a Windows-only NATIVE module (Win11 Mica/Acrylic via DWM).
 // It is an optionalDependency and loaded lazily so the app builds + runs on macOS/
 // Linux (and on Windows without it installed): if the require fails we fall back to
-// Electron's built-in `backgroundMaterial`/`vibrancy`. macOS has no Mica — its
+// Electron's built-in `backgroundMaterial`/`vibrancy`. macOS has no Mica, its
 // native equivalent is `vibrancy`, which the acrylic options already set.
 const require = createRequire(import.meta.url);
 
@@ -117,7 +117,7 @@ function acrylicOptions(): BrowserWindowConstructorOptions {
 
 /**
  * Window options for the `mica` appearance when `mica-electron` is driving it:
- * like {@link acrylicOptions} but WITHOUT `backgroundMaterial`/`vibrancy` — the
+ * like {@link acrylicOptions} but WITHOUT `backgroundMaterial`/`vibrancy`, the
  * effect is applied natively by mica-electron after the window is created.
  */
 function micaOptions(): BrowserWindowConstructorOptions {
@@ -244,7 +244,7 @@ export function createIslandWindow(
 
 	// Voice input captures the mic via getUserMedia in the renderer; without an
 	// explicit grant Electron denies it silently. Allow only media (audio) for
-	// this window's session — everything else stays denied.
+	// this window's session, everything else stays denied.
 	win.webContents.session.setPermissionRequestHandler(
 		(webContents, permission, callback, details) =>
 			callback(

@@ -7,7 +7,7 @@
 //
 // The Spaces module imports `@ryu/ui/components/*` without file extensions. That subpath
 // resolves under the desktop app's bundler and does NOT resolve under `bun test`,
-// so importing it fails at module load —
+// so importing it fails at module load,
 // verified, not assumed. Reading the literal out of the sources is the honest
 // alternative for an assertion about a *string*: {@link copyLiteral} THROWS when a
 // constant is missing or re-spelled, so a renamed export reads as "go fix this
@@ -68,7 +68,7 @@ export function copyLiteral(name: string): string {
  *
  * `field` selects the technical blurb or the friendly-mode one. Both are asserted
  * against the same claims below, because the friendly copy is not a summary of the
- * technical copy — friendly mode ships default-ON, so it is the copy nearly every
+ * technical copy, friendly mode ships default-ON, so it is the copy nearly every
  * user actually reads, and a consequence dropped from it is a consequence dropped
  * from the product for almost everybody.
  */
@@ -103,7 +103,7 @@ export function modeBlurb(
 }
 
 /**
- * The source with comments removed — what the user can actually be shown.
+ * The source with comments removed, what the user can actually be shown.
  *
  * The distinction is load-bearing here, not pedantry. The doc comments in
  * `spaces.tsx` deliberately QUOTE the retired overclaim, because a reader who does

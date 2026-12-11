@@ -3,11 +3,11 @@ import proofStyles from "./tray-clip-story.module.css";
 // by the Downloads and Inbox trays). It reproduces every host the sidebar
 // footer renders in, so the 23rem panel can be checked against each:
 //
-//   * "clipped": `overflow: hidden` + a transform — Layout's hover-peek panel.
-//   * "clip-only": `overflow: clip` with no transform — the background-
+//   * "clipped": `overflow: hidden` + a transform, Layout's hover-peek panel.
+//   * "clip-only": `overflow: clip` with no transform, the background-
 //     customization rule (`html[data-ryu-bg-active] [data-slot=sidebar-inner]`).
 //   * "control": the docked sidebar, which clips nothing.
-//   * hover-peek: the same clip, but slid in by a transform AFTER mount — the
+//   * hover-peek: the same clip, but slid in by a transform AFTER mount, the
 //     case where an anchor measured at mount is stale.
 //   * Sheet: the phone sidebar. It does not clip, but it is modal, so the tray
 //     has to stay inside it rather than portal to an `aria-hidden` body.
@@ -58,8 +58,8 @@ function Tray({ testid }: { testid: string }) {
 /**
  * A tray whose body is far taller than TRAY_MORPH_INITIAL_H (240px), so the box
  * height has to come from the measured panel rather than the fallback. The
- * fallback is invisible in a short tray — the empty state happens to land within
- * a few px of it — so only this column can tell a live measurement from a dead
+ * fallback is invisible in a short tray, the empty state happens to land within
+ * a few px of it, so only this column can tell a live measurement from a dead
  * one.
  */
 function TallTray() {
@@ -110,8 +110,8 @@ function Column({
 /**
  * Layout's hover-peek sidebar: mounted off-screen left and slid in by a
  * transform on hover, never re-mounted. The tray's anchor therefore has to be
- * re-measured when it opens — a mount-time measurement is a negative `left` by
- * then — which is why this column exists and why the measure is a layout
+ * re-measured when it opens, a mount-time measurement is a negative `left` by
+ * then, which is why this column exists and why the measure is a layout
  * effect.
  */
 function PeekColumn() {

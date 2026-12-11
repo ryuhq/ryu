@@ -75,7 +75,7 @@ fn node_identity_and_runtime_files_never_travel_between_profiles() {
         "secrets/core.token", // target would claim the source's node identity (409 on init)
         "secrets/master.key", // key material travels only through the keychain copy operation
         "secrets/memory.key", // retired legacy raw key must never be resurrected on the target
-        "secrets/node-auth.token", // this node's minted RYU_TOKEN — copying it leaks the secret
+        "secrets/node-auth.token", // this node's minted RYU_TOKEN, copying it leaks the secret
         "state/nodes.json",   // absolute URLs with the SOURCE profile's hardcoded port
         "secrets/auth.json",  // plaintext device sign-in token
         "state/ryu-core.pid", // the source's live process id
@@ -131,7 +131,7 @@ fn exclusion_is_by_exact_path_not_by_substring() {
 
 /// The predicate tests above prove intent; this proves the COPY. Excluded
 /// entries must be absent from the target and user content must arrive byte
-/// for byte — "data intact" is the entire point of the feature.
+/// for byte, "data intact" is the entire point of the feature.
 #[test]
 fn copy_tree_filtered_drops_identity_files_and_preserves_content() {
     let base = std::env::temp_dir().join(format!("ryu-cpf-{}", uniq()));
@@ -161,7 +161,7 @@ fn copy_tree_filtered_drops_identity_files_and_preserves_content() {
     std::fs::write(from.join("db/conversations.db"), db).unwrap();
     std::fs::write(from.join("state/catalog-sources.json"), b"{}").unwrap();
     std::fs::write(from.join("files/media/clips/a.mp4"), b"video-bytes").unwrap();
-    // A plugin's OWN nested cache is its business — exact-path exclusion only.
+    // A plugin's OWN nested cache is its business, exact-path exclusion only.
     std::fs::write(from.join("plugin-data/acme/cache/warm"), b"warm").unwrap();
 
     let mut copied = 0u64;

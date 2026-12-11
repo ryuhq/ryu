@@ -53,7 +53,7 @@ export interface SkillAudit {
 	url: string | null;
 }
 
-/** The metadata block for a selected skill. Always an object (never null) — the
+/** The metadata block for a selected skill. Always an object (never null), the
  *  detail panel dereferences its fields unconditionally, so a read-only surface
  *  fabricates this with null fields + an empty `securityAudits` array. */
 export interface SkillDetailMetadata {
@@ -89,7 +89,7 @@ export interface SkillCatalogSource {
 export type SkillSort = "popular" | "name";
 
 /** What the Skills section consumes from its injected data hook. The unread
- *  `installedSkills` field on the desktop hook is intentionally omitted — the
+ *  `installedSkills` field on the desktop hook is intentionally omitted, the
  *  section reads only the derived `enabledByKey`. */
 export interface SkillsCatalogState {
 	activeSource: string;

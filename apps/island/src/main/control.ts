@@ -1,7 +1,7 @@
 // Loopback control server for the Ryu Island.
 //
-// The island has no Dock icon (`LSUIElement`) and — since the menu-bar presence
-// was unified under the desktop (Tauri) tray — no tray of its own. To stay
+// The island has no Dock icon (`LSUIElement`) and, since the menu-bar presence
+// was unified under the desktop (Tauri) tray, no tray of its own. To stay
 // controllable, it exposes a tiny HTTP server bound to loopback only. The desktop
 // tray ("Show/Hide Companion", "Quit") drives the island through this surface,
 // mirroring how the island itself talks to Core/Shadow over local HTTP.
@@ -12,7 +12,7 @@
 // additionally gated by `isTrustedLocalRequest` (no `Origin` header, exact
 // loopback `Host`) and POST bodies must declare `application/json`.
 // Capture pause/resume is NOT handled
-// here — that is a Shadow concern (`/capture/control` on :3030) the desktop calls
+// here: that is a Shadow concern (`/capture/control` on :3030) the desktop calls
 // directly. This server only owns the island's own window + lifecycle.
 
 import {
@@ -97,7 +97,7 @@ async function readBody(req: IncomingMessage): Promise<string> {
 
 /**
  * Start the loopback control server. Best-effort: if the port is already bound
- * (e.g. a stale instance), log and continue rather than crashing the island —
+ * (e.g. a stale instance), log and continue rather than crashing the island;
  * the global hotkey still works as a fallback summon.
  */
 export function startControlServer(): void {

@@ -1,6 +1,6 @@
 // The pill surfaces truncate to a single line by default, which is what a
 // fixed-height host (the web island's 62px suggestion shape) needs. The desktop
-// island measures its content and grows the shape to fit it — so it opts into
+// island measures its content and grows the shape to fit it, so it opts into
 // `wrap`, and truncation MUST be gone there, or the auto-grow has nothing to grow
 // for and the feature is dead code.
 
@@ -31,7 +31,7 @@ describe("island pill wrapping", () => {
 		);
 		expect(grown).not.toContain("truncate");
 		expect(grown).toContain("break-words");
-		// Both lines still render — wrapping changes the layout, not the content.
+		// Both lines still render, wrapping changes the layout, not the content.
 		expect(grown).toContain("Block71");
 		expect(grown).toContain("agenda");
 	});

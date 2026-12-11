@@ -5,7 +5,7 @@ use crate::server::*;
 
 // ── App catalog browse + install-from-URL + hot-reload (#427, #428) ───────────
 
-/// `GET /api/apps/catalog` — browse installable apps from the remote registry.
+/// `GET /api/apps/catalog`: browse installable apps from the remote registry.
 ///
 /// TTL-cached in `ServerState::catalog_client`; falls back to a stale cache or
 /// an empty list when the registry is unreachable. Built-in apps are always
@@ -82,7 +82,7 @@ pub(in crate::server) fn is_merged_plugin_view(id: &str) -> bool {
 /// This is the store's DEFAULT view. A source picker is a reasonable control when
 /// the sources are rivals, but they are not: a listing lives on exactly one of them,
 /// so picking a source is really picking which subset of the store you are allowed
-/// to find — and the only way to answer "is X available?" was to try each row in
+/// to find, and the only way to answer "is X available?" was to try each row in
 /// turn. Under this id every source is browsed and the client groups the results
 /// under a heading per marketplace, so the picker narrows an already-complete list
 /// instead of being the thing that makes it complete.
@@ -96,7 +96,7 @@ pub(in crate::server) const PLUGIN_ALL_SOURCES_ID: &str = "all";
 ///
 /// Mirrors the desktop store's own `HIDDEN_PLUGIN_SOURCES`, for the same reasons:
 ///   - `ryu-marketplace` is the hosted COMMERCE backend, already folded into the
-///     merged first-party view — browsing it again would duplicate every paid
+///     merged first-party view, browsing it again would duplicate every paid
 ///     listing under a second heading;
 ///   - `github-topic` is the Community feed. It is unreviewed, it is fetched
 ///     separately via `?origin=community`, and it must never render without the
@@ -135,7 +135,7 @@ pub(in crate::server) fn is_all_plugin_view_source(id: &str) -> bool {
         return false;
     }
     // Both first-party ids address the SAME merged view. Only the canonical one is
-    // browsed, or every first-party listing would appear twice — once per heading.
+    // browsed, or every first-party listing would appear twice, once per heading.
     !is_merged_plugin_view(id) || id == PLUGIN_MERGED_VIEW_ID
 }
 
@@ -178,7 +178,7 @@ pub(in crate::server) async fn resolve_plugin_source_id(
         .unwrap_or_else(|| PLUGIN_MERGED_VIEW_ID.to_string())
 }
 
-/// A specific Plugin source by id, with the BYOK GitHub token injected — the
+/// A specific Plugin source by id, with the BYOK GitHub token injected, the
 /// per-request counterpart to [`active_plugin_source`].
 pub(in crate::server) async fn plugin_source_by_id(
     state: &ServerState,
@@ -218,8 +218,8 @@ pub(in crate::server) async fn with_github_token(
 /// Merged Ryu Marketplace plugin catalog: built-in manifests + marketplace items +
 /// legacy registry, deduped by id. Used by `list_apps_catalog` and the marketplace
 /// browse path.
-/// Catalog entries for every built-in APP — a compiled fixture that claims a UI
-/// DESTINATION ([`manifest_declares_destination`]) — derived from `BUILTIN_MANIFESTS`
+/// Catalog entries for every built-in APP, a compiled fixture that claims a UI
+/// DESTINATION ([`manifest_declares_destination`]), derived from `BUILTIN_MANIFESTS`
 /// once. They re-classify not pre-installed Core apps (Canvas/Whiteboard/Meetings/Clips/…)
 /// that the open git catalog lists as bare plugin cards with empty `kinds`: mapped
 /// through `plugin_manifest_to_entry` they carry the explicit `type:"app"` and the
@@ -231,7 +231,7 @@ pub(in crate::server) async fn with_github_token(
 /// companion-only while a non-companion app (Browser/Simulator/CRM/UGC, or a
 /// route-claiming app like Dashboards/Drafts/Mission Control) was correctly stamped
 /// `type:"app"` elsewhere, the app was still excluded from the group that outranks
-/// the remote sources — so the open catalog's bare plugin card won its id and the
+/// the remote sources, so the open catalog's bare plugin card won its id and the
 /// listing reappeared in the Plugins tab anyway.
 ///
 /// Internal system fixtures (firewall/routing/…) claim no destination and are still

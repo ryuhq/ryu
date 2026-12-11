@@ -1,0 +1,216 @@
+// Fragment of ryu-plan.ts, built by tools/build-ryu-plan.mjs; not a module on its own.
+/**
+ * Ryu plan mode, to-dos and permission prompts — a Pi extension for the
+ * flagship, managed "ryu" (Pi) agent.
+ *
+ * WHY THIS EXISTS
+ * ---------------
+ * Pi says it, in its own docs (`pi/docs/usage.md:309`):
+ *
+ *   "It intentionally does not include built-in MCP, sub-agents, permission
+ *    popups, plan mode, to-dos, or background bash."
+ *
+ * Every other ACP agent Ryu drives (Claude Code, Codex) has all of them, so the
+ * DEFAULT agent was the only one that could not plan before editing, could not
+ * show a checklist, and could not ask before running something destructive. MCP
+ * is already closed by `ryu-mcp.ts`; this file closes three more.
+ *
+ * WHY THREE CAPABILITIES IN ONE FILE
+ * ----------------------------------
+ * Plan mode and the permission gate are both `tool_call` hooks, and Pi's
+ * `emitToolCall` iterates extensions in LOAD ORDER and RETURNS ON THE FIRST
+ * `block: true`. Load order depends on whether Core's managed `settings.json`
+ * array or Pi's `<agentDir>/extensions/` auto-discovery wins, which is not
+ * pinned anywhere and which `ship_pi_extension` (append-only) cannot control.
+ * Two `tool_call` hooks in two files would therefore have an unresolvable
+ * ordering; ONE hook in ONE file makes the ordering explicit and readable:
+ *
+ *     plan-mode denial  ->  hard deny  ->  policy confirm
+ *
+ * To-dos ride along because `TodoWrite` is the tool plan mode tells the model to
+ * use, and splitting it out would buy nothing.
+ *
+ * NEVER REGISTER A SLASH COMMAND HERE. THIS IS NOT A STYLE NOTE.
+ * -------------------------------------------------------------
+ * `pi.registerCommand("plan", …)` DEADLOCKS the chat when reached over ACP.
+ * Pi's `AgentSession.prompt` short-circuits on a registered extension command
+ * BEFORE `_runAgentPrompt`, so no `agent_start` and no `agent_end` are ever
+ * emitted; rpc mode still replies `success(id, "prompt")`, so pi-acp's
+ * `proc.prompt()` RESOLVES, its `.catch` never fires, and the `pendingTurn` it
+ * stored in `startTurn` is never settled. The ACP `session/prompt` request never
+ * returns and the chat spins until Core's turn timeout.
+ *
+ * Not registering is also what makes the design below work: Pi's
+ * `_tryExecuteExtensionCommand` only matches REGISTERED names, so an
+ * unregistered `/plan` falls through as ordinary text and reaches the `input`
+ * hook. Register it and you break plan mode and hang the turn in one edit.
+ *
+ * PLAN-MODE ENTRY: AN IN-BAND SENTINEL, STRIPPED BY THE `input` HOOK
+ * -----------------------------------------------------------------
+ * Every other candidate channel is dead or wrong:
+ *   - `registerFlag("plan")` — pi-acp's argv is hardcoded to
+ *     `["--mode","rpc","--no-themes"]`, so `getFlag` returns the default forever.
+ *   - a Core-injected env var — env is fixed per pi-acp PROCESS and the spawn
+ *     string is part of Core's instance-pool key, so toggling it forks a fresh
+ *     Pi and DISCARDS the conversation's context.
+ *   - a sibling JSON file (the `ryu-lsp.json` channel) — read in the extension
+ *     FACTORY, i.e. once per conversation, not once per turn.
+ *   - an HTTP poll against Core — Core keeps no per-turn mode keyed by
+ *     conversation, and it would add a round trip to first token.
+ *   - `registerCommand` — hangs the turn, see above.
+ *
+ * The `input` event fires on every prompt with `source: "rpc"` under Ryu, and an
+ * `{ action: "transform", text }` result reaches the model verbatim. Both halves
+ * were verified on a live Pi turn driven through pi-acp. Worst case if it ever
+ * stops firing: the literal token `/plan` leaks into the model's context —
+ * visible, harmless, and self-diagnosing.
+ *
+ * MATCHING RULE (a bare regex-anywhere would false-positive on a pasted diff):
+ * the sentinel must be the FIRST LINE OF THE WHOLE TEXT, or the first line of
+ * SOME `\n\n`-separated BLOCK, searched from the end. Turn 1 carries
+ * `<system preamble>\n\n<short-term context>\n\n<user message>`, so the user's
+ * `/plan` heads a block; turn 2+ carries the raw message, so it is the first
+ * line overall. Both cases, one rule. (Testing only the FINAL block is not
+ * enough: a first message with a blank line of its own pushes the sentinel's
+ * block into the middle — see `findSentinel`.)
+ *
+ * WHO TYPES THE SENTINEL: NOT THE USER, USUALLY
+ * ---------------------------------------------
+ * It began as something the user types, and typing it still works, but the
+ * shipped affordance is the composer's "Plan mode" pill. That pill is a
+ * CORE-SYNTHESIZED ACP session-config option (`acp::PLAN_MODE_CONFIG_ID`,
+ * `"ryu.plan"`) which no agent has ever heard of, so it cannot be applied over
+ * the wire; `apply_plan_mode_sentinel` in `sidecar/adapters/mod.rs` materializes
+ * the chosen value into this token instead, and the token's exact spelling lives
+ * in `pi_config::plan_mode_sentinel` with a test pinning it against the grammar
+ * below. Change the grammar here and that test is what tells you.
+ *
+ * The composer PERSISTS an option's value per agent, so once the pill is on,
+ * every later turn carries the token — which used to mean an approved
+ * `ExitPlanMode` was undone one turn later, when the re-sent token re-entered
+ * plan mode. That is closed by the CONFIG-WRITEBACK CHANNEL: an approved
+ * `ExitPlanMode` returns `details.ryuConfig = { "ryu.plan": "off" }`, Core's
+ * agent-neutral `pi_config_updates` reads that marker off the tool result and
+ * streams it as a `data-ryu-acp-config` part, and the composer adopts AND
+ * persists the value — so the NEXT turn sends `off` and no token is emitted.
+ * The marker is generic (`details.*`, like `ryuWidget` / `ryuSteps`): Core keys
+ * on the marker alone, never on this tool's name or on Pi, so any extension can
+ * ask the client to update a session config value.
+ *
+ * Only the `on` token is ever emitted (see `apply_plan_mode_sentinel`), so the
+ * pill still cannot force plan mode OFF mid-conversation; switching it off stops
+ * future turns from re-entering, and `/plan off` is what leaves a plan mode
+ * already in progress.
+ *
+ * THE PLAN INSTRUCTIONS RIDE THE TRANSFORM, NOT `before_agent_start`
+ * -----------------------------------------------------------------
+ * `before_agent_start`'s `{ systemPrompt }` replacement is NOT verified to reach
+ * the provider under rpc mode, and no Ryu extension has ever exercised that
+ * event. A silent no-op there would leave plan mode looking wired while the
+ * model was never told to plan — it would simply fail at editing. The `input`
+ * transform is verified end to end, so the instructions ship inside it.
+ *
+ * THE RENDERING TRICK — WHY THERE IS ZERO DESKTOP CHANGE
+ * -----------------------------------------------------
+ * pi-acp puts Pi's registered tool NAME straight into the ACP `title`, and
+ * Core's `acp_tool_ui_name` short-circuits on an exact match against its
+ * `KNOWN_TOOLS` list. So a Pi tool literally named `TodoWrite` / `PlanWrite` /
+ * `ExitPlanMode` arrives at the desktop as `tool-TodoWrite` / … with
+ * `dynamic: false` and lands on the existing rich renderers. `rawInput` is the
+ * tool's arguments verbatim, which is exactly where the desktop's `TodoTool`
+ * reads `input.todos` and `PlanTool` reads `input.plan`. Renaming any of these
+ * three tools silently downgrades it to a generic tool row.
+ *
+ * PERMISSION UI CONTRACT (get this wrong and the prompt reads as nonsense)
+ * -----------------------------------------------------------------------
+ *   - `ctx.ui.confirm(title, message)` — Ryu's `PermissionPrompt` renders ONLY
+ *     `title`, inside the fixed template "allow the agent to {title}?". So
+ *     `title` must be a lowercase imperative verb phrase carrying the operand,
+ *     no trailing "?", and short. `message` is DISCARDED — we pass "".
+ *   - Never `ui.select`: pi-acp maps EVERY option to `kind: "allow_once"` and
+ *     the desktop colours on `kind` alone, so a 4-way select renders as four
+ *     green ticks with no visible decline.
+ *   - Never `ui.input` / `ui.editor`: pi-acp emits a literal chat line saying
+ *     the request is unsupported and auto-cancels it.
+ *   - Fails closed by construction: any ACP transport failure lands in pi-acp's
+ *     `requestExtensionPermission` catch, which answers `{ cancelled: true }`,
+ *     so `confirm` resolves `false` and we block.
+ *
+ * AGENT TOOL SCOPE: ONE MORE REASON THE GATE LIVES HERE
+ * -----------------------------------------------------
+ * The managed Pi also runs built-in agents other than the flagship (Jay Jr.),
+ * and an agent's MCP allowlist only governs the tools Core brokers through
+ * `ryu-mcp.ts`. Pi's own `bash`/`read`/`write`/`edit`, and tools from plugin
+ * extensions (`Task`, `bash_background`, …), never pass through Core. So when a
+ * built-in other than the flagship declares a finite allowlist, or a turn runs
+ * for a public-agent visitor (`acp::confines_managed_pi_tools`), Core sets
+ * `RYU_PI_ACTIVE_TOOLS` on the spawn (`acp::PI_ACTIVE_TOOLS_ENV`) to the
+ * comma-separated Pi tools it may run,
+ * and this file narrows the active tool set to it at session start and refuses
+ * every other `tool_call` FIRST, before plan mode or any policy. The refusal is
+ * the enforcement (it also covers tools registered or activated later, and calls
+ * made through `ctx.executeTool`); the narrowing only keeps the model from being
+ * offered tools it cannot use. An env var is the right channel here, unlike for
+ * plan mode below: the scope is fixed for the agent, so a change SHOULD start a
+ * fresh Pi. A present-but-empty value refuses everything; only an absent
+ * variable means unscoped.
+ *
+ * SUBAGENT CHILDREN ARE NOT GATED TO DEATH
+ * ----------------------------------------
+ * A subagent spawned by `ryu-subagent.ts` runs `pi --mode json -p`, where
+ * `hasUI` is false and there is nobody to answer a prompt. A fail-closed
+ * `if (!hasUI) block` would block EVERY tool in EVERY subagent. So the CONFIRM
+ * branch no-ops in a child (`RYU_PI_SUBAGENT === "1"`); hard denials still
+ * apply, and children are scoped with `--tools` instead.
+ *
+ * WHAT THIS DOES NOT COVER
+ * ------------------------
+ *   - `bash` is deliberately NOT plan-denied (the model needs it to investigate
+ *     before it can plan), so during plan mode `bash` still runs — governed by
+ *     the hard denylist and the gateway exec scan below, but not withheld.
+ *     That is a known, accepted hole.
+ *   - The gateway exec scan FAILS CLOSED for shell commands: when Core cannot
+ *     be reached, times out, answers non-2xx, or returns an unknown verdict,
+ *     the command is blocked. The local lists are only a floor under the
+ *     shared deletion classifier (they miss `unlink` and a plain `rm`), so
+ *     they must never stand in for a missing verdict.
+ *   - The permission gate ALLOWS a confirm-worthy call when there is no UI to
+ *     ask (an unattended turn), having applied the hard denies and the scan
+ *     first. Blocking instead would strand every headless turn. Combined with
+ *     the stderr note above, that means an unattended turn can run a
+ *     confirm-worthy command with neither a prompt nor a local record — the
+ *     gateway's own audit row for the scan is what remains.
+ *   - Plan state is persisted best-effort via `appendEntry`. Rehydration after
+ *     an idle-TTL pool respawn is UNVERIFIED; if it misses, plan mode falls off
+ *     and the user retypes `/plan`. That is an accepted degradation, logged.
+ *   - Any policy file added here later would be read in the FACTORY, i.e. once
+ *     per conversation, so a settings change would only take effect on the NEXT
+ *     chat. Do not add one without saying that in whatever UI exposes it.
+ *
+ * THE REASON CHANNEL IS STDERR — AND UNDER ACP NOBODY READS IT
+ * ------------------------------------------------------------
+ * Over ACP the managed Pi is frequently headless, where `ctx.ui.notify` is a
+ * no-op, so stderr is what is left. Where it goes, precisely: pi-acp spawns Pi
+ * with `stdio: "pipe"` and its ONLY handler for that stream is
+ * `child.stderr.on("data", () => {})` — a no-op sink, never forwarded to its own
+ * stderr and never put on the ACP wire. Core's `acp_subprocess` WARN log
+ * therefore carries PI-ACP's stderr, not Pi's, and every `LOG_PREFIX` line below
+ * is visible only when Pi is run standalone.
+ *
+ * That matters more here than in a debug-only extension, because these lines
+ * include the guard's decisions ("hard-denied …", "user declined …", "guard
+ * failed …"). TREAT THEM AS A DEBUGGING AID, NOT AS AN AUDIT TRAIL: the only
+ * decision that leaves this process at all is the exec scan, which reaches Core
+ * and the gateway on the `scanExecCommand` round trip below. Every other verdict
+ * here is known only to the model that was refused.
+ */
+
+import { StringEnum } from "@earendil-works/pi-ai";
+import type {
+	ExtensionAPI,
+	ExtensionContext,
+	ToolCallEvent,
+} from "@earendil-works/pi-coding-agent";
+import { Type } from "typebox";
+import { Check } from "typebox/value";
+

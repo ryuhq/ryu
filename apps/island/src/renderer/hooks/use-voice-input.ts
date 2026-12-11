@@ -3,7 +3,7 @@
 // Listens for the global shortcut (forwarded by the main process on
 // `voice:toggle`): the first press starts recording, the second stops it. While
 // recording it drives a live scrolling waveform off an AnalyserNode and, on stop,
-// encodes 16 kHz mono PCM WAV — the format whisper-server decodes — ships the
+// encodes 16 kHz mono PCM WAV (the format whisper-server decodes) ships the
 // bytes to the main process (which posts them to Core's transcribe endpoint with
 // the configured engine), and drops the transcript into the island chat.
 //
@@ -21,7 +21,7 @@ const BAR_COUNT = 24;
 const TARGET_SAMPLE_RATE = 16_000;
 /** Visual gain so normal speech rises to a readable height without clipping. */
 const LEVEL_GAIN = 5;
-/** How often (ms) a new amplitude sample is pushed — sets the scroll speed. */
+/** How often (ms) a new amplitude sample is pushed, sets the scroll speed. */
 const SAMPLE_INTERVAL_MS = 50;
 
 const SILENT_LEVELS = Array.from({ length: BAR_COUNT }, () => 0);
@@ -38,7 +38,7 @@ const ENGINE_SIDECARS = new Map(
 /** How long a transient error message stays on the pill before collapsing. */
 const ERROR_DISPLAY_MS = 4000;
 
-/** RMS loudness (0..1) of one time-domain frame — a single point on the timeline. */
+/** RMS loudness (0..1) of one time-domain frame, a single point on the timeline. */
 function computeAmplitude(data: Uint8Array): number {
 	let sumSquares = 0;
 	for (let i = 0; i < data.length; i++) {
@@ -116,7 +116,7 @@ interface UseVoiceInput {
 	/** True while capturing audio. */
 	recording: boolean;
 	/**
-	 * Start capture if idle, stop + transcribe if recording — the same toggle the
+	 * Start capture if idle, stop + transcribe if recording, the same toggle the
 	 * push-to-talk shortcut fires. Exposed so the mic action island can drive voice
 	 * mode by tap as well as by hotkey.
 	 */
@@ -377,7 +377,7 @@ export function useVoiceInput(): UseVoiceInput {
 			});
 	}, [teardown, clearError, flashError]);
 
-	// Start when idle, stop when recording — shared by the hotkey and the mic
+	// Start when idle, stop when recording, shared by the hotkey and the mic
 	// action island so both drive the exact same capture path.
 	const toggle = useCallback((): void => {
 		if (recordingRef.current || startingRef.current) {
@@ -388,7 +388,7 @@ export function useVoiceInput(): UseVoiceInput {
 	}, [startRecording, stopRecording]);
 
 	// Wire the three activation signals from the main process:
-	//  - toggle: the shortcut press toggles capture (toggle mode — same key starts
+	//  - toggle: the shortcut press toggles capture (toggle mode, same key starts
 	//    then stops).
 	//  - start/stop: push-to-talk key-down / key-release (hold-to-talk mode), where
 	//    the release is seen through the main process's global key hook.

@@ -152,7 +152,7 @@ export function initTokens(variantId: string): CustomTokens {
 	}
 	// Keep the preset's raw CSS colour strings (e.g. `oklch(1 0 0 / 10%)` for a
 	// dark border). These are what get re-applied live and saved, so they MUST
-	// stay lossless — converting to 6-digit hex here dropped the alpha channel
+	// stay lossless, converting to 6-digit hex here dropped the alpha channel
 	// and collapsed translucent borders/inputs to solid #ffffff (white outlines
 	// + blown-out muted surfaces in dark mode). Hex is a display-only concern,
 	// handled in the colour fields via `colorToHex`.

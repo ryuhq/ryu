@@ -89,7 +89,7 @@ pub async fn poll_media_job(
             // poll's own output is the provider payload `to_response()` flattens,
             // so `usage.compute_seconds` lives there when it is reported at all.
             // A job with no output resolves to `Null`, which simply misses the
-            // lookup and falls back — the same as any provider that reports none.
+            // lookup and falls back, the same as any provider that reports none.
             let poll_payload = poll.output.clone().unwrap_or(serde_json::Value::Null);
             let (cost, estimated) = state
                 .config
@@ -109,7 +109,7 @@ pub async fn poll_media_job(
                     .debit_amount_for_provider(Some(job.provider.as_str()), cost),
                 job.org_limit_subject.as_ref(),
             );
-            // Outside the `cost > 0` guard — see the sync media path above.
+            // Outside the `cost > 0` guard; see the sync media path above.
             if estimated {
                 warn!(
                     cost,

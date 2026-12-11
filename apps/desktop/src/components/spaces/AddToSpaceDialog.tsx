@@ -1,6 +1,6 @@
 // apps/desktop/src/components/spaces/AddToSpaceDialog.tsx
 //
-// "Add to <space>" — the dialog behind the sidebar row's hover "+" and the create
+// "Add to <space>": the dialog behind the sidebar row's hover "+" and the create
 // menu's "Upload files" row. One surface for the three ways something enters a
 // Space: upload a file, start a page, start a database.
 //
@@ -8,7 +8,7 @@
 //
 // `POST /api/spaces/:id/files` stores the bytes AND runs extraction, then reports
 // what extraction managed in `index`. A 200 therefore means "stored", not
-// "searchable" — a scanned PDF on a node with no OCR reader comes back `skipped`,
+// "searchable", a scanned PDF on a node with no OCR reader comes back `skipped`,
 // and a user told "Uploaded ✓" would go on to search for text that was never
 // indexed. Every finished row prints the extraction outcome for that reason.
 //
@@ -56,7 +56,7 @@ export function AddToSpaceDialog({
 }: {
 	onClose: () => void;
 	open: boolean;
-	/** The Space to add to. `null` opens the dialog with a picker instead — the
+	/** The Space to add to. `null` opens the dialog with a picker instead, the
 	 *  create-menu entry point, which has no row to infer a target from. */
 	spaceId: string | null;
 }) {
@@ -204,7 +204,7 @@ export function AddToSpaceDialog({
 				</div>
 				<DialogFooter>
 					<Button onClick={onClose} type="button" variant="ghost">
-						{/* Closing mid-upload does not cancel it — the transfer is owned by
+						{/* Closing mid-upload does not cancel it, the transfer is owned by
 						    the promise chain, not by this dialog's mount. Say so rather than
 						    implying a cancel this button does not perform. */}
 						{uploading ? "Close (uploads continue)" : "Done"}

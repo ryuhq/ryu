@@ -10,7 +10,7 @@ use crate::sidecar::download_manager::VersionStore;
 
 /// macOS leg: adopt an existing pair, else `brew install tailscale`.
 ///
-/// Modelled on `providers/apfel/installer.rs` for the same reason it exists there —
+/// Modelled on `providers/apfel/installer.rs` for the same reason it exists there,
 /// the artifact is distributed through Homebrew, not as a downloadable archive (see
 /// the module doc). Brew's `tailscale` formula ships BOTH `tailscale` and
 /// `tailscaled`; the GUI `Tailscale-<ver>-macos.zip` ships neither in a form we can
@@ -20,7 +20,7 @@ use crate::sidecar::download_manager::VersionStore;
 /// load-bearing rather than laziness: `registry::SENTINEL_VERSIONS` contains
 /// `"brew"`, and `is_comparable_version` uses that list to suppress update
 /// comparisons. `github::fetch_latest_version` returns `tag_name` VERBATIM
-/// (`"v1.104.4"`, with the `v`), while `tailscale version` prints `1.104.4` — so the
+/// (`"v1.104.4"`, with the `v`), while `tailscale version` prints `1.104.4`, so the
 /// moment someone "improves" this to record the real version, the two differ
 /// forever and the entry shows a permanent "Update available" with a button that
 /// cannot possibly clear it.
@@ -31,7 +31,7 @@ pub async fn ensure_installed_via_brew() -> Result<String> {
 
     const SENTINEL: &str = "brew";
 
-    // Adopt first — the user may already have the client, and re-brewing it would
+    // Adopt first: the user may already have the client, and re-brewing it would
     // be a pointless (and slow) mutation of a machine we do not own.
     if super::super::resolve_mesh_pair().is_ok() {
         tracing::info!("tailscale: an existing client pair is already resolvable — adopting");
@@ -69,7 +69,7 @@ pub async fn ensure_installed_via_brew() -> Result<String> {
         anyhow::bail!("`brew install tailscale` failed with {status}");
     }
 
-    // NEVER `brew services start tailscale` — see the module doc. Ryu spawns its
+    // NEVER `brew services start tailscale`, see the module doc. Ryu spawns its
     // own userspace daemon against its own socket; brew's service block requires
     // root and binds the default one.
     if super::super::resolve_mesh_pair().is_err() {

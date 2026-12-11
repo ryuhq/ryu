@@ -79,7 +79,9 @@ function MarkerContent({
 	return (
 		<span
 			className={cn(
-				"wrap-break-word min-w-0 group-data-[variant=separator]/marker:flex-none group-data-[variant=separator]/marker:text-center *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+				// flex-initial, not flex-none: a separator's text keeps its natural
+				// width when it fits, and wraps instead of running off a narrow pane.
+				"wrap-break-word min-w-0 group-data-[variant=separator]/marker:flex-initial group-data-[variant=separator]/marker:text-center *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
 				spacing === "compact" && "gap-1",
 				className
 			)}

@@ -113,7 +113,7 @@ export function buildPluginHostMediaWorkflowServices({
 	// Workflow authoring/run verbs reach the owner-token `/workflows` APIs, whose
 	// saved nodes call any tool as the owner; only reviewed authors keep them.
 	return gateWorkflowAuthoring(companion.pluginId, {
-		// Media services — host-direct governed fetches (same pattern as
+		// Media services: host-direct governed fetches (same pattern as
 		// listAgents: the host holds the node token and calls the Gateway-governed
 		// Core media endpoints). Every result is normalized to a `data:` URL so the
 		// CSP-locked frame (img/media-src data: blob: only) can render it.
@@ -249,7 +249,7 @@ export function buildPluginHostMediaWorkflowServices({
 				results,
 			};
 		},
-		// Fine-tune runs — the legacy `finetune.*` host-API verbs. Core no longer
+		// Fine-tune runs: the legacy `finetune.*` host-API verbs. Core no longer
 		// bridges them: each is the same request onto the companion's OWN sidecar
 		// through the generic ext-proxy (the host derives the plugin id), and the
 		// progress stream reads that sidecar's SSE route the same way.
@@ -265,7 +265,7 @@ export function buildPluginHostMediaWorkflowServices({
 				finetuneStreamPath(input.id),
 				{ onFrame: emit, signal }
 			),
-		// Website monitors — the @ryu/monitors companion drives Core's
+		// Website monitors: the @ryu/monitors companion drives Core's
 		// `/api/monitors/*` orchestration. Called DIRECTLY (the media pattern), not
 		// via the PluginHookBridge: `/api/monitors/*` already exists and is gated on
 		// the same @ryu/monitors enabled bit, so no Core bridge verb is needed.
@@ -281,7 +281,7 @@ export function buildPluginHostMediaWorkflowServices({
 			listSnapshots(toTarget(node), id, limit),
 		monitorsAlerts: ({ id, limit }) =>
 			listMonitorAlerts(toTarget(node), id, limit),
-		// Workflows — the @ryu/workflows companion drives Core's DAG workflow
+		// Workflows: the @ryu/workflows companion drives Core's DAG workflow
 		// engine + templates + node-config catalogs + ghost record→replay. Host-
 		// direct (the monitors pattern): the host holds the node token and calls
 		// the existing `/workflows*` + `/api/workflows/catalog*` + `/api/recipes/*`
@@ -307,7 +307,7 @@ export function buildPluginHostMediaWorkflowServices({
 			installWorkflowTemplate(toTarget(node), templateId),
 		// The inbound webhook URL is the SERVER-RESOLVED public URL from the
 		// registry (`/api/webhooks`), never a fabricated `node.url` (that is
-		// localhost — the anti-goal). Core resolves it via the ingress origin
+		// localhost, the anti-goal). Core resolves it via the ingress origin
 		// (tunnel backends) OR the relay inbound endpoint (managed RyuRelay), so a
 		// per-workflow webhook is reachable on a laptop once the relay registers.
 		// Empty until a reachable URL exists, rendered as an honest "no URL yet".
@@ -326,7 +326,7 @@ export function buildPluginHostMediaWorkflowServices({
 		workflowsRunGet: ({ runId }) => getWorkflowRun(toTarget(node), runId),
 		workflowsResume: ({ runId, payload }) =>
 			resumeWorkflow(toTarget(node), runId, payload),
-		// node-config catalog pickers (workflows:catalogs) — read-only projections
+		// node-config catalog pickers (workflows:catalogs), read-only projections
 		workflowsAgents: () =>
 			fetchAgents(toTarget(node)).then(workflowAgentsRecordsSchema.parse),
 		workflowsApps: () =>
@@ -406,7 +406,7 @@ export function buildPluginHostMediaWorkflowServices({
 				ghostRecordStop: () => stopRecording(toTarget(node)),
 			}
 		),
-		// Inbound webhook registry + protected secret management — the
+		// Inbound webhook registry + protected secret management, the
 		// @ryu/webhooks companion uses explicit secret reads/writes while the host
 		// keeps the node token out of the sandboxed frame (webhooks:crud).
 		// All four go through Core's app host bridge. The registry reads are the

@@ -4,15 +4,15 @@
 
 /// Path prefixes excluded for **every** verb. Non-negotiable.
 pub(super) const DENIED_PREFIXES: &[&str] = &[
-    // Auth / session — an agent must never drive login/logout/device flow.
+    // Auth / session: an agent must never drive login/logout/device flow.
     "/api/auth/",
-    // Credential vault — never expose stored secrets or their lifecycle.
+    // Credential vault: never expose stored secrets or their lifecycle.
     "/api/identity/",
     "/api/identities",
     "/api/vault",
-    // Capability broker — cross-app privilege escalation surface.
+    // Capability broker: cross-app privilege escalation surface.
     "/api/host/",
-    // Mesh/node control — loopback self-API must not mint or expose peer
+    // Mesh/node control: loopback self-API must not mint or expose peer
     // credentials on behalf of the calling agent.
     "/api/mesh/",
     // Device pairing: a ticket, a code or an approval ends in a lasting device
@@ -23,7 +23,7 @@ pub(super) const DENIED_PREFIXES: &[&str] = &[
     // providers. Like the Gateway's `egress` settings, the network path is the
     // person's choice in Settings.
     "/api/local-egress/",
-    // The unified tool routes themselves — recursion (search/describe/exec).
+    // The unified tool routes themselves, recursion (search/describe/exec).
     "/api/tools/",
     // Rule discovery accepts a filesystem root. It remains available to the
     // authenticated desktop route, but must not become an agent-controlled
@@ -35,6 +35,15 @@ pub(super) const DENIED_PREFIXES: &[&str] = &[
     // person picks the folder. As a CoreApi tool, one approval given for a chat
     // would cover every later import in that chat, whatever folder it names.
     "/api/import/",
+    // Desktop traffic routing ("Route traffic through this computer"). The
+    // desktop route makes this computer the network exit of every server its
+    // body names and sends the node token it is given to that address. The
+    // node routes detach the routing computer and switch a model provider's
+    // route on or off, so they choose which computer carries the node's
+    // provider traffic. They stay actions of the desktop settings, where a
+    // person picks the computer. As CoreApi tools, one approval card would be
+    // all that stands between an agent and each of them.
+    "/api/local-egress/",
 ];
 
 /// Path prefixes whose **reads** (GET) are excluded. A read shows the person
@@ -48,10 +57,10 @@ pub(super) const DENIED_READ_PREFIXES: &[&str] = &["/api/git/", "/api/workspace/
 
 /// Exact paths excluded for every verb.
 pub(super) const DENIED_EXACT: &[&str] = &[
-    // The spec route — an agent enumerating the spec to self-expand is pointless
+    // The spec route: an agent enumerating the spec to self-expand is pointless
     // recursion and leaks the full surface in one call.
     "/api/openapi.json",
-    // The generic MCP tool-invoke route — recursion into tool dispatch.
+    // The generic MCP tool-invoke route, recursion into tool dispatch.
     "/api/mcp/tools/call",
     // Live Gateway traffic is an SSE feed; a request/response loopback would
     // hang until the timeout.
@@ -170,6 +179,16 @@ pub(super) const DENIED_PLUGIN_CREDENTIAL_SEGMENTS: &[&str] = &["auth", "secrets
 pub(super) const DENIED_AGENT_LOGIN_SEGMENTS: &[&str] =
     &["accounts", "native-accounts", "authenticate"];
 
+/// Segments after `/api/agents/<id>/` excluded for **every** verb: the agent's
+/// ACP launch settings. A write sets the program Ryu starts for the agent
+/// (`command`, `args`, `env`) and the mode and config options its turns begin
+/// with, so a call approved once "for this chat" could later point the launch
+/// at any program, which then runs as the user, or save a default that skips
+/// permission prompts. The read shows no approval card and returns the launch
+/// environment whole, which can hold credentials. Both stay with the desktop
+/// and the CLI, which call the route with the person's own credential.
+pub(super) const DENIED_AGENT_LAUNCH_SEGMENTS: &[&str] = &["acp-settings"];
+
 /// Whether `(path, method)` is a write that connects, re-keys or removes one of
 /// the user's accounts or credentials. GET is never a credential write. Works on
 /// route templates and on resolved paths alike.
@@ -273,6 +292,18 @@ pub fn is_denied(path: &str, method: &str) -> bool {
             return true;
         }
     }
+    // An agent's ACP launch settings (`/api/agents/{id}/acp-settings`): no
+    // verb, so no approval can open them (see `DENIED_AGENT_LAUNCH_SEGMENTS`).
+    // A matching segment anywhere after the id counts, as for `composio`.
+    if let Some(rest) = path.strip_prefix("/api/agents/") {
+        if rest
+            .split('/')
+            .skip(1)
+            .any(|segment| DENIED_AGENT_LAUNCH_SEGMENTS.contains(&segment))
+        {
+            return true;
+        }
+    }
     if DENIED_AGENT_ACCESS_WRITES.contains(&path)
         && ["post", "put", "patch"]
             .iter()
@@ -298,6 +329,17 @@ pub fn is_denied(path: &str, method: &str) -> bool {
     // a stored secret.
     if path == CREDENTIAL_TOOLS_ALLOWED_PREFERENCE_PATH && !method.eq_ignore_ascii_case("get") {
         return true;
+    }
+    // The webhook of an agent routine (`/heartbeat/jobs/{id}/webhook` and the
+    // routes below it). Turning one on or rotating it answers with the signing
+    // secret, and a secret must never reach a model. The address also starts
+    // runs from outside the node, so opening, closing and testing it stay with
+    // a person in the routine editor. Every verb, and a `webhook` segment
+    // anywhere after the id counts.
+    if let Some(rest) = path.strip_prefix("/heartbeat/jobs/") {
+        if rest.split('/').skip(1).any(|segment| segment == "webhook") {
+            return true;
+        }
     }
     // Approvals: reads OK, mutations forbidden (self-approval bypass).
     if path.starts_with("/api/approvals/") && !method.eq_ignore_ascii_case("get") {

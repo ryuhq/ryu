@@ -68,13 +68,13 @@ impl ApprovalRequest {
     /// (the `chat.startTurn` kernel capability).
     ///
     /// The summary carries the app id and the message itself, truncated. Both are
-    /// load-bearing: "an app wants to send a message" is not a decidable prompt —
+    /// load-bearing: "an app wants to send a message" is not a decidable prompt,
     /// which app, and saying what, is the entire basis for approving or refusing.
     pub fn for_app_send(plugin_id: &str, text: &str, action: PendingAction) -> Self {
         /// How much of the message the inbox row shows. Long enough to recognise
         /// what is being sent, short enough not to turn the row into a transcript.
         const SUMMARY_CHARS: usize = 200;
-        // Truncate on a CHAR boundary — `text` is arbitrary user input, and slicing
+        // Truncate on a CHAR boundary, `text` is arbitrary user input, and slicing
         // a multi-byte grapheme by byte index panics.
         let preview: String = if text.chars().count() > SUMMARY_CHARS {
             let head: String = text.chars().take(SUMMARY_CHARS).collect();
@@ -186,10 +186,10 @@ impl ApprovalRequest {
 
     /// Build a request for a skill the continual-learning loop synthesized. The
     /// full validated `skill_md` rides in the action so approve materializes it
-    /// and reject discards it — the library is untouched until the user says yes.
+    /// and reject discards it, the library is untouched until the user says yes.
     /// The `auto` tag mirrors Hermes' `[auto]` origin marker (proposed by the
-    /// learning loop rather than installed by hand); every synthesis — including
-    /// a user-requested `force` synth — now flows through this gate, and the
+    /// learning loop rather than installed by hand); every synthesis, including
+    /// a user-requested `force` synth, now flows through this gate, and the
     /// `skill_md` front-matter carries the precise provenance (source
     /// conversation/agent, requester, `origin: user-requested|auto`).
     pub fn for_skill_synthesis(
@@ -295,7 +295,7 @@ impl ApprovalRequest {
     }
 
     /// Build a terminal "attempts exhausted" review item for a run the self-healing
-    /// loop gave up on. Same kind as [`Self::for_heal_fix`] but with **no action** —
+    /// loop gave up on. Same kind as [`Self::for_heal_fix`] but with **no action**,
     /// it's a notice for manual review, never an auto-re-run.
     pub fn for_heal_exhausted(conversation_id: &str, note: &str) -> Self {
         Self::heal_exhausted(

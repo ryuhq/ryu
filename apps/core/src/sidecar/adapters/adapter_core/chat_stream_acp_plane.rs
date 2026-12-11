@@ -47,7 +47,7 @@ pub(super) async fn dispatch_acp_plane<F>(
     // 503s, but the managed Pi swallows the error and streams its
     // context/skills banner as a fake reply. Short-circuit BEFORE spawning
     // Pi with an actionable error so the user is told what to do rather than
-    // shown input-independent garbage. Conservative — fails open on any
+    // shown input-independent garbage. Conservative, fails open on any
     // servable configuration (see `ryu_default_unservable`).
     let bridge_agent_id = effective_agent_id
         .clone()
@@ -172,7 +172,7 @@ pub(super) async fn dispatch_acp_plane<F>(
     // the ACP transport id form when no agent id is set.
     // Make the per-agent skill allowlist real on the ACP plane. ACP
     // subprocesses make their own provider calls, so Core cannot inject a
-    // separate system message the way the openai-compat path does — instead
+    // separate system message the way the openai-compat path does, instead
     // we fold the resolved skill block into the prompt preamble via
     // `long_term_system` (consumed by `build_acp_prompt`). Empty allowlist =
     // all enabled skills, matching the openai-compat path.
@@ -212,7 +212,7 @@ pub(super) async fn dispatch_acp_plane<F>(
     // system message to add.
     //
     // Applied AFTER the skills merge, which puts it BEFORE the skills block in
-    // the text — `merge_system_prompt` prepends its second argument. That order
+    // the text, `merge_system_prompt` prepends its second argument. That order
     // is deliberate: a skill's own formatting instructions are task-specific and
     // must win over the style's general shape when the two disagree. The result
     // reads base instructions (unless the style replaced them) → style body →
@@ -222,9 +222,9 @@ pub(super) async fn dispatch_acp_plane<F>(
     // Finish the breakdown for this plane. Everything Core hands the
     // agent is now known: the preamble layers above, the replayed window,
     // the current turn's attachments, and the tools offered to the bridge.
-    // What Core CANNOT see — the agent's own base prompt, its tool-result
+    // What Core CANNOT see, the agent's own base prompt, its tool-result
     // accumulation, and skill bodies it loads mid-turn under progressive
-    // disclosure — is why this is labelled an estimate and reconciled
+    // disclosure, is why this is labelled an estimate and reconciled
     // against the reported prompt tokens in the panel.
     breakdown.add_text("instructions", "Output style", style_prefix.as_deref());
     breakdown.add_detailed(

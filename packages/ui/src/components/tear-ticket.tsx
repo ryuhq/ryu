@@ -238,7 +238,7 @@ export function TearTicket({
 					style={labelStyle}
 				>
 					<Ticket aria-hidden="true" className="size-4" />
-					<span className="type-tiny font-mono uppercase tracking-widest">
+					<span className="type-caption font-mono uppercase tracking-widest">
 						{stubLabel}
 					</span>
 				</div>

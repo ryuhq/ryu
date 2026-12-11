@@ -2,8 +2,8 @@
 
 import { useProviderQueryScope } from "@/src/hooks/provider-query-scope.ts";
 
-// Builds the universal picker's body data (Ryu — with its providers nested
-// under it — plus external agents) and hands `useComposerAgentControls` a
+// Builds the universal picker's body data (Ryu, with its providers nested
+// under it, plus external agents) and hands `useComposerAgentControls` a
 // `renderBody` it can pass to `ComposerSettingsMenu`. This hook owns the extra
 // data the legacy sibling-section picker never needed:
 //   - Pi provider catalog + active config (`usePiConfig`) → the Providers section,
@@ -130,13 +130,13 @@ export function useUniversalPicker(
 
 	// The provider rows shown in the picker: every Pi provider except the bare
 	// `gateway` pseudo-provider (that IS the Ryu portal local/gateway route). The
-	// managed `managed-openrouter` provider IS shown here — as the subscription upsell
+	// managed `managed-openrouter` provider IS shown here, as the subscription upsell
 	// row when unsubscribed, or the full OpenRouter model list when subscribed.
 	//
 	// Managed rows are hoisted to the front by a STABLE partition. This is a no-op
 	// today (Core's table already leads with the one managed provider) and exists so
 	// the pool-backed managed rows land next to it whenever Core publishes them,
-	// rather than wherever they happen to fall in the table — they are variants of
+	// rather than wherever they happen to fall in the table, they are variants of
 	// the same "included with Ryu" route and read as one group.
 	const shownProviders = useMemo(() => {
 		const visible = piProviders.filter((p) => p.id !== "gateway");
@@ -174,7 +174,7 @@ export function useUniversalPicker(
 			}),
 		staleTime: 30_000,
 	});
-	// Chat-capable weights only — the inventory also carries the embedder and the
+	// Chat-capable weights only: the inventory also carries the embedder and the
 	// STT/TTS/rerank support models Core installs on its own, none of which can
 	// serve a turn (see `isChatModelStem`).
 	const localStems = useMemo(
@@ -197,7 +197,7 @@ export function useUniversalPicker(
 			: null;
 	// The Local row is active when Ryu routes through the gateway AND the model it
 	// names is one of the installed local weights. The gateway also fronts remote
-	// supply, so the route alone does not mean "local" — the model is what decides.
+	// supply, so the route alone does not mean "local", the model is what decides.
 	const localActive =
 		isRyuActive &&
 		config?.provider === GATEWAY_PROVIDER_ID &&
@@ -230,7 +230,7 @@ export function useUniversalPicker(
 	 * are needed and the order matters: making the weights resident first means a
 	 * refusal (an engine this node cannot run, a stem that vanished off disk)
 	 * leaves the Pi config untouched rather than naming a model nothing serves.
-	 * Core owns that verdict — the client does not pre-judge runnability — so the
+	 * Core owns that verdict (the client does not pre-judge runnability) so the
 	 * rejection is surfaced as its own message.
 	 */
 	const switchToLocalModel = useCallback(

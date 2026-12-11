@@ -1,4 +1,4 @@
-//! BlueBubbles channel adapter — iMessage, bridged through a Mac.
+//! BlueBubbles channel adapter: iMessage, bridged through a Mac.
 //!
 //! Apple ships no iMessage API. The only way to send and receive iMessage
 //! programmatically is to drive a signed-in Mac, and [BlueBubbles
@@ -9,7 +9,7 @@
 //!
 //! ## Why this is an adapter and not a sidecar
 //!
-//! The Mac-side process already exists and is not ours — BlueBubbles Server is the
+//! The Mac-side process already exists and is not ours, BlueBubbles Server is the
 //! sidecar, it is just one the operator runs. From the gateway's point of view what
 //! remains is an HTTP client plus a webhook receiver, which is precisely the shape
 //! of every other adapter in this crate. There is no channel-sidecar mechanism in
@@ -23,7 +23,7 @@
 //! 2. `server_url` pointing at that Mac (`http://192.168.1.10:1234`) and `password`
 //!    matching its server password.
 //! 3. A webhook in BlueBubbles' settings pointing at THIS gateway's
-//!    `webhook_bind` + `webhook_path` — with the shared-secret token appended (see
+//!    `webhook_bind` + `webhook_path`, with the shared-secret token appended (see
 //!    below). The exact URL to paste is logged at INFO when the receiver binds.
 //! 4. Optionally the **Private API** helper (a bundled dylib the operator installs
 //!    into Messages). Without it iMessage can only send text and attachments;
@@ -33,7 +33,7 @@
 //!
 //! ## Webhook security, honestly
 //!
-//! BlueBubbles does **not** sign its webhooks — there is no HMAC header to verify
+//! BlueBubbles does **not** sign its webhooks, there is no HMAC header to verify
 //! the way WhatsApp's `X-Hub-Signature-256` lets [`crate::whatsapp`] fail closed.
 //! Anything that can reach the receiver can therefore claim to be an inbound
 //! iMessage. Two things stand between that and an open relay:
@@ -51,8 +51,8 @@
 //! Residual risk, stated plainly: the token travels in a URL over plain HTTP on the
 //! LAN (BlueBubbles has no HTTPS of its own), so anyone who can observe that traffic
 //! can replay it, and there is no nonce or timestamp to make a replay stale. Bind
-//! `webhook_bind` to loopback or a private interface — the adapter warns loudly at
-//! startup if it is asked to listen on a routable address — and front it with a
+//! `webhook_bind` to loopback or a private interface, the adapter warns loudly at
+//! startup if it is asked to listen on a routable address, and front it with a
 //! reverse proxy if it must leave the LAN.
 
 use std::net::{IpAddr, SocketAddr};
@@ -97,8 +97,8 @@ use inbound::*;
 /// sleeping Mac cannot wedge a channel task forever.
 const API_TIMEOUT: Duration = Duration::from_secs(30);
 
-/// Ceiling on a webhook body. BlueBubbles posts JSON metadata only — attachment
-/// bytes are fetched separately by guid — so a megabyte is already luxurious, and a
+/// Ceiling on a webhook body. BlueBubbles posts JSON metadata only, attachment
+/// bytes are fetched separately by guid, so a megabyte is already luxurious, and a
 /// cap is mandatory on an unauthenticated-by-design ingress.
 const MAX_WEBHOOK_BYTES: usize = 1024 * 1024;
 
@@ -141,7 +141,7 @@ pub struct BlueBubblesChannel {
     /// on the adapter so store/config parity does not collapse it into a global
     /// channel setting.
     home_channel: Option<String>,
-    /// Shared secret an inbound webhook must present. Derived, not random — see the
+    /// Shared secret an inbound webhook must present. Derived, not random, see the
     /// module doc.
     webhook_secret: String,
 }
@@ -247,7 +247,7 @@ impl BlueBubblesChannel {
 
     /// A request against the server with the `password` auth parameter and the
     /// shared timeout already applied. Building it here is what keeps the password
-    /// out of every format string in this file — `query` percent-encodes it and
+    /// out of every format string in this file, `query` percent-encodes it and
     /// reqwest never logs it.
     fn request(&self, method: Method, path: &str) -> reqwest::RequestBuilder {
         self.runtime
@@ -302,7 +302,7 @@ impl BlueBubblesChannel {
     ///
     /// Only speech is fetched: [`ChannelRuntime::ingest_media`] transcribes speech
     /// and ignores everything else, and [`handle_turn`] describes non-speech media
-    /// from its metadata alone — so pulling a 12 MB photo across the LAN would buy
+    /// from its metadata alone, so pulling a 12 MB photo across the LAN would buy
     /// nothing. A failed download degrades to "no bytes for that index", which
     /// leaves the turn as an annotated attachment rather than dropping it.
     async fn download_speech(&self, message: &InboundMessage) -> Vec<(usize, Vec<u8>)> {

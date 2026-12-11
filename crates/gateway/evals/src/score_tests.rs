@@ -4,7 +4,7 @@ use crate::*;
 
 // ── Dataset runner pure-scoring tests (AC3) ──────────────────────────────
 // These verify scores are in [0,1] and the aggregate is correct using canned
-// responses — no live provider needed.
+// responses, no live provider needed.
 
 fn make_response(prompt_tokens: u64, completion_tokens: u64, content: &str) -> Value {
     json!({

@@ -8,7 +8,9 @@ import {
 	managedInferenceAvailable,
 	PLAN_IDS,
 	type PlanLimitField,
+	PUBLISHED_SITES_CEILING,
 	planLimit,
+	publishedSitesLimit,
 	QUOTAS,
 	quotaOwner,
 	resolveEntitlement,
@@ -81,10 +83,34 @@ describe("planLimit — numeric caps (free baseline vs paid rows)", () => {
 		}
 	});
 
+	it("allows 1 published site free, 3 for each seat of a plan, at most 300", () => {
+		// No plan and no license: one in total, whatever the seat count says.
+		expect(publishedSitesLimit(null, 0)).toBe(1);
+		expect(publishedSitesLimit(null, 50)).toBe(1);
+		expect(PUBLISHED_SITES_CEILING).toBe(300);
+		// Every plan id, so a new plan cannot fall through to an unbounded default.
+		for (const plan of PLAN_IDS) {
+			expect(planLimit(plan, "maxPublishedSitesPerSeat")).toBe(3);
+			// A person's own plan or license is one seat; a seat count that is
+			// missing or not a whole number still counts as one.
+			expect(publishedSitesLimit(plan, 1)).toBe(3);
+			expect(publishedSitesLimit(plan, 0)).toBe(3);
+			expect(publishedSitesLimit(plan, -4)).toBe(3);
+			expect(publishedSitesLimit(plan, 2.5)).toBe(3);
+			expect(publishedSitesLimit(plan, Number.NaN)).toBe(3);
+			expect(publishedSitesLimit(plan, 7)).toBe(21);
+			// The ceiling: 100 seats reach it, more seats do not pass it.
+			expect(publishedSitesLimit(plan, 99)).toBe(297);
+			expect(publishedSitesLimit(plan, 100)).toBe(300);
+			expect(publishedSitesLimit(plan, 101)).toBe(300);
+			expect(publishedSitesLimit(plan, 5000)).toBe(300);
+		}
+	});
+
 	/**
 	 * The whole tier × key matrix, written out. The registry derives every paid
 	 * row from {@link QuotaSpec.paid} defaulting to unbounded, so a mistyped
-	 * `paid` map is a REPRICING that no per-key assertion above would catch — this
+	 * `paid` map is a REPRICING that no per-key assertion above would catch, this
 	 * is the guard that moving a key between registries never moves a number.
 	 */
 	it("pins every tier × quota number", () => {
@@ -96,6 +122,7 @@ describe("planLimit — numeric caps (free baseline vs paid rows)", () => {
 			maxEvalRunsMonthly: [INF, INF, INF, INF, INF, INF, INF, INF],
 			maxHostedNodes: [50, 50, 50, 50, 50, 50, 50, 50],
 			maxOpenTabs: [INF, INF, INF, INF, INF, INF, INF, INF],
+			maxPublishedSitesPerSeat: [1, 3, 3, 3, 3, 3, 3, 3],
 			maxRateLimitedWrites: [30, 30, 30, 30, 30, 30, 30, 30],
 			maxRemoteNodes: [INF, INF, INF, INF, INF, INF, INF, INF],
 			maxSpaces: [INF, INF, INF, INF, INF, INF, INF, INF],

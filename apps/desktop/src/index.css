@@ -35,6 +35,16 @@
    foreground color even though highlighting ran. */
 @source "../../../packages/blocks/node_modules/streamdown/dist";
 
+/* No lines in the app: fills carry the hierarchy. Every utility that paints
+   the separator colour (border-border, divide-border, ring-border, a 1px
+   bg-border rule) reads --hairline, which is transparent. Raised contrast
+   points it back at the theme's --border (base layer below). A track, grip
+   or scroll thumb is not a separator and uses the `track` colour. */
+@theme inline {
+	--color-border: var(--hairline);
+	--color-sidebar-border: var(--hairline);
+}
+
 @theme inline {
 	--color-wallpaper-base: #121126;
 	--color-wallpaper-gradient-start: #2b3a8c;
@@ -46,11 +56,11 @@
    than baking these defaults into body and font-heading at build time. */
 @theme {
 	--font-sans: "Inter Variable", sans-serif;
-	--font-heading: "Geist Variable", sans-serif;
+	/* One sans in chrome: headings use the UI font, not a second display face. */
+	--font-heading: "Inter Variable", sans-serif;
 	--font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
-	--font-code:
-		ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
-		"Courier New", monospace;
+	/* One monospace: code shares Geist Mono with IDs and tabular numbers. */
+	--font-code: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
 }
 
 /* NOT `inline`: spacing acts as a runtime global UI zoom. A non-inline @theme
@@ -69,7 +79,20 @@
 		-ms-user-select: none;
 		-webkit-user-select: none;
 		user-select: none;
-		@apply border-border outline-ring/50;
+		/* A plain `border` draws no line in the app: fills carry the hierarchy.
+		   A line that means something names its colour (border-ring for focus,
+		   border-destructive for an error, border-primary for a pick). */
+		border-color: var(--hairline);
+		@apply outline-ring/50;
+	}
+	:root {
+		--hairline: transparent;
+	}
+	/* Raised contrast needs the edge back, so the plain line returns. */
+	@media (prefers-contrast: more) {
+		:root {
+			--hairline: var(--border);
+		}
 	}
 	body {
 		overflow: hidden;
@@ -275,48 +298,12 @@ html:not([data-pointer-cursor="true"])
 	cursor: default;
 }
 
-/* The caption buttons stay physical under a right-to-left UI language (see
-   window-chrome-layout.ts): keep minimize, maximize, close in that order so the
-   close button stays the rightmost and the corner rules below still fit it. */
+/* tauri-plugin-decorum still injects an empty, full-width titlebar strip on
+   Windows/Linux (its caption-button script cannot run without the global Tauri
+   API, which stays off). The caption buttons are window-caption-buttons.tsx,
+   so the strip has nothing to show and must never cover the title bar. */
 div[data-tauri-decorum-tb] {
-	padding-top: 0 !important;
-	padding-right: 0 !important;
-	direction: ltr;
-}
-
-/* Windowed mode: round both right corners of the close button */
-button#decorum-tb-close {
-	border-top-right-radius: 20px !important;
-	border-bottom-right-radius: 20px !important;
-}
-
-/* Maximized mode: minimize+close form a rounded pill group */
-body.maximized button#decorum-tb-minimize {
-	border-top-left-radius: 20px !important;
-	border-bottom-left-radius: 20px !important;
-}
-
-body.maximized button#decorum-tb-close {
-	border-top-right-radius: 20px !important;
-	border-bottom-right-radius: 20px !important;
-}
-
-div[data-tauri-decorum-tb] {
-	pointer-events: none !important;
-}
-
-/* Auto-hide peek: TitleBar toggles .ryu-titlebar-hidden; applyDecorumChrome
-   sets inline opacity/transform. Keep hit-testing off while tucked even if
-   Decorum rewrites its own styles briefly. */
-html.ryu-titlebar-hidden div[data-tauri-decorum-tb],
-html.ryu-titlebar-hidden div[data-tauri-decorum-tb] button,
-html.ryu-titlebar-hidden div[data-tauri-decorum-tb] .decorum-tb-btn {
-	pointer-events: none !important;
-}
-
-div[data-tauri-decorum-tb] button,
-div[data-tauri-decorum-tb] .decorum-tb-btn {
-	pointer-events: auto !important;
+	display: none !important;
 }
 
 /* React Flow zoom controls. We import only base.css (minimal positioning), so

@@ -1,20 +1,29 @@
-//! Start npm-distributed ACP agents directly instead of through `npx`.
+//! Start npm-distributed ACP agents directly instead of through `npx`, at the
+//! exact version the agent lock file pins.
 //!
-//! Most ACP spawn declarations are `npx -y <package>[@latest] …`, wrapped in
-//! `cmd /c` on Windows. Every thread start then pays for two `cmd.exe`s and an
-//! `npm exec` node process that stay resident as the agent's parents (~80 MB
-//! and ~0.9 s of startup measured per Claude thread), plus, for `@latest`, a
-//! registry round-trip. This module keeps one Ryu-owned install per spec and rewrites
-//! the parsed stdio declaration to `node <bin.js> …`.
+//! Most ACP spawn declarations are `npx -y <package>@<version> …`, wrapped in
+//! `cmd /c` on Windows. Every thread start through `npx` pays for two
+//! `cmd.exe`s and an `npm exec` node process that stay resident as the agent's
+//! parents (~80 MB and ~0.9 s of startup measured per Claude thread). This
+//! module keeps one Ryu-owned install per package and rewrites the parsed stdio
+//! declaration to `node <bin.js> …`.
 //!
-//! The rewrite happens only on the structured stdio value right before spawn. The
-//! declaration string that the rest of the adapter matches on (`claude-agent-acp`,
-//! `pi-acp`, `PI_CODING_AGENT_DIR`, …) is never changed. When nothing is
-//! installed yet, the declaration is returned untouched (the first start still
-//! uses `npx`) and an install runs in the background for the next start.
+//! Which version runs is decided by the lock file
+//! ([`pins`](crate::sidecar::agents::acp_registry::pins)), never by a `latest`
+//! tag: a package with a lock row runs at that row's version, a package the ACP
+//! registry names with an exact version runs at that version, and a floating
+//! spec a user wrote for their own agent is left to `npx` exactly as declared
+//! (Ryu neither installs nor pins it).
 //!
-//! Each install lands in a new directory and `current` is switched only after
-//! the bin resolves, so a refresh never overwrites files a running agent is using.
+//! The rewrite happens only on the structured stdio value right before spawn.
+//! The declaration string that the rest of the adapter matches on
+//! (`claude-agent-acp`, `pi-acp`, `PI_CODING_AGENT_DIR`, …) is never changed.
+//!
+//! An install is staged in a new folder, its tarball hash is compared with the
+//! lock row, and the agent must answer ACP `initialize` before new sessions
+//! start from it (`staged.rs`). Until that has happened a start uses the copy
+//! that worked before (also one an older build installed), or, when there is
+//! none, the declared `npx` launch at the pinned version.
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
@@ -22,15 +31,24 @@ use std::time::{Duration, SystemTime};
 
 use agent_client_protocol::schema::v1::{EnvVariable, McpServerStdio};
 
+use crate::sidecar::agents::acp_registry::pins::{self, PinnedSpec};
+
 mod install;
+mod npm_steps;
 mod parse;
+mod staged;
+mod store;
 
 use install::*;
+use npm_steps::*;
+pub(crate) use npm_steps::{
+    ProtocolMismatch, StepTimeout, FETCH_TIMEOUT, INSTALL_TIMEOUT, VALIDATE_TIMEOUT,
+};
 pub(crate) use parse::*;
+use staged::*;
+pub(crate) use staged::{AgentIdentity, HashMismatch, LaunchShape, SessionLease};
+use store::*;
 
-/// How long an install of an unpinned or `@latest` spec is used before a
-/// background refresh picks up a newer release.
-const LATEST_REFRESH_AFTER: Duration = Duration::from_secs(24 * 60 * 60);
 const CURRENT_FILE: &str = "current";
 
 /// An `npx` invocation recovered from a parsed ACP stdio declaration.
@@ -42,37 +60,170 @@ struct NpxInvocation {
     args: Vec<String>,
 }
 
+impl NpxInvocation {
+    fn launch_shape(&self) -> LaunchShape {
+        LaunchShape {
+            args: self.args.clone(),
+            env: self.env.clone(),
+        }
+    }
+}
+
 fn store_root() -> PathBuf {
     crate::paths::runtime_dir("acp-npm")
 }
 
-/// Rewrite an `npx`-launched ACP declaration to run its installed bin with
-/// `node`. Returns the declaration unchanged whenever that is not possible.
-pub(crate) fn resolve_direct_stdio(stdio: McpServerStdio) -> McpServerStdio {
-    if std::env::var_os("RYU_ACP_DIRECT_SPAWN").is_some_and(|value| value == "0") {
-        return stdio;
+fn direct_spawn_disabled() -> bool {
+    std::env::var_os("RYU_ACP_DIRECT_SPAWN").is_some_and(|value| value == "0")
+}
+
+/// Ryu will not start this package: what the registry served is not what the
+/// lock file pins, and no earlier copy is installed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct PinRefused {
+    pub(crate) spec: String,
+    pub(crate) reason: String,
+}
+
+impl std::fmt::Display for PinRefused {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            formatter,
+            "Ryu did not start {}: {}",
+            self.spec, self.reason
+        )
     }
+}
+
+impl std::error::Error for PinRefused {}
+
+/// Rewrite an `npx`-launched ACP declaration to run Ryu's installed copy with
+/// `node`, at the pinned version. A launch that is not an npm package Ryu pins
+/// comes back unchanged. The only error is a package whose download did not
+/// match its pinned hash and that has no earlier copy to run.
+pub(crate) fn resolve_direct_stdio(stdio: McpServerStdio) -> anyhow::Result<McpServerStdio> {
     let Some(invocation) = parse_npx_invocation(&stdio) else {
-        return stdio;
+        return Ok(stdio);
     };
-    let Some(node) = node_binary() else {
-        return stdio;
+    // A floating spec nothing pins is the user's own launch: left as declared.
+    let Ok(pinned) = pins::resolve_npm_spec(&invocation.spec) else {
+        return Ok(stdio);
+    };
+    let node = if direct_spawn_disabled() {
+        None
+    } else {
+        node_binary()
+    };
+    let Some(node) = node else {
+        return Ok(pin_declared_spec(stdio, &invocation, &pinned));
     };
     let root = store_root();
-    let installed = installed_bin(&root, &invocation.spec);
-    let needs_install = match &installed {
-        None => true,
-        Some(install) => {
-            spec_follows_latest(&invocation.spec) && install.is_stale(SystemTime::now())
+    resolve_in_store(stdio, &invocation, &pinned, &node, &root)
+}
+
+fn resolve_in_store(
+    stdio: McpServerStdio,
+    invocation: &NpxInvocation,
+    pinned: &PinnedSpec,
+    node: &Path,
+    root: &Path,
+) -> anyhow::Result<McpServerStdio> {
+    let (choice, install) = choose_copy(root, pinned, now_secs(), &sessions_running);
+    if install {
+        schedule_install(
+            root.to_path_buf(),
+            pinned.clone(),
+            invocation.launch_shape(),
+        );
+    }
+    match choice {
+        CopyChoice::Use(copy) => Ok(rewrite(stdio, invocation, node, &copy.install)),
+        CopyChoice::Declared => Ok(pin_declared_spec(stdio, invocation, pinned)),
+        CopyChoice::Refused(reason) => Err(anyhow::Error::new(PinRefused {
+            spec: pinned.spec(),
+            reason,
+        })),
+    }
+}
+
+/// Put the pinned `name@version` where the declaration named the package, so a
+/// launch that still goes through `npx` cannot resolve a newer release.
+fn pin_declared_spec(
+    mut stdio: McpServerStdio,
+    invocation: &NpxInvocation,
+    pinned: &PinnedSpec,
+) -> McpServerStdio {
+    let exact = pinned.spec();
+    if invocation.spec == exact {
+        return stdio;
+    }
+    for arg in &mut stdio.args {
+        if arg.split(' ').any(|token| token == invocation.spec) {
+            *arg = arg
+                .split(' ')
+                .map(|token| {
+                    if token == invocation.spec {
+                        exact.as_str()
+                    } else {
+                        token
+                    }
+                })
+                .collect::<Vec<_>>()
+                .join(" ");
         }
+    }
+    stdio
+}
+
+/// The pinned package and launch shape of a spawn declaration, when it is an
+/// npm launch Ryu installs itself.
+pub(crate) fn pinned_launch_of(spawn_cmd: &str) -> Option<(PinnedSpec, LaunchShape)> {
+    let (_, invocation) = npm_launch_of(spawn_cmd)?;
+    let pinned = pins::resolve_npm_spec(&invocation.spec).ok()?;
+    Some((pinned, invocation.launch_shape()))
+}
+
+/// Stage and validate the pinned copy for `spawn_cmd` now, and wait for it.
+/// `Ok(None)` when the launch is not an npm package Ryu installs. The install
+/// runs on its own thread, so this may be awaited from any task.
+pub(crate) async fn ensure_pinned_installed(spawn_cmd: &str) -> anyhow::Result<Option<String>> {
+    let Some((pinned, launch)) = pinned_launch_of(spawn_cmd) else {
+        return Ok(None);
     };
-    if needs_install {
-        schedule_install(root, invocation.spec.clone());
-    }
-    match installed {
-        Some(install) => rewrite(stdio, &invocation, &node, &install),
-        None => stdio,
-    }
+    let (done, result) = tokio::sync::oneshot::channel();
+    let root = store_root();
+    std::thread::Builder::new()
+        .name("acp-npm-install".to_owned())
+        .spawn(move || {
+            let installed =
+                install_if_needed(&root, &pinned, &launch, &NpmSteps).map(|copy| copy.version);
+            let _ = done.send(installed);
+        })?;
+    result
+        .await
+        .map_err(|_| anyhow::anyhow!("the agent install stopped before it finished"))?
+        .map(Some)
+}
+
+/// The version of Ryu's own copy of `package` that new sessions start from.
+pub(crate) fn installed_version(package: &str) -> Option<String> {
+    let root = store_root();
+    let store = PackageStore::new(&root, package);
+    store
+        .current()
+        .or_else(|| store.legacy(&root))
+        .map(|copy| copy.version)
+}
+
+/// What the agent in Ryu's own copy of `package` called itself when the
+/// install was validated.
+pub(crate) fn installed_identity(package: &str) -> Option<AgentIdentity> {
+    let store = PackageStore::new(&store_root(), package);
+    let record = store.record(&store.current()?)?;
+    Some(AgentIdentity {
+        name: record.agent_name,
+        version: record.agent_version,
+    })
 }
 
 /// Read declared environment even when an npm install has not completed or

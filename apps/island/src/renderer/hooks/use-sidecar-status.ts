@@ -25,7 +25,7 @@ const EMPTY: SidecarSnapshot = {
 
 /**
  * Poll Core + Shadow reachability and capture state. Shadow's *running* state is
- * read from Core's sidecar status (`GET /api/sidecar/status`) — the same source
+ * read from Core's sidecar status (`GET /api/sidecar/status`), the same source
  * the desktop uses, and consent-free, since it only reports process liveness and
  * never touches :3030 or reads any context. So the Shadow dot matches the desktop
  * even before the user grants context-read consent.

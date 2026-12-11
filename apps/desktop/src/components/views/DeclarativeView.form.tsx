@@ -104,7 +104,7 @@ export function FormRenderer({
 	spec: Extract<ViewSpec, { view: "form" }>;
 	onAction?: ViewActionHandler;
 }) {
-	// Controlled inputs: the collected values ARE the form-submit contract — the
+	// Controlled inputs: the collected values ARE the form-submit contract, the
 	// `Record<string,unknown>` handed to every action fired from this form.
 	const [values, setValues] = useState<Record<string, ViewField["value"]>>(() =>
 		initialFormValues(spec.fields)

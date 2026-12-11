@@ -118,9 +118,10 @@ loopback daemon and exposes the default search-only toolset.
 ```text
 The default `web.search` provider. Core-tier for the same reason `spider` is:
 it is a default TOOL app that must exist out of the box, and pre-installed
-requires Core-tier. The other six search providers (tavily, brave, serper,
-firecrawl, parallel, deepseek) stay Community + opt-in. Tavily, Brave, Serper,
-Firecrawl, and DeepSeek need a key for search; Parallel has an anonymous search path but
+requires Core-tier. The other seven search providers (tavily, brave, serper,
+firecrawl, parallel, deepseek, cloudflare-search) stay Community + opt-in. Tavily,
+Brave, Serper, Firecrawl, DeepSeek, and Cloudflare Web Search need a key for
+search; Parallel has an anonymous search path but
 still needs a key for extraction. Its public Search MCP endpoint makes it a
 useful zero-setup swap, but pre-installed is a pick, not a listing: two
 default providers of `web.search` would make the choice depend on manifest

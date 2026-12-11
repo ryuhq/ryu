@@ -10,7 +10,7 @@ interface CrmDataStyle extends CSSProperties {
 //
 // Both are deliberately NOT per-object views. A follow-up you owe does not care
 // which object it hangs off, and "how is the pipeline doing" is a question about a
-// status field wherever it lives — so both read across the whole database and the
+// status field wherever it lives, so both read across the whole database and the
 // rail reaches them outside the object list.
 //
 // The task windows (overdue / today / upcoming) are bucketed by the SERVER against

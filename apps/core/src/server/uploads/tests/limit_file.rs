@@ -4,14 +4,14 @@ use super::*;
 /// absence elsewhere is a ceiling nobody wrote down.**
 ///
 /// A route registered without one does not inherit [`MAX_UPLOAD_BYTES`] or any
-/// other project constant — it inherits axum's own 2 MiB default, and the
+/// other project constant, it inherits axum's own 2 MiB default, and the
 /// rejection happens in the *layer*, before the handler's own size check can
 /// produce a message naming the real limit.
 ///
 /// This was not a hypothetical. `POST /api/spaces/:id/files` was registered in
 /// `server::mod` with no limit layer while its handler checked a 200 MiB
 /// `MAX_FILE_BYTES`, so the constant it advertised was unreachable by a factor of
-/// ~100 (and worse still by 4/3, because that body is base64) — see
+/// ~100 (and worse still by 4/3, because that body is base64), see
 /// [`the_unlayered_json_route_capped_at_just_under_1_5_mib_of_file`] for the
 /// measurement. The desktop's upload-limits panel printed that 200 MiB figure.
 /// Both routes now declare their limit through a [`super::BodyLimit`]; this test
@@ -50,12 +50,12 @@ async fn the_explicit_limit_is_what_makes_max_upload_bytes_real() {
 /// **The ~1.5 MiB figure, measured rather than derived.**
 ///
 /// This is what `POST /api/spaces/:id/files` enforced before this unit: no
-/// `DefaultBodyLimit` layer, so axum's implicit 2 MiB cap applied — and because
+/// `DefaultBodyLimit` layer, so axum's implicit 2 MiB cap applied, and because
 /// the file rides base64 inside JSON, 2 MiB of wire is only three quarters of that
 /// in file, minus the envelope. A handler checking 200 MiB never saw the request.
 ///
 /// Both directions are asserted because only the pair pins the number: a file just
-/// under it goes through, and a *round* 1.5 MiB does not — the envelope has to fit
+/// under it goes through, and a *round* 1.5 MiB does not, the envelope has to fit
 /// as well, which is why the true ceiling is a few dozen bytes shy of 1.5 MiB
 /// rather than at it.
 #[tokio::test]
@@ -78,7 +78,7 @@ async fn the_unlayered_json_route_capped_at_just_under_1_5_mib_of_file() {
 }
 
 /// **The composed limit stack answers an over-limit body with the route and the
-/// ceiling** — not with a bare 413, which is what a user following the settings
+/// ceiling**, not with a bare 413, which is what a user following the settings
 /// panel used to get.
 ///
 /// This also pins the layer ORDER. The explainer only ever sees the rejection if
@@ -128,8 +128,8 @@ async fn an_over_limit_body_is_refused_with_the_route_and_the_ceiling() {
     );
 }
 
-/// The handler's own 413 is more informative than the layer's — it knows the size
-/// it measured — so the explainer must leave it alone. Two rejection paths, two
+/// The handler's own 413 is more informative than the layer's, it knows the size
+/// it measured, so the explainer must leave it alone. Two rejection paths, two
 /// different code paths, both asserted.
 #[tokio::test]
 async fn a_413_the_handler_already_explained_is_not_rewritten() {
@@ -152,7 +152,7 @@ async fn a_413_the_handler_already_explained_is_not_rewritten() {
 
 /// The envelope slack exists so a file of exactly [`MAX_UPLOAD_BYTES`] is not
 /// refused for the size of its own filename. It must not become a second, larger
-/// limit — so the most a full wire body could possibly decode to stays within one
+/// limit, so the most a full wire body could possibly decode to stays within one
 /// slack-width of the real ceiling.
 #[test]
 fn wire_ceiling_is_slack_not_a_loophole() {
@@ -172,7 +172,7 @@ fn wire_ceiling_is_slack_not_a_loophole() {
 /// **The handler's exact check is reachable, so it is not dead code.**
 ///
 /// Naming a test after an invariant obliges it to cover the invariant: this one
-/// proves a file exists that the *layer* admits and the *handler* must refuse —
+/// proves a file exists that the *layer* admits and the *handler* must refuse,
 /// i.e. one in the band the slack opens. Without that band the handler check would
 /// be unreachable behind the layer and a future reader would be right to delete
 /// it, taking the precise "your file is N bytes" message with it.
@@ -200,14 +200,14 @@ fn the_slack_leaves_a_band_where_only_the_handler_can_refuse() {
 /// [`MAX_UPLOAD_BYTES`] is `3n + 2` bytes, so its base64 block carries one padding
 /// byte and [`decoded_len_upper_bound`] of that encoding is one byte *over* the
 /// limit. A pre-check written against the upper bound therefore 413s a file that
-/// fits, quoting a ceiling the user did not exceed — the same class of defect as
+/// fits, quoting a ceiling the user did not exceed, the same class of defect as
 /// the 200 MiB label this unit removed, just one byte wide instead of 133x.
 #[test]
 fn a_file_of_exactly_the_limit_survives_the_pre_check() {
     use base64::Engine as _;
     // The encoded-length formula, checked against a real encoder on a `3n + 2`
     // input (the shape that produces one padding byte) so it cannot drift from
-    // what base64 actually emits — then applied to the real ceiling rather than
+    // what base64 actually emits, then applied to the real ceiling rather than
     // allocating 32 MiB to observe the same thing.
     assert_eq!(MAX_UPLOAD_BYTES % 3, 2);
     let sample = vec![0u8; 3 * 5 + 2];
@@ -262,7 +262,7 @@ async fn every_file_route_enforces_the_same_file_ceiling() {
 }
 
 /// `/api/uploads/limits` sits beside `/api/uploads/:id`, so the static segment
-/// must win — otherwise the new endpoint is silently swallowed as a request for a
+/// must win, otherwise the new endpoint is silently swallowed as a request for a
 /// document whose id is the word "limits", and the settings panel gets a 404 that
 /// looks like "this node has no limits".
 #[tokio::test]
@@ -310,7 +310,7 @@ fn the_rejection_message_matches_how_the_route_carries_the_file() {
 
 /// The live registrations, pinned in source. The tests above exercise stub routers,
 /// so on their own they would prove the policy works without proving the real
-/// routes use it — the exact overreach this repo has shipped before.
+/// routes use it, the exact overreach this repo has shipped before.
 #[test]
 fn the_real_routes_declare_their_limits_through_body_limit() {
     let server = crate::server::tests::source_text::server_source();

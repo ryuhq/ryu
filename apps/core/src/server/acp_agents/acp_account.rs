@@ -3,10 +3,10 @@
 
 use crate::server::*;
 
-/// `POST /api/agents/:id/accounts/switch` — switch an ACP agent's active
+/// `POST /api/agents/:id/accounts/switch`: switch an ACP agent's active
 /// account. Managed Pi accounts live in a provider scope (switch = materialize
 /// that credential); every other agent's accounts are opaque, so switching means
-/// re-signing-in — the response flags `reauthenticate` for the UI to drive it.
+/// re-signing-in, the response flags `reauthenticate` for the UI to drive it.
 #[utoipa::path(
     post,
     path = "/api/agents/{id}/accounts/switch",
@@ -87,7 +87,7 @@ pub(in crate::server) async fn acp_account_switch(
     }
 }
 
-/// `POST /api/agents/:id/accounts/remove` — remove an ACP agent account.
+/// `POST /api/agents/:id/accounts/remove`: remove an ACP agent account.
 #[utoipa::path(
     post,
     path = "/api/agents/{id}/accounts/remove",
@@ -162,7 +162,7 @@ pub(in crate::server) async fn acp_account_remove(
     }
 }
 
-/// `GET /api/agents/:id/sessions` — the sessions an ACP agent is tracking (ACP
+/// `GET /api/agents/:id/sessions`: the sessions an ACP agent is tracking (ACP
 /// `session/list`). Best-effort: agents that don't implement it (the flagship pi)
 /// return `{ sessions: [] }`.
 #[utoipa::path(
@@ -205,7 +205,7 @@ pub(in crate::server) async fn list_acp_sessions_handler(
     }
 }
 
-/// `DELETE /api/agents/:id/sessions/:sid` — delete an ACP agent session (ACP
+/// `DELETE /api/agents/:id/sessions/:sid`: delete an ACP agent session (ACP
 /// `session/close`).
 #[utoipa::path(
     delete,
@@ -248,7 +248,7 @@ pub(in crate::server) async fn delete_acp_session_handler(
         Ok(true) => Json(serde_json::json!({ "deleted": true })).into_response(),
         // The agent connected fine and simply does not implement `session/close`
         // (pi-acp, qwen-code and factory-droid advertise no `close` capability).
-        // A 200 saying so, not the 502 this used to return — nothing failed, and
+        // A 200 saying so, not the 502 this used to return, nothing failed, and
         // a transport error here would mean something very different.
         Ok(false) => Json(serde_json::json!({
             "deleted": false,
@@ -272,7 +272,7 @@ pub(in crate::server) struct LoadSessionBody {
     pub(in crate::server) cwd: Option<String>,
 }
 
-/// `POST /api/agents/:id/sessions/:sid/load` — warm-resume an ACP agent's own
+/// `POST /api/agents/:id/sessions/:sid/load`: warm-resume an ACP agent's own
 /// prior session (ACP `session/load`), restoring its context. Returns
 /// `{ supported, modes, models, configOptions }`; `supported: false` for agents
 /// that don't advertise the `loadSession` capability.

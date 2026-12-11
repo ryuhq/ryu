@@ -8,14 +8,14 @@
 // in `@ryuhq/protocol/hardware`, not this module.
 //
 // Wire shapes (RhpPairRequest/Response, RhpDevice, RhpDeviceUpdate) are owned by
-// the protocol package so all three mirrors (C / Rust / TS) stay in lockstep —
+// the protocol package so all three mirrors (C / Rust / TS) stay in lockstep,
 // we import them here rather than redeclaring. Field names are snake_case to
 // match Core's serde shapes exactly, same convention as meetings.ts.
 //
 // Auth model (do not confuse the two secrets):
 //   - These REST calls authenticate with the NODE token (the ApiTarget bearer),
 //     exactly like every other core-client module.
-//   - legacy `pair` RETURNS a per-device `device_token` — a DIFFERENT secret that
+//   - legacy `pair` RETURNS a per-device `device_token`, a DIFFERENT secret that
 //     a v1 relay later uses as the WS-upgrade Bearer. It is not used here.
 //   - v2 `pairConfirm` returns only a WS-only `relay_token` for this phone plus
 //     credentials sealed to the device; the phone never sees the device token.

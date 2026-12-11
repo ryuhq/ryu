@@ -110,7 +110,7 @@ export function useWindowDrag() {
 	// Moving the window under the cursor can make the OS fire `pointercancel`
 	// instead of `pointerup`, which would skip `makePointerUp` and strand the snap
 	// overlay on screen. End the drag the same way here (snap/persist if it moved),
-	// but never fire the tap action — a cancel is not a click.
+	// but never fire the tap action, a cancel is not a click.
 	const onDragPointerCancel = useCallback((event: React.PointerEvent) => {
 		if (!dragging.current) {
 			return;

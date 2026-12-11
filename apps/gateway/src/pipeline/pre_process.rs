@@ -8,7 +8,7 @@ use super::*;
 /// The route stage computes whether [`apply_smart_routing`] rewrote
 /// `body["model"]`; in that case eval-driven A/B routing is skipped so the
 /// classifier's choice is honored (otherwise `eval_route` would override the
-/// model's provider — see the no-slot branch below).
+/// model's provider; see the no-slot branch below).
 pub(super) async fn pre_process(
     state: &Arc<AppState>,
     ctx: &RequestContext,
@@ -61,7 +61,7 @@ pub(super) async fn pre_process(
     let mut decision: Option<RouteDecision> = None;
 
     // Run the pre-processing stages in the resolved, validated order. The order is
-    // DATA (`state.stage_order`, resolved once at config-apply time — zero
+    // DATA (`state.stage_order`, resolved once at config-apply time, with zero
     // per-request allocation to know it), so the default reproduces the exact
     // pre-W6d numbered sequence while config can reorder / disable the governance
     // block within the pinned safety skeleton (rate-limit → firewall → … → route
@@ -99,7 +99,7 @@ pub(super) async fn pre_process(
             // `min_chars`, so it is a cheap no-op when disabled.
             PipelineStage::Inspector => inspector_stage(state, ctx, body, &scanner).await?,
 
-            // Step 3a-ii: unified-evaluator inline guardrails — INPUT target (P3).
+            // Step 3a-ii: unified-evaluator inline guardrails, INPUT target (P3).
             // Reuses the SAME block/sanitize/warn machinery as the regex firewall
             // and the inspector. A no-op (allocation-free) when no binding is enabled.
             PipelineStage::InlineInput => {
@@ -126,7 +126,7 @@ pub(super) async fn pre_process(
             // Step 3c: companion DLP egress guard (M7 / #199). When Core tags a
             // request as companion-sourced (screen-capture text), unconditionally
             // redact PII and secrets from the inbound prompt before the provider
-            // call — regardless of whether the local firewall is enabled (AC3).
+            // call, regardless of whether the local firewall is enabled (AC3).
             // `redact_companion_egress()` ignores `config.enabled`/`redact_pii`/
             // `redact_secrets`; detections are recorded via the audit path (AC2).
             PipelineStage::CompanionDlp => {
@@ -139,7 +139,7 @@ pub(super) async fn pre_process(
             PipelineStage::Route => decision = Some(route_stage(state, ctx, body).await?),
 
             // Ordering anchor only. Auditing needs the provider response, so the
-            // real `audit.log` runs post-provider in `run` / `run_stream` — which
+            // real `audit.log` runs post-provider in `run` / `run_stream`, which
             // is genuinely last. Modelled as a pinned terminal stage purely so
             // "audit is always last" is an enforceable, testable invariant; here it
             // is a deliberate no-op, NOT a missing implementation.
@@ -202,7 +202,7 @@ async fn route_stage(
     auxiliary::authorize_model(state, ctx, &requested_model)?;
     // ALLOWLIST CLAMP on the client-supplied chat slot model. The
     // `Policy` stage above checked `allows_model` against
-    // `body["model"]` only — but the slot below REPLACES the model
+    // `body["model"]` only, but the slot below REPLACES the model
     // actually dispatched. An `rgw_` bearer could therefore name an
     // approved model in the body and the real one in
     // `x-ryu-slot-chat-model`, and route around the org's
@@ -210,8 +210,8 @@ async fn route_stage(
     // (the fleet's own routing takes over) rather than rejected: the
     // turn still runs, under a model the org DID approve.
     //
-    // Guarded exactly like the `Policy` stage — same master-key
-    // bypass, same `resolved_policy || snapshot` fallback — so the
+    // Guarded exactly like the `Policy` stage (same master-key
+    // bypass, same `resolved_policy || snapshot` fallback) so the
     // static-key / single-org paths this bypass never touched keep
     // their behaviour. With an empty `approved_models` (every
     // non-allowlisted deployment) `allows_model` is `true`, so this
@@ -252,7 +252,7 @@ async fn route_stage(
                 slot_model,
             )
     } else if smart_routed {
-        // The classifier already chose this model — route it straight
+        // The classifier already chose this model, so route it straight
         // to its provider and skip eval/A-B routing, which would
         // otherwise reassign the provider and break the smart-routed
         // model (#473 smart routing).

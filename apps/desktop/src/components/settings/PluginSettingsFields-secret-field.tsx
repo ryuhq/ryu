@@ -17,7 +17,7 @@ import type { FieldControlProps } from "./PluginSettingsFields-save-field.ts";
 import { SettingsItem } from "./shared/settings-items.tsx";
 
 /**
- * "Set · 3 minutes ago", "Configured", or "Not set" — plus the two ways a stored
+ * "Set · 3 minutes ago", "Configured", or "Not set", plus the two ways a stored
  * key can be real yet never used. The bare status says "Configured": the bare
  * word "Set" is the set-a-value verb in the catalog.
  *
@@ -44,14 +44,14 @@ export function secretStatusLabel(state: PluginSecretState | null): string {
 }
 
 /**
- * A write-only credential slot — the control that makes BYOK keys settable
+ * A write-only credential slot, the control that makes BYOK keys settable
  * without editing env vars and restarting Core.
  *
  * It is NOT preference-backed, and that is the point: a preference is a readable
  * plain string, so an API key stored there would be handed back to anything that
  * can read the KV store. Secrets live behind `/api/plugins/:id/secrets`, which
- * never returns a value. So there is nothing to render but *state* — set or not,
- * and when it was last written — and no reveal affordance, because there is
+ * never returns a value. So there is nothing to render but *state*, set or not,
+ * and when it was last written, and no reveal affordance, because there is
  * nothing to reveal. A new value overwrites; Clear removes.
  */
 export function SecretField({ field, pluginId, target }: FieldControlProps) {
@@ -65,7 +65,7 @@ export function SecretField({ field, pluginId, target }: FieldControlProps) {
 		let cancelled = false;
 		const revision = stateRevision.current;
 		// Resolves to null rather than throwing on an unreachable node or a Core
-		// too old to have the route — an unreadable store looks exactly like an
+		// too old to have the route, an unreadable store looks exactly like an
 		// unset one here, and the panel must still render either way.
 		getPluginSecretState(target, pluginId, secretKey).then((stored) => {
 			// A user can save while this first read is in flight. Never let its older
@@ -109,7 +109,7 @@ export function SecretField({ field, pluginId, target }: FieldControlProps) {
 			setState(previous);
 			toast.error({
 				title: "Couldn't save this secret",
-				// Core's refusals here are NOT transient — an unloadable at-rest key,
+				// Core's refusals here are NOT transient, an unloadable at-rest key,
 				// or a key name this plugin may not use. Telling someone to retry a
 				// permanent failure sends them to fix the wrong thing.
 				description: describeSecretFailure(

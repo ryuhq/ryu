@@ -70,7 +70,7 @@ export function VaultControlGroups({
 			caption="Reading these values needs approval from named people first. Approved requests are redeemed once by the person who asked."
 			title="Value approvals"
 		>
-			<SettingsCard className="divide-y p-0">
+			<SettingsCard className="px-0 py-1.5">
 				{groups.map((group) => {
 					const mine = group.requester === callerSubject;
 					const busy =
@@ -83,11 +83,15 @@ export function VaultControlGroups({
 						>
 							<div className="min-w-0">
 								<div className="flex flex-wrap items-center gap-2">
-									<code className="font-medium font-mono text-sm">
+									<code className="font-medium font-sans text-sm">
 										{group.policyKey}
 									</code>
 									{controlGroupProgress(group).map((step) => (
-										<Badge key={step.factor} variant="outline">
+										<Badge
+											className="tabular-nums"
+											key={step.factor}
+											variant="secondary"
+										>
 											{tl("{factor}: {given}/{required} approvals", {
 												factor: step.factor,
 												given: step.given,
@@ -104,7 +108,9 @@ export function VaultControlGroups({
 							{group.status === "approved" ? (
 								<Badge variant="secondary">Approved</Badge>
 							) : mine ? (
-								<Badge variant="outline">Waiting</Badge>
+								<Badge tint="amber" variant="secondary">
+									Waiting
+								</Badge>
 							) : (
 								<Button
 									disabled={busy}

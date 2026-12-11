@@ -1,6 +1,6 @@
 // Registry: maps every component in ./catalog.ts to a real `@ryu/ui` (Base UI)
-// component, so agent-rendered UI uses the exact same primitives — and therefore
-// the same theme tokens, focus behavior and accessibility — as the rest of the app.
+// component, so agent-rendered UI uses the exact same primitives, and therefore
+// the same theme tokens, focus behavior and accessibility, as the rest of the app.
 //
 // Interactive fields use json-render's `useBoundProp(props.x, bindings?.x)` to get
 // a [value, setValue] pair wired to the spec's `{ $bindState: "path" }` bindings.

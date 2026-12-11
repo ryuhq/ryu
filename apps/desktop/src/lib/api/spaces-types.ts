@@ -12,7 +12,7 @@ import type { ResourceVisibility } from "@/src/lib/resource-visibility.ts";
  * These two spellings are the ONE wire form, produced by `RetrievalMode::as_str`
  * in `crates/core/spaces/src/lib.rs`. Core parses an inbound value with the
  * **strict** `RetrievalMode::parse` (unknown → 400), so a third spelling invented
- * here would be rejected rather than silently degraded — see `spaces.test.ts`,
+ * here would be rejected rather than silently degraded, see `spaces.test.ts`,
  * which pins these literals to the Rust so the pair cannot drift apart.
  */
 export type RetrievalMode = "graph" | "vector";
@@ -44,38 +44,38 @@ export interface Space {
 	id: string;
 	name: string;
 	/**
-	 * The retrieval algorithm Core uses whenever this Space is searched — vector
+	 * The retrieval algorithm Core uses whenever this Space is searched, vector
 	 * KNN or entity-graph traversal.
 	 *
 	 * The column is still read in exactly ONE place, `SpaceStore::search_ext` →
 	 * `space_mode()` (`crates/core/spaces/src/lib.rs`); what changed is how many
 	 * paths reach that function. Two do:
 	 *
-	 * - a **direct** search — {@link searchSpace} / `POST /api/spaces/:id/search`,
+	 * - a **direct** search: {@link searchSpace} / `POST /api/spaces/:id/search`,
 	 *   which the Spaces search boxes and the `ryu_search_space` MCP tool hit;
 	 * - the **automatic recall** an agent performs on a normal chat turn.
 	 *   `RetrievalStore::retrieve` (`crates/core/rag/src/store/retrieve.rs`) delegates the
 	 *   Spaces half of a recall back to `search_ext` through its `SpaceRecall` hook
 	 *   (implemented in `apps/core/src/rag_host.rs`), so an agent's Space allowlist
 	 *   is answered under each Space's own mode. It used to scan `retrieval.db`
-	 *   instead — where a Space's documents are never indexed — so this setting
+	 *   instead (where a Space's documents are never indexed) so this setting
 	 *   reached nothing on a chat turn and the copy had to say so.
 	 *
 	 * Both links are pinned in `spaces.test.ts`; the UI copy that states this is
 	 * `RETRIEVAL_MODE_SCOPE` in `packages/blocks/src/desktop/spaces.tsx`.
 	 *
 	 * What the mode does NOT change: chunks a graph traversal returns carry no
-	 * distance, so a chat turn that draws on several Spaces merges them by rank —
+	 * distance, so a chat turn that draws on several Spaces merges them by rank,
 	 * see {@link SpaceMatch.distance}.
 	 */
 	retrievalMode: RetrievalMode;
 	/**
-	 * True for a Ryu-owned system Space (Artifacts, Meetings, Canvas, Uploads…) —
+	 * True for a Ryu-owned system Space (Artifacts, Meetings, Canvas, Uploads…),
 	 * a node singleton that Core creates on demand and **refuses to delete**.
 	 *
 	 * `SpaceStore::delete_space` (`crates/core/spaces/src/lib.rs`) reads the
 	 * `system` column first and `bail!`s on `system = 1`, which `DELETE
-	 * /api/spaces/:id` turns into a 500 — so a delete offered on one of these can
+	 * /api/spaces/:id` turns into a 500, so a delete offered on one of these can
 	 * only ever fail. On an org-bound node it fails earlier and differently (the
 	 * `require_resource_write` gate 403s an owner-less row), which is exactly why
 	 * the UI reads this flag rather than trying to predict the status code.
@@ -102,7 +102,7 @@ export type DocumentKind = "page" | "database" | "whiteboard";
  * `SpaceStore::create_file` (`crates/core/spaces/src/lib.rs`) inserts
  * `kind = 'file'`; {@link toDocumentKind} then coerces it to `'page'` because a
  * file has no editor route of its own. So {@link SpaceDocument.kind} cannot tell a
- * file from a page and {@link SpaceDocument.rawKind} is the only seam that can —
+ * file from a page and {@link SpaceDocument.rawKind} is the only seam that can,
  * which is why {@link isFileDocument} reads the raw value. Mirrored in
  * `spaces.test.ts` against the Rust insert.
  */
@@ -124,7 +124,7 @@ export interface SpaceDocument {
 	id: string;
 	/**
 	 * Human-readable detail behind {@link indexState}, from Core's
-	 * `FileIndexRecord.message`. `null` when absent. Never the document's contents —
+	 * `FileIndexRecord.message`. `null` when absent. Never the document's contents,
 	 * Core's own field doc says so, which is why this is safe to render.
 	 */
 	indexMessage: string | null;
@@ -157,8 +157,8 @@ export interface SpaceDocument {
 	 *   document also yields one chunk, so this degrades into a silent lie instead of
 	 *   a failing test.
 	 *
-	 * The state is a fact about the `document.parse` capability — which provider was
-	 * bound, whether it could read the format, whether it finished — and only Core
+	 * The state is a fact about the `document.parse` capability, which provider was
+	 * bound, whether it could read the format, whether it finished, and only Core
 	 * holds it (`FileIndexStore`, `~/.ryu/space-file-index.db`). It has to come over
 	 * the wire.
 	 */
@@ -172,7 +172,7 @@ export interface SpaceDocument {
 	kind: DocumentKind;
 	/**
 	 * MIME type of a file document (`application/pdf`, …); `null` for everything
-	 * else. Same provenance as {@link byteSize} — read off `Document.mime`, not
+	 * else. Same provenance as {@link byteSize}, read off `Document.mime`, not
 	 * inferred from the title.
 	 */
 	mime: string | null;
@@ -195,10 +195,10 @@ export function isFileDocument(doc: Pick<SpaceDocument, "rawKind">): boolean {
  * What happened to a file document's **contents**, as opposed to its descriptor.
  *
  * The four stored states are `IndexState::as_str` in
- * `apps/core/src/space_file_index.rs` — whose doc says in as many words *"The stable
+ * `apps/core/src/space_file_index.rs`, whose doc says in as many words *"The stable
  * wire string. Clients branch on this."* The fifth, `unattempted`, has no stored
  * variant: it is what `unknown_json` synthesises for a document with **no status
- * row**, and Core's comment is explicit that this is *"deliberately not `skipped` —
+ * row**, and Core's comment is explicit that this is *"deliberately not `skipped`,
  * nobody looked, as opposed to nobody could read it."*
  *
  * The distinction between the last three is the whole point of this type: they are
@@ -211,7 +211,7 @@ export function isFileDocument(doc: Pick<SpaceDocument, "rawKind">): boolean {
  * | `indexed` | its text is chunked and searchable | nothing |
  * | `skipped` | nothing on this node can read the format | install a document reader |
  * | `failed` | a reader tried and could not finish | read the message; upload again |
- * | `unattempted` | nobody has looked — every file stored before extraction shipped | upload again, or paste the text |
+ * | `unattempted` | nobody has looked, every file stored before extraction shipped | upload again, or paste the text |
  */
 export type SpaceFileIndexState =
 	| "failed"
@@ -223,7 +223,7 @@ export type SpaceFileIndexState =
 /**
  * Coerce a `state` read **off the wire** to a known index state, or `null`.
  *
- * `null` — not a recognised state, or the field is absent — deliberately means "say
+ * `null` (not a recognised state, or the field is absent) deliberately means "say
  * nothing", never "not searchable". A newer Core that adds a sixth state must make
  * this UI go quiet, not make it accuse an indexed file of being unsearchable. Same
  * lenient-read doctrine as {@link toRetrievalMode}, and the opposite default:
@@ -251,7 +251,7 @@ export function toFileIndexState(
  *
  * `pending` is NOT one of them: the text is on its way, and telling a user their
  * file is unsearchable while a reader is mid-parse would be wrong within seconds.
- * `indexed` is not one either, obviously — and that is the case a `rawKind === 'file'`
+ * `indexed` is not one either, obviously, and that is the case a `rawKind === 'file'`
  * rule got wrong, because a `.txt`/`.md`/`.csv` is read by Core's in-process floor
  * and is `indexed` before the upload response is even written.
  */
@@ -277,7 +277,7 @@ export interface SpaceMatch {
 	 *
 	 * The last two are placeholders, not measurements. On top of that Core's bge
 	 * reranker re-orders the survivors **without rewriting `distance`**, so array
-	 * order — not this number — is the ranking. Sorting by `distance` un-does the
+	 * order (not this number) is the ranking. Sorting by `distance` un-does the
 	 * rerank; averaging or thresholding it mixes a metric with two constants.
 	 */
 	distance: number;
@@ -327,7 +327,7 @@ export function toDocumentKind(kind?: string): DocumentKind {
 }
 
 /**
- * One document's content-index status — Core's `FileIndexRecord::to_json`, as it
+ * One document's content-index status, Core's `FileIndexRecord::to_json`, as it
  * arrives under `index` on a file row of `GET /api/spaces/:id/documents`.
  *
  * Only the fields a user-facing surface can act on are read here (`reason_code`

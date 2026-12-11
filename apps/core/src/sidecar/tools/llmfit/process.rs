@@ -1,7 +1,7 @@
 //! llmfit process management.
 //!
 //! llmfit is a CLI tool for hardware-aware LLM model recommendations.
-//! It does not run as a persistent daemon — it is invoked on-demand.
+//! It does not run as a persistent daemon, it is invoked on-demand.
 //! The binary is verified on start and available for CLI use.
 
 use std::path::PathBuf;

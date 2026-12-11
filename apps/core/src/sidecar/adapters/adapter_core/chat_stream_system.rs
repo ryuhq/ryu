@@ -30,7 +30,7 @@ pub(super) async fn assemble_turn_system(
     let long_term_system: Option<String> = None;
 
     // Context-breakdown accounting for the desktop Context panel. Purely
-    // observational — nothing below may change what is sent. The system block is
+    // observational, nothing below may change what is sent. The system block is
     // assembled by successive `merge_system_prompt` calls that collapse every
     // layer into ONE string, so per-layer cost cannot be recovered afterwards;
     // each layer is measured here, at its merge site, while it is still a
@@ -144,7 +144,7 @@ pub(super) async fn assemble_turn_system(
     // (`run_reply_text` / `run_team_reply_text`) and the chat-channel bots
     // (`POST /api/channels/run`, which is `run_reply_text`) all reach the model
     // through `route_chat_stream`, and both planes below send `long_term_system`
-    // verbatim — the openai-compat plane as a leading `system` message, ACP via
+    // verbatim, the openai-compat plane as a leading `system` message, ACP via
     // `build_acp_prompt`. So one merge is the whole feature, and a per-plane
     // copy would silently miss whichever plane nobody remembered.
     //
@@ -153,7 +153,7 @@ pub(super) async fn assemble_turn_system(
     // Core and therefore has no Core-assembled system block to append to.
     //
     // NB argument order: the hint is the FIRST argument precisely so it lands
-    // last — `merge_system_prompt` prepends its second argument. Every layer
+    // last, `merge_system_prompt` prepends its second argument. Every layer
     // merged after this one (the skills block, the output style) also prepends,
     // so the hint stays at the tail of the stable block and never outranks a
     // user-configured instruction. Only the compaction/handoff summary goes
@@ -194,7 +194,7 @@ pub(super) async fn assemble_turn_system(
     // The set of fact ids the RECENCY path injected this turn, so auto-recall can
     // dedup BY ID (the two blocks use different formats, so content-match would
     // silently double-inject). CRITICAL: only populate this when `enable_long_term`
-    // is true — recency injects NOTHING when it's off (`assemble_long_term_system_message`
+    // is true, recency injects NOTHING when it's off (`assemble_long_term_system_message`
     // returns `None`), so dropping these ids then would surface them NOWHERE.
     // These ids come from the same recall result that built the recency block, so
     // citation metadata and auto-recall dedup cannot drift apart.
@@ -210,7 +210,7 @@ pub(super) async fn assemble_turn_system(
     // after their cached prefix. Recall matches this turn's text, so inside the
     // system block it would change that block every turn. This is gated solely by
     // the `auto-recall-enabled` pref (encoded as `recall: Some`/`None` by the
-    // handler) and is INDEPENDENT of `enable_long_term`. Fully fail-open — any error
+    // handler) and is INDEPENDENT of `enable_long_term`. Fully fail-open, any error
     // inside `run_auto_recall` logs and yields `None`, never blocking the turn.
     // Mutable: a context-window compaction summary (if enabled) is merged in below.
     let mut long_term_system = long_term_system;

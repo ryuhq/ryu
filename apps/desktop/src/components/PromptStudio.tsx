@@ -150,7 +150,7 @@ export function PromptStudio({
 		};
 	}, [agentId, onChange, target, value, promptVersionScope]);
 
-	// Reset unknown var values when the placeholder set changes — avoid stale keys
+	// Reset unknown var values when the placeholder set changes, avoid stale keys
 	// polluting the rendered prompt.
 	// varValues is read but deliberately excluded to avoid an update loop; only the placeholder set drives the reset.
 	useEffect(() => {

@@ -41,14 +41,57 @@ export type DatedBucketKey =
  */
 export const UNDATED_BUCKET_KEY = "undated";
 
-export type DateBucketKey = DatedBucketKey | typeof UNDATED_BUCKET_KEY;
+export type DateBucketKey =
+	| DatedBucketKey
+	| MonthBucketKey
+	| typeof UNDATED_BUCKET_KEY;
 
-/** The dated buckets in their natural (chronological) order. */
+/** Whether a bucket key is one of the calendar-month buckets. */
+export function isMonthBucketKey(key: string): key is MonthBucketKey {
+	return key.startsWith("month:");
+}
+
+/** Resolves the calendar month a timestamp falls in: a stable id (unique per
+ *  month and year) and the label its header shows. */
+export type MonthOf = (ts: number) => { id: string; label: string };
+
+/**
+ * The default {@link MonthOf}: the runtime's local calendar and locale, with the
+ * year added only when it differs from `startOfToday`'s. The sidebar passes a
+ * display-zone aware one instead (see `DateGroupedRows`).
+ */
+export function localMonthOf(startOfToday: number): MonthOf {
+	const currentYear = new Date(startOfToday).getFullYear();
+	const monthOnly = new Intl.DateTimeFormat(undefined, { month: "long" });
+	const monthYear = new Intl.DateTimeFormat(undefined, {
+		month: "long",
+		year: "numeric",
+	});
+	return (ts) => {
+		const date = new Date(ts);
+		const year = date.getFullYear();
+		return {
+			id: `${year}-${String(date.getMonth() + 1).padStart(2, "0")}`,
+			label: (year === currentYear ? monthOnly : monthYear).format(date),
+		};
+	};
+}
+
+/**
+ * A calendar-month bucket (`month:<id>`), used for everything older than the
+ * "Previous 30 days" window so a long history reads "October", "September",
+ * "August 2025" the way ChatGPT and Grok list it, instead of one vague "Older".
+ */
+export type MonthBucketKey = `month:${string}`;
+
+/** The dated buckets in their natural (chronological) order. The last two only
+ *  surface from {@link dateBucketKey}; {@link bucketByDate} splits their rows
+ *  into calendar months. */
 export const DATE_BUCKETS: readonly { key: DatedBucketKey; label: string }[] = [
 	{ key: "today", label: "Today" },
 	{ key: "yesterday", label: "Yesterday" },
-	{ key: "last-week", label: "Last week" },
-	{ key: "last-month", label: "Last month" },
+	{ key: "last-week", label: "Previous 7 days" },
+	{ key: "last-month", label: "Previous 30 days" },
 	{ key: "last-year", label: "Last year" },
 	{ key: "older", label: "Older" },
 ];
@@ -150,8 +193,9 @@ export interface DateBucket<T> {
 /**
  * Bucket any rows by the timestamp `stampOf` reads off them.
  *
- * Returns only the NON-EMPTY buckets, in chronological (Today → Older → Undated)
- * order, each sorted most-recent-first. Rows `stampOf` cannot date keep their
+ * Returns only the NON-EMPTY buckets, in chronological order (Today, Yesterday,
+ * Previous 7 days, Previous 30 days, then one bucket per calendar month, newest
+ * first, then Undated), each sorted most-recent-first. Rows `stampOf` cannot date keep their
  * incoming order in the trailing {@link UNDATED_BUCKET_KEY} bucket.
  *
  * `startOfToday` is midnight in the *display* zone (`startOfTodayMs()`), not the
@@ -162,9 +206,14 @@ export function bucketByDate<T>(
 	items: readonly T[],
 	stampOf: (item: T) => number | string | null | undefined,
 	startOfToday: number,
-	civilStarts?: DateBucketCivilStarts
+	civilStarts?: DateBucketCivilStarts,
+	monthOf: MonthOf = localMonthOf(startOfToday)
 ): DateBucket<T>[] {
 	const byKey = new Map<DateBucketKey, { epoch: number; item: T }[]>();
+	const months = new Map<
+		MonthBucketKey,
+		{ entries: { epoch: number; item: T }[]; label: string; newest: number }
+	>();
 	const undated: T[] = [];
 	for (const item of items) {
 		const epoch = stampEpoch(stampOf(item));
@@ -173,6 +222,22 @@ export function bucketByDate<T>(
 			continue;
 		}
 		const key = dateBucketKey(epoch, startOfToday, civilStarts);
+		if (key === "last-year" || key === "older") {
+			const month = monthOf(epoch);
+			const monthKey: MonthBucketKey = `month:${month.id}`;
+			const existing = months.get(monthKey);
+			if (existing) {
+				existing.entries.push({ epoch, item });
+				existing.newest = Math.max(existing.newest, epoch);
+			} else {
+				months.set(monthKey, {
+					entries: [{ epoch, item }],
+					label: month.label,
+					newest: epoch,
+				});
+			}
+			continue;
+		}
 		const existing = byKey.get(key);
 		if (existing) {
 			existing.push({ epoch, item });
@@ -187,6 +252,16 @@ export function bucketByDate<T>(
 			bucket.sort((a, b) => b.epoch - a.epoch);
 			out.push({ items: bucket.map((entry) => entry.item), key, label });
 		}
+	}
+	for (const [key, month] of [...months.entries()].sort(
+		(a, b) => b[1].newest - a[1].newest
+	)) {
+		month.entries.sort((a, b) => b.epoch - a.epoch);
+		out.push({
+			items: month.entries.map((entry) => entry.item),
+			key,
+			label: month.label,
+		});
 	}
 	if (undated.length > 0) {
 		out.push({

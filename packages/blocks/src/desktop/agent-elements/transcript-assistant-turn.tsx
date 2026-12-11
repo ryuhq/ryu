@@ -259,9 +259,17 @@ export function renderTranscriptAssistantTurn(
 					// trailing text part, so a crash notice was indistinguishable
 					// from something the agent wrote, came along when you copied the
 					// reply, and had to be pattern-matched back out on resume.
-					<Marker spacing="interrupted" tone="destructive" variant="separator">
-						<MarkerIcon>
-							<HugeiconsIcon icon={Alert02Icon} strokeWidth={2} />
+					//
+					// A sentence, not a label: the default marker lets it wrap. As a
+					// centred separator it could not shrink, so it ran off the edge of
+					// the column and under the side panel.
+					<Marker
+						className="items-start"
+						spacing="interrupted"
+						tone="destructive"
+					>
+						<MarkerIcon className="mt-0.5">
+							<HugeiconsIcon icon={Alert02Icon} />
 						</MarkerIcon>
 						<MarkerContent>
 							Interrupted — this reply was cut off before it finished. Send a

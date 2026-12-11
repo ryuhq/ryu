@@ -60,8 +60,8 @@ pub(crate) fn openai_assemble_messages(
             // OpenAI content array (text + each image as an `image_url` data-URL)
             // so a locally-served vision model (with its `--mmproj` adapter
             // loaded) or any multimodal provider actually receives the image.
-            // Text-only messages keep the plain-string content shape — the common
-            // case, unchanged — so this never alters non-vision chat.
+            // Text-only messages keep the plain-string content shape, the common
+            // case, unchanged, so this never alters non-vision chat.
             let images = message_image_parts(m);
             if images.is_empty() {
                 return serde_json::json!({ "role": m.role, "content": text });
@@ -87,7 +87,7 @@ pub(crate) fn openai_assemble_messages(
     // Core decides what skills run (what runs → Core). The gateway governs egress;
     // we signal active skill ids via `x-ryu-skill-ids` so the Gateway can attribute
     // budget/audit rows to the skill (AC3). Injection is non-blocking and
-    // lenient — a missing skill dir is not an error.
+    // lenient, a missing skill dir is not an error.
     //
     // Safe Mode skips the injection outright (and therefore reports no active ids,
     // so the Gateway attributes nothing to a skill that never ran).
@@ -133,13 +133,13 @@ pub(crate) async fn openai_context_phase(
     // decide whether to act this turn.
     let plugin_flags = req.plugin_flags.clone();
 
-    // The `context` phase — the last stop before the assembled window leaves Ryu.
+    // The `context` phase: the last stop before the assembled window leaves Ryu.
     // Placed AFTER skill injection on purpose: a context-engineering plugin has to
     // see the array exactly as the model will, skills included, or it would rewrite
     // a window that no longer exists by the time the request goes out. (A hook that
     // drops the injected skill blocks is free to; `active_skill_ids` still reports
     // what Core selected, which is what the gateway attributes budget/audit rows
-    // to — an attribution record, not a claim about the final prompt.)
+    // to, an attribution record, not a claim about the final prompt.)
     // Bound to its own local first so the borrow of `oai_messages` ends before the
     // rewrite can replace it.
     let rewritten_context = run_context_hooks_messages(

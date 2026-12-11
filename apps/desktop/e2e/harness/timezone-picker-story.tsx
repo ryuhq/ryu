@@ -1,8 +1,8 @@
 // Standalone browser story for the REAL Appearance → "Date & time" row
 // (`src/components/settings/TimezoneSetting.tsx`), which is the app's only
 // consumer of the shared `Combobox`. A searchable ~450-item list is exactly the
-// shape that half-works when the item stringifier is wrong — the trigger shows
-// a label but filtering matches nothing, or vice versa — so it earns a real
+// shape that half-works when the item stringifier is wrong, the trigger shows
+// a label but filtering matches nothing, or vice versa, so it earns a real
 // browser rather than a render test.
 //
 // The row is mounted beside a live timestamp formatted through the same
@@ -19,7 +19,7 @@ import "../../src/index.css";
 const SAMPLE = Date.parse("2026-01-15T23:30:00.000Z");
 
 function SampleStamp() {
-	// Subscribes so the sample repaints the instant the zone changes — the same
+	// Subscribes so the sample repaints the instant the zone changes, the same
 	// contract the sidebar rows rely on.
 	useTimezoneRevision();
 	return (

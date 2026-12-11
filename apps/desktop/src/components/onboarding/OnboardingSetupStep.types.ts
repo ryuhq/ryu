@@ -48,7 +48,6 @@ export interface OnboardingSetupStepProps {
 	agentSuggestionsReviewed: ReadonlySet<string>;
 	agentSuggestionsSelected: ReadonlySet<string>;
 	agentSuggestionsSubmitting: boolean;
-	allowedAgentIds: readonly string[];
 	allowedProviderIds?: readonly string[];
 	alreadyBuilt: boolean | null;
 	autoImport: boolean;

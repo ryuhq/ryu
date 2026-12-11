@@ -68,7 +68,7 @@ export function SidebarRootContextMenuContent({
 	return (
 		<ContextMenuContent>
 			<ContextMenuSectionHeading>Sidebar mode</ContextMenuSectionHeading>
-			{/* One row per mode on offer, built-in and contributed alike — the
+			{/* One row per mode on offer, built-in and contributed alike, the
 					    menu has no idea which is which, which is the point. */}
 			{sidebarModes.map((mode) => (
 				<CheckedContextMenuItem

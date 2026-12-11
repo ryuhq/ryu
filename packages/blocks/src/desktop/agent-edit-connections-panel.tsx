@@ -42,7 +42,7 @@ export function AgentConnectionsPanel({
 
 	return (
 		<>
-			{/* 5. Connections — Composio actions + Identities + Channels */}
+			{/* 5. Connections: Composio actions + Identities + Channels */}
 			<SettingsSection
 				caption={
 					composioConfigured

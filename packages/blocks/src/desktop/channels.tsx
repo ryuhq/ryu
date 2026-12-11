@@ -9,7 +9,7 @@
 // The Channels sidebar section (AppSidebar) is the bot picker now, so this view
 // is a single full-width detail: create/edit form for the seeded channel, or an
 // empty prompt to pick one from the sidebar. Local UI state (form fields) stays
-// inside this component — everything that needs the backend (channel configs,
+// inside this component, everything that needs the backend (channel configs,
 // agents, auth status, save/delete) is passed in as props.
 
 import { Add01Icon, Tv01Icon } from "@hugeicons/core-free-icons";
@@ -177,7 +177,7 @@ export function ChannelsView({
 	const requiredKeys = REQUIRED_SECRETS[form.channelType];
 	const optionalKeys = OPTIONAL_SECRETS[form.channelType];
 	const platformOptionFields = PLATFORM_OPTION_FIELDS[form.channelType] ?? [];
-	// Only render a toggle the selected platform can actually honour — a control
+	// Only render a toggle the selected platform can actually honour, a control
 	// that does nothing reads as a promise the bot won't keep.
 	const supported = supportedSettings(form.channelType);
 	const setup = channelSetup(tl, form.channelType);
@@ -424,7 +424,7 @@ export function ChannelsView({
 						<ChannelProfileSection form={form} setForm={setForm} />
 					) : null}
 
-					<div className="flex items-center justify-between rounded-lg border bg-card p-4">
+					<div className="flex items-center justify-between gap-4 rounded-xl bg-grouped-card p-4">
 						<div>
 							<p className="font-medium text-sm">Enabled</p>
 							<p className="text-muted-foreground text-xs">

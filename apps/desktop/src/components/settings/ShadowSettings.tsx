@@ -27,7 +27,7 @@ import {
 
 /**
  * Shadow settings tab. Shadow is the local screen-context sidecar (active window,
- * OCR, clipboard/git/terminal events, and — when enabled — screen-frame
+ * OCR, clipboard/git/terminal events, and (when enabled) screen-frame
  * keyframes that the Timeline scrubber shows). Capture controls stay device-local;
  * the optional Jev planner sends its bounded UI state to the configured HTTPS
  * provider. Settings persist in Shadow, and the Jev key uses Core's encrypted

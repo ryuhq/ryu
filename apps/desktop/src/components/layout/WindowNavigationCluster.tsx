@@ -109,7 +109,6 @@ export function WindowNavigationCluster({
 								render={
 									<Button
 										aria-label={backLabel}
-										className="size-8"
 										disabled={!canGoBack}
 										onClick={onGoBack}
 										size="icon"
@@ -129,7 +128,6 @@ export function WindowNavigationCluster({
 								render={
 									<Button
 										aria-label={forwardLabel}
-										className="size-8"
 										disabled={!canGoForward}
 										onClick={onGoForward}
 										size="icon"
@@ -151,7 +149,6 @@ export function WindowNavigationCluster({
 						render={
 							<Button
 								aria-label={navigationLabel}
-								className="size-8"
 								onClick={onToggleSidebar}
 								size="icon"
 								variant="ghost"
@@ -172,7 +169,6 @@ export function WindowNavigationCluster({
 							render={
 								<Button
 									aria-label={searchLabel}
-									className="size-8"
 									onClick={onSearch}
 									size="icon"
 									variant="ghost"

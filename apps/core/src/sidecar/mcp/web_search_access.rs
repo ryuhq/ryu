@@ -51,7 +51,7 @@ pub fn is_web_access_tool_id(tool_id: &str) -> bool {
 ///
 /// A direct provider tool is the same egress as its canonical verb, so a mode that
 /// refuses `web.extract` must also refuse every enabled provider's `web.extract`
-/// binding — the selected provider's AND every unselected one's, which the facade
+/// binding, the selected provider's AND every unselected one's, which the facade
 /// never routes through. The set is derived from each manifest's `provides[].tools`
 /// declarations (the bound `tool` plus any adapter `tools` allowlist), so tools a
 /// provider exposes for other purposes are not included.

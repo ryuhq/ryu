@@ -553,7 +553,7 @@ fn for_heal_workflow_carries_run_id_and_rerun_action() {
 fn for_heal_exhausted_has_no_action() {
     let req = ApprovalRequest::for_heal_exhausted("conv_42", "gave up after 2 tries");
     assert_eq!(req.kind, ApprovalKind::HealFix);
-    // Terminal review item — never auto-runs anything.
+    // Terminal review item: never auto-runs anything.
     assert!(req.action.is_none());
     assert!(req.risk_tags.iter().any(|t| t == "exhausted"));
 }

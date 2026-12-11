@@ -89,7 +89,7 @@ export const POLAR_PRODUCTS = [
 	},
 	// Ryu Cloud instances are now billed via a single ad-hoc Polar product
 	// (`POLAR_PRODUCT_CLOUD_INSTANCE`) with a per-checkout price computed live
-	// from the Hetzner catalog — there are no per-tier cloud products to list
+	// from the Hetzner catalog, there are no per-tier cloud products to list
 	// here. The free BASE node has no product (it is granted by qualifying
 	// recurring hosted plans). See
 	// `cloud-tiers.ts` + `packages/api/src/routers/billing.ts`.

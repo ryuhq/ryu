@@ -5,7 +5,7 @@
 //
 // What this covers that a unit test cannot: the toast used to receive
 // `verdict.notes` as a plain string, so the user's first sight of an update was
-// the markdown SOURCE — `### Install`, a `| macOS | Windows |` table and two
+// the markdown SOURCE, `### Install`, a `| macOS | Windows |` table and two
 // fenced `curl … | sh` blocks. The summariser + renderer are unit-tested
 // (`src/lib/release-notes.test.ts`), but "does sileo actually SHOW this" is a
 // browser question: the shared wrapper drives an autopilot expand/collapse cycle
@@ -22,7 +22,7 @@ const STORY_URL = "/update-toast-story.html";
 
 // sileo slides the toast in and runs an autopilot EXPAND before it settles, so a
 // geometry read taken the moment the title becomes visible measures the toast
-// mid-animation — still below the fold. Every assertion here waits for the
+// mid-animation, still below the fold. Every assertion here waits for the
 // settled state.
 const SETTLE_MS = 1200;
 
@@ -42,7 +42,7 @@ test.describe("update-available toast", () => {
 		await expect(
 			page.getByText("allowlist the parallel plugin's two egress hosts")
 		).toBeVisible();
-		// Capped at two sections — a toast that lists everything is the raw-markdown
+		// Capped at two sections, a toast that lists everything is the raw-markdown
 		// problem again in a nicer font.
 		await expect(page.getByText("Documentation", { exact: true })).toHaveCount(
 			0
@@ -55,7 +55,7 @@ test.describe("update-available toast", () => {
 		await showToast(page);
 		const body = await page.locator("body").innerText();
 		// Heading markers, the table, the fenced install commands, the download URL
-		// and the trailing commit shas — every one of them used to be on screen.
+		// and the trailing commit shas, every one of them used to be on screen.
 		expect(body).not.toContain("### ");
 		expect(body).not.toContain("| macOS |");
 		expect(body).not.toContain("curl -fsSL");

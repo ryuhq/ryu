@@ -2,7 +2,7 @@ import { z } from "zod";
 // Shared island-consent preference: the cross-surface contract persisted in Core
 // under the `island-consent` key. The desktop app reads/writes the SAME key from
 // its Settings → Island tab, so the island companion (a separate Electron
-// process) mirrors its local consent here — the privacy toggles are editable from
+// process) mirrors its local consent here, the privacy toggles are editable from
 // the desktop without the island UI.
 //
 // The island remains the LOCALLY AUTHORITATIVE store for the hard gate (see

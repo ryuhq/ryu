@@ -34,7 +34,7 @@ export const LEADERBOARD_LIMIT = 10;
 
 /** Integer cents in, display string out. This single division is the ONLY place
  *  money touches a float, and it happens after all arithmetic is done. A field
- *  the sidecar did not send renders as "—" rather than "$NaN". */
+ *  the sidecar did not send renders as ", " rather than "$NaN". */
 export function formatCents(cents: number): string {
 	return formatMinorCurrency(cents, "USD");
 }
@@ -61,7 +61,7 @@ export { dollarsToCents } from "./ugc-dollars.ts";
  *  `dollarsToCents`. Digit-only on purpose: `1e4`, `12.5` and `1,200` all parse
  *  to something under `Number.parseInt` that is not what was typed, and the
  *  sidecar rejects a negative with a 400 rather than storing it. A blank box is
- *  0 — the POST appends a whole snapshot, so there is no "leave this one alone". */
+ *  0, the POST appends a whole snapshot, so there is no "leave this one alone". */
 const COUNT_RE = /^\d{1,15}$/;
 
 export function parseCount(input: string): number | null {

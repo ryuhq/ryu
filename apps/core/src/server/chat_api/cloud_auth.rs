@@ -109,7 +109,7 @@ pub(in crate::server) struct AuthUserJwtQuery {
     pub(in crate::server) fresh: bool,
 }
 
-/// `GET /api/auth/user-jwt` — the signed-in account's short-lived user JWT.
+/// `GET /api/auth/user-jwt`: the signed-in account's short-lived user JWT.
 ///
 /// Surfaces without a cloud session of their own (CLI, Island, browser
 /// extension, Raycast) call their LOCAL Core here and present the result as
@@ -195,7 +195,7 @@ pub(in crate::server) async fn auth_logout(
     // Remove just the active account, falling to the next one if present.
     let vault = crate::auth::load_accounts();
     let Some(active_id) = vault.active_user_id.clone() else {
-        // No vault yet — treat as legacy single-token logout.
+        // No vault yet: treat as legacy single-token logout.
         if let Err(e) = crate::auth::clear_token() {
             tracing::warn!("Failed to clear token from disk: {e}");
         }

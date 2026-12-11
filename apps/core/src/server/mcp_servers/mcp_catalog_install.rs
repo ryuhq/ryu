@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/mcp/catalog/install { id }` — resolve the chosen registry server to
+/// `POST /api/mcp/catalog/install { id }`, resolve the chosen registry server to
 /// a validated `~/.ryu/mcp.json` entry and hot-reload the MCP registry so its
 /// tools are listable. Source-aware (#464).
 ///
@@ -128,7 +128,7 @@ pub(in crate::server) async fn mcp_catalog_install(
     }
 
     // Reject a name collision with an already-registered server (built-ins
-    // included) before writing — unless this is a forced update overwrite.
+    // included) before writing, unless this is a forced update overwrite.
     if !body.force && state.mcp.contains_server(&plan.server_name) {
         return (
             StatusCode::CONFLICT,
@@ -180,7 +180,7 @@ pub(in crate::server) async fn mcp_catalog_install(
             description: plan.description.clone(),
             // Overwritten to false by `write_mcp_entry`; stated for clarity.
             enabled: false,
-            // Catalog provenance — lets the update check compare against the
+            // Catalog provenance: lets the update check compare against the
             // registry's current version later.
             version: plan.version.clone(),
             catalog_id: Some(plan.catalog_id.clone()),
@@ -195,7 +195,7 @@ pub(in crate::server) async fn mcp_catalog_install(
             // ONE plugin model: an installed MCP server also carries a plugin
             // lifecycle record (installed DISABLED, mirroring the mcp.json entry),
             // so requires/targets/grants/AppGate + the plugin disable/uninstall
-            // lifecycle govern it — instead of a parallel registry with its own
+            // lifecycle govern it, instead of a parallel registry with its own
             // install path. The mcp.json entry stays the spawn config + tool
             // executor (delegate); the record is additive governance metadata.
             // Best-effort: a failure here never fails the MCP install itself.
@@ -235,7 +235,7 @@ pub(in crate::server) struct ImportOpenApiBody {
     #[serde(default)]
     pub(in crate::server) domain: Option<String>,
     /// integrations.sh entry id (e.g. `openapi/1password-com-events-events`).
-    /// Resolved against apis.guru by normalized-key prefix — lets the desktop pass
+    /// Resolved against apis.guru by normalized-key prefix, lets the desktop pass
     /// just the entry id (which carries no domain field) with no extra lookup.
     #[serde(default)]
     pub(in crate::server) id: Option<String>,

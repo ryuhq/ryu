@@ -3,7 +3,7 @@
 // Tests for the RHP v1.1 narrowing guards, the pairing-URI codec and the Mode A
 // BLE link codec. The guards validate the `type` discriminator against the KNOWN
 // client/server type sets (unlike the voice guard, which accepts any string
-// type) — so an unknown type is rejected. parseRhpMessage tries client THEN
+// type), so an unknown type is rejected. parseRhpMessage tries client THEN
 // server and returns null for invalid JSON or an unrecognized type.
 // buildPairingUri / parsePairingUri are a round-trip pair over the
 // `ryu-pair://<id>?n=&t=[&v=2&k=]` shape. The BLE codec and the v2 QR are checked

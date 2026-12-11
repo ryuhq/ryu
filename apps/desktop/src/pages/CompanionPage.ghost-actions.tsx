@@ -114,7 +114,7 @@ export function GhostActionPanel({
 	return (
 		<div className="flex flex-col gap-2">
 			<div className="flex items-center justify-between">
-				<span className="font-semibold text-sm">Do it</span>
+				<span className="font-medium text-sm">Do it</span>
 				{(ghost.result || ghost.error) && (
 					<Button
 						onClick={ghost.reset}
@@ -172,7 +172,7 @@ export function GhostActionPanel({
 				</div>
 			)}
 
-			{/* Confirmation panel — the explicit approval gate (issue #201 AC2) */}
+			{/* Confirmation panel: the explicit approval gate (issue #201 AC2) */}
 			{staged && (
 				<div className="flex flex-col gap-2 rounded-xl bg-muted px-4 py-3">
 					<p className="font-medium text-sm">
@@ -242,7 +242,7 @@ export function GhostActionPanel({
 				</p>
 			)}
 
-			{/* Result — success or failure reflected back into the overlay (AC3) */}
+			{/* Result: success or failure reflected back into the overlay (AC3) */}
 			{ghost.result && (
 				<output
 					className={`text-sm ${

@@ -65,7 +65,7 @@ export function useReport(): ReportContextValue {
 	return ctx;
 }
 
-/** Soft read — returns null when no provider (e.g. a surface without reporting). */
+/** Soft read: returns null when no provider (e.g. a surface without reporting). */
 export function useOptionalReport(): ReportContextValue | null {
 	return useContext(ReportContext);
 }

@@ -43,7 +43,7 @@ export const SEASON_OPTIONS = [
  * The seasonal titlebar effects: the on/off switch, which season to show, and a
  * timed preview so a season can be seen without waiting for its date.
  *
- * Both rows follow the Motion master switch — falling particles are an
+ * Both rows follow the Motion master switch, falling particles are an
  * animation, so "Enable animations" (and the OS reduce-motion preference, which
  * overrides everything) must turn them off too.
  */
@@ -64,7 +64,7 @@ export function SeasonalEffectsSettings() {
 	useEffect(() => () => previewSeasonalTheme(null), []);
 
 	// A pinned season previews itself. "Automatic" previews whatever season is
-	// running today — and on the ~340 days a year when that is none, it falls
+	// running today, and on the ~340 days a year when that is none, it falls
 	// back to Christmas rather than leaving the one button whose whole job is
 	// "show me the effect without waiting for December" permanently dead.
 	const previewTarget =

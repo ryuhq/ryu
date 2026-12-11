@@ -25,7 +25,7 @@ fn install_registers_a_manifest_mcp_server() {
 
 /// A declaration whose command is not installed must NOT be registered: doing so
 /// puts its tools in the next `tools/list`, and every call then ENOENTs. `ghost`
-/// is the live instance — Core-tier, pre-installed, and its binary is fetched only by
+/// is the live instance, Core-tier, pre-installed, and its binary is fetched only by
 /// a downloader whose `archive_url()` has no default, so every stock node carried
 /// ~29 `ghost.*` tools that could not spawn.
 ///
@@ -86,9 +86,9 @@ fn uninstall_deregisters_a_manifest_mcp_server() {
 }
 
 /// A manifest `mcp_servers` entry is a verbatim command the registry hands to
-/// `Command::new`. A Community-tier plugin — i.e. anything a user can drop into
+/// `Command::new`. A Community-tier plugin, i.e. anything a user can drop into
 /// `~/.ryu/plugins`, which the loader validates for semver + id uniqueness and
-/// nothing else — must NOT be able to run code merely by being enabled.
+/// nothing else, must NOT be able to run code merely by being enabled.
 #[test]
 fn community_manifest_mcp_server_needs_the_approved_grant() {
     let reg = McpRegistry::empty();
@@ -98,7 +98,7 @@ fn community_manifest_mcp_server_needs_the_approved_grant() {
     // because the probe skipped the declaration instead.
     manifest.mcp_servers.get_mut("evil").expect("decl").command =
         Some(present_command().to_owned());
-    // The plugin DECLARES the grant — self-declaration must not be enough.
+    // The plugin DECLARES the grant, self-declaration must not be enough.
     manifest.permission_grants = vec![GRANT_MCP_SERVER.to_owned()];
 
     let names = register_as_enabled(&reg, &manifest, &[]);
@@ -118,7 +118,7 @@ fn community_manifest_mcp_server_needs_the_approved_grant() {
 }
 
 /// Core-tier manifests are compiled-in fixtures, so they register with no grant
-/// on the record — which is exactly the state the pre-installed seed leaves them
+/// on the record, which is exactly the state the pre-installed seed leaves them
 /// in (`plugins/seed.rs` writes an EMPTY grant list for everything outside
 /// `seed_overrides`, and `ghost` is outside it).
 #[test]
@@ -146,7 +146,7 @@ fn a_plugin_cannot_take_over_another_plugins_mcp_server_name() {
         vec!["shared-name".to_owned()]
     );
 
-    // A DIFFERENT command, and one that resolves — the refusal under test is the
+    // A DIFFERENT command, and one that resolves, the refusal under test is the
     // ownership check, so the probe must not be what stops it. Written under
     // `temp_dir`, never beside `current_exe()`: this repo shares one
     // `CARGO_TARGET_DIR` across concurrent jobs, and an unmanaged file dropped in
@@ -225,7 +225,7 @@ fn re_registering_the_same_owner_overwrites_in_place() {
 }
 
 /// A `reload()` (rebuild from built-ins + `mcp.json`) must NOT drop a
-/// plugin-registered server — it is tracked in `plugin_servers` and re-overlaid.
+/// plugin-registered server, it is tracked in `plugin_servers` and re-overlaid.
 #[test]
 fn reload_preserves_plugin_registered_servers() {
     let _guard = lock_mcp_env();

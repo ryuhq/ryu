@@ -6,7 +6,7 @@
 //! the whole startup window. These helpers model the llama.cpp identity check
 //! (`providers/llamacpp`): refuse an occupied port before spawn, poll the child
 //! for exit (failing fast with its stderr tail), and require the HTTP API to
-//! answer — and, when the engine reports it, to list the expected model.
+//! answer, and, when the engine reports it, to list the expected model.
 
 use std::collections::VecDeque;
 use std::net::Ipv4Addr;

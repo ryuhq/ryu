@@ -2,7 +2,7 @@
 //
 // This is the single source of truth the Keyboard Shortcuts settings tab renders
 // and the @ryu/hotkeys provider dispatches from. Ids are stable and kebab-cased;
-// changing one drops any saved override for the old id (harmless — it just falls
+// changing one drops any saved override for the old id (harmless, it just falls
 // back to the default). Chords use the canonical cross-platform format where
 // `Mod` = Cmd on macOS and Ctrl elsewhere.
 //
@@ -210,7 +210,7 @@ export const DESKTOP_HOTKEYS: HotkeyRegistry = [
 	// Both of these act on the FOCUSED chat. Every chat tab stays mounted, so the
 	// handler cannot be registered per-tab (last-writer-wins would let a hidden tab
 	// own it). The active tab publishes into `useChatHotkeyTargets` and Layout
-	// binds these ids once — see that store for the full argument.
+	// binds these ids once, see that store for the full argument.
 	{
 		id: "chat.stop",
 		label: "Stop The Current Reply",
@@ -258,7 +258,7 @@ export const DESKTOP_HOTKEYS: HotkeyRegistry = [
 		category: "Composer",
 		defaultBinding: "Shift+Tab",
 		description:
-			"While typing in the composer, cycle approval / permission mode.",
+			"While typing in the island composer, cycle approval / permission mode. The desktop chat sets it in the agent's Permissions tab.",
 	},
 	{
 		id: "composer.cycle-model",

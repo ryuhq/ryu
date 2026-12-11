@@ -103,7 +103,7 @@ export const SuggestedTaskCard = memo(function SuggestedTaskCard({
 				<p className="mt-1 line-clamp-4 text-muted-foreground text-xs leading-relaxed">
 					{task.description}
 				</p>
-				<details className="group mt-2 text-xs">
+				<details className="group motion-details mt-2 text-xs">
 					<summary className="cursor-pointer select-none text-muted-foreground hover:text-foreground">
 						Show prompt
 					</summary>

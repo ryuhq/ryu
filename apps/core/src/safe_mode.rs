@@ -1,4 +1,4 @@
-//! Safe Mode — boot the node with the whole extension layer switched off.
+//! Safe Mode: boot the node with the whole extension layer switched off.
 //!
 //! The OS analogy is exact and deliberate: safe mode loads the base system and
 //! refuses to load anything third-party, so a user chasing a hang, a runaway
@@ -7,23 +7,23 @@
 //!
 //! ## What it suppresses
 //!
-//! - **Apps and plugins** — [`crate::plugins::PluginStore::list`] reports every
+//! - **Apps and plugins**: [`crate::plugins::PluginStore::list`] reports every
 //!   non-kernel record as `enabled = false`, and every runtime consumer already
 //!   filters on that flag. Turn hooks, capability adapters, plugin sidecars,
 //!   plugin MCP servers, contributed panels/settings-tabs/slash-commands,
 //!   app-event hooks and ext-proxy routes all fall out of that single read.
-//! - **Skills** — the SKILL.md injection block is not written into outgoing
+//! - **Skills**: the SKILL.md injection block is not written into outgoing
 //!   requests (see `sidecar::adapters`).
-//! - **User-configured MCP servers** — `~/.ryu/mcp.json` entries are not merged
+//! - **User-configured MCP servers**: `~/.ryu/mcp.json` entries are not merged
 //!   into the spawn map, so no `npx` children are launched.
-//! - **The scheduler** — cron/monitor/workflow tick loops do not spawn.
+//! - **The scheduler**: cron/monitor/workflow tick loops do not spawn.
 //!
 //! ## What stays on, and why
 //!
 //! "Disable everything" taken literally bricks the very session the user is
 //! troubleshooting in. Safe mode keeps chat, agents, auth, updates, the settings
 //! surface, and the safe-mode switch itself. On the plugin side that means the
-//! kernel tiers — [`crate::plugins::builtins::MANDATORY_PLUGINS`] (the data and
+//! kernel tiers, [`crate::plugins::builtins::MANDATORY_PLUGINS`] (the data and
 //! capability planes Core resolves through) and
 //! [`crate::plugins::builtins::LOAD_BEARING_PLUGINS`] (engines/durable/agents).
 //! Those sets are DERIVED here, never re-listed: a second copy would drift from
@@ -35,27 +35,27 @@
 //! ## Non-destructive by construction
 //!
 //! Safe mode NEVER writes the `enabled` column. It masks reads. That is what
-//! makes leaving it a no-op — flip the switch back and every app the user chose
-//! is exactly as it was — and what makes a crash mid-toggle harmless. The
+//! makes leaving it a no-op, flip the switch back and every app the user chose
+//! is exactly as it was, and what makes a crash mid-toggle harmless. The
 //! invariant is asserted by `safe_mode_masks_reads_without_writing_records`.
 //!
 //! ## Resolution: three tiers, checked in order
 //!
-//! 1. `RYU_SAFE_MODE=1` — the env override, same idiom as `RYU_PROFILE` and the
+//! 1. `RYU_SAFE_MODE=1`: the env override, same idiom as `RYU_PROFILE` and the
 //!    `RYU_*_BIN` overrides.
-//! 2. `<data dir>/state/safe-mode` — a sentinel FILE. This tier exists because the reason
+//! 2. `<data dir>/state/safe-mode`: a sentinel FILE. This tier exists because the reason
 //!    you need safe mode is often that Core will not come up: reading the flag
 //!    out of `preferences.db` is circular when the SQLite store or the boot path
 //!    is what is wedged, and the desktop cannot POST to a Core that is not
 //!    serving. The desktop can always write this file and restart the process.
-//! 3. `safe-mode.enabled` preference — the normal path, and the one that fans out
+//! 3. `safe-mode.enabled` preference: the normal path, and the one that fans out
 //!    to every surface for free over the existing preferences SSE stream.
 //!
 //! ## Applies on restart
 //!
 //! Toggling persists the flag and asks for a Core restart; suppression happens at
 //! BOOT, before anything spawns. A live mask would leave every sidecar, MCP child
-//! and scheduler loop that already started still burning CPU — which is exactly
+//! and scheduler loop that already started still burning CPU, which is exactly
 //! the cost the user is trying to measure away. So the resolution below runs in
 //! `main.rs` right after the preferences store opens and BEFORE the pre-installed
 //! seed, the MCP registry, the sidecar `start_all`, and the scheduler spawn.
@@ -76,7 +76,7 @@ pub const SAFE_MODE_ENV: &str = "RYU_SAFE_MODE";
 pub const SAFE_MODE_SENTINEL: &str = "safe-mode";
 
 /// Which tier turned safe mode on. Reported by `GET /api/safe-mode` so the UI can
-/// say *why* the node is in safe mode — an env-forced node cannot be switched off
+/// say *why* the node is in safe mode, an env-forced node cannot be switched off
 /// from the toggle, and silently failing to would look like a broken switch.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -129,7 +129,7 @@ impl SafeModeSource {
 
 /// Resolved once at boot, read everywhere. An `AtomicBool` rather than state on
 /// `ServerState` because the consumers (the plugin store, the MCP registry, the
-/// adapters, the scheduler) are reached from paths that hold no server state —
+/// adapters, the scheduler) are reached from paths that hold no server state,
 /// the same shape as `dictation::set_enabled` and `ryu_mesh::set_pref_enabled`.
 static ACTIVE: AtomicBool = AtomicBool::new(false);
 static SOURCE: AtomicU8 = AtomicU8::new(0);
@@ -152,7 +152,7 @@ pub fn set_resolved(src: SafeModeSource) {
 }
 
 /// Parse a flag value the way the rest of Core parses its boolean envs and prefs.
-/// Anything unrecognised is `false` — fail-safe means *not* silently entering a
+/// Anything unrecognised is `false`, fail-safe means *not* silently entering a
 /// mode that switches the user's apps off.
 pub fn parse_enabled(value: Option<&str>) -> bool {
     matches!(
@@ -193,7 +193,7 @@ pub fn write_sentinel(enabled: bool) -> std::io::Result<()> {
 /// Resolve the boot verdict from the three tiers, in precedence order.
 ///
 /// Pure in its inputs (`env_value` and `pref_value` are passed in) so the
-/// precedence is unit-tested without touching the process environment — the
+/// precedence is unit-tested without touching the process environment, the
 /// sentinel is the one tier that reads the filesystem, and it is checked between
 /// the two so a wedged `preferences.db` can still be bypassed.
 pub fn resolve_from(env_value: Option<&str>, pref_value: Option<&str>) -> SafeModeSource {
@@ -213,7 +213,7 @@ pub fn resolve_from(env_value: Option<&str>, pref_value: Option<&str>) -> SafeMo
 ///
 /// DERIVED from the two existing disable-guard tiers rather than restated: the
 /// mandatory set (never disableable at all) plus the load-bearing set
-/// (engines/durable/agents — switch those off and chat itself stops). If a
+/// (engines/durable/agents, switch those off and chat itself stops). If a
 /// plugin moves between tiers, this follows automatically.
 pub fn keeps_plugin_enabled(plugin_id: &str) -> bool {
     crate::plugins::builtins::is_mandatory(plugin_id)

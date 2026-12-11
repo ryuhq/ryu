@@ -42,7 +42,7 @@ pub fn parse_choice(text: &str, num_rules: usize) -> Option<usize> {
 
 /// `Keyword` strategy core: the index of the first rule whose description shares
 /// a significant word (case-insensitive, length > 2) with the message, or `None`
-/// if none match. Zero cost — no LLM, no embedding.
+/// if none match. Zero cost, no LLM, no embedding.
 pub fn keyword_match(rule_descriptions: &[String], user_msg: &str) -> Option<usize> {
     let user_msg = user_msg.to_lowercase();
     for (idx, desc) in rule_descriptions.iter().enumerate() {

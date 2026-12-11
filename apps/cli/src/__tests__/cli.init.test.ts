@@ -1,7 +1,7 @@
 // Tests for `ryu init <name> [--template <t>]` (cli/builtins/lifecycle.ts initCommand).
 //
 // `init` owns no templates: it shells out to create-ryu-app, the scaffolding source
-// of truth. So what these tests pin is the CONTRACT with that child — the argv it is
+// of truth. So what these tests pin is the CONTRACT with that child, the argv it is
 // handed, that its output is forwarded verbatim instead of paraphrased, and that its
 // exit status becomes the CLI's. The runner is injected (ScaffoldRunner, the same
 // fake-injection seam as CoreApi), so no process is ever spawned here.
@@ -101,7 +101,7 @@ test("init: no --template is passed through as ABSENT, not a mirrored default", 
 		scaffold: scaffold.run,
 	});
 	// Mirroring create-ryu-app's default here would let the two disagree the day
-	// it changes — the flag is simply omitted so the child decides.
+	// it changes, the flag is simply omitted so the child decides.
 	expect(scaffold.argv()).not.toContain("--template");
 });
 

@@ -144,7 +144,7 @@ export function DictationAgentAskSection({
 					</SettingsItem>
 				) : null}
 			</SettingsGroup>
-			{/* `bare`, outside the group — same reason as the cleanup prompt. */}
+			{/* `bare`, outside the group, same reason as the cleanup prompt. */}
 			{prefs.ask.enabled ? (
 				<SettingsItem
 					bare

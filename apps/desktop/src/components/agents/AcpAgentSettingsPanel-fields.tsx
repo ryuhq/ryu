@@ -2,6 +2,7 @@
 //
 // Form rows shared by AcpAgentSettingsPanel.
 
+import { useFullAccessSelectionGuard } from "@ryu/blocks/composer/full-access-warning.tsx";
 import { Input } from "@ryu/ui/components/input.tsx";
 import {
 	NativeSelect,
@@ -88,5 +89,54 @@ export function ChoiceSelect({
 				</NativeSelectOption>
 			))}
 		</NativeSelect>
+	);
+}
+
+/**
+ * A {@link ChoiceSelect} for a session default that can skip permission prompts
+ * (the default mode, or an approval-like option).
+ *
+ * A pick goes through the full access confirm of the nearest
+ * `FullAccessSelectionProvider`, the same one the agent's Access picker uses,
+ * with the same test of what counts (`isFullAccessEquivalent`). Any other value
+ * applies at once. A cancelled confirm leaves the draft as it was, so the
+ * panel's Save cannot store a prompt skipping default nobody confirmed.
+ */
+export function GuardedChoiceSelect({
+	ariaLabel,
+	choices,
+	disabled,
+	onChange,
+	sectionLabel,
+	value,
+}: {
+	ariaLabel: string;
+	choices: Choice[];
+	disabled: boolean;
+	onChange: (value: string) => void;
+	/** What the setting is ("Approval", or the option's own name). */
+	sectionLabel: string;
+	value: string;
+}) {
+	const guard = useFullAccessSelectionGuard();
+	return (
+		<ChoiceSelect
+			ariaLabel={ariaLabel}
+			choices={choices}
+			disabled={disabled}
+			onChange={(next) => {
+				const choice = choices.find((candidate) => candidate.id === next);
+				if (!(guard && choice)) {
+					onChange(next);
+					return;
+				}
+				guard.request(
+					{ id: choice.id, name: choice.name },
+					() => onChange(next),
+					sectionLabel
+				);
+			}}
+			value={value}
+		/>
 	);
 }

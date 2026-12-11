@@ -1,7 +1,7 @@
 // apps/desktop/src/lib/calendar/views.ts
 //
 // View-mode helpers for the Calendar page. The page can show the same scheduled
-// runs through four lenses — Month, Week, Day, and Agenda — modelled on the
+// runs through four lenses (Month, Week, Day, and Agenda) modelled on the
 // origin-space/event-calendar component. Each helper here is pure: given a view
 // and the current cursor date it returns the event-fetch window, the day columns
 // to render, the toolbar label, and how prev/next/today move the cursor.

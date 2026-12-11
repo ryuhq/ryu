@@ -23,7 +23,7 @@ export const MIN_PANE_FRACTION = 0.12;
 /** One axis of a pane rect as a linear function of the container size:
     `value = frac × container% + px`. Because columns only divide width and
     rows only divide height, every rect in an arbitrarily nested tree stays
-    linear per axis — so panes position with pure CSS calc() and never need a
+    linear per axis, so panes position with pure CSS calc() and never need a
     ResizeObserver. */
 export interface AxisCoeff {
 	frac: number;
@@ -57,7 +57,7 @@ export interface SplitLayout {
 	panes: Map<string, PaneRect>;
 }
 
-/** The whole content area — the rect of a lone (unsplit) pane. */
+/** The whole content area, the rect of a lone (unsplit) pane. */
 export const FULL_PANE_RECT: PaneRect = {
 	left: { frac: 0, px: 0 },
 	top: { frac: 0, px: 0 },

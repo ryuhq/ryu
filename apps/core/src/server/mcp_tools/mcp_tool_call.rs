@@ -121,7 +121,7 @@ async fn dispatch_mcp_tool_call(
     let charge_session_id = host_conversation_id.clone();
     // The allowlist must be tied to a *known* agent. A `None` allowlist means
     // "allow every tool" (see `McpRegistry::call_tool`), so we must not let a
-    // client reach that path by omitting or faking `agent_id` — that would be a
+    // client reach that path by omitting or faking `agent_id`, that would be a
     // fail-open bypass of the per-agent allowlist. Require a non-empty agent id
     // that resolves to a registered agent; otherwise deny.
     let Some(agent_id) = body.agent_id.as_deref().filter(|s| !s.is_empty()) else {
@@ -236,7 +236,7 @@ async fn dispatch_mcp_tool_call(
         body.arguments,
         allowlist.as_deref(),
         // `body.user_id` is CLIENT-SUPPLIED. It selects a Composio entity and
-        // tags the audit line — it is NOT an authorization principal and must
+        // tags the audit line, it is NOT an authorization principal and must
         // never be used as one (any node-token holder could name themselves
         // anyone). See `ToolPrincipal`.
         body.user_id.as_deref(),
@@ -351,7 +351,7 @@ where
     authorize_agent_configuration_tool(registry, tool, arguments, permission).await
 }
 
-/// `POST /api/actions/{action_id}` — invoke one SDK Action by its semantic id.
+/// `POST /api/actions/{action_id}`: invoke one SDK Action by its semantic id.
 /// Resolution is action-marker-only, then the request re-enters
 /// `call_mcp_tool`, so schema/backend/allowlist/identity/approval/audit behavior
 /// cannot drift between the HTTP Action and MCP projections.

@@ -147,7 +147,7 @@ export function RidesTrip({
 				aria-valuemax={enRoute ? 100 : undefined}
 				aria-valuemin={enRoute ? 0 : undefined}
 				aria-valuenow={enRoute ? progress : undefined}
-				className="h-1 shrink-0 bg-border"
+				className="h-1 shrink-0 bg-track"
 				role={enRoute ? "progressbar" : undefined}
 			>
 				<div

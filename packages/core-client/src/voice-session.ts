@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 // packages/core-client/src/voice-session.ts
 //
-// Shared client for Core's realtime voice mode (`GET /api/voice/ws`) — the
+// Shared client for Core's realtime voice mode (`GET /api/voice/ws`), the
 // ChatGPT-style continuous voice loop. One transport for every renderer surface
 // (desktop Tauri webview, island Electron renderer): capture mic → stream 16 kHz
 // PCM16 up, receive control frames + WAV audio down, play it, and stop instantly
@@ -48,7 +48,7 @@ export type { VoiceRingbackFactory } from "./voice-ringback.ts";
 
 /** Rate the server's VAD + STT expect; the client resamples the mic to this. */
 const TARGET_SAMPLE_RATE = 16_000;
-/** ScriptProcessor buffer size (frames). 4096 ≈ 85 ms @ 48 kHz — low latency. */
+/** ScriptProcessor buffer size (frames). 4096 ≈ 85 ms @ 48 kHz, low latency. */
 const CAPTURE_BUFFER_SIZE = 4096;
 /** `WebSocket.OPEN`. */
 const WEBSOCKET_OPEN = 1;
@@ -150,7 +150,7 @@ export class VoiceSessionConnection {
 			return;
 		}
 		this.startRinging();
-		// Acquire the mic first — with AEC/NS/AGC so the assistant's own TTS output
+		// Acquire the mic first, with AEC/NS/AGC so the assistant's own TTS output
 		// doesn't feed back into the mic and cause false barge-in.
 		let mic: MediaStream;
 		try {
@@ -335,7 +335,7 @@ export class VoiceSessionConnection {
 		this.mic = null;
 		if (this.audioCtx && this.audioCtx.state !== "closed") {
 			this.audioCtx.close().catch(() => {
-				// Context already closing/closed — nothing to do.
+				// Context already closing/closed: nothing to do.
 			});
 		}
 		this.audioCtx = null;
@@ -413,7 +413,7 @@ export class VoiceSessionConnection {
 				}
 				break;
 			default:
-				// tts_start / tts_end / pong — no client action needed.
+				// tts_start / tts_end / pong, no client action needed.
 				break;
 		}
 	}
@@ -452,7 +452,7 @@ export class VoiceSessionConnection {
 			try {
 				src.stop();
 			} catch {
-				// Already stopped/ended — ignore.
+				// Already stopped/ended: ignore.
 			}
 		}
 		this.playing.clear();

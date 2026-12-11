@@ -11,8 +11,8 @@ import { StaggerLines } from "./stagger-lines.tsx";
 /**
  * Six other pages close with this block (`/products`, `/compare`, `/for`,
  * `/benchmark`, `/subscriptions`, `/community`), so the DEFAULT copy has to
- * read correctly on all of them. The landing page's own pitch — the paperwork,
- * the funding — is passed in as props rather than baked in here, or it leaks
+ * read correctly on all of them. The landing page's own pitch, the paperwork,
+ * the funding, is passed in as props rather than baked in here, or it leaks
  * onto pages where it makes no sense.
  */
 export default function CtaSection({

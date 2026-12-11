@@ -2,14 +2,14 @@
 //
 // Which llama.cpp BUILD the node runs: the portable CPU build, or one compiled
 // against this machine's GPU (Metal / CUDA / Vulkan). Distinct from the engine
-// swap in `useEngines` — that picks *which runtime* is resident, this picks
+// swap in `useEngines`, that picks *which runtime* is resident, this picks
 // which backend that runtime was built for.
 //
 // The default is `auto`, and almost nobody should have to change it: Core
 // detects the hardware and installs the fastest build the machine can actually
 // run, falling back to CPU on a machine with no usable graphics card. The
-// explicit choices exist for the cases detection can't see — a broken driver, a
-// card that OOMs — and Core refuses the GPU builds outright on hardware that
+// explicit choices exist for the cases detection can't see, a broken driver, a
+// card that OOMs, and Core refuses the GPU builds outright on hardware that
 // cannot run them.
 
 import { useCallback, useEffect, useState } from "react";

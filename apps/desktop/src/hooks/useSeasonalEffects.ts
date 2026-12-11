@@ -1,11 +1,11 @@
 // User settings + resolution for the seasonal titlebar effects.
 //
 // Three inputs decide what falls:
-//   1. "Seasonal effects" — the on/off switch (persisted, default OFF: the
+//   1. "Seasonal effects": the on/off switch (persisted, default OFF: the
 //      chrome stays quiet unless the user opts in from Appearance).
-//   2. "Season" — "auto" (whatever the calendar says today, the default) or a
+//   2. "Season": "auto" (whatever the calendar says today, the default) or a
 //      pinned season, for anyone who wants confetti in July (persisted).
-//   3. Preview — a transient override the Appearance tab sets for a few
+//   3. Preview: a transient override the Appearance tab sets for a few
 //      seconds so you can see a season without waiting for the date. Not
 //      persisted, and it deliberately bypasses (1) so the preview button still
 //      demonstrates the effect while the switch is off.
@@ -27,7 +27,7 @@ import { usePrefersReducedMotion } from "@/src/hooks/usePrefersReducedMotion.ts"
 export const SEASONAL_EFFECTS_KEY = "ryu:seasonal-effects";
 export const SEASONAL_THEME_KEY = "ryu:seasonal-theme";
 
-/** Which season to show — "auto" follows the calendar. */
+/** Which season to show, "auto" follows the calendar. */
 export type SeasonalThemeSetting = "auto" | SeasonalTheme;
 
 export const DEFAULT_SEASONAL_EFFECTS = false;
@@ -37,7 +37,7 @@ export const DEFAULT_SEASONAL_THEME: SeasonalThemeSetting = "auto";
 export const SEASON_PREVIEW_MS = 5000;
 
 /**
- * The calendar is only re-read every half hour — the app can sit open across
+ * The calendar is only re-read every half hour, the app can sit open across
  * midnight into December and should start snowing without a restart, but a
  * per-second clock for a decoration is waste.
  */
@@ -45,7 +45,7 @@ const SEASON_RECHECK_MS = 30 * 60 * 1000;
 
 // The animations master switch is owned by lib/appearance-settings.ts
 // (APPEARANCE_KEYS.animationsEnabled). It is spelled out here rather than
-// imported to keep this hook free of that module's theme-preset import graph —
+// imported to keep this hook free of that module's theme-preset import graph,
 // same as ChatDisplayPrefsProvider does. Keep the two strings in step.
 const ANIMATIONS_ENABLED_KEY = "ryu:animations-enabled";
 
@@ -117,7 +117,7 @@ function emitPreview() {
 
 /**
  * Show `theme` everywhere for `durationMs`, then release. Passing null clears an
- * in-flight preview immediately — call it on unmount so closing Settings
+ * in-flight preview immediately, call it on unmount so closing Settings
  * mid-preview does not leave the titlebar stuck on the wrong season.
  */
 export function previewSeasonalTheme(

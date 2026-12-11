@@ -2,9 +2,9 @@
 //!
 //! This module is the USER-identity layer. It is distinct from two existing
 //! concerns that must not be conflated:
-//!   - `crate::auth` — node-admittance via the shared `RYU_TOKEN` plus the
+//!   - `crate::auth`: node-admittance via the shared `RYU_TOKEN` plus the
 //!     device-authorization grant that fetches a control-plane bearer.
-//!   - `crate::identity` — the Composio credential vault (a different concern).
+//!   - `crate::identity`: the Composio credential vault (a different concern).
 //!
 //! A normal remote client presents BOTH a node-admittance credential (`RYU_TOKEN`,
 //! enforced in `server::require_auth`) AND a Better Auth JWT that carries the
@@ -13,7 +13,7 @@
 //! reusable node secret. This module verifies the JWT entirely OFFLINE:
 //! Better Auth signs tokens with EdDSA/Ed25519 and publishes its public keys at
 //! `{BASE_URL}/api/auth/jwks`; Core caches that key set and validates the
-//! signature, expiry, issuer, and audience locally — no live round-trip per
+//! signature, expiry, issuer, and audience locally, no live round-trip per
 //! request.
 //!
 //! Security posture (fail-closed throughout):

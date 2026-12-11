@@ -3,7 +3,7 @@
 // These drifted once already: SPRING_PANEL shipped at ζ ~= 1.38 and SPRING_GLIDE
 // at ~= 1.34 while their comments claimed critical damping, so modals and slider
 // fills crept into place instead of landing. Nothing about `stiffness: 420,
-// damping: 40` reveals that by eye — hence this file.
+// damping: 40` reveals that by eye, hence this file.
 
 import { describe, expect, test } from "bun:test";
 import {

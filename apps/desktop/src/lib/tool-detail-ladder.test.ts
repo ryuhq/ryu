@@ -1,7 +1,7 @@
 // The Detail level ladder, pinned. Two things here are load-bearing and neither
 // is visible from the UI code: that "None" wins over the four expansion toggles
 // without touching them, and that a hand-tuned ("custom") combo parks on a
-// sensible detent — never on None, which would label a transcript that still
+// sensible detent, never on None, which would label a transcript that still
 // shows its tool calls as one that hides them.
 
 // `bun:test`, not `vitest`: this suite runs under `bun test`, and the handful of
@@ -39,7 +39,7 @@ describe("deriveToolDetailPreset", () => {
 
 	it("short-circuits to none regardless of the four toggles", () => {
 		// Every preset combo, plus a custom one, must read as None once the
-		// visibility flag is set — there is nothing on screen for the expansion
+		// visibility flag is set, there is nothing on screen for the expansion
 		// toggles to describe.
 		expect(deriveToolDetailPreset(true, true, false, false, false)).toBe(
 			"none"
@@ -68,7 +68,7 @@ describe("toolDetailStepIndex", () => {
 	// One row per possible count of expanded things (0–4), because that count is
 	// the whole input to the parking arithmetic. Adding a detent changes every
 	// row here, which is the point. These five are also exactly where the
-	// three-detent ladder parked them before None was added — adding a rung at
+	// three-detent ladder parked them before None was added, adding a rung at
 	// the bottom must not move anybody's thumb.
 	const PARKING_CASES: {
 		args: [boolean, boolean, boolean, boolean];

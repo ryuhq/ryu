@@ -1,14 +1,14 @@
 import { z } from "zod";
 // Voice-mode canvas widgets: pull renderable UI-component specs out of the
 // assistant's streamed text and turn them into the same `Widget` shape the
-// dashboard grid renders. The assistant emits a fenced block —
+// dashboard grid renders. The assistant emits a fenced block,
 //
 //   ```ryu-widget
 //   { "kind": "stat", "title": "Temp", "config": { "label": "Now" },
 //     "data": { "value": 24 } }
 //   ```
 //
-// — and the voice panel renders it on the blank canvas beside the transcript.
+// and the voice panel renders it on the blank canvas beside the transcript.
 // Reuses the dashboard widget catalog (one JSON contract, one renderer set); the
 // only voice-specific piece is treating the inline `data` as a `static` source so
 // nothing has to be fetched. Malformed blocks are skipped, never thrown.

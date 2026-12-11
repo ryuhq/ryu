@@ -12,7 +12,7 @@
 //
 // The "Do it" section (issue #201) exposes a small, named set of Ghost
 // computer-use actions (focus / click / screenshot) through Core's MCP tool
-// path. Every action requires explicit user confirmation before execution —
+// path. Every action requires explicit user confirmation before execution,
 // no Ghost action auto-runs. Action success/failure is shown inline.
 // The full Ghost tool catalog is not exposed here (out of scope).
 //
@@ -70,7 +70,7 @@ export default function CompanionPage() {
 	// ── Tab state ─────────────────────────────────────────────────────────────
 	const [activeTab, setActiveTab] = useState<OverlayTab>("companion");
 
-	// Context pill — only poll when context-read is enabled.
+	// Context pill: only poll when context-read is enabled.
 	const {
 		context,
 		proactive,
@@ -94,7 +94,7 @@ export default function CompanionPage() {
 	const { loading, answer, error, ask, reset } = useAskScreen(target);
 	const ghost = useGhostAction(target);
 
-	// First available agent id — required by Core's MCP allowlist gate.
+	// First available agent id, required by Core's MCP allowlist gate.
 	const [firstAgentId, setFirstAgentId] = useState<string | null>(null);
 	const [noAgents, setNoAgents] = useState(false);
 	// Distinguishes a failed fetch (device unreachable) from a genuinely empty
@@ -104,7 +104,7 @@ export default function CompanionPage() {
 	const [reloadKey, setReloadKey] = useState(0);
 
 	// Load the first agent on mount / node change. The companion overlay doesn't
-	// need an agent selector — it just needs any registered agent whose allowlist
+	// need an agent selector, it just needs any registered agent whose allowlist
 	// includes desktop actions (or no explicit allowlist, which is the default).
 	useEffect(() => {
 		let cancelled = false;
@@ -248,17 +248,17 @@ export default function CompanionPage() {
 						</div>
 					)}
 
-					{/* Inline error — never crashes, always visible in the overlay */}
+					{/* Inline error: never crashes, always visible in the overlay */}
 					{error && (
 						<div className="text-sm text-status-destructive" role="alert">
 							{error}
 						</div>
 					)}
 
-					{/* Separator */}
-					<div className="border-border border-t" />
+					{/* Spacing, not a rule, sets the actions apart. */}
+					<div aria-hidden="true" className="h-1" />
 
-					{/* Ghost computer-use actions (issue #201, gated by doIt — AC1) */}
+					{/* Ghost computer-use actions (issue #201, gated by doIt, AC1) */}
 					{consent.doIt ? (
 						<GhostActionPanel
 							agentId={firstAgentId}

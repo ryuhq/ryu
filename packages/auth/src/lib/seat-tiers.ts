@@ -1,5 +1,5 @@
 /**
- * TEAMS SEAT PRICING — a simple, auditable member-seat meter.
+ * TEAMS SEAT PRICING: a simple, auditable member-seat meter.
  *
  * The complaint this answers, stated plainly: a twenty-person company paid
  * twenty times the per-seat price, received exactly ONE free node (the same as a
@@ -18,7 +18,7 @@
  *
  * CLIENT-SAFE, like `base-node.ts` and `vouchers.ts`: the pricing page is a
  * public React tree and must not import the control-plane catalog to render a
- * table. Nothing here is a product id, a price id, or a secret — the ladder is
+ * table. Nothing here is a product id, a price id, or a secret, the ladder is
  * expressed in basis points off list, and the seat price it applies to lives in
  * `plans.ts`.
  */
@@ -33,7 +33,7 @@ export interface SeatTier {
 
 /**
  * The ladder, ascending. The first row is list price so the table reads as one
- * continuous scale rather than "normal, then some discounts" — a buyer at 8
+ * continuous scale rather than "normal, then some discounts", a buyer at 8
  * seats should be able to see what 10 would get them.
  *
  * Deliberately mirrors Copilot's breakpoints (10 / 25 / 50). Matching a
@@ -44,7 +44,7 @@ export const TEAMS_SEAT_TIERS: readonly SeatTier[] = [
 	{ minSeats: 5, discountBps: 0 },
 ];
 
-/** The discount (bps) that applies at `seats` — the highest tier reached. */
+/** The discount (bps) that applies at `seats`, the highest tier reached. */
 export const seatDiscountBps = (seats: number): number => {
 	let bps = 0;
 	for (const tier of TEAMS_SEAT_TIERS) {
@@ -58,7 +58,7 @@ export const seatDiscountBps = (seats: number): number => {
 /**
  * The per-seat price at `seats`, given the list price. Rounded to whole cents so
  * a displayed figure and the amount Polar charges cannot disagree by a
- * fraction — Polar prices seats in integer minor units, and a UI that shows
+ * fraction, Polar prices seats in integer minor units, and a UI that shows
  * $46.55 while the invoice says $46.56 reads as a bug even though it is
  * rounding.
  */
@@ -70,8 +70,8 @@ export const seatPriceUsd = (listUsd: number, seats: number): number =>
  * routed to sales.
  *
  * 50 is the self-serve line: above it a
- * buyer usually needs something self-serve cannot do anyway — SSO,
- * invoicing against a PO, a security review, custom terms — so a card-form
+ * buyer usually needs something self-serve cannot do anyway, SSO,
+ * invoicing against a PO, a security review, custom terms, so a card-form
  * purchase at that size is one procurement would have blocked after we had
  * already taken the money.
  *

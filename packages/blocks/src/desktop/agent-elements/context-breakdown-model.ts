@@ -1,6 +1,9 @@
 import {
+	type ContextCardGroup,
 	type ContextLiteral,
 	type ContextSegmentCounts,
+	contextCardGroupLabel,
+	contextCardGroupOf,
 	contextSegmentDetail,
 	contextSegmentLabel,
 	englishContextLiteral,
@@ -138,6 +141,100 @@ export function contextBands(
 		});
 	}
 	return bands;
+}
+/** One piece of the composer card's bar: a group of content and its tokens. */
+export interface ContextKindPiece {
+	className: string;
+	key: string;
+	label: string;
+	tokens: number;
+	/** Drawn share when it must differ from `tokens` (scaled to fit). */
+	weight?: number;
+}
+/** How many groups the card names before the rest become "Other". */
+export const CONTEXT_KIND_LIMIT = 5;
+/** Key of the piece that holds everything the card does not name. */
+export const CONTEXT_KIND_OTHER = "other";
+/**
+ * Each card group wears the hue of its main kind in the Context panel, so blue
+ * is the conversation in both places.
+ */
+const GROUP_STYLE_KIND: Record<ContextCardGroup, string> = {
+	chat: "messages",
+	files: "documents",
+	memory: "memory",
+	skills: "skills",
+	system: "instructions",
+	tools: "tools",
+};
+/**
+ * The least Core must have attributed for the card to draw by group. Below it
+ * (an ACP agent builds most of its own prompt) the bar would be one grey
+ * "Other" block, which says less than the turn's own usage does.
+ */
+const MIN_ATTRIBUTED_SHARE = 0.5;
+/**
+ * The composer card's pieces: what fills the window, in the few groups a reader
+ * thinks in (chat, files, tools, system, memory, skills), the largest first.
+ * The Context panel lists every row; the card is a glance, so rows are summed
+ * into their group, and the groups past {@link CONTEXT_KIND_LIMIT}, the kinds
+ * this build cannot place and whatever Core could not attribute all land in one
+ * "Other" piece.
+ *
+ * `used` is the provider's count, the same number the card's headline shows, so
+ * the bar always ends where the percentage says: a shortfall becomes "Other" and
+ * an over-estimate scales the drawn widths down. Returns `null` when Core
+ * attributed too little of it to be worth drawing.
+ */
+export function contextKindPieces(
+	breakdown: ContextBreakdownData,
+	used: number,
+	tl: ContextLiteral = englishContextLiteral
+): ContextKindPiece[] | null {
+	if (!(used > 0) || breakdown.attributed < used * MIN_ATTRIBUTED_SHARE) {
+		return null;
+	}
+	const byGroup = new Map<ContextCardGroup, number>();
+	let other = 0;
+	for (const segment of breakdown.segments) {
+		if (!(segment.tokens > 0)) {
+			continue;
+		}
+		const group = contextCardGroupOf(segment.kind);
+		if (group === undefined) {
+			other += segment.tokens;
+			continue;
+		}
+		byGroup.set(group, (byGroup.get(group) ?? 0) + segment.tokens);
+	}
+	const ranked = [...byGroup].sort((a, b) => b[1] - a[1]);
+	const pieces: ContextKindPiece[] = ranked
+		.slice(0, CONTEXT_KIND_LIMIT)
+		.map(([group, tokens]) => ({
+			className: segmentStyle(GROUP_STYLE_KIND[group]),
+			key: group,
+			label: contextCardGroupLabel(group, tl),
+			tokens,
+		}));
+	for (const [, tokens] of ranked.slice(CONTEXT_KIND_LIMIT)) {
+		other += tokens;
+	}
+	const counted = pieces.reduce((sum, piece) => sum + piece.tokens, other);
+	other += Math.max(0, used - counted);
+	if (other > 0) {
+		pieces.push({
+			className: UNATTRIBUTED_STYLE,
+			key: CONTEXT_KIND_OTHER,
+			label: tl("Other"),
+			tokens: other,
+		});
+	}
+	const sum = pieces.reduce((total, piece) => total + piece.tokens, 0);
+	if (sum > used) {
+		const scale = used / sum;
+		return pieces.map((piece) => ({ ...piece, weight: piece.tokens * scale }));
+	}
+	return pieces;
 }
 /** `tokens` as a percentage of `total`; 0 when the total is unknown. */
 export function contextPct(

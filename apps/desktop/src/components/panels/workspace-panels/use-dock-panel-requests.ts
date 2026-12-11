@@ -68,12 +68,12 @@ export function useDockPanelRequests({
 	visibleRightProject,
 }: DockPanelRequestsInput) {
 	// The artifact is carried ON the artifact tab itself (each artifact = one tab),
-	// so there is no separate pinned artifact view — see `openArtifact`.
+	// so there is no separate pinned artifact view, see `openArtifact`.
 	// The raw message part currently pinned to the right panel's inspector tab.
 	const [inspectorView, setInspectorView] = useState<unknown>(null);
 
 	// Open (or re-focus) the subagent tab when ChatPage requests one. `openTab` is
-	// re-created each render, so hold it in a ref and depend only on the request —
+	// re-created each render, so hold it in a ref and depend only on the request,
 	// the effect fires once per click (the nonce makes each request distinct).
 	const openBottomTabRef = useRef(bottomLocal.openTab);
 	openBottomTabRef.current = bottomLocal.openTab;
@@ -154,7 +154,7 @@ export function useDockPanelRequests({
 
 	// Same one-tab-reuse + nonce-refocus flow for the raw part inspector. The
 	// inspector lives in its OWN reusable tab, so opening it never clobbers the
-	// artifact/subagent tabs (they simply sit alongside it — no fight over one
+	// artifact/subagent tabs (they simply sit alongside it, no fight over one
 	// shared right-panel slot).
 	useEffect(() => {
 		if (!inspectorRequest) {
@@ -199,7 +199,7 @@ export function useDockPanelRequests({
 		openRightTabRef.current(collectionRequest.kind, label);
 	}, [collectionRequest]);
 
-	// Same flow for a PAGE raised in the right dock — but sourced from a store
+	// Same flow for a PAGE raised in the right dock, but sourced from a store
 	// rather than a prop, because its callers are all over the shell (a command, a
 	// tab menu, an agent-facing seam) and none of them own this component.
 	//

@@ -20,7 +20,7 @@ export function IframePanel({
 	const [inputVal, setInputVal] = useState(initialUrl);
 	// A sandboxed cross-origin iframe is opaque: `onLoad` fires on success (and on
 	// about:blank), but there is no reliable `onError` for X-Frame-Options /
-	// navigation failures. So we can only show progress, not a hard failure —
+	// navigation failures. So we can only show progress, not a hard failure,
 	// clear the spinner on `onLoad`, and after a few seconds surface a hint that
 	// heavy pages (some sites ship multi-MB documents) are still downloading, so a
 	// blank pane doesn't read as a hang.
@@ -65,7 +65,7 @@ export function IframePanel({
 
 	return (
 		<div className="flex h-full flex-col">
-			{/* Plain shrink-0 bar — NOT SidebarContent, whose base `flex-1` grows to
+			{/* Plain shrink-0 bar: NOT SidebarContent, whose base `flex-1` grows to
 			    eat half the panel and shove the iframe into the bottom half. */}
 			<div className="flex h-10 shrink-0 flex-col justify-center border-border border-b px-2">
 				<form

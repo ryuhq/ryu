@@ -169,7 +169,7 @@ impl OnlineEvalsConfig {
 
     /// Resolve the effective policy for `tenant`. `None` when online evals are
     /// disabled globally or for the tenant, the rate is zero, or no evaluator
-    /// is configured — the request path then does no further work.
+    /// is configured, the request path then does no further work.
     pub fn resolve(&self, tenant: &str) -> Option<OnlineTenantPolicy> {
         if !self.enabled {
             return None;

@@ -28,7 +28,7 @@ pub(crate) fn shared_http_client() -> reqwest::Client {
 // so these go through the process-global dispatcher. It returns an empty vec when
 // no dispatcher is installed (unit tests / headless), and its DB-free
 // `any_manifest_declares` gate returns instantly when no loaded manifest declares
-// the phase — so a node with no context/message_end plugin pays nothing, and every
+// the phase, so a node with no context/message_end plugin pays nothing, and every
 // helper below is a no-op that leaves the turn byte-identical.
 
 tokio::task_local! {
@@ -39,7 +39,7 @@ tokio::task_local! {
     /// `crate::sidecar::mcp`: task-locals do not propagate into spawned tasks, so
     /// a hook whose turn lands in the DETACHED ACP completion task is not caught
     /// here. That path is bounded instead by the delegation wall-time and depth
-    /// caps — the same trade the tool hooks make, rather than building cross-task
+    /// caps, the same trade the tool hooks make, rather than building cross-task
     /// machinery whose only job is to re-derive a bound that already exists.
     pub(crate) static IN_CHAT_HOOK: ();
 }
@@ -55,14 +55,14 @@ pub(crate) fn in_chat_hook() -> bool {
 const CONTEXT_HOOK_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(8);
 
 /// How long the `message_end` hooks may run before the ORIGINAL reply is persisted
-/// anyway. Same budget and the same fail-open rule as [`CONTEXT_HOOK_TIMEOUT`] —
+/// anyway. Same budget and the same fail-open rule as [`CONTEXT_HOOK_TIMEOUT`],
 /// a slow hook must never cost the user a finished answer.
 const MESSAGE_END_HOOK_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(8);
 
 /// Run the `context` hooks over the outbound OpenAI-compat message array and
 /// return a replacement array if a hook asked for one.
 ///
-/// `None` means "send the array we built" — on no subscriber, on timeout, on
+/// `None` means "send the array we built", on no subscriber, on timeout, on
 /// error, while already inside a hook, and when every rewrite touched the frozen
 /// prefix (see [`accept_context_rewrite`]). The array crosses the boundary as raw
 /// provider JSON and never as `HookMessage`s: it carries multimodal `image_url`
@@ -125,8 +125,8 @@ fn latest_user_index(messages: &[Value]) -> Option<usize> {
 ///
 /// Provider prompt caches (and the gateway's prefix reuse) key on the exact bytes
 /// of the system prompt and every earlier turn. A plugin that edits those after a
-/// chat has started — stripping a block from the system message, cleaning an old
-/// user row — invalidates the cache on every turn, and a plugin whose edit varies
+/// chat has started, stripping a block from the system message, cleaning an old
+/// user row, invalidates the cache on every turn, and a plugin whose edit varies
 /// turn to turn (a turn budget, a toggled preference) does so even when each
 /// single edit looks harmless. So the system prompt and every row before the
 /// newest user message are frozen: a rewrite must reproduce them byte-for-byte and
@@ -165,12 +165,12 @@ pub(crate) fn accept_context_rewrite(
 /// same prompt-cache reason as [`accept_context_rewrite`]: the preamble and
 /// replayed history are frozen and a hook may only add to the latest message.
 /// Only the appended suffix is returned, so the caller can add it to both the full
-/// prompt and the pooled session's turn delta — the warm ACP session (and its
+/// prompt and the pooled session's turn delta, the warm ACP session (and its
 /// cached prefix) is kept. The directive's `fresh_session` flag is ignored here:
 /// discarding the pooled session every turn would throw that cache away.
 ///
 /// Dispatching from the call site instead of making `build_acp_prompt` async is
-/// deliberate — that helper stays a pure, directly-unit-tested string builder, and
+/// deliberate, that helper stays a pure, directly-unit-tested string builder, and
 /// the fail-open/timeout policy stays next to its message-array sibling above.
 ///
 /// [`HookDirective::Replace`]: crate::plugin_host::HookDirective::Replace
@@ -229,7 +229,7 @@ pub(crate) fn context_prompt_suffix(original: &str, rewritten: &str) -> Option<S
 
 /// Run the `message_end` hooks over a finalized assistant reply and return the
 /// replacement text if a hook asked for one. `None` means "persist what the model
-/// produced" — on no subscriber, on timeout, on error, and inside a hook.
+/// produced", on no subscriber, on timeout, on error, and inside a hook.
 ///
 /// Fires at the finalize point on BOTH planes, before any persistence, so a
 /// `Replace` reaches every write the turn is about to make. It cannot un-stream
@@ -277,7 +277,7 @@ pub(crate) async fn run_message_end_hooks(
 
 /// Fire the `model_select` hooks DETACHED for a per-turn model pick.
 ///
-/// Observation-only by definition — no directive can change a model — so the
+/// Observation-only by definition (no directive can change a model) so the
 /// returned directives are dropped and nothing downstream waits on the result.
 /// That is also why there is no timeout here: a timeout exists to bound a caller
 /// that is blocked, and this caller never blocks.

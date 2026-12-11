@@ -346,7 +346,7 @@ impl ryu_gw_providers::VideoPollOrigin for FinishedVideoOrigin {
 /// `x-ryu-slot-chat-model` replaced the dispatched model AFTER the Policy
 /// stage had only checked `body["model"]`, so an `rgw_` bearer could name an
 /// approved model in the body and the real one in the slot headers and route
-/// around the org's `approved_models`. The disallowed slot is now IGNORED —
+/// around the org's `approved_models`. The disallowed slot is now IGNORED,
 /// the turn still runs, under a model the org did approve.
 ///
 /// The slot provider is set too, and that is not incidental: `route_modality`

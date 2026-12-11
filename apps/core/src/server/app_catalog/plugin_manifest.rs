@@ -21,11 +21,11 @@ pub(in crate::server) fn plugin_manifest_to_entry(
             .collect()
     };
     // Explicit app-vs-plugin discriminator: an app claims a UI DESTINATION (a
-    // companion window, a workspace dock tab, or a top-level route) — everything
+    // companion window, a workspace dock tab, or a top-level route), everything
     // else is a plugin. See `manifest_declares_destination` for why those three keys
     // and no others. Emitted so the browse client no longer has to derive app-ness
     // from `kinds.contains("companion")`, which is the same rule minus dock panels
-    // and route claims — i.e. the rule that filed Browser, Simulator, CRM, UGC,
+    // and route claims, i.e. the rule that filed Browser, Simulator, CRM, UGC,
     // Dashboards, Drafts and Mission Control as plugins.
     let is_app = manifest_declares_destination(m);
     let mut entry = json!({
@@ -43,7 +43,7 @@ pub(in crate::server) fn plugin_manifest_to_entry(
         "system": crate::plugins::builtins::is_system_labelled(&m.id),
         "layers": manifest_layer_projection(m),
     });
-    // Rich marketplace-detail contract keys (Phase 1.5). Additive — emitted only
+    // Rich marketplace-detail contract keys (Phase 1.5). Additive, emitted only
     // when the manifest carries the source data (capabilities/runnables are always
     // present because they derive from grants/runnables). Never invents data.
     if let Some(obj) = entry.as_object_mut() {
@@ -86,8 +86,8 @@ pub(in crate::server) fn plugin_manifest_to_entry(
         if let Some(category) = &m.category {
             obj.insert("category".to_owned(), json!(category));
         }
-        // A theme plugin's card square should be its own palette — the same
-        // swatch the Appearance tab's preset picker paints — rather than a
+        // A theme plugin's card square should be its own palette, the same
+        // swatch the Appearance tab's preset picker paints, rather than a
         // generative dither avatar or a generic glyph. Project the FIRST theme's
         // preview onto the card so the client can paint it; emitted only when the
         // manifest actually contributes themes, so an ordinary plugin's card stays
@@ -123,19 +123,19 @@ pub(in crate::server) fn plugin_manifest_to_entry(
         }
         // `mandatory` comes from Core's own constant, NOT the manifest's claim of it.
         // A card is rendered from untrusted catalog data, and this bit is what makes
-        // the client hide the Disable control — sourcing it from the manifest would
+        // the client hide the Disable control, sourcing it from the manifest would
         // let any listing render itself as undisableable, which is a lie the
         // lifecycle would then refuse to back up.
         if crate::plugins::builtins::is_mandatory(&m.id) {
             obj.insert("mandatory".to_owned(), json!(true));
         }
-        // Publisher identity — the gold check beside the NAME. Server-DERIVED, never
+        // Publisher identity: the gold check beside the NAME. Server-DERIVED, never
         // a manifest claim, for the same reason `mandatory` above is: a listing that
         // could author its own verification would badge itself.
         //
         // The predicate is PROVENANCE (`is_compiled_in_manifest`: the manifest ships
         // inside this binary), the same discriminator `local_plugin_detail` already
-        // uses to decide `reviewed` — not the `@ryu/` scope, which is just a string
+        // uses to decide `reviewed`, not the `@ryu/` scope, which is just a string
         // anything under `~/.ryu/plugins` can write, and not `find_system_plugin`,
         // which names the four sidecar-backed system plugins and would badge Ghost
         // while leaving Calendar bare. Id comparison is safe here because the loader

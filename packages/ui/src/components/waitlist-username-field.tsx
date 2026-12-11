@@ -8,7 +8,7 @@ import { Button } from "./button.tsx";
 import { METAL_EDGE_TILE_RING_PX, MetalEdge } from "./metal-edge.tsx";
 
 /**
- * "Reserve your handle" field for the waitlist screens. Presentational only —
+ * "Reserve your handle" field for the waitlist screens. Presentational only,
  * it owns no auth: the web and desktop screens each hold their own Better Auth
  * client (`authClient.isUsernameAvailable` + `authClient.updateUser`) and pass
  * the result in, because those two clients are configured differently (cookie
@@ -52,7 +52,7 @@ export interface WaitlistUsernameFieldProps {
 	onUnreserve?: () => void;
 	/** In flight: checking availability and claiming. */
 	pending?: boolean;
-	/** Already reserved — renders the confirmation instead of the input. */
+	/** Already reserved: renders the confirmation instead of the input. */
 	reserved?: string | null;
 	value: string;
 }
@@ -164,13 +164,13 @@ export function WaitlistUsernameField({
 				Reserve your handle
 			</label>
 			{/* Stacked, not side by side. This column is `max-w-sm`, and in a row the
-			    Reserve button left the field about sixty pixels wide — too little to
+			    Reserve button left the field about sixty pixels wide, too little to
 			    read the handle you are typing. */}
 			<div className="flex flex-col gap-2">
 				{/* The "@" is a prefix inside the control, not part of the value, so a
 				    user who types it anyway is normalized rather than rejected. */}
-				{/* Same field shape as the sign-in form's inputs — `h-16 border-0
-				    bg-muted` — so arriving from login doesn't feel like a different
+				{/* Same field shape as the sign-in form's inputs, `h-16 border-0
+				    bg-muted`, so arriving from login doesn't feel like a different
 				    product. The radius follows `Input`'s `rounded-3xl` for the same
 				    reason. */}
 				{/* The same metal edge the pass and the invite row wear, so the one
@@ -217,7 +217,7 @@ export function WaitlistUsernameField({
 						</div>
 					</MetalEdge>
 				</div>
-				{/* `h-16` to match the field beside it — `size="lg"` is h-14, which
+				{/* `h-16` to match the field beside it, `size="lg"` is h-14, which
 					    left the pair a notch out of alignment. */}
 				<Button
 					className="h-16 w-full"

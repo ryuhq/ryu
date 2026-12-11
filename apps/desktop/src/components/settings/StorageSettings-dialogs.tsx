@@ -197,7 +197,7 @@ export function RestoreBackupDialog({
 					{/* The encryption key lives in the OS keychain, never in the zip.
 					    Restoring on a different machine or OS user therefore produces
 					    a node that boots and looks healthy while every message body,
-					    memory entry and plugin secret is unreadable — and there is no
+					    memory entry and plugin secret is unreadable, and there is no
 					    rekey path to recover it. Saying so here is the only place a
 					    user can still act on it. */}
 					<AlertDialogDescription>

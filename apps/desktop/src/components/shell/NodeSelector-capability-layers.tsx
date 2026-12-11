@@ -23,19 +23,19 @@ import type { CapabilityProvider } from "@/src/lib/api/capability-layers.ts";
  *  It carries NO label. The layer's name comes from the capability's own
  *  providers now (`ProvidesEntry.title` → Core's `CapabilityInfo.title` →
  *  {@link CapabilityLayerEntry.title}), because a closed label table on the client
- *  can only ever name the layers that shipped with it — everything else fell
+ *  can only ever name the layers that shipped with it, everything else fell
  *  through to the raw dotted id, and the dropdown read `document.parse` next to
  *  five English words.
  *
  *  Icon and order stay here because neither is plumbable through a manifest: a
  *  hugeicons `IconSvgElement` is a module import, not a string, and "which layer
  *  comes first" is a property of this menu, not of any one app. A capability with
- *  no row still renders — generic icon, after the known ones — so a third-party
+ *  no row still renders (generic icon, after the known ones) so a third-party
  *  toolkit is never hidden by this list.
  *
  *  `fallbackLabel` is degradation only: it names the layer when Core reports no
  *  title, which today means an older Core that predates the field. Adding a row
- *  here is NOT how a new layer gets named — declare `title` on its providers. */
+ *  here is NOT how a new layer gets named, declare `title` on its providers. */
 const CAPABILITY_LAYERS: Array<{
 	capability: string;
 	fallbackLabel: string;
@@ -55,7 +55,7 @@ const CAPABILITY_LAYERS: Array<{
 		icon: CursorMagicSelection04Icon,
 	},
 	{ capability: "memory", fallbackLabel: "Memory", icon: BrainIcon },
-	// Route-backed, not verb-backed (see `providerDetail`) — it is a layer like any
+	// Route-backed, not verb-backed (see `providerDetail`), it is a layer like any
 	// other and gets an icon and a place in the order for the same reasons.
 	{
 		capability: "document.parse",
@@ -82,7 +82,7 @@ const MAX_LAYER_LABEL = 28;
  *
  *  The bottom rung of the label ladder, and the reason no row can ever show a
  *  machine name: an undeclared capability reads as words rather than as
- *  `acme.pdf_parse`. Deliberately NOT applied server-side — humanising the whole
+ *  `acme.pdf_parse`. Deliberately NOT applied server-side, humanising the whole
  *  id there would have printed `News Crud` for an app's private wiring, and the
  *  right answer for those is a title their author chose or none at all. */
 function humanizeCapability(capability: string): string {
@@ -146,7 +146,7 @@ export function orderCapabilityLayers(
 }
 
 /**
- * `This device` / `Remote desktop` — which machine a provider acts on.
+ * `This device` / `Remote desktop`, which machine a provider acts on.
  *
  * Returned only when the capability's providers actually DISAGREE. Labelling
  * every row when they all drive the same machine is noise that trains the user to
@@ -170,11 +170,11 @@ function providerTargetLabel(
 }
 
 /**
- * `3 verbs` / `default · 3 verbs` — what this provider actually exposes.
+ * `3 verbs` / `default · 3 verbs`, what this provider actually exposes.
  *
  * The verb count is stated only by providers that HAVE verbs. A route-backed
  * provider is served by Core calling its sidecar directly, so it has none by
- * design — `document.parse`'s five parsers all declare zero — and counting them
+ * design (`document.parse`'s five parsers all declare zero) and counting them
  * printed "no verbs" on five working backends. An empty detail renders as no detail
  * line at all (`NodeLayerMenu` skips falsy), which is the honest answer when the row
  * has nothing to add beyond its name.
@@ -204,7 +204,7 @@ export function providerDetail(
 	return parts.join(" · ");
 }
 
-/** "Pinned · 2 providers enabled" — where the current pick came from. */
+/** "Pinned · 2 providers enabled", where the current pick came from. */
 export function layerCaption(entry: CapabilityLayerEntry): string {
 	if (!entry.boundProvider) {
 		return tl("No provider bound");
@@ -220,7 +220,7 @@ export function layerCaption(entry: CapabilityLayerEntry): string {
 				{ count }
 			);
 	// When the candidates drive DIFFERENT machines, the caption is the only thing
-	// visible without opening the submenu — and "2 providers enabled" alone reads
+	// visible without opening the submenu, and "2 providers enabled" alone reads
 	// as "two ways to do the same thing", which is the misreading this exists to
 	// prevent. Name what the bound one actually acts on.
 	const where = providerTargetLabel(entry.boundProvider, entry.providers);

@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// POST /api/spaces/import — import a Markdown-only portable Space package.
+/// POST /api/spaces/import: import a Markdown-only portable Space package.
 #[utoipa::path(
     post,
     path = "/api/spaces/import",
@@ -81,7 +81,7 @@ pub(in crate::server) async fn import_space_package(
     }
 }
 
-/// POST /api/spaces/:id/export — export source Markdown without vector data.
+/// POST /api/spaces/:id/export: export source Markdown without vector data.
 #[utoipa::path(
     post,
     path = "/api/spaces/{id}/export",
@@ -200,7 +200,7 @@ pub(in crate::server) async fn delete_space(
     // Per-resource ACL: deleting is a write on THIS space (and cascades to every
     // document in it). Without it, any org member holding `space.delete` could
     // delete another member's PRIVATE space. A system space (NULL owner) fails
-    // closed on a bound node — it is a node singleton, not user-deletable here.
+    // closed on a bound node, it is a node singleton, not user-deletable here.
     if let Err(resp) = require_resource_write(
         spaces::space_access_meta(&state.spaces, &id).await,
         caller.as_ref(),
@@ -222,7 +222,7 @@ pub(in crate::server) struct SetEntityIconBody {
     pub(in crate::server) icon: Option<serde_json::Value>,
 }
 
-/// `POST /api/spaces/:id/icon` — set or clear a Space's glyph (no document touch).
+/// `POST /api/spaces/:id/icon`: set or clear a Space's glyph (no document touch).
 #[utoipa::path(
     post,
     path = "/api/spaces/{id}/icon",
@@ -267,7 +267,7 @@ pub(in crate::server) async fn set_space_icon(
     }
 }
 
-/// `POST /api/spaces/:id/visibility` — share a Space with the organization or
+/// `POST /api/spaces/:id/visibility`: share a Space with the organization or
 /// return it to the owner-only private scope. Pages inherit this setting.
 #[utoipa::path(
     post,
@@ -345,7 +345,7 @@ pub(in crate::server) async fn set_space_visibility(
 
 #[derive(serde::Deserialize)]
 pub(in crate::server) struct SetRetrievalModeBody {
-    /// The retrieval algorithm to switch to: `"vector"` or `"graph"`. Required —
+    /// The retrieval algorithm to switch to: `"vector"` or `"graph"`. Required,
     /// this route exists only to change the mode, so an absent field is a 400
     /// rather than a silent no-op success.
     pub(in crate::server) retrieval_mode: Option<String>,

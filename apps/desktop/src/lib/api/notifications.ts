@@ -6,8 +6,8 @@ import { gatewayJsonValueSchema } from "./gateway-json-contracts.ts";
 // snake_case to match Core's serde shapes exactly.
 //
 // Two distinct shapes live here and must not be conflated:
-//   - `AppNotification` — a stored inbox row (list endpoint / read + ack).
-//   - `UserNotificationEvent` — the live SSE ping pushed to a single user.
+//   - `AppNotification`: a stored inbox row (list endpoint / read + ack).
+//   - `UserNotificationEvent`: the live SSE ping pushed to a single user.
 // This is separate from the broadcast `DesktopNotification` in events.ts (the
 // multiplexed `/api/events/all` `notifications` channel), which Core filters so
 // user-targeted pings never arrive there. The per-user stream below is a plain
@@ -153,7 +153,7 @@ export async function unarchiveNotification(
 
 /**
  * Acknowledge a HITL notification gate. Returns whether the ack resumed the
- * suspended workflow run (true once the gate's policy — first/all/quorum/percentage — is met).
+ * suspended workflow run (true once the gate's policy (first/all/quorum/percentage) is met).
  */
 export async function ackNotification(
 	target: ApiTarget,
@@ -187,7 +187,7 @@ function parseFrame(frame: string): UserNotificationEvent | null {
 	try {
 		return userNotificationEventSchema.parse(JSON.parse(dataLines.join("\n")));
 	} catch {
-		// Keep-alive comments / malformed frames carry no payload — ignore them.
+		// Keep-alive comments / malformed frames carry no payload, ignore them.
 		return null;
 	}
 }

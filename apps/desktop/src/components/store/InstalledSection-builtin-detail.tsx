@@ -158,14 +158,14 @@ export function BuiltInAppDetail({
 					</ListingAsideCard>
 					{app.permissionGrants.length > 0 ? (
 						<ListingAsideCard title="Permissions">
-							<p className="font-mono text-muted-foreground text-xs">
+							<p className="text-muted-foreground text-xs">
 								{app.permissionGrants.join(", ")}
 							</p>
 						</ListingAsideCard>
 					) : null}
 					<ListingAsideCard title="Plugin ID">
 						<code
-							className="block truncate rounded-lg bg-muted px-2 py-1 text-muted-foreground text-xs"
+							className="block truncate rounded-lg bg-muted px-2 py-1 font-sans text-muted-foreground text-xs"
 							title={app.id}
 						>
 							{app.id}
@@ -182,7 +182,7 @@ export function BuiltInAppDetail({
 					].filter((b): b is string => Boolean(b))}
 					cacheKey={iconCacheKey(app.id, installedVersionOf(app))}
 					dither={app.iconDither}
-					// No `icon` node — see the app hero above: the generative tile is what
+					// No `icon` node: see the app hero above: the generative tile is what
 					// this sidecar's card shows for the same artless item.
 					iconBackground={app.iconBackground}
 					iconId={app.icon}

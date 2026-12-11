@@ -117,7 +117,7 @@ pub(in crate::server) fn merge_plugin_contract_fields(
     // `engines` + this node's verdict on it.
     //
     // Both go on the CARD, not just the detail payload. A browse surface has to grey
-    // a card and say "needs Core 0.2.0 — you have 0.1.12" while rendering a grid;
+    // a card and say "needs Core 0.2.0, you have 0.1.12" while rendering a grid;
     // making that a per-card detail fetch is not a real option. `engines` used to
     // reach only the version-detail document, where it drove a scorecard badge and
     // nothing else, which is why nothing in the marketplace has ever reflected a
@@ -137,7 +137,7 @@ pub(in crate::server) fn merge_plugin_contract_fields(
     // `surfaces`, flattened to the list the store renders as platform badges.
     //
     // The map form supersedes `targets` and carries a per-surface support LEVEL, but
-    // a CARD only needs "which platforms does this run on" — the level belongs on the
+    // a CARD only needs "which platforms does this run on", the level belongs on the
     // detail page. An explicit `"none"` is filtered OUT: it declares NON-support, so
     // listing it would advertise the one platform the author ruled out.
     //
@@ -167,7 +167,7 @@ pub(in crate::server) fn merge_plugin_contract_fields(
     // capabilities: declared, else derived from permission_grants.
     obj.insert("capabilities".to_owned(), json!(m.resolved_capabilities()));
     // runnables: bundled runnables as {id, kind, name}. `enabled` is intentionally
-    // omitted here — the desktop overlays enable state from the app_store.
+    // omitted here, the desktop overlays enable state from the app_store.
     let runnables: Vec<serde_json::Value> = m
         .runnables
         .iter()
@@ -191,7 +191,7 @@ pub(in crate::server) fn merge_plugin_contract_fields(
     // plugin wants mcp:server" and never shows them WHAT it is about to run. This
     // serves the missing half. `command_env` is deliberately NOT resolved here:
     // this is the DECLARATION as authored, not the lowered runtime command (a
-    // resolved absolute path would read as a promise Core has not yet made — the
+    // resolved absolute path would read as a promise Core has not yet made, the
     // env lookup happens at registration time in `mcp_server_config_from_decl`).
     if !m.mcp_servers.is_empty() {
         let mcp_servers: Vec<serde_json::Value> = m

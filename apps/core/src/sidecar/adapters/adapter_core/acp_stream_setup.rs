@@ -144,7 +144,7 @@ pub(crate) async fn acp_prompt_texts(
 ) -> AcpPromptTexts {
     // The model this turn is pinned to, captured for the failover watch before
     // `req` is moved into the stream generator. `None` means the agent runs on
-    // whatever its binding says, which is also what the windows reader is told —
+    // whatever its binding says, which is also what the windows reader is told,
     // an unattributed turn is not judged against a per-model cap.
     let watch_model = req.acp_model.clone().filter(|m| !m.trim().is_empty());
     let compaction_summary = short_term
@@ -215,7 +215,7 @@ pub(crate) fn acp_apply_ryu_model_pick(
     // agent (Pi). pi-acp implements no `session/set_model`, so beyond the live
     // config-option fallback (acp::apply_turn_config) the pick is persisted into
     // the managed Pi's isolated settings.json/models.json BEFORE the turn's
-    // session is built — pi-acp spawns a fresh Pi process per session/new (one
+    // session is built, pi-acp spawns a fresh Pi process per session/new (one
     // per turn), so the persisted model applies to this very turn and becomes
     // Pi's defaultModel for later chats. Only the `ryu` agent reads that config
     // dir; other ACP agents are untouched.
@@ -237,7 +237,7 @@ pub(crate) fn acp_apply_ryu_model_pick(
             // there; switching away restores the default local engine.
             sync_ryu_local_engine(model.to_string());
             // The `model_select` phase. Fired DETACHED because it is purely
-            // observational — a plugin can watch the per-turn pick (telemetry, a
+            // observational, a plugin can watch the per-turn pick (telemetry, a
             // cost guard's ledger, a "you switched off your local model" nudge) but
             // nothing it returns can change the model, so making the turn wait on it
             // would buy latency for no decision.
@@ -290,7 +290,7 @@ pub(crate) async fn acp_context_hook_phase(
     project_instructions: &Option<String>,
     project_rules: &Option<Vec<Value>>,
 ) -> AcpHookedPrompts {
-    // The `context` phase on the ACP plane — the last stop before the assembled
+    // The `context` phase on the ACP plane, the last stop before the assembled
     // window leaves Ryu, hence its position immediately above the spawn. There is
     // no message array to hand a hook here: the whole window is already flattened
     // into this ONE string, which `acp.rs` sends as a single text block. So the
@@ -356,7 +356,7 @@ pub(crate) async fn acp_session_scope(
         .filter(|path| path.is_dir())
         .collect::<Vec<_>>();
 
-    // ACP event channel — the completion task is the sole consumer.
+    // ACP event channel: the completion task is the sole consumer.
     let tool_authority = if acp::is_managed_pi_extension(&spawn_cmd, &agent_id) {
         crate::server::acp_tool_broker::AcpToolSessionAuthority::authorize_managed_pi_session(
             &persist_store,

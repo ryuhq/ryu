@@ -1,4 +1,4 @@
-//! The **Runnable** kind discriminant and identity metadata — the pure-data
+//! The **Runnable** kind discriminant and identity metadata, the pure-data
 //! spine of Ryu's object model.
 //!
 //! This is the *identity* slice of Core's `crate::runnable` module: the enum
@@ -25,7 +25,7 @@ use serde::{Deserialize, Serialize};
 /// 4. Extend `as_str()` with the new arm.
 ///
 /// The design intentionally avoids `_` / wildcard arms in every `match` so the
-/// compiler flags every site that must be updated — the "nothing hardcoded"
+/// compiler flags every site that must be updated, the "nothing hardcoded"
 /// guarantee is enforced at compile time.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]

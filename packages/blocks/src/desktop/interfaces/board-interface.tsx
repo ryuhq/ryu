@@ -68,7 +68,7 @@ import { useInterfaceSetting } from "./use-interface-setting.ts";
 
 /**
  * Board: every thread as a Kanban board or a dense, grouped list. Groups come
- * from `projectBoard` — by status (most urgent first), agent, or project —
+ * from `projectBoard`, by status (most urgent first), agent, or project,
  * narrowed by filters. Status is derived from the conversation itself, so
  * cards are not draggable; opening one keeps the board in view and shows the
  * host's real conversation in a side panel. Mod+Shift+K opens the command
@@ -204,7 +204,7 @@ export function BoardInterface({
 	};
 
 	// Closing unmounts the panel's button, so hand focus back to the item at
-	// once (the cards stay mounted), then re-reveal it after the lanes widen —
+	// once (the cards stay mounted), then re-reveal it after the lanes widen,
 	// unless the user has already moved on with the arrow keys.
 	const closeThread = useCallback(() => {
 		const closingId = activeThreadId;

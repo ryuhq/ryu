@@ -1,18 +1,18 @@
 import proofStyles from "./skills-catalog-story.module.css";
-// Standalone browser story for the REAL shared `SkillsCatalogSection` — the one
-// desktop and web both mount — driven by a fake `CatalogHost` whose `select`
+// Standalone browser story for the REAL shared `SkillsCatalogSection`, the one
+// desktop and web both mount, driven by a fake `CatalogHost` whose `select`
 // behaves exactly like a shipping host's: it stores whatever id it is handed.
 //
 // Why a browser story rather than a unit test: the preview is a PORTALED dialog,
 // which `renderToStaticMarkup` never emits (the section's unit tests say so), so
 // "the preview closes" is only observable in a real DOM. The regression it pins:
 // the layout asked `selectedId != null`, and closing the preview calls
-// `select("")` — a value that is not null. The dialog therefore re-opened itself
+// `select("")`, a value that is not null. The dialog therefore re-opened itself
 // on close, with nothing selected to render ("No skill selected") and no click
 // able to dismiss it.
 //
 // The only stub is the host (no Core here). Everything between it and the pixels
-// — section, layout, dialog — is the shipping code.
+// section, layout, dialog, is the shipping code.
 
 import {
 	type CatalogHost,
@@ -172,7 +172,7 @@ const STORY_SKILL_PACKS: SkillPacksState = {
 	refresh: NOOP,
 };
 
-/** A host whose `select` stores the raw id — including the empty string the
+/** A host whose `select` stores the raw id, including the empty string the
  *  layout sends on close. Normalising it here would hide the very bug this story
  *  exists to catch. */
 function useStorySkillsCatalog(): SkillsCatalogState {

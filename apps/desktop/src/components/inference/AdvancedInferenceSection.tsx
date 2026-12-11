@@ -196,7 +196,7 @@ export function AdvancedInferenceSection({
 				open={open}
 			>
 				<CollapsibleTrigger className="group/disclosure flex h-10 w-full items-center gap-2 rounded-lg px-2 text-start outline-none transition-colors duration-150 hover:bg-muted hover:duration-0 focus-visible:ring-2 focus-visible:ring-ring">
-					<span className="font-semibold text-sm">
+					<span className="font-medium text-sm">
 						{scope === "engine"
 							? "Sampling defaults"
 							: scope === "model"

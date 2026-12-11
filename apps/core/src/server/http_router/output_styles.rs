@@ -13,8 +13,8 @@ use crate::server::*;
 /// the `onStartup` activation pass (main.rs:1613), and that pass is where an enabled
 /// plugin's contributed styles are re-registered after a restart
 /// ([`sync_plugin_output_styles`]). Publishing the registry as a side effect of
-/// building the router — which is what [`ryu_output_styles::routes`] does on its own
-/// — would therefore lose a race: the boot pass would register into a throwaway
+/// building the router, which is what [`ryu_output_styles::routes`] does on its own
+/// would therefore lose a race: the boot pass would register into a throwaway
 /// handle while the handlers read an empty one. Initialising on first touch makes
 /// whichever caller arrives first the one that publishes, and the crate's
 /// `OnceLock` makes the loser's `set` a harmless no-op (both then read the winner's
@@ -42,15 +42,15 @@ pub(in crate::server) fn output_style_registry() -> &'static ryu_output_styles::
 ///
 /// # Why no `AppGate`, unlike every sibling feature router above
 ///
-/// An output style is a Core-level axis — the same kind of thing as the selected
-/// model or the default agent — not an app feature. Three of its four sources
+/// An output style is a Core-level axis, the same kind of thing as the selected
+/// model or the default agent, not an app feature. Three of its four sources
 /// (user, project, managed; design §3) have nothing to do with any plugin, and the
 /// authoring surface writes the user root. Gating this on `@ryu/output-styles` would
 /// mean disabling the plugin that ships the ten built-in profiles also took away the
 /// styles the user wrote themselves, plus the profile selector that assigns them.
 ///
 /// This is *not* the [`collect_plugin_store_tabs`] carve-out ("the declaration is
-/// ungated, the data behind it keeps its own gate") — there is no gate to keep. The
+/// ungated, the data behind it keeps its own gate"), there is no gate to keep. The
 /// honesty requirement that carve-out exists to satisfy is met a different way here:
 /// a disabled plugin's styles genuinely leave the registry, because
 /// [`sync_plugin_output_styles`] unregisters them on the disable seam. So the
@@ -89,20 +89,20 @@ where
 ///
 /// # Ids are used verbatim, NOT namespaced by the owning plugin
 ///
-/// The obvious collision-proofing — registering `<plugin>:<id>` — is wrong here, and
+/// The obvious collision-proofing (registering `<plugin>:<id>`) is wrong here, and
 /// in two independent ways:
 ///
 /// 1. **It would make the style unforkable.** `ryu_output_styles::store::validate_id`
 ///    rejects `:` and `/` because the id is a path component (`<id>.md`) in the user
-///    root, so `PUT /api/output-styles/@ryu%2Foutput-styles:eli5` — the "edit a plugin
-///    style" action, which design §6 defines as *fork it into the user root* — could
+///    root, so `PUT /api/output-styles/@ryu%2Foutput-styles:eli5`, the "edit a plugin
+///    style" action, which design §6 defines as *fork it into the user root*, could
 ///    never write its file.
 /// 2. **It would break the shadowing the merge order exists for.**
 ///    `OutputStyleRegistry::all` deliberately merges the plugin bag *below* the disk
 ///    records so a user's `eli5.md` wins over the plugin's `eli5`. A namespaced
 ///    plugin id can never collide with a disk id (which is always a file stem), so
 ///    the fork would appear as a second row next to the original instead of
-///    replacing it — and a style copied out of `~/.claude/output-styles`, which
+///    replacing it, and a style copied out of `~/.claude/output-styles`, which
 ///    design §1 promises works unchanged, would never shadow anything.
 ///
 /// The residual risk is two enabled plugins contributing the same style id: the
@@ -160,12 +160,12 @@ pub(in crate::server) fn sync_plugin_output_styles(
 /// **Agents App** being enabled.
 ///
 /// A governance-shell leaf: no `requires`. Pre-installed AND **load-bearing** (see
-/// [`crate::plugins::builtins::LOAD_BEARING_PLUGINS`]) — the composer fetches the
+/// [`crate::plugins::builtins::LOAD_BEARING_PLUGINS`]), the composer fetches the
 /// agent list on boot, so the app can never actually be disabled and the gate is
 /// transparent. Static segments (`catalog`, `import`) are registered before the `:id`
 /// routes so they match first (the original inline order is preserved).
 ///
-/// Every route here is a UI-driven catalog/management call — listing/creating/
+/// Every route here is a UI-driven catalog/management call, listing/creating/
 /// editing/deleting agents, the ACP session lifecycle (config/auth/logout/sessions/
 /// load), thread import, usage, and capabilities. NONE is on the synchronous chat
 /// hot path: `/api/chat/stream` resolves the agent through the in-process

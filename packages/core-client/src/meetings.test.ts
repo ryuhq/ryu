@@ -8,7 +8,7 @@ import {
 //   1. Error-envelope CRUD: getMeeting/startMeeting/finalizeMeeting/renameMeeting
 //      all throw when the `meeting` field is absent (server error surfaced), and
 //      return it otherwise; list/transcript/detection-config apply `?? default`.
-//   2. streamMeetingEvents — a fetch + ReadableStream SSE reader. Unlike
+//   2. streamMeetingEvents: a fetch + ReadableStream SSE reader. Unlike
 //      downloads/delegation it has NO post-loop flush, so an UNTERMINATED trailing
 //      frame (no closing "\n\n") is DROPPED. That is spec-compliant SSE (a block is
 //      dispatched on the blank line; EOF discards a pending block), so it is pinned
@@ -228,7 +228,7 @@ describe("streamMeetingEvents — SSE parsing", () => {
 
 	test("DROPS an unterminated trailing frame (no post-loop flush)", async () => {
 		// Spec-compliant SSE: a block without its terminating blank line is pending
-		// at EOF and discarded — meetings has no trailing flush, unlike downloads.
+		// at EOF and discarded, meetings has no trailing flush, unlike downloads.
 		const seen = await collect([
 			'data: {"type":"status","meeting_id":"m1","status":"recording"}\n\n',
 			'data: {"type":"status","meeting_id":"m1","status":"done"}',

@@ -3,7 +3,7 @@ import type { PreviewStyle } from "../settings/settings-preview-style.ts";
 // The onboarding look-and-feel step. It is deliberately the same three knobs the
 // Settings → Appearance panel leads with (mode, a preset per mode, roundness)
 // driven through the *same* setters, so whatever the user picks here is already
-// persisted and published to Core by the time onboarding finishes — there is no
+// persisted and published to Core by the time onboarding finishes, there is no
 // separate onboarding theme state to reconcile later.
 //
 // The panel's own `ThemePanel` / `PresetSwatch` / `PresetSelectItem` are module
@@ -73,7 +73,7 @@ const RADIUS_STEP = 0.025;
 
 function readStoredRadius(): number {
 	// 0 is a legitimate setting (square window corners), so the guard is only
-	// against a missing or garbage entry — never against the slider's minimum.
+	// against a missing or garbage entry, never against the slider's minimum.
 	// Read the raw string first: `Number(null)` is 0, which would silently turn an
 	// unset preference into square corners.
 	const raw = localStorage.getItem(STORAGE_KEYS.radius);

@@ -14,7 +14,7 @@ function matches(query: string): boolean {
 
 /**
  * Subscribe to a media query. Seeded synchronously from `matchMedia` so the
- * first paint is already correct — a lazily-seeded value renders the desktop
+ * first paint is already correct, a lazily-seeded value renders the desktop
  * chrome for one frame and flashes a 288px sidebar onto a 375px screen.
  */
 export function useMediaQuery(query: string): boolean {
@@ -46,7 +46,7 @@ const COMPACT_QUERY = `(max-width: ${COMPACT_BREAKPOINT - 1}px)`;
  */
 export const MobileLayoutContext = createContext<boolean | null>(null);
 
-/** True below 768px — the width at which the sidebar becomes a Sheet. */
+/** True below 768px: the width at which the sidebar becomes a Sheet. */
 export function useIsMobile(): boolean {
 	const pinned = useContext(MobileLayoutContext);
 	const viewportIsMobile = useMediaQuery(MOBILE_QUERY);

@@ -47,12 +47,12 @@ fn windows_drives() -> Vec<serde_json::Value> {
     out
 }
 
-/// `GET /api/workspace/list?path=<abs>` — list the sub-directories of a folder in
+/// `GET /api/workspace/list?path=<abs>`: list the sub-directories of a folder in
 /// the node user's home tree, so the desktop can present a node-aware folder
 /// picker (the native OS dialog only sees the desktop host, which is wrong when
 /// the node is remote).
 ///
-/// Placement rationale: this is Core — it reads *what is* on the node's own
+/// Placement rationale: this is Core, it reads *what is* on the node's own
 /// filesystem. Read-only: it returns directory names only, never file contents.
 /// The home-tree boundary prevents a remote picker caller from enumerating the
 /// node's arbitrary filesystem; `~` is expanded and a missing/blank path defaults
@@ -71,7 +71,7 @@ pub async fn list_directory(Query(q): Query<ListDirQuery>) -> axum::response::Re
     let raw = q.path.unwrap_or_default();
     let trimmed = raw.trim();
 
-    // The "This PC" sentinel is not a real path — resolve it before any
+    // The "This PC" sentinel is not a real path, resolve it before any
     // canonicalize/is_dir check (which would 404 it) into a drive listing.
     #[cfg(windows)]
     if trimmed.eq_ignore_ascii_case(THIS_PC) {

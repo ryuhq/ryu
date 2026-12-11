@@ -5,7 +5,7 @@ use crate::server::*;
 
 /// Build the merged Integrations directory: the integrations.sh directory folded
 /// with the user's Composio toolkits and Treg's public platform catalog, deduped
-/// by brand slug. Unsorted and unfiltered — callers apply their own
+/// by brand slug. Unsorted and unfiltered, callers apply their own
 /// query/sort/pagination. Both the list endpoint and the by-id endpoint share
 /// this so they never diverge.
 pub(in crate::server) async fn build_merged_integrations(

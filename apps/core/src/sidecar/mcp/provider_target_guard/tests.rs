@@ -37,6 +37,7 @@ fn every_core_built_in_server_is_reserved() {
         super::super::routines_tool::SERVER_NAME,
         super::super::sandbox::SERVER_NAME,
         super::super::search_conversations::SERVER_NAME,
+        super::super::shopping_tool::SERVER_NAME,
         super::super::skills_tool::SERVER_NAME,
         super::super::spaces_tool::SERVER_NAME,
         super::super::tasks_tool::SERVER_NAME,

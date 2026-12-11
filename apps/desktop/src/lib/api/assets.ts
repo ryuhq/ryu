@@ -11,7 +11,7 @@ import { z } from "zod";
 // - Images → Core `/api/assets/images/search` proxy (Openverse is keyless; Unsplash
 //   uses an optional node-configured access key).
 // - GIFs   → Core `/api/gifs/search` proxy (a free provider key lives on the node,
-//   never in this bundle — see apps/core/src/server/gifs.rs). No provider is truly
+//   never in this bundle, see apps/core/src/server/gifs.rs). No provider is truly
 //   keyless, so GIFs need a key configured; icons + logos work with zero setup.
 //
 // The picker hands its host surface an {@link AssetSelection}: an SVG string (icon
@@ -183,7 +183,7 @@ export async function fetchIconSvg(
 
 /**
  * Search SVGL for brand logos. Empty query returns the default catalog page.
- * Each entry's `route` is a raw SVG URL (or a `{ light, dark }` pair — we take
+ * Each entry's `route` is a raw SVG URL (or a `{ light, dark }` pair, we take
  * the light variant for the preview + fetch).
  */
 export async function searchLogos(query: string): Promise<LogoHit[]> {

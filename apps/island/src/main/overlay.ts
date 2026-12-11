@@ -6,7 +6,7 @@
 //      legible against busy/bright desktops;
 //   2. all nine snap zones (the 3x3 grid cells) as faint rounded outlines, so the
 //      user can see every place the island can dock;
-//   3. one bright "ghost" of the island at the exact spot it will snap to — shown
+//   3. one bright "ghost" of the island at the exact spot it will snap to, shown
 //      only when the drag is close enough to a zone to grab (otherwise the drop is
 //      free and no ghost is shown).
 //
@@ -286,7 +286,7 @@ export function hideZoneOverlay(): void {
 	}
 	// Clear the drawn layers first (belt-and-suspenders: even if a later show
 	// races or the window fails to hide, nothing stays painted), then hide
-	// unconditionally — don't gate on isVisible(), which can be stale right after
+	// unconditionally, don't gate on isVisible(), which can be stale right after
 	// an inactive show.
 	if (ready) {
 		overlay.webContents

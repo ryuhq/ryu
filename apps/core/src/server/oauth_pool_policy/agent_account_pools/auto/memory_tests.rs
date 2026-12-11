@@ -129,3 +129,28 @@ fn manual_starts_at_the_active_account_and_priority_comes_first() {
         assert_eq!(memory.order(P, None, OPUS, &ranked, false, now)[0], "c");
     }
 }
+
+#[test]
+fn clearing_an_accounts_limits_brings_it_back_for_every_model_and_keeps_the_rest() {
+    let mut memory = Memory::default();
+    let all = candidates(&["a", "b"]);
+    let now = Instant::now();
+    let reset = now + Duration::from_secs(5 * 60 * 60);
+    memory.limit(P, "a", OPUS, reset);
+    memory.limit(P, "a", SONNET, reset);
+    memory.limit(P, "b", OPUS, reset);
+    memory.limit("chatgpt", "a", OPUS, reset);
+    memory.refuse_model(P, "a", "claude-fable-5", now);
+    assert_eq!(memory.clear_limits(P, "a"), 2);
+    assert_eq!(memory.clear_limits(P, "a"), 0);
+    assert_eq!(memory.order(P, None, OPUS, &all, true, now), ["a"]);
+    assert_eq!(memory.order(P, None, SONNET, &all, true, now), ["a", "b"]);
+    // Another provider's account of the same id and "no access" stay.
+    assert!(memory
+        .order("chatgpt", None, OPUS, &candidates(&["a"]), true, now)
+        .is_empty());
+    assert_eq!(
+        memory.order(P, None, "claude-fable-5", &all, true, now),
+        ["b"]
+    );
+}

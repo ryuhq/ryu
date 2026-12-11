@@ -37,7 +37,7 @@ export function useConversationActions({
 	// `null`. Core's folder is what the sidebar groups by; the node project id
 	// (Projects app) is placed from that folder by `useFolderProjectMigration`,
 	// which never re-places a thread that already has a project. So a chat that
-	// sits in a node project is detached from it here first — otherwise moving it
+	// sits in a node project is detached from it here first, otherwise moving it
 	// would change its sidebar bucket while its memory and coordinator stayed
 	// with the old project. A project's main thread belongs to its project and is
 	// never moved.

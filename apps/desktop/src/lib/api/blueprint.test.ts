@@ -1,11 +1,11 @@
-// Unit tests for `resolveBlueprintPath` — the desktop half of the
+// Unit tests for `resolveBlueprintPath`, the desktop half of the
 // `blueprint.request` security boundary.
 //
 // The Blueprint companion is a sandboxed frame holding one capability
 // (`blueprint:review`) and one generic verb. It supplies a sub-path; this function
 // decides whether that sub-path is a path under `/api/blueprint`, and
 // `client.ts:apiUrl` concatenates the result onto the node base before `fetch` sees it
-// WITH the node bearer attached. So a hole here is not a bug in Blueprint — it is
+// WITH the node bearer attached. So a hole here is not a bug in Blueprint, it is
 // every API on the node.
 //
 // The exposure is slightly worse than Outpost's, which is why this file exists from
@@ -99,7 +99,7 @@ describe("resolveBlueprintPath", () => {
 	});
 
 	it("returns the NORMALIZED path, so the host and the parser cannot disagree", () => {
-		// A climb that stays inside the mount is legal — but what comes back is what
+		// A climb that stays inside the mount is legal, but what comes back is what
 		// the parser resolved, never the frame's raw string. Handing the raw string
 		// downstream is what let the two layers disagree in the first place.
 		expect(resolveBlueprintPath("/plans/%2e%2e/plans")).toBe(

@@ -156,7 +156,7 @@ export function useMcpCatalog(initialQuery = ""): UseMcpCatalogResult {
 		[selectSourceMutation]
 	);
 
-	// Registered MCP servers — the authoritative installed-state signal. A card
+	// Registered MCP servers: the authoritative installed-state signal. A card
 	// is installed iff its id is among these names. Re-fetched after install.
 	const serversQuery = useQuery(
 		useMemo(() => mcpServersQuery(target), [target])
@@ -232,7 +232,7 @@ export function useMcpCatalog(initialQuery = ""): UseMcpCatalogResult {
 		},
 	});
 
-	// `select("")` is how the layout closes the preview — normalise it to null so
+	// `select("")` is how the layout closes the preview, normalise it to null so
 	// the detail query stays disabled instead of fetching an empty id.
 	const select = useCallback((id: string) => setSelectedId(id || null), []);
 	const retryList = useCallback(async () => {

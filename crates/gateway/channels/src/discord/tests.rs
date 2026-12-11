@@ -62,7 +62,7 @@ fn mentions_mode_ignores_unaddressed_message() {
 fn mentions_mode_replies_when_mentioned_and_strips_mention() {
     let message = msg("<@999> what is 2+2", vec![BOT_ID]);
     let routed = decide_reply(&message, BOT_ID, GroupReplyMode::Mentions);
-    // The speaker is no longer prefixed into the text — it travels as
+    // The speaker is no longer prefixed into the text, it travels as
     // `author_name` on the inbound message instead.
     assert_eq!(routed.as_deref(), Some("what is 2+2"));
 }
@@ -196,7 +196,7 @@ fn caps_declare_only_what_the_poll_transport_can_do() {
 }
 
 /// A thread IS a channel, so every outbound verb must address the thread when
-/// the conversation key carries one — using the parent would silently defeat
+/// the conversation key carries one, using the parent would silently defeat
 /// threaded replies.
 #[test]
 fn conversation_key_resolves_to_the_thread() {

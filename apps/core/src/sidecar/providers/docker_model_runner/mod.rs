@@ -1,4 +1,4 @@
-//! Docker Model Runner (DMR) provider — an adopt-only local chat engine.
+//! Docker Model Runner (DMR) provider, an adopt-only local chat engine.
 //!
 //! DMR is Docker's built-in OpenAI-compatible model server. Unlike llama.cpp or
 //! ollama, **Ryu does not download or spawn any binary for it**: it is part of
@@ -32,7 +32,7 @@ pub const ENGINE_NAME: &str = "docker-model-runner";
 /// OpenAI-compatible API lives under `/engines/v1`; this is the bare host probed
 /// for reachability.
 const DMR_HOST: &str = "127.0.0.1:12434";
-/// OpenAI-compatible models endpoint — a cheap GET used as the health probe.
+/// OpenAI-compatible models endpoint: a cheap GET used as the health probe.
 const DMR_MODELS_URL: &str = "http://127.0.0.1:12434/engines/v1/models";
 
 /// Lifecycle manager for the Docker Model Runner engine.
@@ -102,7 +102,7 @@ impl Sidecar for DockerModelRunnerManager {
         let models_url = self.models_url.clone();
         Box::pin(async move {
             // Adopt-only: Docker Desktop / Docker Engine owns the model runner.
-            // We never spawn or install it — we only verify it is reachable.
+            // We never spawn or install it, we only verify it is reachable.
             if Self::models_reachable(&client, &models_url).await {
                 running.store(true, Ordering::Relaxed);
                 tracing::info!("docker-model-runner reachable on {DMR_HOST} — adopting");
@@ -122,7 +122,7 @@ impl Sidecar for DockerModelRunnerManager {
         let running = Arc::clone(&self.running);
         Box::pin(async move {
             // We never own the Docker subsystem, so stopping is just dropping our
-            // adoption flag — Docker keeps the runner alive.
+            // adoption flag, Docker keeps the runner alive.
             running.store(false, Ordering::Relaxed);
             tracing::info!("docker-model-runner is externally managed — leaving it running");
             Ok(())
@@ -158,7 +158,7 @@ impl Sidecar for DockerModelRunnerManager {
     fn uninstall(&self, _delete_data: bool) -> BoxFuture<anyhow::Result<()>> {
         let running = Arc::clone(&self.running);
         Box::pin(async move {
-            // Nothing to remove from disk — Ryu never installed a binary. Drop the
+            // Nothing to remove from disk, Ryu never installed a binary. Drop the
             // version-store marker so the engine no longer counts as installed, and
             // clear our adoption flag. Models pulled by `docker model` are Docker's
             // to manage, so `delete_data` is intentionally ignored.

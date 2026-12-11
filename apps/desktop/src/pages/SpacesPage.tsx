@@ -2,7 +2,7 @@
 //
 // Thin container for the desktop Spaces (RAG) page. Loads spaces via
 // `useSpacesContext()`, owns the selected-space ingest/search/document state, and
-// renders the shared presentational `SpacesView` (`@ryu/blocks/desktop/spaces`) —
+// renders the shared presentational `SpacesView` (`@ryu/blocks/desktop/spaces`),
 // the same view the storyboard renders with mock data.
 
 import {
@@ -214,7 +214,7 @@ export default function SpacesPage({
 					// `'page'`), but the deeper reason is that "is this file's text
 					// searchable" is a fact about the `document.parse` capability that only
 					// Core holds. `null` becomes `undefined` here, which the view reads as
-					// "say nothing" and renders as the plain chunk count — the right
+					// "say nothing" and renders as the plain chunk count, the right
 					// answer for a non-file row (Core omits `index` for pages, databases,
 					// whiteboards and app documents) and for an older node.
 					indexState: d.indexState ?? undefined,
@@ -279,7 +279,7 @@ export default function SpacesPage({
 			}
 		: null;
 
-	// The Spaces App is turned off — Core 503s every /api/spaces route. Offer a
+	// The Spaces App is turned off, Core 503s every /api/spaces route. Offer a
 	// one-click Enable. Placed after all hooks so the early return never changes
 	// hook order. `useSpaces` also auto-recovers on the global refresh `toggle`
 	// fires, but an explicit reload keeps the transition immediate.

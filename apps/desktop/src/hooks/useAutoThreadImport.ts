@@ -1,7 +1,7 @@
 // apps/desktop/src/hooks/useAutoThreadImport.ts
 //
 // Background auto-import of agents' own on-disk threads (Claude Code / Codex)
-// into Ryu conversations — the "keep my agent threads in sync" companion to the
+// into Ryu conversations, the "keep my agent threads in sync" companion to the
 // manual Import dialog, gated by the `useAutoImportThreads` setting. When ON it
 // periodically scans each history-supporting engine's native transcript store
 // and imports any thread it hasn't imported yet, filing each under the workspace
@@ -11,12 +11,12 @@
 //
 // How it stays "in sync" (VS Code-style): a scan runs on mount, on a fixed
 // interval, and whenever the window regains focus, so newly created agent
-// threads surface without a manual step. Import is idempotent end-to-end — Core
+// threads surface without a manual step. Import is idempotent end-to-end, Core
 // dedups by the agent-native session id and we additionally remember which
 // native thread ids we've already imported (localStorage) so a poll never
 // re-POSTs a known thread. NOTE: this imports *new* threads; it does not yet
 // re-sync new messages appended to an already-imported thread (that needs an
-// "update import" path in Core) — a deliberate v1 boundary.
+// "update import" path in Core), a deliberate v1 boundary.
 
 import { useEffect, useMemo, useRef } from "react";
 import { readAutoImportThreads } from "@/src/hooks/useAutoImportThreads.ts";
@@ -49,7 +49,7 @@ const MAX_IMPORTS_PER_SCAN = 50;
 
 const SEEN_KEY = "ryu:auto-imported-thread-ids";
 
-/** First agent per engine, filtered to engines that plausibly keep history —
+/** First agent per engine, filtered to engines that plausibly keep history,
  *  threads are engine-relative, so importing under one agent per engine is
  *  enough (and avoids importing the same thread twice under sibling agents). */
 function historyAgentsByEngine(agents: AgentSummary[]): AgentSummary[] {

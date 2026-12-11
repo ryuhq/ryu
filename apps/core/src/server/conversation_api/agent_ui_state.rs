@@ -26,14 +26,14 @@ pub(in crate::server) fn validate_agent_ui_state(
         .map_err(|message| json_error(StatusCode::BAD_REQUEST, message.to_owned()))
 }
 
-/// `GET /api/conversations/:id/context` — the per-category token attribution for
+/// `GET /api/conversations/:id/context`: the per-category token attribution for
 /// the last turn Core assembled on this conversation (skills, tool definitions,
 /// memory, conversation history, …).
 ///
 /// Served from an in-memory cache rather than the transcript: a breakdown
 /// describes the prompt Core built for one turn, so it is meaningless after a
 /// restart and is regenerated on the next turn. `{ "breakdown": null }` is the
-/// normal answer for a conversation that has not run a turn in this process —
+/// normal answer for a conversation that has not run a turn in this process,
 /// the panel renders an empty state, not an error.
 #[utoipa::path(
     get,
@@ -64,7 +64,7 @@ pub(in crate::server) struct SetFlagBody {
     pub(in crate::server) value: bool,
 }
 
-/// `POST /api/conversations/:id/pinned` — pin or unpin a conversation. Body:
+/// `POST /api/conversations/:id/pinned`: pin or unpin a conversation. Body:
 /// `{ "value": true|false }`. Server-backed (the same column the coordinator
 /// `threads` tool writes), so a pin set here surfaces to every client.
 #[utoipa::path(
@@ -95,7 +95,7 @@ pub(in crate::server) async fn set_conversation_pinned_handler(
     }
 }
 
-/// `POST /api/conversations/:id/archived` — archive or unarchive a conversation.
+/// `POST /api/conversations/:id/archived`: archive or unarchive a conversation.
 /// Body: `{ "value": true|false }`. Server-backed, shared with the coordinator
 /// `threads` tool's `set_thread_archived`.
 #[utoipa::path(
@@ -134,7 +134,7 @@ pub(in crate::server) struct SetConversationPullRequestBody {
     pub(in crate::server) linked: bool,
 }
 
-/// `POST /api/conversations/:id/pull-requests` — link or unlink one GitHub pull
+/// `POST /api/conversations/:id/pull-requests`: link or unlink one GitHub pull
 /// request URL. Body: `{ "url": "https://github.com/o/r/pull/1", "linked": bool }`.
 /// Returns the conversation's full linked list.
 #[utoipa::path(
@@ -244,7 +244,7 @@ pub(in crate::server) struct SetConversationModelSelectionBody {
     pub(in crate::server) model_label: Option<String>,
 }
 
-/// `POST /api/conversations/:id/title` — manually rename a conversation. Body:
+/// `POST /api/conversations/:id/title`: manually rename a conversation. Body:
 /// `{ "title": "..." }`. This marks the title user-chosen (`title_custom = 1`)
 /// so the background auto-namer never overwrites it. Server-backed, so the new
 /// title surfaces to every client (and to the coordinator `threads` view).
@@ -311,7 +311,7 @@ pub(in crate::server) async fn retitle_conversation_handler(
     }
 }
 
-/// `GET /api/conversations/:id/title-history` — past titles for a conversation
+/// `GET /api/conversations/:id/title-history`: past titles for a conversation
 /// (derived placeholder, auto-renames, and manual renames), oldest → newest.
 #[utoipa::path(
     get,

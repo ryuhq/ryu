@@ -49,7 +49,7 @@ fn a_batch_argument_is_wrapped_declaratively() {
 #[test]
 fn the_binding_grammar_survives_json_deserialization() {
     // Every other grammar test constructs `CapabilityToolBinding` in-process, so
-    // NONE of them would catch a serde rename/alias mistake — the manifest field
+    // NONE of them would catch a serde rename/alias mistake, the manifest field
     // would simply deserialize to empty and the provider would silently stop
     // templating, clamping or substituting. Providers are DATA; parsing them from
     // JSON is the path that actually runs.
@@ -100,8 +100,8 @@ fn the_binding_grammar_survives_json_deserialization() {
 fn a_template_builds_the_nested_body_a_flat_rename_cannot() {
     // THE case this exists for: Mem0's write endpoint takes
     // `messages: [{role, content}]`. Renames and the `[]` scalar wrap cannot build
-    // an array of objects, which is why the whole write half of that provider —
-    // and with it the `mirror` and `sync` kernel bridges — was unbindable.
+    // an array of objects, which is why the whole write half of that provider,
+    // and with it the `mirror` and `sync` kernel bridges, was unbindable.
     let mut binding = CapabilityToolBinding {
         tool: "mem0.add".to_owned(),
         ..Default::default()
@@ -131,7 +131,7 @@ fn a_whole_string_placeholder_preserves_the_arguments_json_type() {
         .arg_template
         .insert("page".to_owned(), json!({ "size": "{limit}" }));
     let mapped = map_args(&binding, json!({ "limit": 25 }));
-    // `25`, not `"25"` — a provider declaring an integer would reject the string.
+    // `25`, not `"25"`: a provider declaring an integer would reject the string.
     assert_eq!(mapped["page"]["size"], json!(25));
     assert!(mapped["page"]["size"].is_i64());
 }
@@ -154,7 +154,7 @@ fn interpolation_inside_a_larger_string_still_works() {
 #[test]
 fn an_absent_placeholder_drops_its_field_instead_of_sending_the_token() {
     // Emitting a literal "{role}" would be sent upstream and treated as real
-    // content — the same class of silent-wrongness as an unresolved `pref:` token.
+    // content, the same class of silent-wrongness as an unresolved `pref:` token.
     let mut binding = CapabilityToolBinding {
         tool: "p.x".to_owned(),
         ..Default::default()
@@ -231,7 +231,7 @@ fn an_unresolved_pref_token_drops_its_field_rather_than_sending_the_token() {
 
     let resolved = resolve_arg_defaults(&binding, &BTreeMap::new());
     assert!(resolved["filters"].get("user_id").is_none());
-    // A literal sibling is untouched — only the token is conditional.
+    // A literal sibling is untouched, only the token is conditional.
     assert_eq!(resolved["filters"]["app_id"], json!("fixed"));
 
     // An empty stored value counts as unset, not as an empty entity id.

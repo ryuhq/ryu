@@ -2,7 +2,7 @@
 //
 // Inline "what this agent can reach" editor for settings pages that pick an
 // agent (Dictation agent-ask, and reusable elsewhere). Cross-app access is the
-// chosen agent's allowlists — Spaces for retrieval, MCP tools grouped by the
+// chosen agent's allowlists, Spaces for retrieval, MCP tools grouped by the
 // owning app/plugin (ghost., spaces__, browser., …). Editing here is the same
 // data as Agent edit → Tools / Memory & Spaces; this panel is the compact surface
 // for feature settings that need cross-allow without leaving the page.
@@ -98,7 +98,7 @@ function toInput(agent: Agent, patch: Partial<AgentInput>): AgentInput {
 
 /**
  * The levels Core falls back to when an agent stores an empty `read_levels`.
- * Mirrors `MemoryStore::effective_levels` — deliberately WITHOUT `org`, so an
+ * Mirrors `MemoryStore::effective_levels`: deliberately WITHOUT `org`, so an
  * agent configured before organization memory existed never silently gains
  * organization-wide recall.
  */
@@ -178,8 +178,8 @@ export function AgentAccessPanel({ agentId, target }: AgentAccessPanelProps) {
 		return new Set(agent.tools);
 	}, [agent, tools]);
 	/**
-	 * The levels to show as checked. An empty stored list means Core's default —
-	 * the three personal levels — so render that rather than an all-unchecked row
+	 * The levels to show as checked. An empty stored list means Core's default,
+	 * the three personal levels, so render that rather than an all-unchecked row
 	 * that would wrongly read as "this agent recalls nothing".
 	 */
 	const effectiveLevels = useMemo<Set<MemoryScope>>(() => {
@@ -255,7 +255,7 @@ export function AgentAccessPanel({ agentId, target }: AgentAccessPanelProps) {
 	/**
 	 * Toggle one memory scope level for this agent.
 	 *
-	 * An EMPTY list is not "none" — Core reads it as the four personal levels
+	 * An EMPTY list is not "none", Core reads it as the four personal levels
 	 * (agent/user/node/project), the back-compat default for agents configured before
 	 * levels existed. So unchecking everything restores that default rather than
 	 * cutting the agent off from memory, and `org` is the one level that only ever

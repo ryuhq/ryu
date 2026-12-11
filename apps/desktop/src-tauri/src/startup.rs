@@ -4,8 +4,8 @@
 //
 // - *Start at login* is an OS registration performed by tauri-plugin-autostart
 //   (macOS LaunchAgent plist, Windows `Run` registry key, Linux
-//   `~/.config/autostart/*.desktop`). The OS is the source of truth — the user
-//   can revoke it from System Settings / Task Manager without telling us — so
+//   `~/.config/autostart/*.desktop`). The OS is the source of truth, the user
+//   can revoke it from System Settings / Task Manager without telling us, so
 //   the UI seeds its toggle from the plugin's `isEnabled()` rather than from a
 //   local mirror we'd have to keep in sync.
 // - *Start hidden* is a local desktop preference in the same
@@ -15,7 +15,7 @@
 // Start-hidden applies only to a login-launched instance. The autostart
 // registration passes `--autostart`, so the flag's presence in argv is what
 // distinguishes "the OS started us at login" from "the user opened the app". A
-// manual launch is therefore always visible, whatever the preference says —
+// manual launch is therefore always visible, whatever the preference says,
 // which also means a mistake here can never leave the user with an app they
 // cannot get on screen.
 

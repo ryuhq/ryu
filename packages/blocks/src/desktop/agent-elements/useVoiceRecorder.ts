@@ -2,7 +2,7 @@
 //
 // Microphone capture for voice input. Records from the user's chosen default mic
 // (voice-devices.ts), drives a live scrolling waveform off an AnalyserNode, and
-// on stop encodes 16 kHz mono PCM WAV — the format whisper-server decodes — then
+// on stop encodes 16 kHz mono PCM WAV (the format whisper-server decodes) then
 // uploads it to Core (desktop: lib/api/voice.ts) and hands back the transcript.
 // Desktop re-exports this hook from apps/desktop/src/hooks/useVoiceRecorder.ts.
 //
@@ -28,7 +28,7 @@ const BAR_COUNT = 64;
 const TARGET_SAMPLE_RATE = 16_000;
 /** Visual gain so normal speech rises to a readable height without clipping. */
 const LEVEL_GAIN = 5;
-/** How often (ms) a new amplitude sample is pushed — sets the scroll speed. */
+/** How often (ms) a new amplitude sample is pushed, sets the scroll speed. */
 const SAMPLE_INTERVAL_MS = 50;
 
 interface UseVoiceRecorderOptions {
@@ -54,7 +54,7 @@ const silentLevelSlots: number[] = [];
 silentLevelSlots.length = BAR_COUNT;
 const SILENT_LEVELS = silentLevelSlots.fill(0);
 
-/** RMS loudness (0..1) of one time-domain frame — a single point on the timeline. */
+/** RMS loudness (0..1) of one time-domain frame, a single point on the timeline. */
 function computeAmplitude(data: Uint8Array): number {
 	let sumSquares = 0;
 	for (let i = 0; i < data.length; i++) {
@@ -177,7 +177,7 @@ export function useVoiceRecorder({
 			processorRef.current = processor;
 			chunksRef.current = [];
 			processor.onaudioprocess = (e) => {
-				// Copy — the underlying buffer is reused across callbacks.
+				// Copy: the underlying buffer is reused across callbacks.
 				chunksRef.current.push(
 					new Float32Array(e.inputBuffer.getChannelData(0))
 				);

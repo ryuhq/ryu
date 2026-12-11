@@ -50,7 +50,7 @@ export default function ForgotPasswordForm({
 
 	return (
 		<div className="mx-auto flex w-full max-w-md flex-col gap-6">
-			{/* Single reveal for the column — see the note in sign-in-form.tsx: one
+			{/* Single reveal for the column, see the note in sign-in-form.tsx: one
 			    clock for heading + form + footer button, so `stagger={false}` keeps
 			    the header from running its own. The form and the back-link block are
 			    direct children so each is its own line, which also moves their

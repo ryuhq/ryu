@@ -8,7 +8,7 @@ import {
 } from "@/src/lib/tool-detail-ladder.ts";
 
 /**
- * The stepped Detail level control — the same `RangeSlider` the composer's
+ * The stepped Detail level control, the same `RangeSlider` the composer's
  * reasoning-effort picker uses (`EffortSliderRow`), so a level ladder reads the
  * same everywhere in the app: one detent per level, the active level named above
  * the track, every level captioned below it, painted with the shared cool → hot

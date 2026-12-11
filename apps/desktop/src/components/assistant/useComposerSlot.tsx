@@ -1,4 +1,4 @@
-// The ONE full-composer slot shared by every non-ChatPage chat surface — the Ask
+// The ONE full-composer slot shared by every non-ChatPage chat surface, the Ask
 // Ryu floating/sidebar dock and the builder panes (agent · workflow · dashboard).
 // It produces the SAME composer the main chat page renders: the Agent · Model ·
 // Thinking settings menu (from `useComposerAgentControls` + `useComposerAcpSections`,
@@ -6,12 +6,12 @@
 // voice mode, image attachments (the "+"), and optional single-row compact layout
 // / compact agent-picker trigger. Before this, each surface hand-rolled a lighter
 // bar (or none), so the dock/builders silently lost the agent picker, thinking
-// selector, voice, and attachments — the exact drift the user kept hitting
+// selector, voice, and attachments, the exact drift the user kept hitting
 // ("still so different"). Route a surface through this and it can never drift
 // from the chat page again.
 //
 // The slot identity must stay stable across renders or the textarea loses focus on
-// every keystroke, so every injected prop rides a ref the memoized slot reads — the
+// every keystroke, so every injected prop rides a ref the memoized slot reads, the
 // same pattern as ChatPage's `councilInputBar`.
 
 import { createComposerDirectory } from "@ryu/blocks/composer/composer-directory.ts";
@@ -22,6 +22,7 @@ import { toast } from "@ryu/ui/components/sileo.tsx";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useComposerAgentControls } from "@/components/agent-elements/input/composer-agent-controls.tsx";
+import { agentPermissionsTab } from "@/components/agent-elements/input/composer-full-access-label.tsx";
 import type { ComposerSettingsSection } from "@/components/agent-elements/input/composer-settings-menu.tsx";
 import type {
 	GhostControls,
@@ -35,6 +36,7 @@ import {
 	type InputBarProps,
 } from "@/components/agent-elements/input-bar.tsx";
 import { useVoiceLiveCall } from "@/src/components/voice/VoiceCallComposer.tsx";
+import { useTabSelector } from "@/src/contexts/TabsContext.tsx";
 import { useAgents } from "@/src/hooks/useAgents.ts";
 import {
 	composerSelectionToastDescription,
@@ -100,6 +102,7 @@ export function useComposerSlot(
 	} = options;
 	const tl = useLiteralMessages();
 	const { agents } = useAgents();
+	const openTab = useTabSelector((state) => state.openTab);
 	const interfaceLevel = useInterfaceLevel();
 	const selectableAgents = useMemo(
 		() => agents.filter((agent) => agent.lifecycleStatus !== "draft"),
@@ -165,7 +168,7 @@ export function useComposerSlot(
 
 	// The shared composer controls, driven by this surface's runtime selection.
 	// Record every pick so the picker can offer "Recents" (see
-	// `lib/picker-favorites.ts`). Purely local UI state — it never gates or
+	// `lib/picker-favorites.ts`). Purely local UI state, it never gates or
 	// changes the selection, so a storage failure cannot break picking an agent.
 	const handleSelectAgent = useCallback(
 		(nextAgentId: string) => {
@@ -214,6 +217,14 @@ export function useComposerSlot(
 		onModelChange: handleModelChange,
 		modelSection: acp.modelSection,
 		extraSections: acp.extraSections,
+		fullAccessPick: acp.fullAccessPick,
+		onOpenAgentPermissions: (id) => {
+			const tab = agentPermissionsTab({
+				id,
+				name: selectableAgents.find((agent) => agent.id === id)?.name,
+			});
+			openTab(tab.path, tab.options);
+		},
 		compact,
 		compactTrigger,
 		surface,
@@ -358,7 +369,7 @@ export function useComposerSlot(
 		[voiceInputEngine]
 	);
 
-	// ChatGPT-style continuous voice mode — its own entry point, separate from the
+	// ChatGPT-style continuous voice mode, its own entry point, separate from the
 	// push-to-talk dictation above. The active call surface receives the exact
 	// composer node owned by AgentChat.
 	const voiceModeState = useVoiceMode(target, {

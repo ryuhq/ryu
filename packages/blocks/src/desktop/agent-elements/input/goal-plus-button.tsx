@@ -385,9 +385,9 @@ export const GoalPlusButton = memo(function GoalPlusButton({
 				<PopoverTrigger
 					render={
 						<Button
+							appearance="composer-icon"
 							aria-label="Add"
 							disabled={disabled}
-							radius="pill"
 							size="icon-sm"
 							type="button"
 							variant="ghost-muted"
@@ -436,7 +436,6 @@ export const GoalPlusButton = memo(function GoalPlusButton({
 					<HugeiconsIcon
 						className="absolute size-4 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
 						icon={Cancel01Icon}
-						strokeWidth={2}
 					/>
 				</button>
 			)}

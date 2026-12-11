@@ -3,7 +3,7 @@
 // A "chord" is a canonical, platform-agnostic string like "Mod+Shift+K". It is
 // the single serialization every TypeScript surface (desktop, island, extension)
 // stores and matches against. `Mod` maps to Cmd on macOS and Ctrl elsewhere, so
-// one binding is correct on every OS — the same idea TanStack Hotkeys uses, built
+// one binding is correct on every OS, the same idea TanStack Hotkeys uses, built
 // here so we depend on nothing.
 //
 // Two conversions live here because Ryu registers hotkeys in two worlds: the

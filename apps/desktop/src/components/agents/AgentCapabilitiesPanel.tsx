@@ -1,8 +1,8 @@
 // apps/desktop/src/components/agents/AgentCapabilitiesPanel.tsx
 //
 // The agent edit page's Capabilities section. Shows what the agent's bound model
-// supports (tools / reasoning / vision) — auto-detected per Jan's approach (ACP
-// `session/new` probe or the local GGUF chat template) — and lets the user
+// supports (tools / reasoning / vision), auto-detected per Jan's approach (ACP
+// `session/new` probe or the local GGUF chat template), and lets the user
 // override each with a tri-state Auto / On / Off control (Jan's
 // `_userConfiguredCapabilities`). The effective flags gate the composer controls
 // and annotate the Tools allowlist below.
@@ -103,7 +103,7 @@ function TriToggle({
 	return (
 		<fieldset
 			aria-label={ariaLabel}
-			className="m-0 inline-flex min-w-0 items-center rounded-lg border p-0.5"
+			className="m-0 inline-flex min-w-0 items-center rounded-lg bg-muted p-0.5"
 		>
 			{TRI_OPTIONS.map((opt) => (
 				<Button
@@ -136,7 +136,7 @@ export function AgentCapabilitiesPanel({
 
 	const handleChange = useCallback(
 		(report: CapabilityReport, key: CapKey, tri: TriState) => {
-			// Always send all three override fields — the PUT replaces the record,
+			// Always send all three override fields, the PUT replaces the record,
 			// so omitting one would reset it to auto.
 			const next: CapabilityOverrides = {
 				tools: report.overrides.tools ?? null,

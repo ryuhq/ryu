@@ -28,10 +28,10 @@ pub struct ProviderBillingPolicy {
 /// org wallet in the control plane by the call's `costMicroUsd` (plus a
 /// configurable platform markup). When the debit response reports a non-positive
 /// balance, the org is flagged so the *next* request's budget gate fires (the
-/// debit is post-call; the gate is pre-call — same one-call-grace shape as the
+/// debit is post-call; the gate is pre-call, same one-call-grace shape as the
 /// shared-budget coordinator). Disabled by default and a full no-op when the
 /// request carries no org (`x-ryu-org-id` / key org), so existing behavior is
-/// unchanged. Nothing hardcoded — every knob is a swappable default.
+/// unchanged. Nothing hardcoded, every knob is a swappable default.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreditsConfig {
     /// Master switch for the debit hook. Default: false.
@@ -64,7 +64,7 @@ pub struct CreditsConfig {
     /// managed-app execution at $0.50/1k, so this defaults to
     /// 500 micro-USD per call and the customer is billed exactly what the
     /// provider bills us. Margin lives in the deposit fee, never in a per-unit
-    /// markup (`markup_bps` is 0) — see `docs/pricing-remaining-work.md` item 6.
+    /// markup (`markup_bps` is 0), see `docs/pricing-remaining-work.md` item 6.
     ///
     /// Legacy count-only fallback. New execution reports carry the actual auth
     /// source, usage kind, add-ons, and exact Instant charge. Never use this
@@ -78,7 +78,7 @@ pub struct CreditsConfig {
     /// Micro-USD per second of provider compute, used to price a media call from
     /// the compute time the provider actually reported.
     ///
-    /// Replicate's published Nvidia L40S rate ($0.000975/sec) is the default —
+    /// Replicate's published Nvidia L40S rate ($0.000975/sec) is the default,
     /// its most common serverless GPU, and a real published figure rather than
     /// an invented one. Override per deployment with
     /// `GATEWAY_CREDITS_COST_PER_GPU_SECOND_MICRO_USD` if you route to different
@@ -91,7 +91,7 @@ pub struct CreditsConfig {
     #[serde(default = "default_cost_per_gpu_second_micro_usd")]
     pub cost_per_gpu_second_micro_usd: u64,
 
-    /// Per-call cost in micro-USD for a successful image generation — THE
+    /// Per-call cost in micro-USD for a successful image generation, THE
     /// FALLBACK the flat path charges when the provider reported no compute time.
     /// Cloud media providers (Replicate/Fal/OpenRouter) may report a
     /// `usage.cost`; when present, that provider-reported USD amount wins. A
@@ -102,7 +102,7 @@ pub struct CreditsConfig {
     ///
     /// These four defaulted to 0, which is what a fallback must never be: the
     /// media debit is guarded by `if cost > 0`, so a fallback that prices to
-    /// nothing does not charge a small amount — it skips the debit entirely,
+    /// nothing does not charge a small amount, it skips the debit entirely,
     /// silently, while the provider still invoices us. That combination already
     /// shipped once (the async video job, see `media_cost_micro_usd`).
     #[serde(default = "default_cost_per_image_micro_usd")]
@@ -151,7 +151,7 @@ pub struct CreditsConfig {
     /// THIS FLOOR, NOT THE ESTIMATE, IS WHAT BOUNDS A BURST. The per-request
     /// estimate is derived from `max_tokens` at the flat
     /// `control_plane.cost_per_1k_micro_usd` rate, which is the only price basis
-    /// the gateway holds — it has no per-model price table, and for OpenRouter
+    /// the gateway holds, it has no per-model price table, and for OpenRouter
     /// traffic the true cost only arrives with the response's `usage.cost`. So
     /// the estimate systematically UNDER-states a frontier model and cannot be
     /// leaned on alone. The floor makes the bound explicit and model-independent:
@@ -188,12 +188,12 @@ pub struct CreditsConfig {
     // Rates are stored in NANO-USD (not micro) because the Daytona storage rate
     // (0.03 micro-USD/GiB/s) truncates to 0 in a u64 micro-USD field, silently
     // disabling storage billing. Everything downstream (accrual, debit, wallet,
-    // balance, budgets) stays micro-USD — the single nano→micro conversion
+    // balance, budgets) stays micro-USD, the single nano→micro conversion
     // happens inside `sandbox_tick_cost_raw_micro`.
     //
     // Every rate below carries `default = "fn"`, NOT a bare `#[serde(default)]`.
     // The difference is only visible when a `[credits]` table is PRESENT and
-    // omits the rate — which is the shape the published self-host doc hands
+    // omits the rate, which is the shape the published self-host doc hands
     // operators (`docs/gateway/configuration.mdx`, the `[credits]` sample lists
     // `enabled`/`base_url`/`internal_secret`/`markup_bps`/`wallet_empty_*`/
     // `timeout_ms` and no sandbox rate at all). An ABSENT `[credits]` table takes
@@ -209,7 +209,7 @@ pub struct CreditsConfig {
     // all nine `GATEWAY_CREDITS_COST_PER_SANDBOX_*` envs at spawn; a hand-run
     // gateway following the doc got the zeros.)
     //
-    // The default fns are the SINGLE source for these nine numbers —
+    // The default fns are the SINGLE source for these nine numbers,
     // `impl Default for CreditsConfig` calls them rather than repeating the
     // literals, so the serde path and the struct default cannot drift apart.
     /// vCPU rate, nano-USD per vCPU-second. Default: 14000 (0.014 micro/s).

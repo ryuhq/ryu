@@ -50,8 +50,8 @@ pub(super) fn inbound_chat_id(channel_id: &str, parent_channel_id: Option<&str>)
 /// The channel a conversation key addresses: the thread when the key carries one,
 /// otherwise the room itself.
 ///
-/// A Discord thread *is* a channel — messages, typing and reactions inside it all
-/// post to the thread id — so every outbound verb resolves the key through here.
+/// A Discord thread *is* a channel, messages, typing and reactions inside it all
+/// post to the thread id, so every outbound verb resolves the key through here.
 /// Snowflakes contain no colon, so [`unpack_thread`]'s split is unambiguous.
 pub(super) fn target_channel(packed: &str) -> &str {
     let (channel_id, thread_id) = unpack_thread(packed);
@@ -65,7 +65,7 @@ pub(super) fn target_channel(packed: &str) -> &str {
 /// boundaries so lists and short code blocks stay intact; a single line longer than
 /// the ceiling is hard-split because nothing else can be done with it. A fenced
 /// block that itself spans the boundary is still severed (the first chunk ends
-/// unclosed) — tracking fence state across chunks is more machinery than the
+/// unclosed), tracking fence state across chunks is more machinery than the
 /// rendering glitch is worth.
 pub(super) fn split_message(text: &str, max: usize) -> Vec<String> {
     let mut chunks: Vec<String> = Vec::new();
@@ -109,7 +109,7 @@ pub(super) fn split_message(text: &str, max: usize) -> Vec<String> {
 ///
 /// Control characters are dropped and whitespace collapsed before clipping, so a
 /// pasted multi-line prompt still yields one readable line. Falls back to
-/// a localized "Ryu reply" because Discord rejects an empty name — an image sent
+/// a localized "Ryu reply" because Discord rejects an empty name, an image sent
 /// with no caption must still get a thread.
 pub(super) fn thread_name(text: &str, locale: &str) -> String {
     let cleaned: String = text.chars().filter(|ch| !ch.is_control()).collect();
@@ -155,7 +155,7 @@ pub(super) fn encode_emoji(emoji: &str) -> String {
 /// injected into its context) can steer. Without this field Discord parses
 /// `@everyone`, `@here` and `<@&role>` out of `content` with the BOT's
 /// permissions, letting a member trigger mass pings they could not send
-/// themselves. Only user mentions are parsed — any member can already ping a user.
+/// themselves. Only user mentions are parsed, any member can already ping a user.
 pub(super) fn allowed_mentions() -> Value {
     json!({ "parse": ["users"] })
 }
@@ -200,7 +200,7 @@ pub(super) fn parse_attachments(message: &DiscordMessage) -> Vec<Attachment> {
         .collect()
 }
 
-/// Decide whether — and in what form — to route an inbound Discord message.
+/// Decide whether (and in what form) to route an inbound Discord message.
 ///
 /// Watched channels are always multi-user (guild) channels, so `mode` applies to
 /// all of them: `Mentions` only answers when the bot is `<@id>` mentioned; `All`
@@ -208,8 +208,8 @@ pub(super) fn parse_attachments(message: &DiscordMessage) -> Vec<Attachment> {
 /// sees a clean prompt; the speaker is carried separately in
 /// [`InboundMessage::author_name`] rather than prefixed into the text.
 ///
-/// Returns the text to route — possibly EMPTY when the message is media-only, since
-/// the transcript or the attachment note becomes the prompt downstream — or `None`
+/// Returns the text to route, possibly EMPTY when the message is media-only, since
+/// the transcript or the attachment note becomes the prompt downstream, or `None`
 /// to ignore the message (bot author, nothing at all, or unaddressed in Mentions
 /// mode).
 #[cfg(test)]
@@ -308,7 +308,7 @@ pub(super) struct DiscordMessage {
     #[serde(default)]
     pub(super) content: String,
     pub(super) author: DiscordUser,
-    /// Users explicitly mentioned in the message — the authoritative source for
+    /// Users explicitly mentioned in the message, the authoritative source for
     /// detecting whether the bot was addressed.
     #[serde(default)]
     pub(super) mentions: Vec<DiscordUser>,

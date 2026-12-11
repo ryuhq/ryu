@@ -2,7 +2,7 @@
 //! managed-sidecar/external-runtime specs, capability labels, and the pure
 //! [`validate_runnable`] / [`validate_sidecar_spec`] functions.
 //!
-//! **The definitions now live in the `ryu-kernel-contracts` crate** — this module
+//! **The definitions now live in the `ryu-kernel-contracts` crate**, this module
 //! re-exports them verbatim so every existing `crate::plugin_manifest::schema::*`
 //! call site keeps resolving unchanged, while the SDK shares the one definition
 //! (no more drift). The tests below stay here and exercise the re-exported items,

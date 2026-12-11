@@ -29,7 +29,7 @@ export const PLANS: PlanCatalog = {
 		marketplaceApps: false,
 		marketplacePublisherPool: false,
 		managedInference: false,
-		// One-time $200 list license — no RECURRING price, so the default fraction derives a 0
+		// One-time $200 list license, no RECURRING price, so the default fraction derives a 0
 		// monthly grant (no managed inference).
 		monthlyPriceMicroUsd: PLAN_MONTHLY_PRICE_MICRO_USD["desktop-license"],
 		monthlyCreditPoolMicroUsd: includedCreditPoolMicroUsd(
@@ -127,7 +127,7 @@ export const PLANS: PlanCatalog = {
 		desktopAccess: true,
 		marketplaceApps: true,
 		managedInference: true,
-		// Ryu Pro — the current $49/mo individual plan. It is for one person's
+		// Ryu Pro: the current $49/mo individual plan. It is for one person's
 		// managed workspace; shared organization ownership belongs to Teams.
 		monthlyPriceMicroUsd: PLAN_MONTHLY_PRICE_MICRO_USD.pro,
 		monthlyCreditPoolMicroUsd: usdToMicro(14),
@@ -162,7 +162,7 @@ export const PLANS: PlanCatalog = {
 		desktopAccess: true,
 		marketplaceApps: true,
 		managedInference: true,
-		// Ryu Max — the original $99/mo individual power plan. The public business
+		// Ryu Max: the original $99/mo individual power plan. The public business
 		// automation offer is Teams; Max is not a substitute for shared ownership.
 		monthlyPriceMicroUsd: PLAN_MONTHLY_PRICE_MICRO_USD.max,
 		monthlyCreditPoolMicroUsd: usdToMicro(30),
@@ -314,6 +314,6 @@ export const ALL_PLANS: readonly Plan[] = Object.values(PLANS);
  *
  * The split mirrors `data_categories` exactly, and for the same reason: the
  * manifest owns *whether the key exists and what it means*, this file owns *what
- * the numbers are*. Numbers must never move into a manifest — an app that could
+ * the numbers are*. Numbers must never move into a manifest, an app that could
  * write its own tier row would simply grant itself unlimited everything.
  * -------------------------------------------------------------------------- */

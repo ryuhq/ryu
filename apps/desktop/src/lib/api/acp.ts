@@ -5,7 +5,7 @@ import { z } from "zod";
 // Typed client for Core's ACP session-config endpoints. These expose, per
 // active agent, exactly what the ACP agent advertises at `session/new`:
 //   - permission **modes** (default / acceptEdits / plan / bypassPermissions /
-//     read-only, …) — agent-reported strings, NOT hardcoded by Ryu;
+//     read-only, …), agent-reported strings, NOT hardcoded by Ryu;
 //   - **config options** (e.g. a reasoning-effort / `thoughtLevel` selector);
 //   - **models** (unstable ACP capability; null when unsupported).
 //
@@ -38,7 +38,7 @@ export type {
 
 /**
  * A session config option. The common case (and the only `kind` Ryu surfaces a
- * picker for) is `type: "select"` — a dropdown with `currentValue` + `options`.
+ * picker for) is `type: "select"`, a dropdown with `currentValue` + `options`.
  * `category` is a UX hint: `"mode"` | `"model"` | `"thoughtLevel"` (reasoning
  * effort) | any agent-defined string.
  */
@@ -53,7 +53,7 @@ export interface AcpSession {
 
 /**
  * The agent's tracked session list. `unsupported` is true for agents that don't
- * persist sessions (the flagship Pi returns `unsupported`/empty — expected).
+ * persist sessions (the flagship Pi returns `unsupported`/empty, expected).
  */
 export interface AcpSessionList {
 	nextCursor?: string | null;
@@ -65,14 +65,14 @@ export interface AcpSessionList {
  * Config-option picks to apply to the probe session before reading what the
  * agent advertises, as Core's `?selections=` query param (empty string for none).
  *
- * An agent's option SET can depend on the values already selected — ACP's
+ * An agent's option SET can depend on the values already selected, ACP's
  * `session/set_config_option` answers with the whole refreshed list precisely so
  * a client can see that. opencode advertises its reasoning-`effort` option only
  * while the session's model has effort levels, so probing with no model pick
  * reports an option set that is real but incomplete. Passing the picks is what
  * makes the composer show the controls that exist FOR THE CHOSEN MODEL.
  *
- * Keys are sorted so the same picks always produce the same URL — Core's probe
+ * Keys are sorted so the same picks always produce the same URL, Core's probe
  * cache is keyed by this, and an unstable order would fragment it.
  */
 export function acpSelectionsParam(
@@ -205,7 +205,7 @@ export interface AcpAuthResult {
 	verificationRequired?: boolean;
 	/**
 	 * Whether Core had ground truth to check. `false` means `authenticated` is
-	 * just the RPC result — an agent can accept the request having done nothing,
+	 * just the RPC result, an agent can accept the request having done nothing,
 	 * so callers must NOT word an unverified result as "signed in".
 	 */
 	verified?: boolean;
@@ -227,8 +227,8 @@ export function acpAuthAwaitsVerification(result: AcpAuthResult): boolean {
 
 /**
  * Run an agent-advertised authentication method (e.g. "Login with ChatGPT").
- * Core drives the ACP `authenticate` call and — when `providerId` names a
- * subscription provider — verifies the outcome against Pi's stored credentials
+ * Core drives the ACP `authenticate` call and, when `providerId` names a
+ * subscription provider, verifies the outcome against Pi's stored credentials
  * rather than trusting the RPC. Always pass `providerId` where one exists;
  * without it the result is unverified and cannot be reported as a login.
  */
@@ -247,7 +247,7 @@ export async function authenticateAgent(
 }
 
 /**
- * End an ACP agent's authenticated session (ACP `logout`) — the inverse of
+ * End an ACP agent's authenticated session (ACP `logout`), the inverse of
  * {@link authenticateAgent}. Only meaningful for agents that advertise the
  * logout capability; returns `{ loggedOut }` plus an optional `error`.
  */

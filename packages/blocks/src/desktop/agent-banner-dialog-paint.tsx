@@ -20,12 +20,12 @@ import type { CSSProperties } from "react";
 import styles from "./agent-banner-dialog.module.css";
 import type { AgentBannerPrefs } from "./agent-banner-dialog-prefs.ts";
 
-/** The slab the wash is painted over — the banner's own base, so the dialog's
+/** The slab the wash is painted over, the banner's own base, so the dialog's
  *  preview is the real thing rather than an approximation of it. */
 export const AGENT_BANNER_BASE =
 	"linear-gradient(135deg, hsl(222 18% 7%), hsl(222 12% 13%) 58%, hsl(224 10% 22%))";
 
-/** Swatch fills for the colour picker — indicative only for the dither style,
+/** Swatch fills for the colour picker, indicative only for the dither style,
  *  whose real fill is a dithered canvas that cannot be shown in a 16px dot. */
 export const BANNER_SWATCHES = {
 	purple: "#b497cf",
@@ -37,7 +37,7 @@ export const BANNER_SWATCHES = {
 	grey: "#9aa0a6",
 } satisfies Record<DitherColor, string>;
 
-/** Stable 32-bit hash of a string — same seed in, same banner out. */
+/** Stable 32-bit hash of a string, same seed in, same banner out. */
 function bannerHash(seed: string): number {
 	let h = 2_166_136_261;
 	for (let i = 0; i < seed.length; i++) {
@@ -144,7 +144,7 @@ export function resolveAgentBanner(
 }
 
 /**
- * The wash itself — the single painter for every banner surface, so the header,
+ * The wash itself: the single painter for every banner surface, so the header,
  * the dialog preview, and the style tiles cannot disagree about what a preset
  * looks like. A gradient preset paints as CSS; the dither preset paints on
  * dither-kit's canvas.

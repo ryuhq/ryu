@@ -27,7 +27,7 @@ fn plan_mode_config_option_is_appended_only_for_the_flagship() {
     assert_eq!(&*out[0].id.0, "model", "agent's order is preserved");
     assert_eq!(&*out[1].id.0, PLAN_MODE_CONFIG_ID);
 
-    // An agent that advertised nothing still gets the pill — otherwise the
+    // An agent that advertised nothing still gets the pill, otherwise the
     // affordance would depend on the agent happening to report something else.
     let bare = with_plan_mode_option(&flagship_spawn_cmd(), None).expect("None becomes a list");
     assert_eq!(bare.len(), 1);
@@ -91,7 +91,7 @@ fn plan_mode_config_option_renders_in_the_composer() {
     assert_eq!(json["currentValue"], serde_json::json!(PLAN_MODE_OFF));
 
     // 3. Neither the category, the id nor the name may contain a word the
-    //    composer reads as "this is a reasoning control" — such options are
+    //    composer reads as "this is a reasoning control", such options are
     //    hidden outright for an agent that reports no reasoning capability.
     let haystack = format!(
         "{} {} {}",
@@ -114,7 +114,7 @@ fn acp_auth_required_code_matches_the_protocol() {
     // The whole re-login branch hangs off this number. ACP's
     // `ErrorCode::AuthRequired` is JSON-RPC -32000; if it ever moved, an
     // expired token would silently fall back to the "no model configured"
-    // message again — advice that cannot fix it.
+    // message again, advice that cannot fix it.
     assert_eq!(
         ACP_AUTH_REQUIRED_CODE,
         i32::from(agent_client_protocol::ErrorCode::AuthRequired)
@@ -135,7 +135,7 @@ fn config_option_value_maps_booleans_and_leaves_ids_alone() {
     assert_eq!(config_option_value("false").as_bool(), Some(false));
 
     // Everything else stays a value id, including strings that merely look
-    // boolean-ish — only the two exact spellings convert.
+    // boolean-ish, only the two exact spellings convert.
     for id in ["high", "off", "True", "FALSE", "yes", "1", ""] {
         assert!(
             config_option_value(id).as_bool().is_none(),
@@ -169,7 +169,7 @@ fn plan_mode_id_coexists_with_the_model_config_option() {
     // than removing it from `turn.config_options`, because the model fallback
     // below scans that same list to decide whether `model` was already sent
     // explicitly. This pins that the scan still sees `model` when a plan pick
-    // rides alongside it — a `.retain()` "cleanup" would break it silently.
+    // rides alongside it, a `.retain()` "cleanup" would break it silently.
     let turn = AcpTurnConfig {
         session_mode: None,
         config_options: vec![

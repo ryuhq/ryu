@@ -17,8 +17,8 @@ impl RetrievalStore {
     /// Space, the selected Spaces are additionally answered **by the Spaces store**,
     /// each under its own `retrieval_mode` (vector KNN or graph traversal), and
     /// those per-Space rankings are merged with this store's list by
-    /// [`fuse_ranked_lists`]. Without that delegate — or with `space_ids: Some([])`
-    /// — this method behaves exactly as it did before the delegate existed, cosine
+    /// [`fuse_ranked_lists`]. Without that delegate, or with `space_ids: Some([])`
+    /// this method behaves exactly as it did before the delegate existed, cosine
     /// scores and all.
     ///
     /// Two consequences worth stating plainly rather than discovering:
@@ -36,7 +36,7 @@ impl RetrievalStore {
     /// coupled two halves that do not share a dependency. The default
     /// `embed_base_url` is `http://127.0.0.1:8081`, i.e. non-empty, so the embedder
     /// is [`Embedder::Remote`] on a stock install and [`remote_embed`] returns `Err`
-    /// on a connect failure or a non-2xx — and the `llamacpp-embed` sidecar it points
+    /// on a connect failure or a non-2xx, and the `llamacpp-embed` sidecar it points
     /// at is started *lazily*. So an embed server that is not up yet took down
     /// **graph-mode Space recall too**, which needs no vector at all: a BFS over
     /// `graph_nodes` seeded from the query's own tokens. On the chat path the error
@@ -45,7 +45,7 @@ impl RetrievalStore {
     ///
     /// Now the failure is scoped to the half that genuinely cannot proceed:
     ///
-    /// - **Lost:** this store's entire own list — memory *and* OKF — because every
+    /// - **Lost:** this store's entire own list (memory *and* OKF) because every
     ///   one of those hits is scored by cosine against the query vector. There is no
     ///   partial answer to salvage there, and none is faked.
     /// - **Kept:** the [`SpaceRecall`] half. A graph-mode Space answers normally; a
@@ -54,18 +54,18 @@ impl RetrievalStore {
     ///
     /// **The rerank pass gets the same treatment, and needed it as much.** The second
     /// pass calls a cross-encoder that is `Reranker::Remote` whenever
-    /// `RYU_RERANKER_BASE_URL` is set — which `profile::apply_env_defaults` does on
+    /// `RYU_RERANKER_BASE_URL` is set, which `profile::apply_env_defaults` does on
     /// every non-release `RYU_PROFILE`, so on a dev stack it is the default, pointed
     /// at another lazily-started sidecar. A bare `?` there would have reproduced this
     /// exact defect one sidecar over: Spaces recall dying for want of a service it
     /// never calls. It is routed through the same degraded path, with the same
     /// re-raise-if-nothing-salvaged rule. Note the local list is *dropped*, not
-    /// re-ordered by cosine — see [`Self::spaces_only`] for why that
+    /// re-ordered by cosine, see [`Self::spaces_only`] for why that
     /// restraint is deliberate.
     ///
     /// **The error is never silently downgraded to an empty result.** If the Spaces
     /// half returns nothing, the sidecar's own message is still what reaches the
-    /// caller — prefixed, not replaced (see [`Self::spaces_only`] for why the
+    /// caller, prefixed, not replaced (see [`Self::spaces_only`] for why the
     /// prefix is flattened into `Display` rather than attached as an `anyhow` context).
     /// It is only suppressed (to a `warn!`) when there is a real, differently-grounded
     /// answer to return instead.
@@ -121,7 +121,7 @@ impl RetrievalStore {
         // Second pass: rerank the expanded pool, then take the final top-K. A remote
         // cross-encoder is a second sidecar with the same liveness problem as the
         // embedder (`remote_rerank` propagates on connect failure and on non-2xx), and
-        // it is the DEFAULT on every non-release `RYU_PROFILE` — so a bare `?` here
+        // it is the DEFAULT on every non-release `RYU_PROFILE`, so a bare `?` here
         // would have left the exact defect this method was restructured to close,
         // one sidecar over.
         let mut reranked = self
@@ -135,7 +135,7 @@ impl RetrievalStore {
 
     /// The degraded path of [`Self::retrieve`]: this store's own half could not be
     /// produced (the embed sidecar or the rerank sidecar is down), so answer from the
-    /// Spaces delegate alone — or re-raise `local_err` if that yields nothing.
+    /// Spaces delegate alone, or re-raise `local_err` if that yields nothing.
     ///
     /// `local_err` is threaded in by value rather than logged at the call site
     /// precisely so this function has the option of returning it. A
@@ -144,7 +144,7 @@ impl RetrievalStore {
     /// swallows a retrieval error into a `warn!`, and an empty-and-silent result
     /// there is indistinguishable from "nothing was relevant".
     ///
-    /// Note this does **not** fall back to cosine order on a rerank failure — it
+    /// Note this does **not** fall back to cosine order on a rerank failure, it
     /// drops the local list entirely, exactly as the bare `?` did. Falling open to
     /// cosine (what the Spaces path does) would be a different, larger decision about
     /// what `POST /api/retrieval/search` returns; all that changes here is that one
@@ -152,7 +152,7 @@ impl RetrievalStore {
     ///
     /// There is no `fuse_ranked_lists` no-op subtlety here: with an empty primary and
     /// at least one non-empty Space list, fusion ranks by RRF position exactly as it
-    /// would have, and the `score` field is a fusion score — the same scale the
+    /// would have, and the `score` field is a fusion score, the same scale the
     /// caller would have seen had the local half participated.
     ///
     /// # Why the prefix is formatted in, and not `.context(…)`
@@ -163,13 +163,13 @@ impl RetrievalStore {
     /// `{e:#}` walks the chain. That distinction is not academic here, because the two
     /// production callers of [`Self::retrieve`] disagree about which they use:
     ///
-    /// - chat auto-recall (`sidecar::adapters`) logs `{e:#}` — chain visible;
+    /// - chat auto-recall (`sidecar::adapters`) logs `{e:#}`, chain visible;
     /// - `POST /api/retrieval/search` (`server::mod`) answers `500` with
-    ///   `e.to_string()` — chain **invisible**.
+    ///   `e.to_string()`, chain **invisible**.
     ///
     /// So wrapping with `.context` here would have deleted "connection refused to the
     /// embed sidecar" from the one surface an operator actually reads, and replaced it
-    /// with a sentence that names no service — a regression in exactly the case this
+    /// with a sentence that names no service, a regression in exactly the case this
     /// degraded path exists to keep diagnosable. Formatting `{local_err:#}` into a
     /// single message keeps the cause in `Display` for both callers. Nothing
     /// `downcast`s a retrieval error (checked across `server/mod.rs`,
@@ -193,12 +193,12 @@ impl RetrievalStore {
     }
 
     /// The Spaces half of [`Self::retrieve`]: ask the [`SpaceRecall`] delegate for
-    /// one ranked list per selected Space. Returns an empty `Vec` — which makes
-    /// [`fuse_ranked_lists`] a structural no-op — in every case where the delegation
+    /// one ranked list per selected Space. Returns an empty `Vec`, which makes
+    /// [`fuse_ranked_lists`] a structural no-op, in every case where the delegation
     /// does not apply:
     ///
     /// - no delegate wired (the default, and every test that does not wire one);
-    /// - `space_ids: Some([])`, i.e. "no Spaces" — the default agent's allowlist and
+    /// - `space_ids: Some([])`, i.e. "no Spaces", the default agent's allowlist and
     ///   therefore the overwhelming majority of chat turns, which must stay free of
     ///   any `spaces.db` work;
     /// - the delegate could not resolve the Space set (warn + continue; the memory
@@ -241,7 +241,7 @@ impl RetrievalStore {
     ) -> Result<Vec<ScoredChunk>> {
         // Only consider chunks embedded by the *current* embedder. Mixing vector
         // spaces of equal length (e.g. legacy hashing vs nomic) produces garbage
-        // cosine scores, and there is no dim guard to catch it — so we filter by
+        // cosine scores, and there is no dim guard to catch it, so we filter by
         // model id here. Chunks from a different/unknown embedder are skipped
         // until re-indexed, rather than silently returned as bad matches.
         let model = self.embedder_snapshot().model_id().to_string();

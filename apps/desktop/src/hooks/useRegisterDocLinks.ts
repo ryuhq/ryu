@@ -20,7 +20,7 @@ const MAX_SUGGESTIONS = 20;
  * on click, and navigation opens the target's editor tab.
  *
  * The provider is a single global seam in `@ryu/ui`, so the most-recently-mounted
- * document editor wins — fine for the common single-Space workflow. Mount this in
+ * document editor wins, fine for the common single-Space workflow. Mount this in
  * the page editor.
  */
 export function useRegisterDocLinks(spaceId: string): void {

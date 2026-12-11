@@ -64,7 +64,7 @@ export interface DetailSetupStep {
 /**
  * The full listing detail for one item, enriched with store presentation
  * (logo, screenshots, banner, category) and the aggregate rating. Purely
- * additive over the catalog card — the manifest/descriptor/signature fields the
+ * additive over the catalog card, the manifest/descriptor/signature fields the
  * install path needs are passed through untyped here (this client only consumes
  * the presentation layer).
  *
@@ -243,7 +243,7 @@ function resolveSetup(
 		const description = marketplaceStringField(s.description) ?? null;
 		const actionLabel = marketplaceStringField(s.actionLabel) ?? null;
 		// The setup CTA renders as an <a href>, so scheme-check it (untrusted
-		// catalog source) — a non-http(s) actionUrl is dropped, not rendered.
+		// catalog source), a non-http(s) actionUrl is dropped, not rendered.
 		const actionUrl = safeHttpUrl(s.actionUrl);
 		// Skip an entry with no renderable content at all.
 		if (title || description || actionUrl) {

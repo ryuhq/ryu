@@ -64,7 +64,7 @@ function desktopBlockedHelp(os: DeviceOs, tl: LiteralMessage): string {
 /**
  * Platform-specific wording for the onboarding notifications step. The shell is
  * shared by the desktop app, the browser extension, and the web app (including
- * phone browsers), and each asks for — and blocks — notifications differently.
+ * phone browsers), and each asks for (and blocks) notifications differently.
  */
 export function notificationOnboardingCopy(
 	context: NotificationOnboardingContext,

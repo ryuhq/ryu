@@ -110,7 +110,7 @@ function TableHead({
 				presentation === "widget-label" &&
 					"type-caption font-medium text-muted-foreground uppercase tracking-wide",
 				presentation === "file-label" &&
-					"type-compact h-10 uppercase tracking-table-label",
+					"type-caption h-10 uppercase tracking-table-label",
 				inset === "wide" && "px-6",
 				inset === "end" && "pe-6",
 				size === "compact" && "h-8 px-2 text-xs",

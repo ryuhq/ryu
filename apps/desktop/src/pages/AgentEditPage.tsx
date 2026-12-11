@@ -109,6 +109,11 @@ export default function AgentEditPage({
 		hydrated,
 		installedAgentEngineOptions,
 		selectedUninstalledAgent,
+		providerRows,
+		providerSaveBlock,
+		providerStatus,
+		pickProvider,
+		setUpProvider,
 		composioToolkitsQuery,
 		isBuiltIn,
 		personaDisplayName,
@@ -220,11 +225,13 @@ export default function AgentEditPage({
 		return <SkeletonRows rows={6} spacing="library" />;
 	}
 
-	// Save stays disabled until an engine exists to run the agent. Explain the
-	// dead end on-screen instead of leaving the button silently greyed out.
+	// Save stays disabled until an engine exists to run the agent, and until a
+	// chosen provider is ready. The message names that provider's state instead
+	// of leaving the button silently greyed out.
 	const saveBlockedReason = saveBlockedMessage(
 		installedAgentEngineOptions.length,
-		selectedUninstalledAgent
+		selectedUninstalledAgent,
+		providerSaveBlock
 	);
 
 	// Composio toolkit options for the integration picker (SlotOption shape).
@@ -330,6 +337,8 @@ export default function AgentEditPage({
 					}
 					onPersonaDisplayNameChange={setPersonaDisplayName}
 					onPersonalityProfileChange={setPersonalityProfileId}
+					onProviderPick={pickProvider}
+					onProviderSetUp={setUpProvider}
 					onRemoveRule={(index) =>
 						setRules((prev) => prev.filter((_, i) => i !== index))
 					}
@@ -384,6 +393,20 @@ export default function AgentEditPage({
 					personalityProfile={personalityProfileId}
 					personalityProfiles={personalityProfileOptions}
 					preview={previewProps}
+					providerRows={
+						// A bot that runs a custom command keeps its choice in view.
+						chatModel === ACP_CUSTOM_ENGINE
+							? [
+									...providerRows,
+									{
+										id: ACP_CUSTOM_ENGINE,
+										name: "Run a custom agent command…",
+										upFront: true,
+									},
+								]
+							: providerRows
+					}
+					providerStatus={providerStatus}
 					rules={rules}
 					saveDisabled={
 						Boolean(

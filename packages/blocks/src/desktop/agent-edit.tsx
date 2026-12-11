@@ -184,7 +184,7 @@ export function CodexGatewayConfigView({
 // The "point any agent at the Ryu gateway via the OpenAI base-URL swap" toggle.
 // Like the Claude/Codex views, this is Gateway-governed by default, but it is
 // honest about scope: it only takes effect for an agent whose client
-// reads OPENAI_BASE_URL — i.e. an OpenAI-compatible BYO agent.
+// reads OPENAI_BASE_URL, i.e. an OpenAI-compatible BYO agent.
 
 export interface GatewayRoutingConfigViewProps {
 	enabled?: boolean;

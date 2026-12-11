@@ -2,20 +2,20 @@
 //!
 //! The `ryu-recipes` sidecar owns the recipe store surface, the replay/record
 //! *logic*, the `/api/recipes/*` handlers, and the deterministic draft synthesis.
-//! What it cannot own — because it is kernel machinery that must stay in Core — is
+//! What it cannot own (because it is kernel machinery that must stay in Core) is
 //! the **dedicated recording subprocess** ([`McpSession`]) held across
 //! `record_start`..`record_stop`: the in-process input tap is a shared OS resource
 //! that must survive between calls, so the session lives in a process-global slot
 //! here rather than in any single request or in the sidecar.
 //!
 //! These are plain inherent methods, not a trait impl. Core used to implement the
-//! app crate's `RecipesHost` trait, which is what made `apps/core` link the app —
+//! app crate's `RecipesHost` trait, which is what made `apps/core` link the app,
 //! the dependency arrow pointed Core → app purely to satisfy the plug. The sidecar
 //! reaches these through the generic `ghost.*` kernel capabilities (the handlers
 //! at the bottom of this file), which speak JSON, so no shared Rust type is needed and Core
 //! links zero app code. The JSON bodies the three recorder methods return are the
 //! wire contract: `{started_at, info}`, `{task, started_at, status}`, and
-//! `{task, started_at, payload}` — the shapes the sidecar deserializes into its own
+//! `{task, started_at, payload}`, the shapes the sidecar deserializes into its own
 //! `Recorder*` structs. Changing a key here breaks the sidecar; the key-set tests
 //! below pin them.
 //!
@@ -79,7 +79,7 @@ fn ghost_command() -> McpTarget {
 // The three recorder responses are a WIRE CONTRACT with the `ryu-recipes` sidecar,
 // which deserializes them into its own `RecorderStarted`/`RecorderStatus`/
 // `RecorderStopped` (bare serde derives, no rename/default). Core no longer links
-// those structs, so these constructors are the single definition of each shape —
+// those structs, so these constructors are the single definition of each shape,
 // built here rather than inline at the call site precisely so the tests below can
 // assert the real production bytes instead of a copy of them.
 
@@ -104,7 +104,7 @@ pub struct CoreRecipesHost;
 
 impl CoreRecipesHost {
     /// Replay a recipe by calling `ghost.ghost_run` through the shared MCP
-    /// registry. Returns the RAW MCP `tools/call` envelope — the sidecar's `run()`
+    /// registry. Returns the RAW MCP `tools/call` envelope, the sidecar's `run()`
     /// wrapper unwraps it with its own `extract_mcp_json`, so do not unwrap here.
     pub async fn call_ghost_run(&self, recipe: &str, params: Value) -> Result<Value> {
         let registry = crate::sidecar::mcp::global_registry()
@@ -138,7 +138,7 @@ impl CoreRecipesHost {
         let info = match info {
             Ok(v) => v,
             Err(e) => {
-                // learn_start failed — don't leak the child.
+                // learn_start failed: don't leak the child.
                 session.shutdown().await;
                 return Err(anyhow!("ghost_learn_start failed: {e}"));
             }
@@ -196,7 +196,7 @@ impl CoreRecipesHost {
 // rows in `sidecar::ext_proxy::KERNEL_CAPABILITIES`). Each handler mirrors ONE
 // [`CoreRecipesHost`] method and returns its RAW result; the sidecar shapes it.
 // These used to live in a separate `recipes_client.rs` "client" file even though
-// Core never called the app — they are kernel capability handlers, so they live
+// Core never called the app, they are kernel capability handlers, so they live
 // beside the kernel machinery they expose. Auth: [`authenticate_sidecar`] (minted
 // `RYU_EXT_TOKEN` bearer + enabled check) plus the Recipes app pin.
 
@@ -236,7 +236,7 @@ async fn authorize_recorder(state: &ServerState, headers: &HeaderMap) -> Result<
         })
 }
 
-/// `POST /api/host/capability/ghost.replay` — replay a recipe through the live Ghost MCP
+/// `POST /api/host/capability/ghost.replay`: replay a recipe through the live Ghost MCP
 /// registry. Body `{ recipe, params }`; returns the RAW ghost MCP `tools/call`
 /// envelope (the sidecar's `run()` wrapper unwraps it with `extract_mcp_json`).
 pub(crate) async fn host_recipes_run(
@@ -266,7 +266,7 @@ pub(crate) async fn host_recipes_run(
     }
 }
 
-/// `POST /api/host/capability/ghost.recordStart` — spawn the ghost recorder into Core's
+/// `POST /api/host/capability/ghost.recordStart`: spawn the ghost recorder into Core's
 /// process-global slot. Body `{ task }`; returns the raw `{ started_at, info }` body.
 pub(crate) async fn host_recipes_record_start(
     State(state): State<ServerState>,
@@ -287,7 +287,7 @@ pub(crate) async fn host_recipes_record_start(
     }
 }
 
-/// `POST /api/host/capability/ghost.recordStatus` — poll Core's held recorder. Returns the
+/// `POST /api/host/capability/ghost.recordStatus`: poll Core's held recorder. Returns the
 /// raw `{ task, started_at, status }` body, or JSON `null` when idle.
 pub(crate) async fn host_recipes_record_status(
     State(state): State<ServerState>,
@@ -306,7 +306,7 @@ pub(crate) async fn host_recipes_record_status(
     }
 }
 
-/// `POST /api/host/capability/ghost.recordStop` — stop and tear down Core's held recorder.
+/// `POST /api/host/capability/ghost.recordStop`: stop and tear down Core's held recorder.
 /// Returns the raw `{ task, started_at, payload }` body.
 pub(crate) async fn host_recipes_record_stop(
     State(state): State<ServerState>,
@@ -370,7 +370,7 @@ mod tests {
     }
 
     /// The idle branch must still serialize as JSON `null`, exactly as
-    /// `Option<RecorderStatus>` did — the sidecar's `Option<RecorderStatus>`
+    /// `Option<RecorderStatus>` did, the sidecar's `Option<RecorderStatus>`
     /// deserialize depends on it.
     #[test]
     fn idle_status_serializes_as_null() {

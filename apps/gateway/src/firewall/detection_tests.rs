@@ -24,7 +24,7 @@ fn scanner_with(redact_pii: bool, redact_secrets: bool) -> FirewallScanner {
 #[test]
 fn pii_credit_card_spaced_and_luhn() {
     let fw = default_scanner();
-    // Spaced form (the common leak shape) — now caught.
+    // Spaced form (the common leak shape), now caught.
     assert!(fw
         .scan_kind("Card 4111 1111 1111 1111", DetectionKind::Pii)
         .is_some());
@@ -173,7 +173,7 @@ fn code_injection_false_positives_cleared() {
 }
 
 /// code_injection still flags split/long-form `rm` flags, spaced-dot os.system,
-/// and shell command substitution — and homoglyph/zero-width `eval(`.
+/// and shell command substitution, and homoglyph/zero-width `eval(`.
 #[test]
 fn code_injection_bypasses_closed() {
     let fw = default_scanner();

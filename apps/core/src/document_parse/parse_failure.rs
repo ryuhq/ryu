@@ -4,7 +4,7 @@
 
 use crate::document_parse::*;
 
-/// `GET /api/documents/parse/jobs/:job_id` — poll a submitted parse.
+/// `GET /api/documents/parse/jobs/:job_id`: poll a submitted parse.
 ///
 /// Normalized to this facade's shape, so a caller written against `unstructured`
 /// keeps working when a different backend is bound.
@@ -149,7 +149,7 @@ pub(in crate::document_parse) fn normalize_job(snapshot: &Value) -> Value {
 // ── The typed, in-process API ─────────────────────────────────────────────────
 //
 // The three routes above serve HTTP callers (the composers). Everything else in
-// Core that needs text out of a file — Spaces ingest first — calls THIS, because a
+// Core that needs text out of a file (Spaces ingest first) calls THIS, because a
 // `Response` is not an answer an ingest pipeline can branch on: it needs to tell
 // "this format has no parser" (skip the file, say so on the doc) from "the parser
 // timed out" (retry later) from "the host has no Python" (tell the user to install
@@ -160,7 +160,7 @@ pub(in crate::document_parse) fn normalize_job(snapshot: &Value) -> Value {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ParseFailureReason {
     /// No floor claims this extension and no bound provider does either. The file is
-    /// readable by nothing on this node **right now** — a permanent answer only until
+    /// readable by nothing on this node **right now**, a permanent answer only until
     /// a provider is installed.
     Unsupported,
     /// A provider-needing format with no provider bound at all. Distinct from
@@ -178,7 +178,7 @@ pub enum ParseFailureReason {
     /// A provider is bound but its sidecar cannot run because the HOST has no Python
     /// interpreter to build a venv from. Core bundles none
     /// ([`crate::sidecar::external_runtime`]), so this is a real and common
-    /// deployment state, and it MUST NOT read as "the document has no text" — that
+    /// deployment state, and it MUST NOT read as "the document has no text", that
     /// is the failure mode the builtin floor exists to make impossible.
     PythonMissing,
     /// The document's stored bytes could not be located or opened: a blob address
@@ -193,7 +193,7 @@ pub enum ParseFailureReason {
     /// emitting. Nothing was attempted; the fault is on this node's storage.
     BlobUnavailable,
     /// The name (or the declared MIME type) put this file on the text floor, and the
-    /// **bytes are not text** — see [`decode_text`] for the two signals.
+    /// **bytes are not text**, see [`decode_text`] for the two signals.
     ///
     /// The failure the floor's narrowness exists to prevent, now caught on the one
     /// path that could still reach it. A binary under a floor extension (`payload.txt`
@@ -233,7 +233,7 @@ pub struct ParseFailure {
 
 impl ParseFailure {
     /// `pub` so an in-process caller can construct the failure it is about to
-    /// record — [`crate::space_file_index`]'s tests build one to prove that a
+    /// record, [`crate::space_file_index`]'s tests build one to prove that a
     /// failed parse still stores the file, and its orchestration builds one for the
     /// two failure modes that never reach a provider at all (a poll budget that
     /// expires, and a tool context with no [`ServerState`] wired).
@@ -267,17 +267,17 @@ pub struct ParseOutcome {
     pub backend_id: String,
     /// The backend's own version string. Empty when it reported none.
     pub backend_version: String,
-    /// Lowercase hex sha256 of the SOURCE bytes — the blob address, so a caller can
+    /// Lowercase hex sha256 of the SOURCE bytes, the blob address, so a caller can
     /// dedupe an extraction against the file it came from.
     pub source_sha256: String,
     /// When the extraction finished. Carried for a re-index that needs to tell a row
     /// extracted by an old backend from a current one; no consumer reads it yet
     /// ([`crate::space_file_index`] stamps its own `updated_at`), which is why the
-    /// gate is here and not a deletion — dropping provenance is not free to re-add.
+    /// gate is here and not a deletion, dropping provenance is not free to re-add.
     #[allow(dead_code)]
     pub parsed_at: chrono::DateTime<chrono::Utc>,
     /// Non-fatal notes: a lossy decode, a missing OCR tool, a truncated result.
-    /// Populated, not swallowed — a degraded parse the caller cannot see is the
+    /// Populated, not swallowed: a degraded parse the caller cannot see is the
     /// silent-drop bug wearing a hat.
     pub warnings: Vec<String>,
     /// Whether `markdown` was cut at a cap. Not read as a flag: every producer also
@@ -294,15 +294,15 @@ pub enum ParseSubmission {
     Done(Box<ParseOutcome>),
     Job {
         job_id: String,
-        /// The provider that accepted the job. Unread today —
+        /// The provider that accepted the job. Unread today,
         /// [`crate::space_file_index`] learns the backend id from the finished
-        /// [`ParseOutcome`] instead — but a caller that wants to name the parser
+        /// [`ParseOutcome`] instead, but a caller that wants to name the parser
         /// while the job is still `pending` has nowhere else to get it.
         #[allow(dead_code)]
         backend_id: String,
     },
 }
 
-/// `"builtin"` — the backend id the floor reports. Not a plugin id, and deliberately
+/// `"builtin"`: the backend id the floor reports. Not a plugin id, and deliberately
 /// not a name any app may take (`plugins::binding` ids are reverse-DNS).
 pub const BUILTIN_BACKEND_ID: &str = "builtin";

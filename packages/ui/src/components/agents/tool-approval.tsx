@@ -143,7 +143,7 @@ export interface ToolApprovalActionsProps {
 
 /**
  * The decision row on its own, for surfaces that already have a card around
- * them — a tool row's footer strip, where the full `ToolApproval` shell would
+ * them, a tool row's footer strip, where the full `ToolApproval` shell would
  * be a second border inside the first.
  */
 export function ToolApprovalActions({
@@ -232,7 +232,7 @@ export function ToolApproval({
 	const rows = parameters ?? [];
 	const decisions = choices ?? [];
 
-	// Collapse the details as soon as the question is answered — the parameters
+	// Collapse the details as soon as the question is answered, the parameters
 	// mattered while deciding, not afterwards.
 	useEffect(() => {
 		if (previousStatus.current === "pending" && status !== "pending") {

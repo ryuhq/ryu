@@ -3,7 +3,7 @@
 //!
 //! Four local/cloud engines, one dispatch ([`transcribe_wav_detailed`]):
 //! - **parakeet** (default where the `voice-parakeet` feature is compiled): the
-//!   in-process ONNX engine — the genuinely in-process hot path, never IPC (see
+//!   in-process ONNX engine, the genuinely in-process hot path, never IPC (see
 //!   [`parakeet`]).
 //! - **whisper**: forwarded to a local whisper.cpp voice server's `/inference`
 //!   (a thin HTTP proxy).
@@ -14,10 +14,10 @@
 //!   (a thin HTTP proxy).
 //!
 //! Per the Core-vs-Gateway rule the *dispatch* is a Core concern (it decides
-//! *what runs* — which local voice engine handles the audio); this crate owns the
+//! *what runs*, which local voice engine handles the audio); this crate owns the
 //! reusable transcription logic + result types, while the host couplings it
-//! cannot own — the whisper/audio.cpp base-urls, the Gateway url/bearer, and the
-//! parakeet model directory — are injected via the narrow [`SttHost`] trait. The crate has
+//! cannot own, the whisper/audio.cpp base-urls, the Gateway url/bearer, and the
+//! parakeet model directory, are injected via the narrow [`SttHost`] trait. The crate has
 //! ZERO dependency on `apps/core` (mirrors `ryu-search`'s `SearchEmbedder` seam).
 
 use std::{collections::BTreeMap, path::PathBuf};
@@ -210,8 +210,8 @@ fn parse_verbose_words(body: &Value) -> Vec<TranscriptSegment> {
 /// Which builds carry the feature is a *release-pipeline* fact, and it has been
 /// wrong before: the flag lived only in `apps/core/package.json` (`dev`/
 /// `dev:watch`/`build`), so every developer had parakeet while the three binaries
-/// users actually install — `.github/workflows/release.yml`,
-/// `scripts/release/release-local.sh`, `Dockerfile` — were built featureless and
+/// users actually install, `.github/workflows/release.yml`,
+/// `scripts/release/release-local.sh`, `Dockerfile`, were built featureless and
 /// silently defaulted to whisper. Every build site listed in
 /// `apps/core/DEPENDENCIES.md` now passes
 /// `--features sandbox-wasmtime,voice-parakeet,voice-vad`; keep them in sync (the
@@ -265,7 +265,7 @@ pub fn resolve_stt_engine(engine: Option<&str>) -> Result<String, String> {
 }
 
 /// Transcribe raw audio bytes to text. Routes to the in-process parakeet engine
-/// (the default — see [`default_stt_engine`]) or the whisper.cpp voice server
+/// (the default, see [`default_stt_engine`]) or the whisper.cpp voice server
 /// (`engine == Some("whisper")`).
 ///
 /// The reusable core of the `/api/voice/transcribe` route, factored out so other
@@ -321,12 +321,12 @@ pub async fn transcribe_wav_detailed_with_config(
     // An unknown id is an error, not a silent route to whisper.cpp.
     let engine = resolve_stt_engine(engine)?;
 
-    // Route to the in-process parakeet engine (default). Text only — no segments.
+    // Route to the in-process parakeet engine (default). Text only, no segments.
     //
     // No silent fallback to whisper on a lean build. `parakeet::transcribe` hard-
     // errors when `voice-parakeet` is off, and that error is surfaced verbatim on
-    // purpose: reaching here at all means parakeet was *named* — either explicitly
-    // per-request, via `RYU_STT_ENGINE`, or by a stored preference — because
+    // purpose: reaching here at all means parakeet was *named*, either explicitly
+    // per-request, via `RYU_STT_ENGINE`, or by a stored preference, because
     // [`default_stt_engine`] already picks whisper when the feature is absent.
     // Honouring a named engine by quietly running a different one is the silent
     // swap `ryu_sandbox::select_backend` refuses for the same reason: the caller
@@ -353,7 +353,7 @@ pub async fn transcribe_wav_detailed_with_config(
 
     // Gateway-routed Whisper: the swappable cloud STT slot (default provider
     // OpenAI, default model Groq's `whisper-large-v3`). Core emits only the
-    // per-attribute slot headers + a bearer to the Gateway — never a raw provider
+    // per-attribute slot headers + a bearer to the Gateway, never a raw provider
     // key (CLAUDE.md §1: routing/measuring the model call is a Gateway concern).
     if engine == "gateway" {
         return transcribe_via_gateway(client, host, bytes, filename, &config).await;
@@ -362,7 +362,7 @@ pub async fn transcribe_wav_detailed_with_config(
     // `whisper`: forward to whisper.cpp's `/inference` multipart endpoint. Request
     // `verbose_json` so the response carries per-segment timings (whisper.cpp
     // degrades to a plain `{ "text": ... }` when it can't, which parses to no
-    // segments — never an error).
+    // segments, never an error).
     let part = reqwest::multipart::Part::bytes(bytes).file_name(filename);
     let form = reqwest::multipart::Form::new()
         .part("file", part)

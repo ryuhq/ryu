@@ -33,7 +33,7 @@ export function useAssistantPageContext({
 		};
 	}, [tabs, activeTabId]);
 
-	// A new page is a new context opportunity — un-dismiss when the focus moves.
+	// A new page is a new context opportunity, un-dismiss when the focus moves.
 	const lastTabRef = useRef(activeTabId);
 	useEffect(() => {
 		if (activeTabId !== lastTabRef.current) {

@@ -52,9 +52,9 @@ pub(super) async fn sync_enabled(
 /// Each enabled tick: push every local conversation to the server store, then
 /// receive remote changes since the last watermark (last-writer-wins +
 /// union-merge, applied by [`apply_sync_payload`]). The read path prefers the
-/// live SSE change feed ([`SyncClient::stream_changes`]) — held open for up to
+/// live SSE change feed ([`SyncClient::stream_changes`]), held open for up to
 /// one interval so deltas apply with near-zero latency while local pushes still
-/// recur — and falls back to the [`SyncClient::pull_since`] long-poll whenever
+/// recur, and falls back to the [`SyncClient::pull_since`] long-poll whenever
 /// streaming is unavailable. All errors are best-effort: logged and swallowed so
 /// a flaky network or a signed-out user never panics or stalls Core.
 pub fn spawn_sync_loop(
@@ -335,7 +335,7 @@ pub fn spawn_sync_loop(
     });
 }
 
-// ── Pure helpers (no HTTP — tested independently) ────────────────────────────
+// ── Pure helpers (no HTTP, tested independently) ────────────────────────────
 
 /// True when the server refused the stored token itself. Every request in the
 /// tick would fail the same way, so the loop stops the tick instead of retrying

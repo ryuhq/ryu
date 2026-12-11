@@ -25,7 +25,7 @@ import { fetchGatewayConfig } from "@/src/lib/api/gateway.ts";
 // ── Gateway API-keys management surface (Unit U102) ─────────────────────────
 //
 // Lists the gateway's configured API keys (name + masked prefix) and whether
-// auth is required. Never renders a plaintext key — the gateway redacts all key
+// auth is required. Never renders a plaintext key, the gateway redacts all key
 // values to "***" in GET /v1/config responses. The "Manage in web" action deep-
 // links to the web org gateway-keys page (built by WB4 / #94).
 
@@ -186,7 +186,7 @@ export function GatewayKeysCard({
 
 /**
  * Banner atop the Keys section on a managed node, explaining why every key card
- * is read-only. Copy only — no action, since editing is deliberately unavailable.
+ * is read-only. Copy only, no action, since editing is deliberately unavailable.
  */
 export function ManagedKeysBanner() {
 	return (

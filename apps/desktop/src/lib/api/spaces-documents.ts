@@ -86,7 +86,7 @@ function toDocumentContent(d: DocumentContentWire): SpaceDocumentContent {
 
 /**
  * Create a new blank markdown page in a Space. Returns the new document id.
- * Pass `parentId` (a database document id) to create a hidden "row page" — the
+ * Pass `parentId` (a database document id) to create a hidden "row page", the
  * body of a database row, which embeds like a page but is excluded from the
  * Space's top-level document list.
  */

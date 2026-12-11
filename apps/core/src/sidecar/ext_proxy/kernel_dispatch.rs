@@ -6,7 +6,7 @@ use super::*;
 /// implementation.
 ///
 /// The handlers keep their existing `(State, HeaderMap, Json<Body>)` shape and are
-/// called directly — no HTTP hop, no signature change (they are still the same
+/// called directly, no HTTP hop, no signature change (they are still the same
 /// functions the retired per-app routes pointed at, which is what makes this a
 /// re-routing rather than a rewrite). Each re-runs [`authenticate_sidecar`]; the
 /// pinned ones (`mcp.callTool`, `notify.fanout`, `spaces.fileNotes`, `email.*`,

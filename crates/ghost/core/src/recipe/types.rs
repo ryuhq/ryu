@@ -1,4 +1,4 @@
-// Recipe v2 types — compatible with ghost-os schema.
+// Recipe v2 types: compatible with ghost-os schema.
 // Field names use snake_case JSON serialization to match ghost-os JSON files.
 
 use serde::{Deserialize, Serialize};

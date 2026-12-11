@@ -45,7 +45,6 @@ function profileProps(onContinue: () => void) {
 		agentSuggestionsError: null,
 		agentSuggestionsSelected: new Set<string>(),
 		agentSuggestionsSubmitting: false,
-		allowedAgentIds: ["ryu"],
 		alreadyBuilt: true,
 		autoImport: true,
 		cloudSelection: EMPTY_AGENT_SELECTION,

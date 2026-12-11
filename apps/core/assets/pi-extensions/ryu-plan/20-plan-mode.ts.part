@@ -1,0 +1,397 @@
+// Fragment of ryu-plan.ts, built by tools/build-ryu-plan.mjs; not a module on its own.
+// ── Plan-mode state ─────────────────────────────────────────────────────────
+
+/**
+ * Whether plan mode is on for this conversation.
+ *
+ * Module state, and that is deliberate: Core pools ONE Pi process per ACP
+ * instance (roughly per conversation), not per turn, so this flag legitimately
+ * survives across turns. It is reset only by `/plan off`, by `ExitPlanMode`, or
+ * by the pool evicting the instance.
+ */
+let planMode = false;
+
+/**
+ * The active tool set captured at the moment plan mode was entered, restored
+ * verbatim on exit. `undefined` means "not currently entered", and is also the
+ * idempotency guard: a second `enterPlanMode` would otherwise snapshot the
+ * ALREADY-RESTRICTED set and `exitPlanMode` would restore a permanently
+ * crippled tool list.
+ */
+let toolsBeforePlan: string[] | undefined;
+
+/**
+ * Tools withheld from the model while plan mode is on: the two file mutators
+ * plus the two fan-out tools that would let a plan-mode turn make changes by
+ * proxy. `bash` is deliberately absent — the model needs it to investigate
+ * before it can plan (see the preamble's "what this does not cover").
+ *
+ * Note the asymmetry in how the two layers cover these names. `edit` and
+ * `write` are Pi built-ins and are always in `getActiveTools()`, so withholding
+ * them is the primary enforcement and the `tool_call` block is a backstop.
+ * `bash_background`, `Task`, `copy_paste` and `ryu_call_tool` are registered by SIBLING
+ * extensions that may not be loaded at all, so for those the `tool_call` block
+ * is the ONLY enforcement — filtering a name that is not in the active set is a
+ * harmless no-op.
+ */
+const PLAN_DENY_TOOLS: ReadonlySet<string> = new Set([
+	"edit",
+	"write",
+	"bash_background",
+	"Task",
+	// `copy_paste` (the `pi-copy` plugin) writes files exactly like `edit`/`write`.
+	"copy_paste",
+	// `ryu_call_tool` (registered by the sibling `ryu-mcp.ts`) proxies ARBITRARY
+	// Ryu tools through Core, so leaving it out would let a plan-mode turn mutate
+	// the filesystem and everything else by proxy — the one path that is neither
+	// withheld from the active set nor refused here, and it surfaces nothing.
+	"ryu_call_tool",
+]);
+
+/**
+ * Prefix of the tools Pi's built-in MCP client registers for Core's bridge
+ * (`ryu-mcp.ts` registers it as server `ryu`). Like `ryu_call_tool`, each of
+ * them runs an arbitrary Ryu tool through Core, so plan mode refuses them —
+ * except the read-only discovery and question tools, which a plan needs.
+ */
+const RYU_MCP_TOOL_PREFIX = "mcp__ryu__";
+const PLAN_ALLOWED_RYU_MCP_TOOLS: ReadonlySet<string> = new Set([
+	"mcp__ryu__tool_search",
+	"mcp__ryu__describe",
+	"mcp__ryu__ask_user",
+]);
+
+/** True when plan mode withholds `toolName` from the model. */
+export function isPlanDeniedTool(toolName: string): boolean {
+	if (PLAN_DENY_TOOLS.has(toolName)) {
+		return true;
+	}
+	return (
+		toolName.startsWith(RYU_MCP_TOOL_PREFIX) &&
+		!PLAN_ALLOWED_RYU_MCP_TOOLS.has(toolName)
+	);
+}
+
+/** The session-entry `customType` under which the plan flag is persisted. */
+const PLAN_ENTRY_TYPE = "ryu-plan";
+
+/** Key for this extension's footer status slot (decoration only, TUI-visible). */
+const RYU_PLAN_UI_KEY = "ryu-plan";
+
+/** Block separator Core uses between the preamble, context and user message. */
+const BLOCK_SEPARATOR = "\n\n";
+
+/**
+ * Matches the sentinel at the head of a candidate LINE. Two things are
+ * load-bearing:
+ *   - `(-off)?` is part of the SAME alternation as the bare token, so
+ *     `/plan-off` cannot be read as "enter, with the rest of the line `-off`";
+ *   - `(?![\w-])` stops `/planning` and `/plan-offsite` from matching at all.
+ */
+const SENTINEL_LINE_RE = /^\/plan(-off)?(?![\w-])[ \t]*(.*)$/;
+
+/** Matches a leading `off` word in the sentinel's remainder (`/plan off …`). */
+const SENTINEL_OFF_WORD_RE = /^off(?![\w-])[ \t]*(.*)$/;
+
+/**
+ * The plan-mode brief. Shipped INSIDE the `input` transform rather than through
+ * `before_agent_start` — see the preamble for why that event is not trusted
+ * here. Written as instructions to the model, not as prose to the user.
+ */
+const PLAN_INSTRUCTIONS = `You are in PLAN MODE.
+
+Do not change anything yet. In this mode the file-mutating tools (edit, write) and any task-delegation tool are withheld, and calls to them are refused. Investigate with read-only tools (read, grep, find, ls, and bash for inspection only) until you understand the problem.
+
+Then:
+1. Call TodoWrite with the concrete steps you intend to take, so the user can watch progress.
+2. Call PlanWrite with a short title and a markdown summary of the plan: what you will change, in which files, and what could go wrong.
+3. Call ExitPlanMode when the plan is ready. That asks the user to approve leaving plan mode, and only then do the mutating tools come back.
+
+Do not claim you have made a change while you are in plan mode. Propose it.`;
+
+/** Appended when the user typed only the sentinel, so the model gets a task. */
+const PLAN_ACK_LINE =
+	"The user has not described a task yet. Acknowledge that plan mode is on, in one sentence, and ask what they want planned.";
+
+/** Appended when the user typed only `/plan off`, for the same reason. */
+const PLAN_OFF_ACK_LINE =
+	"Plan mode is off. Acknowledge that in one sentence and wait for the next instruction.";
+
+/** Reason surfaced to the model when plan mode refuses a mutating tool. */
+const PLAN_BLOCK_REASON =
+	"Plan mode is on — propose the change, then call ExitPlanMode.";
+
+/** Reason surfaced to the model when the user declines a confirmation. */
+const USER_DENIED_REASON = "Denied by the user.";
+
+/**
+ * Reason surfaced when the guard itself threw. Fail SAFE: Pi's `emitToolCall`
+ * has no try/catch of its own, so an exception escaping this handler would be
+ * reported as an extension error against an unknown-state tool call. Blocking
+ * with a legible reason is strictly better than an ambiguous failure.
+ */
+const GUARD_ERROR_REASON =
+	"Blocked: Ryu's safety guard failed to evaluate this call. Retry, or ask the user to run it.";
+
+/**
+ * Reason surfaced when Core's exec scan produced no usable verdict. The local
+ * lists are a floor, not the shared deletion classifier, so a command the scan
+ * never classified must not run (`unlink`, a plain `rm`, … slip past them).
+ */
+const SCAN_UNAVAILABLE_REASON =
+	"Blocked: Ryu could not check this command against the node's command policy. Retry once Ryu is reachable, or ask the user to run it.";
+
+/** How much of the prompt head goes into the diagnostic log line. */
+const LOG_HEAD_CHARS = 60;
+
+interface SentinelMatch {
+	/** `on` enters plan mode, `off` leaves it. */
+	action: "on" | "off";
+	/** The WHOLE prompt with the sentinel token removed, preamble intact. */
+	rest: string;
+	/** Only the user's own remainder — what emptiness must be judged on. */
+	userRest: string;
+	/** Which arm of the matching rule fired; logged, for Gate 0 diagnosis. */
+	where: "first-line" | "final-block";
+}
+
+/** Split a block into its first line and everything after it. */
+function splitFirstLine(block: string): [string, string] {
+	const nl = block.indexOf("\n");
+	if (nl === -1) {
+		return [block, ""];
+	}
+	return [block.slice(0, nl), block.slice(nl + 1)];
+}
+
+/** Rejoin the sentinel line's remainder with the lines that followed it. */
+function joinRemainder(remainder: string, tail: string): string {
+	if (!remainder) {
+		return tail;
+	}
+	if (!tail) {
+		return remainder;
+	}
+	return `${remainder}\n${tail}`;
+}
+
+/** Parse one candidate line. Returns undefined when it is not the sentinel. */
+function parseSentinelLine(
+	line: string
+): { action: "on" | "off"; remainder: string } | undefined {
+	const hit = SENTINEL_LINE_RE.exec(line.trimStart());
+	if (!hit) {
+		return undefined;
+	}
+	const remainder = (hit[2] ?? "").trim();
+	if (hit[1]) {
+		// `/plan-off …`
+		return { action: "off", remainder };
+	}
+	const offWord = SENTINEL_OFF_WORD_RE.exec(remainder);
+	if (offWord) {
+		// `/plan off …`
+		return { action: "off", remainder: (offWord[1] ?? "").trim() };
+	}
+	return { action: "on", remainder };
+}
+
+/**
+ * Locate the sentinel under the two-arm rule described in the preamble.
+ *
+ * A bare regex-anywhere is NOT acceptable here: a pasted diff or a quoted file
+ * containing a line that starts with `/plan` would silently flip plan mode on
+ * mid-conversation and the model would start failing at edits with no visible
+ * cause. Only the first line of the whole text, or the first line of the final
+ * `\n\n`-separated block, counts.
+ */
+function findSentinel(text: string): SentinelMatch | undefined {
+	// Arm 1 — turn 2+, where Core sends the raw user message as `delta_prompt`
+	// and the sentinel is at offset 0.
+	const [firstLine, firstTail] = splitFirstLine(text);
+	const first = parseSentinelLine(firstLine);
+	if (first) {
+		const userRest = joinRemainder(first.remainder, firstTail);
+		return {
+			action: first.action,
+			rest: userRest,
+			userRest,
+			where: "first-line",
+		};
+	}
+
+	// Arm 2 — turn 1, where Core prepends
+	// `<system preamble>\n\n<short-term context>\n\n<user message>` and the
+	// sentinel is the first line of the user's own block.
+	//
+	// Walking the blocks from the END rather than testing only the final one is
+	// load-bearing: the user's message is the LAST block only when it contains no
+	// blank line of its own. A multi-paragraph first message pushes the block that
+	// starts with the sentinel into the middle, `lastIndexOf` lands inside the
+	// user's prose, and plan mode silently never engages while the literal token
+	// is delivered to the model as text — deterministic, but it reads as flaky
+	// because turn 2+ (arm 1) still works.
+	//
+	// The false-positive surface stays bounded: every candidate still requires the
+	// sentinel at the HEAD OF A LINE that directly follows a blank line, so a
+	// pasted diff has to contain a paragraph break immediately before a `/plan`
+	// line to misfire. The producer is Core (`pi_config::plan_mode_sentinel`,
+	// applied by `apply_plan_mode_sentinel`), which always places it exactly so.
+	let sep = text.lastIndexOf(BLOCK_SEPARATOR);
+	while (sep !== -1) {
+		const start = sep + BLOCK_SEPARATOR.length;
+		const [blockFirstLine, blockTail] = splitFirstLine(text.slice(start));
+		const found = parseSentinelLine(blockFirstLine);
+		if (found) {
+			const userRest = joinRemainder(found.remainder, blockTail);
+			// `head` already ends with the separator, so no separator is re-added
+			// here. Adding one is harmless; OMITTING one would fuse the preamble to
+			// the user's text, which is why this is spelled out rather than left to
+			// the reader.
+			return {
+				action: found.action,
+				rest: text.slice(0, start) + userRest,
+				userRest,
+				where: "final-block",
+			};
+		}
+		// `sep > 0` is NOT a micro-optimisation: `lastIndexOf` CLAMPS a negative
+		// position to 0, so `lastIndexOf(sep, -1)` on a text that starts with a
+		// blank line returns 0 forever. This handler is synchronous and runs on
+		// every input event, so that loop would wedge Pi's event loop, emit no
+		// `agent_end`, and hang the turn to Core's timeout — the exact deadlock the
+		// no-slash-command rule exists to avoid. `build_acp_prompt` reaches it with
+		// an empty-after-trim preamble or short-term block.
+		sep = sep > 0 ? text.lastIndexOf(BLOCK_SEPARATOR, sep - 1) : -1;
+	}
+	return undefined;
+}
+
+/**
+ * The text handed to the model when plan mode is entered.
+ *
+ * The instructions go FIRST, ahead of Core's preamble, deliberately: they are
+ * the mode declaration and the model reads them before anything else. Emptiness
+ * is judged on `userRest`, not on `rest` — on turn 1 `rest` still carries the
+ * whole preamble, so a user who typed nothing but `/plan` would otherwise never
+ * reach the acknowledge-and-wait branch.
+ */
+function planPromptText(match: SentinelMatch): string {
+	const body = match.userRest.trim()
+		? match.rest
+		: `${match.rest}${PLAN_ACK_LINE}`;
+	return `${PLAN_INSTRUCTIONS}${BLOCK_SEPARATOR}${body}`;
+}
+
+/** The text handed to the model when plan mode is left. */
+function offPromptText(match: SentinelMatch): string {
+	return match.userRest.trim()
+		? match.rest
+		: `${match.rest}${PLAN_OFF_ACK_LINE}`;
+}
+
+/**
+ * Withhold the mutating tools and remember what was active.
+ *
+ * MUST be called from an event handler, never from the factory body: Pi's
+ * action methods throw "Extension runtime not initialized. Action methods
+ * cannot be called during extension loading."
+ *
+ * Idempotent by the `toolsBeforePlan` guard — see that field's comment for the
+ * crippled-tool-list failure this prevents.
+ */
+function enterPlanMode(pi: ExtensionAPI): void {
+	if (toolsBeforePlan !== undefined) {
+		return;
+	}
+	try {
+		const active = pi.getActiveTools();
+		pi.setActiveTools(active.filter((name) => !isPlanDeniedTool(name)));
+		// Assigned only after `setActiveTools` succeeded, so a throw leaves the
+		// guard clear and the next attempt can still snapshot the real set.
+		toolsBeforePlan = [...active];
+	} catch (err) {
+		// The `tool_call` denial below still holds the line on its own; this is
+		// the belt, not the braces.
+		log(
+			`could not withhold mutating tools (${errorText(err instanceof Error ? err : new Error(String(err)))}).`
+		);
+	}
+}
+
+/** Restore the tool set captured by `enterPlanMode`. Idempotent. */
+function exitPlanMode(pi: ExtensionAPI): void {
+	const saved = toolsBeforePlan;
+	if (!saved) {
+		return;
+	}
+	try {
+		pi.setActiveTools(saved);
+		// Cleared only AFTER the restore succeeded — the mirror image of
+		// `enterPlanMode`, and for the mirror-image reason. Clearing first would
+		// mean a throwing `setActiveTools` (a stale extension runtime) discarded
+		// the snapshot for good: `edit`/`write`/`Task` would stay withheld for the
+		// rest of the conversation with `planMode` already `false`, so nothing
+		// would report why, and the next `/plan` would snapshot the crippled set.
+		toolsBeforePlan = undefined;
+	} catch (err) {
+		log(
+			`could not restore the tool set (${errorText(err instanceof Error ? err : new Error(String(err)))}); keeping the snapshot.`
+		);
+	}
+}
+
+/**
+ * Persist the plan flag into the session so a reload can pick it up. Strictly
+ * best-effort: `appendEntry` throws on a stale runtime, and losing the flag
+ * costs the user one retyped `/plan`.
+ */
+function persistPlanState(pi: ExtensionAPI): void {
+	try {
+		pi.appendEntry(PLAN_ENTRY_TYPE, { enabled: planMode });
+	} catch (err) {
+		log(
+			`could not persist plan state (${errorText(err instanceof Error ? err : new Error(String(err)))}).`
+		);
+	}
+}
+
+/**
+ * Read the last persisted plan flag out of the session entries, or undefined
+ * when this extension has never written one.
+ */
+function readPersistedPlanState(
+	ctx: ExtensionContext | undefined
+): boolean | undefined {
+	const entries = ctx?.sessionManager?.getEntries?.();
+	if (!Array.isArray(entries)) {
+		return undefined;
+	}
+	for (let i = entries.length - 1; i >= 0; i--) {
+		const entry = entries[i];
+		if (entry?.type !== "custom" || entry.customType !== PLAN_ENTRY_TYPE) {
+			continue;
+		}
+		if (Check(persistedPlanSchema, entry.data)) {
+			return entry.data.enabled;
+		}
+		// A malformed row is SKIPPED, not terminal. Returning undefined here would
+		// let one bad entry shadow every good one before it, and the caller would
+		// log "no persisted plan state" — indistinguishable from never having
+		// written one. R7 requires the rehydrate miss to be visible; conflating
+		// those two cases is exactly how it stops being.
+	}
+	return undefined;
+}
+
+/**
+ * Paint the plan flag into Pi's own footer. Pure decoration, and invisible over
+ * ACP (the managed Pi is headless there) — it exists so the same file is honest
+ * in a TUI. Guarded and swallowed by `withUi`, so it can never break a turn.
+ */
+function paintPlanStatus(ctx: ExtensionContext | undefined): void {
+	withUi(ctx, (ui) => {
+		ui.setStatus(RYU_PLAN_UI_KEY, planMode ? "Plan mode" : undefined);
+	});
+}
+

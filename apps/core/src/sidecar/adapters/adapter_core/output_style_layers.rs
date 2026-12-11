@@ -59,20 +59,20 @@ pub(crate) fn output_style_for_turn(
 /// The system-prompt prefix a resolved style contributes to this turn, or `None`
 /// when it contributes nothing.
 ///
-/// This is the ONE place `keep-coding-instructions` is interpreted (design §2 — the
+/// This is the ONE place `keep-coding-instructions` is interpreted (design §2, the
 /// crate carries the flag and deliberately does not act on it):
 ///
-/// - `true` — the style body is **appended after** the agent's base instructions, so
+/// - `true`: the style body is **appended after** the agent's base instructions, so
 ///   both apply. This is what "change how it talks while it keeps doing the same
 ///   work" needs, and it is what all but one of the built-ins want.
-/// - `false` (the default) — the style body **replaces** them, for a style that turns
+/// - `false` (the default): the style body **replaces** them, for a style that turns
 ///   the agent into something else entirely (a writing editor, a data analyst).
 ///
 /// `base_instructions` is the agent record's `system_prompt`. Without a style those
 /// instructions enter every turn as their own layer ([`agent_instructions_layer`]);
 /// a style that contributes a body takes that layer over, so `true` carries the
 /// instructions in front of the style body and `false` leaves them out. Everything
-/// else — skills, memory, persona, tool descriptions — is untouched by either value.
+/// else (skills, memory, persona, tool descriptions) is untouched by either value.
 ///
 /// Returns `None` for a body-less (frontmatter-only) style, because
 /// [`ryu_output_styles::style_block`] yields an empty string for one and injecting a

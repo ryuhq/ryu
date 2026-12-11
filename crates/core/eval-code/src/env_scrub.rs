@@ -1,7 +1,7 @@
 //! Child-process environment scrubbing (security, defense-in-depth).
 //!
 //! This is a focused copy of the deny-list `scrub_child_env` from
-//! `apps/core/src/sidecar/env_scrub.rs` — a generic, zero-drift credential
+//! `apps/core/src/sidecar/env_scrub.rs`, a generic, zero-drift credential
 //! filter (a fixed marker list, not business logic). It is duplicated rather
 //! than shared so this crate keeps ZERO dependency on `apps/core` (the
 //! extracted-crate standard, matching `win_process.rs`); Core keeps its own copy

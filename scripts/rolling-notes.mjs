@@ -10,7 +10,7 @@
 // nothing but "mirror: sync from monorepo @ <sha>" commits. That is no longer
 // the whole truth: each mirror commit's BODY now carries a written summary of
 // what that sync contained (tools/ai-commit-message.mjs, in the private repo).
-// So the material for a rolling changelog is already here — it just was not
+// So the material for a rolling changelog is already here, it just was not
 // being read.
 //
 // A stable release produced by the private train can still use the richer,
@@ -75,7 +75,7 @@ const git = (...a) => {
 
 /**
  * Where the range starts: the previous build ON THIS CHANNEL, else the newest
- * stable tag. Both are real tags in this repo — rolling builds have carried
+ * stable tag. Both are real tags in this repo, rolling builds have carried
  * their own versioned tag since 2026-08-04, which is what makes "since the last
  * nightly" expressible at all.
  */
@@ -155,7 +155,7 @@ const bullets = entries
 	.map((l) => l.trim())
 	.filter((l) => l.startsWith("- "));
 
-// With no resolvable previous tag — a satellite, or a first build — there is
+// With no resolvable previous tag (a satellite, or a first build) there is
 // nothing to be "since" and no compare link that would resolve.
 const heading = prev
 	? `### Changes since \`${prev}\``

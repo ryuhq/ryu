@@ -22,7 +22,7 @@ export interface ImageGenerationPartData {
 	/** Where the generation is: `generating` while Core is working, then
 	 *  `complete` (with `url`) or `error` (with `statusText` = the reason). */
 	status: ImageGenerationStatus;
-	/** Overrides the component's stock status line — used to surface the engine's
+	/** Overrides the component's stock status line, used to surface the engine's
 	 *  own error text instead of a generic "Generation failed". */
 	statusText?: string;
 	/** The finished image, once there is one. */
@@ -32,7 +32,7 @@ export interface ImageGenerationPartData {
 /**
  * The one inline surface for a generated image, in both its pending and its
  * finished state. The frame is square until the image reports its own
- * dimensions, then takes the real aspect ratio — with `object-contain` so a
+ * dimensions, then takes the real aspect ratio, with `object-contain` so a
  * non-square generation (`size: "512x768"`) is never cropped.
  *
  * `showStatus` is off for images that merely *arrive* as `file` parts (pasted,
@@ -90,7 +90,7 @@ export function AssistantGeneratedImage({
 				mediaClassName="[&>*]:object-contain [&_img]:object-contain"
 				onRetry={onRetry}
 				prompt={prompt}
-				// Only ever the image's real dimensions — nothing is claimed before
+				// Only ever the image's real dimensions, nothing is claimed before
 				// the engine has actually produced something.
 				resolution={size ? `${size.width} × ${size.height}` : undefined}
 				showStatus={showStatus}
@@ -121,7 +121,7 @@ export interface VideoGenerationPartData {
 	/** Where the generation is: `generating` while Core is working, then
 	 *  `complete` (with `url`) or `error` (with `statusText` = the reason). */
 	status: VideoGenerationStatus;
-	/** Overrides the component's stock status line — used to surface the engine's
+	/** Overrides the component's stock status line, used to surface the engine's
 	 *  own error text instead of a generic "Generation failed". */
 	statusText?: string;
 	/** The finished clip, once there is one. */
@@ -130,7 +130,7 @@ export interface VideoGenerationPartData {
 
 /**
  * The one inline surface for a generated video, in both its pending and its
- * finished state — the twin of {@link AssistantGeneratedImage}. The frame is
+ * finished state, the twin of {@link AssistantGeneratedImage}. The frame is
  * 16/9 until the clip reports its own dimensions on `loadedmetadata`, which is
  * also where the duration badge comes from; nothing is claimed before the
  * element has actually measured the media.

@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/plugins/install-bundle` — install a plugin from a LOCAL bundle
+/// `POST /api/plugins/install-bundle`: install a plugin from a LOCAL bundle
 /// (`{ ...manifest, ui_code? }`, the SDK `ryu pack` output). Unlike
 /// [`install_app_from_url`] this carries the plugin's bundled sandboxed-UI code
 /// alongside the manifest, storing it on the record so
@@ -72,7 +72,7 @@ pub(in crate::server) async fn install_app_bundle(
     // Corruption self-check (advisory, NOT a trust boundary): a LOCAL bundle
     // carries no gateway signature, so this is not the marketplace integrity gate.
     // But `ryu pack` writes `ui_code_sha256` into the manifest, so if present it
-    // must match the bundled code — a mismatch means a corrupted/edited bundle and
+    // must match the bundled code, a mismatch means a corrupted/edited bundle and
     // installing it would silently run code the manifest does not describe.
     if let Some(declared) = manifest
         .ui_code_sha256
@@ -105,7 +105,7 @@ pub(in crate::server) async fn install_app_bundle(
     // Backend self-check (advisory, mirrors the ui_code_sha256 gate above): the
     // node backend bundle rides INLINE in the manifest (unlike `ui_code`), so
     // `ryu pack` writes `backend_sha256` over it. If present it must match the
-    // carried `backend_code` — a mismatch means a corrupted/edited local bundle
+    // carried `backend_code`, a mismatch means a corrupted/edited local bundle
     // whose backend would run code the manifest does not describe. The SPAWN-time
     // fail-closed check (`manifest_sidecar::prepare_node_backend`) still stands;
     // this simply refuses the corruption at the install door for a clear error.
@@ -195,9 +195,9 @@ pub(in crate::server) const MAX_BACKEND_CODE_BYTES: usize = 4 * 1024 * 1024;
 #[derive(serde::Deserialize)]
 pub(in crate::server) struct PluginCatalogInstallBody {
     pub(in crate::server) id: String,
-    /// The release train to install from — `stable` (the default), or a prerelease
+    /// The release train to install from, `stable` (the default), or a prerelease
     /// channel the listing actually publishes (`beta`, `rc`, `nightly`, `canary`,
-    /// … — whatever the first identifier of its published prerelease versions
+    /// …, whatever the first identifier of its published prerelease versions
     /// spells). Absent means stable.
     ///
     /// The chosen channel is PERSISTED on the lifecycle record, so the update path

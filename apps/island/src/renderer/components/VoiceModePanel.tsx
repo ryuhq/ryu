@@ -3,7 +3,7 @@
 // level, a phase label, the live user transcript and streaming assistant
 // caption, and Interrupt / End controls. The orb is the only animated element:
 // no edge glow and no pulse ring. Driven entirely by the `useVoiceMode` hook
-// state — no logic here.
+// state, no logic here.
 
 import { useOptionalI18n } from "@ryu/i18n/react";
 import { Button } from "@ryu/ui/components/button.tsx";

@@ -196,7 +196,7 @@ impl RetrievalStore {
 
         // Migration for DBs created before the `embedding_model` column existed.
         // Vectors are only comparable within the same embedder (a hashing vector
-        // and a nomic vector of equal length are different spaces — comparing them
+        // and a nomic vector of equal length are different spaces, comparing them
         // yields garbage). Tagging each row with its model lets search filter to
         // the current embedder. Pre-migration rows default to '' and are skipped
         // at search until re-indexed. Ignore the "duplicate column" error when the
@@ -246,7 +246,7 @@ impl RetrievalStore {
         .context("indexing okf_chunks.concept_path_bi")?;
 
         // Built after the ALTERs above so it works on DBs created before the
-        // mem_scope columns existed — on those, `CREATE TABLE IF NOT EXISTS`
+        // mem_scope columns existed, on those, `CREATE TABLE IF NOT EXISTS`
         // no-ops and the columns only appear via the migrations, so indexing
         // them inside the initial batch would fail with "no such column".
         conn.execute_batch(

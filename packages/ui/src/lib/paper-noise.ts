@@ -7,7 +7,7 @@ import { PAPER_NOISE_PNG_DATA_URI } from "./paper-noise.generated.ts";
 // whose colours are rolled at random anyway. A pass is different: the raster
 // has to be the SAME field the member sees on their live card, swirl for swirl,
 // so it has to read the same noise. This decodes the package's own PNG once and
-// answers `texture(u_noiseTexture, uv).g` the way the GPU does — bilinear,
+// answers `texture(u_noiseTexture, uv).g` the way the GPU does, bilinear,
 // clamped to the edge, which is how `ShaderMount` uploads it.
 
 const PNG_SIGNATURE_BYTES = 8;
@@ -69,7 +69,7 @@ const unfilter = (
 };
 
 /**
- * Decode an 8-bit PNG (indexed, RGB or RGBA — the shapes paper has shipped) to
+ * Decode an 8-bit PNG (indexed, RGB or RGBA, the shapes paper has shipped) to
  * its green channel. Not a general decoder: no interlacing, no 16-bit, which is
  * fine for one known asset and is asserted rather than assumed.
  */

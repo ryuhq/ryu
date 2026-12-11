@@ -1,7 +1,7 @@
 // apps/desktop/src/hooks/useRecentUpdates.ts
 //
 // Loads the public recent-updates feed from the control-plane server. Cached
-// with TanStack Query — unlike announcements, this endpoint is public and does
+// with TanStack Query, unlike announcements, this endpoint is public and does
 // not require a session token.
 
 import { useQuery } from "@tanstack/react-query";

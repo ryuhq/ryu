@@ -196,7 +196,7 @@ export function useIslandPlacementPrefs(
 		);
 	};
 
-	// Screen privacy. When on, the island is excluded from screen capture — still
+	// Screen privacy. When on, the island is excluded from screen capture: still
 	// visible to you, but omitted from screenshots, recordings, and screen-sharing.
 	// Stored in Core; the island toggles `setContentProtection` live via SSE.
 	const [screenPrivacy, setScreenPrivacyState] = useState<boolean>(

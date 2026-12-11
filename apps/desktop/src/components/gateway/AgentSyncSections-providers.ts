@@ -7,7 +7,7 @@ import type {
 
 export interface ProviderOption {
 	/** Home folder under `~` offered as a one-click scan; absent when the
-	    source has no fixed home (an export download or a code project). */
+	    source has no fixed home (an export download or a picked folder). */
 	home?: string;
 	label: string;
 	/** Bundled brand mark (`/logos/<slug>.svg`). */
@@ -43,12 +43,6 @@ export const PROVIDERS: ProviderOption[] = [
 		value: "persona",
 		logo: { light: "openai", dark: "openai_dark" },
 	},
-	{
-		label: "Mastra",
-		value: "mastra",
-		logo: { light: "mastra_light", dark: "mastra_dark" },
-	},
-	{ label: "LangChain", value: "langchain", logo: "langchain" },
 ];
 
 /** Providers with a well-known home folder, offered as one-click scans. */
@@ -63,12 +57,12 @@ export const PROVIDER_ROOT_HINTS = new Map<SyncProvider, string>([
 	["claude-ai", "/Users/you/Downloads/claude-export"],
 	["muse", "/Users/you/Downloads/muse-export"],
 	["persona", "/Users/you/my-dot"],
-	["mastra", "/Users/you/code/mastra-app"],
-	["langchain", "/Users/you/code/langgraph-app"],
 ]);
 
+/** A provider this build does not list (`other`, or a stored Mastra or
+    LangChain profile an older Core still reports) reads as a plain folder. */
 export function providerLabel(provider: SyncProvider): string {
-	return PROVIDERS.find((entry) => entry.value === provider)?.label ?? provider;
+	return PROVIDERS.find((entry) => entry.value === provider)?.label ?? "Folder";
 }
 
 /** A provider's home folder under the node's home, in the node's path style. */

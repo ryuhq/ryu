@@ -55,13 +55,13 @@ pub(in crate::server) async fn persist_installed_plugin(
     }
     // HOST-FLOOR GATE, second line. `resolve_plugin_from_catalog` already refuses
     // an incompatible plugin on the catalog path, but this is the sink EVERY
-    // install path shares — install-from-URL, install-bundle and the built-in
+    // install path shares, install-from-URL, install-bundle and the built-in
     // install-by-id never touch that resolver. Without a check here they would
     // write a plugin to disk and to the lifecycle store that the next manifest load
     // moves straight into the incompatible lane: installed, inert, and reported to
     // the user as a success.
     //
-    // Blocking entries only, for the same reason as everywhere else — a floor
+    // Blocking entries only, for the same reason as everywhere else, a floor
     // against a surface Core cannot observe must not make a plugin uninstallable.
     if let Some(engines) = &manifest.engines {
         let verdict = crate::plugin_manifest::node_host_versions().evaluate(Some(engines));
@@ -146,7 +146,7 @@ pub(in crate::server) async fn persist_installed_plugin(
     }
 
     // Persist the manifest to disk (same resolver the loader reads) WITHOUT the
-    // `ui_code` blob — the code lives on the lifecycle record, not the on-disk
+    // `ui_code` blob, the code lives on the lifecycle record, not the on-disk
     // manifest (which is the loader's contract + keeps manifests small).
     write_plugin_manifest_to_disk(&manifest).await?;
 

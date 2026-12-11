@@ -103,7 +103,7 @@ fn duplicate_server_name_detected() {
 /// The defect, stated in the terms the gate itself uses.
 ///
 /// `gate_tool_call` consults `policy::should_require_approval_local`, so that is
-/// what this asserts on — not `classify_risk`, which is only one of its inputs.
+/// what this asserts on, not `classify_risk`, which is only one of its inputs.
 /// Ordinary skill names, not adversarial ones: `deploy-to-staging` matches the
 /// `deploy` pattern, `send-weekly-digest` matches `send`, and under `manual` any
 /// slug at all queues. Each is now classified as a catalog id, so the gate the
@@ -157,7 +157,7 @@ fn the_real_skills_tools_stay_gateable_and_slug_shapes_do_not() {
     assert!(!approval_gate_applies("skills."));
     // Everything outside the `skills` server is untouched. `app.skills.load`
     // is asserted in its RAW form here; in production the call site classifies
-    // the resolved `gate_id`, so an alias is judged by whatever it resolves to —
+    // the resolved `gate_id`, so an alias is judged by whatever it resolves to,
     // a real skills tool stays gated, a catalog-id target is skipped for the
     // same reason a direct call to it is.
     assert!(approval_gate_applies("gmail.send_email"));
@@ -172,7 +172,7 @@ fn the_real_skills_tools_stay_gateable_and_slug_shapes_do_not() {
 /// If a new genuinely-callable `skills.*` tool is added to
 /// [`skills_tool::tools`] without an entry in [`SKILLS_CALLABLE_TOOL_IDS`],
 /// [`approval_gate_applies`] would call it a catalog id and drop its approval
-/// gate — and `skills.author` already writes into the shared skills directory,
+/// gate, and `skills.author` already writes into the shared skills directory,
 /// so an un-gated sibling of it would be a real privilege loss, not a cosmetic
 /// one. `tools()` omits `author` unless `RYU_SKILLS_AUTHOR` is set, so this is a
 /// subset assertion (not equality) and needs no env manipulation.

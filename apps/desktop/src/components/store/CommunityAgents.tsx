@@ -7,15 +7,15 @@
 // The two are not the same thing and the tab must not let them read as the same
 // thing. A runtime (Claude Code, Codex, the flagship Ryu) is a vendor program
 // this app knows how to drive. An Agent Template is a CONFIGURATION someone
-// customized — instructions, a model preference, and a list of things it expects
+// customized, instructions, a model preference, and a list of things it expects
 // the installer to already have. So the shelf sits under its own heading, every
 // card carries a "Community" chip, and the detail panel leads with a trust notice
 // BEFORE the install control (that is what `ListingDetailShell`'s `notice` slot
 // exists for).
 //
 // Installing never grants anything. Core creates a new local agent from the
-// published template and strips the privilege-bearing bindings — identities,
-// Composio actions, memory/Spaces, the Gateway policy — returning them as
+// published template and strips the privilege-bearing bindings, identities,
+// Composio actions, memory/Spaces, the Gateway policy, returning them as
 // `requires`. Those come back here as "Set this up yourself", which is the whole
 // point: the agent asked, the user decides, in their own editor, on their own
 // accounts.
@@ -59,7 +59,7 @@ export interface CommunityAgentsShelfProps {
 }
 
 /**
- * The community shelf. Renders nothing at all when there is nothing to show —
+ * The community shelf. Renders nothing at all when there is nothing to show,
  * an empty or unreachable marketplace must never push an empty state into a tab
  * whose runtimes loaded fine.
  */

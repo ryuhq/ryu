@@ -5,7 +5,7 @@
 // shadow_proxy.rs`). Shadow is a standalone Rust sidecar that captures the
 // active window, selection, and on-screen text via OCR; its own HTTP surface
 // (:3030) is bearer-gated and rejects every browser (Origin-bearing) request
-// outright, so the webview can no longer fetch it directly — Desktop presents
+// outright, so the webview can no longer fetch it directly, Desktop presents
 // its local node bearer to Core, which stamps Shadow's shared-secret bearer on
 // the proxied hop. This module exposes
 // typed `getCurrentContext()`, `getProactive()`, `getCaptureControl()`, and

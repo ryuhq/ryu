@@ -8,13 +8,13 @@ use super::*;
 ///
 /// Every profile flag on this CLI (`--profile`, `--from-profile`, `--to-profile`)
 /// is turned into a directory by `suffix_for(name)`, which has NO notion of a
-/// valid name — it maps anything that is not `release` to `-<name>` verbatim. So
+/// valid name, it maps anything that is not `release` to `-<name>` verbatim. So
 /// an unvalidated flag aims a destructive command at `~/.ryu-<whatever the user
 /// typed>`:
 ///
 ///   * `--profile ""` → `~/.ryu-`, and `--profile canry` → `~/.ryu-canry`. Both
 ///     pass the `components().count() == 1` containment guard, so the command
-///     reports success having cleaned NOTHING — the user believes their canary
+///     reports success having cleaned NOTHING, the user believes their canary
 ///     profile was reset and it was not.
 ///   * `copy-profile` is the sharp end: `--to-profile` names the directory that
 ///     gets OVERWRITTEN, master key included, and a typo silently creates a new

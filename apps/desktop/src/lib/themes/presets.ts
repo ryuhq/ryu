@@ -116,7 +116,7 @@ export function loadCustomThemes(): ThemeVariant[] {
  * preset came from a plugin would boot into an unstyled flash (or the wrong preset)
  * on every cold start and stay wrong entirely while offline. The cache is refreshed
  * from Core on every contributions read, so an uninstalled plugin's theme disappears
- * on the next load — it is a resolution table, never the source of truth.
+ * on the next load, it is a resolution table, never the source of truth.
  */
 export function loadPluginThemes(): ThemeVariant[] {
 	return loadVariantList(STORAGE_KEYS.pluginThemes);
@@ -127,7 +127,7 @@ export function savePluginThemes(variants: ThemeVariant[]) {
 	localStorage.setItem(STORAGE_KEYS.pluginThemes, JSON.stringify(variants));
 }
 
-/** Where a variant id comes from — drives the picker's groups and whether it can be deleted. */
+/** Where a variant id comes from, drives the picker's groups and whether it can be deleted. */
 export type VariantSource = "builtin" | "plugin" | "custom";
 
 export function variantSource(id: string): VariantSource {

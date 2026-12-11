@@ -15,8 +15,8 @@ import {
 /** Whether a contributed CLI command `path` is a safe `ext_proxy` sub-path.
  *
  *  A command path is concatenated onto `/api/ext/<appId>` and fetched, and a WHATWG
- *  URL parser resolves `..` segments — including their percent-encoded (`%2e`) and
- *  backslash-separated forms (`\` is a path separator for http URLs) — BEFORE the
+ *  URL parser resolves `..` segments, including their percent-encoded (`%2e`) and
+ *  backslash-separated forms (`\` is a path separator for http URLs), BEFORE the
  *  request is sent. A traversal path therefore escapes the plugin's proxy scope and
  *  hits an arbitrary internal Core/Gateway route with the full node bearer. Core's
  *  manifest loader rejects such paths at load ({@link validateCliCommandPath} in

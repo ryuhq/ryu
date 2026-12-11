@@ -18,11 +18,11 @@ export interface DeviceActivateProps {
 	isSubmitting?: boolean;
 	/** Number of code slots. Defaults to Better Auth's current eight-character code. */
 	length?: number;
-	/** Fires once every slot is filled — the live route uses it to auto-submit. */
+	/** Fires once every slot is filled, the live route uses it to auto-submit. */
 	onCodeComplete?: (value: string) => void;
 	/** Form submit handler. */
 	onSubmit?: (e: SubmitEvent<HTMLFormElement>) => void;
-	/** Code input change handler — receives the ungrouped code. */
+	/** Code input change handler, receives the ungrouped code. */
 	onUserCodeChange?: (value: string) => void;
 	/** The current device code value. */
 	userCode?: string;
@@ -52,7 +52,7 @@ export default function DeviceActivate({
 	return (
 		<div className="flex min-h-[calc(100vh-5rem)] items-center justify-center px-4">
 			<div className="w-full max-w-md space-y-8">
-				{/* One clock for heading, account switcher and code form — see the
+				{/* One clock for heading, account switcher and code form, see the
 				    note in sign-in-form.tsx. `space-y-8` survives because
 				    StaggerReveal renders its children in place with no wrapper. */}
 				<StaggerReveal>

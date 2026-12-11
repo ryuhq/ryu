@@ -14,7 +14,7 @@ export const EDGE_OFFSET_PREF_KEY = "island-edge-offset";
 /**
  * Default gap from a screen edge, in pixels. macOS docks flush against the edge
  * (0) to sit under the notch/menu bar like a native affordance; other platforms
- * inset by 20. Safe to read `process.platform` here — this module is only ever
+ * inset by 20. Safe to read `process.platform` here, this module is only ever
  * imported by the island's Electron main process.
  */
 export const DEFAULT_EDGE_OFFSET = process.platform === "darwin" ? 0 : 20;

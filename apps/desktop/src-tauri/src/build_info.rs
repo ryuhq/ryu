@@ -21,7 +21,7 @@ pub(crate) async fn desktop_content_key(
 // Core owns Safe Mode and normally the desktop drives it over `PUT /api/safe-mode`.
 // These two commands exist for the case that motivates the feature: a Core that
 // will not come up. HTTP is unavailable exactly then, and reading the flag out of
-// `preferences.db` is circular when the boot path or the store is what is wedged —
+// `preferences.db` is circular when the boot path or the store is what is wedged,
 // so the sentinel FILE is the tier that always works, and the desktop must be able
 // to write it without Core's help.
 //
@@ -34,7 +34,7 @@ pub(crate) fn safe_mode_sentinel_path() -> std::path::PathBuf {
 
 /// Whether the next Core boot will enter Safe Mode because of the sentinel.
 ///
-/// Only the sentinel tier — `RYU_SAFE_MODE` and the stored preference are Core's to
+/// Only the sentinel tier, `RYU_SAFE_MODE` and the stored preference are Core's to
 /// resolve, and Core reports the effective answer over `GET /api/safe-mode`.
 #[tauri::command]
 pub(crate) async fn get_safe_mode_sentinel() -> bool {
@@ -72,7 +72,7 @@ pub(crate) async fn set_safe_mode_sentinel(enabled: bool) -> Result<bool, String
 ///
 /// `dev` is the DEV VARIANT specifically, not `profile::is_dev()` ("any
 /// non-release profile"). Since a canary/nightly bundle activates its own profile
-/// from its version, `is_dev()` is true there too — and the frontend uses this
+/// from its version, `is_dev()` is true there too, and the frontend uses this
 /// flag to label the native window as a dev build, which a canary build is not.
 /// `profile` carries the actual profile for anything that wants it.
 #[derive(serde::Serialize)]

@@ -6,6 +6,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { dropInheritedDevStackEnv } from "./vite-dev-env.ts";
 import { unifyFramerMotion } from "./vite-framer-motion.ts";
+import { katexWoff2Only } from "./vite-katex-woff2.ts";
 
 // Keep individual icon modules available to Rollup. The package production
 // entry is flattened into one module, which ties lazy-only icons to startup.
@@ -38,7 +39,7 @@ function standaloneAppName(): string {
 dropInheritedDevStackEnv();
 
 export default defineConfig({
-	plugins: [react(), unifyFramerMotion()],
+	plugins: [react(), unifyFramerMotion(), katexWoff2Only()],
 	css: {
 		postcss: {
 			plugins: [tailwindcss()],
@@ -75,7 +76,7 @@ export default defineConfig({
 	},
 	// SECURITY: never expose the bare `TAURI_` prefix here. Vite inlines every
 	// matching env var into the frontend bundle, and the release build sets
-	// TAURI_SIGNING_PRIVATE_KEY / _PASSWORD (release.yml) — so the updater's
+	// TAURI_SIGNING_PRIVATE_KEY / _PASSWORD (release.yml), so the updater's
 	// minisign PRIVATE KEY gets shipped to users. This is CVE-2023-46115 /
 	// GHSA-2rcp-jvr4-r259, and it was confirmed present in a local build here.
 	// Only the non-sensitive platform vars are safe, so allow-list them.

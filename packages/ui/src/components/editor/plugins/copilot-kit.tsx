@@ -27,7 +27,7 @@ Rules:
 - CRITICAL: Avoid starting a new block. Do not use block formatting like >, #, 1., 2., -, etc. The suggestion should continue in the same block as the context.
 - If no context is provided or you can't generate a continuation, return "0" without explanation.`;
 
-// Cap the autocomplete to a short continuation — ghost text is a clause, not an
+// Cap the autocomplete to a short continuation, ghost text is a clause, not an
 // essay. Mirrors the maxOutputTokens the Plate reference API route uses.
 const COPILOT_MAX_TOKENS = 64;
 const copilotRequestSchema = z.object({
@@ -42,8 +42,8 @@ const copilotRequestSchema = z.object({
  * non-streaming: the response is plain JSON (`{ text }`) that the plugin reads
  * in `onFinish`.
  *
- * It fails CLOSED. When the editor AI is unconfigured — or the Gateway call
- * fails — this throws; `callCompletionApi` records the error on the plugin's
+ * It fails CLOSED. When the editor AI is unconfigured, or the Gateway call
+ * fails, this throws; `callCompletionApi` records the error on the plugin's
  * `error` option and no ghost text is offered. It never fabricates a suggestion:
  * ghost text is Tab-acceptable straight into the user's document, so inventing
  * one would silently write fiction into their file.

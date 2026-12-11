@@ -2,7 +2,7 @@
 //
 // The Privacy tab (P0 of docs/observability-analytics-support-access.md). It
 // surfaces the independent consent toggles from the §6 defaults table, each
-// defaulting per that table — closed-UI product analytics + crash reports are
+// defaulting per that table, closed-UI product analytics + crash reports are
 // opt-out (ON by default), while data-plane OTLP diagnostics export and local
 // Core support access are opt-in (OFF). The first-run disclosure is completed
 // in onboarding; this tab remains the place to review or change it later.
@@ -46,7 +46,7 @@ import {
 import { TrainingDataNotice } from "./TrainingDataNotice.tsx";
 
 export function PrivacySettings() {
-	// Which sub-page a pending settings-search hit is on — a row on a closed page
+	// Which sub-page a pending settings-search hit is on, a row on a closed page
 	// is not in the DOM the reveal polls.
 	const pendingSubpage = usePendingSubpage("privacy");
 	const runtime = usePrivacyRuntime();
@@ -74,7 +74,7 @@ export function PrivacySettings() {
 
 	// ── Sub-pages ────────────────────────────────────────────────────────────
 	// Seven sections, each a switch under a paragraph of explanation, in one
-	// scroll — so the answer to "what does Ryu send anywhere" was four screens
+	// scroll, so the answer to "what does Ryu send anywhere" was four screens
 	// long. Grouped into three pages the way iOS Privacy & Security is: what we
 	// collect, what you can export or grant, and what runs on its own.
 	//

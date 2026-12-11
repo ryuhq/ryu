@@ -1,9 +1,9 @@
 // Standalone browser story for the composer's "+" affordance on the REAL shared
-// `InputBar` (`@ryu/blocks/desktop/agent-elements/input-bar`) — the one bar the
+// `InputBar` (`@ryu/blocks/desktop/agent-elements/input-bar`), the one bar the
 // chat page, the launchpad, the Ask Ryu dock and the builder panes all render.
 //
 // What it certifies: the "+" is a DROPDOWN on every surface, including one that
-// wires nothing but attach. That regressed silently for a long time — the toolbar
+// wires nothing but attach. That regressed silently for a long time, the toolbar
 // decided whether to open a menu from the *optional* rows a host supplied (goal,
 // ghost, plugin toggles, image/video gen), so the chat page (which wires four of
 // them) got a menu while the launchpad and builder panes (which wire none) got a
@@ -11,9 +11,9 @@
 // spellings compile. Only clicking it can.
 //
 // Three mounts stand in for the range:
-//   - "minimal"  — attach only, the launchpad/builder-pane shape
-//   - "full"     — attach + temporary chat + a plugin toggle, the chat-page shape
-//   - "compact"  — the same bar at chat-with-history density
+//   - "minimal": attach only, the launchpad/builder-pane shape
+//   - "full", attach + temporary chat + a plugin toggle, the chat-page shape
+//   - "compact", the same bar at chat-with-history density
 // All three must open the same popover; the second just carries more rows.
 //
 // The "compact" mount also pins the composer's RESPONSIVE TOPOLOGY. A one-line

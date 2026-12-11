@@ -3,8 +3,8 @@
  * leave the site as a picture, an MP4 or a GIF through the same studio the
  * passes and the Wrapped card use.
  *
- * Laid out like `paint-wrapped.ts` — header, a name-over-meta hero, a stat grid
- * built bottom-up — on the waitlist pass's type ramp (`../waitlist-pass.tsx`)
+ * Laid out like `paint-wrapped.ts`, header, a name-over-meta hero, a stat grid
+ * built bottom-up, on the waitlist pass's type ramp (`../waitlist-pass.tsx`)
  * and `paint.ts`'s stat block, imported rather than re-declared.
  *
  * Provenance is the caller's job and is taken as given: `issuerName` arrives

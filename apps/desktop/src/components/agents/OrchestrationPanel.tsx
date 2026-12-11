@@ -7,7 +7,7 @@
 //   - Orchestrator: may discover other agents (orchestrator.discover_agents)
 //     and delegate work to them (delegate.fanout). Default on.
 //   - Create agents: may mint new custom agents (agent_builder.create_agent).
-//     Default off — a privileged capability, enabled per agent.
+//     Default off: a privileged capability, enabled per agent.
 //
 // Controlled by AgentEditPage state so the values are folded into the agent's
 // create/update body alongside tools, skills, persona, etc.
@@ -40,7 +40,7 @@ function OnOffToggle({
 	return (
 		<fieldset
 			aria-label={ariaLabel}
-			className="m-0 inline-flex min-w-0 items-center rounded-lg border p-0.5"
+			className="m-0 inline-flex min-w-0 items-center rounded-lg bg-muted p-0.5"
 		>
 			{ON_OFF.map((opt) => (
 				<Button

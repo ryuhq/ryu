@@ -49,7 +49,7 @@ export async function parseAppDisabled(
 			};
 		}
 	} catch {
-		// Not JSON, or body already consumed — treat as "not the app_disabled case".
+		// Not JSON, or body already consumed, treat as "not the app_disabled case".
 	}
 	return null;
 }

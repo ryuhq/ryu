@@ -27,7 +27,7 @@ fn cloudflare_workers_ai_ids_route_to_the_cloudflare_pool() {
 /// `managed-<pool>` rows in `apps/core/src/pi_config/mod.rs`. Core is a
 /// separate crate that cannot import this table, and the failure mode of a
 /// disagreement is silent and financial: an id this table stops claiming
-/// falls through to `default_provider` — the retail pool — while the picker
+/// falls through to `default_provider` (the retail pool) while the picker
 /// still calls it "Ryu Fast" and the user's Fast grant goes untouched.
 ///
 /// So the duplication is the point. If a row here has to change to keep this
@@ -296,7 +296,7 @@ fn pool_namespace_matching_is_anchored_case_insensitive_and_non_empty() {
     );
     // A bare namespace is not a model: it takes the normal order.
     assert_eq!(t.route("ryu-code/").0, "openai");
-    // Anchored at position 0 — a namespace inside an id is just text.
+    // Anchored at position 0, a namespace inside an id is just text.
     assert_eq!(
         t.route("openrouter/ryu-code/claude-sonnet-4-5").0,
         "openrouter"
@@ -375,7 +375,7 @@ fn bedrock_vendor_ids_route_to_the_bedrock_pool() {
 #[test]
 fn google_ids_still_fall_through_to_the_default_provider() {
     // A `("google/", "vertex")` row looked safe against the other BUILTIN rows
-    // — and that is the wrong axis. Step 3 runs before step 4, so what such a
+    // and that is the wrong axis. Step 3 runs before step 4, so what such a
     // row actually takes is the ids that previously fell through to
     // `default_provider`. `google/gemini-2.5-pro` is a valid OpenRouter id, and
     // `openrouter` is an exposed `default_provider` value, so the row broke a
@@ -415,7 +415,7 @@ fn bare_gemini_ids_stay_on_genai_not_the_vertex_pool() {
 
 /// The donated OpenAI pool has NO builtin row, and that absence is the design
 /// (see `config::OPENAI_CREDITS_PROVIDER_ID`). Pinned as a test because the
-/// obvious "fix" — pointing `gpt-` at the pool — would convert every BYOK
+/// obvious "fix" (pointing `gpt-` at the pool) would convert every BYOK
 /// caller's own-key traffic into donated spend, which is exactly what the
 /// separate registry id exists to prevent.
 #[test]

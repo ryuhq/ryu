@@ -4,7 +4,7 @@
 //!
 //! Provider logins and ACP-agent sign-ins used to store exactly ONE credential
 //! per provider / agent, as plaintext inside the managed Pi's `auth.json` /
-//! `models.json` (`0600`, but unsealed — Pi reads those files directly on every
+//! `models.json` (`0600`, but unsealed, Pi reads those files directly on every
 //! spawn, so they had to stay in Pi's native shape). That made two things
 //! impossible:
 //!
@@ -12,7 +12,7 @@
 //!   the second login overwrote the first.
 //! - **The system-locker guarantee every other secret gets.** Plugin secrets,
 //!   the identity vault, memory and conversations all seal their values with
-//!   [`ryu_crypto::global_cipher`] — the master key whose custody ladder is env
+//!   [`ryu_crypto::global_cipher`], the master key whose custody ladder is env
 //!   → OS keychain → `~/.ryu/master.key`. The Pi credentials were the outlier,
 //!   and BYOK api-keys were the most visible case.
 //!
@@ -30,8 +30,8 @@
 //!
 //! Rows are keyed `(scope, account_id)` with the credential sealed via
 //! `global_cipher()` (`nonce` + `ciphertext` BLOB columns, like the plugin-secret
-//! store). Only non-sensitive metadata — `scope`, `account_id`, `label`,
-//! `kind`, `is_active`, `gateway_active`, and timestamps — is stored in plaintext,
+//! store). Only non-sensitive metadata, `scope`, `account_id`, `label`,
+//! `kind`, `is_active`, `gateway_active`, and timestamps, is stored in plaintext,
 //! so the "which
 //! accounts exist" listing is answered in SQL without ever touching the cipher.
 //! [`AccountInfo`] deliberately carries no credential, and the REST surface only
@@ -59,7 +59,7 @@ use serde_json::Value;
 /// `auth.json` key (built-in, e.g. `anthropic`) or its `models.json` id
 /// (custom). Both are the exact slot Pi reads the active credential from.
 pub const SCOPE_PROVIDER: &str = "provider:";
-/// Scope prefix for an ACP agent. The remainder is the agent's spawn command —
+/// Scope prefix for an ACP agent. The remainder is the agent's spawn command,
 /// not secret (it is the command Core runs), just a stable key.
 pub const SCOPE_ACP: &str = "acp:";
 
@@ -71,7 +71,7 @@ pub const KIND_OAUTH: &str = "oauth";
 pub const KIND_OPAQUE: &str = "opaque";
 
 /// The scope key for a Pi provider's credential slot. For a built-in provider
-/// this is its `auth_key`; for a custom provider it is its `models.json` id —
+/// this is its `auth_key`; for a custom provider it is its `models.json` id,
 /// whichever string Pi's `auth.json` / `models.json` is keyed by.
 pub fn provider_scope(auth_key: &str) -> String {
     format!("{SCOPE_PROVIDER}{auth_key}")
@@ -108,7 +108,7 @@ fn now_millis() -> i64 {
         .unwrap_or(0)
 }
 
-/// One entry in the "which accounts exist" listing. Carries NO credential — by
+/// One entry in the "which accounts exist" listing. Carries NO credential, by
 /// construction, not by omission at the call site.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -160,7 +160,7 @@ pub struct AccountVault {
 
 impl AccountVault {
     /// Open (or create) the vault at a specific path, sealing with the shared
-    /// [`ryu_crypto`] master key. Fails closed if the key cannot be resolved —
+    /// [`ryu_crypto`] master key. Fails closed if the key cannot be resolved,
     /// an ephemeral key would write rows that die on the next restart.
     pub fn open(path: PathBuf) -> Result<Self> {
         Self::open_with_cipher(path, global_cipher()?)

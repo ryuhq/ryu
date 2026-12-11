@@ -299,7 +299,7 @@ fn targeted_notification_has_a_dedicated_dispatch_path() {
 /// The sealing key is derived from the CANONICAL plugin id, so canonicalization
 /// must be total and idempotent. If it ever stopped being either, the subkey
 /// would change and every value the plugin had already sealed would become
-/// permanently unopenable — with no error louder than an AEAD tag failure.
+/// permanently unopenable, with no error louder than an AEAD tag failure.
 /// This pins the exact composition `crypto()` performs.
 #[test]
 fn crypto_derives_from_a_stable_canonical_id() {
@@ -335,7 +335,7 @@ fn crypto_seals_round_trips_and_isolates_by_plugin() {
     // key lookup fails. Install a throwaway one and pin the key via the env
     // rung of the custody ladder, so the test never touches the real keychain
     // or `~/.ryu`. Both installs are idempotent `OnceLock`s: if the full-suite
-    // run already initialised them, the existing key is used instead — which is
+    // run already initialised them, the existing key is used instead, which is
     // fine, because nothing below asserts on the key's VALUE, only on the
     // seal/open algebra.
     struct TestCryptoHost(std::path::PathBuf);
@@ -349,7 +349,7 @@ fn crypto_seals_round_trips_and_isolates_by_plugin() {
     }
     // BASE64 of 32 zero bytes. It must be base64, not hex: a value that fails
     // to decode is WARNED AND IGNORED, and the ladder falls through to the real
-    // OS keychain — which is both a slow test and one that touches the
+    // OS keychain, which is both a slow test and one that touches the
     // developer's actual keychain. (This test did exactly that until the key
     // was fixed; the tell was a 46-second unit test.)
     std::env::set_var(

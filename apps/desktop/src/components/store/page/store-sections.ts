@@ -15,7 +15,7 @@ export type BuiltinStoreSection =
 	| typeof WALLPAPERS_STORE_SECTION;
 
 /** An active section value: a {@link BuiltinStoreSection}, or a contributed tab's
- *  `plugin:<pluginId>:<tabId>` key. Deliberately open — the Store's section list is
+ *  `plugin:<pluginId>:<tabId>` key. Deliberately open, the Store's section list is
  *  no longer a closed union the shell can enumerate at compile time. */
 export type StoreSection = string;
 

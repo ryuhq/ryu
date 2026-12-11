@@ -323,7 +323,7 @@ export async function removeGatewayProviderAccount(
 // so the gateway honours the `x-ryu-agent-id` header for per-agent budgets.
 //
 // Interpretation: the EXTERNAL AGENT points TO the gateway (it becomes a gateway
-// client). This is NOT about Core routing OUT to dynamic per-agent upstreams —
+// client). This is NOT about Core routing OUT to dynamic per-agent upstreams,
 // that is a separate, deferred spike.
 //
 // The 'migrate to the lean Ryu agent' flow (replacing the external agent with
@@ -348,7 +348,7 @@ export function generateGatewayKey(): string {
  * list. Fetches the current config, appends (or replaces by name) the new entry,
  * and persists via `PUT /api/gateway/config`.
  *
- * The returned `key` is the plaintext value — save it before returning to the
+ * The returned `key` is the plaintext value, save it before returning to the
  * user; GET /v1/config always redacts it to `"***"`.
  */
 export async function registerByoaKey(

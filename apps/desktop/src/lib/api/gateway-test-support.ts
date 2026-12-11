@@ -69,13 +69,13 @@ const ROUTER_SRC = "crates/gateway/router/src";
 const ROUTER_RS = `${ROUTER_SRC}/prefixes.rs`;
 export const CLASSIFY_SIDECAR_RS =
 	"apps/core/src/sidecar/providers/llamacpp/classify.rs";
-// `AlertTier` lives in the neutral contracts crate, not in the gateway binary —
+// `AlertTier` lives in the neutral contracts crate, not in the gateway binary,
 // it crosses stage boundaries (budget ↔ firewall ↔ pipeline), and Core mirrors it
 // again in `policy_alerts`. The wire values a UI can offer are defined HERE.
 export const CONTRACTS_RS = "crates/gateway/contracts/src/lib.rs";
 export const BUDGET_RS = "crates/gateway/budget/src/lib.rs";
 // Core's own re-declaration of `AlertTier`. Core does not depend on the gateway
-// contracts crate, so the two enums are coupled only by their serde wire strings —
+// contracts crate, so the two enums are coupled only by their serde wire strings,
 // and they are spelled with DIFFERENT rename rules (`lowercase` here vs
 // `snake_case` there). The test below pins them equal.
 export const CORE_POLICY_ALERTS_RS = "apps/core/src/policy_alerts/mod.rs";
@@ -132,7 +132,7 @@ function rustIntFn(source: string, file: string, name: string): number {
 
 /**
  * From the first line that starts with `header` up to the next `\n}` at column 0
- * — i.e. one item's body, which is all these mirrors need to read.
+ * i.e. one item's body, which is all these mirrors need to read.
  */
 export function rustBlock(
 	source: string,
@@ -155,7 +155,7 @@ const CAMEL_BOUNDARY = /(?<=[a-z0-9])(?=[A-Z])/g;
 /**
  * The wire value of an enum's `#[default]` variant. Also asserts the enum carries
  * `#[serde(rename_all = "snake_case")]`, because that attribute is the only
- * reason the TS union is `"warn_and_continue"` and not `"WarnAndContinue"` —
+ * reason the TS union is `"warn_and_continue"` and not `"WarnAndContinue"`,
  * dropping it would change every wire value while leaving the variant names
  * untouched.
  */
@@ -195,7 +195,7 @@ const RUST_VARIANT_LINE = /^([A-Z]\w*),$/;
  * Declaration order is the point for `AlertTier`: the Rust enum derives `Ord` from
  * it and the pipeline takes the `max` tier across every matched rule, so a TS list
  * in a different order would describe a different severity ladder. `rename_all` is
- * asserted for the same reason {@link rustEnumDefaultWireValue} asserts it — the
+ * asserted for the same reason {@link rustEnumDefaultWireValue} asserts it, the
  * attribute is the ONLY reason the values are lowercase rather than the variant
  * names, and dropping it changes every wire value while leaving Rust compiling.
  */
@@ -239,7 +239,7 @@ export function rustEnumWireVariants(
 /**
  * The declared type of `pub <field>: <type>` inside a struct body, or throw.
  * Used to prove a field the TS interface claims actually exists on the Rust
- * struct — a TS-only field is silently dropped by serde, which is the failure
+ * struct, a TS-only field is silently dropped by serde, which is the failure
  * this whole file exists to catch.
  */
 export function rustStructFieldType(
@@ -288,7 +288,7 @@ export function parseInspectorDefaultImpl() {
 
 /**
  * Resolve one field initialiser to the value it produces. Throws on anything it
- * has not been taught — a new default expression must be understood here before
+ * has not been taught, a new default expression must be understood here before
  * this file can claim to mirror it, which is the whole point.
  */
 function resolveRustDefault(expr: string): boolean | null | number | string {
@@ -373,10 +373,10 @@ export function routerBuiltinPrefixes(): [string, string][] {
 //  1. That the gateway's `RoutingView` really serves `modality_map` /
 //     `eval_routing`. The desktop editor is built ON TOP of that, and a field
 //     the view stops returning turns the editor into a data-loss machine rather
-//     than into a visible error — so the precondition is pinned, not assumed.
+//     than into a visible error, so the precondition is pinned, not assumed.
 //  2. MIRROR tests for the wire vocabulary: the `Modality` variants that are the
 //     map's KEYS, and the `ModalityMapping` fields that are its values. A key or
-//     field name that Rust does not know is dropped by serde on arrival — the
+//     field name that Rust does not know is dropped by serde on arrival, the
 //     save returns 200 and the setting evaporates.
 //  3. Round-trip tests over `withModalityMapping`, the pure half of the save
 //     path. `PUT /v1/config { routing }` replaces the section WHOLESALE
@@ -384,7 +384,7 @@ export function routerBuiltinPrefixes(): [string, string][] {
 //     field is `#[serde(default)]`, so any sibling the desktop fails to carry
 //     through is a sibling it erases. That is the A7 defect; these pin the fix.
 //  4. Textual wiring guards on the dialog, in the same spirit as the
-//     buildBudgetRule guards above — the `.tsx` cannot be imported here.
+//     buildBudgetRule guards above, the `.tsx` cannot be imported here.
 
 export const GATEWAY_API_CONFIG_RS = "apps/gateway/src/api/config.rs";
 export const GATEWAY_PROVIDERS_RS =
@@ -440,13 +440,13 @@ export function poolsEditorLabelEntries(): [string, string][] {
 // section it returned. That is the coalesce the modality-map work forbade for
 // itself, and it is worse for `smart_routing` than for `modality_map`: an
 // unserved map coalesces to `{}` (nothing asserted), while an unserved
-// `smart_routing` coalesced to a concrete `enabled: false` — a fabricated
+// `smart_routing` coalesced to a concrete `enabled: false`, a fabricated
 // "classifier routing is off" that the desktop then spread back out on the next
 // save of any OTHER routing field, because `PUT /v1/config { routing }` replaces
 // the section wholesale and `RoutingConfig::smart_routing` is `#[serde(default)]`.
 //
 // The pass-through cannot PREVENT that erasure (omission and an explicit default
-// deserialize identically on the gateway) — it makes it detectable, which is the
+// deserialize identically on the gateway), it makes it detectable, which is the
 // same conclusion `routingViewIncludesModalityMap` reached and documents.
 
 /**

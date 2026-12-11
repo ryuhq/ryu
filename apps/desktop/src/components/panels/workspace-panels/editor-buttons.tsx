@@ -116,7 +116,7 @@ export const EDITOR_DEFS: EditorDef[] = [
 		id: "terminal",
 		label: "Open Terminal",
 		shortLabel: "Terminal",
-		// Inline Windows Terminal mark (currentColor) — the launcher runs `wt`.
+		// Inline Windows Terminal mark (currentColor), the launcher runs `wt`.
 		glyph: "windows-terminal",
 	},
 	...WINDOWS_SHELL_DEFS,

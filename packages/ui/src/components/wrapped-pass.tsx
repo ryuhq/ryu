@@ -16,7 +16,7 @@ import {
 import { AutoFitText, FIT_STEP_PX } from "./waitlist-pass.tsx";
 
 /**
- * The WRAPPED pass — the fourth face of the pass family (`waitlist-pass` was
+ * The WRAPPED pass: the fourth face of the pass family (`waitlist-pass` was
  * the first, `tier-pass` the second, `referral-pass` the third), built on the
  * same `PassCardShell`: the laminated, two-sided, metal-ringed object that
  * turns, tilts, floats and can be dragged by hand.
@@ -26,7 +26,7 @@ import { AutoFitText, FIT_STEP_PX } from "./waitlist-pass.tsx";
  * club, pressed into service for the annual snapshot. The hero is the member's
  * own name (the thing that makes the card theirs), the warp backdrop is seeded
  * off it so no two people get the same card, and the footer carries the four
- * numbers worth bragging about — tokens, agent hours, best streak, top model.
+ * numbers worth bragging about, tokens, agent hours, best streak, top model.
  *
  * Presentational and side-effect free, like the other three faces: it takes the
  * already-resolved stats and renders them. All colour comes from design tokens
@@ -34,7 +34,7 @@ import { AutoFitText, FIT_STEP_PX } from "./waitlist-pass.tsx";
  */
 
 /**
- * The name line's type ramp. Same ceiling and floor as the waitlist pass — a
+ * The name line's type ramp. Same ceiling and floor as the waitlist pass, a
  * name is never ours to truncate, and the family's hero line is 48px.
  */
 export const WRAPPED_NAME_MAX_PX = 48;
@@ -53,7 +53,7 @@ export const WRAPPED_META_PX = 12;
 export const WRAPPED_FIT_STEP_PX = FIT_STEP_PX;
 
 /** The year printed in the header kicker. Baked in, like the pass family's
- * serials — a Wrapped card is a record of a specific year. */
+ * serials, a Wrapped card is a record of a specific year. */
 export const WRAPPED_YEAR = 2026;
 
 export interface WrappedPassProps {
@@ -71,13 +71,13 @@ export interface WrappedPassProps {
 	/**
 	 * Which tuning of the metal ring to paint. `"auto"` follows
 	 * `prefers-color-scheme`, which is wrong wherever the app has a manual theme
-	 * toggle that can disagree with the OS — callers pass their resolved theme.
+	 * toggle that can disagree with the OS, callers pass their resolved theme.
 	 */
 	metalTheme?: "auto" | "dark" | "light";
-	/** Display name — the hero of the card. */
+	/** Display name: the hero of the card. */
 	name?: string | null;
 	/**
-	 * Kill the card's self-motion — the idle turn, the float, and
+	 * Kill the card's self-motion, the idle turn, the float, and
 	 * drag-to-rotate. Needed anywhere another gesture reads the same pointer.
 	 */
 	still?: boolean;
@@ -148,7 +148,7 @@ export function WrappedPass({
 			// Left at its default of on, unlike the waitlist pass. That card
 			// withholds the chrome edge until a handle is claimed, because there
 			// the ring is what the reserve step pays out; a Wrapped card has
-			// nothing left to earn — it is the finished object being shared.
+			// nothing left to earn, it is the finished object being shared.
 			still={still}
 		>
 			<div className="relative flex min-h-[27rem] w-full flex-1 flex-col gap-6 p-7">
@@ -189,7 +189,7 @@ export function WrappedPass({
 					>
 						{displayName}
 					</AutoFitText>
-					{/* The level and current streak — the two live facts, like the
+					{/* The level and current streak, the two live facts, like the
 					    header of the settings stats tab. The LONGEST streak sits in
 					    the footer instead, so nothing is printed twice. */}
 					<AutoFitText

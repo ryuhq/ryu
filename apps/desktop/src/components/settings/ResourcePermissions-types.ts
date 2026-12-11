@@ -22,7 +22,7 @@ export interface Vocabulary {
 }
 
 /**
- * The node's org directory — everything a rule can be pointed at.
+ * The node's org directory, everything a rule can be pointed at.
  *
  * A member carries no email when the org never had one for them, so the email is
  * a subtitle here and never the thing a row is identified by.
@@ -55,7 +55,7 @@ export interface PermissionInfo {
 	label: string;
 }
 
-/** Permissions from one source — an app, or the node itself. */
+/** Permissions from one source, an app, or the node itself. */
 export interface PermissionGroup {
 	key: string;
 	permissions: PermissionInfo[];

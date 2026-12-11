@@ -22,7 +22,7 @@ pub struct StoredMessage {
     /// Display name of the (possibly unverified) sender for group/channel chats,
     /// e.g. a Telegram first name or Discord username. Distinct from
     /// `author_user_id` (a *verified* Ryu identity): this is connector-supplied
-    /// and is NOT trusted for auth — it exists so a multi-participant group thread
+    /// and is NOT trusted for auth, it exists so a multi-participant group thread
     /// can show and reason about who said what. None for 1:1 / anonymous turns.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub author_name: Option<String>,
@@ -54,14 +54,14 @@ pub struct StoredMessage {
     /// maintained by `append_message` once `active_leaf` is engaged.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parent_message_id: Option<String>,
-    /// This assistant turn was cut off mid-stream and never finalized — the node
+    /// This assistant turn was cut off mid-stream and never finalized, the node
     /// died (crash, force-quit, OOM, power loss) while it was still being written,
     /// so `content`/`parts` hold only what had been flushed by then.
     ///
     /// Nothing stamps this during a normal turn: both terminal exits of the
     /// streaming loop write the finished row. It is set at boot by
     /// [`ConversationStore::reconcile_interrupted_runs`], which is the only place
-    /// that can tell the difference — a process that dies never gets to say so.
+    /// that can tell the difference, a process that dies never gets to say so.
     /// The client renders it as an explicit "this reply was cut off" marker
     /// instead of passing a truncated answer off as a complete one.
     #[serde(default)]

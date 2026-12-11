@@ -10,14 +10,14 @@
 //!
 //! The decision is a per-node preference, `context.handoff-on-model-change`:
 //!
-//! * `smaller-context` (default) — hand off when the new model's context window
+//! * `smaller-context` (default): hand off when the new model's context window
 //!   is smaller than the previous model's AND the earlier history no longer
 //!   fits the new window. Switching between same-size models, or to a smaller
 //!   model while the chat is still short, changes nothing.
-//! * `different-provider` — hand off whenever the provider changes, regardless
+//! * `different-provider`: hand off whenever the provider changes, regardless
 //!   of size (a fresh briefing instead of replaying another vendor's turns).
-//! * `always` — hand off on every model change.
-//! * `off` — never; the full history is sent as before.
+//! * `always`: hand off on every model change.
+//! * `off`: never; the full history is sent as before.
 //!
 //! The decision, the summary and its boundary are persisted per model change by
 //! `server::context_handoff` (see `ConversationStore::record_context_handoff`),

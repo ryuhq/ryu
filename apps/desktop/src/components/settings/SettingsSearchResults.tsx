@@ -2,7 +2,7 @@
 // is typed.
 //
 // Both dialogs render this from the same index, so one search box answers "where
-// is X" regardless of which dialog you happened to open — a result that lives in
+// is X" regardless of which dialog you happened to open, a result that lives in
 // the other dialog says so on its row and switches dialogs when clicked. That
 // cross-dialog reach is the whole point: a user does not know (or care) that
 // "Safety filters" is node-scoped and "Animate streaming chat text" is
@@ -29,7 +29,7 @@ import {
 } from "@/src/lib/settings-index.ts";
 
 interface SettingsSearchResultsProps {
-	/** Which dialog is rendering this — a result elsewhere gets a "→" hint. */
+	/** Which dialog is rendering this, a result elsewhere gets a "→" hint. */
 	currentDialog: SettingsDialogId;
 	/** Called with the clicked entry; the host navigates (and may switch dialogs). */
 	onSelect: (entry: SettingsEntry) => void;
@@ -37,7 +37,7 @@ interface SettingsSearchResultsProps {
 	query: string;
 	/**
 	 * Whether to print "no setting matches" when nothing hits. False when the
-	 * host already shows matching SECTIONS above — two empty-state messages under
+	 * host already shows matching SECTIONS above, two empty-state messages under
 	 * a list that clearly has results reads as a bug.
 	 */
 	showEmptyState?: boolean;

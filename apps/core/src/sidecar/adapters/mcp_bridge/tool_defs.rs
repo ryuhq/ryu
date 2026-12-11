@@ -5,7 +5,7 @@ use super::*;
 /// `list_tools` can unwrap the `function.parameters` map for rmcp `Tool::new`.
 ///
 /// The two copies are kept in sync by hand. The `kind` enum advertises the full
-/// set [`ToolKind::parse_filter`] honors — including `core-api`, `command` and
+/// set [`ToolKind::parse_filter`] honors, including `core-api`, `command` and
 /// `skill`, the planes `ToolKind` grew after both copies were first written. Both
 /// copies previously advertised only the original four, which hid those planes
 /// from every agent on this (ACP) plane: an agent cannot ask for a filter it is

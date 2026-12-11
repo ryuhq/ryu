@@ -97,15 +97,15 @@ export function isMarkdownFile(path: string): boolean {
  * Whether to render the SKILL.md authoring affordances (New skill / Edit).
  *
  * Two independent conditions, and getting only the first was a live bug:
- *   1. `navigate` — the host CAN deep link. A read-only surface (web) omits it.
- *   2. `canAuthorSkills` — the deep link LANDS somewhere. The editor is a Ryu App
+ *   1. `navigate`: the host CAN deep link. A read-only surface (web) omits it.
+ *   2. `canAuthorSkills`: the deep link LANDS somewhere. The editor is a Ryu App
  *      (`@ryu/skill-editor`) that ships default-OFF, and desktop always has
  *      `navigate`, so on a fresh install every New/Edit button opened a tab reading
  *      "App not enabled". Omitted ⇒ `true`, so hosts with no notion of app
  *      enablement keep the old `navigate`-only behaviour.
  *
- * Exported (rather than inlined at the use site) because both consumers — the filter
- * panel's "New skill" button and the detail pane's Edit — mount inside the
+ * Exported (rather than inlined at the use site) because both consumers, the filter
+ * panel's "New skill" button and the detail pane's Edit, mount inside the
  * Dialog-portaled preview that `renderToStaticMarkup` never emits, so this is the
  * only place the rule can actually be asserted. Deliberately NOT named
  * `canAuthorSkills`: that is the host FIELD this reads, and a function sharing its
@@ -144,7 +144,7 @@ export function groupSkillsBySource(
 	return [...sections.values()];
 }
 
-/** The skill stat strip. Only facts the source ACTUALLY reported get a cell —
+/** The skill stat strip. Only facts the source ACTUALLY reported get a cell,
  *  the old metadata grid rendered "Not reported" in seven boxes for a skill with
  *  no GitHub link, which is a wall of nothing where the headline numbers go. The
  *  unreported ones still appear, as rows, in the rail. */

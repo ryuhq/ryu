@@ -1,6 +1,6 @@
 // Channel-bot management as a standalone tab page (ported out of the Gateway
 // settings dialog). Configs live in the control-plane server (lib/api/channels.ts
-// → :3000) and are account-global — not scoped to the active Core node. A bot
+// → :3000) and are account-global, not scoped to the active Core node. A bot
 // routes to a single agent OR a team. Secrets are write-only: existing tokens
 // are never shown; leaving a credential field blank on edit keeps the stored
 // value.
@@ -124,7 +124,7 @@ export default function ChannelsPage({
 	);
 	const { teams } = useTeams();
 	const canDelete = useCanManagePermission("channel.delete");
-	// Adapter types contributed by enabled plugins — surfaced as disabled options
+	// Adapter types contributed by enabled plugins, surfaced as disabled options
 	// in the create picker (functional channels await the plugin runtime).
 	const { channels: pluginChannels } = usePluginContributions();
 
@@ -215,7 +215,7 @@ export default function ChannelsPage({
 	);
 
 	// Sidebar is the channel picker; this page is create/edit only (no in-page
-	// list). Bots are account-global on the gateway — not scoped to the active node.
+	// list). Bots are account-global on the gateway, not scoped to the active node.
 	return (
 		<div className="flex h-full flex-col overflow-hidden">
 			<div className="min-h-0 flex-1 overflow-hidden">

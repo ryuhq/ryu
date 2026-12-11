@@ -64,7 +64,7 @@ export function CutToConfirm({
 		moved: boolean;
 		pointerId: number;
 		/** Progress when the pointer went down, so travel is relative to the grip
-		 *  rather than to zero — otherwise a drag after a tap snaps the grip back
+		 *  rather than to zero, otherwise a drag after a tap snaps the grip back
 		 *  under the finger before it starts moving with it. */
 		startProgress: number;
 		startX: number;
@@ -76,7 +76,7 @@ export function CutToConfirm({
 	}, [progress]);
 
 	// The card is sized by its own container, so the grip's down-track is only
-	// knowable at runtime — and it changes when the dialog reflows on a rotate.
+	// knowable at runtime, and it changes when the dialog reflows on a rotate.
 	useEffect(() => {
 		const root = rootRef.current;
 		if (!root) {
@@ -151,7 +151,7 @@ export function CutToConfirm({
 	/**
 	 * One path for every DISCRETE act. An arrow press and a tap are the same act
 	 * through different hardware, and both have to enter the commit latch from
-	 * one place — two entrances is how a fifth tap and a fifth key press end up
+	 * one place, two entrances is how a fifth tap and a fifth key press end up
 	 * committing on different rules.
 	 */
 	const step = useCallback(
@@ -173,7 +173,7 @@ export function CutToConfirm({
 	);
 
 	// The ONLY way out of a commit. Everything else about the latch is one-way on
-	// purpose — see the note on `committedRef`.
+	// purpose, see the note on `committedRef`.
 	useEffect(() => {
 		if (resetKey === undefined) {
 			return;
@@ -193,13 +193,13 @@ export function CutToConfirm({
 			}
 			// Fail closed until the card has actually been measured. `size` is 0 on
 			// the first paint (the ResizeObserver has not fired, and the dialog is
-			// still animating in), which collapses `travelSpan` to its 1px floor — a
+			// still animating in), which collapses `travelSpan` to its 1px floor, a
 			// single pixel of travel would then read as a completed tear.
 			if (size.width < GRIP_PX * 2 || size.height < GRIP_PX * 2) {
 				return;
 			}
 			// The card behind the grip is a `still` PassCardShell, so it never claims
-			// the pointer — but the browser's own text/image drag still would, and
+			// the pointer, but the browser's own text/image drag still would, and
 			// swallow the moves the stub reads.
 			event.preventDefault();
 			event.currentTarget.setPointerCapture(event.pointerId);
@@ -252,7 +252,7 @@ export function CutToConfirm({
 				}
 				return;
 			}
-			// Past the slop this press is a drag, and a drag is never also a tap —
+			// Past the slop this press is a drag, and a drag is never also a tap,
 			// releasing it short of the threshold has to spring back, not advance.
 			if (travelled) {
 				current.moved = true;
@@ -282,7 +282,7 @@ export function CutToConfirm({
 			if (!current || committedRef.current) {
 				return;
 			}
-			// A press that never travelled is a TAP, and a tap advances one step —
+			// A press that never travelled is a TAP, and a tap advances one step,
 			// the pointer route to 100% that needs no drag and no path. It is the
 			// same five deliberate acts the keyboard asks for, so it cannot be the
 			// one-click bypass that would make the whole gesture decoration.
@@ -302,7 +302,7 @@ export function CutToConfirm({
 	);
 
 	// NOT shared with `pointerup`. A cancelled pointer is the browser, the OS or a
-	// palm taking the gesture away — treating that as a tap would let a rejected
+	// palm taking the gesture away, treating that as a tap would let a rejected
 	// touch put a fifth of a subscription cancellation on the board.
 	const handlePointerCancel = useCallback(
 		(event: React.PointerEvent<HTMLDivElement>) => {
@@ -333,8 +333,8 @@ export function CutToConfirm({
 				return;
 			}
 			event.preventDefault();
-			// A HELD arrow is one keypress. Without this, the OS's repeat rate — not
-			// this component — decides how many of the five steps a single sustained
+			// A HELD arrow is one keypress. Without this, the OS's repeat rate, not
+			// this component, decides how many of the five steps a single sustained
 			// press is worth, and under `prefers-reduced-motion` `commit` fires
 			// `onConfirm` synchronously, so there is not even a tear to notice.
 			if (event.repeat) {
@@ -357,7 +357,7 @@ export function CutToConfirm({
 		}
 		const onEscape = (event: KeyboardEvent) => {
 			// Committed is NOT armed. Past the commit there is nothing left to retreat
-			// from — the handoff is already scheduled — so Escape must fall through to
+			// from (the handoff is already scheduled) so Escape must fall through to
 			// the dialog's own dismiss rather than reset the stub and tell the user
 			// nothing was cancelled while the tear timer runs out behind the copy.
 			if (
@@ -377,7 +377,7 @@ export function CutToConfirm({
 
 	const percent = Math.round(progress * PERCENT);
 	// The tap route is invisible on a control that looks like a slider, so the
-	// slider's own value text is what advertises it — and it counts DOWN, which
+	// slider's own value text is what advertises it, and it counts DOWN, which
 	// is the number a user actually needs ("three more"), not the one they can
 	// already see on the card.
 	const stepsLeft = Math.max(0, Math.ceil((1 - progress) / STEP));
@@ -432,7 +432,7 @@ export function CutToConfirm({
 					className={cn(
 						"absolute left-1/2 flex size-11 items-center justify-center rounded-full",
 						// The hit area is DELIBERATELY bigger than the grip, and the margin
-						// is not comfort — it is what makes the tap route usable. One step
+						// is not comfort, it is what makes the tap route usable. One step
 						// carries the grip about 12px on the 19rem cancel card. A 64px
 						// target overlaps the next position, so someone using a head pointer
 						// or eye tracker can tap the same area through all five steps.

@@ -2,7 +2,7 @@ import { marketplaceWallpaperSelectionSchema } from "@ryuhq/protocol/marketplace
 import { z } from "zod";
 // Desktop client for the profile/stats control plane (packages/api routers/
 // profile.ts, mounted at /api/profile/me/*). Talks to the control-plane server
-// (BACKEND_URL, :3000) with the stored Better Auth bearer token — the same auth
+// (BACKEND_URL, :3000) with the stored Better Auth bearer token, the same auth
 // the waitlist + user-stories clients use. Powers the Stats settings tab: the
 // contributions heatmap, the stat cards, and the unlockable-features grid. The
 // public "Ryu Wrapped" share card lives on the web app (FRONTEND_URL/wrapped/:userId).
@@ -30,7 +30,8 @@ export interface ProfileMe {
 	joinedAt: string;
 	level: number;
 	name: string;
-	plan: string;
+	/** Null for an account with no paid plan (the server sends `plan: null`). */
+	plan: string | null;
 	pointsBalance: number;
 	profileVisibility: "public" | "private";
 	streak: { current: number; longest: number };
@@ -162,7 +163,7 @@ const profileMeSchema = z.object({
 		.string()
 		.nullable()
 		.transform((value) => value ?? ""),
-	plan: z.string(),
+	plan: z.string().nullable(),
 	pointsBalance: z.number(),
 	profileVisibility: z.enum(["public", "private"]),
 	streak: streakSchema,

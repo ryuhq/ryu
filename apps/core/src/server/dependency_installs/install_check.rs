@@ -48,7 +48,7 @@ pub(in crate::server) async fn get_install_status(
     let store = VersionStore::load();
     for (name, version) in &store.versions {
         // Don't override a live session state (Installing / Failed / freshly
-        // Installed) — that is always the most accurate.
+        // Installed), that is always the most accurate.
         if states.contains_key(name) {
             continue;
         }

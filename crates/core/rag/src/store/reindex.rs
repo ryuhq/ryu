@@ -11,13 +11,13 @@ impl RetrievalStore {
     /// search can find them, and this lets the backfill embed only NEW facts
     /// instead of re-embedding every fact each turn.
     ///
-    /// The filter is `source = 'memory' AND embedding_model = <current>` — NOT just
+    /// The filter is `source = 'memory' AND embedding_model = <current>`, NOT just
     /// `source = 'memory'`. Vectors are only comparable within one embedder, and
     /// [`Self::score_candidates`] already filters retrieval to the current
     /// `embedding_model`. If "already indexed" ignored the model, a node that
     /// indexed facts under the local hashing embedder and then installed the embed
     /// server (model id changes) would have its old rows both skipped by backfill
-    /// AND filtered out of retrieval — recreating the "semantic memory returns
+    /// AND filtered out of retrieval, recreating the "semantic memory returns
     /// nothing" bug. Matching the load filter means an embedder swap re-backfills
     /// once (cheap; `index_chunk` upserts via ON CONFLICT).
     pub async fn indexed_memory_ids(&self) -> Result<std::collections::HashSet<String>> {

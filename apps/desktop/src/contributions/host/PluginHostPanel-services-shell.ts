@@ -66,7 +66,7 @@ export function buildPluginHostShellServices({
 					try {
 						emit(JSON.stringify(readHostThemeTokens()));
 					} catch {
-						// A serialize/post failure is non-fatal — the next change re-emits.
+						// A serialize/post failure is non-fatal, the next change re-emits.
 					}
 				};
 				push(); // emit the current tokens immediately on subscribe
@@ -85,8 +85,8 @@ export function buildPluginHostShellServices({
 					signal.addEventListener("abort", done, { once: true });
 				}
 			}),
-		// The host's display preferences. One field today — `friendly`, the
-		// app-wide "Friendly names" toggle — emitted now and on every change, so a
+		// The host's display preferences. One field today, `friendly`, the
+		// app-wide "Friendly names" toggle, emitted now and on every change, so a
 		// companion's own copy can follow the shell's vocabulary instead of being
 		// the one panel still saying "Graph" while the app around it says
 		// "Connected search". `subscribeFriendlyMode` calls back immediately, which
@@ -98,7 +98,7 @@ export function buildPluginHostShellServices({
 					try {
 						emit(JSON.stringify({ friendly }));
 					} catch {
-						// A serialize/post failure is non-fatal — the next change re-emits.
+						// A serialize/post failure is non-fatal, the next change re-emits.
 					}
 				});
 				const done = () => {

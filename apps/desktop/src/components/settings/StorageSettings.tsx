@@ -63,7 +63,7 @@ import { exportPassphraseErrorText } from "./StorageSettings-passphrase.ts";
  * The node's upload ceiling. Read-only, and read FROM THE NODE.
  *
  * It lives on the Storage tab because it is a fact about what this machine will
- * accept onto its own disk — the same subject as the data folder above it. It
+ * accept onto its own disk, the same subject as the data folder above it. It
  * used to be a card on a separate "Document parsing" tab, which also carried a
  * second copy of the `document.parse` provider picker; that picker is the node
  * dropdown's Toolkits row, the same generic surface every other swappable
@@ -75,9 +75,9 @@ import { exportPassphraseErrorText } from "./StorageSettings-passphrase.ts";
  * It once printed `MAX_FILE_BYTES` (200 MiB) as "Maximum file in a Space", a
  * promise the node would not keep twice over: that constant named a route no
  * surface in this app calls, and the route could not have honoured it anyway
- * (registered with no `DefaultBodyLimit`, so axum's implicit 2 MiB cut in first —
+ * (registered with no `DefaultBodyLimit`, so axum's implicit 2 MiB cut in first,
  * and its body is base64, so the true ceiling was ~1.5 MiB of file). Every upload
- * a user can perform — chat attachment, editor paste, `ui.uploadFile` — goes to
+ * a user can perform (chat attachment, editor paste, `ui.uploadFile`) goes to
  * `POST /api/uploads` and stops at {@link NODE_UPLOAD_MAX_BYTES}, 32 MiB.
  *
  * Core has since converged the two (`MAX_FILE_BYTES = uploads::MAX_UPLOAD_BYTES`,
@@ -241,7 +241,7 @@ export function StorageSettings() {
 			total: picked.validation.source_size_bytes,
 		});
 		try {
-			// Resolves only on failure — on success the app restarts.
+			// Resolves only on failure, on success the app restarts.
 			await invoke("migrate_data_folder", {
 				to: picked.path,
 				moveSource: false,
@@ -311,7 +311,7 @@ export function StorageSettings() {
 			try {
 				// Core is stopped by the Tauri command before anything is copied (every
 				// store runs in WAL mode, so a live copy captures a torn snapshot), and the
-				// master key is moved BEFORE any file is written — a failure there aborts
+				// master key is moved BEFORE any file is written, a failure there aborts
 				// with nothing copied rather than leaving unreadable ciphertext behind.
 				await invoke("copy_data_folder_to_profile", { toProfile });
 				sileo.success({
@@ -399,7 +399,7 @@ export function StorageSettings() {
 		if (!isNativeText(archive)) {
 			return;
 		}
-		// Confirm before wiping current data — the actual restore runs in runImport.
+		// Confirm before wiping current data, the actual restore runs in runImport.
 		setPendingRestore(archive);
 	}, [tl]);
 
@@ -414,7 +414,7 @@ export function StorageSettings() {
 		setBusy(true);
 		setProgress({ phase: "extract", copied: 0, total: 0 });
 		try {
-			// Resolves only on failure — on success the app restarts. Backups made
+			// Resolves only on failure, on success the app restarts. Backups made
 			// before export encryption have no passphrase.
 			await invoke(
 				"import_data_folder",

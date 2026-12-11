@@ -1,10 +1,10 @@
-//! The **activity feed** — one unified, cross-module timeline of everything the
+//! The **activity feed**: one unified, cross-module timeline of everything the
 //! node did (monitor alerts, quest completions, approvals, meetings, runs, and
 //! manual notes).
 //!
 //! The extracted `ryu-activity` primitive holds two halves:
-//!   - this file — the [`ActivityItem`] record + [`ActivityLevel`] + re-exports.
-//!   - [`store`]  — SQLite persistence + a broadcast fan-out. [`ActivityStore::open`]
+//!   - this file: the [`ActivityItem`] record + [`ActivityLevel`] + re-exports.
+//!   - [`store`]: SQLite persistence + a broadcast fan-out. [`ActivityStore::open`]
 //!     takes an explicit db path, so this crate has ZERO dependency on `apps/core`;
 //!     the default-path choice (`~/.ryu/activity.db`) stays Core-side wiring.
 //!
@@ -13,8 +13,8 @@
 //! consume Core types (monitors/approvals/meetings/quests) and would force a
 //! dependency back onto `apps/core`.
 //!
-//! Placement note (Core vs Gateway): this records *what the node did* — a history
-//! of what ran, not a policy decision about what is allowed — so it is Core.
+//! Placement note (Core vs Gateway): this records *what the node did*, a history
+//! of what ran, not a policy decision about what is allowed, so it is Core.
 
 mod seal;
 mod store;
@@ -122,7 +122,7 @@ impl ActivityItem {
         self
     }
 
-    /// Override `created_at` (epoch seconds) — used by ingest mappers to preserve
+    /// Override `created_at` (epoch seconds), used by ingest mappers to preserve
     /// the source event's own timestamp.
     pub fn with_created_at(mut self, created_at: i64) -> Self {
         self.created_at = created_at;

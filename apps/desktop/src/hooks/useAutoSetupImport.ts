@@ -5,7 +5,7 @@
 // setting. The manual companion is `ImportSetupDialog`; this is the "keep my
 // imported setup in sync" equivalent of `useAutoThreadImport` (threads).
 //
-// Deliberately conservative: only `instructions` items are auto-imported — a
+// Deliberately conservative: only `instructions` items are auto-imported, a
 // snapshot of the folder's AGENTS.md/CLAUDE.md that is additive and reversible
 // (it overwrites the same preferences key each time). Skills are NOT auto-
 // activated, and MCP servers / plugins / memories are NOT auto-imported: those
@@ -151,7 +151,7 @@ export function useAutoSetupImport({
 					try {
 						scan = await scanImportFolder(capturedTarget, rootPath);
 					} catch {
-						// The root may not exist (no Claude/Cursor/Codex install) —
+						// The root may not exist (no Claude/Cursor/Codex install),
 						// degrade to nothing, never error.
 						continue;
 					}

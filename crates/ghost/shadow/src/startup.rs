@@ -9,7 +9,7 @@ pub fn init_storage(data_dir: String) -> Result<(), ShadowError> {
     // unified logging for GUI apps. Filter via RUST_LOG env var (default: info).
     // Inspect with: /usr/bin/log show --predicate 'process == "Shadow"' --last 10m
     // Or in Console.app filtering by process "Shadow".
-    // safe to call multiple times — subsequent calls are no-ops.
+    // safe to call multiple times, subsequent calls are no-ops.
     let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info"))
         .try_init();
 

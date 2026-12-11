@@ -98,7 +98,7 @@ export async function resolveProjectAgentsFile(
 			const content = await readProjectFile(path);
 			return { path, content, existed: true, fileName };
 		} catch {
-			// Try the next candidate — missing file is the common case.
+			// Try the next candidate, missing file is the common case.
 		}
 	}
 	return {

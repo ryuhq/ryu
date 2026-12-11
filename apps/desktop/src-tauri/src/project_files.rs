@@ -2,7 +2,7 @@
 
 use crate::plugin_file_resource;
 
-/// Read a UTF-8 text file by absolute path — backs the in-app markdown editor
+/// Read a UTF-8 text file by absolute path, backs the in-app markdown editor
 /// opening project files from the active workspace folder.
 #[tauri::command]
 pub(crate) async fn read_project_file(path: String) -> Result<String, String> {
@@ -57,7 +57,7 @@ pub(crate) async fn read_git_project_file(folder: String, path: String) -> Resul
         .map_err(|e| format!("committed file {path} is not valid UTF-8: {e}"))
 }
 
-/// Write a UTF-8 text file by absolute path — the markdown editor's autosave.
+/// Write a UTF-8 text file by absolute path, the markdown editor's autosave.
 #[tauri::command]
 pub(crate) async fn write_project_file(path: String, content: String) -> Result<(), String> {
     std::fs::write(&path, content).map_err(|e| format!("write {path}: {e}"))

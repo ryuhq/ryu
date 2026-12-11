@@ -1,17 +1,18 @@
 // Standalone browser story for the beui agent surfaces now wired into chat:
 // the REAL `PermissionPrompt` (a full `ToolApproval` card), the REAL
-// `BashToolTerminalCard` with an approval strip, and the REAL `McpTool` row
-// rendering a long JSON payload.
+// `BashToolTerminalCard`, and the REAL `McpTool` row rendering a long JSON
+// payload. The approval card in the transcript has its own story,
+// `approval-record-story.html`.
 //
 // This exists because three of the claims made about these components are only
 // answerable by a browser:
 //
 //   1. `AgentCode` highlights through shiki, whose grammars are async chunks.
-//      Whether a command is highlighted at all — and how long it stays plain —
+//      Whether a command is highlighted at all, and how long it stays plain,
 //      is a network-and-microtask property, invisible to tsc and to the
 //      bundler. The spec waits for a token span to prove the pipeline lands.
-//   2. The approval strip must render one button per ACP option. The old bug
-//      was a FIXED pair, so option count is the assertion that would have
+//   2. The permission card must render one button per ACP option. The old
+//      bug was a FIXED pair, so option count is the assertion that would have
 //      caught it.
 //   3. `McpTool` used to route its output through the markdown renderer, which
 //      brought its own scroll container. `ToolResultOutput` has no height cap,
@@ -56,7 +57,7 @@ function App() {
 			<section data-testid="permission-prompt">
 				<PermissionPrompt
 					onRespond={() => {
-						// Story only — the real handler POSTs to /api/chat/permission.
+						// Story only: the real handler POSTs to /api/chat/permission.
 					}}
 					permission={{
 						requestId: "req-1",
@@ -74,7 +75,7 @@ function App() {
 			<section data-testid="simple-permission-prompt">
 				<PermissionPrompt
 					onRespond={() => {
-						// Story only — the real handler POSTs to /api/chat/permission.
+						// Story only: the real handler POSTs to /api/chat/permission.
 					}}
 					permission={{
 						requestId: "req-simple",
@@ -91,12 +92,6 @@ function App() {
 
 			<section data-testid="bash-card">
 				<BashToolTerminalCard
-					approval={{
-						options: OPTIONS,
-						onSelect: () => {
-							// Story only.
-						},
-					}}
 					onComplete={() => {
 						// Story only.
 					}}

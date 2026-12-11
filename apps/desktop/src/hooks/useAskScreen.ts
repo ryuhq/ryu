@@ -6,7 +6,7 @@
 // sidebar; the conversation_id is a transient UUID scoped to each invocation.
 //
 // Three fixed intents are supported (explain / summarize / translate). The
-// prompt templates are intentionally literal — they describe user intent, not
+// prompt templates are intentionally literal, they describe user intent, not
 // provider/model config, so this is not a "hardcoded model" violation.
 
 import { useLiteralMessages } from "@ryu/i18n/react";
@@ -35,12 +35,12 @@ export interface AskScreenState {
 }
 
 // ---------------------------------------------------------------------------
-// Prompt templates (module-level — not inside the hook or callbacks)
+// Prompt templates (module-level, not inside the hook or callbacks)
 // ---------------------------------------------------------------------------
 
 /**
  * The captured selection/screen text (and even the reported app name) come
- * from whatever is on screen — attacker-controlled when that is a web page or
+ * from whatever is on screen, attacker-controlled when that is a web page or
  * document. Each captured blob is neutralized (template tokens + forged
  * boundary markers stripped, then wrapped in `<untrusted-screen-content>`
  * markers) and the prompt carries the notice so the model treats it as data,
@@ -146,7 +146,7 @@ export function useAskScreen(target: ApiTarget) {
 			setState({ loading: true, answer: null, error: null });
 
 			const prompt = PROMPT_TEMPLATES[intent](context);
-			// A transient conversation_id scoped to this invocation only — not
+			// A transient conversation_id scoped to this invocation only, not
 			// registered in the sidebar or persisted across restarts.
 			const conversationId = `companion-${crypto.randomUUID()}`;
 			const liveTurn = { conversationId, target };

@@ -123,7 +123,7 @@ function NetworkSettingsForNode({ target }: { target: ApiTarget }) {
 	// Enable/disable the mesh plane. Core persists the `mesh-enabled` pref,
 	// flips its in-process signal, and starts/stops the Tailscale daemon.
 	// A daemon-start failure resolves (not rejects) with `startError`, because the
-	// mesh is still enabled — the toggle reflects the persisted state and the
+	// mesh is still enabled, the toggle reflects the persisted state and the
 	// warning explains why it isn't connected.
 	//
 	// A MISSING client is no longer such a failure: Core installs one (`installing`)
@@ -187,7 +187,7 @@ function NetworkSettingsForNode({ target }: { target: ApiTarget }) {
 			if (!active.current) {
 				return;
 			}
-			// A genuine rejection — Core could not persist the change.
+			// A genuine rejection: Core could not persist the change.
 			sileo.error({
 				title: enabled
 					? "Failed to enable the tunnel"
@@ -204,7 +204,7 @@ function NetworkSettingsForNode({ target }: { target: ApiTarget }) {
 
 	// Save the Headscale control-server URL. Core reads `mesh-login-server` raw
 	// (`prefs.get(key)` → `Option<String>` handed to `tailscale up --login-server`
-	// during one-shot enrollment), so the bare string is written — no JSON wrapping.
+	// during one-shot enrollment), so the bare string is written, no JSON wrapping.
 	const handleSaveHeadscale = async () => {
 		if (!headscaleUrlIsValid) {
 			return;
@@ -287,7 +287,7 @@ function NetworkSettingsForNode({ target }: { target: ApiTarget }) {
 	};
 
 	// The section is hidden only when the running Core has no mesh plane at all
-	// (`meshAvailable` false — an older binary). A mesh-off install still gets the
+	// (`meshAvailable` false, an older binary). A mesh-off install still gets the
 	// enable toggle; turning it on is the whole point of this tab.
 	if (!(meshAvailable || readError)) {
 		return null;

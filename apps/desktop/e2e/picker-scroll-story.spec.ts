@@ -1,6 +1,6 @@
 // Real-browser spec for the picker-scroll story (`e2e/harness/
 // picker-scroll-story.{html,tsx}`), which mounts the REAL `ComposerSettingsMenu`
-// — the container behind the composer's agent picker — opening upward from a
+// the container behind the composer's agent picker, opening upward from a
 // bottom-anchored trigger with more agent rows than any viewport can hold.
 //
 // The contract under test: a long agent list must stay REACHABLE. The shared menu
@@ -67,7 +67,7 @@ test("an ACP agent's advertised option list scrolls instead of running off scree
 	page,
 }) => {
 	// The regression this locks down: `PopoverContent` sets no max-height, and the
-	// shared composer popover class used to set none either — so an agent that
+	// shared composer popover class used to set none either, so an agent that
 	// advertises 36 models (opencode does) rendered a 36-row popup that ran past
 	// the top of the window with no way to reach the rows above the fold.
 	await page.goto(STORY_URL);

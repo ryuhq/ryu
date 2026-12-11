@@ -5,7 +5,7 @@ import { formatToolDuration, readToolTiming } from "./tool-timing.tsx";
 describe("formatToolDuration", () => {
 	// The whole reason this exists instead of reusing message-stats'
 	// `formatDuration`: that one rounds to whole seconds, so every sub-second
-	// tool call — which is most of them — renders as "0s".
+	// tool call (which is most of them) renders as "0s".
 	test("keeps sub-second calls readable", () => {
 		expect(formatToolDuration(0)).toBe("0ms");
 		expect(formatToolDuration(7)).toBe("7ms");

@@ -112,7 +112,7 @@ export function IconRow({
 	);
 }
 
-/** A meeting row — Mic icon + title, with a pulsing red dot only while a meeting
+/** A meeting row: Mic icon + title, with a pulsing red dot only while a meeting
  *  is recording (matching the live `MeetingsSection`). */
 export function MeetingRow({
 	name,

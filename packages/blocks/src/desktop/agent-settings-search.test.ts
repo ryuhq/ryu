@@ -1,7 +1,7 @@
 // Keeps the agent-editor search index honest.
 //
 // The index stores labels VERBATIM because the DOM anchor is an exact text
-// match — a renamed row does not degrade the search, it silently breaks it. So
+// match, a renamed row does not degrade the search, it silently breaks it. So
 // this re-reads the editor source and fails on any indexed label that no longer
 // appears there, which is the only thing a unit test can check without a DOM.
 

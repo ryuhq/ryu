@@ -34,7 +34,7 @@ impl GithubTopicSource {
 
     /// The token, **only** when talking to the default host. A custom base (a
     /// mirror, an enterprise host, an attacker-supplied env value) must never
-    /// receive the user's PAT — the same strict-host rule Smithery's key follows.
+    /// receive the user's PAT, the same strict-host rule Smithery's key follows.
     pub(super) fn resolve_token(&self) -> Option<&str> {
         if self.resolve_api_base() != GITHUB_API_BASE {
             return None;
@@ -114,7 +114,7 @@ impl GithubTopicSource {
             .collect())
     }
 
-    /// Fetch the `ryu-marketplace` topic — the community MARKETPLACE population.
+    /// Fetch the `ryu-marketplace` topic, the community MARKETPLACE population.
     /// One extra Search call in the same rate-limit budget as the two below.
     pub(super) async fn fetch_topic_marketplace(&self) -> Result<Vec<GithubTopicRecord>> {
         let topic = Self::marketplace_topic();
@@ -137,7 +137,7 @@ impl GithubTopicSource {
     ) -> Result<GithubTopicCache> {
         // Apps first, then plugins, so a repo carrying BOTH topics survives the
         // first-writer-wins dedupe below as ONE row. Which tab that row belongs in
-        // is then decided by evidence rather than by this ordering — see
+        // is then decided by evidence rather than by this ordering, see
         // `resolve_dual_topic_classification`, which runs after hydration because
         // the evidence is the repo's own manifest.
         let apps = self.fetch_topic(true).await?;
@@ -147,7 +147,7 @@ impl GithubTopicSource {
         // A repo tagged `ryu-marketplace` (often ALSO `ryu-app`/`ryu-plugin` for
         // discoverability) is a COLLECTION, not a single listing: the marketplace
         // classification wins, so its entries render grouped under the marketplace
-        // heading instead of the repo appearing twice — once expanded and once as a
+        // heading instead of the repo appearing twice, once expanded and once as a
         // bare single-plugin row.
         let mut records =
             merge_marketplace_records(dedupe_records(vec![apps, plugins]), marketplaces);
@@ -170,7 +170,7 @@ impl GithubTopicSource {
     ///
     /// This is affordable only because of three properties, all load-bearing:
     ///
-    /// 1. **`raw.githubusercontent.com` is a CDN**, not the Search API — these
+    /// 1. **`raw.githubusercontent.com` is a CDN**, not the Search API, these
     ///    fetches spend none of the 10 req/min search budget the rest of this
     ///    source is careful with.
     /// 2. **Results are remembered across refreshes**, positive AND negative
@@ -179,7 +179,7 @@ impl GithubTopicSource {
     ///    the steady-state cost would never amortize.
     /// 3. **The pass is deadline-bounded** ([`MANIFEST_HYDRATE_DEADLINE`]). What it
     ///    does not reach keeps its repo-derived presentation and `manifest_probed_at:
-    ///    0`, so the next refresh retries it — a slow GitHub degrades the *cards*,
+    ///    0`, so the next refresh retries it, a slow GitHub degrades the *cards*,
     ///    never the page.
     pub(super) async fn hydrate_manifests(&self, records: &mut [GithubTopicRecord]) {
         let now = unix_now();
@@ -194,7 +194,7 @@ impl GithubTopicSource {
         }
         let probe = async {
             for chunk in pending.chunks(MANIFEST_HYDRATE_CONCURRENCY) {
-                // Cloned up front so the borrow of `records` ends before the await —
+                // Cloned up front so the borrow of `records` ends before the await,
                 // the write-back below needs it mutably.
                 let batch: Vec<(usize, GithubTopicRecord)> =
                     chunk.iter().map(|&i| (i, records[i].clone())).collect();
@@ -206,7 +206,7 @@ impl GithubTopicSource {
                     records[i].manifest = hit
                         .as_ref()
                         .and_then(|(manifest, _)| RepoManifestDisplay::from_manifest(manifest));
-                    // Stamped on a MISS too — that is the negative cache.
+                    // Stamped on a MISS too, that is the negative cache.
                     records[i].manifest_probed_at = now;
                 }
             }
@@ -225,7 +225,7 @@ impl GithubTopicSource {
     /// Fill in each collection record's [`GithubMarketplace`] from package folders,
     /// so its entries can render grouped under the collection's name. Same cost
     /// story as [`Self::hydrate_manifests`]: raw CDN fetches, a positive/negative
-    /// cross-refresh memory, and a deadline bound — what it does not reach
+    /// cross-refresh memory, and a deadline bound, what it does not reach
     /// degrades to a single repo listing on the next card.
     pub(super) async fn hydrate_marketplaces(&self, records: &mut [GithubTopicRecord]) {
         let now = unix_now();
@@ -248,7 +248,7 @@ impl GithubTopicSource {
                 .await;
                 for (i, hit) in probed {
                     records[i].marketplace = hit;
-                    // Stamped on a MISS too — that is the negative cache.
+                    // Stamped on a MISS too, that is the negative cache.
                     records[i].marketplace_probed_at = now;
                 }
             }

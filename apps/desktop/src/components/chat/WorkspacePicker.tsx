@@ -7,14 +7,14 @@
 //
 // Trigger: the folder name, plus the branch (git repos only) with its working-tree
 // +added/−removed line counts, plus the worktree label ONLY when the chat is running
-// in a worktree (worktree active or worktree mode armed) — a plain "this folder" run
+// in a worktree (worktree active or worktree mode armed), a plain "this folder" run
 // adds nothing. Git + worktree state is polled here, folded from the old pickers.
 // The project control reuses ProjectCommandDialog.
 //
 // `stacked` is the pinned summary panel's variant: the same controls, but as
 // full-width rows each opening its own picker directly, instead of one inline
 // chip whose submenus you have to walk. It exists so that panel has no reason to
-// keep its own copy of these pickers — the narrow (288px) column cannot show the
+// keep its own copy of these pickers, the narrow (288px) column cannot show the
 // inline chip without truncating it to nothing.
 
 import {
@@ -79,7 +79,7 @@ interface WorkspacePickerProps {
 	/**
 	 * Render as three full-width rows (folder · branch · run mode), each opening
 	 * its own menu, instead of one inline chip with submenus. For narrow columns
-	 * — the pinned summary panel — where the inline chip has nowhere to go.
+	 * the pinned summary panel, where the inline chip has nowhere to go.
 	 */
 	folderOverride?: string | null;
 	folderReadOnly?: boolean;
@@ -182,7 +182,7 @@ export function WorkspacePicker({
 	const [branchError, setBranchError] = useState<string | null>(null);
 	const [creatingBranch, setCreatingBranch] = useState(false);
 
-	// Worktree state — both the status and the per-file diff ride the shared
+	// Worktree state: both the status and the per-file diff ride the shared
 	// queries every git surface reads, so this chip, the pinned panel's Changes
 	// section and the Artifacts list can never quote three different totals.
 	const worktreeStatus = useWorktreeStatus(
@@ -208,7 +208,7 @@ export function WorkspacePicker({
 		[worktreeDiff.files]
 	);
 
-	// A renamed project shows its name, not its path leaf — the same resolution
+	// A renamed project shows its name, not its path leaf, the same resolution
 	// the folder list itself uses, so the trigger and the row it selected agree.
 	const activeProject = folder
 		? findWorkspaceProject(projects, folder)

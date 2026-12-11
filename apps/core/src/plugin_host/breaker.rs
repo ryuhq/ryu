@@ -9,7 +9,7 @@
 //! The breaker counts consecutive failures per `(plugin_id, hook_id)`. After
 //! [`FAILURE_THRESHOLD`] consecutive failures the hook is skipped for
 //! [`COOL_DOWN`]; the first call after the cool-down is a single half-open
-//! trial — success closes the breaker, another failure re-opens it for a fresh
+//! trial, success closes the breaker, another failure re-opens it for a fresh
 //! cool-down. A trial whose run is cancelled (its [`Permit`] dropped without an
 //! outcome) only frees the trial slot for the next caller. A success at any
 //! time resets the counter. Tripping logs exactly

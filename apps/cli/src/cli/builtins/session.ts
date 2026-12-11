@@ -16,7 +16,7 @@ import {
 	REDACTED_NODE_TOKEN,
 } from "./shared.ts";
 
-/** `ryu-cli acp [--agent <id>]` — serve Ryu agents to an Agent Client Protocol
+/** `ryu-cli acp [--agent <id>]`, serve Ryu agents to an Agent Client Protocol
  *  editor (Zed) over stdio. The protocol lives in the Rust `ryu-core acp`
  *  subcommand; this only launches it with inherited stdio, so the editor talks
  *  JSON-RPC straight to it. Nothing may be written to stdout from here: stdout
@@ -132,7 +132,7 @@ export const chatCommand: Command = {
 	},
 };
 
-/** `ryu node ls` / `ryu node use <name|url>` — the local multi-node store. */
+/** `ryu node ls` / `ryu node use <name|url>`, the local multi-node store. */
 export const nodeCommand: Command = {
 	name: "node",
 	summary: "List or switch the active Core node",
@@ -173,7 +173,7 @@ export const nodeCommand: Command = {
 				);
 				return 0;
 			}
-			// The node store keys on NAME, not arbitrary URLs — be honest about the
+			// The node store keys on NAME, not arbitrary URLs, be honest about the
 			// per-invocation escape hatch rather than silently inventing a node.
 			const names = config.nodes.map((n) => n.name).join(", ");
 			ctx.io.err(

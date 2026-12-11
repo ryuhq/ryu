@@ -14,7 +14,7 @@ import { Kbd } from "@ryu/ui/components/kbd.tsx";
 export interface RecordingPillProps {
 	/** Name of the agent that will handle the task (routed voice agent). */
 	agentName?: string | null;
-	/** Whether Tab actually cycles agents (>1 installed) — shows the hint. */
+	/** Whether Tab actually cycles agents (>1 installed), shows the hint. */
 	canCycle?: boolean;
 	/** Transient error message; when set, replaces the waveform. */
 	error?: string | null;

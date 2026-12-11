@@ -2,7 +2,7 @@
 //!
 //! Credential precedence mirrors `packages/core-client/src/node-token.ts` so the
 //! ACP server can never disagree with the CLI about which bearer to present:
-//! `RYU_CORE_TOKEN` > `RYU_TOKEN` > the node-auth token file Core minted — and
+//! `RYU_CORE_TOKEN` > `RYU_TOKEN` > the node-auth token file Core minted, and
 //! that last, machine-local secret is only ever sent to a loopback Core.
 
 use std::path::Path;
@@ -80,11 +80,11 @@ pub struct CoreEndpoint {
 impl CoreEndpoint {
     /// Resolve from the process environment.
     ///
-    /// * `flag_url` — `--core-url`, highest precedence.
-    /// * `default_bind` — Core's own listener address for the active profile
+    /// * `flag_url`: `--core-url`, highest precedence.
+    /// * `default_bind`: Core's own listener address for the active profile
     ///   (`RYU_BIND` semantics, e.g. `127.0.0.1:7980`), used when neither the flag
     ///   nor `RYU_CORE_URL` names a node.
-    /// * `token_file` — the node-auth token file Core minted.
+    /// * `token_file`: the node-auth token file Core minted.
     pub fn resolve(flag_url: Option<&str>, default_bind: &str, token_file: &Path) -> Self {
         Self::resolve_with(flag_url, default_bind, token_file, |key| {
             std::env::var(key).ok()

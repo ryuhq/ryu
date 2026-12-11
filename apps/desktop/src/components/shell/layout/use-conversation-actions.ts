@@ -87,7 +87,7 @@ export function useConversationHandlers(openTab: OpenTab) {
 	const handleNewConversation = useCallback(() => {
 		const id = `conv-${Date.now()}`;
 		// Born under whatever project is open, so the sidebar nests it right away.
-		// Read at call time (not subscribed) — this handler is a one-shot action,
+		// Read at call time (not subscribed), this handler is a one-shot action,
 		// and the value that matters is the folder as it is when the user asks.
 		createConversation(id, {
 			folderPath: useWorkspaceStore.getState().folder ?? undefined,

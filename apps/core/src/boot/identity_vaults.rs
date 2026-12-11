@@ -4,8 +4,8 @@ use super::*;
 pub(super) async fn open_identity_and_vaults(mcp_registry: &Arc<sidecar::mcp::McpRegistry>) {
     // Identity Vault (#517): crypto-sealed per-domain agent connections. Opens its
     // own SQLite store under ~/.ryu/identities.db and is published as a
-    // process-global so off-`ServerState` callers — the health-check loop and the
-    // shared elicitation seam (later units) — reach it without threading it
+    // process-global so off-`ServerState` callers, the health-check loop and the
+    // shared elicitation seam (later units), reach it without threading it
     // through. Credential state is sealed via `ryu_crypto::global_cipher()`.
     match crate::identity::IdentityStore::open(crate::paths::db_dir()) {
         Ok(store) => {
@@ -40,7 +40,7 @@ pub(super) async fn open_identity_and_vaults(mcp_registry: &Arc<sidecar::mcp::Mc
     // Per-plugin BYOK secrets (the `env:` secret-header fallback + the `secret`
     // settings field). Published as a process-global for the same reason as the KV
     // store above: `tool_exec::resolve_secret_token` is a free fn with no
-    // ServerState handle. Best-effort — if the at-rest master key can't be resolved
+    // ServerState handle. Best-effort, if the at-rest master key can't be resolved
     // the store simply stays unpublished and `env:` resolves from process env only,
     // exactly as it did before this store existed.
     match crate::plugin_secrets::open_default() {
@@ -74,7 +74,7 @@ pub(super) async fn open_identity_and_vaults(mcp_registry: &Arc<sidecar::mcp::Mc
         Err(e) => tracing::warn!("plugin secret store unavailable: {e:#}"),
     }
     // Pi provider / ACP agent account vault: the sealed multi-account store for
-    // provider logins, BYOK keys and ACP sign-ins. Best-effort — if the at-rest
+    // provider logins, BYOK keys and ACP sign-ins. Best-effort, if the at-rest
     // master key can't be resolved the vault stays unpublished: legacy entries in
     // `auth.json` keep working, but a new API key is refused rather than written
     // in plaintext. Publish AFTER the master key resolves (the plugin-secret

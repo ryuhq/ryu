@@ -43,8 +43,8 @@ import { SubscriptionAgreement } from "./subscription-agreement.tsx";
  * The price block for a recurring plan. Yearly billing shows the discounted
  * monthly equivalent with the true annual total spelled out beneath.
  *
- * The headline is always the PER-PERSON price — the number the plan is
- * advertised at — so the comparison across cards stays apples-to-apples; the
+ * The headline is always the PER-PERSON price, the number the plan is
+ * advertised at, so the comparison across cards stays apples-to-apples; the
  * multiplied total for the chosen seat count is spelled out underneath so the
  * buyer still sees what they will actually pay. `perSeat` only controls the
  * "/seat" suffix (Teams is advertised per seat; Max is advertised at a flat
@@ -143,8 +143,8 @@ export function PriceBlock({
 						)}
 			</div>
 			{/* The seat total and the annual total spin like the headline rather
-			    than snapping. They move for the SAME reasons it does — the yearly
-			    toggle and the seat stepper — so a static number beside a spinning
+			    than snapping. They move for the SAME reasons it does, the yearly
+			    toggle and the seat stepper, so a static number beside a spinning
 			    one reads as the static one having failed to update. */}
 			{showSeatTotal ? (
 				<p className="mb-1 flex items-baseline gap-1 font-medium text-sm">
@@ -275,7 +275,7 @@ export interface PlanCardProps {
 
 /**
  * Extra props a SEAT-BASED plan card accepts (Teams, Max). `minSeats` mirrors
- * the plan catalog's `seatModel.minSeats` and is injected by the page — the
+ * the plan catalog's `seatModel.minSeats` and is injected by the page, the
  * blocks package is presentational and deliberately does not depend on
  * `@ryu/auth`. The seat stepper renders only when `onSeatsChange` is supplied,
  * so read-only surfaces keep their current single-seat rendering.

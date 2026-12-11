@@ -84,7 +84,7 @@ impl AgentAdapter for AcpAdapter {
                     // `input` is deliberately not surfaced on this legacy
                     // chunk shape: it exists so the streaming UI can correct a
                     // tool part's arguments in place, and this path has no
-                    // parts to correct — it flattens the turn into text chunks.
+                    // parts to correct, it flattens the turn into text chunks.
                     AcpEvent::ToolResult {
                         id, status, output, ..
                     } => {
@@ -214,7 +214,7 @@ impl AgentAdapter for AcpAdapter {
     fn list_tools(&self, agent_id: &str) -> BoxFuture<anyhow::Result<Vec<ToolInfo>>> {
         // ACP agents expose no static tool catalog (tools are internal, surfaced
         // only via ToolCall notifications). Report the tools this agent has
-        // actually used this session — real tools, never a fabricated list.
+        // actually used this session, real tools, never a fabricated list.
         // Also report the Ryu registry tools this agent is allowed to use (AC4):
         // these are offered to the agent via the in-process MCP bridge during the
         // next turn, so exposing them here keeps list_tools consistent with what
@@ -230,7 +230,7 @@ impl AgentAdapter for AcpAdapter {
 
 /// Run an ACP agent subprocess, send prompt, and forward structured events
 /// (text, tool calls, tool results) to `tx`. The agent itself runs the tool
-/// loop — request, execute, result, continue — across multiple session updates;
+/// loop (request, execute, result, continue) across multiple session updates;
 /// the `read_update` loop below stays open across all of them until the agent
 /// reports a `StopReason`, so a single turn can call a tool and continue to a
 /// final answer. `tx` is closed (dropped) when the session completes or errors.
@@ -253,7 +253,7 @@ pub(crate) struct AcpTurn {
     /// turn (the live ACP session holds no history yet).
     pub(super) prompt: String,
     /// The raw new user message alone (no history). Sent on every SUBSEQUENT
-    /// turn — the live session already retains the transcript, so re-sending the
+    /// turn, the live session already retains the transcript, so re-sending the
     /// full `prompt` would double-count history. See `run_acp_instance`.
     pub(super) delta_prompt: String,
     pub(super) images: Vec<ImagePart>,

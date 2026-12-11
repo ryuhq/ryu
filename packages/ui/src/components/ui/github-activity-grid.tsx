@@ -219,7 +219,7 @@ export const ContributionGrid = ({
 								style={monthCellStyle}
 							>
 								{month && (
-									<span className="type-compact absolute start-0 top-0 text-foreground/40 leading-none">
+									<span className="type-caption absolute start-0 top-0 text-foreground/40 leading-none">
 										{month}
 									</span>
 								)}

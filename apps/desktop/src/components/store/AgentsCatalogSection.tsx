@@ -7,7 +7,7 @@
 // from the installed set surfaced in the chat picker.
 //
 // Uses the shared Store master-detail layout (left list, right preview) like
-// Plugins, Models, MCP, and Skills — but the list itself is a wall of employee
+// Plugins, Models, MCP, and Skills, but the list itself is a wall of employee
 // badges (`AgentBadgeCard`), not the one-line `StoreCatalogCard` row every other
 // tab renders. An agent is the one catalog entry the app already has a physical
 // card for, and it is the same card its profile page shows. Two per-entry
@@ -20,15 +20,15 @@
 //
 // Below the runtimes sits the Agent Templates shelf (`CommunityAgents.tsx`):
 // customized definitions other users published, browsed from the control plane
-// rather than Core. They are a different species — a configuration someone
-// wrote, not a vendor program —
+// rather than Core. They are a different species, a configuration someone
+// wrote, not a vendor program,
 // so they never mix into the runtime groups, and installing one goes through
 // Core's published-agent install (which strips the privilege-bearing bindings and
 // reports them back) rather than the runtime installer used above.
 //
 // The list is GROUPED (Workflows/Engines shape): Installed → On this machine →
 // Popular → More agents → Needs manual install. The groups are a presentation of
-// the flags above, never a filter — every catalog row lands in exactly one group,
+// the flags above, never a filter, every catalog row lands in exactly one group,
 // so nothing can silently disappear from the tab. Precedence is top-down, which
 // is what keeps them mutually exclusive (an installed agent that is also detected
 // shows once, under Installed). Searching flattens back to a single grid, the
@@ -69,7 +69,7 @@ export default function AgentsCatalogSection({
 	onOpenAgentAccountAccess,
 }: {
 	initialQuery?: string;
-	/** Open this item's preview on arrival — the id of a card clicked on the
+	/** Open this item's preview on arrival, the id of a card clicked on the
 	 *  Store's Home shelves. */
 	initialSelectedId?: string;
 	/** Open an installed Agent Template's editor at Account access. Hosts
@@ -110,7 +110,7 @@ export default function AgentsCatalogSection({
 
 	// The Store shell's "installed only" switch (the retired "Added" tab,
 	// inverted). This catalog is fetched whole and filtered here, so it applies to
-	// the rendered list — `added` is the runtime list's word for installed.
+	// the rendered list, `added` is the runtime list's word for installed.
 	const installedOnly = useInstalledOnly();
 
 	const filtered = useMemo(() => {
@@ -173,7 +173,7 @@ export default function AgentsCatalogSection({
 
 	// Install a published definition. On success the listing is SELECTED even when
 	// the install came from a card, because the disclosure of what Core stripped is
-	// the part the user still has to act on — a toast alone would drop it.
+	// the part the user still has to act on, a toast alone would drop it.
 	const installCommunity = async (card: MarketplaceCard) => {
 		try {
 			const result = await community.install(card.id);

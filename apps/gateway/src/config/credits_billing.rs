@@ -44,7 +44,7 @@ impl CreditsConfig {
     /// Needed to size a spend ceiling. A budget is denominated in CHARGED
     /// micro-USD, but a token ceiling has to be computed from RAW provider cost,
     /// so converting the wrong way round (or not at all) hands out a ceiling the
-    /// subsequent debit then exceeds — which is precisely the overdraft the
+    /// subsequent debit then exceeds, which is precisely the overdraft the
     /// ceiling exists to prevent.
     ///
     /// Rounds DOWN, deliberately, and does not round-half-up the way
@@ -78,7 +78,7 @@ impl CreditsConfig {
     /// Refuse a configuration that meters money but charges nothing for it.
     ///
     /// A per-call rate of 0 means the customer's wallet is debited NOTHING while
-    /// the upstream provider still invoices us — Composio bills per action
+    /// the upstream provider still invoices us, Composio bills per action
     /// execution, and image/video/TTS/STT all carry real per-call costs. Every
     /// one of those rates used to default to 0; they now default to a real
     /// number, so reaching 0 takes an explicit key in the deploy config.
@@ -86,16 +86,16 @@ impl CreditsConfig {
     /// That old default was justified as protecting OSS self-hosters. It did not:
     /// `enabled` is ALSO false by default, so a self-hosted gateway performs no
     /// debits at all regardless of the rates. The only deployment that reaches
-    /// these fields is one that deliberately switched billing ON — which makes a
+    /// these fields is one that deliberately switched billing ON, which makes a
     /// zero rate a misconfiguration in every case that can actually occur, not a
     /// supported mode. It is a silent one, too: nothing errors, requests succeed,
     /// and the loss shows up as a provider invoice with no matching revenue.
     ///
     /// So: with credits enabled, an EXPLICIT zero on a synchronously-served rate
-    /// is a hard startup failure. An *unset* rate is not — it resolves to the
+    /// is a hard startup failure. An *unset* rate is not, it resolves to the
     /// field's `default = "fn"`, which is the change that let this gate be widened
     /// back out without keeping nodes down while an operator invents numbers. The
-    /// escape hatch is explicit rather than implicit — set
+    /// escape hatch is explicit rather than implicit, set
     /// `GATEWAY_CREDITS_ALLOW_FREE_MODALITIES=1` to deliberately give a modality
     /// away, which leaves a decision in the deploy config instead of a blank.
     pub fn validate_metered_rates(&self) -> anyhow::Result<()> {
@@ -112,7 +112,7 @@ impl CreditsConfig {
         //
         // This used to hard-fail on all five per-call rates, and was then cut
         // back to the tool rate alone because a managed node would not boot until
-        // an operator had invented numbers — a gate demanding configuration that
+        // an operator had invented numbers, a gate demanding configuration that
         // kept nodes down at exactly the moment someone was restarting one. That
         // reason is gone: every rate this checks now carries a real `default =
         // "fn"`, so an unset key resolves to a working number and the gate can
@@ -125,7 +125,7 @@ impl CreditsConfig {
         // a flat rate of 0 there is a fallback that is never reached". That is
         // true of the SYNCHRONOUS media path only. The async video job debits
         // after the render, out of band, and its provider payload may carry no
-        // compute time at all — so it lands on the flat rate, hits the `if cost >
+        // compute time at all, so it lands on the flat rate, hits the `if cost >
         // 0` guard, and bills nothing. See
         // `an_async_video_job_bills_from_the_provider_payload_not_the_flat_rate`.
         //
@@ -255,7 +255,7 @@ GATEWAY_CREDITS_ALLOW_FREE_MODALITIES=1 to give videos away on purpose."
     /// This was `pub`, and the async video-job debit reached past
     /// `media_cost_from_response` to call it directly. `cost_per_video_micro_usd`
     /// then defaulted to 0 and the debit is guarded by `if cost > 0`, so every
-    /// completed async video job billed NOTHING under the default config — while
+    /// completed async video job billed NOTHING under the default config, while
     /// the startup gate had stopped guarding the video rate precisely because
     /// video was believed to be metered from provider cost. Narrowing the
     /// visibility is what makes that combination unrepresentable rather than

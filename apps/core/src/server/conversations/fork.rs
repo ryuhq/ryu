@@ -25,7 +25,7 @@ impl ConversationStore {
     /// Tenancy: the FORKER owns the copy (`owner_user_id` / `org_id` come from the
     /// caller, NOT from the source row). Forking an org-visible chat therefore
     /// produces a private branch owned by whoever forked it, and never silently
-    /// hands a copy of someone else's private chat to a new owner — the READ gate on
+    /// hands a copy of someone else's private chat to a new owner, the READ gate on
     /// the source is what decides whether the fork may happen at all. Pass
     /// [`Tenancy::Unattributed`] for the unbound/personal case (rows stay untenanted,
     /// byte-identical to the pre-ACL behaviour).
@@ -172,7 +172,7 @@ impl ConversationStore {
         // `m.content` is already decrypted (get_messages opened it), so re-seal it
         // for the new row.
         //
-        // Deliberately NOT copied: `feedback`, `interrupted` — and, for the
+        // Deliberately NOT copied: `feedback`, `interrupted`, and, for the
         // same reason, `message_reactions`. A fork is a new thread whose messages
         // have new ids; per-person reactions belong to the rows people actually
         // reacted to, so the branch starts with none.

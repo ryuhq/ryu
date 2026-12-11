@@ -69,7 +69,7 @@ import {
  *
  * The leading **logo circle** is the resting shape and the tap target. Tapping it
  * splits the trailing **detail island** out beside it (the reverse of skiper-ui's
- * Skiper3, which splits out a small circle — here a long pill splits out). The
+ * Skiper3, which splits out a small circle, here a long pill splits out). The
  * detail island carries the text label (`idle`/`context`), the suggestion chip,
  * or the full chat panel (`expanded`, where the circle steps aside for width).
  *
@@ -160,7 +160,7 @@ function IslandShell() {
 	// (shown on the recording pill; rotated live via the global key hook).
 	const { agentName: voiceAgentName, canCycle: voiceCanCycle } =
 		useVoiceAgent();
-	// Continuous voice mode (its own separate dock action — the mic above stays as
+	// Continuous voice mode (its own separate dock action, the mic above stays as
 	// push-to-talk voice input). Closing it stops the session and collapses.
 	const voiceMode = useVoiceMode({
 		agentId: agentId.length > 0 ? agentId : undefined,
@@ -211,7 +211,7 @@ function IslandShell() {
 			};
 	// Pill surfaces (idle/context/recording/suggestion) are sized by their content:
 	// each state's `DETAIL_SIZES` height is the floor, the measured content grows the
-	// shape past it, and `DETAIL_MAX_H` caps that — after which the content scrolls
+	// shape past it, and `DETAIL_MAX_H` caps that, after which the content scrolls
 	// inside the pill. The expanded panel keeps its own sizing (it already tracks the
 	// composer), so it never reads the measurement.
 	const pillContent = useContentHeight();
@@ -232,7 +232,7 @@ function IslandShell() {
 	// In either appearance, main uses the `expanded` flag to keep the expanded
 	// panel on-screen (anchored to the resting island, flipped upward at the
 	// bottom edge and clamped at the sides), then restores the resting position on
-	// collapse — the translucent window keeps its fixed size and only moves.
+	// collapse, the translucent window keeps its fixed size and only moves.
 	// The expanded chat is one quiet card. Attachments still live behind the
 	// composer's + button, while voice and the command palette keep their global
 	// shortcuts; separate action islands are reserved for compact suggestions.

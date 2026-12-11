@@ -5,7 +5,7 @@
 // Without it the mode is a trap: apps are missing, skills stop firing and slash
 // commands vanish, with nothing on screen connecting that to a switch the user
 // flipped days ago. Every "my plugin disappeared" report would be this. So the
-// banner is not decoration — it is the thing that makes a sticky diagnostic mode
+// banner is not decoration, it is the thing that makes a sticky diagnostic mode
 // safe to ship.
 //
 // It reads Core, not a local preference: Safe Mode can also be forced on by
@@ -31,7 +31,7 @@ const POLL_INTERVAL_MS = 60_000;
 export function SafeModeBanner() {
 	const tl = useLiteralMessages();
 	// No tab context in the shell, so resolve the active node and derive the
-	// target in the render body — same reason as `SupportAccessBanner`.
+	// target in the render body, same reason as `SupportAccessBanner`.
 	const node = useNodeStore((s) => s.getActiveNode());
 	const {
 		state,

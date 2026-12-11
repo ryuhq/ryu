@@ -148,11 +148,11 @@ export function AgentTriggersPanel({
 
 	return (
 		<>
-			{/* 3. Trigger — schedule + Composio event triggers */}
+			{/* 3. Trigger: schedule + Composio event triggers */}
 			{routinesPanel ?? (
 				<SettingsSection
 					caption="Run this agent automatically on a schedule."
-					title="Schedule"
+					title="Routines"
 				>
 					<SettingsGroup>
 						<SettingsItem

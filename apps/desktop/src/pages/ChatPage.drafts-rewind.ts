@@ -113,7 +113,7 @@ export function useChatDraftsAndRewind({
 	tlRef.current = tl;
 	// Mirror unsent composer text into the `@ryu/drafts` outbox so closing the tab
 	// does not destroy it. A no-op unless that app is enabled, and a blank composer
-	// deletes the draft — which is also how a SEND clears it, since submitting
+	// deletes the draft, which is also how a SEND clears it, since submitting
 	// empties the text.
 	// Keyed on THIS tab's conversation: the draft and the auto-queue belong to the
 	// thread whose composer holds the text, not to whichever tab has focus.
@@ -377,7 +377,7 @@ export function useChatDraftsAndRewind({
 				return;
 			}
 			// Bake any pending quote into the outgoing text as a leading markdown
-			// blockquote, then clear it — the model sees the quoted context and the
+			// blockquote, then clear it, the model sees the quoted context and the
 			// sent user bubble re-renders it as a styled quote block.
 			const outgoing = quote
 				? {
@@ -425,7 +425,7 @@ export function useChatDraftsAndRewind({
 	// The auto-queue gate sits IN FRONT of the send, not inside it: when the node is
 	// already at its concurrency ceiling and the user has asked for queueing, the
 	// message becomes an armed draft and no turn starts. Only MANUAL sends pass
-	// through here — the launchpad/dispatcher auto-submit path below calls
+	// through here, the launchpad/dispatcher auto-submit path below calls
 	// `submitNow` directly, because a draft the dispatcher just released for having
 	// a free slot must not be re-queued by a reading taken a moment later.
 	const handleComposerSubmit = useCallback(

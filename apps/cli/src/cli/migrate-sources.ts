@@ -21,6 +21,16 @@ export const SOURCES = {
 		label: "Hermes",
 		defaults: ["~/.hermes", "~/AppData/Local/hermes"],
 	},
+	// OpenBot's app data folder (it holds `openbot.db`) on Windows, then on
+	// macOS, then on Linux.
+	openbot: {
+		label: "OpenBot",
+		defaults: [
+			"~/AppData/Roaming/OpenBot",
+			"~/Library/Application Support/OpenBot",
+			"~/.config/OpenBot",
+		],
+	},
 	chatgpt: {
 		label: "ChatGPT",
 		defaults: [],
@@ -42,8 +52,6 @@ export const SOURCES = {
 			"Download your Muse data (Settings → Data controls → Download your Muse data), extract it, and pass the folder that holds SOUL.md and MEMORY.md."
 		),
 	},
-	mastra: { label: "Mastra", defaults: ["."] },
-	langchain: { label: "LangChain", defaults: ["."] },
 	dots: {
 		label: "Dots",
 		defaults: [],
@@ -58,11 +66,10 @@ export type SourceId = keyof typeof SOURCES;
 export const sourceIdSchema = z.enum([
 	"openclaw",
 	"hermes",
+	"openbot",
 	"chatgpt",
 	"claude",
 	"muse",
-	"mastra",
-	"langchain",
 	"dots",
 ]);
 
@@ -72,13 +79,28 @@ export const CORE_SOURCE_IDS = new Map<SourceId, string>([
 	["dots", "persona"],
 ]);
 
+/**
+ * Mastra and LangChain (LangGraph included) are frameworks, not sources: an
+ * app built on one keeps its code and talks to Ryu through the SDK adapters.
+ * `ryu migrate` names these words only to say so.
+ */
+export const FRAMEWORK_NAMES: ReadonlySet<string> = new Set([
+	"mastra",
+	"langchain",
+	"langgraph",
+]);
+
+/** Docs section that links the SDK switch pages for both frameworks. */
+export const FRAMEWORK_DOCS_PATH =
+	"https://docs.ryuhq.com/docs/start-here/migration/from-other-agents#mastra-and-langchain";
+
 /** Accept a few common spellings of each source. */
 export const SOURCE_ALIASES = new Map<string, SourceId>([
 	["claw", "openclaw"],
 	["clawdbot", "openclaw"],
 	["moltbot", "openclaw"],
 	["hermes-agent", "hermes"],
-	["langgraph", "langchain"],
+	["open-bot", "openbot"],
 	["dot", "dots"],
 	["openai-dots", "dots"],
 	["meta-muse", "muse"],
@@ -142,3 +164,36 @@ export const runSchema = z.object({
 	results: z.array(outcomeSchema).default([]),
 	root: z.string().optional(),
 });
+
+/** An agent Core read out of a source file: `agent/<file>#<n>`. */
+const CODE_AGENT_ID = /^agent\/.+#\d+$/;
+
+/** English scan warnings only a framework project produces. */
+const FRAMEWORK_WARNINGS: readonly RegExp[] = [
+	/^One agent whose instructions are built at runtime was not imported /,
+	/^\d+ agents whose instructions are built at runtime were not imported /,
+	/^Tools, workflows, and graphs in (Mastra|LangChain) code are not converted\./,
+	/^The (Mastra|LangChain) \.env file holds /,
+];
+
+/**
+ * A Core from before Mastra and LangChain stopped being import sources still
+ * reports such a project as `mastra` or `langchain`, with agents read out of
+ * its source code. `ryu migrate` treats it as any plain project folder: no
+ * source name, no code agent, no framework warning.
+ */
+export function asPlainFolderScan(scan: Scan): Scan {
+	if (!(scan.source && FRAMEWORK_NAMES.has(scan.source))) {
+		return scan;
+	}
+	return {
+		...scan,
+		items: scan.items.filter(
+			(item) => !(item.kind === "agent" && CODE_AGENT_ID.test(item.id))
+		),
+		source: null,
+		warnings: scan.warnings.filter(
+			(warning) => !FRAMEWORK_WARNINGS.some((pattern) => pattern.test(warning))
+		),
+	};
+}

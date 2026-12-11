@@ -3,12 +3,14 @@
 //!
 //! A link to one of the user's own self-hosted computers
 //! ([`RouteScope::Models`]) is dialed over the private network only (see
-//! [`super::private_link`]) and carries model provider hosts only (see
-//! [`super::scope`]). A link to a cloud node keeps its public address and
-//! carries every screened destination.
+//! [`super::private_link`]), writes its first request only after the gate in
+//! [`super::link_gate`] admitted the connected socket, and carries model
+//! provider hosts only (see [`super::scope`]). A link to a cloud node keeps
+//! its public address and carries every screened destination.
 
 use super::{
     exit::{device_name, LinkState},
+    link_gate::{self, Checks, Transport},
     mux::Mux,
     private_link,
     scope::{self, RouteScope},
@@ -82,7 +84,7 @@ pub(super) async fn run_link(shared: LinkShared) {
     loop {
         shared.set_state(LinkState::Connecting);
         let bearer = shared.token();
-        let outcome = connect_once(&shared, &bearer).await;
+        let outcome = connect_once(&shared, &bearer, link_gate::SYSTEM).await;
         shared.latency_ms.store(LATENCY_UNKNOWN, Ordering::Release);
         let wait = match outcome {
             Ok(()) => {
@@ -124,7 +126,7 @@ fn websocket_url(base: &str) -> Result<String, LinkError> {
     Ok(format!("{rest}{ROUTE_WS_PATH}"))
 }
 
-async fn connect_once(shared: &LinkShared, bearer: &str) -> Result<(), LinkError> {
+async fn connect_once(shared: &LinkShared, bearer: &str, checks: Checks) -> Result<(), LinkError> {
     let mut request = websocket_url(&shared.url)?
         .into_client_request()
         .map_err(|error| LinkError::Other(error.to_string()))?;
@@ -145,10 +147,13 @@ async fn connect_once(shared: &LinkShared, bearer: &str) -> Result<(), LinkError
             RouteScope::All => Ok::<_, LinkError>(
                 tokio_tungstenite::connect_async_with_config(request, None, true).await,
             ),
-            // The socket is checked to be on the tailnet at both ends before
-            // the upgrade request, which carries the credential, is written.
+            // The upgrade request carries the credential. It is written only
+            // on a socket the gate admitted: both ends on the tailnet, and
+            // without TLS also proven by the Tailscale on this computer. The
+            // transport is read from the request the client will send.
             RouteScope::Models => {
-                let socket = private_link::connect(&shared.url)
+                let transport = Transport::of(&request.uri().to_string());
+                let socket = private_link::connect(&shared.url, transport, checks)
                     .await
                     .map_err(LinkError::Other)?;
                 Ok::<_, LinkError>(
@@ -258,7 +263,7 @@ mod tests {
             RouteScope::Models,
             "node-token".to_owned(),
         );
-        match connect_once(&shared, "node-token").await {
+        match connect_once(&shared, "node-token", link_gate::SYSTEM).await {
             Err(LinkError::Other(error)) => assert_eq!(error, private_link::NOT_PRIVATE),
             _ => panic!("the link must be refused before it dials"),
         }
@@ -268,6 +273,84 @@ mod tests {
                 .is_err(),
             "nothing may reach the listener"
         );
+    }
+
+    /// C1 at the link: both ends of the socket are in range, the Tailscale
+    /// on this computer does not prove it, and the address has no TLS. The
+    /// link goes offline with the readable reason, and the node sees a
+    /// connection that closes without one byte on it: no upgrade request, so
+    /// no credential.
+    #[tokio::test]
+    async fn a_plain_model_link_without_the_tailscale_proof_writes_nothing() {
+        use tokio::io::AsyncReadExt;
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let node = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.unwrap();
+            let mut seen = Vec::new();
+            let _ = socket.read_to_end(&mut seen).await;
+            seen
+        });
+        let shared = LinkShared::new(
+            format!("http://127.0.0.1:{port}"),
+            RouteScope::Models,
+            "node-token".to_owned(),
+        );
+        let checks = link_gate::testing::in_range_but_unproven();
+        match connect_once(&shared, "node-token", checks).await {
+            Err(LinkError::Other(error)) => {
+                assert_eq!(
+                    error,
+                    super::super::tailnet_proof::ProofError::NotRunning.text()
+                );
+            }
+            _ => panic!("the link must be refused before it writes"),
+        }
+        let seen = tokio::time::timeout(Duration::from_secs(5), node)
+            .await
+            .expect("the refused socket is closed")
+            .unwrap();
+        assert!(seen.is_empty(), "{} bytes were written", seen.len());
+    }
+
+    /// The other half: with the proof, the same plain link writes its
+    /// upgrade request, credential included.
+    #[tokio::test]
+    async fn a_plain_model_link_with_the_tailscale_proof_sends_its_request() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let node = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.unwrap();
+            let mut seen = Vec::new();
+            let mut buffer = [0_u8; 1024];
+            while !seen.windows(4).any(|window| window == b"\r\n\r\n") {
+                let read = socket.read(&mut buffer).await.unwrap();
+                if read == 0 {
+                    break;
+                }
+                seen.extend_from_slice(&buffer[..read]);
+            }
+            let reply = "HTTP/1.1 401 Unauthorized\r\ncontent-length: 0\r\n\r\n";
+            socket.write_all(reply.as_bytes()).await.unwrap();
+            String::from_utf8_lossy(&seen).to_ascii_lowercase()
+        });
+        let shared = LinkShared::new(
+            format!("http://127.0.0.1:{port}"),
+            RouteScope::Models,
+            "node-token".to_owned(),
+        );
+        let checks = link_gate::testing::in_range_and_proven();
+        assert!(matches!(
+            connect_once(&shared, "node-token", checks).await,
+            Err(LinkError::Unauthorized)
+        ));
+        let request = node.await.unwrap();
+        assert!(
+            request.contains("authorization: bearer node-token"),
+            "{request}"
+        );
+        assert!(request.contains("x-ryu-egress-scope: models"), "{request}");
     }
 
     /// The wrong-credential rule: a node that answers 401 or 403 to the attach
@@ -302,7 +385,7 @@ mod tests {
                 RouteScope::All,
                 "wrong".to_owned(),
             );
-            let outcome = connect_once(&shared, "wrong").await;
+            let outcome = connect_once(&shared, "wrong", link_gate::SYSTEM).await;
             match (outcome, unauthorized) {
                 (Err(LinkError::Unauthorized), true) | (Err(LinkError::Locked), false) => {}
                 _ => panic!("{status} was not mapped"),

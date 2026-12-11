@@ -3,9 +3,11 @@ use ryu_sidecar_runtime::peer_proof;
 use super::gate_proof::{gate_key, GATE_FIELD, GATE_MARKER, GATE_PROOF_FIELD};
 use super::lifecycle::*;
 use super::peer::*;
+use super::untrusted::*;
 use super::*;
 use crate::sidecar::{HealthStatus, Sidecar};
 
+mod ending;
 mod gate;
 mod spawned;
 
@@ -114,6 +116,8 @@ struct FakeShadow {
     authorizations: Arc<Mutex<Vec<String>>>,
     /// How many `/stop` requests reached it.
     stops: Arc<std::sync::atomic::AtomicUsize>,
+    /// How many requests reached it on any path but `/health` and `/stop`.
+    strays: Arc<std::sync::atomic::AtomicUsize>,
     shutdown: Arc<Mutex<Option<tokio::sync::oneshot::Sender<()>>>>,
     server: Option<tokio::task::JoinHandle<()>>,
 }
@@ -140,6 +144,7 @@ impl FakeShadow {
 
         let authorizations = Arc::new(Mutex::new(Vec::new()));
         let stops = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let strays = Arc::new(std::sync::atomic::AtomicUsize::new(0));
         let record = {
             let authorizations = Arc::clone(&authorizations);
             move |headers: &HeaderMap| {
@@ -152,8 +157,10 @@ impl FakeShadow {
             }
         };
         let health_record = record.clone();
+        let stray_record = record.clone();
         let stop_record = record;
         let stop_count = Arc::clone(&stops);
+        let stray_count = Arc::clone(&strays);
         let (tx, rx) = tokio::sync::oneshot::channel::<()>();
         let shutdown = Arc::new(Mutex::new(Some(tx)));
         let stop_shutdown = Arc::clone(&shutdown);
@@ -216,7 +223,12 @@ impl FakeShadow {
                     }
                     async { "stopping" }
                 }),
-            );
+            )
+            .fallback(move |headers: HeaderMap| {
+                stray_record(&headers);
+                stray_count.fetch_add(1, Ordering::SeqCst);
+                async { axum::http::StatusCode::NOT_FOUND }
+            });
         let listener = tokio::net::TcpListener::bind(("127.0.0.1", port))
             .await
             .unwrap();
@@ -233,6 +245,7 @@ impl FakeShadow {
             port,
             authorizations,
             stops,
+            strays,
             shutdown,
             server: Some(server),
         }
@@ -320,7 +333,9 @@ async fn a_listener_that_proves_the_token_is_trusted() {
 async fn stop_never_sends_the_token_to_an_unverified_listener() {
     let fake = FakeShadow::spawn(FakeHealth::NoProof).await;
     let port = fake.port;
-    with_env_token("g3-impostor-token", async {
+    // `stop` runs the PID file reaper for such a listener, so the data dir is
+    // an empty one.
+    gate::with_token_and_empty_data_dir("g3-impostor-token", async {
         let manager = ShadowManager::new().with_port(port);
         manager.stop().await.unwrap();
         assert!(!manager.external_alive.load(Ordering::Relaxed));
@@ -351,7 +366,9 @@ async fn stop_asks_a_verified_shadow_to_exit_with_the_bearer() {
 async fn start_refuses_to_adopt_an_unverified_listener() {
     let fake = FakeShadow::spawn(FakeHealth::NoProof).await;
     let port = fake.port;
-    with_env_token("g3-impostor-token", async {
+    // `start` runs the PID file reaper for such a listener, so the data dir
+    // is an empty one.
+    gate::with_token_and_empty_data_dir("g3-impostor-token", async {
         let manager = ShadowManager::new().with_port(port);
         let error = manager.start().await.expect_err("must not adopt");
         assert!(

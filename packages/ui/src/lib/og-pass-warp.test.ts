@@ -32,7 +32,7 @@ const SEEDS = ["jay", "Jay Doe", "ryu", "Member", "alice", "a".repeat(64), ""];
 /**
  * Ground truth: pixels read back from paper's real `Warp` shader, rendered by
  * Chromium's WebGL2 (SwiftShader) at 320x432 CSS px, frame 0, with the live
- * pass's uniforms and `passWarpStops(seed)` — [x, y, r, g, b], uncomposited.
+ * pass's uniforms and `passWarpStops(seed)`, [x, y, r, g, b], uncomposited.
  * If the CPU port drifts from the GPU (sampling, noise, swirl, ramp), these
  * stop matching.
  */

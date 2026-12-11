@@ -85,15 +85,15 @@ pub fn local_engine_base_url(name: &str) -> Option<String> {
         // mlx-serve is a native, model-directory server. It accepts an explicit
         // profile-aware port so development and release nodes never contend.
         "mlx-serve" => crate::sidecar::providers::mlx_serve::managed_base_url(),
-        // omlx serve (DEFAULT_PORT = 8000 — shared with vLLM; mutually exclusive).
+        // omlx serve (DEFAULT_PORT = 8000, shared with vLLM; mutually exclusive).
         "omlx" => Some("http://127.0.0.1:8000".to_owned()),
         // Docker Model Runner serves its OpenAI-compat API under `/engines/v1`
         // (not the bare `/v1`). Returning the `/engines` base makes the standard
         // `{base}/v1/chat/completions` join resolve to DMR's real endpoint, so no
-        // routing code special-cases it. Adopt-only — Docker owns the process.
+        // routing code special-cases it. Adopt-only, Docker owns the process.
         "docker-model-runner" => Some("http://127.0.0.1:12434/engines".to_owned()),
         // apfel serves Apple Foundation Models on its own profile-aware port
-        // (`--port`), never Ollama's :11434 — an adopted external Ollama keeps
+        // (`--port`), never Ollama's :11434, an adopted external Ollama keeps
         // running while apfel is resident.
         "apfel" => Some(crate::sidecar::providers::apfel::base_url()),
         // Mesh LLM's OpenAI-compatible API defaults to :9337. Profile-shift it
@@ -157,12 +157,12 @@ pub fn local_engine_url(name: &str) -> Option<String> {
         "mlx-serve" => {
             crate::sidecar::providers::mlx_serve::managed_base_url().map(|url| format!("{url}/v1"))
         }
-        // oMLX shares vLLM's :8000 — safe, the two never reside at once.
+        // oMLX shares vLLM's :8000, safe, the two never reside at once.
         "omlx" => Some("http://127.0.0.1:8000/v1".to_owned()),
         // Docker Model Runner's OpenAI-compat API is under `/engines/v1`; the
         // gateway appends `/chat/completions`, yielding the correct DMR path.
         "docker-model-runner" => Some("http://127.0.0.1:12434/engines/v1".to_owned()),
-        // apfel (Apple Foundation Models) — OpenAI-compat on its own port.
+        // apfel (Apple Foundation Models), OpenAI-compat on its own port.
         "apfel" => Some(format!(
             "{}/v1",
             crate::sidecar::providers::apfel::base_url()

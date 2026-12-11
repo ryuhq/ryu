@@ -2,7 +2,7 @@ use super::*;
 
 /// Non-streaming team reply for the channel-bot path: fan out to the team's
 /// members per its coordination strategy and return one combined, attributed
-/// reply string. Mirrors [`route_team_chat_stream`] but assembles plain text —
+/// reply string. Mirrors [`route_team_chat_stream`] but assembles plain text,
 /// channels deliver a single message, so progressive streaming is not needed.
 ///
 /// Like the channel agent path, this persists the user turn and one combined
@@ -12,7 +12,7 @@ use super::*;
 /// Turn hooks: `pre_user_turn` fires ONCE here, before the single persisted user
 /// row and before the fan-out, so a plugin's rewrite/redaction governs the text
 /// every member sees and the text the transcript keeps. `post_assistant_turn` does
-/// NOT fire — see the note on [`route_team_chat_stream`], whose reasoning is
+/// NOT fire, see the note on [`route_team_chat_stream`], whose reasoning is
 /// identical and applies verbatim to this non-streaming twin.
 #[allow(clippy::too_many_arguments)]
 pub async fn run_team_reply_text(

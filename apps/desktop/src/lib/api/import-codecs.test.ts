@@ -4,7 +4,7 @@
 // `apps/core/src/import/mod.rs` (item kinds, including the chat-export
 // `conversations` group) and `normalize_provider` in
 // `apps/core/src/server/agent_sync/projection.rs` (sync providers, including the
-// chat-export sources `chatgpt` and `claude-ai` and the framework sources). The Desktop
+// chat-export sources `chatgpt` and `claude-ai`). The Desktop
 // response codecs for `/api/import/run` and `/api/agent-sync/*` once lagged
 // behind that vocabulary: a ChatGPT export import came back as a ZodError instead
 // of a result, and a Hermes or OpenClaw profile made the whole profile list
@@ -27,6 +27,7 @@ import {
 	scanAgentSyncRoot,
 } from "./agent-sync.ts";
 import { IMPORT_ITEM_KINDS, type ImportItemKind, runImport } from "./import.ts";
+import { isFrameworkScanSource } from "./import-framework-scan.ts";
 
 // Written out by hand from Core (not derived from the client), and typed as a
 // `Record` so that adding a member to either TypeScript union without extending
@@ -38,8 +39,6 @@ const PROVIDER_TABLE: Record<SyncProvider, true> = {
 	openclaw: true,
 	hermes: true,
 	muse: true,
-	mastra: true,
-	langchain: true,
 	persona: true,
 	chatgpt: true,
 	"claude-ai": true,
@@ -163,9 +162,12 @@ function coreSyncProviders(): string[] {
 			"import-codecs.test.ts: Core `normalize_provider` allow-list not found"
 		);
 	}
-	return [...source.slice(matchesAt, end).matchAll(/"([^"]+)"/g)].map(
-		(match) => match[1] ?? ""
-	);
+	// Mastra and LangChain are frameworks, not providers: Desktop reads them
+	// as `other` (import-framework-scan.test.ts), whether or not this Core
+	// still lists them.
+	return [...source.slice(matchesAt, end).matchAll(/"([^"]+)"/g)]
+		.map((match) => match[1] ?? "")
+		.filter((provider) => !isFrameworkScanSource(provider));
 }
 
 describe("the shared vocabulary covers Core's wire values", () => {

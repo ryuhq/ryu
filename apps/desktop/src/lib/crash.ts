@@ -2,7 +2,7 @@
 //
 // Crash reporting tier for the desktop renderer (P3 of
 // docs/observability-analytics-support-access.md). This is a SEPARATE consent tier
-// from product analytics (analytics.ts) — the Zed/VS Code/Cursor split — gated on
+// from product analytics (analytics.ts) (the Zed/VS Code/Cursor split) gated on
 // the canonical `crash-reports-enabled` pref, not `product-analytics-enabled`.
 //
 // What it captures: unhandled renderer errors (React error boundary +
@@ -10,11 +10,11 @@
 // content. The Rust panic tier (Core + Gateway) is the sibling; see
 // apps/core/src/crash.rs.
 //
-// Privacy posture (the load-bearing AC — the leak vector is Sentry's DEFAULT
+// Privacy posture (the load-bearing AC, the leak vector is Sentry's DEFAULT
 // integrations, not the top-level event fields):
 //   - sendDefaultPii: false, and beforeSend drops event.request / event.user /
 //     event.server_name (Sentry captures the machine hostname by default).
-//   - beforeBreadcrumb drops console / fetch / xhr breadcrumbs — console.* and
+//   - beforeBreadcrumb drops console / fetch / xhr breadcrumbs, console.* and
 //     fetch URLs can carry content. No Session Replay, no profiling, no tracing.
 //   - A home-dir-ish scrub on the message + frame paths (defense in depth; the
 //     renderer rarely has absolute home paths, but scrub anyway).
@@ -53,7 +53,7 @@ type SentryModule = typeof import("@sentry/react");
 const SENTRY_DSN = import.meta.env.VITE_SENTRY_DSN;
 
 // localStorage key mirroring the canonical kebab pref name, under the `ryu:`
-// namespace — synchronous seed before the async Core read resolves.
+// namespace, synchronous seed before the async Core read resolves.
 const ENABLED_MIRROR_KEY = "ryu:crash-reports-enabled";
 
 // --- Runtime state + gate ---------------------------------------------------
@@ -172,7 +172,7 @@ function loadSentry(dsn: string): Promise<SentryModule | null> {
 				// Drop ALL breadcrumbs. For a crash tier the stack trace is the value;
 				// breadcrumbs are pure leak surface. @sentry/browser's default `breadcrumbs`
 				// integration has dom + history on, emitting `ui.click` / `ui.input` (which
-				// capture the clicked element's text / aria-label — i.e. conversation titles
+				// capture the clicked element's text / aria-label, i.e. conversation titles
 				// or rendered agent content), plus `console` / `fetch` / `xhr` / `navigation`
 				// (content + URLs). Returning null for every breadcrumb is the clean,
 				// strictly-safer answer and honors the AC's "never include agent content".
@@ -294,7 +294,7 @@ export function setCrashReportingEnabled(next: boolean): void {
  * Structured, non-content context attached to a crash report.
  *
  * Tags are indexed by Sentry (searchable/aggregatable), so they carry the small
- * enumerable facts — which retry attempt this was, how the episode ended. `extra`
+ * enumerable facts, which retry attempt this was, how the episode ended. `extra`
  * carries the counts. NOTHING here may be user content: callers pass attempt
  * numbers and outcomes, never a route title, prompt, or conversation id. The
  * beforeSend scrub in scrubEvent() does not reach these fields, so the discipline
@@ -335,7 +335,7 @@ export function reportError(
 }
 
 /**
- * Report a crash-lifecycle event that is NOT itself an exception — specifically
+ * Report a crash-lifecycle event that is NOT itself an exception, specifically
  * "the boundary auto-recovered". This exists so silent self-healing stays visible:
  * a render crash that a remount papered over is still a real bug, and without this
  * message the only trace in Sentry would be the original exception with no signal

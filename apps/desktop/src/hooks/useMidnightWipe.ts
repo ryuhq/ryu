@@ -9,7 +9,7 @@
 //   * localStorage is keyed by the bundle identifier, and every channel ships
 //     the SAME one (`ai.amajor.ryu.desktop`), so a canary "off" would be shared
 //     with the stable install rather than scoped to canary.
-//   * Core is the side that acts on it, at boot, before any store opens — it
+//   * Core is the side that acts on it, at boot, before any store opens, it
 //     cannot read the webview's storage at all.
 //
 // So the state lives in one JSON file in the OS config dir, outside the data
@@ -18,8 +18,8 @@
 // (`apps/core/src/midnight_wipe.rs`). This hook is a thin async mirror of it.
 //
 // It is deliberately NOT in the settings-sync allowlist (`settings-sync/keys.ts`):
-// pushing a destructive local behaviour to another machine — where it would
-// apply to a different profile's data folder — is exactly wrong.
+// pushing a destructive local behaviour to another machine, where it would
+// apply to a different profile's data folder, is exactly wrong.
 
 import { useCallback, useEffect, useState } from "react";
 import { reportError } from "@/src/lib/crash.ts";
@@ -35,7 +35,7 @@ export interface MidnightWipeStatus {
 	enabled: boolean;
 	/** `YYYY-MM-DD` of the last wipe, when one has run. */
 	last_wipe_date: string | null;
-	/** The running build's profile — `canary`, `nightly`, `release`, … */
+	/** The running build's profile, `canary`, `nightly`, `release`, … */
 	profile: string;
 	/** Where the flag is stored (outside `data_dir`). */
 	state_file: string;
@@ -46,7 +46,7 @@ export interface MidnightWipeStatus {
 export interface MidnightWipeControls {
 	/** `null` until resolved, and outside Tauri (storyboard, vite preview). */
 	error: string | null;
-	/** Resolves to whether the write actually applied — the command REFUSES to
+	/** Resolves to whether the write actually applied, the command REFUSES to
 	 *  enable on a profile that shares the stable data folder, so a caller must
 	 *  never report success from the call having returned. */
 	setEnabled: (next: boolean) => Promise<boolean>;
@@ -86,7 +86,7 @@ export function useMidnightWipe(): MidnightWipeControls {
 		setError(null);
 		try {
 			// The command REFUSES to enable on a profile that shares the stable data
-			// folder, so the returned status is the authority — never assume the
+			// folder, so the returned status is the authority, never assume the
 			// write took.
 			const updated = await invokeWhenReady<MidnightWipeStatus>(
 				"set_midnight_wipe",

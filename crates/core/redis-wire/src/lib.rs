@@ -1,13 +1,13 @@
 //! Minimal, binary-safe RESP2 client shared by Ryu's pluggable state stores.
 //!
-//! - [`codec`] — command encoding and an incremental, bounded reply parser.
-//! - [`RedisUrl`] — `redis://`, `rediss://`, `valkey://`, `valkeys://` URL parsing
+//! - [`codec`]: command encoding and an incremental, bounded reply parser.
+//! - [`RedisUrl`]: `redis://`, `rediss://`, `valkey://`, `valkeys://` URL parsing
 //!   (userinfo → `AUTH`, path → `SELECT`), with a credential-free display form.
-//! - [`RedisClient`] — a small pool of lazily-opened connections. Each command
+//! - [`RedisClient`]: a small pool of lazily-opened connections. Each command
 //!   borrows one connection; an I/O error or timeout drops that connection so
 //!   the next call reconnects. Commands are never retried automatically, so a
 //!   non-idempotent write is never applied twice.
-//! - [`testing`] (feature `testing`) — an in-process RESP server implementing the
+//! - [`testing`] (feature `testing`): an in-process RESP server implementing the
 //!   command subset Ryu's stores use, for unit tests that need a transport.
 //!
 //! Error messages name the command only, never its arguments: `AUTH` carries a

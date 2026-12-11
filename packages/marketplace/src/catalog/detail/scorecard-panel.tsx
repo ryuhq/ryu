@@ -1,6 +1,6 @@
 // packages/marketplace/src/catalog/detail/scorecard-panel.tsx
 //
-// The Health tab and its header badge — the rendered form of a deterministic
+// The Health tab and its header badge, the rendered form of a deterministic
 // scorecard in `../scorecard.ts`.
 //
 // The design intent is that a reader can disagree with the grade. So the panel
@@ -75,7 +75,7 @@ const GRADE_STYLE = {
 /**
  * The compact grade pill for the detail header.
  *
- * Renders nothing when the scan could not evaluate a single check — an empty
+ * Renders nothing when the scan could not evaluate a single check, an empty
  * badge would imply a verdict that was never reached.
  */
 export function ScorecardBadge({

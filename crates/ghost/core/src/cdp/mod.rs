@@ -1,4 +1,4 @@
-// CDP bridge — Chrome DevTools Protocol over HTTP + WebSocket.
+// CDP bridge: Chrome DevTools Protocol over HTTP + WebSocket.
 //
 // Chrome must be launched with --remote-debugging-port=9222.
 // Provides element finding in pages where the AX tree is empty or incomplete
@@ -41,7 +41,7 @@ pub async fn is_available() -> bool {
 /// Find elements matching `query` in the frontmost Chrome tab.
 ///
 /// Uses five strategies in order: aria-label, placeholder, text content,
-/// label-for, title/alt — same as CDPBridge.swift.
+/// label-for, title/alt, same as CDPBridge.swift.
 pub async fn find_elements(query: &str) -> Result<Vec<CdpElement>> {
     // 1. List open tabs via HTTP
     let client = reqwest::Client::builder()
@@ -132,7 +132,7 @@ pub async fn find_elements(query: &str) -> Result<Vec<CdpElement>> {
     ))
     .await?;
 
-    // 5. Read response — skip Ping/Pong/Close; match on id=1
+    // 5. Read response: skip Ping/Pong/Close; match on id=1
     let resp_text = tokio::time::timeout(std::time::Duration::from_millis(WS_TIMEOUT_MS), async {
         loop {
             match ws.next().await {
@@ -142,7 +142,7 @@ pub async fn find_elements(query: &str) -> Result<Vec<CdpElement>> {
                         return Ok::<_, anyhow::Error>(t);
                     }
                 }
-                Some(Ok(_)) => continue, // Ping, Pong, Binary — skip
+                Some(Ok(_)) => continue, // Ping, Pong, Binary: skip
                 Some(Err(e)) => return Err(anyhow::anyhow!("WebSocket error: {e}")),
                 None => return Err(anyhow::anyhow!("WebSocket closed unexpectedly")),
             }
@@ -178,7 +178,7 @@ pub async fn find_elements(query: &str) -> Result<Vec<CdpElement>> {
 /// content area). To click them we need screen-absolute coords, which requires
 /// adding the Chrome window origin and the browser chrome height (toolbar).
 ///
-/// `win_x`, `win_y` — screen position of the Chrome window's top-left corner.
+/// `win_x`, `win_y`: screen position of the Chrome window's top-left corner.
 /// Chrome toolbar height (title bar 36px + toolbar 52px) is hardcoded at 88px,
 /// matching CDPBridge.swift's value.
 pub fn viewport_to_screen(vp_x: f64, vp_y: f64, win_x: i32, win_y: i32) -> (i32, i32) {

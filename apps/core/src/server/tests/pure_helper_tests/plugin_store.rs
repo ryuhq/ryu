@@ -131,7 +131,7 @@ fn read_receipt_batch_uses_the_camel_case_wire_field_and_accepts_legacy_alias() 
 
 #[test]
 fn memory_access_is_unrestricted_on_an_unbound_node() {
-    // Even a user-scoped fact owned by someone else is readable — an unbound
+    // Even a user-scoped fact owned by someone else is readable, an unbound
     // node has exactly one principal, so the per-user gate does not apply.
     let entry: memory::LongTermEntry = serde_json::from_value(json!({
         "id": "m1",
@@ -248,7 +248,7 @@ fn chat_widget_templates_are_enabled_and_surface_filtered_and_tagged() {
 /// every sibling: every opt-in feature app is absent until explicit install, so on
 /// a fresh profile the Workflows app has no store record at all. If its tab were
 /// gated on that record, the Store would lose the very tab you install workflow
-/// templates from — on exactly the machine that has never installed one.
+/// templates from, on exactly the machine that has never installed one.
 #[test]
 fn store_tabs_are_served_for_an_app_that_is_not_installed() {
     let manifests = vec![store_tab_manifest("@ryu/workflows", "workflows")];

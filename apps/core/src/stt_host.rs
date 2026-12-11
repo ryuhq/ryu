@@ -1,10 +1,10 @@
 //! Core's kernel side of the extracted [`ryu_stt`] seam.
 //!
-//! The `ryu-stt` crate owns the speech-to-text primitive — the engine dispatch
+//! The `ryu-stt` crate owns the speech-to-text primitive, the engine dispatch
 //! (`transcribe_wav_detailed`), the `Transcription`/`TranscriptSegment` result
 //! types + `verbose_json` parsing, the cross-surface `default_stt_engine`
 //! resolver, and the genuinely in-process parakeet ONNX engine. What it cannot
-//! own — because they read Core config/paths — are three couplings: the local
+//! own (because they read Core config/paths) are three couplings: the local
 //! whisper.cpp base-url, the Gateway url + bearer, and the extracted parakeet
 //! model directory (the downloader that computes it stays Core-side sidecar
 //! lifecycle). This shim wires all three behind the crate's narrow
@@ -19,7 +19,7 @@ use std::path::PathBuf;
 
 use ryu_stt::SttHost;
 
-/// Core's [`SttHost`] — resolves the whisper base-url, Gateway url/bearer, and
+/// Core's [`SttHost`]: resolves the whisper base-url, Gateway url/bearer, and
 /// parakeet model directory from Core config/sidecar state.
 pub struct CoreSttHost;
 

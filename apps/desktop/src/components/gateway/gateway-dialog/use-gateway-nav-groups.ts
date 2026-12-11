@@ -52,8 +52,8 @@ export function useGatewayNavGroups(
 		const before = GATEWAY_NAV_GROUPS.slice(0, nodeIdx).map(toGroup);
 		const nodeAndAfter = GATEWAY_NAV_GROUPS.slice(nodeIdx).map(toGroup);
 		// App/plugin tabs are matched on their own labels when searching.
-		// They carry no icon of their own — a manifest declares a settings tab, not
-		// a glyph — so both headers get one stand-in glyph each, which reads as
+		// They carry no icon of their own, a manifest declares a settings tab, not
+		// a glyph, so both headers get one stand-in glyph each, which reads as
 		// "contributed" rather than pretending to identify the app.
 		const withEntityIcon = (group: (typeof entityGroups)[number]) => ({
 			title: group.title,

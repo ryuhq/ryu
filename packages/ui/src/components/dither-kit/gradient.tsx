@@ -13,21 +13,21 @@ import {
   pixelBloomStyle,
 } from "./pixel"
 
-// Backing-resolution caps — a background wash never needs more cells than this.
+// Backing-resolution caps: a background wash never needs more cells than this.
 const MAX_COLS = 960
 const MAX_ROWS = 600
 
 export type GradientDirection = "up" | "down" | "left" | "right"
 
 export type DitherGradientProps = {
-  /** The colour the gradient starts solid as — a palette name or a hue. */
+  /** The colour the gradient starts solid as, a palette name or a hue. */
   from: PixelColor
   /** What it dissolves into: another colour for a two-tone dither blend, or
    * "transparent" (default) so the background shows through. */
   to?: PixelColor | "transparent"
-  /** Where `to` ends up — "up" reads as a glow rising from the bottom edge. */
+  /** Where `to` ends up, "up" reads as a glow rising from the bottom edge. */
   direction?: GradientDirection
-  /** CSS px per dither cell — bigger is chunkier. */
+  /** CSS px per dither cell, bigger is chunkier. */
   cell?: number
   /** Overall opacity multiplier. */
   opacity?: number
@@ -46,7 +46,7 @@ type PaintSpec = {
 
 /**
  * Paint the ordered-dither ramp onto a low-res backing canvas sized from the
- * wrapper's box. Static — one paint per prop/size change, no animation loop,
+ * wrapper's box. Static, one paint per prop/size change, no animation loop,
  * so it's free to use as a page-wide background.
  */
 function paintGradient(
@@ -104,7 +104,7 @@ function paintGradient(
 }
 
 /**
- * Dithered gradient wash — the charts' ordered-dither texture as a background.
+ * Dithered gradient wash: the charts' ordered-dither texture as a background.
  * Fills its nearest positioned ancestor (footer glows, section fades, card
  * backdrops). Dissolves to transparent by default, or dither-blends between
  * two colours when `to` is set.

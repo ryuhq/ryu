@@ -5,10 +5,10 @@
 // ACP runtimes (Claude Code, Codex, …) that `useAgentsCatalog` browses.
 //
 // It reads two different servers, on purpose:
-//   • BROWSE goes to the control plane (`fetchCatalog("agent")`, :3000) — that is
+//   • BROWSE goes to the control plane (`fetchCatalog("agent")`, :3000), that is
 //     where published listings, pricing and moderation live, and it is the only
 //     surface that sees them. A signed-out user still gets the list.
-//   • INSTALL goes to the NODE (`POST /api/agents/published/install`, Core) —
+//   • INSTALL goes to the NODE (`POST /api/agents/published/install`, Core),
 //     Core resolves the listing through its own catalog seam, strips the
 //     privilege-bearing bindings, and returns what it removed as `requires`.
 //
@@ -141,7 +141,7 @@ export function useCommunityAgents(): UseCommunityAgentsResult {
 					// creation into a retry that creates a duplicate agent record.
 					// A published agent lands as a new local agent record, so the roster
 					// every always-mounted surface reads (sidebar, picker, Library) is now
-					// stale — the same refresh the runtime catalog fires on install.
+					// stale, the same refresh the runtime catalog fires on install.
 					triggerAgentsRefresh();
 					return result;
 				} finally {

@@ -175,7 +175,7 @@ async fn list_orders_by_recency_and_counts() {
     assert_eq!(list[0].id, "conv-a");
     assert_eq!(list[0].message_count, 2);
     assert_eq!(list[0].title.as_deref(), Some("first"));
-    // The default listing stays preview-free — every other lister (runs, sync
+    // The default listing stays preview-free, every other lister (runs, sync
     // replay, the learning pass) rides this path and must not pay for it.
     assert_eq!(list[0].last_message, None);
     assert_eq!(list[0].last_message_at, None);
@@ -258,7 +258,7 @@ async fn preview_skips_non_conversational_roles() {
 fn preview_line_caps_a_long_body() {
     let long = "x".repeat(PREVIEW_MAX_CHARS * 3);
     let preview = preview_line(&long);
-    // Capped at the limit plus the ellipsis — a 40 KB tool dump never reaches
+    // Capped at the limit plus the ellipsis, a 40 KB tool dump never reaches
     // the sidebar.
     assert_eq!(preview.chars().count(), PREVIEW_MAX_CHARS + 1);
     assert!(preview.ends_with('…'));

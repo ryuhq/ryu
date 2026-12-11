@@ -3,7 +3,7 @@
 //!
 //! TRMNL devices poll the node for their display image. Without a push signal, an
 //! edit (a new widget, fresh widget data, a builder change from the desktop) would
-//! only appear on the next poll — up to `refresh_rate` seconds late. This loop
+//! only appear on the next poll, up to `refresh_rate` seconds late. This loop
 //! closes that gap: it subscribes to the dashboard store's broadcast (the SAME
 //! stream the desktop Home grid reads over SSE) and, when a widget on a
 //! device-bound dashboard changes, sends the RHP `display` control message
@@ -13,7 +13,7 @@
 //! **connected** devices ([`crate::session::live::is_connected`]), and it is **debounced**
 //! per device so a burst of widget updates collapses into one re-poll. The device
 //! still re-polls on its own `refresh_rate` cadence when offline, so a missed nudge
-//! is never a correctness problem — only a latency one.
+//! is never a correctness problem, only a latency one.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -35,7 +35,7 @@ const NUDGE_DEBOUNCE: Duration = Duration::from_secs(2);
 ///
 /// The feed's `subscribe_changes` owns any reconnect/backoff (an out-of-process
 /// dashboards sidecar can restart); this loop just drains the channel and, when it
-/// closes, exits — a missed nudge is latency-only (the device re-polls on its own
+/// closes, exits, a missed nudge is latency-only (the device re-polls on its own
 /// cadence regardless).
 pub fn spawn(dashboards: Arc<dyn DashboardFeed>, devices: DeviceStore) {
     tokio::spawn(run(dashboards, devices));

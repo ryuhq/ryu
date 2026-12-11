@@ -7,7 +7,7 @@ import { nativeSdkSchemaAdmits } from "../desktop/agent-elements/utils/native-sd
 import type { NativeSdkValue } from "../desktop/agent-elements/utils/native-sdk-observation.ts";
 // Side-channel parts Core streams alongside the reply.
 //
-// Three `data-*` parts are NOT transcript content — they drive client state:
+// Three `data-*` parts are NOT transcript content, they drive client state:
 //
 //   `data-ryu-acp-mode`     the agent switched the session's permission mode
 //   `data-ryu-acp-config`   the agent asked the client to change session config
@@ -23,11 +23,11 @@ import type { NativeSdkValue } from "../desktop/agent-elements/utils/native-sdk-
 // Both `data-ryu-acp-config` and `data-plugin_note` are keyed by EMISSION
 // (`messageId:partIndex`), not by value. An agent re-emits the byte-identical
 // `{"ryu.plan":"off"}` on a second plan cycle, and a value-keyed guard would
-// swallow it and leave the Plan pill armed — the exact bug the channel exists to
+// swallow it and leave the Plan pill armed, the exact bug the channel exists to
 // fix. A re-derive over the same messages yields the same key, so an effect
 // guarding on it no-ops mid-stream instead of stomping a manual pick.
 
-/** The subset of a UIMessage these scans need — kept structural so the helpers
+/** The subset of a UIMessage these scans need, kept structural so the helpers
  *  work against the native AI SDK UIMessage while allowing legacy parts. */
 export interface StreamedPartsMessage {
 	id: string;
@@ -37,7 +37,7 @@ export interface StreamedPartsMessage {
 
 /** An emission of a keyed side-channel part. */
 export interface StreamedEmission<T> {
-	/** `messageId:partIndex` — the identity to dedupe on. */
+	/** `messageId:partIndex`: the identity to dedupe on. */
 	key: string;
 	value: T;
 }
@@ -112,7 +112,7 @@ export function latestStreamedAcpConfig(
 	});
 }
 
-/** The most recent turn-hook note, or null. Surfaced in a dismissible banner —
+/** The most recent turn-hook note, or null. Surfaced in a dismissible banner,
  *  never as an assistant reply. */
 export function latestPluginNote(
 	messages: readonly StreamedPartsMessage[]

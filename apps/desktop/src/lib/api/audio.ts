@@ -134,7 +134,7 @@ export async function pollAudioJob(
 		try {
 			body = await resp.json();
 		} catch {
-			// Non-JSON error body — keep the status-based message.
+			// Non-JSON error body: keep the status-based message.
 		}
 		throw new Error(
 			failureReason(body, mediaStatusFailure("audio-poll", resp.status))
@@ -189,7 +189,7 @@ export async function generateAudio(
 		try {
 			errorBody = await resp.json();
 		} catch {
-			// Non-JSON error body — keep the status-based message.
+			// Non-JSON error body: keep the status-based message.
 		}
 		throw new Error(
 			failureReason(errorBody, `audio generation failed: ${resp.status}`)

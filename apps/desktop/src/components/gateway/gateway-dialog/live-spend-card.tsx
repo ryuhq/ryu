@@ -79,7 +79,7 @@ export function LiveSpendCard({ target }: { target: ApiTarget }) {
 					setSpend(next);
 				}
 			} catch {
-				// Core unreachable — leave the last snapshot; the status card owns
+				// Core unreachable: leave the last snapshot; the status card owns
 				// the reachability surface.
 			} finally {
 				if (!cancelled) {

@@ -165,7 +165,7 @@ export function isFailure(part: MissionStreamPart): boolean {
 	return part.state === "output-error";
 }
 
-/** A tool call with no terminal frame yet — the turn is still working. */
+/** A tool call with no terminal frame yet, the turn is still working. */
 export function isPending(part: MissionStreamPart): boolean {
 	return part.state !== "output-error" && part.state !== "output-available";
 }

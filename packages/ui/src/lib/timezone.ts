@@ -2,13 +2,13 @@
 //
 // The CORE of the one shared, persisted display time zone every wall-clock
 // timestamp in the product renders through. The stored value is either the
-// sentinel `"system"` (follow the machine's zone — the default) or an IANA zone
+// sentinel `"system"` (follow the machine's zone, the default) or an IANA zone
 // id like `"Europe/London"`.
 //
 // Why this half lives in `@ryu/ui` and not in the desktop app: the chat
 // transcript is `@ryu/blocks`, which depends on `@ryu/ui` but NOT on
 // `apps/desktop`. Leaving the store there meant the transcript could not reach
-// it and kept hardcoding `en-GB` with no `timeZone` — the exact drift this
+// it and kept hardcoding `en-GB` with no `timeZone`, the exact drift this
 // module exists to prevent. This is a SPLIT, not a move: the picker-only
 // surface (`timezoneOptions`, `zoneOffsetLabel`, `timezoneLabel` and their ~450
 // entries) stays in `apps/desktop/src/lib/timezone.ts`, which re-exports
@@ -19,7 +19,7 @@
 // here instead of calling `toLocaleDateString` / `toLocaleTimeString` directly,
 // so switching the setting moves every surface at once. Relative ages
 // (`compactAge` in the desktop's ./time.ts) are zone-independent and stay as
-// they are — but day *bucketing* is not, which is why `startOfTodayMs()` lives
+// they are, but day *bucketing* is not, which is why `startOfTodayMs()` lives
 // here too.
 
 import { activeLocale, dateFormatter, subscribeLocale } from "@ryu/i18n/lite";
@@ -224,7 +224,7 @@ export function resetTimezone(): void {
 // --- React binding ---------------------------------------------------------
 
 /**
- * Subscribe to zone changes without caring what the zone is — for components
+ * Subscribe to zone changes without caring what the zone is, for components
  * that only render formatted timestamps and just need to repaint.
  *
  * It is also the dependency to list on any memo whose OUTPUT depends on where
@@ -233,7 +233,7 @@ export function resetTimezone(): void {
  * screen.
  *
  * Lives beside the store rather than in a hooks file so `@ryu/blocks` can reach
- * it — the transcript needs the revision, and it cannot import `apps/desktop`.
+ * it, the transcript needs the revision, and it cannot import `apps/desktop`.
  */
 export function useTimezoneRevision(): string {
 	return useSyncExternalStore(
@@ -360,7 +360,7 @@ function formatInZone(
 		return formatterFor(options, timeZone).format(date);
 	} catch {
 		// An unsupported zone id (stale preference, exotic runtime) must never
-		// blank a timestamp — fall back to the machine's zone.
+		// blank a timestamp, fall back to the machine's zone.
 		try {
 			return dateFormatter(getDisplayLocale(), options).format(date);
 		} catch {

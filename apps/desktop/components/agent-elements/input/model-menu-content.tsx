@@ -140,10 +140,8 @@ function ModelRow({
 				) : null}
 				{isActive ? (
 					<HugeiconsIcon
-						className="shrink-0 text-muted-foreground"
+						className="shrink-0 text-muted-foreground size-4"
 						icon={Tick02Icon}
-						size={16}
-						strokeWidth={2}
 					/>
 				) : null}
 			</span>

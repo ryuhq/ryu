@@ -17,13 +17,13 @@ import type { FileIndexWire } from "./spaces-wire-types.ts";
 // everything public here so its import path stays stable.
 
 /**
- * What `POST /api/spaces/:id/files` answers with — the stored document, plus what
+ * What `POST /api/spaces/:id/files` answers with, the stored document, plus what
  * happened when Core tried to read its **contents**.
  *
  * {@link index} is the part callers must not skip. A 200 means the bytes are
  * stored; it does NOT mean the file is searchable. Core runs extraction on the
  * same call and reports the outcome here, and `skipped` / `failed` are three
- * different things for the user to do — see {@link SpaceFileIndex} and the table
+ * different things for the user to do, see {@link SpaceFileIndex} and the table
  * on {@link SpaceFileIndexState}. A surface that renders "Uploaded ✓" off the
  * status code alone tells a user their unreadable PDF is searchable.
  */
@@ -59,8 +59,8 @@ function readAsBase64(blob: Blob, label = "file"): Promise<string> {
  *
  * ## Why `XMLHttpRequest` and not the shared {@link request}
  *
- * `fetch` reports no upload progress — there is no `onprogress` for a request
- * body — so a percentage rendered next to a `fetch` upload can only be a timer
+ * `fetch` reports no upload progress, there is no `onprogress` for a request
+ * body, so a percentage rendered next to a `fetch` upload can only be a timer
  * pretending. This is 32 MiB of base64 over a possibly-remote node, which is
  * exactly the case where the number has to be real. Auth headers still come from
  * {@link requestHeaders}, so this path cannot drift from every other call.
@@ -134,7 +134,7 @@ export async function uploadSpaceFile(
 						detail = String(said);
 					}
 				} catch {
-					// Non-JSON body — keep the status line.
+					// Non-JSON body: keep the status line.
 				}
 				reject(new Error(detail));
 				return;

@@ -2,7 +2,7 @@
 //
 // The active chat agent's subscription usage snapshot (5h + weekly rate-limit
 // windows). Backs the chat "usage bar". Polled on a 5-minute cadence
-// (stale-while-revalidate, like CodexBar / openusage) — never per chat turn —
+// (stale-while-revalidate, like CodexBar / openusage), never per chat turn,
 // and only enabled for agents that could plausibly have a subscription window,
 // so unsupported agents cost nothing.
 //

@@ -68,8 +68,9 @@ async function boot(page: Page, scenario: string) {
 	).toBeVisible();
 }
 // The workbench opens the breakdown as a closable tab titled after the
-// conversation ("Context: <title>"); its close button names that tab.
-const CONTEXT_TAB_TITLE = /^Context: /u;
+// conversation ("Context: <title>"); its close button names that tab. With one
+// chat's Context open, the tab itself shows just "Context".
+const CONTEXT_TAB_TITLE = /^Context$/u;
 function contextTab(page: Page) {
 	return page.getByRole("tab", { name: CONTEXT_TAB_TITLE });
 }

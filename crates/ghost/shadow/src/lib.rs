@@ -21,7 +21,7 @@ pub use retention::HistoryPruneReport;
 use storage::LogWriter;
 use timeline::TimelineIndex;
 
-// Global state — initialized once via init_storage().
+// Global state: initialized once via init_storage().
 // Lock ordering: always acquire STORAGE before TIMELINE before SEARCH to prevent deadlocks.
 static STORAGE: OnceLock<Mutex<LogWriter>> = OnceLock::new();
 static TIMELINE: OnceLock<Mutex<TimelineIndex>> = OnceLock::new();

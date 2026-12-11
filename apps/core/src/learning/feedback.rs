@@ -43,7 +43,7 @@ pub struct FeedbackOutcome {
 ///
 /// - **Reward sink** (gated on [`ryu_learning::resolve_enabled`], default OFF):
 ///   upsert the turn into the experience buffer, then `set_reward` to `1.0` (👍) or
-///   `0.0` (👎). A human label is authoritative — `set_reward` overwrites any prior
+///   `0.0` (👎). A human label is authoritative, `set_reward` overwrites any prior
 ///   PRM score, and a 👎 at `0.0` is dropped from the reward-filtered training set.
 /// - **Memory sink** (gated on [`ryu_learning::resolve_feedback_memory_enabled`],
 ///   default ON): a 👍 records the exchange as a recallable good example; a 👎

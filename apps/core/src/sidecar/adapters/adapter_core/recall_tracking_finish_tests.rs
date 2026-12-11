@@ -1,6 +1,6 @@
 //! Recall marks are paid at the turn's finish, not at dispatch: a turn that
 //! fails leaves every recalled fact's `recall_count` untouched, and a turn that
-//! completes bumps it. Covered on both finishes — the shared reply persister
+//! completes bumps it. Covered on both finishes, the shared reply persister
 //! (OpenAI-compatible, local-engine, SDK-app and A2A planes) and the ACP
 //! completion task.
 

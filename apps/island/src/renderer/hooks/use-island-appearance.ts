@@ -3,7 +3,7 @@
 // Desktop Settings writes the value to Core; main answers with the Background it
 // actually built the live window in. A change to the *window mode* recreates +
 // reloads the window (see `main/index.ts`), so a one-shot read on mount always
-// reflects the current mode — no live subscription is needed here.
+// reflects the current mode, no live subscription is needed here.
 
 import { useEffect, useState } from "react";
 import {

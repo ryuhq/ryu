@@ -171,7 +171,6 @@ function TabsLayoutMenuContent({
 										aria-hidden
 										className="size-3.5"
 										icon={DragDropVerticalIcon}
-										strokeWidth={2}
 									/>
 								</button>
 								<span className="min-w-0 flex-1 truncate">{item.label}</span>
@@ -181,7 +180,6 @@ function TabsLayoutMenuContent({
 										className="size-3.5 shrink-0"
 										data-tabs-menu-hidden-indicator="true"
 										icon={ViewOffSlashIcon}
-										strokeWidth={2}
 									/>
 								)}
 								{isActive && <span className="sr-only">Active</span>}
@@ -199,7 +197,6 @@ function TabsLayoutMenuContent({
 											aria-hidden
 											className="size-3.5"
 											icon={MoreHorizontalIcon}
-											strokeWidth={2}
 										/>
 									</DropdownMenuTrigger>
 									<DropdownMenuContent align="end" className="w-36 p-1">
@@ -214,7 +211,6 @@ function TabsLayoutMenuContent({
 												aria-hidden
 												className="size-3.5"
 												icon={isHidden ? ViewIcon : ViewOffSlashIcon}
-												strokeWidth={2}
 											/>
 											{isHidden
 												? tl("Show {label}", { label: item.label })
@@ -242,7 +238,6 @@ function TabsLayoutMenuContent({
 						aria-hidden
 						className="size-3.5"
 						icon={FilterResetIcon}
-						strokeWidth={2}
 					/>
 					Reset tabs
 				</Button>

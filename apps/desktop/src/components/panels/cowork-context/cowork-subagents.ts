@@ -15,7 +15,7 @@ import {
 
 // A run spawns a subagent via the `Task`/`Agent` tool (Claude Code / ACP). Each
 // spawn is a tool part in the stream, and the tools the subagent itself ran are
-// nested tool parts whose `toolCallId` is prefixed `<parentTaskId>:` — the same
+// nested tool parts whose `toolCallId` is prefixed `<parentTaskId>:`, the same
 // scheme the message list uses to fold nested rows under a subagent (see
 // packages/blocks/.../message-list.tsx). We reconstruct each subagent's chat
 // (prompt → its tool steps → its result) from those parts so it can be reopened
@@ -39,15 +39,15 @@ export interface SubagentSummary {
 	/**
 	 * The spawn ended in `output-error`. Distinct from a merely empty result: an
 	 * errored Task usually carries no extractable output text either, so without
-	 * this a failure and a clean silent finish are indistinguishable downstream —
+	 * this a failure and a clean silent finish are indistinguishable downstream,
 	 * and the panel would tell the user a failed task "finished".
 	 */
 	errored: boolean;
-	/** The Task/Agent tool call id — stable key + the transcript's identity. */
+	/** The Task/Agent tool call id, stable key + the transcript's identity. */
 	id: string;
 	/**
 	 * The subagent kind (`subagent_type`), e.g. "code-reviewer". EMPTY when the
-	 * spawn declared no type — which is every Claude-Code/Codex `Task` that omits
+	 * spawn declared no type, which is every Claude-Code/Codex `Task` that omits
 	 * it, and every `tool-Agent` spawn. Display-only, and every consumer must
 	 * guard it: it used to default to the literal "Agent", which under a section
 	 * already titled "Subagents" printed "Atlas Agent" and said nothing.

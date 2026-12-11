@@ -75,7 +75,7 @@ export function detailHandleClassFor(
 	scrolls: boolean
 ): string | null {
 	if (isTextPill) {
-		// Text pill: the whole surface drags + taps-to-collapse (just a label) —
+		// Text pill: the whole surface drags + taps-to-collapse (just a label),
 		// unless the label grew past the cap and now scrolls, in which case a full
 		// cover would eat the wheel. Fall back to the expanded panel's top strip so
 		// the body stays scrollable (and the strip still drags + taps).
@@ -95,7 +95,7 @@ export function detailHandleClassFor(
 
 /**
  * Inner-content layout class for the detail island, by surface. The pill surfaces
- * scroll only once their content outgrows `DETAIL_MAX_H` — while the shape is still
+ * scroll only once their content outgrows `DETAIL_MAX_H`, while the shape is still
  * growing to fit, the container is mid-spring at the *old* height with the content
  * already at full size, so a standing `overflow-y-auto` would flash a scrollbar on
  * every grow and shrink. Centering an overflowing scroll container also clips both

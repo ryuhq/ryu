@@ -3,7 +3,7 @@
 // `HotkeysProvider` runs ONE window keydown listener for the whole surface and
 // dispatches to the handler registered for the matching action id. Components
 // bind behaviour with `useHotkey("command-palette.toggle", fn)` and never touch
-// key strings — the chord is resolved from the registry + the user's overrides,
+// key strings, the chord is resolved from the registry + the user's overrides,
 // so a rebind in settings retargets every consumer live. `useHotkeysAdmin`
 // powers the settings table (rebind / clear / reset / reset-all + conflicts).
 

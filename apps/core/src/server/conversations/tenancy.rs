@@ -5,7 +5,7 @@
 
 use super::*;
 
-/// The SQL twin of `resource_access` (`server/mod.rs`) — the ONE place a tenancy
+/// The SQL twin of `resource_access` (`server/mod.rs`), the ONE place a tenancy
 /// read-filter is expressed for list/search queries, so the row gate and the list
 /// gate can never drift apart.
 ///
@@ -20,7 +20,7 @@ use super::*;
 ///     matching `can_access`.
 ///   - node ORG-BOUND: a row is visible iff the caller OWNS it, or it is explicitly
 ///     shared with the caller's org/team membership. An untenanted (NULL-owner) row
-///     is therefore INVISIBLE on a bound node — matching the ACL's fail-closed
+///     is therefore INVISIBLE on a bound node, matching the ACL's fail-closed
 ///     reading of an unattributable legacy row.
 ///   - node ORG-BOUND + anonymous caller (`:uid IS NULL`): nothing matches → empty.
 pub(super) const TENANCY_VISIBLE_PREDICATE: &str = "(
@@ -116,14 +116,14 @@ impl<'a> TenancyFilter<'a> {
     }
 }
 
-/// The tenancy a conversation row is CREATED with — the explicit, mandatory
+/// The tenancy a conversation row is CREATED with, the explicit, mandatory
 /// principal every row-creating store call must supply.
 ///
 /// Deliberately **not** an `Option<&str>` pair: an optional argument reads as "may
 /// be omitted", and omitting it is precisely the bug this type exists to make
 /// uncompilable. Stamping tenancy at a handful of handlers is what let rows born
 /// on other paths (the MCP `create_thread`/`fork_thread` tools, sync replay, the
-/// healing simulator) stay NULL-tenanted — and on an org-bound node a NULL-tenanted
+/// healing simulator) stay NULL-tenanted, and on an org-bound node a NULL-tenanted
 /// row is DENIED to everyone, locking an owner out of their own chat. With this
 /// type a future creation path must make a DELIBERATE choice; "silently forgot" no
 /// longer compiles.
@@ -144,7 +144,7 @@ pub enum Tenancy {
     /// No principal. This is what an UNBOUND personal node passes: there is exactly
     /// one principal and `RYU_TOKEN` is the boundary, so rows stay NULL-tenanted
     /// exactly as they did before the ACL existed (no offline lockout). It is also
-    /// what a path writing into an ALREADY-EXISTING row passes — the choke point's
+    /// what a path writing into an ALREADY-EXISTING row passes, the choke point's
     /// COALESCE preserves whatever owner is already stamped.
     Unattributed,
 }
@@ -187,7 +187,7 @@ impl Tenancy {
     /// above and never affect this collapse: a `Tenancy` is exactly the key's
     /// `(owner_user_id, org_id)` pair, so this is byte-identical to
     /// [`Self::owned_by`] fed the same pair. This is the "constructors accept-or-
-    /// derive a ResourceKey internally" seam — the choke point still calls
+    /// derive a ResourceKey internally" seam, the choke point still calls
     /// [`Self::parts`], unchanged.
     ///
     /// Reserved adoption seam: exercised by the behavior-preserving regression test

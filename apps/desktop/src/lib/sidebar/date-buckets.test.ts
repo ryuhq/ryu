@@ -5,6 +5,8 @@ import {
 	DATE_BUCKET_LABELS,
 	DAY_MS,
 	dateBucketKey,
+	isMonthBucketKey,
+	localMonthOf,
 	rowStamp,
 	stampEpoch,
 	UNDATED_BUCKET_KEY,
@@ -65,12 +67,57 @@ describe("bucketByDate", () => {
 			stampOf,
 			START
 		);
-		expect(buckets.map((b) => b.key)).toEqual(["today", "last-week", "older"]);
-		expect(buckets.map((b) => b.label)).toEqual([
-			"Today",
-			"Last week",
-			"Older",
+		expect(buckets.map((b) => b.key)).toEqual([
+			"today",
+			"last-week",
+			`month:${localMonthOf(START)(START - 400 * DAY_MS).id}`,
 		]);
+		expect(buckets.map((b) => b.label).slice(0, 2)).toEqual([
+			"Today",
+			"Previous 7 days",
+		]);
+	});
+
+	it("splits everything past 30 days into calendar months, newest first", () => {
+		const monthOf = (ts: number) => {
+			const d = new Date(ts);
+			const id = `${d.getUTCFullYear()}-${d.getUTCMonth() + 1}`;
+			return { id, label: `M${id}` };
+		};
+		const day = (iso: string) => Date.parse(iso);
+		const today = day("2026-11-30T00:00:00Z");
+		const buckets = bucketByDate(
+			[
+				item("oct-a", day("2026-10-20T10:00:00Z")),
+				item("aug", day("2026-08-02T10:00:00Z")),
+				item("oct-b", day("2026-10-25T10:00:00Z")),
+				item("old", day("2024-03-01T10:00:00Z")),
+				item("prev30", day("2026-11-15T10:00:00Z")),
+			],
+			stampOf,
+			today,
+			undefined,
+			monthOf
+		);
+		expect(buckets.map((b) => b.label)).toEqual([
+			"Previous 30 days",
+			"M2026-10",
+			"M2026-8",
+			"M2024-3",
+		]);
+		expect(buckets[1]?.key).toBe("month:2026-10");
+		expect(buckets[1]?.items.map((i) => i.id)).toEqual(["oct-b", "oct-a"]);
+	});
+
+	it("labels a month in the current year without the year", () => {
+		const start = new Date(2026, 10, 30).getTime();
+		const monthOf = localMonthOf(start);
+		const october = monthOf(new Date(2026, 9, 5).getTime());
+		const lastYear = monthOf(new Date(2025, 9, 5).getTime());
+		expect(october.id).toBe("2026-10");
+		expect(lastYear.id).toBe("2025-10");
+		expect(october.label).not.toContain("2026");
+		expect(lastYear.label).toContain("2025");
 	});
 
 	it("sorts each bucket most-recent-first", () => {
@@ -128,7 +175,11 @@ describe("bucketByDate", () => {
 		);
 		expect(buckets).toHaveLength(7);
 		for (const bucket of buckets) {
-			expect(DATE_BUCKET_LABELS[bucket.key]).toBe(bucket.label);
+			if (isMonthBucketKey(bucket.key)) {
+				expect(bucket.label.length).toBeGreaterThan(0);
+			} else {
+				expect(DATE_BUCKET_LABELS[bucket.key]).toBe(bucket.label);
+			}
 		}
 	});
 });

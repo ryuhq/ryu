@@ -182,7 +182,7 @@ function ChatGroupedRows({
 	};
 
 	return (
-		<div className="ms-2 space-y-0.5">
+		<div className="space-y-0.5">
 			{nested.orderedKeys.map((key) => {
 				const group = groupByKey.get(key);
 				if (!group) {
@@ -301,17 +301,24 @@ export function SidebarChatList({
 	groupBy = "default",
 	handlers,
 	scope,
+	sessionsFor,
 }: {
 	conversations: Conversation[];
 	/** The section's Group by choice; `default` follows "Group lists by date". */
 	groupBy?: ChatGroupBy;
 	handlers: ChatRowHandlers;
 	scope: string;
+	/** Console: the sessions to expand beneath each main thread. */
+	sessionsFor?: (conversationId: string) => Conversation[];
 }) {
 	const [groupByDateSetting] = useChatDateGrouping();
 	const storage = dateBucketStorageKeys(`chats:${scope}`);
 	const renderRows = (list: Conversation[]) => (
-		<ChatRowList conversations={list} handlers={handlers} />
+		<ChatRowList
+			conversations={list}
+			handlers={handlers}
+			sessionsFor={sessionsFor}
+		/>
 	);
 	if (isExplicitChatGrouping(groupBy) && groupBy !== "date") {
 		return (
@@ -332,7 +339,7 @@ export function SidebarChatList({
 	}
 	return (
 		<DateGroupedRows
-			className="ms-2 space-y-0.5"
+			className="space-y-2"
 			collapsedKey={storage.collapsedKey}
 			items={conversations}
 			// REMOUNT on a scope change. `useNestedSections` loads both storage keys in

@@ -47,7 +47,7 @@ export const QUICK_REACTIONS = ["👍", "❤️", "😂", "🎉", "😮", "😢"
 export interface MessageReactionsProps {
 	align?: "start" | "end";
 	buckets: readonly MessageReactionBucket[];
-	/** Hidden entirely when false — see `isServerAssignedMessageId`. */
+	/** Hidden entirely when false. See `isServerAssignedMessageId`. */
 	canReact?: boolean;
 	className?: string;
 	onToggle: (emoji: string) => void;

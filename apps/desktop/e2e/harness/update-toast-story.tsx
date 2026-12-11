@@ -1,11 +1,11 @@
-// Standalone browser story for the "update available" TOAST — the real sileo
+// Standalone browser story for the "update available" TOAST, the real sileo
 // `Toaster` from `@ryu/ui`, fired with the real `updateToastBody(...)` over a
 // real GitHub release body.
 //
 // Static markup is not enough to judge this one. The wrapper in
 // `packages/ui/src/components/sileo.tsx` drives an `autopilot` expand/collapse
 // cycle and a `duration`-clamped lifetime, and a toast is sized for one line of
-// description — so whether a multi-line release-notes body actually stays
+// description, so whether a multi-line release-notes body actually stays
 // EXPANDED and wraps is a browser question, not a React question. That is the
 // whole point of the change (before it, the toast showed raw markdown source),
 // so it gets a real Chromium check.
@@ -19,7 +19,7 @@ import { sileo } from "sileo";
 import { updateToastBody } from "../../src/components/updater/ReleaseNotes.tsx";
 import "../../src/index.css";
 
-// Verbatim from `GET /repos/amajorai/ryu/releases/latest` — install section,
+// Verbatim from `GET /repos/amajorai/ryu/releases/latest`, install section,
 // pipe table, fenced blocks and all. Shortening it would remove exactly the
 // content this story exists to prove gets dropped.
 const RELEASE_BODY = `Built from commit \`386b482\`.

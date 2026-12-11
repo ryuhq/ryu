@@ -3,7 +3,7 @@
  * Export one loop as an animated GIF.
  *
  * The MP4 is the file X and Instagram want; the GIF is the one that goes
- * everywhere else — Slack, Discord, GitHub READMEs, iMessage, email — and
+ * everywhere else (Slack, Discord, GitHub READMEs, iMessage, email) and
  * autoplays in all of them without a click. So it trades fidelity for reach:
  * smaller frame, fewer frames, 256 colours.
  *

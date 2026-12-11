@@ -36,7 +36,7 @@ type ChipState = "idle" | "sending" | "done" | "error";
 /**
  * Renders a single trust-gated proactive suggestion chip.
  *
- * Returns null when `suggestion` is null — no placeholder is rendered (AC3).
+ * Returns null when `suggestion` is null, no placeholder is rendered (AC3).
  */
 export function SuggestionChip({
 	suggestion,
@@ -81,7 +81,7 @@ export function SuggestionChip({
 				<span className="font-medium text-sm leading-snug">
 					{suggestion.title}
 				</span>
-				<span className="shrink-0 rounded bg-info/15 px-1.5 py-0.5 font-mono text-status-info text-xs dark:text-status-info">
+				<span className="shrink-0 rounded-md bg-info/15 px-1.5 py-0.5 text-status-info text-xs dark:text-status-info">
 					suggestion
 				</span>
 			</div>
@@ -127,7 +127,7 @@ export function SuggestionChip({
 				</button>
 			</div>
 
-			{/* Error notice — shown only when Shadow was unreachable at feedback time */}
+			{/* Error notice: shown only when Shadow was unreachable at feedback time */}
 			{chipState === "error" && (
 				<p className="text-muted-foreground text-xs" role="alert">
 					Feedback could not be delivered (Shadow offline). Intent recorded

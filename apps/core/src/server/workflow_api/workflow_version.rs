@@ -55,7 +55,7 @@ pub(in crate::server) async fn delete_workflow(
     }
 }
 
-/// `GET /workflows/:id/versions` — list a workflow's saved versions (newest
+/// `GET /workflows/:id/versions`: list a workflow's saved versions (newest
 /// first, metadata only).
 #[utoipa::path(
     get,
@@ -108,7 +108,7 @@ pub(crate) fn isolated_plugin_hook_test_state(directory: &std::path::Path) -> Se
     workflow_version_revision_tests::handler_state(directory)
 }
 
-/// `POST /workflows/:id/versions` — checkpoint the workflow's current definition
+/// `POST /workflows/:id/versions`: checkpoint the workflow's current definition
 /// in the local Git history. An explicit label is retained as a named checkpoint
 /// even when the definition is unchanged.
 #[utoipa::path(
@@ -182,7 +182,7 @@ pub(in crate::server) async fn create_workflow_version(
     }
 }
 
-/// `GET /workflows/:id/versions/:version_id` — fetch one version in full
+/// `GET /workflows/:id/versions/:version_id`: fetch one version in full
 /// (including its captured definition).
 #[utoipa::path(
     get,
@@ -228,7 +228,7 @@ pub(in crate::server) async fn get_workflow_version(
     }
 }
 
-/// `POST /workflows/:id/versions/:version_id/restore` — restore a version as the
+/// `POST /workflows/:id/versions/:version_id/restore`: restore a version as the
 /// workflow's current definition. The current definition is checkpointed first as
 /// a named undo point so a restore is itself undoable.
 #[utoipa::path(
@@ -264,7 +264,7 @@ pub(in crate::server) async fn restore_workflow_version(
             Json(json!({ "error": "insufficient permissions: workflow.edit" })),
         );
     }
-    // Load the target version first — fail fast if it is gone.
+    // Load the target version first, fail fast if it is gone.
     let version = match crate::workflow::store::load_workflow_version(&id, &version_id) {
         Ok(Some(v)) => v,
         Ok(None) => {

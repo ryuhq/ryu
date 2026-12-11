@@ -2,8 +2,8 @@
 // End-to-end test of the seam that RETIRES a bespoke surface: with the contributions
 // feed stubbed, a built-in screen (here /calendar) renders the plugin's declarative
 // view instead of its hand-written body, and falls back to that body when no app
-// claims it. This is the whole point of the `views` contribution — the shell stops
-// re-implementing an app's UI — so it is pinned at the surface level, through the
+// claims it. This is the whole point of the `views` contribution, the shell stops
+// re-implementing an app's UI, so it is pinned at the surface level, through the
 // real provider stack and the real router, not just at the helper level.
 
 import { afterEach, expect, test } from "bun:test";
@@ -198,8 +198,8 @@ test("a claim whose spec cannot draw leaves the built-in Calendar body up", asyn
 	isolateHome();
 	// `spec` is opaque to Core, so a manifest can declare a known kind without the
 	// collection it is made of. Handing the screen over anyway would replace a
-	// working agenda with an "unsupported view" line — the regression the claim
-	// gate exists to prevent — and, before the renderer validated, would take the
+	// working agenda with an "unsupported view" line, the regression the claim
+	// gate exists to prevent, and, before the renderer validated, would take the
 	// whole terminal down through the root error boundary.
 	stubCore({
 		views: [

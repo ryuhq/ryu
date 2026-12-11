@@ -2,7 +2,7 @@ import { z } from "zod";
 // apps/desktop/src/lib/api/agent-threads.ts
 //
 // Client for importing an agent's *own* on-disk thread history (Claude Code /
-// Codex) into a Ryu conversation — the "import agent thread" feature (parity
+// Codex) into a Ryu conversation, the "import agent thread" feature (parity
 // with how Zed imports and VS Code auto-surfaces past agent threads). List the
 // threads Core found in the agent's native history store, then import one into a
 // fresh Ryu conversation the desktop can open like any other.
@@ -101,7 +101,7 @@ export async function listAgentThreads(
 }
 
 export interface ImportedThreadResult {
-	/** True when this thread was already imported before — the id points at the
+	/** True when this thread was already imported before, the id points at the
 	 * existing conversation, updated with any new native messages, rather than a
 	 * freshly created one. */
 	alreadyImported: boolean;

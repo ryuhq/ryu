@@ -18,7 +18,7 @@ use crate::sidecar::extract_guard::{append_confined, check_entry_component};
 /// Returns the list of written file names.
 ///
 /// Unlike [`extract_from_zip`] (which pulls a single binary), this is for
-/// multi-file release archives — e.g. whisper.cpp's Windows build, where the
+/// multi-file release archives, e.g. whisper.cpp's Windows build, where the
 /// server binary links against sibling DLLs that must land next to it.
 ///
 /// In-memory form of [`extract_all_to_dir_from`].
@@ -127,7 +127,7 @@ fn write_flattened(dest_dir: &Path, file_name: &str, bytes: &[u8]) -> anyhow::Re
 /// bytes yields a 0-byte regular file that shadows the real versioned lib, so
 /// the binary fails at launch with a dyld "Library not loaded: @rpath/..."
 /// error. Recreate the link instead of writing empty bytes; a dangling link is
-/// fine here — the target lib may extract later in the same archive.
+/// fine here, the target lib may extract later in the same archive.
 fn write_symlink_flattened(
     dest_dir: &Path,
     link_name: &str,

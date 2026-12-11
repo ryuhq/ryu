@@ -1,5 +1,5 @@
 //! A bot export archive (`crate::import::bot_archive`), the zip a migrator
-//! prompt builds inside Grok Bot: upload and stage it, discard it, and import
+//! prompt builds inside Grok Bot or OpenBot: upload and stage it, discard it, and import
 //! the "files and chats" item of one of its bots. Agents, memory and skills
 //! of a staged archive go through the same item handlers as any scanned
 //! folder.
@@ -180,6 +180,9 @@ pub(in crate::server) async fn import_bot_archive_item_into(
     let read = tokio::task::spawn_blocking(move || {
         let bot = bot_archive::staged_bot(&read_root, &key)
             .ok_or_else(|| anyhow::anyhow!("the archive holds no bot {key:?}"))?;
+        // The product the manifest names: its label and its chat origin.
+        let source = bot_archive::staged_source(&read_root)
+            .ok_or_else(|| anyhow::anyhow!("the folder is not a staged archive"))?;
         let base = projects_base
             .ok_or_else(|| anyhow::anyhow!("could not resolve the Documents directory"))?;
         let project = chat_exports::ExportProject {
@@ -188,23 +191,19 @@ pub(in crate::server) async fn import_bot_archive_item_into(
             description: bot.description.clone(),
             ..chat_exports::ExportProject::default()
         };
-        let folder = chat_exports::ensure_project_folder_for(
-            &base,
-            bot_archive::SOURCE_ID,
-            bot_archive::SOURCE_LABEL,
-            &project,
-        )?;
+        let folder =
+            chat_exports::ensure_project_folder_for(&base, source.id(), source.label(), &project)?;
         let copied = bot_archive::copy_bot_files(&read_root, &key, &folder.path)?;
         let conversations = bot_archive::read_bot_conversations(&read_root, &key);
-        Ok::<_, anyhow::Error>((bot, folder, copied, conversations))
+        Ok::<_, anyhow::Error>((bot, source, folder, copied, conversations))
     })
     .await;
-    let (bot, folder, copied, conversations) = match read {
+    let (bot, source, folder, copied, conversations) = match read {
         Ok(Ok(read)) => read,
         Ok(Err(e)) => return ImportOutcome::failed(kind::CONVERSATIONS, id, id, &e.to_string()),
         Err(e) => return ImportOutcome::failed(kind::CONVERSATIONS, id, id, &e.to_string()),
     };
-    let label = bot_archive::SOURCE_LABEL;
+    let label = source.label();
     let title = super::import_export_text::export_title(label, Some(bot.name.as_str()));
     let folder_path = folder.path.to_string_lossy().to_string();
     let mut kept = folder.kept;
@@ -217,7 +216,7 @@ pub(in crate::server) async fn import_bot_archive_item_into(
     for conversation in conversations {
         match import_export_conversation(
             state,
-            bot_archive::ORIGIN,
+            source.origin(),
             &tenancy,
             caller,
             &conversation,

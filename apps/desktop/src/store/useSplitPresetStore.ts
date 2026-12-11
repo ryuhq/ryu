@@ -1,7 +1,7 @@
 // apps/desktop/src/store/useSplitPresetStore.ts
 //
 // The user's saved pane layouts. Named, id-free SHAPES (see
-// `lib/splitPresets.ts`) — never a live split, whose leaves are session-scoped
+// `lib/splitPresets.ts`), never a live split, whose leaves are session-scoped
 // tab ids.
 //
 // Persisted to localStorage under `ryu_split_presets`, the same hand-rolled

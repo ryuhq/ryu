@@ -155,7 +155,7 @@ fn parse_directive_handles_each_variant() {
             reason: "no".into()
         }
     );
-    // `transform` carries an arbitrary JSON result, not text — a tool result is
+    // `transform` carries an arbitrary JSON result, not text, a tool result is
     // a structured value, so redaction must be able to return an object.
     assert_eq!(
         parse_directive(Some(
@@ -198,7 +198,7 @@ fn parse_directive_handles_each_variant() {
         parse_directive(Some(&json!("nonsense"))),
         HookDirective::None
     );
-    // A `transform` with no `output` is malformed — it must NOT silently become
+    // A `transform` with no `output` is malformed, it must NOT silently become
     // a rewrite to null, which would erase the real tool result.
     assert_eq!(
         parse_directive(Some(&json!({ "kind": "transform" }))),

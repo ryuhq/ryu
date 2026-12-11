@@ -36,7 +36,7 @@ import {
 import { sandboxNotDetected } from "./EnginesCatalogSection-sandbox-copy.ts";
 
 /**
- * The inline lifecycle control on an engine card — the SAME {@link StoreItemAction}
+ * The inline lifecycle control on an engine card, the SAME {@link StoreItemAction}
  * Apps, Plugins, Skills, MCP and Agents cards use, so an engine installs from the
  * list without first opening its preview.
  *
@@ -45,11 +45,11 @@ import { sandboxNotDetected } from "./EnginesCatalogSection-sandbox-copy.ts";
  *
  * Rows with nothing to offer render a status Badge instead of an empty 3-dot menu:
  * an engine this node can't run, and one whose only action would be a toggle it is
- * already in (the resident text engine, the default sandbox — neither can be
+ * already in (the resident text engine, the default sandbox, neither can be
  * switched off, only swapped away from by picking another row).
  */
 /**
- * The right-click rows for an engine card — the same branches
+ * The right-click rows for an engine card, the same branches
  * {@link EngineCardAction} takes, restated for the context-menu primitive.
  *
  * `undefined` (no menu at all) for the two rows that genuinely have no verb: an
@@ -165,8 +165,8 @@ export function EngineCardAction({
 	}
 
 	if (!item.installed) {
-		// A sandbox backend has no install lifecycle in Ryu — its CLI is detected on
-		// the node or it isn't — so it gets a status, not an Install button that
+		// A sandbox backend has no install lifecycle in Ryu, its CLI is detected on
+		// the node or it isn't, so it gets a status, not an Install button that
 		// could not do anything.
 		if (item.installState === null) {
 			// Not a bare chip: this row can never gain an Install button (Ryu is
@@ -349,7 +349,7 @@ export function EngineList({
 									})}
 									description={item.description}
 									// An engine that cannot run on this platform is dimmed, never
-									// hidden — the platform answer is exactly what the user came to
+									// hidden, the platform answer is exactly what the user came to
 									// find. Its status glyph carries the reason.
 									dimmed={!item.available}
 									key={item.id}

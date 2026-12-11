@@ -3,7 +3,7 @@
 // shapes exactly (the Rust structs use no rename). This mirrors the desktop
 // `apps/desktop/src/lib/api/quests.ts` client, minus the SSE event stream (the
 // plugin-host bridge services CRUD only), so any surface on `@ryuhq/core-client`
-// — native included — can drive the `@ryu/quests` companion host-direct.
+// (native included) can drive the `@ryu/quests` companion host-direct.
 
 import { z } from "zod";
 import { appResponseValueSchema } from "./app-request-json.ts";
@@ -28,7 +28,7 @@ export const QUEST_ROUTE_NAMES = [
 export type QuestStatus = "open" | "done" | "dismissed";
 export type CompletionSource = "manual" | "detected";
 /** What a board item IS. Only `task` is judged on the detection schedule; the
- *  rest are captures — things kept while working. */
+ *  rest are captures, things kept while working. */
 export type QuestKind = "task" | "note" | "link" | "prompt" | "snippet";
 
 export interface Suggestion {
@@ -65,7 +65,7 @@ export interface Quest {
 	used_at?: string | null;
 }
 
-/** The capture payload. Only `body` is required — the kind and the title are
+/** The capture payload. Only `body` is required; the kind and the title are
  *  inferred server-side from the body when absent. */
 export interface CaptureInput {
 	body: string;

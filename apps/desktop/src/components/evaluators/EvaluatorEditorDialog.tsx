@@ -1,8 +1,8 @@
 // Create-from-scratch evaluator editor, launched from both the gateway policy
 // surface and the agent evals surface. Two modes:
-//   • "judge" — LLM-as-a-Judge: name + rubric + category + target + threshold +
+//   • "judge": LLM-as-a-Judge: name + rubric + category + target + threshold +
 //     judge model. Persists as an `llm_judge` evaluator.
-//   • "code"  — Code evaluator: name + language (JS/Python) + source. Persists as
+//   • "code": Code evaluator: name + language (JS/Python) + source. Persists as
 //     a `code` evaluator; the (input, output, expected, vars) -> {score, pass}
 //     contract is documented inline.
 //
@@ -312,7 +312,7 @@ export function EvaluatorEditorDialog({
 					) : null}
 
 					{inlineCapable ? (
-						<div className="flex items-start justify-between gap-3 rounded-lg border bg-muted/20 p-3">
+						<div className="flex items-start justify-between gap-3 rounded-lg bg-muted/50 p-3">
 							<div className="flex min-w-0 flex-col gap-0.5">
 								<Label htmlFor="ev-inline">Available as inline guardrail</Label>
 								<p className="text-muted-foreground text-xs">
@@ -347,7 +347,6 @@ export function EvaluatorEditorDialog({
 									onChange={(e) => setRubric(e.target.value)}
 									placeholder="Describe what a good response looks like. The judge scores each case against this."
 									value={rubric}
-									variant="code-caption"
 								/>
 							</div>
 						</>

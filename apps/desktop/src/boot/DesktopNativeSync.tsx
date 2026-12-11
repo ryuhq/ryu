@@ -57,7 +57,7 @@ function WindowTitleManager() {
 				await currentWindow.setTitle(latestTitle.current);
 			}
 		}).catch(() => {
-			// Setting the window title is cosmetic — never worth surfacing.
+			// Setting the window title is cosmetic, never worth surfacing.
 		});
 	}, [title]);
 

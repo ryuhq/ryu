@@ -18,7 +18,7 @@ describe("ComposerSettingsMenu tone", () => {
 		const previous = renderToStaticMarkup(
 			createElement(ComposerSettingsMenu, {
 				sections,
-				className: "text-foreground hover:bg-muted",
+				className: "text-foreground",
 			})
 		);
 		const semantic = renderToStaticMarkup(

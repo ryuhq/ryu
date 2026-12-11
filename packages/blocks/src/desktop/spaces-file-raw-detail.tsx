@@ -4,7 +4,7 @@
 //
 // It is untranslated by design (the translated sentence sits above it), so the
 // DOM localizer is told to leave it alone, and it is isolated left-to-right in a
-// `<bdi>` so a path or "libreoffice is not installed — …" does not reorder
+// `<bdi>` so a path or "libreoffice is not installed, …" does not reorder
 // inside an Arabic row. The outer span keeps the row's own direction, so the
 // line still aligns with the title above it.
 

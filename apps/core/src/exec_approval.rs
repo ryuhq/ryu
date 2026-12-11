@@ -2,11 +2,11 @@
 //!
 //! Every ACP agent's tool calls are pre-scanned through the gateway
 //! command-approval scanner at the `request_permission` seam
-//! (`sidecar::adapters::acp::acp_exec_scan_verdict` → `check_exec_scan`) — this
+//! (`sidecar::adapters::acp::acp_exec_scan_verdict` → `check_exec_scan`), this
 //! covers Claude Code's / Codex's own native `Bash`/`Write`/`Edit` tools, not
 //! just Ryu-injected tools. That scan is **armed by default** (an unset
 //! `RYU_EXEC_APPROVAL_MODE` scans); only an explicit `off` disarms it (see
-//! `sidecar::gateway::exec_approval_enabled`) — the default-on posture is what
+//! `sidecar::gateway::exec_approval_enabled`), the default-on posture is what
 //! keeps headless (non-interactive) runs from auto-approving unscanned commands.
 //!
 //! This module lets the desktop set the gate's mode via a preference instead of
@@ -29,18 +29,18 @@ static PREF_OWNS_ENV: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicB
 
 /// Preferences key the desktop writes to enable/disable the command-approval
 /// gate. Value is the mode string forwarded to the gateway scan (`off` disarms;
-/// any other value — e.g. `enforce` — keeps the fail-closed scan armed, which
+/// any other value (e.g. `enforce`) keeps the fail-closed scan armed, which
 /// is also the unset default).
 pub const EXEC_APPROVAL_MODE_PREF_KEY: &str = "exec-approval-mode";
 
 /// Seed `RYU_EXEC_APPROVAL_MODE` from a persisted preference value. Call ONCE at
 /// startup (single-threaded, before request threads spawn) so there is no
 /// data race with the readers in `sidecar::gateway`. An explicit env var already
-/// present is respected — a hand-exported override wins over the pref, so ops can
+/// present is respected, a hand-exported override wins over the pref, so ops can
 /// force the gate on regardless of the stored preference.
 ///
 /// The gate is armed by default (unset env scans), so a pref of `off` must be
-/// seeded EXPLICITLY into the env — leaving it unset would silently re-arm a
+/// seeded EXPLICITLY into the env, leaving it unset would silently re-arm a
 /// gate the user turned off. An empty pref leaves the env unset (default: armed).
 pub fn seed_from_pref(value: &str) {
     // A real env override takes precedence and is never clobbered.
@@ -104,7 +104,7 @@ mod tests {
     fn seed_writes_off_explicitly_and_leaves_empty_unset() {
         let _g = crate::sidecar::gateway::GATEWAY_ENV_TEST_LOCK.lock();
         std::env::remove_var(ENV_EXEC_APPROVAL_MODE);
-        // An empty pref leaves the env unset — the armed default rules.
+        // An empty pref leaves the env unset, the armed default rules.
         seed_from_pref("   ");
         assert!(std::env::var(ENV_EXEC_APPROVAL_MODE).is_err());
         // `off` must be seeded EXPLICITLY: the gate is armed by default, so an

@@ -28,9 +28,9 @@ export function ChannelCredentialsSection({
 }: ChannelCredentialsSectionProps) {
 	return (
 		<>
-			{/* Credentials — the fields are exactly what the platform's
+			{/* Credentials: the fields are exactly what the platform's
 						    gateway adapter refuses to start without. */}
-			<div className="space-y-3 rounded-lg border bg-card p-4">
+			<div className="space-y-3 rounded-xl bg-grouped-card p-4">
 				<p className="font-medium text-sm">Credentials</p>
 				<p className="text-muted-foreground text-xs">
 					{managedBotReady
@@ -93,7 +93,7 @@ export function ChannelCredentialsSection({
 					);
 				})}
 				{optionalKeys.length > 0 || platformOptionFields.length > 0 ? (
-					<div className="space-y-3 border-t pt-3">
+					<div className="space-y-3 pt-3">
 						<div>
 							<p className="font-medium text-sm">Advanced delivery</p>
 							<p className="text-muted-foreground text-xs">

@@ -49,12 +49,8 @@ function DockLayout({ dir }: { dir: "ltr" | "rtl" }) {
 				containerRef: { current: null },
 				dockTop: "top-12",
 				effectiveBottomHeight: 200,
-				floatingChrome: false,
 				hideRightPeek: () => undefined,
 				isMobile: false,
-				pinnedColumnWidth: 288,
-				pinnedDocked: true,
-				pinnedFloating: false,
 				renderPinnedSummary: () => <p>pinned</p>,
 				rightCard: () => <p>dock</p>,
 				rightDockWidth: 0,
@@ -64,7 +60,6 @@ function DockLayout({ dir }: { dir: "ltr" | "rtl" }) {
 				rightResizing: false,
 				rightVisible: false,
 				showRightPeek: () => undefined,
-				titleBarClearsContent: false,
 			})}
 		</DirectionProvider>
 	);
@@ -80,6 +75,22 @@ function dockElement(): HTMLElement {
 	return dock;
 }
 
+describe("pinned summary card", () => {
+	test("sits inside the chat column and takes no width from it", () => {
+		render(<DockLayout dir="ltr" />);
+		const chatColumn = host?.querySelector("p")?.closest(".flex-col");
+		const pinned = [...(host?.querySelectorAll("p") ?? [])].find(
+			(node) => node.textContent === "pinned"
+		);
+		expect(pinned).toBeDefined();
+		expect(chatColumn?.contains(pinned ?? null)).toBe(true);
+		// The card aligns with the transcript column, not a docked side rail.
+		expect(pinned?.parentElement?.className).toContain(
+			"max-w-[calc(var(--an-max-width,880px)_+_var(--spacing)*6)]"
+		);
+	});
+});
+
 describe("workspace dock under RTL", () => {
 	test("pins the dock and its hover strip to the inline end", () => {
 		render(<DockLayout dir="rtl" />);
@@ -88,7 +99,6 @@ describe("workspace dock under RTL", () => {
 		expect(dock.className).not.toContain("right-0");
 		const html = host?.innerHTML ?? "";
 		expect(html).not.toContain("right-0");
-		expect(html).toContain("border-s");
 		expect(html).not.toContain("border-l ");
 	});
 

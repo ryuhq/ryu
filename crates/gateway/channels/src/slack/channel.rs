@@ -16,7 +16,7 @@ impl Channel for SlackChannel {
     /// What Slack actually does.
     ///
     /// `command_menu` is FALSE on purpose: a Slack slash command only exists if
-    /// it is declared in the app's manifest and re-installed by the operator —
+    /// it is declared in the app's manifest and re-installed by the operator,
     /// there is no runtime "register these commands" API the way Telegram has
     /// `setMyCommands`. Publishing a menu from here is impossible, so claiming
     /// the capability would only produce a call that always fails.
@@ -27,7 +27,7 @@ impl Channel for SlackChannel {
     fn caps(&self) -> ChannelCaps {
         ChannelCaps {
             // Best-effort: a real typing indicator needs the (retired) RTM API, so
-            // this is the assistant thread status — see `send_typing`.
+            // this is the assistant thread status, see `send_typing`.
             typing: true,
             rich_text: true,
             streaming: false,
@@ -42,7 +42,7 @@ impl Channel for SlackChannel {
     }
 
     /// The assistant status is sticky rather than expiring after a few seconds
-    /// like Telegram's, so it only needs re-asserting rarely — often enough to
+    /// like Telegram's, so it only needs re-asserting rarely, often enough to
     /// recover from a dropped call, not often enough to be a poll loop.
     fn typing_interval(&self) -> Duration {
         Duration::from_secs(20)
@@ -74,7 +74,7 @@ impl Channel for SlackChannel {
 
     /// Show that the agent is working.
     ///
-    /// A bot **cannot** send a real typing indicator over the Web API — that was
+    /// A bot **cannot** send a real typing indicator over the Web API, that was
     /// an RTM feature and RTM is retired. The supported modern equivalent is
     /// `assistant.threads.setStatus`, which needs the assistant scopes; for a
     /// plain bot it simply fails, and that is fine.
@@ -161,7 +161,7 @@ impl Channel for SlackChannel {
     }
 
     /// Answer inside the triggering message's thread: its own thread when it
-    /// already had one, otherwise a new thread rooted at the message — which is
+    /// already had one, otherwise a new thread rooted at the message, which is
     /// what keeps a busy channel readable. No API call is needed; on Slack a
     /// thread comes into existence when the first reply carries `thread_ts`.
     async fn open_thread(&self, chat_id: &str, message: &InboundMessage) -> String {
@@ -178,7 +178,7 @@ impl Channel for SlackChannel {
         }
 
         // Learn our own user id up front: the mention gate matches against it.
-        // FAIL-OPEN — a bot that can't resolve its id (missing `users:read`-free
+        // FAIL-OPEN: a bot that can't resolve its id (missing `users:read`-free
         // `auth.test` access, a revoked token) still connects and answers every
         // channel message, exactly as it did before this gate existed. Turning a
         // scope gap into a silent, dead bot would be the worse failure.
@@ -230,7 +230,7 @@ impl Channel for SlackChannel {
                     // A live socket clears the failure budget: the next outage
                     // starts its backoff from scratch.
                     attempts = 0;
-                    // The socket is open — the bot is live. Re-asserted below on
+                    // The socket is open, the bot is live. Re-asserted below on
                     // each idle timeout so a quiet channel stays fresh.
                     if let Some(reporter) = &self.runtime.status {
                         reporter.online().await;
@@ -317,7 +317,7 @@ impl Channel for SlackChannel {
                         // on `bot_id`. It matters now that the adapter uploads
                         // files: a file the bot shares comes back as an inbound
                         // `file_share`, and one that slipped through would be
-                        // downloaded and transcribed before any gate saw it —
+                        // downloaded and transcribed before any gate saw it,
                         // the bot answering its own voice note, forever.
                         if is_self_authored(parsed.sender_id.as_deref(), self.bot_user_id()) {
                             debug!("slack: ignoring the bot's own message");

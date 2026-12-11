@@ -9,7 +9,7 @@
 // Lifecycle: on mount (and whenever the room or the active node changes) it
 // fetches the user JWT, builds a `RealtimeConnection`, and `connect()`s; on
 // unmount (or before re-running) it `close()`s. Reconnect-on-drop is
-// deliberately NOT implemented here — core-client leaves reconnection to a
+// deliberately NOT implemented here, core-client leaves reconnection to a
 // caller that knows when a node is reachable, and adding it now would be scope
 // creep.
 
@@ -48,7 +48,7 @@ export interface RealtimeRoom {
  * Join `roomId` (a conversation or document) on the active node and stay
  * connected for the component's lifetime.
  *
- * `handlers` may be a fresh object every render — it is read through a ref so it
+ * `handlers` may be a fresh object every render, it is read through a ref so it
  * never triggers a reconnect. The connection is rebuilt only when `roomId`,
  * `kind`, or the active node's `url`/`token` change.
  */

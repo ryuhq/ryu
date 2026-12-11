@@ -90,7 +90,7 @@ export function useMeetings(): UseMeetingsResult {
 		appDisabled,
 		meetings: listQuery.data ?? [],
 		loading: listQuery.isLoading,
-		// A disabled-app 503 is not a load failure — it has its own actionable
+		// A disabled-app 503 is not a load failure, it has its own actionable
 		// surface, so don't also report it as a generic error.
 		error:
 			appDisabled || !(listQuery.error instanceof Error)

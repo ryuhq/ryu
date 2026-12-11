@@ -21,7 +21,7 @@
 //!
 //! Expressions match in UTC by default ([`CronSchedule::matches`]). A schedule
 //! that carries an IANA zone matches against that zone's wall clock instead
-//! ([`CronSchedule::matches_in`]) — the whole point of which is DST: "05:00
+//! ([`CronSchedule::matches_in`]), the whole point of which is DST: "05:00
 //! every day" must stay 05:00 to the human who wrote it.
 
 use chrono::{DateTime, Datelike, Timelike, Utc};
@@ -97,7 +97,7 @@ impl CronSchedule {
     /// DST edges follow from evaluating the local wall clock minute-by-minute:
     /// an hour that the spring-forward skips never matches (that minute does not
     /// exist locally), and a schedule inside the autumn repeated hour matches on
-    /// the first pass — the tick loop's once-per-slot debounce, keyed on the
+    /// the first pass, the tick loop's once-per-slot debounce, keyed on the
     /// local `%Y%m%d%H%M`, suppresses the second.
     pub fn matches_in(&self, time: DateTime<Utc>, tz: Tz) -> bool {
         let local = time.with_timezone(&tz);
@@ -139,7 +139,7 @@ impl CronSchedule {
     }
 
     /// [`next_after`](Self::next_after), evaluated in `tz` when one is given.
-    /// The returned instant is still UTC — only the matching is zoned.
+    /// The returned instant is still UTC, only the matching is zoned.
     pub fn next_after_in(&self, after: DateTime<Utc>, tz: Option<Tz>) -> Option<DateTime<Utc>> {
         // Advance to the start of the next whole minute.
         let mut candidate = (after + chrono::Duration::minutes(1))
@@ -163,8 +163,8 @@ impl CronSchedule {
 
 /// Parse an IANA zone name (`"Europe/Lisbon"`, `"UTC"`) into a [`Tz`].
 ///
-/// Kept beside the parser so every caller — the tick loop, the create-job
-/// validator — rejects the same strings, and so a bad zone is a startup-time
+/// Kept beside the parser so every caller, the tick loop, the create-job
+/// validator, rejects the same strings, and so a bad zone is a startup-time
 /// 400 rather than a job that silently never fires.
 pub fn parse_tz(name: &str) -> Result<Tz, String> {
     name.trim()
@@ -271,7 +271,7 @@ mod tests {
     #[test]
     fn zoned_match_skips_an_hour_the_spring_forward_deletes() {
         // 2026-03-08, New York jumps 02:00 → 03:00 local. A 02:30 schedule has
-        // no instant to match that day, and must simply not fire — never
+        // no instant to match that day, and must simply not fire, never
         // silently slide to another hour.
         let s = CronSchedule::parse("30 2 * * *").unwrap();
         let tz = parse_tz("America/New_York").unwrap();
@@ -315,9 +315,9 @@ mod tests {
     #[test]
     fn step_and_list_and_range() {
         let s = CronSchedule::parse("*/15 9-17 * * 1-5").unwrap();
-        // Tuesday 2026-06-02 at 09:15 — weekday in range, minute on step.
+        // Tuesday 2026-06-02 at 09:15, weekday in range, minute on step.
         assert!(s.matches(at(2026, 6, 2, 9, 15)));
-        // Same time but Sunday — weekday out of range.
+        // Same time but Sunday, weekday out of range.
         assert!(!s.matches(at(2026, 6, 7, 9, 15)));
         // Minute not on the 15 step.
         assert!(!s.matches(at(2026, 6, 2, 9, 16)));
@@ -385,11 +385,11 @@ mod tests {
     fn dom_and_dow_both_restricted_matches_either() {
         // Friday the 13th convention: DOM=13 OR DOW=Fri(5) fires.
         let s = CronSchedule::parse("0 0 13 * 5").unwrap();
-        // 2026-06-13 is a Saturday — matches on day-of-month.
+        // 2026-06-13 is a Saturday, matches on day-of-month.
         assert!(s.matches(at(2026, 6, 13, 0, 0)));
-        // 2026-06-05 is a Friday — matches on day-of-week.
+        // 2026-06-05 is a Friday, matches on day-of-week.
         assert!(s.matches(at(2026, 6, 5, 0, 0)));
-        // 2026-06-06 is a Saturday, not the 13th — no match.
+        // 2026-06-06 is a Saturday, not the 13th, no match.
         assert!(!s.matches(at(2026, 6, 6, 0, 0)));
     }
 

@@ -3,7 +3,7 @@
 // The header carries the `data-widget-drag-handle` attribute react-grid-layout
 // uses as its drag handle. Notion-style chrome: the grip and the actions menu stay
 // in the DOM (so the drag-handle selector always resolves) but fade in only on
-// hover via the Card's `group` — the whole header is draggable regardless of the
+// hover via the Card's `group`, the whole header is draggable regardless of the
 // grip's opacity. The actions menu opts out of dragging with `nodrag nopan`.
 
 import {

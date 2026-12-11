@@ -11,10 +11,10 @@ impl McpRegistry {
         let sandbox_enabled = sandbox::is_enabled();
         let sandbox_available = cfg!(feature = "sandbox-wasmtime");
         let mut summaries = vec![
-            // NOTE: `research` used to head this list as a built-in HTTP provider.
+            // `research` used to head this list as a built-in HTTP provider.
             // It is now the `@ryu/research` app's own stdio MCP server
             // (`ryu-research mcp`, declared in that app's `manifest.json`), so it
-            // appears here only through the generic plugin-server path — listed when
+            // appears here only through the generic plugin-server path: listed when
             // registered, absent when the app is disabled or its binary has not
             // landed. That is the honest answer, and the reason the hardcoded row is
             // gone rather than rewritten.
@@ -271,6 +271,20 @@ impl McpRegistry {
                     "Built-in feedback draft: draft an idea or a bug report about Ryu as an \
                      inline chat card (feedback.draft). The user reviews the draft and what \
                      the app would attach. Nothing is sent until the user confirms."
+                        .to_owned(),
+                ),
+                enabled: true,
+                available: Some(true),
+                ..Default::default()
+            },
+            ServerSummary {
+                name: shopping_tool::SERVER_NAME.to_owned(),
+                command: "(built-in)".to_owned(),
+                args: vec![],
+                description: Some(
+                    "Built-in shopping shortlist: show products the agent found as one \
+                     comparison card in the chat (shopping.shortlist). The user opens the \
+                     store and pays there. Ryu buys nothing and no money moves."
                         .to_owned(),
                 ),
                 enabled: true,

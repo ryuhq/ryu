@@ -7,12 +7,12 @@
 //!
 //! Configuration:
 //!
-//! - `RYU_SANDBOX_BOX_URL` — service base URL, including `/v1` (default:
+//! - `RYU_SANDBOX_BOX_URL`: service base URL, including `/v1` (default:
 //!   `http://127.0.0.1:8090/v1`)
-//! - `RYU_SANDBOX_BOX_TOKEN` — scoped Box API key
-//! - `RYU_SANDBOX_BOX_SIZE` — `small`, `default`, or `large`
-//! - `RYU_SANDBOX_BOX_TIMEOUT_SECS` — request timeout (default: 30)
-//! - `RYU_SANDBOX_BOX_SUBSCRIPTION_PASSTHROUGH` — skip Ryu wallet metering when
+//! - `RYU_SANDBOX_BOX_TOKEN`, scoped Box API key
+//! - `RYU_SANDBOX_BOX_SIZE`, `small`, `default`, or `large`
+//! - `RYU_SANDBOX_BOX_TIMEOUT_SECS`, request timeout (default: 30)
+//! - `RYU_SANDBOX_BOX_SUBSCRIPTION_PASSTHROUGH`, skip Ryu wallet metering when
 //!   the configured Box credential is an upstream subscription (default: false)
 
 use std::time::Duration;

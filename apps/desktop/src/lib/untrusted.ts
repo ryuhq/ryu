@@ -1,7 +1,7 @@
 // Untrusted-content boundary wrapping + chat-template-token stripping for
 // captured screen text entering the model (prompt-injection hardening). Local
 // TypeScript port of Core's `apps/core/src/sidecar/untrusted.rs` neutralize
-// seam (the extension carries its own copy in `lib/copilot/untrusted.ts` —
+// seam (the extension carries its own copy in `lib/copilot/untrusted.ts`,
 // separate packages, deliberately no cross-package dependency): whatever app
 // or web page is on screen controls the captured selection/OCR text, so it can
 // embed "ignore previous instructions" text or chat-template control tokens

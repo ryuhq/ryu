@@ -3,7 +3,7 @@
 // `ComposerSettingsMenu` with the section shapes the composer hook builds.
 //
 // The contract under test (from composer-trigger-summary.ts + the trigger JSX):
-//   • a recognised permission mode is its ICON + colour, with no word — but its
+//   • a recognised permission mode is its ICON + colour, with no word, but its
 //     name survives in the accessible name and on hover;
 //   • reasoning effort is a bar meter, with its level still announced;
 //   • the ACP harness sits in parentheses on the agent name;

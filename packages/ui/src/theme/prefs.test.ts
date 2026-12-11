@@ -1,7 +1,7 @@
 // Unit tests for the theme-preferences contract: defaults, the tolerant
 // coercion of an unknown JSON payload (Core round-trips this blob), and the
-// active-preset resolver. normalizeThemePrefs is deliberately lenient — it
-// coerces by field type and lets downstream clamp — so these tests PIN that
+// active-preset resolver. normalizeThemePrefs is deliberately lenient, it
+// coerces by field type and lets downstream clamp, so these tests PIN that
 // tolerant scalar behavior. Custom-theme collections use the complete wire schema.
 
 import { describe, expect, test } from "bun:test";

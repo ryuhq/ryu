@@ -72,7 +72,7 @@ export function ArtifactTool({ id, part }: ArtifactToolProps) {
 	}
 
 	if (!host) {
-		// No desktop host (island / storyboard / extension): a plain, inert row —
+		// No desktop host (island / storyboard / extension): a plain, inert row,
 		// the payload is still visible through the default tool output.
 		return (
 			<NativeArtifactGenericTool

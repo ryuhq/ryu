@@ -10,7 +10,7 @@ import type { SkillDetail } from "./types.ts";
 
 /** The skill detail rail: provenance rows, then the security-audit list. The
  *  audits were previously buried under a seven-box grid at the bottom of the
- *  header — for a listing whose whole trust story IS the audit, that is the one
+ *  header, for a listing whose whole trust story IS the audit, that is the one
  *  thing that should not need scrolling to. */
 export function SkillDetailAside({
 	metadata,

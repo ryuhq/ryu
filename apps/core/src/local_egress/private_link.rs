@@ -9,11 +9,20 @@
 //! internet, and a changed DNS answer cannot move the link off the tailnet.
 //!
 //! The address range alone does not prove the path: 100.64.0.0/10 is also the
-//! carrier-grade NAT range some networks use. So after the TCP connection is
-//! made and before anything is sent on it, the local end must be a Tailscale
-//! address too, which is only true when the operating system sent the
-//! connection out through this computer's own tailnet interface.
+//! carrier-grade NAT range, and any network may hand it out. So after the TCP
+//! connection is made and before anything is sent on it, the socket passes
+//! the gate in [`super::link_gate`]: both of its ends must be Tailscale
+//! addresses, and on a link without TLS the Tailscale installed on this
+//! computer must also confirm that it is connected, that the local end is
+//! this computer's own tailnet address and that the far end is a computer of
+//! that tailnet ([`super::tailnet_proof`]). Without that confirmation nothing
+//! is written. A link with TLS sends the credential only after the client
+//! has checked the certificate, so it needs the range check alone.
 
+use super::link_gate::{admit, Checks, Transport};
+use bytes::Bytes;
+use http_body_util::Empty;
+use hyper_util::rt::TokioIo;
 use std::net::{IpAddr, SocketAddr};
 use tokio::net::TcpStream;
 
@@ -24,6 +33,10 @@ pub(crate) const NOT_PRIVATE: &str =
 /// Shown as the link's error when this computer is not on the tailnet itself.
 pub(crate) const NOT_ON_TAILNET: &str =
     "this computer is not connected to your Tailscale network; open Tailscale here and try again";
+
+/// Shown when a request to the computer fails after the gate. Fixed text: an
+/// HTTP client's own error can name the address it was sent to.
+const REQUEST_FAILED: &str = "the request to the computer failed";
 
 /// Tailscale's address ranges: 100.64.0.0/10 and fd7a:115c:a1e0::/48.
 pub(crate) fn is_tailnet_ip(ip: IpAddr) -> bool {
@@ -61,29 +74,47 @@ fn endpoint(url: &str) -> Result<(String, u16), String> {
     Ok((host, port))
 }
 
+/// The `Host` value and the path of a request to a node URL.
+fn request_line(url: &str) -> Result<(String, String), String> {
+    let parsed =
+        url::Url::parse(url).map_err(|_| "the computer's address is not valid".to_owned())?;
+    let host = parsed
+        .host_str()
+        .filter(|host| !host.is_empty())
+        .ok_or_else(|| "the computer's address has no host".to_owned())?;
+    let authority = match parsed.port() {
+        Some(port) => format!("{host}:{port}"),
+        None => host.to_owned(),
+    };
+    Ok((authority, parsed.path().to_owned()))
+}
+
 /// The resolved addresses a private link may use: tailnet ones only.
-pub(crate) fn private_addresses(resolved: impl IntoIterator<Item = SocketAddr>) -> Vec<SocketAddr> {
+pub(crate) fn private_addresses(
+    resolved: impl IntoIterator<Item = SocketAddr>,
+    checks: Checks,
+) -> Vec<SocketAddr> {
     resolved
         .into_iter()
-        .filter(|address| is_tailnet_ip(address.ip()))
+        .filter(|address| checks.in_range(address.ip()))
         .collect()
 }
 
-/// Whether a connected socket runs over the tailnet at both ends.
-pub(crate) fn over_tailnet(local: SocketAddr, peer: SocketAddr) -> bool {
-    is_tailnet_ip(local.ip()) && is_tailnet_ip(peer.ip())
-}
-
-/// Resolve the node and connect to it over the private network only. Nothing
-/// has been sent on the returned socket. The caller bounds the whole call
-/// with its own timeout.
-pub(crate) async fn connect(url: &str) -> Result<TcpStream, String> {
+/// Resolve the node, connect to it over the private network only, and pass
+/// the connected socket through the gate ([`admit`]). Nothing has been sent
+/// on the returned socket, and a socket the gate refuses is closed with
+/// nothing sent. The caller bounds the whole call with its own timeout.
+pub(crate) async fn connect(
+    url: &str,
+    transport: Transport,
+    checks: Checks,
+) -> Result<TcpStream, String> {
     let (host, port) = endpoint(url)?;
     let resolved: Vec<SocketAddr> = tokio::net::lookup_host((host.as_str(), port))
         .await
         .map_err(|_| "could not find the computer on your private network".to_owned())?
         .collect();
-    let candidates = private_addresses(resolved);
+    let candidates = private_addresses(resolved, checks);
     if candidates.is_empty() {
         return Err(NOT_PRIVATE.to_owned());
     }
@@ -91,11 +122,8 @@ pub(crate) async fn connect(url: &str) -> Result<TcpStream, String> {
     for address in candidates {
         match TcpStream::connect(address).await {
             Ok(socket) => {
-                let private = socket
-                    .local_addr()
-                    .is_ok_and(|local| over_tailnet(local, address));
-                if !private {
-                    last = NOT_ON_TAILNET.to_owned();
+                if let Err(refusal) = admit(&socket, transport, checks).await {
+                    last = refusal.to_owned();
                     continue;
                 }
                 let _ = socket.set_nodelay(true);
@@ -107,29 +135,79 @@ pub(crate) async fn connect(url: &str) -> Result<TcpStream, String> {
     Err(last)
 }
 
-/// An HTTP client for requests to the node that carry its credential, held to
-/// the same rule as the link: it is pinned to the tailnet address and the
-/// local tailnet address that [`connect`] just proved, ignores system proxy
-/// settings, and follows no redirect.
-pub(crate) async fn client(url: &str) -> Result<reqwest::Client, String> {
-    let probe = connect(url).await?;
-    let (Ok(local), Ok(peer)) = (probe.local_addr(), probe.peer_addr()) else {
-        return Err("could not connect to the computer".to_owned());
-    };
-    drop(probe);
-    let (host, _) = endpoint(url)?;
-    reqwest::Client::builder()
-        .no_proxy()
-        .redirect(reqwest::redirect::Policy::none())
-        .local_address(local.ip())
-        .resolve(&host, peer)
-        .build()
-        .map_err(|error| error.to_string())
+/// Send one `DELETE` that carries the node credential to `url`, held to the
+/// same rule as the link, and return the HTTP status of the answer.
+///
+/// Without TLS the request is written on the very socket the gate admitted,
+/// so the proof and the bytes belong to one connection. With TLS the gate's
+/// socket is a probe: the request goes out through a client that is pinned to
+/// the two addresses the probe had, ignores system proxy settings, follows no
+/// redirect, and checks the certificate before it sends.
+pub(crate) async fn delete(url: &str, bearer: &str, checks: Checks) -> Result<u16, String> {
+    let transport = Transport::of(url);
+    let socket = connect(url, transport, checks).await?;
+    match transport {
+        Transport::Plain => delete_on(socket, url, bearer).await,
+        Transport::VerifiedTls => {
+            let (Ok(local), Ok(peer)) = (socket.local_addr(), socket.peer_addr()) else {
+                return Err("could not connect to the computer".to_owned());
+            };
+            drop(socket);
+            let (host, _) = endpoint(url)?;
+            let client = reqwest::Client::builder()
+                .no_proxy()
+                .redirect(reqwest::redirect::Policy::none())
+                .local_address(local.ip())
+                .resolve(&host, peer)
+                .build()
+                .map_err(|_| REQUEST_FAILED.to_owned())?;
+            let response = client
+                .delete(url)
+                .bearer_auth(bearer)
+                .send()
+                .await
+                .map_err(|_| REQUEST_FAILED.to_owned())?;
+            Ok(response.status().as_u16())
+        }
+    }
+}
+
+/// Write the request on the socket the gate just admitted, and on no other.
+async fn delete_on(socket: TcpStream, url: &str, bearer: &str) -> Result<u16, String> {
+    let failed = || REQUEST_FAILED.to_owned();
+    let (authority, path) = request_line(url)?;
+    // Built before anything is written: a credential that is not a valid
+    // header value ends here.
+    let request = hyper::Request::builder()
+        .method(hyper::Method::DELETE)
+        .uri(path)
+        .header(hyper::header::HOST, authority)
+        .header(hyper::header::AUTHORIZATION, format!("Bearer {bearer}"))
+        .body(Empty::<Bytes>::new())
+        .map_err(|_| failed())?;
+    let (mut sender, connection) = hyper::client::conn::http1::handshake(TokioIo::new(socket))
+        .await
+        .map_err(|_| failed())?;
+    let driver = tokio::spawn(async move {
+        let _ = connection.await;
+    });
+    let response = sender.send_request(request).await;
+    driver.abort();
+    response
+        .map(|response| response.status().as_u16())
+        .map_err(|_| failed())
 }
 
 #[cfg(test)]
 mod tests {
+    use super::super::{
+        link_gate::{testing, Proving, SYSTEM},
+        tailnet_proof::ProofError,
+        ROUTE_PATH,
+    };
     use super::*;
+    use std::sync::Mutex;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
     fn ip(text: &str) -> IpAddr {
         text.parse().unwrap()
@@ -175,39 +253,130 @@ mod tests {
             .map(|address| address.parse().unwrap())
             .collect();
         assert_eq!(
-            private_addresses(resolved),
+            private_addresses(resolved, SYSTEM),
             vec!["100.64.0.9:7980".parse::<SocketAddr>().unwrap()]
         );
-        assert!(private_addresses(Vec::new()).is_empty());
-    }
-
-    #[test]
-    fn a_tailnet_range_address_reached_from_another_network_is_not_the_tailnet() {
-        let peer: SocketAddr = "100.64.0.9:7980".parse().unwrap();
-        assert!(over_tailnet("100.101.102.103:50000".parse().unwrap(), peer));
-        assert!(over_tailnet(
-            "[fd7a:115c:a1e0::5]:50000".parse().unwrap(),
-            "[fd7a:115c:a1e0::9]:7980".parse().unwrap()
-        ));
-        // The same peer address reached from a home or carrier network.
-        assert!(!over_tailnet("192.168.1.20:50000".parse().unwrap(), peer));
-        assert!(!over_tailnet("10.0.0.8:50000".parse().unwrap(), peer));
-        assert!(!over_tailnet("203.0.113.4:50000".parse().unwrap(), peer));
-        assert!(!over_tailnet(
-            "100.101.102.103:50000".parse().unwrap(),
-            "203.0.113.4:7980".parse().unwrap()
-        ));
+        assert!(private_addresses(Vec::new(), SYSTEM).is_empty());
     }
 
     #[tokio::test]
-    async fn the_credentialed_client_is_refused_for_an_address_off_the_tailnet() {
-        for url in ["http://127.0.0.1:7980", "https://203.0.113.4"] {
+    async fn the_credentialed_request_is_refused_for_an_address_off_the_tailnet() {
+        for url in [
+            "http://127.0.0.1:7980/api/local-egress/route",
+            "https://203.0.113.4/api/local-egress/route",
+        ] {
             assert_eq!(
-                client(url).await.err().as_deref(),
+                delete(url, "node-token", SYSTEM).await.err().as_deref(),
                 Some(NOT_PRIVATE),
                 "{url}"
             );
         }
+    }
+
+    #[test]
+    fn the_request_line_names_the_host_as_the_address_does() {
+        assert_eq!(
+            request_line("http://100.64.0.9:7980/api/local-egress/route"),
+            Ok((
+                "100.64.0.9:7980".to_owned(),
+                "/api/local-egress/route".to_owned()
+            ))
+        );
+        assert_eq!(
+            request_line("http://[fd7a:115c:a1e0::9]:7980/api/local-egress/route"),
+            Ok((
+                "[fd7a:115c:a1e0::9]:7980".to_owned(),
+                "/api/local-egress/route".to_owned()
+            ))
+        );
+        assert_eq!(
+            request_line("http://vps.tailnet-x.ts.net/ryu/api/local-egress/route"),
+            Ok((
+                "vps.tailnet-x.ts.net".to_owned(),
+                "/ryu/api/local-egress/route".to_owned()
+            ))
+        );
+        assert!(request_line("not a url").is_err());
+    }
+
+    /// C1 for the detach request: the two ends are in range, the local
+    /// Tailscale does not prove the socket, the address has no TLS. The node
+    /// sees a connection that closes without one byte on it.
+    #[tokio::test]
+    async fn a_plain_request_without_the_tailscale_proof_writes_nothing() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let node = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.unwrap();
+            let mut seen = Vec::new();
+            let _ = socket.read_to_end(&mut seen).await;
+            seen
+        });
+        let url = format!("http://127.0.0.1:{port}{ROUTE_PATH}");
+        assert_eq!(
+            delete(&url, "node-token", testing::in_range_but_unproven())
+                .await
+                .err()
+                .as_deref(),
+            Some(ProofError::NotRunning.text())
+        );
+        let seen = tokio::time::timeout(std::time::Duration::from_secs(5), node)
+            .await
+            .expect("the refused socket is closed")
+            .unwrap();
+        assert!(seen.is_empty(), "{} bytes were written", seen.len());
+    }
+
+    static PROVEN: Mutex<Vec<SocketAddr>> = Mutex::new(Vec::new());
+
+    fn proving(local: SocketAddr, _: SocketAddr) -> Proving {
+        PROVEN.lock().unwrap().push(local);
+        Box::pin(async { Ok::<(), ProofError>(()) })
+    }
+
+    /// With the proof the request goes out, and on the proven socket: the
+    /// node accepts one connection, and the address the proof was asked
+    /// about is that connection's own.
+    #[tokio::test]
+    async fn a_proven_plain_request_is_written_on_the_proven_socket() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let node = tokio::spawn(async move {
+            let (mut socket, from) = listener.accept().await.unwrap();
+            let mut seen = Vec::new();
+            let mut buffer = [0_u8; 1024];
+            while !seen.windows(4).any(|window| window == b"\r\n\r\n") {
+                let read = socket.read(&mut buffer).await.unwrap();
+                if read == 0 {
+                    break;
+                }
+                seen.extend_from_slice(&buffer[..read]);
+            }
+            socket
+                .write_all(b"HTTP/1.1 204 No Content\r\n\r\n")
+                .await
+                .unwrap();
+            (String::from_utf8_lossy(&seen).to_ascii_lowercase(), from)
+        });
+        let url = format!("http://127.0.0.1:{port}{ROUTE_PATH}");
+        assert_eq!(
+            delete(&url, "node-token", testing::in_range_with(proving)).await,
+            Ok(204)
+        );
+        let (request, from) = node.await.unwrap();
+        assert!(
+            request.starts_with("delete /api/local-egress/route http/1.1\r\n"),
+            "{request}"
+        );
+        assert!(
+            request.contains("authorization: bearer node-token\r\n"),
+            "{request}"
+        );
+        assert!(
+            request.contains(&format!("host: 127.0.0.1:{port}\r\n")),
+            "{request}"
+        );
+        assert_eq!(*PROVEN.lock().unwrap(), vec![from]);
     }
 
     #[test]
@@ -240,7 +409,10 @@ mod tests {
             "http://[::1]:7980".to_owned(),
         ] {
             assert_eq!(
-                connect(&url).await.err().as_deref(),
+                connect(&url, Transport::Plain, SYSTEM)
+                    .await
+                    .err()
+                    .as_deref(),
                 Some(NOT_PRIVATE),
                 "{url}"
             );

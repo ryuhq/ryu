@@ -25,7 +25,7 @@ export interface PiProviderMeta {
 	configured?: boolean;
 	id: string;
 	label: string;
-	/** "gateway" | "direct" — kept as a loose string to match Core's catalog. */
+	/** "gateway" | "direct": kept as a loose string to match Core's catalog. */
 	routing?: string;
 	suggestedModels?: string[];
 }
@@ -71,7 +71,7 @@ export interface RyuPiConfigViewProps {
 	/** Selected provider id (or the custom sentinel). */
 	provider?: string;
 	providerItems?: SlotOption[];
-	/** "gateway" | "direct" — loose string to match Core's catalog payload. */
+	/** "gateway" | "direct": loose string to match Core's catalog payload. */
 	routing?: string;
 	saved?: boolean;
 	saveError?: string | null;

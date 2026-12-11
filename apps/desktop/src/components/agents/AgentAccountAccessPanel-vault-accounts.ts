@@ -35,7 +35,7 @@ const vaultAgentAccountsResponseCodec = z
 	})
 	.passthrough();
 
-/** GET /api/vault/agent-accounts?agent_id= — metadata only, never a secret. */
+/** GET /api/vault/agent-accounts?agent_id=: metadata only, never a secret. */
 export async function fetchVaultAgentAccounts(
 	target: ApiTarget,
 	agentId: string
@@ -75,7 +75,7 @@ export function parseLoginUrlLines(text: string): string[] {
 }
 
 /**
- * PUT /api/vault/agent-accounts/login-urls?agent_id= — replace the login URLs
+ * PUT /api/vault/agent-accounts/login-urls?agent_id=: replace the login URLs
  * of one of the agent's accounts. They decide where a session Box fill may
  * submit the account's password; Core validates them like create and audits
  * the change. Returns the stored URLs.

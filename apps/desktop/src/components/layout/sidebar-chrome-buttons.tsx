@@ -22,7 +22,12 @@ import {
 	SidebarMenuItem,
 } from "@ryu/ui/components/sidebar.tsx";
 import type { ReorderShift } from "@ryu/ui/hooks/use-reorder-shift.tsx";
-import type { ReactNode } from "react";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@ryu/ui/components/tooltip.tsx";
+import type { ReactElement, ReactNode } from "react";
 import { OpenInNewWindowContextMenuItem } from "@/src/components/layout/OpenInNewWindowMenuItem.tsx";
 import { useTabSelector } from "@/src/contexts/TabsContext.tsx";
 import { parseContributedTarget } from "@/src/contributions/contributed-target.ts";
@@ -224,12 +229,41 @@ export function SidebarContextMenuItem({
 	);
 }
 
+/** A full-width nav row: chat-row height, inset and radius. */
+const ROW_BUTTON_CLASS = "h-8 cursor-default rounded-lg px-2";
+
+/** A 32px square icon button for the compact secondary nav row. */
+const COMPACT_BUTTON_CLASS =
+	"size-8 cursor-default justify-center rounded-lg p-0 text-muted-foreground hover:text-sidebar-accent-foreground data-active:text-sidebar-accent-foreground";
+
+/** Wraps an icon-only button in a tooltip that names it; a no-op otherwise. */
+function CompactTooltip({
+	children,
+	enabled,
+	label,
+}: {
+	children: ReactElement;
+	enabled: boolean;
+	label: string;
+}) {
+	if (!enabled) {
+		return children;
+	}
+	return (
+		<Tooltip>
+			<TooltipTrigger render={children} />
+			<TooltipContent>{label}</TooltipContent>
+		</Tooltip>
+	);
+}
+
 /** A header nav button that opens a singleton tab — with middle-click and a
  *  right-click "Open in new tab" affordance, matching the tab strip. Rendered
  *  inside a ChromeButtonShell, so it omits its own SidebarMenuItem wrapper. */
 export function NavTabButton({
 	activeIcon,
 	chromeKey,
+	compact = false,
 	icon,
 	label,
 	menu,
@@ -237,6 +271,8 @@ export function NavTabButton({
 }: {
 	activeIcon?: IconSvgElement;
 	chromeKey: ChromeKey;
+	/** Icon-only, with the label in a tooltip: the secondary nav row. */
+	compact?: boolean;
 	icon: IconSvgElement;
 	label: string;
 	menu: ChromeMenu;
@@ -255,21 +291,25 @@ export function NavTabButton({
 	return (
 		<ContextMenu>
 			<ContextMenuTrigger>
-				<SidebarMenuButton
-					corners="rounded"
-					data-prefetch-path={path}
-					onAuxClick={(e) => {
-						if (e.button === 1) {
-							e.preventDefault();
-							open(true);
-						}
-					}}
-					onClick={() => open(false)}
-					size="compact"
-				>
-					<HugeiconsIcon className="size-4" icon={displayIcon} />
-					<span>{label}</span>
-				</SidebarMenuButton>
+				<CompactTooltip enabled={compact} label={label}>
+					<SidebarMenuButton
+						aria-label={compact ? label : undefined}
+						className={compact ? COMPACT_BUTTON_CLASS : ROW_BUTTON_CLASS}
+						data-active={compact && isActive ? "" : undefined}
+						data-prefetch-path={path}
+						onAuxClick={(e) => {
+							if (e.button === 1) {
+								e.preventDefault();
+								open(true);
+							}
+						}}
+						onClick={() => open(false)}
+						size="compact"
+					>
+						<HugeiconsIcon className="size-4" icon={displayIcon} />
+						{compact ? null : <span>{label}</span>}
+					</SidebarMenuButton>
+				</CompactTooltip>
 			</ContextMenuTrigger>
 			<ContextMenuContent>
 				<ContextMenuItem onClick={() => open(true)}>
@@ -294,9 +334,12 @@ export function NavTabButton({
  */
 export function DynamicSidebarButton({
 	button,
+	compact = false,
 	menu,
 }: {
 	button: PluginSidebarButton;
+	/** Icon-only, with the title in a tooltip: the secondary nav row. */
+	compact?: boolean;
 	menu: ChromeMenu;
 }) {
 	const openTab = useTabSelector((state) => state.openTab);
@@ -322,25 +365,28 @@ export function DynamicSidebarButton({
 	return (
 		<ContextMenu>
 			<ContextMenuTrigger>
-				<SidebarMenuButton
-					corners="rounded"
-					data-prefetch-path={parseContributedTarget(button.target).path}
-					onAuxClick={(e) => {
-						if (e.button === 1) {
-							e.preventDefault();
-							open(true);
-						}
-					}}
-					onClick={() => open(false)}
-					size="compact"
-				>
-					{button.icon ? (
-						<Icon className="size-4" icon={button.icon} size={16} />
-					) : (
-						<HugeiconsIcon className="size-4" icon={Package01Icon} />
-					)}
-					<span>{button.title}</span>
-				</SidebarMenuButton>
+				<CompactTooltip enabled={compact} label={button.title}>
+					<SidebarMenuButton
+						aria-label={compact ? button.title : undefined}
+						className={compact ? COMPACT_BUTTON_CLASS : ROW_BUTTON_CLASS}
+						data-prefetch-path={parseContributedTarget(button.target).path}
+						onAuxClick={(e) => {
+							if (e.button === 1) {
+								e.preventDefault();
+								open(true);
+							}
+						}}
+						onClick={() => open(false)}
+						size="compact"
+					>
+						{button.icon ? (
+							<Icon className="size-4" icon={button.icon} size={16} />
+						) : (
+							<HugeiconsIcon className="size-4" icon={Package01Icon} />
+						)}
+						{compact ? null : <span>{button.title}</span>}
+					</SidebarMenuButton>
+				</CompactTooltip>
 			</ContextMenuTrigger>
 			<ContextMenuContent>
 				<ContextMenuItem onClick={() => open(true)}>

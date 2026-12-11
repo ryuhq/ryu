@@ -3,7 +3,7 @@
 use super::*;
 
 /// Where a model catalog's HTTP calls point. The Hugging Face Hub host is no
-/// longer a module-level const — the active the active catalog source owns one
+/// longer a module-level const: the active catalog source owns one
 /// of these and threads it through search / detail / install, so a second
 /// HF-compatible source (ModelScope, a private mirror, a custom base URL) drops
 /// in with no code change to the fetch logic. This is the "nothing hardcoded"
@@ -27,7 +27,7 @@ impl HfEndpoint {
         }
     }
 
-    /// ModelScope — an HF-Hub-compatible mirror. ModelScope exposes the same
+    /// ModelScope, an HF-Hub-compatible mirror. ModelScope exposes the same
     /// repo/resolve/tree shape under its own host. TODO(#460): the exact API
     /// base path on ModelScope is best-effort here; if a ModelScope fetch 404s,
     /// adjust `api_base`/`host` (the endpoint is fully data-driven, so this is a
@@ -77,7 +77,7 @@ impl Default for HfEndpoint {
 //
 // Hugging Face detail needs 3 round-trips (info + tree + README), so it's the
 // slow part of navigating the catalog. A short in-process cache makes repeat
-// opens (and every non-react-query client — mobile, extension, CLI) fast without
+// opens (and every non-react-query client: mobile, extension, CLI) fast without
 // adding a dependency. Keyed by a string; values are pre-serialized JSON so one
 // map serves both list and detail. The desktop layers its own client cache on
 // top; this is the shared floor.
@@ -136,7 +136,7 @@ pub(crate) fn cache_invalidate(needle: &str) {
 /// Friendly catalog sort orders, mapped to Hugging Face Hub sort keys.
 #[derive(Debug, Clone, Copy)]
 pub enum CatalogSort {
-    /// Trending right now (default — best for non-technical discovery).
+    /// Trending right now (default, best for non-technical discovery).
     Trending,
     /// Most downloaded all-time.
     Downloads,
@@ -195,7 +195,7 @@ pub struct ModelCard {
     pub created_at: Option<String>,
     /// Context window in tokens, from the Hub's parsed GGUF metadata
     /// (`gguf.context_length`). This is the *single* token budget shared by the
-    /// prompt and the completion — GGUF models expose one window, not separate
+    /// prompt and the completion; GGUF models expose one window, not separate
     /// input/output limits. `None` when the Hub hasn't parsed it (e.g. a mirror
     /// that doesn't return the `gguf` block).
     pub context_length: Option<u64>,
@@ -259,10 +259,10 @@ pub struct ModelDetail {
     pub format: ModelFormat,
     /// Every GGUF file in the repo, each with size + device-fit. **Populated only
     /// for `format == Gguf`**; snapshot formats use the `repo_*` fields below.
-    /// Excludes the multimodal projector (`mmproj-*.gguf`) — that is an adapter,
+    /// Excludes the multimodal projector (`mmproj-*.gguf`), because that is an adapter,
     /// not a user-selectable quant (see `vision`).
     pub files: Vec<GgufFile>,
-    /// True for a GGUF repo that ships a multimodal projector — i.e. installing
+    /// True for a GGUF repo that ships a multimodal projector, meaning installing
     /// any quant here also auto-installs the matching vision adapter, and the
     /// served model can accept images. `false` for text-only and snapshot repos.
     pub vision: bool,
@@ -273,7 +273,7 @@ pub struct ModelDetail {
     /// GGUF files (`great`/`ok`/`partial`/`cpu`/`too_big`/`no_space`/`unknown`).
     /// `too_big` and `no_space` block the install. Empty for GGUF.
     pub repo_fit: String,
-    /// Plain-language, **conservative** fit sentence for a snapshot repo — never
+    /// Plain-language, **conservative** fit sentence for a snapshot repo. It never
     /// reuses the optimistic GGUF "partial offload" copy, because vLLM/MLX want
     /// the whole repo resident. Empty for GGUF.
     pub repo_fit_label: String,

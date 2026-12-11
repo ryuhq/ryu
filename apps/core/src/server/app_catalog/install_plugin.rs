@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `POST /api/plugins/catalog/install { id }` — the marketplace/URL sink for a
+/// `POST /api/plugins/catalog/install { id }`, the marketplace/URL sink for a
 /// signed Plugin (the missing CODE CARRIAGE endpoint). Resolves the active Plugin
 /// catalog source's `install_descriptor` for `id`, which (in `catalog_source`)
 /// runs `verify_manifest_signature` AND the fail-closed ui_code integrity gate
@@ -94,17 +94,17 @@ pub(in crate::server) async fn install_plugin_from_catalog(
         );
     }
 
-    // ── Phase 1: DISCOVERY — walk `requires` and fetch what is not installed ──
+    // ── Phase 1: DISCOVERY, walk `requires` and fetch what is not installed ──
     //
     // Breadth-first over the declared edges, from the target. An INSTALLED plugin
     // contributes its own manifest (never refetched, never reinstalled); anything
     // else is resolved from the catalog. The `visited` set makes the walk terminate
-    // on cyclic catalog data — the cycle is then *reported* by the resolver in
+    // on cyclic catalog data, the cycle is then *reported* by the resolver in
     // phase 2 rather than hanging here.
     let mut fetched: Vec<crate::plugin_manifest::PluginManifest> = Vec::new();
     let mut ui_codes: std::collections::HashMap<String, String> = std::collections::HashMap::new();
     // Captured per resolved id so the install sink can persist WHO served each
-    // manifest — including dependencies, which are installed on the user's behalf
+    // manifest, including dependencies, which are installed on the user's behalf
     // and would otherwise land with no provenance at all (i.e. untrusted).
     let mut provenances: std::collections::HashMap<
         String,
@@ -132,7 +132,7 @@ pub(in crate::server) async fn install_plugin_from_catalog(
             m.clone()
         } else {
             // The requested channel applies to the plugin the user actually chose.
-            // Its dependencies resolve on their own default train — see the note on
+            // Its dependencies resolve on their own default train, see the note on
             // `resolve_plugin_from_catalog`.
             let dep_channel = (next == id).then_some(channel.as_deref()).flatten();
             let dep_version = (next == id).then_some(version.as_deref()).flatten();
@@ -162,13 +162,13 @@ pub(in crate::server) async fn install_plugin_from_catalog(
                     fetched.push(m.clone());
                     m
                 }
-                // The TARGET must resolve — that is exactly today's hard failure,
+                // The TARGET must resolve, that is exactly today's hard failure,
                 // with today's status code.
                 Err((status, msg)) if next == id => return json_error(status, msg),
                 // A DEPENDENCY no source can serve is simply left OUT of the graph.
                 // The resolver in phase 2 then reports it as a typed
                 // `MissingDependency` naming who needs it and the version they need
-                // — one definition of that error, rendered by the desktop already.
+                // one definition of that error, rendered by the desktop already.
                 Err((_, msg)) => {
                     tracing::warn!(
                         plugin = %next,
@@ -186,11 +186,11 @@ pub(in crate::server) async fn install_plugin_from_catalog(
         }
     }
 
-    // ── Phase 2: PLAN — topological order, cycles/versions/missing deps ───────
+    // ── Phase 2: PLAN, topological order, cycles/versions/missing deps ───────
     //
     // Delegates to `plugins::graph::resolve_enable_order` (via the catalog planner):
     // one resolver, one semver rule, one cycle detector. Nothing has touched disk
-    // yet, so a refusal here installs NOTHING — the whole point.
+    // yet, so a refusal here installs NOTHING, the whole point.
     let order = match crate::plugins::catalog::plan_install_closure(&id, &installed, &fetched) {
         Ok(order) => order,
         Err(e) => {
@@ -263,7 +263,7 @@ pub(in crate::server) async fn install_plugin_from_catalog(
                 .map(|(pid, _)| pid.as_str())
                 .filter(|pid| *pid != id)
                 .collect();
-            // The TARGET's body, additively augmented — the existing client contract
+            // The TARGET's body, additively augmented, the existing client contract
             // (`{ success, app: {…}, has_ui }`) is unchanged; a dependency install is
             // new information alongside it, not a new shape.
             let mut body = installed_plugins
@@ -272,7 +272,7 @@ pub(in crate::server) async fn install_plugin_from_catalog(
                 .map(|(_, value)| value.clone())
                 .unwrap_or_else(|| json!({ "success": true }));
             // Pin the train the user chose so `POST /api/plugins/:id/update`
-            // re-resolves on it. Only the TARGET is pinned — a dependency was
+            // re-resolves on it. Only the TARGET is pinned, a dependency was
             // resolved on its own default channel, so recording anything else on it
             // would be a lie the update path would then act on.
             //

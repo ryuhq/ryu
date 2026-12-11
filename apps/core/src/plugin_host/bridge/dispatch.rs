@@ -233,9 +233,13 @@ impl PluginHookBridge {
                         "workspaceIds": caller.org_id.iter().collect::<Vec<_>>(),
                     })
                 });
-                ok(
-                    json!({ "principal": principal, "requiresIdentity": crate::sidecar::control_plane::registered_org().is_some() }),
-                )
+                // `planLimits.sites` is the published sites limit of this node
+                // right now, which the Sites app enforces.
+                ok(json!({
+                    "principal": principal,
+                    "requiresIdentity": crate::sidecar::control_plane::registered_org().is_some(),
+                    "planLimits": { "sites": crate::server::site_limit::reported() },
+                }))
             }
             "catalogSnapshot" => self.catalog_snapshot(args).await,
             "catalogModels" => self.catalog_models(args).await,

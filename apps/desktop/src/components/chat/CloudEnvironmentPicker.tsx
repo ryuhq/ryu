@@ -1,3 +1,5 @@
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { CLOUD_TASKS_BOX_BACKEND_FLAG } from "@ryu/auth/lib/feature-flags";
 import { useLiteralMessages } from "@ryu/i18n/react";
 import { Button } from "@ryu/ui/components/button.tsx";
@@ -145,6 +147,7 @@ export function CloudEnvironmentPicker({
 						)
 					}
 					size="sm"
+					title={cloud && !locked ? "Stop using cloud" : undefined}
 					variant="ghost"
 				>
 					{cloud
@@ -154,6 +157,15 @@ export function CloudEnvironmentPicker({
 								})
 							: "Cloud"
 						: "Use cloud"}
+					{cloud && !locked ? (
+						// Without a visible off switch "Cloud" read as a label, and a
+						// chat with no environment had no obvious way back.
+						<HugeiconsIcon
+							aria-hidden
+							className="size-3 text-muted-foreground"
+							icon={Cancel01Icon}
+						/>
+					) : null}
 				</Button>
 				{cloud ? (
 					<Popover onOpenChange={setOpen} open={open}>

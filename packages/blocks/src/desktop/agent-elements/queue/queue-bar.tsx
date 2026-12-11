@@ -206,7 +206,7 @@ function QueueItem({
 					}}
 					type="button"
 				>
-					<HugeiconsIcon className="h-3.5 w-3.5" icon={DragDropVerticalIcon} />
+					<HugeiconsIcon className="size-3.5" icon={DragDropVerticalIcon} />
 				</button>
 				<span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-md bg-muted px-1 text-center font-medium text-muted-foreground text-xs tabular-nums">
 					{index + 1}
@@ -238,7 +238,7 @@ function QueueItem({
 							type="button"
 							variant="ghost"
 						>
-							<HugeiconsIcon className="h-3.5 w-3.5" icon={Tick02Icon} />
+							<HugeiconsIcon className="size-3.5" icon={Tick02Icon} />
 						</Button>
 						<Button
 							appearance="queued-message-action"
@@ -248,7 +248,7 @@ function QueueItem({
 							type="button"
 							variant="ghost"
 						>
-							<HugeiconsIcon className="h-3.5 w-3.5" icon={Cancel01Icon} />
+							<HugeiconsIcon className="size-3.5" icon={Cancel01Icon} />
 						</Button>
 					</>
 				) : (
@@ -297,7 +297,7 @@ function QueueItem({
 										+{item.attachments.length - 3}
 									</span>
 								) : (
-									<HugeiconsIcon className="h-3 w-3" icon={Attachment01Icon} />
+									<HugeiconsIcon className="size-3.5" icon={Attachment01Icon} />
 								)}
 							</div>
 						)}
@@ -311,7 +311,7 @@ function QueueItem({
 								type="button"
 								variant="ghost"
 							>
-								<HugeiconsIcon className="h-3.5 w-3.5" icon={ArrowUp02Icon} />
+								<HugeiconsIcon className="size-3.5" icon={ArrowUp02Icon} />
 							</Button>
 							<DropdownMenu>
 								<DropdownMenuTrigger

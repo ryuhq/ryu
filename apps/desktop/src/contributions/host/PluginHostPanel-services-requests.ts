@@ -63,7 +63,7 @@ export function buildPluginHostRequestServices({
 	updateTabsIconWhere,
 }: PluginHostServicesContext): Partial<HostServices> {
 	return {
-		// Meetings — the @ryu/meetings companion renders the record → live-
+		// Meetings: the @ryu/meetings companion renders the record → live-
 		// transcript → AI-notes surface. Host-direct (the monitors pattern): the host
 		// holds the node token and calls the existing `/api/meetings/*` clients,
 		// forwarding Core's shapes verbatim over the bridge (meetings:crud). `import`
@@ -117,14 +117,14 @@ export function buildPluginHostRequestServices({
 				title: title ?? "Notes",
 			}),
 		meetingsOpenList: () => openTab("/meetings", { title: "Meetings" }),
-		// Outpost — the @ryu/social companion renders the compose → calendar → queue
+		// Outpost: the @ryu/social companion renders the compose → calendar → queue
 		// → inbox surface. Host-direct (the monitors pattern), but through ONE
 		// forwarder rather than a verb per endpoint: the companion's ~35 client calls
 		// all arrive as `socialRequest`, which re-issues them against Core's
 		// `/api/social` public mount with the node bearer attached (social:crud).
 		//
 		// SECURITY: `socialRequest` in `lib/api/social.ts` owns the check, and it is
-		// the reason a generic forwarder is safe here — the frame supplies only a
+		// the reason a generic forwarder is safe here, the frame supplies only a
 		// SUB-PATH, which must start with `/`, must not be protocol-relative, must
 		// carry no backslash, and must contain no `..` segment. The URL is then built
 		// from the fixed `/api/social` base, so the frame can never choose a host, an
@@ -139,13 +139,13 @@ export function buildPluginHostRequestServices({
 		socialRequest: (input) =>
 			socialRequest(toTarget(node), input).then(rpcJsonResponseSchema.parse),
 
-		// Subtitles — the @ryu/subtitles companion picks a video, queues a local
+		// Subtitles: the @ryu/subtitles companion picks a video, queues a local
 		// transcription + translation job, and reads the cue list back. Same ONE-verb
 		// shape as Outpost above: every call arrives as `subtitlesRequest`, which
 		// re-issues it against Core's `/api/subtitles` public mount with the node bearer
 		// attached (subtitles:crud).
 		//
-		// SECURITY: `subtitlesRequest` in `lib/api/subtitles.ts` owns the check — it
+		// SECURITY: `subtitlesRequest` in `lib/api/subtitles.ts` owns the check, it
 		// resolves the frame's sub-path with the SAME URL parser `fetch` will use and
 		// asserts containment under the mount, then builds the URL from the fixed base,
 		// so the frame can never choose a host or climb out onto another Core API. The
@@ -156,17 +156,17 @@ export function buildPluginHostRequestServices({
 		// `/subtitles/:id` resolve through the generic companion-alias routes.
 		subtitlesRequest: (input) =>
 			subtitlesRequest(toTarget(node), input).then(rpcJsonResponseSchema.parse),
-		// Automated Reasoning — the @ryu/reasoning companion authors formal policies
+		// Automated Reasoning: the @ryu/reasoning companion authors formal policies
 		// and runs the solver playground. Same one-forwarder shape as Outpost, and
 		// the same security note applies: `reasoningRequest` in `lib/api/reasoning.ts`
 		// owns the path check (leading slash, not protocol-relative, no backslash,
 		// resolving under `/api/reasoning` per the WHATWG parser rather than a literal
 		// `..` blocklist), and `rpc.ts`'s `asReasoningRequestArg` applies the identical
 		// rules one layer earlier. There is no `open` verb because the companion is the
-		// whole surface — it never navigates the shell.
+		// whole surface, it never navigates the shell.
 		reasoningRequest: (input) =>
 			reasoningRequest(toTarget(node), input).then(rpcJsonResponseSchema.parse),
-		// Safe Actions — the @ryu/safe-actions companion reviews tool plans. The
+		// Safe Actions: the @ryu/safe-actions companion reviews tool plans. The
 		// call goes through Core's app host bridge (`safeActions.request`): Core
 		// checks the app's approved grant (safe-actions:manage) AND the signed-in
 		// user's Safe Actions role, and records that user as the reviewer of an
@@ -177,7 +177,7 @@ export function buildPluginHostRequestServices({
 			safeActionsRequest(toTarget(node), companion.pluginId, input).then(
 				rpcJsonResponseSchema.parse
 			),
-		// Deep Read — the @ryu/rlm companion loads a corpus, browses its outline,
+		// Deep Read: the @ryu/rlm companion loads a corpus, browses its outline,
 		// asks questions of it and reads run traces. Same one-forwarder shape as
 		// Reasoning, and the same security note applies: `rlmRequest` in
 		// `lib/api/rlm.ts` owns the path check (leading slash, not protocol-relative,
@@ -188,7 +188,7 @@ export function buildPluginHostRequestServices({
 		rlmRequest: (input) =>
 			rlmRequest(toTarget(node), input).then(rpcJsonResponseSchema.parse),
 		// Tuition and Wire: the same one-forwarder shape, and the same security note
-		// — each `*Request` re-validates the frame-chosen sub-path against its own
+		// each `*Request` re-validates the frame-chosen sub-path against its own
 		// mount before building a URL, independently of the check `@ryu/app-host/rpc`
 		// already ran. Two layers on purpose: either alone would be the only thing
 		// between a sandboxed frame and the node's credentials.
@@ -196,7 +196,7 @@ export function buildPluginHostRequestServices({
 			tuitionRequest(toTarget(node), input).then(rpcJsonResponseSchema.parse),
 		newsRequest: (input) =>
 			newsRequest(toTarget(node), input).then(rpcJsonResponseSchema.parse),
-		// Blueprint — the @ryu/blueprint companion renders a plan an agent published
+		// Blueprint: the @ryu/blueprint companion renders a plan an agent published
 		// and records the reviewer's annotations and verdict. Same one-forwarder shape
 		// again, and the same security note, with one twist worth spelling out: the
 		// path segments the frame concatenates are PLAN IDS an agent chose, so the
@@ -370,7 +370,7 @@ export function buildPluginHostRequestServices({
 				title: title ?? "Outpost",
 			}),
 		socialOpenList: () => openTab("/social", { title: "Outpost" }),
-		// App installation — a builder app (the @ryu/app-studio companion) installs
+		// App installation: a builder app (the @ryu/app-studio companion) installs
 		// the companion-only app it made. The bundle is checked against THIS
 		// companion's own id (`com.local.<segment>.*`, companion runnable only,
 		// reviewed grants) before Core's generic install-bundle sink sees it; Core
@@ -388,7 +388,7 @@ export function buildPluginHostRequestServices({
 				version: check.bundle.version,
 			};
 		},
-		// Skill authoring — the @ryu/skill-editor companion authors a user-owned
+		// Skill authoring: the @ryu/skill-editor companion authors a user-owned
 		// Agent Skill (SKILL.md). Host-direct (the monitors pattern): the host holds the
 		// node token and calls the existing `skills.ts` authoring client (createSkill/
 		// updateSkill/getSkillSource/version history), which normalizes Core's snake_case

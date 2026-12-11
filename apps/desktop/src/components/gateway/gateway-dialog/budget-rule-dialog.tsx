@@ -54,7 +54,7 @@ export function BudgetRuleDialog({
 	initial?: BudgetFormState;
 	agentIdReadOnly?: boolean;
 	agents?: AgentSummary[];
-	/** Node target — powers the "Downgrade to model" catalog picker. */
+	/** Node target: powers the "Downgrade to model" catalog picker. */
 	target: ApiTarget;
 	/** Field label for the identity input (e.g. "Agent ID" or "User ID"). */
 	idLabel?: string;

@@ -1,7 +1,7 @@
 use super::*;
 
 /// The surfaced half: `health_check` reports the recorded reason through
-/// [`HealthStatus::Unhealthy`] — the reason channel that already exists — so a
+/// [`HealthStatus::Unhealthy`] (the reason channel that already exists) so a
 /// stopped sidecar reads as "binary not installed", not the indistinguishable
 /// "process not running" a crash and a lazy scale-to-zero also produce.
 #[tokio::test]
@@ -12,7 +12,7 @@ async fn health_check_says_binary_not_installed_rather_than_process_not_running(
     let name = sc.name().to_owned();
 
     // No record yet: a not-running sidecar (crashed, or lazily scaled to zero) must
-    // NOT be reported as a missing binary — that would be a lie about the cause.
+    // NOT be reported as a missing binary, that would be a lie about the cause.
     assert!(!sc.is_running());
     let before = sc.health_check().await;
     let HealthStatus::Unhealthy(msg) = before else {
@@ -92,10 +92,10 @@ async fn import_is_latched_and_does_not_refetch_on_rewake() {
 }
 
 /// The ROOT is tried first. `http.mount` says where the sidecar nests its routes,
-/// not where its server is rooted — the spec's own paths already carry the mount
+/// not where its server is rooted, the spec's own paths already carry the mount
 /// (which is why `ext_api::lower` strips it), so an app nesting at `/api/crm`
 /// still publishes its schema at `/openapi.json`. Getting this backwards 404s
-/// every app that has a mount, and — because a 404 is definitive — latches it at
+/// every app that has a mount, and (because a 404 is definitive) latches it at
 /// zero derived tools for the life of the process.
 #[test]
 fn openapi_is_probed_at_the_root_before_the_mount() {
@@ -141,7 +141,7 @@ async fn clearing_the_registry_re_arms_the_import() {
 /// derive" and never probed again, or every one of them pays two requests per
 /// health poll for the life of the node.
 ///
-/// The counterpart to `server_error_status_is_transient_and_retries` below — the
+/// The counterpart to `server_error_status_is_transient_and_retries` below, the
 /// two together are the whole content of the status split, and asserting only one
 /// of them would pass under a classifier that treats everything the same way.
 #[tokio::test]
@@ -173,7 +173,7 @@ async fn not_found_is_definitive() {
 
 /// 401/403 stay DEFINITIVE, and that is a deliberate call rather than a gap in the
 /// list. "The bearer was rejected" is a stable property of how the sidecar is
-/// configured, not a hiccup — treating it as transient would put every
+/// configured, not a hiccup, treating it as transient would put every
 /// auth-misconfigured app into a permanent two-requests-per-30s loop that nothing
 /// ever breaks, since the token Core presents does not change by being re-sent.
 ///
@@ -204,7 +204,7 @@ async fn unauthorized_is_definitive_not_a_retry_loop() {
     );
 }
 
-/// A 5xx is the sidecar failing, not answering — and the Healthy edge fires at
+/// A 5xx is the sidecar failing, not answering, and the Healthy edge fires at
 /// exactly the moment a sidecar is most likely to be mid-boot (health route up,
 /// the rest of the router not yet mounted, workers still forking). Recording that
 /// as "this app serves no OpenAPI document" would latch the app at zero derived
@@ -242,12 +242,12 @@ async fn server_error_status_is_transient_and_retries() {
 }
 
 /// Unbounded consumption: the only bound on this fetch used to be the 10s timeout,
-/// and 10 seconds of loopback is gigabytes — buffered into a `Vec` and then handed
+/// and 10 seconds of loopback is gigabytes, buffered into a `Vec` and then handed
 /// to a JSON parser.
 ///
 /// Two properties in one test, because either alone is a false pass:
 ///
-/// 1. The read is *stopped* — the probe streams far more than
+/// 1. The read is *stopped*, the probe streams far more than
 ///    [`EXT_API_SPEC_MAX_BYTES`] under a chunked encoding with no honest
 ///    `content-length`, so only the running total can stop it.
 /// 2. The refusal is *definitive*. A transient classification here would be worse
@@ -283,7 +283,7 @@ async fn oversized_spec_body_is_refused_and_not_retried() {
 }
 
 /// The direct unit on the cap, so a regression is attributed to the reader rather
-/// than to the hook around it — and so the `content-length` pre-check is pinned
+/// than to the hook around it, and so the `content-length` pre-check is pinned
 /// independently of the streaming total the test above exercises.
 #[tokio::test]
 async fn a_lying_content_length_cannot_bypass_the_spec_cap() {
@@ -312,7 +312,7 @@ async fn a_lying_content_length_cannot_bypass_the_spec_cap() {
 
 /// **FIX 3.** The hook is armed per SIDECAR while the store used to be keyed per
 /// PLUGIN, so a manifest with two `http` sidecars had its second lowering silently
-/// overwrite the first — and, worse, the plugin-scoped latch then answered "already
+/// overwrite the first, and, worse, the plugin-scoped latch then answered "already
 /// lowered" for the second sidecar before it ever ran, making the winner a function
 /// of health-poll ordering.
 ///

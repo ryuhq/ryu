@@ -1,15 +1,3 @@
-import arCatalog from "../locales/native/ar.json" with { type: "json" };
-import deCatalog from "../locales/native/de.json" with { type: "json" };
-import esCatalog from "../locales/native/es.json" with { type: "json" };
-import frCatalog from "../locales/native/fr.json" with { type: "json" };
-import hiCatalog from "../locales/native/hi.json" with { type: "json" };
-import itCatalog from "../locales/native/it.json" with { type: "json" };
-import jaCatalog from "../locales/native/ja.json" with { type: "json" };
-import koCatalog from "../locales/native/ko.json" with { type: "json" };
-import plCatalog from "../locales/native/pl.json" with { type: "json" };
-import ptBRCatalog from "../locales/native/pt-BR.json" with { type: "json" };
-import ruCatalog from "../locales/native/ru.json" with { type: "json" };
-import zhCNCatalog from "../locales/native/zh-CN.json" with { type: "json" };
 import { officialCatalogLocale } from "./catalog-locale.ts";
 import {
 	type LiteralCatalog,
@@ -17,23 +5,30 @@ import {
 } from "./literal-catalog.ts";
 
 /**
- * The `native` subset of the official literal catalogs, bundled statically for
- * React Native (Metro inlines dynamic imports, so the app bundles only
- * the strings its own screens render). Rebuild with `bun tools/i18n-catalog.mjs build`.
+ * The `native` subset of the official literal catalogs, bundled for React
+ * Native (the app bundles only the strings its own screens render). Rebuild
+ * with `bun tools/i18n-catalog.mjs build`.
+ *
+ * Each catalog is read by a `require` inside its own function. Metro runs a
+ * module the first time it is required, so a launch reads only the catalog of
+ * the language in use and none for English. Twelve static imports read every
+ * catalog before the first frame.
  */
-const OFFICIAL_NATIVE_CATALOGS: Readonly<Record<string, LiteralCatalog>> = {
-	ar: arCatalog,
-	de: deCatalog,
-	es: esCatalog,
-	fr: frCatalog,
-	hi: hiCatalog,
-	it: itCatalog,
-	ja: jaCatalog,
-	ko: koCatalog,
-	pl: plCatalog,
-	"pt-BR": ptBRCatalog,
-	ru: ruCatalog,
-	"zh-CN": zhCNCatalog,
+const OFFICIAL_NATIVE_CATALOG_READERS: Readonly<
+	Record<string, () => LiteralCatalog>
+> = {
+	ar: () => require("../locales/native/ar.json"),
+	de: () => require("../locales/native/de.json"),
+	es: () => require("../locales/native/es.json"),
+	fr: () => require("../locales/native/fr.json"),
+	hi: () => require("../locales/native/hi.json"),
+	it: () => require("../locales/native/it.json"),
+	ja: () => require("../locales/native/ja.json"),
+	ko: () => require("../locales/native/ko.json"),
+	pl: () => require("../locales/native/pl.json"),
+	"pt-BR": () => require("../locales/native/pt-BR.json"),
+	ru: () => require("../locales/native/ru.json"),
+	"zh-CN": () => require("../locales/native/zh-CN.json"),
 };
 
 /** The bundled `native` catalog for `locale`, or null when none ships. */
@@ -41,7 +36,8 @@ export function officialNativeLiteralCatalog(
 	locale: string
 ): LiteralCatalog | null {
 	const official = officialCatalogLocale(locale);
-	return official ? (OFFICIAL_NATIVE_CATALOGS[official] ?? null) : null;
+	const read = official ? OFFICIAL_NATIVE_CATALOG_READERS[official] : undefined;
+	return read ? read() : null;
 }
 
 // Importing this module is the opt-in; the catalog answers synchronously.

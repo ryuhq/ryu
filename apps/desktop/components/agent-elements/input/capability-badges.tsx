@@ -61,19 +61,19 @@ export const CapabilityBadges = memo(function CapabilityBadges({
 		return null;
 	}
 	return (
-		<div className={cn("flex items-center gap-0.5", className)}>
+		<div className={cn("flex items-center", className)}>
 			{active.map((badge) => (
 				<Tooltip key={badge.key}>
 					<TooltipTrigger
 						render={
 							<span
 								aria-label={badge.label}
-								className="flex size-5 items-center justify-center rounded text-muted-foreground/70"
+								className="flex size-7 items-center justify-center rounded-lg text-muted-foreground"
 								role="img"
 							/>
 						}
 					>
-						<HugeiconsIcon icon={badge.icon} size={14} />
+						<HugeiconsIcon className="size-4" icon={badge.icon} />
 					</TooltipTrigger>
 					<TooltipContent>{badge.label}</TooltipContent>
 				</Tooltip>

@@ -121,7 +121,7 @@ export async function searchMarketplaceCatalog(
 /**
  * Fetch the admin-curated Staff Picks rail (live + featured items). Omit `kind`
  * for the cross-kind landing rail (the Store home); pass a kind to scope it to a
- * single realm. Public read like {@link fetchCatalog} — the session bearer is
+ * single realm. Public read like {@link fetchCatalog}, the session bearer is
  * attached when present, but an anonymous browse is fine, so the Store home can
  * show featured items before sign-in.
  */
@@ -160,8 +160,8 @@ export interface PurchaseResult {
 
 /**
  * Start a paid-item purchase. Returns a hosted Stripe Checkout URL (a Connect
- * destination charge) to open externally, OR — if the org already owns the item
- * — `alreadyLicensed: true` with the existing license and no URL. The license is
+ * destination charge) to open externally, OR, if the org already owns the item
+ * `alreadyLicensed: true` with the existing license and no URL. The license is
  * written asynchronously by the server webhook, so the caller re-fetches
  * licenses on window focus after returning from checkout.
  */

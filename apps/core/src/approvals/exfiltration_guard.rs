@@ -144,6 +144,8 @@ const PRIVATE_SOURCE_TOOLS: &[&str] = &[
     "spaces.search",
     "spaces.list_documents",
     "spaces.list_spaces",
+    "spaces.get_database",
+    "spaces.query_database",
     "agent_inbox.get",
     "agent_inbox.list_messages",
     "agent_inbox.read_message",

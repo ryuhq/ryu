@@ -10,6 +10,13 @@ import {
 	DialogDescription,
 	DialogTitle,
 } from "@ryu/ui/components/dialog.tsx";
+import {
+	Empty,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyMedia,
+	EmptyTitle,
+} from "@ryu/ui/components/empty.tsx";
 import { Input } from "@ryu/ui/components/input.tsx";
 import { cn } from "@ryu/ui/lib/utils.ts";
 import { useMemo, useState } from "react";
@@ -32,10 +39,8 @@ function WallpaperOption({
 		<button
 			aria-pressed={selected}
 			className={cn(
-				"flex min-w-0 flex-col gap-2 rounded-xl border p-2 text-start transition-colors",
-				selected
-					? "border-primary bg-primary/5"
-					: "border-border hover:bg-muted/60",
+				"flex min-w-0 flex-col gap-2 rounded-xl p-2 text-start transition-colors",
+				selected ? "bg-primary/10" : "bg-muted/50 hover:bg-muted",
 				busy && "cursor-wait opacity-60"
 			)}
 			data-testid={`banner-wallpaper-${wallpaper.id}`}
@@ -144,7 +149,7 @@ export function MarketplaceWallpaperPickerDialog({
 						this surface's built-in adapter.
 					</DialogDescription>
 				</header>
-				<div className="shrink-0 space-y-3 border-b px-5 py-3">
+				<div className="shrink-0 space-y-3 px-5 py-3">
 					<div className="flex flex-wrap items-center gap-2">
 						<div className="relative min-w-48 flex-1 sm:max-w-sm">
 							<HugeiconsIcon
@@ -205,14 +210,17 @@ export function MarketplaceWallpaperPickerDialog({
 							))}
 						</div>
 					) : (
-						<div className="flex min-h-48 items-center justify-center p-6 text-center">
-							<div className="max-w-sm space-y-2">
-								<p className="font-medium">No wallpapers match those filters</p>
-								<p className="text-muted-foreground text-sm">
+						<Empty className="min-h-48">
+							<EmptyHeader>
+								<EmptyMedia variant="icon">
+									<HugeiconsIcon icon={Search01Icon} />
+								</EmptyMedia>
+								<EmptyTitle>No wallpapers match those filters</EmptyTitle>
+								<EmptyDescription>
 									Try another search or category.
-								</p>
-							</div>
-						</div>
+								</EmptyDescription>
+							</EmptyHeader>
+						</Empty>
 					)}
 				</div>
 			</DialogContent>

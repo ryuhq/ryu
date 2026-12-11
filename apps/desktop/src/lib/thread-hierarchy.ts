@@ -3,8 +3,8 @@
 // How a conversation is drawn in the Projects › Bots/Groups › Sessions sidebar.
 //
 // Every sidebar row is a MAIN thread: a project's coordinator thread, a bot's
-// thread, or a group's coordinator thread. Sessions — the per-activity threads a
-// main thread spawns — are not rows: they are reached from their main thread's
+// thread, or a group's coordinator thread. Sessions, the per-activity threads a
+// main thread spawns, are not rows: they are reached from their main thread's
 // session cards and Sessions panel. Chats from before the hierarchy (no project,
 // no spawning thread) keep showing as ordinary rows, so nothing disappears.
 
@@ -89,7 +89,7 @@ export function sessionsOf(
 	);
 }
 
-/** True while any of a main thread's sessions is running — the row's live dot. */
+/** True while any of a main thread's sessions is running, the row's live dot. */
 export function hasRunningSession(
 	mainThreadId: string,
 	conversations: readonly Conversation[]

@@ -7,17 +7,17 @@
 //! (the `ryu-tool-exec` `install_host_hooks` precedent). All four are simple
 //! getters:
 //!
-//! - `gateway_bearer` / `gateway_url` — the Gateway `sandbox/tick` metering debit.
-//! - `ryu_dir` — the persisted default-backend selection file
+//! - `gateway_bearer` / `gateway_url`: the Gateway `sandbox/tick` metering debit.
+//! - `ryu_dir`: the persisted default-backend selection file
 //!   (`<data dir>/state/sandbox-backend.json`) and the persistent-sandbox restart
 //!   records (`<data dir>/state/sandbox-persistent-runs.json` plus per-process
 //!   leases in `<data dir>/state/sandbox-persistent-leases/`).
-//! - `registered_org_id` — the org attributed on a metered run.
-//! - `default_run_budget_micro_usd` — the preferences-backed default per-run
+//! - `registered_org_id`: the org attributed on a metered run.
+//! - `default_run_budget_micro_usd`: the preferences-backed default per-run
 //!   budget cap (async: reads Core's preferences store).
 //!
 //! When unset (crate-unit tests, where no Core is running) every getter falls
-//! back to a safe, opt-out default — never fail-closed — matching the prior
+//! back to a safe, opt-out default (never fail-closed) matching the prior
 //! in-Core behaviour of these paths.
 
 use std::future::Future;
@@ -94,7 +94,7 @@ pub(crate) fn registered_org_id() -> Option<String> {
 }
 
 /// Preferences-backed default per-run budget (micro-USD). `0` (no cap) fallback
-/// when Core has not installed its host — a budget cap is opt-in, never
+/// when Core has not installed its host, a budget cap is opt-in, never
 /// fail-closed.
 pub(crate) async fn default_run_budget_micro_usd() -> u64 {
     match HOST.get() {

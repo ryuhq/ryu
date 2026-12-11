@@ -3,8 +3,8 @@
 // The programmatic seam for raising a PAGE in the workspace's right dock.
 //
 // The dock can host any main-tab route (`dock-panels.ts`'s `route:` kind), but
-// the surfaces that ASK for one live all over the shell — a "+" menu, a command,
-// a tool result rendered in the chat — and none of them own the dock. So they
+// the surfaces that ASK for one live all over the shell, a "+" menu, a command,
+// a tool result rendered in the chat, and none of them own the dock. So they
 // queue a request here and `ChatPage` hands it to `WorkspacePanels`, exactly the
 // nonce-carrying request shape the artifact / inspector / subagent panels already
 // use: the nonce changes on every call so asking twice re-focuses the tab rather
@@ -12,13 +12,13 @@
 //
 // TWO entry points, and the split is the security boundary:
 //
-//   * `openPage(key)` — takes a PAGE KEY from the shared `PAGE_ROUTES`
+//   * `openPage(key)`: takes a PAGE KEY from the shared `PAGE_ROUTES`
 //     vocabulary, never a path. This is the one an untrusted producer may reach:
 //     an agent, a tool result, an app. The same reasoning as the `initialSubmit`
-//     note in `TabsContext.tsx` and the confirm dialog on `ryu://` links — text
+//     note in `TabsContext.tsx` and the confirm dialog on `ryu://` links, text
 //     an agent chose is attacker-influenceable, so it selects from a curated list
 //     instead of naming a destination.
-//   * `openPath(path)` — takes a raw route, for USER-INITIATED affordances only
+//   * `openPath(path)`: takes a raw route, for USER-INITIATED affordances only
 //     (a menu row the user clicked). Still guarded by `isDockableRoutePath`.
 
 import { create } from "zustand";
@@ -43,7 +43,7 @@ interface SidePanelRouteState {
 	clear: () => void;
 	/**
 	 * Show the page named by an allowlisted key. Returns false (and does nothing)
-	 * for a key outside {@link PAGE_ROUTES} — the refusal an untrusted caller hits.
+	 * for a key outside {@link PAGE_ROUTES}, the refusal an untrusted caller hits.
 	 */
 	openPage: (page: string) => boolean;
 	/**

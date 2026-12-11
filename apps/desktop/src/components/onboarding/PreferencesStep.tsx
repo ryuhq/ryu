@@ -1,15 +1,15 @@
 // The onboarding general-settings step. It is deliberately the same knobs the
 // Settings → General / Appearance panels lead with (inset sidebar, pointer
 // cursor, start-at-login) driven through the *same* setters, so whatever the
-// user picks here is already persisted by the time onboarding finishes — there
+// user picks here is already persisted by the time onboarding finishes, there
 // is no separate onboarding preference state to reconcile later.
 //
 // "Start Ryu on startup" is an OS registration (macOS LaunchAgent, Windows Run
-// key, Linux ~/.config/autostart), so the OS — not a local mirror — is the
+// key, Linux ~/.config/autostart), so the OS (not a local mirror) is the
 // source of truth: seed the toggle from the plugin and revert on write failure,
 // exactly as the General tab does. It is the one knob here that is ON by
 // default, and because there is no stored default to flip, this step performs
-// the registration once on a fresh machine — see the effect below for why
+// the registration once on a fresh machine, see the effect below for why
 // onboarding is the right (and only) place for that.
 
 import {
@@ -91,14 +91,14 @@ export function PreferencesStep({
 		}
 	};
 
-	// "Start Ryu on startup" lives in the OS, not in a local mirror — there is no
+	// "Start Ryu on startup" lives in the OS, not in a local mirror, there is no
 	// stored default to flip, so defaulting it ON means actually registering with
 	// the OS. Onboarding is where that is legitimate: the switch and its
 	// description are on screen while it happens and it is reversible in the same
 	// view, so the step itself is the consent.
 	//
 	// Strictly one-shot per machine, via its own `ryu_autostart_seeded` marker
-	// rather than `ryu_onboarding_complete` — the latter is only written when
+	// rather than `ryu_onboarding_complete`, the latter is only written when
 	// onboarding FINISHES (OnboardingPage), so it is always absent right here and
 	// would gate nothing. The marker is written before the call, so a re-run of
 	// onboarding never silently re-enables autostart for someone who turned it off.
@@ -135,7 +135,7 @@ export function PreferencesStep({
 			} catch {
 				// Unsupported platform or a refused registration: leave the switch
 				// reading its real (off) value rather than lying about the OS. No
-				// toast — the user did not ask for this, so it must not report at them.
+				// toast, the user did not ask for this, so it must not report at them.
 				return;
 			}
 			if (!(cancelled || userTouchedLaunchAtLogin.current)) {

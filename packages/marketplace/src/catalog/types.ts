@@ -1,7 +1,7 @@
 // packages/marketplace/src/catalog/types.ts
 //
 // Structural item + hook-state types for the shared catalog sections. These
-// declare ONLY the fields the moved components actually read — pass-through /
+// declare ONLY the fields the moved components actually read, pass-through /
 // unread fields on the desktop hooks (e.g. AppCatalogItem.info) are intentionally
 // omitted so a surface's real hook result stays structurally assignable without
 // this package importing anything from apps/desktop. Desktop passes its concrete
@@ -15,13 +15,13 @@
 export type { DesignSystemEvidence } from "./design-system-scorecard.ts";
 
 /**
- * The `?source=` value that browses every marketplace at once — the store's
+ * The `?source=` value that browses every marketplace at once, the store's
  * default view. Mirrors Core's `PLUGIN_ALL_SOURCES_ID`.
  *
  * It is a VIEW, not a registered source: it never appears in the `sources` list
  * the server returns, it cannot be the node's active-source preference, and Core
  * resolves it to a list of real sources at both the browse and detail seams. It
- * lives in this module — the wire contract both hosts already import — rather than
+ * lives in this module (the wire contract both hosts already import) rather than
  * beside the component that renders it, so the desktop and web hooks can default to
  * it without pulling the section's component tree into their bundle.
  */

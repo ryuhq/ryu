@@ -51,7 +51,7 @@ async fn sealed_blobs_reach_parsers_only_as_private_temporary_copies() {
 #[test]
 fn a_missing_blob_is_not_reported_as_a_missing_parser() {
     // An empty `sha256` column used to fail as `Unsupported`, which
-    // `space_file_index` records as `skipped` — whose remedy text is "install a
+    // `space_file_index` records as `skipped`, whose remedy text is "install a
     // `document.parse` app". Nothing about a broken storage row is fixed by
     // installing a parser.
     let err = blob_input_path("").expect_err("an empty address is not a blob");
@@ -82,7 +82,7 @@ fn blob_addresses_that_are_not_plain_hex_are_refused_before_any_join() {
     }
     let good = "a".repeat(64);
     let path = blob_input_path(&good).expect("64 lowercase hex is the whole alphabet");
-    // Component-wise, not a literal separator — this crate builds on Windows too.
+    // Component-wise, not a literal separator, this crate builds on Windows too.
     assert!(path.ends_with(std::path::Path::new("blobs").join("aa").join(&good)));
 }
 
@@ -92,7 +92,7 @@ fn truncation_is_reported_and_lands_on_a_char_boundary() {
     let (out, truncated) = truncate_markdown(&text);
     assert!(truncated);
     assert!(out.len() <= MAX_MARKDOWN_BYTES);
-    // Round-trips as valid UTF-8 — the cut did not split a code point.
+    // Round-trips as valid UTF-8, the cut did not split a code point.
     assert!(out.chars().all(|c| c == 'é'));
 }
 

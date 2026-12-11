@@ -1,7 +1,7 @@
 // packages/blocks/src/desktop/agent-elements/floating-date-header.tsx
 //
 // The floating date pill that names the day you are currently reading, the way
-// WhatsApp and Telegram do — but only once that day's own inline divider has
+// WhatsApp and Telegram do, but only once that day's own inline divider has
 // scrolled out of view, so the two never echo each other on screen.
 
 import { memo, type RefObject, useEffect, useState } from "react";
@@ -10,7 +10,7 @@ import { DATE_SEPARATOR_SLOT } from "./date-separator.tsx";
 
 /**
  * The day key of the last inline divider that sits wholly ABOVE the viewport,
- * i.e. the divider of the day the topmost visible turn belongs to — or `null`
+ * i.e. the divider of the day the topmost visible turn belongs to, or `null`
  * while that divider is still on screen (or there is none above at all).
  *
  * Dividers interleave with the turns in document order, so "the last divider
@@ -73,14 +73,14 @@ function useDayAboveViewport(
 }
 
 /**
- * OUT OF FLOW BY CONSTRUCTION — this is the whole design.
+ * OUT OF FLOW BY CONSTRUCTION, this is the whole design.
  *
  * Mounted as a direct child of the MessageScroller ROOT (which is `relative`),
  * a sibling of the viewport. `absolute` + `pointer-events-none` means it
  * occupies no space and intercepts no input, so it CANNOT move a scroll anchor.
  *
  * That is not a nicety. The pinned-user-message bar next door sits IN FLOW, and
- * mounting it pushes every anchor below it down — which is why
+ * mounting it pushes every anchor below it down, which is why
  * use-pinned-user-message.ts needs `PIN_RELEASE_SLACK` hysteresis and a
  * RAF-deferred first measurement, the fix for the React #185 update loop. A
  * second in-flow element whose visibility is driven by scroll position would

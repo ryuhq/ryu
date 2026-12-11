@@ -6,13 +6,13 @@
 // This file is a FRAGMENT, not an ES module: Core splices it into an async IIFE
 // (crates/core/tool-exec `build_capability_adapter_program`) and it `return`s the
 // canonical result. That is why a top-level `return` is correct here, and why
-// plugins-store/*/*/adapters is excluded from Biome — a module parser rejects it.
+// plugins-store/*/*/adapters is excluded from Biome, a module parser rejects it.
 //
-// WHY THIS NEEDS AN ADAPTER AT ALL — three reasons, none of them cosmetic:
+// WHY THIS NEEDS AN ADAPTER AT ALL, three reasons, none of them cosmetic:
 //   1. Parallel search takes TWO required inputs (`objective` + `search_queries`),
 //      and the canonical verb supplies ONE (`query`). A declarative `args` map is
 //      1:1, so it cannot fan one input out to both.
-//   2. There is NO result-count parameter anywhere in Parallel's search — not in
+//   2. There is NO result-count parameter anywhere in Parallel's search, not in
 //      the REST body (`V1SearchRequest` is `additionalProperties: false`, so
 //      inventing one is a 4xx) and not in the MCP tool. `limit` therefore has to
 //      be applied client-side, here.
@@ -30,8 +30,8 @@ const objective = input.query;
 const search_queries = [input.query];
 
 // `fail_open` turns a 401/403 into {available:false,...}, which IS the no-key
-// signal and the only condition worth retrying. Anything else — a 5xx, a rate
-// limit, a transport failure — is passed straight through, so a broken key costs
+// signal and the only condition worth retrying. Anything else, a 5xx, a rate
+// limit, a transport failure, is passed straight through, so a broken key costs
 // ONE request rather than two.
 const keyed = await callTool({ objective, search_queries });
 
@@ -64,7 +64,7 @@ if (!(keyed && keyed.available === false)) {
 	return { raw: keyed };
 }
 // No key. Parallel's public Search MCP endpoint is free and accepts a STATELESS
-// `tools/call` — no `initialize`, no session id, and (verified) no Accept header,
+// `tools/call`, no `initialize`, no session id, and (verified) no Accept header,
 // unlike exa's MCP endpoint which 406s without one.
 //
 // `session_id` and `model_name` are deliberately NOT sent. `session_id` is what

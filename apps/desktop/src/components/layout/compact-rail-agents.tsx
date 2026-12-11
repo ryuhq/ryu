@@ -35,11 +35,9 @@ import {
 import { useFavorites } from "@/src/lib/library.ts";
 import { useConversationFlagsStore } from "@/src/store/useConversationFlagsStore.ts";
 
-/** A short divider between the rail's groups. */
+/** A gap between the rail's groups: space, not a drawn line. */
 export function RailDivider() {
-	return (
-		<hr aria-hidden className="my-1 h-px w-8 shrink-0 border-0 bg-border" />
-	);
+	return <div aria-hidden className="h-2 w-8 shrink-0" />;
 }
 
 function RailAgentButton({
@@ -79,8 +77,8 @@ function RailAgentButton({
 								aria-current={active ? "page" : undefined}
 								aria-label={label}
 								className={cn(
-									"relative flex size-12 items-center justify-center rounded-2xl transition-colors hover:bg-sidebar-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/60",
-									active && "bg-sidebar-accent ring-1 ring-sidebar-border"
+									"relative flex size-12 items-center justify-center rounded-2xl transition-colors duration-150 hover:bg-sidebar-accent/60 hover:duration-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/60",
+									active && "bg-sidebar-accent hover:bg-sidebar-accent"
 								)}
 								data-agent-id={agent.id}
 								onClick={onOpen}

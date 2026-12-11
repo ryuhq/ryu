@@ -23,7 +23,7 @@ import type {
  * Declarative UI contributions of every enabled plugin (composer controls,
  * settings tabs, slash commands) + its turn hooks. Each entry is tagged with its
  * owning `plugin` id. Lets the desktop render plugin-contributed widgets (e.g. the
- * double-check composer toggle) without hardcoding them. Opaque records — the
+ * double-check composer toggle) without hardcoding them. Opaque records, the
  * renderer interprets the widget `type`.
  */
 /**
@@ -140,7 +140,7 @@ export interface PluginContributions {
 	 *  (`contributes.message_actions`), tagged with `plugin`. */
 	message_actions: PluginMessageAction[];
 	/** Output styles contributed by enabled plugins (`contributes.output_styles`),
-	 *  tagged with `plugin`. See {@link PluginOutputStyle} — the desktop reads styles
+	 *  tagged with `plugin`. See {@link PluginOutputStyle}, the desktop reads styles
 	 *  from `GET /api/output-styles`, so this family is provenance, not the picker's
 	 *  data source. */
 	output_styles: PluginOutputStyle[];
@@ -158,7 +158,7 @@ export interface PluginContributions {
 	slash_commands: PluginDocument[];
 	/** App-registered marketplace tabs, tagged with `plugin` + the app's
 	 *  install/enable state. The ONE family Core serves for disabled and
-	 *  not-installed apps too — see {@link PluginStoreTab}. */
+	 *  not-installed apps too, see {@link PluginStoreTab}. */
 	store_tabs: PluginStoreTab[];
 	/** Colour themes contributed by enabled plugins (`contributes.themes`), tagged
 	 *  with `plugin`. Shape-identical to the shell's own `ThemeVariant`, so an
@@ -170,7 +170,7 @@ export interface PluginContributions {
 	 *  {@link ViewContribution} the desktop/island renderer maps to native components,
 	 *  tagged server-side with its owning `plugin` id. */
 	views: PluginView[];
-	/** Enabled apps that render interactive cards inline in chat (status only —
+	/** Enabled apps that render interactive cards inline in chat (status only,
 	 *  the widget bindings themselves are Core-interpreted and not served here). */
 	widget_apps: PluginWidgetApp[];
 }
@@ -237,7 +237,7 @@ export interface PluginSidebarMode {
  *
  *  This is the marketplace half of the theme story: rather than a `CatalogKind`, a
  *  theme rides in on an ordinary plugin, so it inherits install/uninstall/enable,
- *  versioning, signing and the Store detail page unchanged — the same trade VS Code
+ *  versioning, signing and the Store detail page unchanged, the same trade VS Code
  *  and Zed make. `tokens` is left open (CSS custom property → value) because the
  *  design system grows independently of this contract, and the shell only ever
  *  assigns these to CSS variables, never evaluates them. */
@@ -262,7 +262,7 @@ export interface PluginTheme {
  *  This family is **metadata + provenance, never the style body**. Core parses the
  *  contributed Markdown once (`parse_output_style_md`, design §4's one-parser rule)
  *  and serves only the frontmatter it read; neither the pre-hydration `file` path nor
- *  the inlined `source` reaches a client. That is deliberate rather than incidental —
+ *  the inlined `source` reaches a client. That is deliberate rather than incidental,
  *  a body is up to 64 KB and this endpoint is polled by every shell on boot, and the
  *  body's only consumer is Core's own registry, which already got it at the enable
  *  seam. A surface that wants the text asks `GET /api/output-styles/{id}/source`.
@@ -274,11 +274,11 @@ export interface PluginTheme {
 export interface PluginOutputStyle {
 	/** Frontmatter `description`; `null` when the style file omits it. */
 	description: string | null;
-	/** Frontmatter `force-for-plugin` — this style overrides per-turn and per-agent
+	/** Frontmatter `force-for-plugin`: this style overrides per-turn and per-agent
 	 *  selection while its plugin is enabled (design §5). */
 	force_for_plugin: boolean;
 	id: string;
-	/** Frontmatter `keep-coding-instructions` — whether the body is appended after the
+	/** Frontmatter `keep-coding-instructions`: whether the body is appended after the
 	 *  agent's base instructions (`true`) or replaces them (`false`, the default).
 	 *  See `docs/output-styles.md` §2. */
 	keep_coding_instructions: boolean;
@@ -292,7 +292,7 @@ export interface PluginOutputStyle {
  *  tagged with its owning `plugin` plus that app's install/enable state.
  *
  *  Unlike every sibling family here, store tabs are served for apps that are NOT
- *  installed or NOT enabled — the Store is where an app gets installed, and
+ *  installed or NOT enabled, the Store is where an app gets installed, and
  *  install-on-demand feature apps have no fresh-install record, so an enabled-gated tab would be
  *  missing exactly when it is needed. `app_installed` / `app_enabled` are what the
  *  renderer switches on to show an enable prompt instead of an empty catalog. */

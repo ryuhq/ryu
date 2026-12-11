@@ -66,7 +66,7 @@ pub(crate) fn acp_turn_delta(
 /// [`build_acp_prompt`] satisfies both at once, and nothing downstream re-splits
 /// the message, so one edit covers both roads.
 ///
-/// The exact token stays behind [`crate::pi_config::plan_mode_sentinel`] — this
+/// The exact token stays behind [`crate::pi_config::plan_mode_sentinel`], this
 /// module is agent-neutral ACP plumbing and must not learn one engine's grammar.
 ///
 /// ONLY the `on` value is materialized, deliberately. The composer persists an
@@ -75,7 +75,7 @@ pub(crate) fn acp_turn_delta(
 /// an unbounded number of tokens in front of prompts to no purpose, each one a
 /// chance for the match to misfire and leak literal text to the model. The cost is
 /// that switching the pill off does not itself leave a plan mode already in
-/// progress — the agent leaves it when its plan is approved, and the user can
+/// progress, the agent leaves it when its plan is approved, and the user can
 /// always say so in the chat. Known and accepted; do not "fix" it by emitting the
 /// off token unconditionally.
 ///
@@ -84,12 +84,12 @@ pub(crate) fn acp_turn_delta(
 /// `acpOptionValues` from `getAcpConfig(agentId)`), a pill left ON sends the token
 /// on EVERY later turn. That used to undo an approved `ExitPlanMode` one turn
 /// later, when the re-sent token re-entered plan mode. The fix it needed was for
-/// the exit to be visible to whoever holds the stored option — not to this
+/// the exit to be visible to whoever holds the stored option, not to this
 /// producer, which sees only one turn's request, but to the CLIENT that persists
 /// it. That is the write-back channel: the extension stamps
 /// `details.ryuConfig = { "ryu.plan": "off" }` on the approved result, `acp.rs`'s
 /// agent-neutral [`acp::AcpEvent::ConfigUpdate`] carries it, the desktop adopts and
-/// persists it, and the next turn's request no longer carries `on` — so this
+/// persists it, and the next turn's request no longer carries `on`, so this
 /// function emits nothing and there is no token to re-enter with.
 ///
 /// It stays a REQUEST, not a latch. Every latch-shaped shortcut tried on the
@@ -123,7 +123,7 @@ pub(crate) fn apply_plan_mode_sentinel(
 ///
 /// Runs in the background: a first-time pick may need to install apfel
 /// (PATH-detect / `brew install`), and blocking the turn on that would stall the
-/// composer. The swap catches up within a moment — the current turn may warm up
+/// composer. The swap catches up within a moment, the current turn may warm up
 /// on the prior engine. A no-op outside a live server (tests/headless), where
 /// [`crate::learning::global_state`] is unset.
 pub(crate) fn sync_ryu_local_engine(model: String) {

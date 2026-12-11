@@ -4,11 +4,11 @@
  *
  * CLAUDE.md placement rule (§1): "what is allowed, shared, measured, or paid
  * for" is control-plane, so this sits beside {@link file://./plans.ts} in
- * `@ryu/auth` — plans decide what a subscriber is entitled to, pools decide
+ * `@ryu/auth`, plans decide what a subscriber is entitled to, pools decide
  * WHICH SUPPLY a granted dollar may be spent against.
  *
  * WHY POOLS EXIST AT ALL (the invariant everything below serves): Ryu is
- * running on provider credit Ryu holds directly — $100,000 of Microsoft Azure
+ * running on provider credit Ryu holds directly, $100,000 of Microsoft Azure
  * startup credit (the default free pool), a $10,000 AWS Bedrock
  * allowance for frontier models, a $10,000 Cloudflare Workers AI allowance for
  * open models, $2,500 of Google Cloud Vertex AI, $1,000 of OpenAI, and $3,000
@@ -16,7 +16,7 @@
  * roughly 10–20× the tokens a dollar of
  * Bedrock does, each allowance has its OWN ceiling, and each burns down against
  * its OWN donor accounting. A blended ledger therefore cannot answer the one
- * question that matters operationally — "how much Bedrock is left?" — and a
+ * question that matters operationally ("how much Bedrock is left?") and a
  * blended WALLET would let a $50 Bedrock grant be spent on Cloudflare traffic,
  * silently converting cheap supply into expensive supply. So a grant carries
  * the pool that issued it and a debit carries the pool that SERVED it.
@@ -38,7 +38,7 @@
  * The pool identifiers. These strings are DURABLE: they are written into
  * `CreditGrant.pool`, `CreditLedger.pool` and `CreditCampaign.pool` rows, and
  * they travel to the gateway verbatim as map KEYS (a `HashMap<String, i64>` of
- * per-pool budgets — serde's `rename_all = "camelCase"` renames struct fields,
+ * per-pool budgets, serde's `rename_all = "camelCase"` renames struct fields,
  * NOT map keys). Renaming one is a data migration plus a gateway change, not an
  * edit here.
  */
@@ -81,13 +81,13 @@ export interface CreditPool {
 	 * The donated allowance behind this pool, in micro-USD; `0` = uncapped (no
 	 * donor ceiling, e.g. pass-through supply we pay for ourselves). This is the
 	 * BURN-DOWN denominator for ops dashboards, not a per-user or per-wallet
-	 * limit — nothing in the debit path reads it.
+	 * limit, nothing in the debit path reads it.
 	 */
 	readonly budgetCeilingMicroUsd: number;
 	/** Operator-facing explanation of what supply this pool actually is. */
 	readonly description: string;
 	/**
-	 * The gateway REGISTRY IDS whose traffic this pool bills for — the exact
+	 * The gateway REGISTRY IDS whose traffic this pool bills for, the exact
 	 * strings `provider.name()` returns in `apps/gateway/src/providers/mod.rs`.
 	 * A near-miss string is silent: {@link poolForGatewayProvider} returns null
 	 * and the request is attributed to no pool at all, so it never draws grant
@@ -101,7 +101,7 @@ export interface CreditPool {
 	readonly tier: CreditPoolTier;
 	/**
 	 * Whether the pool is offered in user-facing pickers / campaign copy. A
-	 * hidden pool still meters and still accepts grants — it is simply not
+	 * hidden pool still meters and still accepts grants, it is simply not
 	 * something a user is ever asked to choose or is advertised credit in.
 	 */
 	readonly visible: boolean;
@@ -121,7 +121,7 @@ const usd = (dollars: number): number =>
  *
  * THESE ARE DEFAULTS FOR A FRESH DATABASE ONLY. `seedPoolBudgets`
  * (`@ryu/api/lib/campaigns`) writes `ceilingMicroUsd` with `$setOnInsert`,
- * because the STORED ROW is the authority — so on any database that has already
+ * because the STORED ROW is the authority, so on any database that has already
  * seeded, changing a figure here and redeploying changes NOTHING. A live
  * ceiling is changed with one operator write from the admin Credit pools page
  * (`PUT /api/campaigns/admin/pools/:pool`), no deploy needed.
@@ -216,7 +216,7 @@ export const ALL_CREDIT_POOLS: readonly CreditPool[] = CREDIT_POOL_IDS.map(
  * debit path calls {@link poolForGatewayProvider} on every metered request, so
  * this must never be an O(pools × providers) scan per call.
  *
- * A provider id may belong to at most one pool — two pools claiming the same
+ * A provider id may belong to at most one pool, two pools claiming the same
  * provider would make attribution (and therefore burn-down) ambiguous, and the
  * ambiguity would only surface as money in the wrong bucket. We fail LOUDLY at
  * import time instead.
@@ -240,7 +240,7 @@ const POOL_BY_GATEWAY_PROVIDER: ReadonlyMap<string, CreditPoolId> = (() => {
 /**
  * The pool a gateway request bills against, from the provider that actually
  * served it (`provider.name()` at the gateway debit sites). `null` means "this
- * provider is not pool-attributed" — the debit then behaves exactly as it did
+ * provider is not pool-attributed", the debit then behaves exactly as it did
  * before pools existed: no grant is reachable, and the spend falls through to
  * the subscription and top-up buckets. That is the correct default for every
  * provider an operator has not tagged, and it is why adding a pool can never
@@ -260,7 +260,7 @@ export const isCreditPoolId = (value: string): value is CreditPoolId =>
 	Object.hasOwn(CREDIT_POOLS, value);
 
 /**
- * Whether a pool is Ryu's OWN supply — a `free` or `frontier` pool (not the
+ * Whether a pool is Ryu's OWN supply, a `free` or `frontier` pool (not the
  * retail OpenRouter pass-through, and not a `retired` pool). Mirrored by
  * `is_own_supply_pool` in `apps/gateway/src/credit_pools.rs`.
  */

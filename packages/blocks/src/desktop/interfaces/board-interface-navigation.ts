@@ -230,7 +230,7 @@ export function stepLanes(board: HTMLElement, forward: boolean) {
 }
 
 /**
- * Bring a card into view by scrolling only the board and its lane — never the
+ * Bring a card into view by scrolling only the board and its lane, never the
  * page around them, which `scrollIntoView` would also shift. The board always
  * rests on a lane boundary, so no neighbour is left cut off mid-word.
  */

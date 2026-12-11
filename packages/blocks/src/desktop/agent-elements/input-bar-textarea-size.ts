@@ -52,6 +52,29 @@ function textareaWrapsAtWidth(
 	}
 }
 
+/**
+ * The least width a draft needs to share one row with the controls. The row is
+ * `controls · input · controls` and only the input can give way, so in a narrow
+ * pane, or a thread with many controls, the input was squeezed to a few pixels
+ * (or to nothing) while the row still read as a composer.
+ */
+export const COMPACT_ROW_MIN_INPUT_WIDTH = 260;
+
+/**
+ * Whether the one-row layout leaves the draft too little room, so the composer
+ * should use its two-row layout (draft above, controls below) instead.
+ *
+ * `rootWidth` is the composer's own width. Zero means it is not rendered at all
+ * (a retained tab parked under `display: none`), which is no verdict: only a
+ * composer that is on screen can be too narrow.
+ */
+export function compactRowTooNarrow(
+	inputWidth: number,
+	rootWidth: number
+): boolean {
+	return rootWidth > 0 && inputWidth < COMPACT_ROW_MIN_INPUT_WIDTH;
+}
+
 const useSafeLayoutEffect =
 	globalThis.window === undefined ? useEffect : useLayoutEffect;
 
@@ -103,6 +126,9 @@ export function useComposerTextareaAutoResize({
 	textareaRef: RefObject<HTMLTextAreaElement | null>;
 }) {
 	const compactTextareaWidthRef = useRef<number | null>(null);
+	// The composer's width when that was measured: the controls keep their size,
+	// so a wider pane gives the difference to the draft (see below).
+	const compactRootWidthRef = useRef(0);
 	// Auto-resize textarea. `measureTextareaRef` holds the latest measurement and
 	// `measuredTextareaWidthRef` the width it measured at, so the pane observer
 	// below can repeat it without adding dependencies here.
@@ -164,12 +190,27 @@ export function useComposerTextareaAutoResize({
 				setIsCompactTextareaMultiline(false);
 				return;
 			}
-			if (isCompactSingleRow && renderedWidth > 0) {
+			const rootWidth =
+				containerRef.current?.getBoundingClientRect().width ?? 0;
+			// Keyed on the composer being on screen, not on the draft having a
+			// width: a draft squeezed to 0px by its neighbours is the worst case of
+			// the row being too narrow, not a reason to skip the check.
+			if (isCompactSingleRow && rootWidth > 0) {
 				compactTextareaWidthRef.current = renderedWidth;
+				compactRootWidthRef.current = rootWidth;
 			}
-			const compactWidth = compactTextareaWidthRef.current;
-			if (compactWidth && compactWidth > 0) {
-				const nextMultiline = textareaWrapsAtWidth(el, input, compactWidth);
+			const measuredWidth = compactTextareaWidthRef.current;
+			if (measuredWidth !== null && rootWidth > 0) {
+				// In the two-row layout the one-row width cannot be read, so it is
+				// the last one-row measurement plus whatever the pane has gained
+				// since. That lets a widened pane go back to one row, and a result
+				// that turns out wrong is corrected by the measurement it triggers.
+				const compactWidth = isCompactSingleRow
+					? measuredWidth
+					: measuredWidth + (rootWidth - compactRootWidthRef.current);
+				const nextMultiline =
+					compactRowTooNarrow(compactWidth, rootWidth) ||
+					textareaWrapsAtWidth(el, input, compactWidth);
 				setIsCompactTextareaMultiline((current) =>
 					current === nextMultiline ? current : nextMultiline
 				);

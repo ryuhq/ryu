@@ -50,7 +50,7 @@ import {
 /**
  * A Notion-style database "row page": the row's columns rendered as an editable
  * properties panel (synced live through the database's CRDT room, exactly like
- * the grid) plus its own markdown body — a real child `kind:"page"` document
+ * the grid) plus its own markdown body, a real child `kind:"page"` document
  * created on first open and embedded/searchable like any page. The first column
  * is the row's title.
  */
@@ -179,7 +179,7 @@ export default function SpaceDatabaseRowPage({
 		dbTimerRef.current = setTimeout(() => void flushDb(), SAVE_DEBOUNCE_MS);
 	}, [flushDb]);
 
-	// Write one cell — live through the CRDT when collaborative, else local + save.
+	// Write one cell: live through the CRDT when collaborative, else local + save.
 	const setCell = useCallback(
 		(
 			columnId: string,
@@ -411,7 +411,7 @@ export default function SpaceDatabaseRowPage({
 				/>
 
 				{propertyColumns.length > 0 && (
-					<div className="mt-4 flex flex-col gap-2 border-b pb-4">
+					<div className="mt-4 flex flex-col gap-2 pb-4">
 						{propertyColumns.map((column) => (
 							<div className="flex items-start gap-3" key={column.id}>
 								<span className="w-32 shrink-0 pt-1.5 text-muted-foreground text-sm">

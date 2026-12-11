@@ -8,7 +8,7 @@ use crate::case::{CaseScore, EvalCase};
 ///
 /// This is the pure, network-free scoring function. It is called both by the
 /// production runner (after `pipeline::run`) and by unit tests with canned
-/// provider responses — so tests don't need a live provider to verify scoring
+/// provider responses, so tests don't need a live provider to verify scoring
 /// logic satisfies the v1 acceptance criteria.
 ///
 /// `max_latency_ms` should come from `EvalsConfig::max_latency_ms`. When 0,
@@ -89,13 +89,13 @@ pub fn score_case(
         policy_available: true,
         substring_match,
         overall,
-        // NEW — neutral defaults; Implementer B overwrites these via the pub
+        // NEW: neutral defaults; Implementer B overwrites these via the pub
         // fields after calling score_case (assertions are evaluated in evals.rs,
         // where the pipeline state/ctx for llm_judge is in scope).
         assertions: Vec::new(),
         assertion_score: 1.0,
         assertions_pass: true,
-        // NEW (P2) — evaluator scores are attached by the api runner after
+        // NEW (P2): evaluator scores are attached by the api runner after
         // score_evaluators runs (it needs pipeline state for llm_judge).
         evaluators: Vec::new(),
     }

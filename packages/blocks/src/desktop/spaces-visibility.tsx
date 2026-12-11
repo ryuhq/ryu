@@ -5,8 +5,8 @@ import {
 	ViewOffSlashIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Label } from "@ryu/ui/components/label";
-import { RadioGroup, RadioGroupItem } from "@ryu/ui/components/radio-group";
+import { useLiteralMessages } from "@ryu/i18n/react";
+import { RadioGroup, RadioGroupCard } from "@ryu/ui/components/radio-group";
 import { z } from "zod";
 
 const spaceVisibilitySchema = z.enum(["org", "private"]);
@@ -46,6 +46,7 @@ export function SpaceVisibilityChoice({
 	onVisibilityChange: (visibility: SpaceVisibility) => void;
 	visibility: SpaceVisibility;
 }) {
+	const tl = useLiteralMessages();
 	return (
 		<RadioGroup
 			aria-label="Space visibility"
@@ -58,24 +59,25 @@ export function SpaceVisibilityChoice({
 			}}
 			value={visibility}
 		>
-			{SPACE_VISIBILITY_OPTIONS.map((option) => {
-				const id = `${idPrefix}-${option.value}`;
-				return (
-					<div className="flex items-start gap-2.5" key={option.value}>
-						<RadioGroupItem className="mt-0.5" id={id} value={option.value} />
-						<HugeiconsIcon
-							className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-							icon={option.icon}
-						/>
-						<div className="flex flex-col gap-0.5">
-							<Label htmlFor={id} variant="choice">
-								{option.label}
-							</Label>
-							<p className="text-muted-foreground text-xs">{option.blurb}</p>
-						</div>
-					</div>
-				);
-			})}
+			{SPACE_VISIBILITY_OPTIONS.map((option) => (
+				<RadioGroupCard
+					className="gap-2.5 p-3 pe-10"
+					id={`${idPrefix}-${option.value}`}
+					key={option.value}
+					value={option.value}
+				>
+					<HugeiconsIcon
+						className="mt-0.5 size-4 shrink-0 text-muted-foreground group-data-checked/radio-card:text-foreground"
+						icon={option.icon}
+					/>
+					<span className="flex flex-col gap-0.5">
+						<span className="font-medium text-sm">{tl(option.label)}</span>
+						<span className="text-muted-foreground text-xs">
+							{tl(option.blurb)}
+						</span>
+					</span>
+				</RadioGroupCard>
+			))}
 		</RadioGroup>
 	);
 }

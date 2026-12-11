@@ -111,7 +111,7 @@ pub(super) fn s1_payload(model: &str, request: &SpeechProcessingRequest) -> Resu
     }))
 }
 
-/// `GET /api/voice/speech-processing-engines` — the node's Speech Processing
+/// `GET /api/voice/speech-processing-engines`: the node's Speech Processing
 /// engines and model state. The list is deliberately separate from Voice
 /// Recognition: ASR and cleanup are two independent layers.
 #[utoipa::path(
@@ -151,7 +151,7 @@ pub async fn speech_processing_engines(State(state): State<ServerState>) -> impl
         .into_response()
 }
 
-/// `POST /api/voice/speech-processing-model/install` — download the curated
+/// `POST /api/voice/speech-processing-model/install`: download the curated
 /// default S1-mini GGUF through Core's checksum-verified download center.
 #[utoipa::path(
     post,
@@ -223,7 +223,7 @@ pub async fn speech_processing_model_install(
     }
 }
 
-/// `POST /api/voice/speech-processing` — clean one raw ASR transcript with the
+/// `POST /api/voice/speech-processing`: clean one raw ASR transcript with the
 /// selected Speech Processing engine. The dedicated sidecar is warmed lazily;
 /// disabling cleanup in Dictation simply skips this endpoint.
 #[utoipa::path(

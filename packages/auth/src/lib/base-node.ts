@@ -1,19 +1,19 @@
 import type { PlanId } from "./plans.ts";
 
 /**
- * WHICH PLANS INCLUDE THE FREE BASE CLOUD NODE — the single source of truth.
+ * WHICH PLANS INCLUDE THE FREE BASE CLOUD NODE, the single source of truth.
  *
  * The included plan node is sized by the active recurring plan. The node is NOT included with
  * the one-time `desktop-license` (Lifetime), which grants no managed inference,
  * no credit pool and no cloud node, and obviously not with the free baseline.
- * There is no separate Polar product for it — holding a qualifying subscription
+ * There is no separate Polar product for it, holding a qualifying subscription
  * is what grants it; any larger instance is an ad-hoc paid cloud-instance
  * subscription on top.
  *
  * This replaces the old `MAX_INCLUDES_BASE_CLOUD` boolean in `plans.ts`, which
  * was never referenced by anything: the entitlement gate in the servers router
  * and the auto-provision gate in the Polar webhook each hardcoded the literal
- * `"max"` independently, so the two could (and did) drift silently — a customer
+ * `"max"` independently, so the two could (and did) drift silently, a customer
  * is the only one who ever sees "the webhook provisioned a node the dashboard
  * refuses to re-create". Both now route through {@link planIncludesBaseNode},
  * and every user-visible string names the tiers through
@@ -23,7 +23,7 @@ import type { PlanId } from "./plans.ts";
  * and the org dashboard are `"use client"` React trees; importing `plans.ts`
  * from them would ship the whole control-plane catalog (every Polar product id
  * and env-var name) to the browser to read one predicate. The only import here
- * is a TYPE, which is erased at compile time — keep it that way.
+ * is a TYPE, which is erased at compile time, keep it that way.
  */
 export const PLANS_INCLUDING_BASE_NODE: readonly PlanId[] = [
 	"pro",
@@ -36,9 +36,9 @@ export const PLANS_INCLUDING_BASE_NODE: readonly PlanId[] = [
 
 /**
  * Whether a resolved plan grants the free base cloud node. A null plan (the
- * un-entitled free baseline) never does. Single predicate for BOTH gates — the
+ * un-entitled free baseline) never does. Single predicate for BOTH gates, the
  * manual provision gate (`assertEntitledForInstance`) and the auto-provision
- * gate in the Polar webhook — so a tier can never be entitled on one path and
+ * gate in the Polar webhook, so a tier can never be entitled on one path and
  * refused on the other.
  */
 export const planIncludesBaseNode = (
@@ -263,7 +263,7 @@ export const TEAMS_NODE_TIERS = [
 	{ minSeats: 5, type: "cx23", count: 1 },
 ] satisfies readonly [TeamsNodeTier, ...TeamsNodeTier[]];
 
-/** The Teams node tier in force at `seats` — the highest one reached. */
+/** The Teams node tier in force at `seats`, the highest one reached. */
 export const teamsNodeTierForSeats = (seats: number): TeamsNodeTier => {
 	let tier: TeamsNodeTier = TEAMS_NODE_TIERS[0];
 	for (const candidate of TEAMS_NODE_TIERS) {
@@ -311,7 +311,7 @@ export const baseNodeCountForPlanAtLocation = (
 
 /**
  * How the qualifying plans are NAMED in customer-facing copy ("…is included
- * with Pro, Max, Teams or Business"). Presentational only — never parse it. Every string
+ * with Pro, Max, Teams or Business"). Presentational only, never parse it. Every string
  * that used to hardcode "Max" reads this, so widening or narrowing the set is
  * one edit here plus {@link PLANS_INCLUDING_BASE_NODE}, not a nine-file sed.
  *

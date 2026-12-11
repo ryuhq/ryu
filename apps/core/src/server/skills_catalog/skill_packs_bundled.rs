@@ -14,7 +14,7 @@ use crate::server::*;
 // Core-side logic over one HTTP API, exactly like the rest of the skills
 // surface.
 
-/// `GET /api/skills/packs` — every pack (built-in catalog + user packs) with its
+/// `GET /api/skills/packs`: every pack (built-in catalog + user packs) with its
 /// member count. Member resolution is network-backed (a repo tree walk), so the
 /// count is resolved here rather than stored.
 #[utoipa::path(
@@ -44,7 +44,7 @@ pub(in crate::server) async fn skills_packs_list(
     Json(json!({ "packs": out }))
 }
 
-/// `GET /api/skills/packs/detail?id=` — one pack with its resolved members.
+/// `GET /api/skills/packs/detail?id=`: one pack with its resolved members.
 #[utoipa::path(
     get,
     path = "/api/skills/packs/detail",
@@ -94,7 +94,7 @@ pub(in crate::server) struct PackInstallBody {
     pub(in crate::server) id: String,
 }
 
-/// `POST /api/skills/packs/install { id }` — install every member of a pack.
+/// `POST /api/skills/packs/install { id }`, install every member of a pack.
 /// Best-effort per member; returns the slugs that landed on disk and hot-reloads
 /// the registry.
 #[utoipa::path(
@@ -167,7 +167,7 @@ pub(in crate::server) struct PackAddBody {
     pub(in crate::server) source: String,
 }
 
-/// `POST /api/skills/packs` — add a user-defined pack and persist it.
+/// `POST /api/skills/packs`: add a user-defined pack and persist it.
 #[utoipa::path(
     post,
     path = "/api/skills/packs",
@@ -217,7 +217,7 @@ pub(in crate::server) async fn skills_packs_add(
     }
 }
 
-/// `POST /api/skills/packs/remove { id }` — remove a user-defined pack (built-ins
+/// `POST /api/skills/packs/remove { id }`, remove a user-defined pack (built-ins
 /// cannot be removed).
 #[utoipa::path(
     post,
@@ -254,7 +254,7 @@ pub(in crate::server) async fn skills_packs_remove(
     }
 }
 
-/// `GET /api/skills/system` — the bundled system-skills catalog state: which
+/// `GET /api/skills/system`: the bundled system-skills catalog state: which
 /// bundled skills are installed, which are missing, and which `System`-owned
 /// skills a catalog change would drop.
 #[utoipa::path(
@@ -328,7 +328,7 @@ pub(in crate::server) async fn skills_system_status(
     }))
 }
 
-/// `POST /api/skills/system/sync` — run the bundled-catalog reconcile now
+/// `POST /api/skills/system/sync`: run the bundled-catalog reconcile now
 /// (idempotent). Installs missing bundled skills, removes `System`-owned skills
 /// dropped from the catalog, and never touches `User`-owned skills.
 #[utoipa::path(

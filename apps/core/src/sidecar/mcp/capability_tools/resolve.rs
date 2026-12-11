@@ -11,7 +11,7 @@ use super::*;
 ///
 /// Correctness over cheapness: the counter is bumped by the *mutators*, so a stale
 /// read is only possible if a new mutation path forgets to call [`invalidate`]. The
-/// failure that matters — "I picked Tavily but calls still go to Exa" — is covered
+/// failure that matters ("I picked Tavily but calls still go to Exa") is covered
 /// directly, because `PUT /api/capabilities/bindings` bumps it.
 static GENERATION: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
@@ -33,13 +33,13 @@ pub struct ResolvedVerb {
     /// The canonical verb.
     pub verb: &'static Verb,
     /// The bound provider's app id (surfaced to the model in the response envelope,
-    /// so a swap is observable when it matters — e.g. differing result quality).
+    /// so a swap is observable when it matters, e.g. differing result quality).
     pub provider_id: String,
     /// The provider's declared mapping for this verb.
     pub binding: CapabilityToolBinding,
 }
 
-/// Resolve every verb the facade can serve over `enabled` (the ENABLED manifest set —
+/// Resolve every verb the facade can serve over `enabled` (the ENABLED manifest set,
 /// the same set the binding registry's invariants are stated over) with the user's
 /// `config` overrides applied.
 ///
@@ -49,7 +49,7 @@ pub struct ResolvedVerb {
 /// detection, not an error surface.
 pub fn resolve_verbs(enabled: &[PluginManifest], config: &BindingConfig) -> Vec<ResolvedVerb> {
     let registry = BindingRegistry::new(config, enabled);
-    // Resolve each capability once — the table has many verbs per capability.
+    // Resolve each capability once, the table has many verbs per capability.
     let mut bound: BTreeMap<
         &'static str,
         Option<(String, &crate::plugin_manifest::ProvidesEntry)>,

@@ -7,7 +7,7 @@ import { translate as tl } from "@ryu/i18n/lite";
 
 // ---------------------------------------------------------------------------
 // Model-catalog display helpers (moved from apps/desktop with the Models
-// section). Pure, framework-free — used by the shared Models catalog section.
+// section). Pure, framework-free, used by the shared Models catalog section.
 // ---------------------------------------------------------------------------
 
 /** Number of segments in the friendly quality meter. */
@@ -19,7 +19,7 @@ export interface QuantInfo {
 	label: string;
 	/**
 	 * Quality on a 1..{@link QUANT_QUALITY_MAX} scale, for the friendly meter
-	 * ("more bars = better"). `null` when the quant is unknown — callers must omit
+	 * ("more bars = better"). `null` when the quant is unknown, callers must omit
 	 * the meter entirely in that case rather than render an empty (zero-quality)
 	 * bar, which would read as a worse lie than the raw label.
 	 */
@@ -120,7 +120,7 @@ const QUANT_VARIANT_SUFFIXES: [RegExp, number][] = [
 ];
 
 /**
- * Canonical-variant preference for one GGUF quant within its friendly tier —
+ * Canonical-variant preference for one GGUF quant within its friendly tier,
  * LOWER is more canonical. Returns a large number for anything unrecognized (or a
  * missing quant) so it sorts last.
  */

@@ -14,7 +14,7 @@ pub(crate) fn anthropic_passthrough_url() -> String {
 /// proxy (subscription-preserving egress governance).
 ///
 /// **Subscription-preservation rule:** inject ONLY `ANTHROPIC_BASE_URL`. We must
-/// NOT set `ANTHROPIC_API_KEY` / `ANTHROPIC_AUTH_TOKEN` — either takes precedence
+/// NOT set `ANTHROPIC_API_KEY` / `ANTHROPIC_AUTH_TOKEN`, either takes precedence
 /// over the user's Pro/Max subscription OAuth and would flip Claude Code onto
 /// API-key billing. The gateway forwards the caller's own bearer upstream.
 ///
@@ -50,7 +50,7 @@ pub fn claude_gateway_cmd(spawn_cmd: &str) -> String {
 /// routing), this is applied to the verbatim ACP branches: a BYO `acp-exec:`
 /// agent and the non-special-cased registry ACP agents. It only does anything for
 /// agents whose client actually honours `OPENAI_BASE_URL` (an OpenAI-compatible
-/// agent — e.g. a custom `acp-exec:` one); it is a harmless no-op for agents that
+/// agent, e.g. a custom `acp-exec:` one); it is a harmless no-op for agents that
 /// speak another wire format or use their own gateway. Unlike the subscription-
 /// preserving Claude/Codex passthroughs, this DOES inject `OPENAI_API_KEY` (the
 /// gateway token) because the target is an API-key OpenAI-compatible client, not a
@@ -110,7 +110,7 @@ pub fn openai_gateway_v1(agent_id: Option<&str>) -> anyhow::Result<String> {
 /// the user's own OAuth bearer + `ChatGPT-Account-ID` reach upstream unchanged.
 ///
 /// **Subscription-preservation rule:** inject ONLY `CODEX_HOME`. We must NOT set
-/// `OPENAI_API_KEY` / `OPENAI_BASE_URL` here — either would flip Codex onto
+/// `OPENAI_API_KEY` / `OPENAI_BASE_URL` here, either would flip Codex onto
 /// API-key billing. The isolated home reuses the user's real `auth.json` (the
 /// OAuth subscription credential), copied in by
 /// [`crate::codex_config::ensure_gateway_home`].
@@ -144,7 +144,7 @@ pub fn codex_acp_gateway_cmd() -> anyhow::Result<String> {
 /// OpenClaw Gateway over WebSocket (`wss://…:18789`), reading the gateway URL and
 /// token from OpenClaw's own config (`gateway.remote.*`) when no `--url`/`--token`
 /// flags are given. It is therefore **not** a self-contained subprocess the way
-/// Claude Code / Codex / Pi are — it needs a reachable OpenClaw Gateway (local via
+/// Claude Code / Codex / Pi are, it needs a reachable OpenClaw Gateway (local via
 /// `openclaw gateway`, or remote). That is OpenClaw's own architecture, not Ryu's,
 /// so we spawn the canonical bridge command and leave the gateway endpoint to the
 /// user's OpenClaw config (see the entry's `install_hint`).
@@ -153,7 +153,7 @@ pub fn codex_acp_gateway_cmd() -> anyhow::Result<String> {
 /// [`crate::sidecar::agents::openclaw::installer`]); we prefer that managed binary
 /// and fall back to `openclaw` on the user's PATH. Because `openclaw` talks to its
 /// own gateway (and never honours `OPENAI_BASE_URL`), the entry carries
-/// `gateway_bypass: true` — Ryu's gateway does not see its egress.
+/// `gateway_bypass: true`, Ryu's gateway does not see its egress.
 pub(super) fn openclaw_acp_cmd() -> String {
     let managed = crate::sidecar::agents::openclaw::installer::binary_path();
     let base = if managed.exists() {
@@ -199,7 +199,7 @@ pub(super) fn hermes_acp_cmd() -> String {
 /// Both runners self-fetch on first use, so these agents work cross-platform with
 /// no Ryu-side download infrastructure. Every such agent makes its own provider
 /// calls internally (Ryu cannot inject `OPENAI_BASE_URL`), so all carry
-/// `gateway_bypass: true` — honest about the egress not traversing Ryu's gateway.
+/// `gateway_bypass: true`, honest about the egress not traversing Ryu's gateway.
 pub(super) fn registry_meta(
     registry_id: &str,
 ) -> Option<crate::sidecar::agents::acp_registry::RegistryAgent> {
@@ -244,7 +244,7 @@ pub(super) fn version_probe_for_registry(registry_id: &str) -> Option<AgentVersi
 }
 
 /// Convert a registry row into a catalog entry. Every registry agent is listed
-/// so the catalog mirrors the upstream ACP registry — including agents Core
+/// so the catalog mirrors the upstream ACP registry, including agents Core
 /// cannot auto-run on this platform (e.g. a binary-only distribution with no
 /// build for the host OS/arch). Those get an empty ACP spawn command plus a hint
 /// telling the user to add a custom `acp-exec:` command; the catalog derives an

@@ -18,7 +18,7 @@ impl ConversationStore {
         }
         // Fan out the lifecycle change to live `/api/runs/stream` subscribers so
         // the desktop can replace its 3s poll. A publish with no listeners is a
-        // harmless no-op, and a summary-load failure must never fail the caller —
+        // harmless no-op, and a summary-load failure must never fail the caller,
         // the status write already succeeded.
         if let Ok(Some(run)) = self.run_summary(conversation_id).await {
             let _ = run_events_sender().send(RunStatusEvent { run });

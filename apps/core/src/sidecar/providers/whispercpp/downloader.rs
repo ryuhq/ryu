@@ -2,7 +2,7 @@
 //! whisper DLLs it links against) and the default GGML speech-to-text model.
 //!
 //! whisper.cpp only publishes prebuilt **Windows** server binaries in its GitHub
-//! releases — the `whisper-bin-x64.zip` archive bundles `whisper-server.exe`
+//! releases, the `whisper-bin-x64.zip` archive bundles `whisper-server.exe`
 //! alongside `whisper.dll` and the `ggml*.dll` files it depends on, so all of
 //! them must be extracted next to each other. macOS / Linux have no prebuilt
 //! server asset, so on those platforms we return a clear "build from source"
@@ -25,17 +25,17 @@ use crate::sidecar::download_manager::{
 };
 
 /// Pinned whisper.cpp release that ships the Windows server asset.
-/// The release tag this build installs — pinned; see
+/// The release tag this build installs, pinned; see
 /// `catalog::registry::installer_pin`.
 pub const TARGET_VERSION: &str = "v1.8.6";
 
-/// Default GGML speech-to-text model (small English base — CPU-friendly).
+/// Default GGML speech-to-text model (small English base, CPU-friendly).
 const DEFAULT_MODEL_FILE: &str = "ggml-base.en.bin";
 const DEFAULT_MODEL_URL: &str =
     "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin";
 const MODEL_STORE_KEY: &str = "whisper-model:ggml-base.en";
 
-/// `<data dir>/engines/audio/whispercpp` — the release archive (server binary
+/// `<data dir>/engines/audio/whispercpp`: the release archive (server binary
 /// plus its ggml/whisper shared libraries) is extracted here as one unit.
 pub fn install_dir() -> PathBuf {
     engine_dir(EngineGroup::Audio, "whispercpp")
@@ -51,7 +51,7 @@ pub fn server_binary_path() -> PathBuf {
     install_dir().join(name)
 }
 
-/// `<data dir>/models/speech-to-text/whisper` — whisper GGML weights.
+/// `<data dir>/models/speech-to-text/whisper`: whisper GGML weights.
 pub fn models_dir() -> PathBuf {
     model_family_dir(Modality::SpeechToText, "whisper")
 }
@@ -61,7 +61,7 @@ pub fn model_path() -> PathBuf {
     models_dir().join(DEFAULT_MODEL_FILE)
 }
 
-/// whisper.cpp Windows release asset (plain CPU x64 build — no BLAS/CUDA, so it
+/// whisper.cpp Windows release asset (plain CPU x64 build, no BLAS/CUDA, so it
 /// runs without extra runtimes).
 #[cfg(target_os = "windows")]
 fn archive_url() -> String {
@@ -153,7 +153,7 @@ impl WhisperCppDownloader {
             std::fs::File::open(&archive_path).context("opening downloaded whisper.cpp archive")?,
         );
 
-        // Extract the whole archive — the server binary links against the
+        // Extract the whole archive, the server binary links against the
         // sibling DLLs, so they must all land together in the engine's own dir
         // (Windows resolves a DLL from the executable's directory first). Clear
         // the previous build so an upgrade never mixes two sets of DLLs.

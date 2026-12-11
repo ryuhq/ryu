@@ -170,10 +170,6 @@ export default defineConfig({
 					harnessDir,
 					"reconnect-retry-proof.html"
 				),
-				onboardingAgents: path.resolve(
-					harnessDir,
-					"onboarding-agents-story.html"
-				),
 				onboardingChoose: path.resolve(
 					harnessDir,
 					"onboarding-choose-story.html"

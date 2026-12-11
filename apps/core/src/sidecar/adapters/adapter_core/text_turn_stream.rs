@@ -232,7 +232,7 @@ pub(crate) async fn run_text_turn_stream(
 /// Concatenates every `text-delta` payload, stops at the `[DONE]` sentinel, and
 /// returns `Err` on an `error` frame (so a failed agent never silently collects
 /// to `""`). Non-text frames (tool calls/results, thinking, start/finish) are
-/// ignored — callers that need them must forward the raw stream instead.
+/// ignored, callers that need them must forward the raw stream instead.
 ///
 /// `axum::body::to_bytes` drains the whole stream to one `Bytes` buffer (bounded
 /// by `usize::MAX`; add a cap once a real per-reply limit is needed). Splitting
@@ -299,7 +299,7 @@ pub(crate) async fn drain_text_reply_with_metadata(
 }
 
 /// Stream an AI SDK v6 UI-message-stream [`Response`] to `delta_tx` **incrementally**
-/// — the per-token counterpart of [`drain_text_reply`]. Each `text-delta` payload is
+/// the per-token counterpart of [`drain_text_reply`]. Each `text-delta` payload is
 /// sent as it arrives (so voice mode can caption + synthesize sentence-by-sentence
 /// instead of waiting for the whole reply). Returns `Ok(())` at the `[DONE]`
 /// sentinel / stream end, or `Err` on an `error` frame. Non-text frames are ignored.

@@ -5,7 +5,7 @@ use super::*;
 #[test]
 fn app_vs_plugin_comes_from_the_matched_query_not_the_topics_array() {
     // The repo's own `topics` say "ryu-plugin", but it was found under the
-    // app topic — the query is the ground truth (topics are publisher-controlled).
+    // app topic, the query is the ground truth (topics are publisher-controlled).
     let record = repo_item_to_record(&repo("acme/claims-plugin", 2), true).unwrap();
     let item = record_to_item(&record);
     assert_eq!(item["type"], "app");
@@ -84,7 +84,7 @@ fn manifest_enrichment_lifts_the_allowlist_and_drops_runnable_code() {
             "`{forbidden}` must never travel from an unsigned source"
         );
     }
-    // Runnable KINDS only — the shapes, never their code.
+    // Runnable KINDS only: the shapes, never their code.
     assert_eq!(lifted["runnableKinds"], serde_json::json!(["companion"]));
 }
 

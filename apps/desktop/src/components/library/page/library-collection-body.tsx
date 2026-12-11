@@ -126,11 +126,11 @@ export function LibraryCollectionBody({
 					) : null}
 				</div>
 			) : (
-				/* Centered, capped-width column mirroring the Store catalog layout —
+				/* Centered, capped-width column mirroring the Store catalog layout,
 			    the cards read as the same 2-column grid rather than a full-bleed
 			    wall. */
-				<div className="scroll-fade min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-24">
-					<div className="mx-auto w-full max-w-4xl">
+				<div className="scroll-fade min-h-0 flex-1 overflow-y-auto pt-2 pb-24">
+					<div className="mx-auto w-full max-w-4xl px-4">
 						{activeContributed ? (
 							<ContributedLibrarySection
 								query={query}
@@ -239,7 +239,7 @@ export function LibraryCollectionBody({
 							/* An agent gets the card it already has everywhere else: the
 							   employee badge, the same physical object its profile page and
 							   the Store's Agents tab show. Gated on the SECTION exactly like
-							   the shelf above — an agent surfacing in Recents/Favorites stays
+							   the shelf above, an agent surfacing in Recents/Favorites stays
 							   a card among cards, because those tabs mix types (a 27rem badge
 							   beside a 5rem chat card reads as a broken grid) and Recents is
 							   the tab the app lands on. */

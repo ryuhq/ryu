@@ -7,14 +7,14 @@ use crate::plugin_host::{self, HookContext, HookDirective, HookMessage};
 //
 // Both planes below (the OpenAI-compat array and the ACP short-term replay) drop
 // the same shape of turns, so both fire the same two phases through the
-// process-global dispatcher — these functions have no `ServerState` handle, and
+// process-global dispatcher, these functions have no `ServerState` handle, and
 // deliberately don't take one (that is why summarization talks to the gateway
 // directly instead of going through `server::call_side_model`).
 
 tokio::task_local! {
     /// Set while a compaction hook runs, so a hook whose own side effects reach
-    /// back into the chat path — `host.runAgent` spawns a real sub-agent turn,
-    /// which assembles its own context window — cannot re-enter compaction in the
+    /// back into the chat path, `host.runAgent` spawns a real sub-agent turn,
+    /// which assembles its own context window, cannot re-enter compaction in the
     /// SAME task and recurse. Mirrors `sidecar::mcp`'s `IN_TOOL_HOOK`.
     ///
     /// Task-locals do not propagate across `tokio::spawn`, so a delegated
@@ -53,7 +53,7 @@ pub(super) fn hook_messages(convo: &[(String, String)]) -> Vec<HookMessage> {
 /// triggered the compaction; directives are ignored here. A plugin that wants to
 /// *change* the outcome declares `session_compact` instead, which is awaited.
 ///
-/// Fired for BOTH modes — trim drops the turns outright — because the phase is
+/// Fired for BOTH modes (trim drops the turns outright) because the phase is
 /// "Ryu is about to drop these turns", not "Ryu is about to summarize them".
 /// Gating it on `auto_compact` would mean an observer plugin silently never fires
 /// for the majority (trim) case.
@@ -87,7 +87,7 @@ pub(super) fn fire_before_compact_hooks(
 /// Run the awaited `session_compact` hooks over a produced `summary` and return the
 /// text to actually merge back into the window. Returns `summary` unchanged when no
 /// plugin subscribes, on timeout, on a hook error, and when the code-exec backend is
-/// absent — every failure mode leaves compaction byte-identical to the un-hooked path.
+/// absent, every failure mode leaves compaction byte-identical to the un-hooked path.
 ///
 /// `ctx.output` is the summary *as it will be merged*, i.e. the already-labelled
 /// `[Earlier conversation summary]` block, so a hook that returns
@@ -102,7 +102,7 @@ pub(super) fn fire_before_compact_hooks(
 /// **Cache interaction (deliberate, do not move this inside [`summarize`]).** This
 /// runs strictly *after* `summarize` has memoized, so `summary_cache` always holds
 /// the untouched side-model summary and never a plugin's rewrite. The cache key
-/// hashes only `(model, dropped turns)` — not the installed plugin set — so a cached
+/// hashes only `(model, dropped turns)` (not the installed plugin set) so a cached
 /// rewrite would keep being served after that plugin was disabled or replaced, and
 /// re-feeding a rewrite into the hook on the next identical compaction would let a
 /// non-idempotent hook compound its own output. Keeping the memo a pure record of

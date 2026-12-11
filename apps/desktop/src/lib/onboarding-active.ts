@@ -2,7 +2,7 @@
 //
 // Exists for exactly one reason: the Core/gateway installers emit
 // `core-install-progress` / `gateway-install-progress`, and TWO listeners are
-// subscribed to them — App.tsx (which raises a toast) and OnboardingPage (which
+// subscribed to them, App.tsx (which raises a toast) and OnboardingPage (which
 // drives the wizard's own progress bar and status line). During setup the user
 // therefore saw the same download reported twice, once as a stack of toasts over
 // a screen already reporting it.

@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `GET /api/spaces/:id/documents/:doc_id/blob` — stream a file document's bytes
+/// `GET /api/spaces/:id/documents/:doc_id/blob`: stream a file document's bytes
 /// with its stored MIME type. Reading requires `space.read`.
 #[utoipa::path(
     get,
@@ -39,7 +39,7 @@ pub(in crate::server) async fn get_file_blob(
             "insufficient permissions: space.read".to_owned(),
         );
     }
-    // Per-resource ACL: a file document's BYTES are its content — gate on the row,
+    // Per-resource ACL: a file document's BYTES are its content, gate on the row,
     // not just on the coarse `space.read` permission.
     if let Err(resp) = require_resource_read(
         spaces::doc_access_meta(&state.spaces, &doc_id).await,
@@ -53,7 +53,7 @@ pub(in crate::server) async fn get_file_blob(
             use axum::http::header;
             // Stored-XSS defense: a blob's stored Content-Type is caller-controlled,
             // so an uploaded `text/html` / `image/svg+xml` would otherwise render
-            // in-origin. Force safe delivery — normalize risky renderable MIME types
+            // in-origin. Force safe delivery, normalize risky renderable MIME types
             // to octet-stream, force download (`Content-Disposition: attachment`),
             // forbid MIME sniffing, and sandbox via CSP so even a mis-typed blob
             // cannot execute script in the app origin.
@@ -82,7 +82,7 @@ pub(in crate::server) async fn get_file_blob(
 /// Renderable, script-capable types (HTML, XHTML, SVG, any `*+xml`, bare XML) and
 /// an empty/absent type are collapsed to `application/octet-stream` so the browser
 /// never parses them as active content in the app origin. Everything else (images,
-/// audio, PDF, plain data) passes through unchanged — the `Content-Disposition:
+/// audio, PDF, plain data) passes through unchanged, the `Content-Disposition:
 /// attachment` + `nosniff` + CSP `sandbox` headers on the response are the primary
 /// guarantee; this normalization is defense in depth.
 pub(in crate::server) fn normalize_blob_mime(mime: &str) -> String {
@@ -104,7 +104,7 @@ pub(in crate::server) fn normalize_blob_mime(mime: &str) -> String {
     }
 }
 
-/// `GET /api/spaces/:id/documents/:doc_id` — fetch a document's markdown source.
+/// `GET /api/spaces/:id/documents/:doc_id`: fetch a document's markdown source.
 #[utoipa::path(
     get,
     path = "/api/spaces/{id}/documents/{doc_id}",
@@ -167,7 +167,7 @@ pub(in crate::server) struct UpdateDocumentBody {
     pub(in crate::server) operation_id: Option<String>,
 }
 
-/// `PUT /api/spaces/:id/documents/:doc_id` — save edits (re-embeds on save).
+/// `PUT /api/spaces/:id/documents/:doc_id`: save edits (re-embeds on save).
 #[utoipa::path(
     put,
     path = "/api/spaces/{id}/documents/{doc_id}",
@@ -267,7 +267,7 @@ pub(in crate::server) struct SetDocumentAccessBody {
     pub(in crate::server) team_id: Option<String>,
 }
 
-/// `PUT /api/spaces/:id/documents/:doc_id/access` — change native document
+/// `PUT /api/spaces/:id/documents/:doc_id/access`: change native document
 /// visibility. This is separate from generic ACL overwrites: it controls the
 /// document's owner/org/team tenancy row and therefore also drives list/search
 /// filtering.

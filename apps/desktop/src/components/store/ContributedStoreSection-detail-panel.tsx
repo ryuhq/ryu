@@ -103,7 +103,7 @@ export function DetailPanel({
 						/>
 					) : null}
 					{/* Declared per-item extras (Preview, Duplicate, …) fire against the
-					    SELECTED row, so they live here rather than on the card — a
+					    SELECTED row, so they live here rather than on the card, a
 					    card-level slot would have to pick a row before the user did. */}
 					{spec?.itemActions?.map((action) => (
 						<Button
@@ -195,7 +195,7 @@ export function DetailPanel({
  *  {@link DetailPanel} because that function early-returns on `item === null`,
  *  so a hook called after it would change order between renders.
  *
- *  Renders nothing at all unless the tab DECLARES a graph — a contributed tab
+ *  Renders nothing at all unless the tab DECLARES a graph, a contributed tab
  *  that says nothing about detail keeps exactly the panel it had before. */
 function ContributedDetailGraph({
 	tab,

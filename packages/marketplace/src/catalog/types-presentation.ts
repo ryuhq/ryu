@@ -8,7 +8,7 @@
 // test-exempt: type-only declarations with no runtime behavior; `types.ts` re-exports them
 // and the catalog section tests exercise them through that facade.
 
-/** Presentational banner descriptor for an app's hero region — the listing's OWN
+/** Presentational banner descriptor for an app's hero region, the listing's OWN
  *  background, as opposed to the wash the hero derives from its `icon_dither` when
  *  no banner is declared.
  *
@@ -20,7 +20,7 @@
  *  key that paints and falls back down the list, so a malformed one degrades to the
  *  derived wash instead of failing. */
 export interface CatalogBanner {
-	/** A flat CSS background — a colour, or a `linear-gradient(…)`. Wins over
+	/** A flat CSS background, a colour, or a `linear-gradient(…)`. Wins over
 	 *  `colors`. Guarded before paint: see `safeCssBackground`. */
 	background?: string;
 	/** Two or more stops, ramped 135°. */
@@ -30,12 +30,12 @@ export interface CatalogBanner {
 	 *  `animated-gradient`; this is the untrusted wire shape, so every field is
 	 *  loose and the render layer resolves + clamps it. */
 	gradient?: CatalogBannerGradient;
-	/** A raster banner, painted `object-cover` over the background. http(s) only —
+	/** A raster banner, painted `object-cover` over the background. http(s) only,
 	 *  it goes through `safeHttpUrl`. */
 	imageUrl?: string;
 	/** The grain overlay. Declared by `style: "dither"` (which turns it on with
 	 *  defaults) or by an `animated-gradient` that wants grain over the shader.
-	 *  ONE overlay serves both — there is no second noise system. */
+	 *  ONE overlay serves both, there is no second noise system. */
 	noise?: { opacity?: number; scale?: number };
 	/** Noise seed for the grain overlay, so two apps sharing a palette do not share
 	 *  a texture. */
@@ -47,16 +47,16 @@ export interface CatalogBanner {
 	 *  mounting a GL context off the mere presence of a `gradient` key would let a
 	 *  manifest opt a surface into one it never asked for. The token is spelled out
 	 *  rather than reusing `gradient` precisely because `gradient` already exists
-	 *  here and means a plain CSS ramp — an author reading "gradient" would
+	 *  here and means a plain CSS ramp, an author reading "gradient" would
 	 *  reasonably expect motion, and would silently not get it.
 	 *
 	 *  `dither` adds the grain overlay; `flat`/`image`/`gradient` are the author
-	 *  naming which key they meant, and are descriptive only — what paints is
+	 *  naming which key they meant, and are descriptive only, what paints is
 	 *  whichever value is actually present. */
 	style?: "gradient" | "animated-gradient" | "dither" | "flat" | "image";
 }
 
-/** The animated gradient a listing declares, in the AUTHORED form — a preset
+/** The animated gradient a listing declares, in the AUTHORED form, a preset
  *  name plus 0-100 slider overrides, exactly as the component's own docs write
  *  them. Untrusted: `preset`/`shape` are matched against closed sets, the colours
  *  go through `safeCssBackground` (they reach a CSS sink as well as the shader),
@@ -86,7 +86,7 @@ export interface CatalogBannerGradient {
 /** A dithered-gradient background spec for a card's icon square, mirroring
  *  dither-kit's `DitherGradient` props. Carried verbatim from an untrusted catalog
  *  card, so every field is loose (`from`/`to` are a palette-colour NAME or a hue
- *  number, `direction` a loose string) — the render layer validates + falls back. */
+ *  number, `direction` a loose string), the render layer validates + falls back. */
 export interface CardDither {
 	direction?: string | null;
 	from?: string | number | null;
@@ -94,7 +94,7 @@ export interface CardDither {
 }
 
 /** A theme listing's own palette, projected from its manifest's first
- *  `contributes.themes[].preview` — the same four swatch colours the Appearance
+ *  `contributes.themes[].preview`, the same four swatch colours the Appearance
  *  tab's preset picker paints. The card renders it as the icon square instead of
  *  a dither avatar or a generic glyph: for a theme, the palette IS the identity.
  *  Loose strings on purpose (an untrusted card may declare any CSS colour); the
@@ -110,7 +110,7 @@ export interface CardThemePreview {
 
 /** A listing's deprecation notice, normalised by the producer from the
  *  manifest's `deprecated` (`true`, a message string, or `{message,
- *  replacement}`). Present — even as `{}` — means deprecated; absent/null means
+ *  replacement}`). Present (even as `{}`) means deprecated; absent/null means
  *  current. The same single-word key rides the snake_case card and the
  *  camelCase detail. */
 /** The listing a remix credits (manifest `remixedFrom`). Untrusted catalog

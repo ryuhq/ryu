@@ -17,7 +17,7 @@ const RESERVED_ID_PREFIXES = [
 	"com.amajor.",
 ];
 
-/** True when the permission summary declares an unscoped capability — the shape
+/** True when the permission summary declares an unscoped capability, the shape
  * the breadth check treats as "asks for everything of this kind". */
 const permissionArraySchema = z.custom<unknown[]>(Array.isArray);
 const permissionObjectSchema = z.record(z.string(), z.unknown());
@@ -294,7 +294,7 @@ export function errorChecks(
 	}
 
 	// An id-squatting community listing: its manifest claims a reserved
-	// first-party namespace. Hard fail — this is impersonation, not sloppiness.
+	// first-party namespace. Hard fail, this is impersonation, not sloppiness.
 	const claimedId = detail?.manifestId ?? null;
 	const origin = detail?.origin ?? entry?.origin ?? null;
 	if (claimedId && origin === "community") {

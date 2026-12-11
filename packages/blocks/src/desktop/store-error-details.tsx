@@ -13,7 +13,7 @@ export function StoreErrorDetails({ message }: { message?: string | null }) {
 	}
 	return (
 		<details
-			className="w-full max-w-sm text-muted-foreground text-xs"
+			className="motion-details w-full max-w-sm text-muted-foreground text-xs"
 			data-slot="store-error-details"
 		>
 			<summary className="cursor-pointer select-none">{detailsLabel}</summary>

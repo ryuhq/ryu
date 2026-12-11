@@ -57,7 +57,7 @@ export function LoadErrorRow({
 				}
 				title={summary}
 			>
-				<details className="text-muted-foreground text-xs">
+				<details className="motion-details text-muted-foreground text-xs">
 					<summary className="cursor-pointer select-none">Details</summary>
 					<span className="mt-1 block break-all font-mono">{detail}</span>
 				</details>

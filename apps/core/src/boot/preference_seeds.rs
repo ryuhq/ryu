@@ -6,9 +6,9 @@ pub(super) async fn resolve_safe_mode_and_network_prefs(
 ) -> bool {
     // ── Safe Mode (see `crate::safe_mode`) ────────────────────────────────────
     //
-    // Resolved HERE and nowhere else. Everything the flag suppresses — the
+    // Resolved HERE and nowhere else. Everything the flag suppresses, the
     // pre-installed plugin seed, the MCP registry, the sidecar `start_all`, the
-    // scheduler tick loop — is constructed further down this function, so this
+    // scheduler tick loop, is constructed further down this function, so this
     // read has to land ahead of all of them. Consulting the flag at request time
     // instead would mean boot already paid every cost the user is trying to
     // measure away, and the switch would look like it did nothing.
@@ -35,9 +35,9 @@ pub(super) async fn resolve_safe_mode_and_network_prefs(
     }
     // Mesh enable (#478): seed the desktop-driven `mesh-enabled` pref into the
     // process-global that `ryu_mesh::is_enabled()` consults. The `RYU_MESH_ENABLED`
-    // env still wins when set. Placed here — after the prefs store opens and BEFORE
+    // env still wins when set. Placed here, after the prefs store opens and BEFORE
     // `create_router` (the fail-closed token gate) and the sidecar `start_all`
-    // spawn — so the enabled signal is settled before anything security-relevant
+    // spawn, so the enabled signal is settled before anything security-relevant
     // or mesh-relevant reads it. Same pattern as entitlement/claude-config/etc.
     if let Ok(Some(value)) = preferences
         .get(crate::mesh_host::MESH_ENABLED_PREF_KEY)
@@ -49,7 +49,7 @@ pub(super) async fn resolve_safe_mode_and_network_prefs(
     // proxy and restore the persisted routed flag BEFORE sidecars spawn, so the
     // browser app receives its proxy endpoint and never starts on a stale path.
     crate::local_egress::entry::init(preferences.clone()).await;
-    // Mesh client PRE-install (separate decision from the enable above — see
+    // Mesh client PRE-install (separate decision from the enable above, see
     // `MESH_PREINSTALL_PREF_KEY`). Read into a plain bool HERE, beside the other
     // pref seeds, because `preferences` moves into `ServerState` long before the
     // mesh block near the end of boot that consumes it.
@@ -65,7 +65,7 @@ pub(super) async fn resolve_safe_mode_and_network_prefs(
     // mesh seed above: `pi_config::apply` is synchronous and cannot await the
     // prefs store, so the pref half is read once here into a process-global that
     // the sync path consults (`RYU_MANAGED_GATEWAY_*` env still wins). This is
-    // what lets a SELF-HOSTED node spend its plan's credits — the managed
+    // what lets a SELF-HOSTED node spend its plan's credits, the managed
     // provider routes at the hosted fleet while BYOK providers keep using the
     // local gateway.
     {
@@ -102,7 +102,7 @@ pub(super) async fn sweep_startup_state(
     // Local support-access diagnostic channel (#546, P5): the append-only audit
     // log, plus the startup auto-disable sweep. Re-checking the hard expiry HERE
     // (a real write, not just a read-time gate) is what makes the AC's "auto-
-    // disable when expired + survives a restart" true — a grant whose expiry has
+    // disable when expired + survives a restart" true, a grant whose expiry has
     // passed is flipped off in the prefs before any request can use it.
     let support_audit = match support_access::SupportAccessStore::open_default() {
         Ok(store) => store,

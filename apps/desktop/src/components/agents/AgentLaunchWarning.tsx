@@ -1,5 +1,3 @@
-// apps/desktop/src/components/agents/AgentLaunchWarning.tsx
-//
 // The warning the create and edit flows show when Core's launch check
 // (`POST /api/agents/launch-check`, see `useAgentLaunchCheck`) says an agent's
 // engine would not start under the identity mode and account access on screen.

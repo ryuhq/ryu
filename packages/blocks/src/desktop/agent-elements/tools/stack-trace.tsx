@@ -73,11 +73,11 @@ export const StackTrace = memo(function StackTrace({
 	const header = (
 		<div className="flex flex-wrap items-baseline gap-x-2">
 			{parsed.errorType ? (
-				<span className="type-detail font-medium font-mono text-status-destructive">
+				<span className="text-detail font-medium font-mono text-status-destructive">
 					{parsed.errorType}
 				</span>
 			) : null}
-			<span className="type-detail min-w-0 break-words text-foreground/90">
+			<span className="text-detail min-w-0 break-words text-foreground/90">
 				{parsed.errorMessage}
 			</span>
 		</div>

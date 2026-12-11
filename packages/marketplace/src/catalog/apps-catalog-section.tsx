@@ -46,8 +46,8 @@ export { AuthBridgeConsent } from "./apps-catalog-section-primary-action.tsx";
  * live lifecycle records, and drives install → enable → disable for signed
  * plugins. Integration descriptors are browse-only with an outbound link.
  *
- * Desktop mounts it twice — variant "apps" (companion-UI apps) and "plugins"
- * (everything else) — while web keeps the unsplit "all" default. A third mount,
+ * Desktop mounts it twice, variant "apps" (companion-UI apps) and "plugins"
+ * (everything else), while web keeps the unsplit "all" default. A third mount,
  * variant "community", browses GitHub topic-discovered third-party listings; it
  * is a SEPARATE fetch (Core keeps unreviewed listings out of the first-party
  * catalog) and always renders the "not reviewed by Ryu" notice.
@@ -63,7 +63,7 @@ export default function AppsCatalogSection({
 }: {
 	/** Seed the search box (e.g. carried over from the store-wide search). */
 	initialQuery?: string;
-	/** Open this item's preview on arrival — the id of a card clicked on the
+	/** Open this item's preview on arrival, the id of a card clicked on the
 	 *  Store's Home shelves. */
 	initialSelectedId?: string;
 	/** Catalog slice: companion "apps", non-companion "plugins", or "all". */
@@ -112,7 +112,7 @@ export default function AppsCatalogSection({
 
 	// Community listings ride the SAME tab, from a second fetch. Core keeps
 	// unreviewed topic-discovered listings out of the first-party catalog, so they
-	// cannot be filtered INTO this page — `origin: "community"` addresses that feed
+	// cannot be filtered INTO this page, `origin: "community"` addresses that feed
 	// directly. They then render as a trailing shelf under their own heading and
 	// trust notice, instead of the separate Store tab they used to need.
 	const community = host.useAppsCatalog(initialQuery, { origin: "community" });
@@ -129,7 +129,7 @@ export default function AppsCatalogSection({
 	//
 	// The `isCommunityEntry` guard on the first-party list is belt-and-braces: those
 	// rows come from the community fetch below, so one appearing here would mean a
-	// source leaked it — and it must not render without its trust notice.
+	// source leaked it, and it must not render without its trust notice.
 	const splitForVariant = (it: AppCatalogItem) => {
 		if (variant === "all") {
 			return true;
@@ -137,8 +137,8 @@ export default function AppsCatalogSection({
 		return variant === "apps" ? isCompanionApp(it) : !isCompanionApp(it);
 	};
 	// The shell's "installed only" switch (the retired "Added" tab, inverted). Off
-	// on any surface that does not mount the provider — the web marketplace, where
-	// nothing is installed — so this is safe to apply unconditionally.
+	// on any surface that does not mount the provider, the web marketplace, where
+	// nothing is installed, so this is safe to apply unconditionally.
 	const installedOnly = useInstalledOnly();
 	const [showUnstable, setShowUnstable] = host.usePersistedToggle(
 		"marketplace-show-unstable-releases",
@@ -147,7 +147,7 @@ export default function AppsCatalogSection({
 	const passesInstalledFilter = (it: AppCatalogItem) =>
 		!installedOnly || it.installed;
 	// Rollout discovery gate: an app held behind a rollout flag is not listed
-	// until the reader's rollout reaches it. An installed copy always shows —
+	// until the reader's rollout reaches it. An installed copy always shows,
 	// installing was the opt-in, and the app itself is not flag-aware.
 	const useHostAppListingAllowed =
 		host.useAppListingAllowed ?? useAllAppListingsAllowed;
@@ -213,7 +213,7 @@ export default function AppsCatalogSection({
 
 	// Which feed owns the current selection. The two hooks each track their own
 	// `selectedId`, so opening a community listing must both point the preview at
-	// the community hook AND clear the first-party one — otherwise two rows would
+	// the community hook AND clear the first-party one, otherwise two rows would
 	// render as selected and the preview would show whichever hook won.
 	const [communitySelected, setCommunitySelected] = useState(false);
 	const active = communitySelected ? community : null;
@@ -255,7 +255,7 @@ export default function AppsCatalogSection({
 		// the guard, and the id is the only real input.
 	}, [initialSelectedId]);
 
-	// This section — alone among the six — gates its preview on the RESOLVED item
+	// This section (alone among the six) gates its preview on the RESOLVED item
 	// (`hasSelection` below, and `AppDetailPanel` hard-requires it), while its list
 	// pages 40 at a time. A preselected id from a shelf card can therefore sit
 	// beyond the first page, and the panel would open on an empty state. Page
@@ -276,7 +276,7 @@ export default function AppsCatalogSection({
 
 	// Installing a community row. Not `install(id)`: Core keeps unreviewed
 	// listings out of the first-party catalog, so there is no id for it to
-	// resolve — the repository URL is the only handle, and `installFromUrl` is the
+	// resolve, the repository URL is the only handle, and `installFromUrl` is the
 	// request the store's own "Install from URL" field already makes.
 	//
 	// The busy id is local because it is not one of the catalog hooks' ids: the
@@ -315,7 +315,7 @@ export default function AppsCatalogSection({
 	//
 	// The shared store is the authority (it spans both catalog hook instances and
 	// the other store sections); the two hooks' own `installing` ids are folded in
-	// so a host that provides no shared state — or a test host — still gets a
+	// so a host that provides no shared state (or a test host) still gets a
 	// correct per-instance answer instead of a dead flag.
 	const isInstalling = (id: string) =>
 		sharedInstalling(id) ||
@@ -325,13 +325,13 @@ export default function AppsCatalogSection({
 
 	// Per-card lifecycle without a per-id hook: the hook's setEnabled() acts on the
 	// SELECTED item, so a card's Disable selects its item and defers the call until
-	// the selection lands (non-racy — the effect fires only once selectedId
+	// the selection lands (non-racy, the effect fires only once selectedId
 	// matches). Add runs inline against an explicit id. Enable routes to the
 	// preview so its grant-confirmation dialog is never bypassed.
 	//
 	// This latch is ONLY that deferral; it is deliberately not the busy flag. It
 	// was both once, and it cleared synchronously on the line after the call was
-	// FIRED — so a card's spinner lasted a single render and the row re-armed
+	// FIRED, so a card's spinner lasted a single render and the row re-armed
 	// itself while its add was still running, which is how a second click reached
 	// Core's 409 "already installed" on an add that was actually succeeding. It
 	// still clears synchronously, because holding it past the fire would re-run
@@ -350,7 +350,7 @@ export default function AppsCatalogSection({
 	}, [pendingDisableId, selectedId, setEnabled]);
 
 	// Add takes the id directly, so the call no longer waits on a selection to
-	// land. The preview still opens — that is where this listing's action error
+	// land. The preview still opens, that is where this listing's action error
 	// renders, and an add that fails silently on a card is worse than a dialog.
 	const cardInstall = (id: string) => {
 		selectFirstParty(id);

@@ -1,4 +1,4 @@
-// Project folder glyph editor — thin host around the shared GlyphPicker
+// Project folder glyph editor, thin host around the shared GlyphPicker
 // (`allowed="entity"`: avatar · icon · emoji · dicebear). Stored in the
 // workspace store (localStorage), keyed by folder path.
 

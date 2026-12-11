@@ -51,7 +51,7 @@ export function ImageGeneration({
 	status = "generating",
 	// Upstream defaults this to the string "1024 × 1024". Dropped: a destructuring
 	// default fires on an explicit `undefined`, so a caller that doesn't KNOW the
-	// output size cannot opt out of the badge — it would stamp fabricated
+	// output size cannot opt out of the badge, it would stamp fabricated
 	// dimensions on the image. No value ⇒ no badge (the surface's guard).
 	resolution,
 	aspectRatio = "1 / 1",

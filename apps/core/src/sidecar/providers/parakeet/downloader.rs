@@ -1,10 +1,10 @@
 //! Parakeet v3 model downloader.
 //!
-//! Parakeet (NVIDIA FastConformer-TDT) is **not** a GGML/whisper model — it runs
+//! Parakeet (NVIDIA FastConformer-TDT) is **not** a GGML/whisper model, it runs
 //! on ONNX Runtime, so it cannot be served by the whisper.cpp engine. We fetch
 //! the int8 ONNX bundle Handy publishes (the same one `transcribe-rs` loads) and
 //! extract it into `models/speech-to-text/parakeet/parakeet-tdt-0.6b-v3-int8/`
-//! ([`ryu_sidecar_runtime::layout::parakeet_v3_dir`] — the same dir the Meetings
+//! ([`ryu_sidecar_runtime::layout::parakeet_v3_dir`], the same dir the Meetings
 //! and Subtitles sidecars read). Actual inference
 //! is done in-process by the parakeet engine behind the `voice-parakeet` feature.
 //!
@@ -42,7 +42,7 @@ pub fn model_dir() -> PathBuf {
     layout::parakeet_v3_dir(&ryu_dir())
 }
 
-/// `models/speech-to-text/parakeet` — the archive is extracted here, so its
+/// `models/speech-to-text/parakeet`: the archive is extracted here, so its
 /// top-level `parakeet-tdt-0.6b-v3-int8/` folder becomes [`model_dir`].
 pub fn family_dir() -> PathBuf {
     model_dir()

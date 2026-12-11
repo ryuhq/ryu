@@ -8,7 +8,7 @@
 //!
 //! Reporting is best-effort: a failed heartbeat is logged and swallowed so it
 //! never disturbs the bot's message loop. Bots configured via env (rather than
-//! the control-plane store) have no channel id and so get no reporter — they
+//! the control-plane store) have no channel id and so get no reporter; they
 //! simply show as `unknown` in the UI, which is honest.
 
 use std::time::Duration;
@@ -99,7 +99,7 @@ impl StatusReporter {
         self.report("connecting", None).await;
     }
 
-    /// The bot polled successfully — it is live (shown as green).
+    /// The bot polled successfully, so it is live (shown as green).
     pub async fn online(&self) {
         self.report("online", None).await;
     }

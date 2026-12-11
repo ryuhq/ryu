@@ -1,4 +1,4 @@
-// BYOK provider-key vault — Tauri secure-storage API.
+// BYOK provider-key vault: Tauri secure-storage API.
 //
 // Spike note (U029):
 //   Plugin chosen:   keyring v3 crate (direct crate dependency, not a Tauri plugin).
@@ -7,7 +7,7 @@
 //   Viability:       VIABLE for full BYOK vault.  Entries persist across process restarts by
 //                    OS construction; values are never written to plaintext files, logs, or
 //                    localStorage.  Max ~2 500 bytes per entry (sufficient for any API key).
-//   Blockers:        keyring v4 requires Rust >= 1.88; project pins 1.77.2 — must upgrade
+//   Blockers:        keyring v4 requires Rust >= 1.88; project pins 1.77.2, must upgrade
 //                    or relax rust-version before adopting v4.  No cross-device sync.
 import { invokeWhenReady, TauriUnavailableError } from "../tauri-ready.ts";
 
@@ -21,13 +21,13 @@ export const setProviderKey = (provider: string, key: string): Promise<void> =>
 
 /**
  * Read back a stored provider key.
- * Returns `null` when no key has been stored — callers must guard against this.
+ * Returns `null` when no key has been stored, callers must guard against this.
  */
 export const getProviderKey = (provider: string): Promise<string | null> =>
 	invokeWhenReady("get_provider_key", { provider });
 
 /**
- * Delete a stored provider key.  Idempotent — deleting a non-existent key is not an error.
+ * Delete a stored provider key.  Idempotent, deleting a non-existent key is not an error.
  */
 export const deleteProviderKey = (provider: string): Promise<void> =>
 	invokeWhenReady("delete_provider_key", { provider });

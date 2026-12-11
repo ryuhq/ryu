@@ -3,8 +3,8 @@
 // An agent as a grid item: the employee badge itself, with a thin footer under
 // it for the surface's own controls.
 //
-// It exists because two grids show agents — the Store's Agents tab and the
-// Library's — and both want the same object. The badge is the shared card
+// It exists because two grids show agents, the Store's Agents tab and the
+// Library's, and both want the same object. The badge is the shared card
 // (`EmployeeBadge` → `PassCardShell`), so the only thing this adds is the part a
 // grid needs and a settings page does not: a click target that also reaches the
 // keyboard, the selected wash, the right-click menu, and somewhere to hang an
@@ -16,14 +16,14 @@
 // metal ring. A screen of twenty revolving cards is unusable, and with no idle
 // turn a stray drag would leave a card permanently skewed (see
 // `PassCardShell`'s `still`); twenty shimmering rings are the same fault in the
-// other axis — the effect that reads as a finish on one hero card reads as
+// other axis, the effect that reads as a finish on one hero card reads as
 // noise repeated across a grid, and each one costs a live `metal-fx` WebGL
 // instance. The ring stays on wherever a single badge is the subject.
 //
 // There is no hover wash behind the card either. The card is already a physical
 // object that lifts, tilts and catches light under the pointer; a rectangle of
 // `bg-accent` fading in around it reads as a second, flat card appearing behind
-// the real one. `selected` still paints — that is state, not hover feedback.
+// the real one. `selected` still paints, that is state, not hover feedback.
 
 import {
 	ContextMenu,
@@ -37,17 +37,17 @@ import type { ReactNode } from "react";
 
 export interface AgentBadgeCardProps {
 	/** The footer's right-hand control: the Store's install action, the Library's
-	 *  favourite star. Nested controls must stop propagation themselves — the
+	 *  favourite star. Nested controls must stop propagation themselves, the
 	 *  whole card opens the item. */
 	action?: ReactNode;
 	className?: string;
 	/** Right-click menu content. Omitted → the card has no context menu at all,
 	 *  matching `StoreCatalogCard`. */
 	contextMenu?: ReactNode;
-	/** Seeds the badge id and the generative backdrop — the agent's own id. */
+	/** Seeds the badge id and the generative backdrop, the agent's own id. */
 	employeeId: string;
 	/** The footer's left-hand content: a "Built-in" chip, a source label. An
-	 *  agent's own brand mark does NOT belong here — it goes on the card face via
+	 *  agent's own brand mark does NOT belong here, it goes on the card face via
 	 *  {@link AgentBadgeCardProps.logo}, where it is actually legible. */
 	footer?: ReactNode;
 	/** ISO timestamp the agent was created, printed as "Hired …". */
@@ -56,7 +56,7 @@ export interface AgentBadgeCardProps {
 	logo?: ReactNode;
 	name: string;
 	onOpen: () => void;
-	/** The line under the name — the agent's description or engine. */
+	/** The line under the name, the agent's description or engine. */
 	role?: string | null;
 	/** Draws the same wash `StoreCatalogCard` uses for the open listing. */
 	selected?: boolean;
@@ -64,8 +64,8 @@ export interface AgentBadgeCardProps {
 
 /**
  * One agent, as a badge in a grid. The whole surface opens the item; it is NOT a
- * `<button>` for the reason the Library's own card is not — the footer holds
- * interactive controls, which cannot be nested inside one — so it carries the
+ * `<button>` for the reason the Library's own card is not, the footer holds
+ * interactive controls, which cannot be nested inside one, so it carries the
  * `role="button"` + Enter/Space pattern instead.
  */
 export function AgentBadgeCard({

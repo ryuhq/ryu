@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `GET /api/models/updates` — which installed GGUF models have a newer file
+/// `GET /api/models/updates`. Which installed GGUF models have a newer file
 /// upstream. Detection is a cheap, retroactive **file-size compare**: the model
 /// author re-uploading a quant changes the file's byte size, so an installed
 /// model whose on-disk `size_bytes` differs from the Hub's current size for the
@@ -11,7 +11,7 @@ use crate::server::*;
 /// and never false-positives on a README edit (unlike a repo `lastModified`
 /// timestamp). The per-repo detail lookup is cached (see `model_detail_json`).
 ///
-/// Snapshot (safetensors/MLX) models are skipped for now — they are multi-file
+/// Snapshot (safetensors/MLX) models are skipped for now, because they are multi-file
 /// repos with no single `size_bytes` to compare.
 #[utoipa::path(
     get,
@@ -80,7 +80,7 @@ pub(in crate::server) async fn models_updates(
     Json(json!({ "updates": updates }))
 }
 
-/// `GET /api/models/engines` — the format → engine capability map for THIS node,
+/// `GET /api/models/engines`. The format → engine capability map for THIS node,
 /// with per-engine `supported` flags and the currently resident engine. The
 /// desktop renders compatibility annotations + the format facet from this
 /// without guessing; the verdict is authoritative because it is computed on the
@@ -119,7 +119,7 @@ pub(in crate::server) async fn models_engines(
     }))
 }
 
-/// `GET /api/system/info` — live CPU/RAM/disk/GPU snapshot for this node.
+/// `GET /api/system/info`. Live CPU/RAM/disk/GPU snapshot for this node.
 #[utoipa::path(
     get,
     path = "/api/system/info",

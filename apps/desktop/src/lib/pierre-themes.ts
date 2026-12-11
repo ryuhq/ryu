@@ -2,9 +2,9 @@
 //
 // The syntax-theme catalog shared by the two Pierre surfaces: `@pierre/diffs`
 // (workspace Changes tab) and `@pierre/trees` (workspace Files tab). Both render
-// through the same Shiki bundle that `@pierre/diffs` ships — diffs consumes the
+// through the same Shiki bundle that `@pierre/diffs` ships, diffs consumes the
 // theme name directly, trees consumes the *resolved* theme through
-// `themeToTreeStyles()` — so one list feeds both pickers, and each surface keeps
+// `themeToTreeStyles()`, so one list feeds both pickers, and each surface keeps
 // its own light/dark pair.
 //
 // The ids MUST match Shiki's bundled ids exactly: `resolveTheme` looks the name
@@ -93,13 +93,13 @@ export const PIERRE_DARK_THEMES: readonly PierreThemeOption[] = [
 	{ value: "vitesse-dark", label: "Vitesse Dark" },
 ] as const;
 
-/** `@pierre/diffs`' own defaults — picking these renders exactly as before. */
+/** `@pierre/diffs`' own defaults: picking these renders exactly as before. */
 export const DEFAULT_DIFF_LIGHT_THEME = "pierre-light";
 export const DEFAULT_DIFF_DARK_THEME = "pierre-dark";
 
 /**
  * File-tree sentinel: don't push any `--trees-theme-*` variables, so the tree
- * keeps inheriting the app's own surface colors. This is the tree default —
+ * keeps inheriting the app's own surface colors. This is the tree default,
  * unlike diffs, the tree has no syntax tokens to color, so blending with the
  * app chrome is the sane baseline.
  *

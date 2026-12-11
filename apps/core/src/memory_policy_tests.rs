@@ -47,7 +47,7 @@ fn the_request_opt_in_can_only_be_narrowed_never_widened() {
 fn recall_off_stops_automatic_injection_but_write_is_independent() {
     let p = MemoryPolicy::from_raw(Some("off"), None, None);
     assert!(!p.should_auto_recall(true));
-    // "Stop reading my memory" is not "stop recording" — they are separate knobs.
+    // "Stop reading my memory" is not "stop recording", they are separate knobs.
     assert!(p.should_write(true));
 }
 

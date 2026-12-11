@@ -121,7 +121,7 @@ export function VoiceCallGlow({
 	);
 }
 
-/** Call identity, timer, and live caption — sits where the text field was. */
+/** Call identity, timer, and live caption, sits where the text field was. */
 export function VoiceCallContent({ voice }: { voice: VoiceMode }) {
 	const tl = useLiteralMessages();
 	const liveText =
@@ -191,7 +191,7 @@ export function VoiceCallContent({ voice }: { voice: VoiceMode }) {
 	);
 }
 
-/** Call controls — replace the model selector and Send button. */
+/** Call controls: replace the model selector and Send button. */
 export function VoiceCallActions({ voice }: { voice: VoiceMode }) {
 	const canInterrupt = voice.phase === "speaking" || voice.phase === "thinking";
 	return (

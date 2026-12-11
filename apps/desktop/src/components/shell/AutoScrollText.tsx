@@ -7,7 +7,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils.ts";
 
 interface AutoScrollTextProps {
-	/** Rendered content — usually the same text, optionally with inline accents. */
+	/** Rendered content: usually the same text, optionally with inline accents. */
 	children: ReactNode;
 	/** Classes for the clipping line (sizing + color), e.g. "flex-1 text-muted-foreground". */
 	className?: string;

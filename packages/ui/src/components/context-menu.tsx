@@ -171,7 +171,6 @@ function ContextMenuSubTrigger({
 			<HugeiconsIcon
 				className="ms-auto rtl:rotate-180"
 				icon={ArrowRight01Icon}
-				strokeWidth={2}
 			/>
 		</ContextMenuPrimitive.SubmenuTrigger>
 	);
@@ -216,7 +215,7 @@ function ContextMenuCheckboxItem({
 		>
 			<span className="pointer-events-none absolute end-2">
 				<ContextMenuPrimitive.CheckboxItemIndicator>
-					<HugeiconsIcon icon={Tick02Icon} strokeWidth={2} />
+					<HugeiconsIcon icon={Tick02Icon} />
 				</ContextMenuPrimitive.CheckboxItemIndicator>
 			</span>
 			{localizedChildren}
@@ -256,7 +255,7 @@ function ContextMenuRadioItem({
 		>
 			<span className="pointer-events-none absolute end-2">
 				<ContextMenuPrimitive.RadioItemIndicator>
-					<HugeiconsIcon icon={Tick02Icon} strokeWidth={2} />
+					<HugeiconsIcon icon={Tick02Icon} />
 				</ContextMenuPrimitive.RadioItemIndicator>
 			</span>
 			{localizedChildren}

@@ -31,13 +31,13 @@ import ImportToolsAction from "./import-tools-action.tsx";
 import { safeHttpUrl } from "./safe-url.ts";
 import type { AppCatalogItem, CatalogModelProvider } from "./types.ts";
 
-/** The Add / Enable / Disable button — the ONE control the preview dialog exists
+/** The Add / Enable / Disable button, the ONE control the preview dialog exists
  *  for, and therefore the one that rides in the hero, right-aligned on the title's
  *  row (see {@link ListingHero.actions}).
  *
  *  It used to sit on a solid band below the hero, on the reasoning that "a button
  *  on a saturated dither either loses its own surface colour or has to fake one".
- *  That is true of a GHOST button and false of a filled one — but the old
+ *  That is true of a GHOST button and false of a filled one, but the old
  *  reasoning was still half right, and honouring it is what the move actually
  *  costs: every branch below had to be re-surfaced. The Add button was `ghost`
  *  (no fill), the two link/Disable buttons were `outline` (border only), and two
@@ -102,7 +102,7 @@ export function AppPrimaryAction({
 	const { entry, grants, installed, enabled } = item;
 	const providers = modelProviders ?? [];
 
-	// Which train to ADD. Resolved only before install — the post-install "which
+	// Which train to ADD. Resolved only before install, the post-install "which
 	// train do I follow" question belongs to AppSecondaryActions, and the two are
 	// mutually exclusive, so between them the list is fetched once.
 	const { channels } = useListingChannels(
@@ -143,7 +143,7 @@ export function AppPrimaryAction({
 	if (isMandatoryListing(entry)) {
 		// Required for Core: no lifecycle buttons, and a sentence saying why rather
 		// than a silently empty footer. Checked FIRST so it beats every branch below,
-		// including the install/enable ones — a mandatory app is always already
+		// including the install/enable ones, a mandatory app is always already
 		// installed and enabled, so any other branch could only offer a wrong verb.
 		action = (
 			// A chip, not a paragraph of muted prose: this renders on the hero's

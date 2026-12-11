@@ -210,6 +210,7 @@ export default function Header({
 	showCatalogMenus = true,
 	homeHref = "/",
 	brandMark,
+	cloudPageLive = false,
 	hiddenProductIds = NO_HIDDEN_PRODUCTS,
 	hiddenResourceHrefs = NO_HIDDEN_PRODUCTS,
 	// Account controls come from userMenu; signed-out portal pages show the brand link.
@@ -259,6 +260,11 @@ export default function Header({
 	 * its flag is off). They are dropped from the menu.
 	 */
 	hiddenResourceHrefs?: readonly string[];
+	/**
+	 * Ryu Cloud's /cloud page is live (`cloud.nodes`): the Products menu's
+	 * Cloud entry links there instead of the product page (cloud-route.ts).
+	 */
+	cloudPageLive?: boolean;
 	/** Let a landing visual continue behind the marketing header. */
 	transparent?: boolean;
 	/** Replaces the outline logo (the release theme's painted Ryu). */
@@ -451,6 +457,7 @@ export default function Header({
 							<MotionNavigationMenuList>
 								<MotionNavigationMenuItem value="products">
 									<ProductsMenu
+										cloudPageLive={cloudPageLive}
 										hiddenProductIds={hiddenProductIds}
 										pathname={pathname}
 									/>

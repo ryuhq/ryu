@@ -1,294 +1,20 @@
 //! Exact authored packages through the real Core lifecycle and a local Gateway HTTP fixture.
 //! This proves persisted approval/revocation gates, not provider or device execution.
+#[path = "shipped_grants_runtime_gateway_test.rs"]
+mod gateway;
+#[path = "shipped_grants_runtime_packages_test.rs"]
+mod packages;
+
+use self::gateway::{validate, Gateway};
+use self::packages::{package_body, PACKAGES};
 use super::{lifecycle, PluginStore};
 use crate::plugin_manifest::{PluginManifest, PluginManifestLoader};
-use axum::{extract::State, http::StatusCode, routing::post, Json, Router};
-use serde_json::{json, Value};
+use axum::{routing::post, Router};
+use serde_json::json;
 use std::sync::{Arc, Mutex};
 
 const TEST: &str =
     "plugins::shipped_grants_runtime_tests::shipped_package_grants_fail_closed_revoke_and_retry";
-const PACKAGES: &[(&str, &str)] = &[
-    (
-        "plugins/functiongemma",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/functiongemma/manifest.json"),
-    ),
-    (
-        "plugins/jina-reader",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/jina-reader/manifest.json"),
-    ),
-    (
-        "plugins/kill-switch",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/kill-switch/manifest.json"),
-    ),
-    (
-        "plugins/needle3",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/needle3/manifest.json"),
-    ),
-    (
-        "external_plugins/cloudflare-browser-run",
-        include_str!(
-            "../../../../generated/ryu-runtime/plugins-store/external_plugins/cloudflare-browser-run/manifest.json"
-        ),
-    ),
-    (
-        "external_plugins/composio-connect",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/external_plugins/composio-connect/manifest.json"),
-    ),
-    (
-        "external_plugins/kernel",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/external_plugins/kernel/manifest.json"),
-    ),
-    (
-        "external_plugins/steel",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/external_plugins/steel/manifest.json"),
-    ),
-    (
-        "plugins/browser-use",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/browser-use/manifest.json"),
-    ),
-    (
-        "plugins/action-summary",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/action-summary/manifest.json"),
-    ),
-    (
-        "plugins/advisor",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/advisor/manifest.json"),
-    ),
-    (
-        "plugins/agent-comms",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/agent-comms/manifest.json"),
-    ),
-    (
-        "plugins/agentation",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/agentation/manifest.json"),
-    ),
-    (
-        "plugins/agentbrowser",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/agentbrowser/manifest.json"),
-    ),
-    (
-        "plugins/auto-continue",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/auto-continue/manifest.json"),
-    ),
-    (
-        "plugins/bitwarden",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/bitwarden/manifest.json"),
-    ),
-    (
-        "plugins/brave",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/brave/manifest.json"),
-    ),
-    (
-        "plugins/chat-title",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/chat-title/manifest.json"),
-    ),
-    (
-        "plugins/chatgpt-web",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/chatgpt-web/manifest.json"),
-    ),
-    (
-        "plugins/cloudflare-clef",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/cloudflare-clef/manifest.json"),
-    ),
-    (
-        "plugins/codex-computer-use",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/codex-computer-use/manifest.json"),
-    ),
-    (
-        "plugins/deepseek",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/deepseek/manifest.json"),
-    ),
-    (
-        "plugins/docs",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/docs/manifest.json"),
-    ),
-    (
-        "plugins/double-check",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/double-check/manifest.json"),
-    ),
-    (
-        "plugins/dynamic-workflows",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/dynamic-workflows/manifest.json"),
-    ),
-    (
-        "plugins/effort-escalator",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/effort-escalator/manifest.json"),
-    ),
-    (
-        "plugins/ego-browser",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/ego-browser/manifest.json"),
-    ),
-    (
-        "plugins/exa",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/exa/manifest.json"),
-    ),
-    (
-        "plugins/expect",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/expect/manifest.json"),
-    ),
-    (
-        "plugins/firecrawl",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/firecrawl/manifest.json"),
-    ),
-    (
-        "plugins/ghost",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/ghost/manifest.json"),
-    ),
-    (
-        "plugins/goal",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/goal/manifest.json"),
-    ),
-    (
-        "plugins/honcho",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/honcho/manifest.json"),
-    ),
-    (
-        "plugins/laya",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/laya/manifest.json"),
-    ),
-    (
-        "plugins/llm-wiki",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/llm-wiki/manifest.json"),
-    ),
-    (
-        "plugins/no-ai-slop",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/no-ai-slop/manifest.json"),
-    ),
-    (
-        "plugins/no-more-mistakes",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/no-more-mistakes/manifest.json"),
-    ),
-    (
-        "plugins/polite-prompts",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/polite-prompts/manifest.json"),
-    ),
-    (
-        "plugins/observer-agents",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/observer-agents/manifest.json"),
-    ),
-    (
-        "plugins/parallel",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/parallel/manifest.json"),
-    ),
-    (
-        "plugins/pi-subagent",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/pi-subagent/manifest.json"),
-    ),
-    (
-        "plugins/plan-continue",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/plan-continue/manifest.json"),
-    ),
-    (
-        "plugins/proof",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/proof/manifest.json"),
-    ),
-    (
-        "plugins/recap",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/recap/manifest.json"),
-    ),
-    (
-        "plugins/reactions",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/reactions/manifest.json"),
-    ),
-    (
-        "plugins/receipts",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/receipts/manifest.json"),
-    ),
-    (
-        "plugins/just-bash",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/just-bash/manifest.json"),
-    ),
-    (
-        "plugins/ripgrep",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/ripgrep/manifest.json"),
-    ),
-    (
-        "plugins/rtk",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/rtk/manifest.json"),
-    ),
-    (
-        "plugins/rules",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/rules/manifest.json"),
-    ),
-    (
-        "plugins/sample",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/sample/manifest.json"),
-    ),
-    (
-        "plugins/sample-widget",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/sample-widget/manifest.json"),
-    ),
-    (
-        "plugins/scrapling",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/scrapling/manifest.json"),
-    ),
-    (
-        "plugins/security-guidance",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/security-guidance/manifest.json"),
-    ),
-    (
-        "plugins/security-scanner",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/security-scanner/manifest.json"),
-    ),
-    (
-        "plugins/serper",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/serper/manifest.json"),
-    ),
-    (
-        "plugins/spider",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/spider/manifest.json"),
-    ),
-    (
-        "plugins/spidercloud",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/spidercloud/manifest.json"),
-    ),
-    (
-        "plugins/tavily",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/tavily/manifest.json"),
-    ),
-    (
-        "plugins/tokenmaxxing",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/tokenmaxxing/manifest.json"),
-    ),
-    (
-        "plugins/toolsmith-example",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/toolsmith-example/manifest.json"),
-    ),
-    (
-        "plugins/usage-pacer",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/usage-pacer/manifest.json"),
-    ),
-    (
-        "plugins/zvec-grep",
-        include_str!("../../../../generated/ryu-runtime/plugins-store/plugins/zvec-grep/manifest.json"),
-    ),
-];
-
-#[derive(Clone)]
-struct Gateway {
-    mode: Arc<Mutex<&'static str>>,
-    target: Arc<Mutex<String>>,
-    requests: Arc<Mutex<Vec<Value>>>,
-}
-fn package_body(root: &std::path::Path, relative: &str) -> Result<String, String> {
-    let path = std::path::Path::new(relative);
-    if path.as_os_str().is_empty()
-        || path
-            .components()
-            .any(|part| !matches!(part, std::path::Component::Normal(_)))
-    {
-        return Err(format!("invalid package body path: {relative}"));
-    }
-    let resolved = root
-        .join(path)
-        .canonicalize()
-        .map_err(|error| error.to_string())?;
-    if !resolved.starts_with(root) {
-        return Err(format!("package body escapes its package root: {relative}"));
-    }
-    std::fs::read_to_string(resolved).map_err(|error| error.to_string())
-}
 
 fn open_store(path: &std::path::Path) -> PluginStore {
     let conn = rusqlite::Connection::open(path).unwrap();
@@ -296,38 +22,6 @@ fn open_store(path: &std::path::Path) -> PluginStore {
     PluginStore::record_verified_official_packages(&conn).unwrap();
     PluginStore {
         conn: Arc::new(tokio::sync::Mutex::new(conn)),
-    }
-}
-
-async fn validate(
-    State(gateway): State<Gateway>,
-    Json(body): Json<Value>,
-) -> (StatusCode, Json<Value>) {
-    gateway.requests.lock().unwrap().push(body.clone());
-    let grants = body["grants"].as_array().unwrap().clone();
-    let target = body["app_id"].as_str().unwrap() == *gateway.target.lock().unwrap();
-    let mode = *gateway.mode.lock().unwrap();
-    if !target || mode == "allow" {
-        return (
-            StatusCode::OK,
-            Json(json!({"approved":grants,"denied":[],"all_approved":true})),
-        );
-    }
-    match mode {
-        "deny" => (
-            StatusCode::OK,
-            Json(json!({"approved":[],"denied":grants,"all_approved":false})),
-        ),
-        "unavailable" => (
-            StatusCode::SERVICE_UNAVAILABLE,
-            Json(json!({"error":"local fixture unavailable"})),
-        ),
-        "malformed" => (StatusCode::OK, Json(json!({"approved":grants,"denied":[]}))),
-        "forged" => (
-            StatusCode::OK,
-            Json(json!({"approved":["undeclared:fixture"],"denied":[],"all_approved":true})),
-        ),
-        _ => panic!("unknown fixture mode"),
     }
 }
 
@@ -552,8 +246,8 @@ async fn shipped_package_grants_fail_closed_revoke_and_retry() {
             manifest.permission_grants.len()
         );
     }
-    assert_eq!(PACKAGES.len(), 63);
-    assert_eq!(covered, 122);
+    assert_eq!(PACKAGES.len(), 64);
+    assert_eq!(covered, 123);
     assert_eq!(
         incoming_seen,
         [

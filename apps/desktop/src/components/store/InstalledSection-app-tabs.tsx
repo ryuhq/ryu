@@ -30,12 +30,12 @@ import { pluginDoctorFindingCopy } from "./plugin-doctor-copy.ts";
  *  Only the five fields `CatalogEntry` requires are synthesised; everything the
  *  tabs actually read (README, versions, permissions, licence…) comes from the
  *  DETAIL fetch, not from here. Kept deliberately thin rather than fabricating
- *  plausible-looking values — a made-up description or tag would be graded by the
+ *  plausible-looking values, a made-up description or tag would be graded by the
  *  scorecard as if the listing had declared it.
  *
  *  `description` is the one field that stopped being a synthesis: the manifest
  *  declares it and Core has always serialised it, so passing it through grades the
- *  listing on what it actually says. `tags` stays empty — no manifest field backs
+ *  listing on what it actually says. `tags` stays empty, no manifest field backs
  *  it, so anything here would be invented. */
 function installedAppAsEntry(app: AppInfo): CatalogEntry {
 	return {
@@ -45,7 +45,7 @@ function installedAppAsEntry(app: AppInfo): CatalogEntry {
 		name: app.name,
 		surface_support: app.surfaceSupport,
 		// The one exception to "synthesise nothing": the installed record IS the
-		// authority on what this app requires, and the catalog detail is not — Core's
+		// authority on what this app requires, and the catalog detail is not, Core's
 		// catalog source only emits `requires` when it has it, which is why
 		// `useAppsCatalog` falls back to the record too. Carried as `apps` only:
 		// `requires.grants` feeds the scorecard's permission-breadth check, and a
@@ -64,14 +64,14 @@ function installedAppAsEntry(app: AppInfo): CatalogEntry {
 }
 
 /** README / API / Versions / Dependencies / Reviews / Health for an INSTALLED
- *  app — the same tabs the store shows.
+ *  app, the same tabs the store shows.
  *
  *  Installing an app used to make its documentation disappear: the store rendered
  *  the full tabbed panel, and Store → Installed rendered a separate view with none
  *  of it. Fetched lazily and rendered only once it resolves, so the lifecycle
  *  controls above are never blocked on a network round-trip.
  *
- *  A local-only app has no catalog listing and so no tabs — but its dependency
+ *  A local-only app has no catalog listing and so no tabs, but its dependency
  *  chain comes off the installed record, not the catalog, so that one section is
  *  rendered on its own rather than lost with the rest. */
 export function InstalledAppTabs({
@@ -183,7 +183,7 @@ function InstalledDoctorCard({
 		>
 			<div className="flex items-start justify-between gap-6">
 				<div className="min-w-0">
-					<h3 className="font-semibold text-sm">Runtime doctor</h3>
+					<h3 className="font-medium text-sm">Runtime doctor</h3>
 					<p className="text-detail text-muted-foreground">
 						Read-only check of the manifest, dependencies and grants.
 					</p>
@@ -208,10 +208,7 @@ function InstalledDoctorCard({
 							{report.findings.slice(0, 5).map((finding) => {
 								const copy = pluginDoctorFindingCopy(finding, tl);
 								return (
-									<li
-										className="border-border border-b py-2 last:border-b-0"
-										key={finding.checkId}
-									>
+									<li className="py-1.5" key={finding.checkId}>
 										<p className="font-medium">
 											{tl("{severity} · {summary}", {
 												severity: copy.severity,

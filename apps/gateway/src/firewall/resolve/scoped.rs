@@ -25,7 +25,7 @@ impl FirewallResolver {
     /// every scalar goes through the same `stricter_policy` / `louder_alert` /
     /// `stricter_inspector` / locked-`apply_bool` paths a narrower scope already
     /// faces for an admin-locked field. Loosening is therefore structurally
-    /// impossible rather than merely unintended — a request overlay cannot
+    /// impossible rather than merely unintended, a request overlay cannot
     /// disable a node-enabled firewall, cannot downgrade Block to Warn, and
     /// cannot quiet an alert tier. `custom_patterns` append, as they do at every
     /// other scope: that is the whole point of the knob.
@@ -104,7 +104,7 @@ impl FirewallResolver {
         }
 
         // ── request scope (new leaf): additive only, by construction ───────────
-        // Normalized here too (defense in depth — the clamp already did it), and
+        // Normalized here too (defense in depth, the clamp already did it), and
         // applied under EVERY field locked so no dial can be loosened. Its own
         // locks are not unioned in: a leaf lock binds nothing.
         if let Some(ov) = request_overlay {
@@ -159,7 +159,7 @@ impl FirewallResolver {
     /// "whole-cache invalidation is trivially correct" posture intact.
     ///
     /// The cost is honestly stated: this rebuilds the WHOLE scanner, curated
-    /// pattern sets included, not just the request's own few patterns — the
+    /// pattern sets included, not just the request's own few patterns, the
     /// curated sets dominate. That is paid only by requests that actually send a
     /// firewall overlay (a `None` here takes the cached path unchanged), so it is
     /// opt-in per request rather than a tax on the hot path. If overlay-bearing
@@ -180,7 +180,7 @@ impl FirewallResolver {
         let key = config_hash(&cfg);
 
         // Fast path: a shared read. Verify the stored config equals the freshly
-        // resolved one — a 64-bit hash collision must NOT serve another config's
+        // resolved one, a 64-bit hash collision must NOT serve another config's
         // scanner (FIX 3).
         if let Ok(cache) = self.scanner_cache.read() {
             if let Some((stored_cfg, scanner)) = cache.get(&key) {
@@ -190,10 +190,10 @@ impl FirewallResolver {
             }
         }
 
-        // Miss (or collision): build once (scoped — never touches the
+        // Miss (or collision): build once (scoped, never touches the
         // process-global wrap flag) and insert. Re-check under the write lock so
         // two concurrent misses converge on one scanner; on a genuine collision
-        // (same key, different config) the new entry overwrites the old — safe,
+        // (same key, different config) the new entry overwrites the old, safe,
         // because reads always re-verify config equality above.
         let scanner = Arc::new(FirewallScanner::new_scoped(cfg.clone()));
         match self.scanner_cache.write() {

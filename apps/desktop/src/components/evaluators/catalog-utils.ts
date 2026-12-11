@@ -43,8 +43,8 @@ export function toOfflineCatalogItem(e: Evaluator): EvaluatorCatalogItem {
 
 /**
  * Split selected offline evaluators into the two request arrays:
- *   • `evaluators` — registry ids the gateway scores (regex/heuristic/llm_judge/builtin).
- *   • `codeEvaluators` — Code evaluators the Core proxy runs locally and merges.
+ *   • `evaluators`: registry ids the gateway scores (regex/heuristic/llm_judge/builtin).
+ *   • `codeEvaluators`: Code evaluators the Core proxy runs locally and merges.
  * A code evaluator's id belongs ONLY in `codeEvaluators` (Core injects its score).
  */
 export function splitOfflineSelection(

@@ -34,12 +34,12 @@ import { tf } from "./i18n/translate.ts";
 // list/catalog/contributions to what actually targets this surface; without it the
 // list is unfiltered. The TUI is a terminal client to a Core node, so "cli" is the
 // natural token (it shares that surface vocabulary with apps/cli). Mirrors the
-// setBuyerTokenProvider precedent — the shared client never hardcodes a surface.
+// setBuyerTokenProvider precedent, the shared client never hardcodes a surface.
 setSurfaceProvider(() => "cli");
 
 // Boot the interactive TUI: bring a local node online if none is answering (no-op
 // if Core is already up or the target is remote), then mount the shell. This is the
-// bare `ryu` / `ryu tui` path — unchanged from before the CLI dispatcher.
+// bare `ryu` / `ryu tui` path, unchanged from before the CLI dispatcher.
 const bootInteractive = async (): Promise<void> => {
 	const node = parseArgs(process.argv.slice(2)).flags.node;
 	const target = buildInteractiveTarget(node);
@@ -79,7 +79,7 @@ const bootInteractive = async (): Promise<void> => {
 
 // argv dispatch (the gh/docker shape). A recognized subcommand runs non-interactively
 // and exits with a code; no subcommand (or `tui`) opens the interactive shell. Unlike
-// the interactive path, one-shot commands do NOT auto-spawn a local Core — they talk
+// the interactive path, one-shot commands do NOT auto-spawn a local Core, they talk
 // to whatever node is configured and fail with a clear error if it is unreachable.
 const argv = process.argv.slice(2);
 

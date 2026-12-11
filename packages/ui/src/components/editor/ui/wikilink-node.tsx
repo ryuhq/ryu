@@ -56,7 +56,7 @@ export function WikiLinkElement(props: PlateElementProps<WikiLinkNode>) {
 				}
 			})
 			.catch(() => {
-				// swallow — creation failures leave the link pending.
+				// swallow: creation failures leave the link pending.
 			});
 	};
 

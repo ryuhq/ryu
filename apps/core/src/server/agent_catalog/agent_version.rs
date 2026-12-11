@@ -3,7 +3,7 @@
 
 use crate::server::*;
 
-/// `GET /api/agents/:id/versions` — list complete agent-definition snapshots.
+/// `GET /api/agents/:id/versions`: list complete agent-definition snapshots.
 #[utoipa::path(
     get,
     path = "/api/agents/{id}/versions",
@@ -38,7 +38,7 @@ pub(in crate::server) async fn list_agent_versions(
     }
 }
 
-/// `POST /api/agents/:id/versions` — checkpoint the current complete agent
+/// `POST /api/agents/:id/versions`: checkpoint the current complete agent
 /// definition in the local immutable source history.
 #[utoipa::path(
     post,
@@ -85,7 +85,7 @@ pub(in crate::server) async fn create_agent_version(
     }
 }
 
-/// `GET /api/agents/:id/versions/:version_id` — fetch one complete agent
+/// `GET /api/agents/:id/versions/:version_id`: fetch one complete agent
 /// configuration version, including the canonical source used for diffing.
 #[utoipa::path(
     get,
@@ -122,7 +122,7 @@ pub(in crate::server) async fn get_agent_version(
     }
 }
 
-/// `POST /api/agents/:id/versions/:version_id/restore` — restore a complete
+/// `POST /api/agents/:id/versions/:version_id/restore`: restore a complete
 /// agent definition. The current definition is checkpointed first, making the
 /// restore itself undoable through the same history endpoint.
 #[utoipa::path(

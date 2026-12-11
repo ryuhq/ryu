@@ -166,7 +166,7 @@ export function PullToRefresh({
 		>
 			<div className="pointer-events-none sticky top-0 z-20 flex h-0 justify-center overflow-visible">
 				<button
-					className="type-compact sr-only rounded-full bg-background px-2 py-1 text-foreground shadow-sm focus-visible:not-sr-only focus-visible:pointer-events-auto focus-visible:mt-1"
+					className="type-caption sr-only rounded-full bg-background px-2 py-1 text-foreground shadow-sm focus-visible:not-sr-only focus-visible:pointer-events-auto focus-visible:mt-1"
 					disabled={refreshing}
 					onClick={() => {
 						void runRefresh();
@@ -177,7 +177,7 @@ export function PullToRefresh({
 				</button>
 				<div
 					className={cn(
-						"type-compact flex items-center gap-1 rounded-full bg-background/90 px-2 py-1 text-muted-foreground shadow-sm transition-opacity",
+						"type-caption flex items-center gap-1 rounded-full bg-background/90 px-2 py-1 text-muted-foreground shadow-sm transition-opacity",
 						drawingStyles.pullIndicator
 					)}
 					style={pullIndicatorStyle}

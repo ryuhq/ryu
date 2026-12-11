@@ -216,8 +216,8 @@ fn both_pi_roads_render_the_extension_env_from_one_source() {
     let _pi_guard = crate::pi_config::lock_pi_config_test_env();
     // Pi cannot take the in-process MCP bridge, so the managed extension still
     // needs the Core location. The session capability is added only after the
-    // ACP pool selects the exact session. TWO spawn paths reach the same agent — the managed binary and
-    // this PATH fallback — and only the managed one injected them, so the
+    // ACP pool selects the exact session. TWO spawn paths reach the same agent, the managed binary and
+    // this PATH fallback, and only the managed one injected them, so the
     // fallback's Pi silently used the extension's compiled-in
     // `http://127.0.0.1:7980` (wrong under any non-release `RYU_PROFILE`).
     //

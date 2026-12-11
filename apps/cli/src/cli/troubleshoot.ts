@@ -1,19 +1,19 @@
-// `ryu troubleshoot [what went wrong…]` — the end-user auto-debugger.
+// `ryu troubleshoot [what went wrong…]`, the end-user auto-debugger.
 //
 // One command walks the whole path a broken install can fail on and ends in
 // either a fix or a useful bug report:
 //
-//   1. Machine     — OS, CPU, memory, disk, runtime, versions (no hostname).
-//   2. Local checks — binaries, data dir, disk space, port/profile mix-ups,
+//   1. Machine: OS, CPU, memory, disk, runtime, versions (no hostname).
+//   2. Local checks: binaries, data dir, disk space, port/profile mix-ups,
 //                     recent log errors. These work while Core is DOWN, which
 //                     is exactly when people need them.
-//   3. Core checks — health, auth, version skew, runtime readiness, Gateway,
+//   3. Core checks: health, auth, version skew, runtime readiness, Gateway,
 //                     missing sidecar binaries, Gateway/plugin doctor counts.
-//   4. Updates     — Core's release verdict, or GitHub's latest release when
+//   4. Updates: Core's release verdict, or GitHub's latest release when
 //                     Core is unreachable.
-//   5. --fix       — the few safe repairs: create the data dir, start a local
+//   5. --fix: the few safe repairs: create the data dir, start a local
 //                     Core, apply Gateway Doctor's own safe fixes.
-//   6. Report      — redacted Markdown saved under `<data dir>/logs/`, similar
+//   6. Report: redacted Markdown saved under `<data dir>/logs/`, similar
 //                     issues from the public tracker, and a GitHub new-issue
 //                     link with the bug template prefilled. Nothing is posted:
 //                     the user reviews and submits in the browser.

@@ -63,7 +63,7 @@ export function TasksPanel({
 									)}
 								</p>
 								{artifacts.length > 0 ? (
-									<details className="mt-1 text-xs">
+									<details className="motion-details mt-1 text-xs">
 										<summary
 											aria-label={tl(
 												"View artifacts for A2A task {protocolTaskId}",

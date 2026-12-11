@@ -204,8 +204,8 @@ export function getInputBarEditor({
 				isCompactSingleRow
 					? "flex min-h-8 min-w-0 flex-1 items-center"
 					: isExpanded
-						? "min-h-[320px] ps-5 pe-14 pt-4 pb-3"
-						: "flex min-h-16 flex-col justify-center px-3 py-2"
+						? "min-h-[320px] ps-3 pe-12 pt-3 pb-2"
+						: "flex min-h-14 flex-col justify-center px-3 pt-3 pb-1"
 			)}
 		>
 			{inputContent}

@@ -129,7 +129,7 @@ impl AcpTurnState {
         } = refs;
         // The `message_end` phase, at the ACP finalize point: the event loop has
         // drained, so `reply` is the whole answer, and nothing has been written yet
-        // — both the update path and the create-a-row fallback below see the
+        // both the update path and the create-a-row fallback below see the
         // rewrite. Deliberately NOT fired on the `AcpEvent::Error` exit above: that
         // turn produced no finalized message, and handing a hook a truncated reply
         // as "the answer" would let it rewrite a failure into a success.
@@ -151,7 +151,7 @@ impl AcpTurnState {
                 // Update the existing row with the final full reply.
                 let _ = persist_store.update_message_content(mid, &self.reply).await;
             } else if !self.reply.is_empty() || !self.acc.is_empty() {
-                // No row yet — create one now. A turn that only ran tools (no text)
+                // No row yet: create one now. A turn that only ran tools (no text)
                 // still needs a row so its structured parts (and thus the cowork
                 // context) survive a reload.
                 match persist_store
@@ -189,11 +189,11 @@ impl AcpTurnState {
 
         // Persist the structured render parts now that the close-out frames have
         // recorded terminal tool states (TodoWrite / Thinking "done"). Independent
-        // of and after the text flush above; best-effort — a failure just falls the
+        // of and after the text flush above; best-effort, a failure just falls the
         // reload back to text-only. This is what restores the transcript's tool
         // rows + the cowork context (Progress / Sources / Subagents) on reload.
         if let Some(ref mid) = self.persisted_msg_id {
-            // A `message_end` rewrite has to land in the sealed parts too — the
+            // A `message_end` rewrite has to land in the sealed parts too, the
             // desktop renders `parts` whenever they exist, so rewriting only the
             // row's content would make a reloaded conversation disagree with the
             // message the user is looking at. Applied here, last, once every

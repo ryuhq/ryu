@@ -66,7 +66,7 @@ pub(super) fn anthropic_base_url() -> String {
 /// No `#[serde(default)]` on `base_url` on purpose: the endpoint embeds the
 /// account id (`…/accounts/{account_id}/ai/v1`), so a compiled-in default would
 /// be wrong for every deployment. The env overlay in [`GatewayConfig::load`]
-/// interpolates it — serde default fns take no arguments and so cannot.
+/// interpolates it, serde default fns take no arguments and so cannot.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CloudflareProviderConfig {
     pub api_key: String,
@@ -104,7 +104,7 @@ impl BedrockProviderConfig {
 }
 
 /// Google Cloud Vertex AI, reached through its OpenAI-compatible Chat
-/// Completions surface (`…/endpoints/openapi/chat/completions`, bearer auth) —
+/// Completions surface (`…/endpoints/openapi/chat/completions`, bearer auth),
 /// byte-for-byte what [`crate::providers::OpenAiProvider`] already sends.
 ///
 /// Same "no default base URL" reasoning as [`CloudflareProviderConfig`], only

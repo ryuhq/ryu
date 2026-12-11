@@ -20,11 +20,14 @@
 
 pub(crate) mod answer;
 pub(crate) mod memory;
+pub(crate) mod recheck;
 
 #[cfg(test)]
 mod answer_tests;
 #[cfg(test)]
 mod memory_tests;
+#[cfg(test)]
+mod recheck_tests;
 #[cfg(test)]
 mod tests;
 

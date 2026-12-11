@@ -78,7 +78,7 @@ const ACTIVE_STATES: DownloadState[] = [
 // each task carries a human `label` (e.g. "unsloth/gemma-4 (model.gguf)") and a
 // `kind`. We match a button to its task by artifact kind + a normalized name
 // hint taken from the label, falling back to the sole in-flight task of that
-// kind when no name matches. Purely cosmetic — it never gates the install.
+// kind when no name matches. Purely cosmetic, it never gates the install.
 
 /** Live progress for one install, as a catalog button consumes it. */
 export interface InstallProgress {
@@ -93,7 +93,7 @@ function normalizeName(value: string): string {
 	return value.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
-/** A download still occupying (or holding) a slot — worth showing progress for. */
+/** A download still occupying (or holding) a slot, worth showing progress for. */
 function isTrackable(state: DownloadState): boolean {
 	return isInFlight(state) || state === "paused";
 }
@@ -104,11 +104,11 @@ function isTrackable(state: DownloadState): boolean {
  *
  * Resolution order, most precise first:
  *
- *  1. `taskId` — the EXACT download-center row, when the caller knows Core's id
+ *  1. `taskId`: the EXACT download-center row, when the caller knows Core's id
  *     scheme for it (plugins: `plugin:<id>`). Everything below is guesswork; this
- *     is the answer. Plugin buttons in particular could never match by name —
+ *     is the answer. Plugin buttons in particular could never match by name,
  *     Core labels a plugin row with the plugin ID (`@ryu/crm`) while the card
- *     knew only the display name ("Harbor CRM") — so they always fell through to
+ *     knew only the display name ("Harbor CRM"), so they always fell through to
  *     the sole-in-flight fallback and borrowed an unrelated download's percent
  *     whenever two things ran at once.
  *  2. a label containing the normalized `nameHint`.
@@ -158,7 +158,7 @@ export function selectInstallProgress(
 
 /**
  * Live progress for an install button. Pass the artifact kind(s) and a name hint
- * (the repo id, filename, engine/skill/agent name) found in the download label —
+ * (the repo id, filename, engine/skill/agent name) found in the download label,
  * plus `taskId` when the surface knows the exact download-center row.
  */
 export function useInstallProgress(

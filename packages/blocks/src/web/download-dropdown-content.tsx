@@ -54,7 +54,7 @@ import { GITHUB_SVGL, OS_SVGL, SvglIcon } from "./svgl-icon.tsx";
 
 /**
  * Trailing text for a row, keeping the arch visible when the label doesn't
- * already carry it — a greyed row reads "Windows — ARM64 · Not available"
+ * already carry it (a greyed row reads "Windows) ARM64 · Not available"
  * rather than leaving the visitor to guess which build is missing.
  */
 function rowMeta(state: DownloadState, meta?: string): string {
@@ -74,8 +74,8 @@ function rowMeta(state: DownloadState, meta?: string): string {
 }
 
 /**
- * One installer row. A build we don't ship — or one whose upload hasn't landed
- * yet — renders disabled and says which, the same shape the "Coming soon" rows
+ * One installer row. A build we don't ship, or one whose upload hasn't landed
+ * yet, renders disabled and says which, the same shape the "Coming soon" rows
  * use. A release list we could not read never disables anything: those rows
  * link to the releases page so the menu still works when GitHub does not.
  */
@@ -170,7 +170,7 @@ function PlatformArchItems({
  *
  * Flat rather than a platform submenu inside a channel submenu: three levels of
  * nesting is miserable to hit with a mouse, and a channel only ever builds a
- * handful of targets — the ones it skipped read "Not available", which is the
+ * handful of targets, the ones it skipped read "Not available", which is the
  * useful information here.
  */
 function ChannelItems({
@@ -246,7 +246,7 @@ export function DownloadDropdownContent({
 
 	useEffect(() => {
 		let active = true;
-		// Shared across every download menu on the page — see loadReleases().
+		// Shared across every download menu on the page, see loadReleases().
 		loadReleases()
 			.then((data) => {
 				if (active) {
@@ -279,7 +279,7 @@ export function DownloadDropdownContent({
 	);
 
 	// The header states what this visitor's machine would actually get: the tag
-	// of the release carrying the binary (never `releases[0]`'s — during a release
+	// of the release carrying the binary (never `releases[0]`'s, during a release
 	// window those differ), or why there is nothing to hand over yet.
 	const primary = resolveDownloadState(releases, os, arch);
 	const primaryNote = sectionNote(primary, tl);

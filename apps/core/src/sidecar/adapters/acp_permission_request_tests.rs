@@ -143,3 +143,67 @@ async fn an_unanswered_request_waits_ten_minutes_then_cancels() {
         "a late decision finds no waiter"
     );
 }
+
+/// Each finished prompt leaves how it ended for the turn that raised it:
+/// the chosen option, a dismissal, or an expiry. It is taken once.
+#[tokio::test(start_paused = true)]
+async fn a_finished_prompt_leaves_its_outcome_to_be_taken_once() {
+    let (tx, mut events) = mpsc::unbounded_channel::<AcpEvent>();
+    let ask = |tx: mpsc::UnboundedSender<AcpEvent>, scope: String| {
+        tokio::spawn(async move {
+            request_user_permission(
+                &tx,
+                serde_json::json!({}),
+                serde_json::json!([{ "optionId": "allow", "name": "Allow", "kind": "allow_once" }]),
+                Some(scope),
+            )
+            .await
+        })
+    };
+    let outcome = |option_id: Option<&str>, expired: bool| PermissionOutcome {
+        option_id: option_id.map(str::to_owned),
+        expired,
+    };
+
+    let chosen = ask(tx.clone(), conversation("outcome-chosen"));
+    let request_id = next_request(&mut events).await;
+    assert_eq!(
+        take_permission_outcome(&request_id),
+        None,
+        "an open prompt has no outcome yet"
+    );
+    assert!(resolve_permission(&request_id, Some("allow".to_owned())));
+    assert_eq!(chosen.await.unwrap(), Some("allow".to_owned()));
+    assert_eq!(
+        take_permission_outcome(&request_id),
+        Some(outcome(Some("allow"), false))
+    );
+    assert_eq!(
+        take_permission_outcome(&request_id),
+        None,
+        "an outcome is taken once"
+    );
+
+    let dismissed = ask(tx.clone(), conversation("outcome-dismissed"));
+    let request_id = next_request(&mut events).await;
+    assert!(resolve_permission(&request_id, None));
+    assert_eq!(dismissed.await.unwrap(), None);
+    assert_eq!(
+        take_permission_outcome(&request_id),
+        Some(outcome(None, false)),
+        "a dismissal is not an expiry"
+    );
+
+    let unanswered = ask(tx.clone(), conversation("outcome-expired"));
+    let request_id = next_request(&mut events).await;
+    tokio::time::advance(Duration::from_secs(601)).await;
+    assert_eq!(unanswered.await.unwrap(), None);
+    assert_eq!(
+        take_permission_outcome(&request_id),
+        Some(outcome(None, true))
+    );
+    assert!(
+        matches!(events.try_recv(), Err(mpsc::error::TryRecvError::Empty)),
+        "the outcome does not travel on the event stream"
+    );
+}

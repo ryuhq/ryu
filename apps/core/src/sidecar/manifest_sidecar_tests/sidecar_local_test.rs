@@ -11,7 +11,7 @@ async fn missing_local_sidecar_binary_is_recorded_with_the_expected_release_asse
     let downloads = crate::downloads::DownloadCenter::with_default_client();
 
     // Falls through to the bare command (the spawn stays the authoritative
-    // resolver — this hook never turns an optional sidecar into a boot failure).
+    // resolver, this hook never turns an optional sidecar into a boot failure).
     let program = ensure_local_sidecar_present(
         &name,
         "com.test.absent",
@@ -177,7 +177,7 @@ async fn local_sidecar_bundle_resolves_to_installed_entrypoint_or_records_archiv
 }
 
 /// The whole point of the notifier: at enable the binary is not there yet, so the
-/// declaration is skipped and nothing remembers it — and then the sidecar's binary
+/// declaration is skipped and nothing remembers it, and then the sidecar's binary
 /// lands and the server registers itself, with no restart.
 ///
 /// Both halves are asserted in one test on purpose: the skip is the precondition
@@ -204,7 +204,7 @@ async fn a_landed_managed_binary_registers_the_plugins_mcp_server() {
 
     // 1. Enable time, reproduced exactly: `activate_plugin` registers the manifest's
     //    servers while `apply_sidecars` is still fetching the binary. Nothing to
-    //    spawn, so the declaration is skipped — and a skip is remembered nowhere.
+    //    spawn, so the declaration is skipped, and a skip is remembered nowhere.
     let at_enable = crate::sidecar::mcp::register_manifest_mcp_servers(
         &registry,
         &manifest,
@@ -216,7 +216,7 @@ async fn a_landed_managed_binary_registers_the_plugins_mcp_server() {
         "precondition: with no binary on disk the declaration must be skipped"
     );
 
-    // 2. The binary lands — the event this notifier exists to observe.
+    // 2. The binary lands: the event this notifier exists to observe.
     slot.install();
 
     let registration = McpRegistration {
@@ -272,12 +272,12 @@ async fn a_landed_managed_binary_registers_the_plugins_mcp_server() {
 /// The skip-if-nothing-to-do guard must key on OWNERSHIP, not on "is this name known
 /// to the registry". Core reserves a set of built-in server names
 /// (`threads`, `research`, the capability facade, …) that `contains_server` answers
-/// `true` for whether or not anything is registered — while a plugin registration by
+/// `true` for whether or not anything is registered, while a plugin registration by
 /// that name is real work, because it overlays the built-in in `rebuild_servers`.
 ///
 /// Guarding on `contains_server` would therefore switch this notifier off
 /// *permanently*, and silently, for exactly the apps that are taking a name Core
-/// still reserves — which is the shape of every in-flight severance of a built-in
+/// still reserves, which is the shape of every in-flight severance of a built-in
 /// Core MCP module out to its own app. Hence `plugin_server_owner`.
 #[tokio::test]
 async fn a_name_core_merely_reserves_does_not_suppress_the_notifier() {
@@ -336,7 +336,7 @@ async fn a_name_core_merely_reserves_does_not_suppress_the_notifier() {
     clear_missing_sidecar_binary(&sidecar_name);
 }
 
-/// The notifier is the SAME gated door, asked twice — not a second, ungated one. A
+/// The notifier is the SAME gated door, asked twice, not a second, ungated one. A
 /// Community-tier plugin without the approved `mcp:server` grant registers nothing
 /// when its binary lands, exactly as it registered nothing at enable.
 ///
@@ -383,7 +383,7 @@ async fn the_notifier_does_not_bypass_the_tier_and_grant_gate() {
         "a Community-tier plugin without the approved grant must register nothing, \
              even though its binary is now installed and resolvable"
     );
-    // And the grant is what unlocks it — so the skip above is the gate, not a
+    // And the grant is what unlocks it, so the skip above is the gate, not a
     // resolution failure that would make this test vacuous.
     let granted = McpRegistration {
         approved_grants: vec![crate::sidecar::mcp::GRANT_MCP_SERVER.to_owned()],

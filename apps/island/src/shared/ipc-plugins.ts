@@ -32,7 +32,7 @@ export interface PluginCompanion {
 
 /** A declarative-view contribution as served by Core (`contributes.views[]`), tagged
  *  with its owning `plugin`. Shape-identical to the shared `@ryu/app-host/views`
- *  {@link ViewContribution} — the island renders it host-side with
+ *  {@link ViewContribution}, the island renders it host-side with
  *  `@ryu/blocks/island`'s `IslandViewPanel` (the Raycast tier, island idiom), exactly
  *  as the desktop renders the SAME spec full-size. Mirrors the desktop `PluginView`. */
 export type PluginView = RawViewContribution & { coreGeneration?: number };
@@ -71,7 +71,7 @@ export interface PluginHostInvokeRequest {
 
 /** Discriminated result of a host-bridge invoke. `ok:false` carries the structured
  *  `{ code, message }` so the renderer transport can reconstruct a `PluginHostError`
- *  — `ipcMain.handle` cannot serialize a thrown error's `.code`, so we return it. */
+ *  `ipcMain.handle` cannot serialize a thrown error's `.code`, so we return it. */
 export type PluginHostInvokeResult =
 	| { ok: true; result: unknown }
 	| { ok: false; code: PluginHostErrorCode; message: string };

@@ -7,8 +7,8 @@
 //
 // Flow:
 //   1. Caller builds a GhostActionInput describing the desired action.
-//   2. Caller calls `confirm(input)` — marks the action as confirmed.
-//   3. Caller calls `execute(agentId)` — dispatches through Core /api/mcp/tools/call.
+//   2. Caller calls `confirm(input)`: marks the action as confirmed.
+//   3. Caller calls `execute(agentId)`: dispatches through Core /api/mcp/tools/call.
 //   4. `result` carries the outcome; `reset()` clears for the next action.
 //
 // The two-step confirm + execute design keeps the confirmation gate in the UI

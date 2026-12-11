@@ -101,10 +101,10 @@ impl AcpTurnState {
         self.close_thought(em);
         self.close_text(em);
         // Arguments that arrived AFTER the call opened. Re-emitting
-        // the opening frame is the supported correction mechanism —
+        // the opening frame is the supported correction mechanism,
         // the AI SDK's `tool-input-available` updates the part with
         // the same `toolCallId` in place, and so does
-        // `PartsAccumulator::tool_input` — and it is the only way the
+        // `PartsAccumulator::tool_input`, and it is the only way the
         // desktop's `PlanTool` (`input.plan`), `TodoTool`
         // (`input.todos`) and `SubagentTool` (`input.description`)
         // ever see arguments an agent streamed in late.
@@ -200,11 +200,11 @@ impl AcpTurnState {
         // provider mints a colon id, no incoming ACP `tool_call_update`
         // can ever collide with a `<parent>:<n>` child and reopen it
         // through the `ToolResult` arm's `tool_dynamic` lookup (children
-        // are deliberately absent from that map — their `dynamic` flag is
+        // are deliberately absent from that map, their `dynamic` flag is
         // carried inline here instead).
         //
         // Cross-unit invariant worth stating: this fan-out is INERT
-        // unless the parent row's type is `tool-Task` or `tool-Agent` —
+        // unless the parent row's type is `tool-Task` or `tool-Agent`,
         // those are the only two the desktop collects parent ids from.
         // Rename the producing tool and the children orphan, with no
         // error anywhere.
@@ -260,7 +260,7 @@ impl AcpTurnState {
         }
         // The subagent's final answer, as a `<parent>:out` `TaskOutput`
         // part. CORE mints this id, which is the only reason the
-        // `<parent>:<suffix>` contract is satisfiable at all — an
+        // `<parent>:<suffix>` contract is satisfiable at all, an
         // agent-side extension cannot emit sibling tool-call frames.
         // The desktop suppresses `tool-TaskOutput` from the message list
         // and reads it as the answer in the Cowork subagent transcript,
@@ -279,7 +279,7 @@ impl AcpTurnState {
                 let input = Value::Object(serde_json::Map::new());
                 // Deliberately UNSTAMPED. This part is opened and closed
                 // in the same breath, so any duration it carried would be
-                // ~0ms — a measurement of Core's own serialization, not of
+                // ~0ms, a measurement of Core's own serialization, not of
                 // work the subagent did. It also represents an answer
                 // rather than a call, and the message list suppresses it.
                 em.emit(ui_tool_input(&child, "TaskOutput", &input, false, None));

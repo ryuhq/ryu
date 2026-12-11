@@ -3,7 +3,7 @@
 //! Core's `require_auth` gate compares a caller's `Authorization: Bearer` against
 //! ONE shared secret. Historically that secret came from the `RYU_TOKEN`
 //! environment variable and nowhere else, which meant a default desktop install
-//! ran with **no token at all** — and `require_auth` treats "no token configured"
+//! ran with **no token at all**, and `require_auth` treats "no token configured"
 //! as "let everything through". Every process on the machine could therefore drive
 //! the full local API unauthenticated, and so could any page served from an
 //! allowlisted CORS origin.
@@ -241,7 +241,7 @@ fn active_from(state: &RwLock<Option<ResolvedToken>>) -> Option<String> {
         .map(|resolved| resolved.token.clone())
 }
 
-/// The active token ONLY when it can serve as a shared fleet secret — i.e. an
+/// The active token ONLY when it can serve as a shared fleet secret, i.e. an
 /// operator deliberately provisioned it via `RYU_TOKEN`.
 ///
 /// A locally-minted token is unique to this machine, so handing it to a peer as
@@ -259,7 +259,7 @@ pub fn shared_fleet_token() -> Option<String> {
 /// and the returned bearer works immediately on every live Core auth surface.
 ///
 /// Errors when the active token came from the environment: `RYU_TOKEN` takes
-/// precedence over the file, so rotating the file would be invisible — the
+/// precedence over the file, so rotating the file would be invisible, the
 /// operator has to change their own env var.
 pub fn rotate() -> std::io::Result<String> {
     rotate_at(resolved_state(), &token_path())

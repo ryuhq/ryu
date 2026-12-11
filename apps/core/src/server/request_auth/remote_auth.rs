@@ -5,23 +5,23 @@ use crate::server::*;
 
 /// Fail-closed auth policy under mesh / remote bind (#478, security HIGH).
 ///
-/// When the node is reachable beyond loopback — the mesh is on **or** the bind is
-/// non-loopback — running without an auth token leaves every protected route open
+/// When the node is reachable beyond loopback, the mesh is on **or** the bind is
+/// non-loopback, running without an auth token leaves every protected route open
 /// to the tailnet/LAN. A log warning is not a control, so this **refuses** (Err)
 /// rather than silently allowing. Returns the (possibly unchanged) token to use.
 ///
 /// Since Core now MINTS a token on first boot ([`crate::node_token`]), the
-/// "exposed with no token at all" case is rare — but it is still reachable (an
+/// "exposed with no token at all" case is rare, but it is still reachable (an
 /// unwritable home directory yields `None`), and it is the one case that would put
 /// an unauthenticated Core on a public IP. It stays a hard refusal.
 ///
-/// Any **strong, non-placeholder** token satisfies the gate — including one this
+/// Any **strong, non-placeholder** token satisfies the gate, including one this
 /// machine minted for itself. A 256-bit random token secures the node's protected
 /// routes perfectly well; provenance is irrelevant to that guarantee. The mesh's
 /// SHARED-fleet assumption (every node runs the same `RYU_TOKEN` so peers admit
 /// each other) is NOT enforced here: a node running a self-minted token still
 /// exposes a secure node, and the peer-bearer seam (`ryu_mesh::resolve_mesh_bearer`
-/// fed by `node_token::shared_fleet_token`) already reports that state HONESTLY —
+/// fed by `node_token::shared_fleet_token`) already reports that state HONESTLY,
 /// `GET /api/mesh/peers` answers `bearer_source:"none"` with a note naming the
 /// shared token to provision, instead of offering a bearer peers would reject. The
 /// old "refuse to start on a self-minted token" branch was dropped because that
@@ -70,7 +70,7 @@ pub(crate) fn enforce_remote_auth(
     Ok(auth_token)
 }
 
-/// Constant-time string equality — no early return on the first differing byte, so
+/// Constant-time string equality: no early return on the first differing byte, so
 /// comparing an attacker-supplied bearer against the shared `RYU_TOKEN` leaks no
 /// timing signal about how many leading bytes matched. Length mismatch short-circuits
 /// (token length is not secret). Used because Core supports non-loopback binds

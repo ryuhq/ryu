@@ -83,7 +83,7 @@ function Row({
 	return (
 		<div className="flex items-center justify-between gap-6">
 			<span className="text-muted-foreground">{label}</span>
-			<span className={cn("font-mono tabular-nums", tone)}>{value}</span>
+			<span className={cn("tabular-nums", tone)}>{value}</span>
 		</div>
 	);
 }

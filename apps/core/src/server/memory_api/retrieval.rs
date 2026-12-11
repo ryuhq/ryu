@@ -48,7 +48,7 @@ pub(in crate::server) async fn index_retrieval_chunk(
     // Same coarse RBAC gate as `search_retrieval` below, but WRITE-side: indexing
     // plants a chunk into trusted RAG context, so it takes `space.write`, not
     // `space.read`. Without this gate a holder of only the node token resolved
-    // `caller = None` and fell into the `shared()` arm below — attacker-authored
+    // `caller = None` and fell into the `shared()` arm below, attacker-authored
     // content became globally-retrievable context for every user on the node.
     // `enforce_permission` denies `None` callers on a bound node and allows
     // everyone on an unbound personal node, so local-first is untouched.
@@ -155,7 +155,7 @@ pub(in crate::server) async fn index_retrieval_chunk(
     // retrieval tenancy filter can gate it; unbound → shared (filter is a no-op).
     // A bound node with NO verified caller refuses outright rather than writing an
     // unattributed chunk: this handler carries no permission gate of its own (it
-    // predates the RBAC epic), so any node-token holder — signed in or not — could
+    // predates the RBAC epic), so any node-token holder (signed in or not) could
     // otherwise index content that lands owned by nobody. For a `Space` chunk that
     // used to be silently fail-open-visible to every member (the content-escape gap
     // `space_tenancy_allows` now closes); refusing here means the gap is never

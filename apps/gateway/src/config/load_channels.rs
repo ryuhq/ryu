@@ -4,7 +4,7 @@ use super::*;
 
 /// Telegram, Slack, Discord, WhatsApp and BlueBubbles env registrations.
 pub(super) fn load_channel_env(config: &mut GatewayConfig) {
-    // Telegram channel — env token registers the bot at startup.
+    // Telegram channel: env token registers the bot at startup.
     if let Ok(token) = std::env::var("TELEGRAM_BOT_TOKEN") {
         if !token.trim().is_empty() {
             let existing = config.channels.telegram.take();
@@ -19,7 +19,7 @@ pub(super) fn load_channel_env(config: &mut GatewayConfig) {
         }
     }
 
-    // Slack channel — env tokens register the bot at startup. Both an
+    // Slack channel: env tokens register the bot at startup. Both an
     // app-level token (Socket Mode) and a bot token (replies) are required.
     if let Ok(app_token) = std::env::var("SLACK_APP_TOKEN") {
         let bot_token = std::env::var("SLACK_BOT_TOKEN").unwrap_or_default();
@@ -37,7 +37,7 @@ pub(super) fn load_channel_env(config: &mut GatewayConfig) {
         }
     }
 
-    // Discord channel — env token registers the bot at startup.
+    // Discord channel: env token registers the bot at startup.
     if let Ok(token) = std::env::var("DISCORD_BOT_TOKEN") {
         if !token.trim().is_empty() {
             let existing = config.channels.discord.take();
@@ -90,7 +90,7 @@ pub(super) fn load_channel_env(config: &mut GatewayConfig) {
         }
     }
 
-    // WhatsApp channel — env credentials register the adapter at startup.
+    // WhatsApp channel: env credentials register the adapter at startup.
     if let Ok(access_token) = std::env::var("WHATSAPP_ACCESS_TOKEN") {
         if !access_token.trim().is_empty() {
             let existing = config.channels.whatsapp.take();
@@ -135,7 +135,7 @@ pub(super) fn load_channel_env(config: &mut GatewayConfig) {
         }
     }
 
-    // BlueBubbles (iMessage) channel — the bridge's URL + password register
+    // BlueBubbles (iMessage) channel: the bridge's URL + password register
     // the adapter at startup. Unlike the other channels there is no vendor
     // cloud: `server_url` points at a Mac the operator runs, and the webhook
     // receiver below is what that Mac POSTs into.

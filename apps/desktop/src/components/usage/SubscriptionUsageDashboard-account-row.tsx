@@ -14,6 +14,7 @@ import {
 	type StatusTone,
 } from "@/src/components/gateway/quiet.tsx";
 import type { SubscriptionUsageAccount } from "@/src/hooks/useSubscriptionUsage.ts";
+import { limitResetOffered } from "@/src/lib/api/claude-limit-reset.ts";
 import type {
 	UsageMeter,
 	UsageReason,
@@ -25,6 +26,7 @@ import {
 	formatCountdown,
 	formatExpiryDate,
 } from "@/src/lib/expiry.ts";
+import { ClaudeLimitReset } from "./ClaudeLimitReset.tsx";
 import {
 	forecastAccountQuota,
 	formatTimeUntil,
@@ -443,6 +445,13 @@ export function AccountRow({
 			) : (
 				<p className="text-muted-foreground text-xs">{status.detail}</p>
 			)}
+			{limitResetOffered(account) ? (
+				<ClaudeLimitReset
+					accountId={account.accountId}
+					accountLabel={account.accountLabel}
+					providerId={account.providerId}
+				/>
+			) : null}
 		</article>
 	);
 }

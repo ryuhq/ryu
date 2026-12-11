@@ -11,7 +11,7 @@ import {
 // Why this exists: the browser caps HTTP/1.1 at 6 connections per host. The app
 // mounts ~6 always-on SSE feeds globally (see Layout.tsx), so opening one socket
 // each consumed the entire budget and every other fetch (page data, chat) queued
-// forever — the "every page loads forever" bug. Core exposes `/api/events/all`,
+// forever, the "every page loads forever" bug. Core exposes `/api/events/all`,
 // a unified stream that tags each event with its channel via the SSE `event:`
 // field; here we open that ONE socket per node and fan events out to per-channel
 // subscribers. The connection is reference-counted: it opens on the first
@@ -100,7 +100,7 @@ function dispatchFrame(mux: MuxConnection, frame: string): void {
 		}
 	}
 	if (!channel || dataLines.length === 0) {
-		// Keep-alive comments and untagged frames carry no payload — ignore them.
+		// Keep-alive comments and untagged frames carry no payload, ignore them.
 		return;
 	}
 	const handlers = mux.subscribers.get(channel);
@@ -206,7 +206,7 @@ async function runConnection(
 			await pump(target, mux);
 			backoff = INITIAL_BACKOFF_MS; // a clean end resets the backoff
 		} catch {
-			// Connect/read failed (Core restart, transient drop) — reconnect below.
+			// Connect/read failed (Core restart, transient drop), reconnect below.
 		}
 		if (mux.closed || mux.controller.signal.aborted) {
 			break;

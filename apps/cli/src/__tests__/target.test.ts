@@ -1,4 +1,4 @@
-// Unit tests for buildTarget (core/target.ts) — the env→ApiTarget resolver that
+// Unit tests for buildTarget (core/target.ts), the env→ApiTarget resolver that
 // picks the running Core node the TUI talks to. RYU_CORE_URL overrides the default,
 // RYU_CORE_TOKEN supplies an optional bearer (null when unset), and both are
 // trimmed. Every test snapshots + restores the two env vars so ordering can't leak.

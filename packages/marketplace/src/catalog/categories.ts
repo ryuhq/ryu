@@ -1,6 +1,6 @@
 // packages/marketplace/src/catalog/categories.ts
 //
-// The Store's category vocabulary — the shelves the Apps and Plugins tabs group
+// The Store's category vocabulary, the shelves the Apps and Plugins tabs group
 // their cards into, and the order those shelves appear in.
 //
 // Order is EDITORIAL, not alphabetical. A store front page is a ranking: the
@@ -10,13 +10,13 @@
 // The vocabulary is deliberately SHARED with the manifests: a manifest's free-text
 // `category` is matched against this list (case- and separator-insensitively), so
 // "Developer Tools", "developer-tools" and "developer tools" all land on the same
-// shelf. That tolerance is the point — the value crosses a JSON boundary written by
+// shelf. That tolerance is the point, the value crosses a JSON boundary written by
 // hand, and a shelf that silently splits in two because someone typed a hyphen is a
 // worse failure than a slightly fuzzy match.
 //
 // An UNKNOWN category is not an error and is never dropped: it renders as its own
 // shelf, sorted after every known one. So a satellite app can introduce a category
-// the shipped client has never heard of and it still lists correctly — the same
+// the shipped client has never heard of and it still lists correctly, the same
 // degrade-don't-break rule `stability` and `surfaces` already follow.
 
 /** The canonical shelves, in the order the Store renders them. */
@@ -45,7 +45,7 @@ export const STORE_CATEGORY_ORDER: readonly string[] = [
 	"Core",
 ] as const;
 
-/** The shelf a listing with no `category` falls into. Last among known shelves —
+/** The shelf a listing with no `category` falls into. Last among known shelves,
  *  uncategorised is not a feature, and putting it first would make the store's
  *  first impression a pile of miscellany. */
 export const UNCATEGORIZED_LABEL = "Everything else";
@@ -76,7 +76,7 @@ const RANK_BY_KEY = new Map(
  * A blank/absent value becomes {@link UNCATEGORIZED_LABEL}. A value that matches a
  * canonical shelf (ignoring case and separators) becomes that shelf's exact label,
  * so the heading reads consistently no matter how the manifest spelled it. Anything
- * else is trimmed and returned verbatim — an unknown category gets its own shelf
+ * else is trimmed and returned verbatim, an unknown category gets its own shelf
  * rather than being folded into "Everything else", because silently merging it
  * would hide the fact that a manifest is using a vocabulary nobody else does.
  */
@@ -106,7 +106,7 @@ export interface CategorySection<T> {
 /**
  * Group `items` into shelves by category, ordered per {@link STORE_CATEGORY_ORDER}.
  *
- * Within a shelf, items keep the order they arrived in — the caller has already
+ * Within a shelf, items keep the order they arrived in, the caller has already
  * sorted/paginated them and regrouping must not reshuffle that. Unknown shelves are
  * sorted alphabetically among themselves so their order is at least stable across
  * fetches rather than dependent on which item happened to load first.

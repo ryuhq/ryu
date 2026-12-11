@@ -241,7 +241,7 @@ export function RewindDialog({
 									}
 								)}
 							</p>
-							<ul className="max-h-40 space-y-1 overflow-y-auto font-mono">
+							<ul className="max-h-40 space-y-1 overflow-y-auto tabular-nums">
 								{skipped.map((item) => (
 									<li key={item.path}>
 										<span>{item.path}</span>
@@ -377,7 +377,7 @@ function SelectedCheckpoint({
 			</p>
 			{checkpoint.workspace ? (
 				<p
-					className="truncate font-mono text-muted-foreground text-xs"
+					className="truncate text-muted-foreground text-xs tabular-nums"
 					title={checkpoint.workspace}
 				>
 					{checkpoint.workspace}
@@ -403,7 +403,7 @@ function SelectedCheckpoint({
 					</p>
 				) : (
 					<ul
-						className="max-h-56 space-y-1 overflow-y-auto font-mono text-xs"
+						className="max-h-56 space-y-1 overflow-y-auto text-xs tabular-nums"
 						data-testid="rewind-file-changes"
 					>
 						{changes.map((change) => (

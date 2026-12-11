@@ -246,7 +246,7 @@ export async function fetchPluginCatalogDetail(
 	target: ApiTarget,
 	id: string,
 	origin?: "community",
-	/** The source the list was browsed from — see {@link PluginSearchParams.source}.
+	/** The source the list was browsed from, see {@link PluginSearchParams.source}.
 	 *  Must match the browse call, so a detail request resolves against the same
 	 *  catalog the card came from. */
 	source?: string
@@ -274,13 +274,13 @@ export async function fetchPluginCatalogDetail(
 	return { ...detail, author };
 }
 
-/** `GET /api/plugins/catalog/version-detail` — the listing as it stood at one
+/** `GET /api/plugins/catalog/version-detail`: the listing as it stood at one
  *  published version's tag.
  *
  *  `tag` is the Versions tab's `version` field, which IS the raw git tag_name
  *  (`v1.2.0`, not `1.2.0`), so it passes straight through with no normalisation.
  *
- *  Resolves to `null` rather than throwing when the tag has no readable manifest —
+ *  Resolves to `null` rather than throwing when the tag has no readable manifest,
  *  the normal case for tags predating the listing being packaged, which the UI
  *  renders as "not published at this tag", not as a failure. Any other failure
  *  also resolves to `null`, since the panel has no error state, but is
@@ -307,12 +307,12 @@ export async function fetchPluginVersionDetail(
 	}
 }
 
-/** `GET /api/plugins/catalog/channels` — the release trains a listing publishes,
+/** `GET /api/plugins/catalog/channels`: the release trains a listing publishes,
  *  each with the version it currently resolves to.
  *
  *  Both lookups in one call: `id` asks the marketplace (trains that can actually
  *  be installed), `repo` derives them from the repository's release tags (what an
- *  author tagged — browse-only). Core prefers the marketplace answer when it has
+ *  author tagged, browse-only). Core prefers the marketplace answer when it has
  *  one, and flags each row with `installable` so a picker never offers a
  *  selection it cannot act on.
  *
@@ -343,7 +343,7 @@ export async function fetchPluginChannels(
 	}
 }
 
-/** `POST /api/plugins/install` — install a plugin from an `https://` manifest.json URL.
+/** `POST /api/plugins/install`: install a plugin from an `https://` manifest.json URL.
  *  Core records it installed+disabled (enable is a separate, grant-gated step). */
 export async function installAppFromUrl(
 	target: ApiTarget,
@@ -361,10 +361,10 @@ export async function installAppFromUrl(
 }
 
 /**
- * `POST /api/plugins/catalog/install { id }` — install a PLUGIN-kind item from the
+ * `POST /api/plugins/catalog/install { id }`, install a PLUGIN-kind item from the
  * active marketplace catalog (the CODE CARRIAGE sink). Core resolves the item's
  * descriptor, VERIFIES the ed25519 manifest signature, and recomputes
- * `sha256(ui_code)` against the signed `ui_code_sha256` — rejecting a tampered
+ * `sha256(ui_code)` against the signed `ui_code_sha256`, rejecting a tampered
  * bundle fail-closed. Only VERIFIED code is stored; once the plugin is enabled the
  * existing `GET /api/plugins/:id/ui-bundle` + `PluginHostPanel` path renders it.
  *
@@ -376,7 +376,7 @@ export async function installPluginFromCatalog(
 	target: ApiTarget,
 	id: string,
 	buyerToken?: string | null,
-	/** The release train to install from — omit (or pass `stable`) for the ordinary
+	/** The release train to install from, omit (or pass `stable`) for the ordinary
 	 *  published version. Core PERSISTS the choice, so the plugin keeps following
 	 *  this train on every later update instead of being pulled back to stable. */
 	channel?: string | null

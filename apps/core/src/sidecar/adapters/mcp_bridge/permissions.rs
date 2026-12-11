@@ -1,15 +1,15 @@
 use super::*;
 use crate::i18n::Message;
 
-/// Gate `agent_builder.configure_agent` — an agent rewriting its OWN
-/// configuration — behind an interactive user prompt raised over `permission_tx`.
+/// Gate `agent_builder.configure_agent`: an agent rewriting its OWN
+/// configuration, behind an interactive user prompt raised over `permission_tx`.
 ///
 /// **No channel ⇒ DENY.** `permission_tx` is the ACP stream back-channel the
 /// prompt travels on; its absence does not mean "unattended, proceed", it means
 /// there is nobody to ask. A permission check that cannot ask must not assume
 /// yes. In-process ACP callers always supply the channel (`acp.rs` builds the
 /// bridge with `Some(instance_tx)` and keeps a relay alive for the whole
-/// instance), so for years this branch was unreachable — it was the transport
+/// instance), so for years this branch was unreachable, it was the transport
 /// contract, written down before a transport that trips it existed.
 ///
 /// **That transport now exists: `POST /mcp/:agent_id`** ([`serve_http_jsonrpc`]).

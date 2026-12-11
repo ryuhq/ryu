@@ -423,13 +423,21 @@ export const UI_FONTS = [
 	{ label: "System UI", value: "system-ui, -apple-system, sans-serif" },
 ] as const;
 
+// Chrome uses one sans: headings default to the UI font (Inter) so dialog,
+// card and sheet titles match the body. Geist stays available as a choice.
 export const HEADING_FONTS = [
-	{ label: "Geist", value: '"Geist Variable", "Geist", sans-serif' },
 	{ label: "Inter", value: '"Inter Variable", "Inter", sans-serif' },
+	{ label: "Geist", value: '"Geist Variable", "Geist", sans-serif' },
 	{ label: "System UI", value: "system-ui, -apple-system, sans-serif" },
 ] as const;
 
+// One monospace: code defaults to Geist Mono, the same face `font-mono` uses
+// for IDs and tabular numbers, so code and numbers never mix two monospaces.
 export const CODE_FONTS = [
+	{
+		label: "Geist Mono",
+		value: '"Geist Mono Variable", "Geist Mono", ui-monospace, monospace',
+	},
 	{
 		label: "System Mono",
 		value:

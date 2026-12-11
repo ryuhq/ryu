@@ -91,7 +91,7 @@ export function ThemePanel({
 	// "Delete" pointed at whatever is now selected.
 	const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 	// Only a locally-saved theme can be deleted here. A built-in has no storage to
-	// remove, and an installed one belongs to its plugin — that is an uninstall in
+	// remove, and an installed one belongs to its plugin, that is an uninstall in
 	// the Store, not a delete in Appearance. Answered from `groups.custom` rather
 	// than `variantSource()` so this stays free: the panel re-renders on every
 	// colour-picker drag, and that helper re-reads and re-parses localStorage.
@@ -132,7 +132,7 @@ export function ThemePanel({
 									<span>{selected.label}</span>
 								</span>
 							) : (
-								// The stored id resolves to no known variant — its theme
+								// The stored id resolves to no known variant, its theme
 								// plugin was uninstalled, or the preset was renamed. A bare
 								// <SelectValue /> here would print that dead id verbatim,
 								// because Base UI resolves the closed trigger from the root's

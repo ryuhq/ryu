@@ -34,12 +34,13 @@
 }
 
 /* Right to left, the rail shares the top-right with the Windows/Linux caption
-   buttons (three 58px buttons pinned 12px in), which reach past it over the
-   title bar's inline start. Keep enough of the reserve there to clear them. */
+   buttons (three 46px buttons pinned 8px in, 146px in all), which reach past it
+   over the title bar's inline start. Keep enough of the reserve there to clear
+   them. */
 :root[data-ryu-compact-rail="caption-buttons"][dir="rtl"]
 	.ryu-nav-cluster-reserve {
 	display: block;
-	width: calc(12rem - var(--ryu-compact-rail-width));
+	width: calc(9.5rem - var(--ryu-compact-rail-width));
 }
 
 /* Hover-to-peek grows from the inline-start edge, which is now the rail. The rail is

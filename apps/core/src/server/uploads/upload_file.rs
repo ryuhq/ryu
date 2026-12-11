@@ -4,7 +4,7 @@
 
 use crate::server::uploads::*;
 
-/// `POST /api/uploads` — store raw request-body bytes as a file document in the
+/// `POST /api/uploads`: store raw request-body bytes as a file document in the
 /// Uploads system space. Filename from `x-filename` / `?name=`; content-type from
 /// the `content-type` header. Returns id + serve URL (`/api/uploads/<id>`).
 #[utoipa::path(
@@ -29,7 +29,7 @@ pub async fn upload_file(
         )
             .into_response();
     }
-    // Reachable only for a body between the layer's ceiling and this one — which for
+    // Reachable only for a body between the layer's ceiling and this one, which for
     // a raw route is nothing, since they are the same number. Kept because the two
     // ceilings are separate fields that a future encoding change could separate, and
     // a handler that trusts its layer is a handler that stops checking.
@@ -84,7 +84,7 @@ pub async fn upload_file(
     // Through the shared ingest path, NOT `store.create_file` directly: that one
     // indexes a file by its `{title}\n{mime}` descriptor only, so a PDF dropped in
     // chat was searchable by its filename and by nothing inside it. `index` reports
-    // what happened to the contents — never an error, since a file the parser cannot
+    // what happened to the contents, never an error, since a file the parser cannot
     // read is still a file the user wanted stored. See [`crate::space_file_index`].
     match crate::space_file_index::create_file_indexed(
         &state, &space_id, title, &body, &mime, &tenancy,
@@ -117,7 +117,7 @@ pub async fn upload_file(
     }
 }
 
-/// `GET /api/uploads/:id` — serve a file that lives in the Uploads system space.
+/// `GET /api/uploads/:id`: serve a file that lives in the Uploads system space.
 /// Images render inline (editor `<img>`); risky MIME types are neutralized.
 #[utoipa::path(
     get,

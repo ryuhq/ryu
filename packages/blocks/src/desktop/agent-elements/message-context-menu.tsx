@@ -40,7 +40,7 @@ import type {
 
 export interface MessageContextMenuReactions {
 	buckets: readonly MessageReactionBucket[];
-	/** False for optimistic ids — see `isServerAssignedMessageId`. */
+	/** False for optimistic ids, see `isServerAssignedMessageId`. */
 	canReact: boolean;
 	onToggle: (emoji: string) => void;
 }

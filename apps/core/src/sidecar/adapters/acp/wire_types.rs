@@ -59,23 +59,23 @@ impl ElicitationCreateResponse {
 /// the agent executes it, feeds the result back, and continues to a final
 /// answer). Our job as the client is to *surface* that loop: forward the
 /// assistant text, the tool calls the agent makes, and their results, so the UI
-/// can render the whole turn — not just the final text.
+/// can render the whole turn, not just the final text.
 #[derive(Debug, Clone)]
 pub enum AcpEvent {
     /// A chunk of the assistant's streamed text response.
     Text(String),
-    /// A chunk of a USER message the agent is (re)playing back — ACP
+    /// A chunk of a USER message the agent is (re)playing back, ACP
     /// `user_message_chunk`. Emitted chiefly when replaying a resumed session's
     /// history (`session/load`), where the agent streams the prior user turns
     /// before the assistant ones. Surfaced (not dropped) so a loaded conversation
     /// can show its user turns; on a live turn it's the user's own echoed input.
     UserText(String),
-    /// The agent's own startup banner — the text it declared in `session/new`'s
+    /// The agent's own startup banner, the text it declared in `session/new`'s
     /// `_meta.piAcp.startupInfo` and then re-emitted as an `agent_message_chunk`
     /// once the session was live (pi-acp's `sendStartupInfoIfPending`).
     ///
     /// It is agent chrome (a skills/commands listing, an available-update
-    /// notice), not a reply to anything — the user has not spoken yet. Routed
+    /// notice), not a reply to anything, the user has not spoken yet. Routed
     /// here so it does NOT join the assistant reply buffer and does NOT get
     /// persisted as an assistant message row; mod.rs surfaces it as a data part
     /// instead. Same treatment as [`AcpEvent::UserText`], for the same reason.
@@ -110,14 +110,14 @@ pub enum AcpEvent {
         ///
         /// LOAD-BEARING, not a convenience: an ACP agent is free to open a tool
         /// call before its arguments exist and fill them in afterwards, and
-        /// pi-acp does exactly that — the first `tool_call` frame carries
+        /// pi-acp does exactly that, the first `tool_call` frame carries
         /// `rawInput: {}` (or a partial-JSON blob) while the model is still
         /// streaming the call, and the real arguments arrive on a later
         /// `tool_call_update`. The desktop's rich renderers read `part.input`
         /// (`TodoTool` → `input.todos`, `PlanTool` → `input.plan`, `SubagentTool`
         /// → `input.description`), so dropping this field pins those cards to the
         /// empty opening frame: a plan card renders as a blank region, a to-do
-        /// list shimmers forever, and a subagent card loses its subtitle — with
+        /// list shimmers forever, and a subagent card loses its subtitle, with
         /// no error anywhere. mod.rs re-emits the opening frame when this
         /// changes.
         input: Option<serde_json::Value>,
@@ -125,7 +125,7 @@ pub enum AcpEvent {
     /// A non-text block in the assistant's message (ACP `Content`): an inline
     /// image or audio clip the agent emitted. Carries the base64 `data` + its
     /// `mime` so mod.rs can forward it as an AI-SDK `file` part (previously these
-    /// blocks were silently dropped — only text was surfaced).
+    /// blocks were silently dropped, only text was surfaced).
     Media { mime: String, data: String },
     /// The agent switched the active session mode itself (e.g. Claude Code
     /// leaving "plan" after presenting a plan). Carries the new mode id so the
@@ -133,7 +133,7 @@ pub enum AcpEvent {
     ModeChanged(String),
     /// A user-chosen session control could not be applied to the agent (e.g. it
     /// implements neither `session/set_model` nor a `model` config option).
-    /// Non-fatal — the turn proceeds on the agent's defaults — but surfaced so
+    /// Non-fatal (the turn proceeds on the agent's defaults) but surfaced so
     /// clients can react (e.g. reset a model picker that shows a model the agent
     /// never applied) instead of silently misleading the user (QA finding B2).
     ConfigWarning {
@@ -158,7 +158,7 @@ pub enum AcpEvent {
     /// - the response to `session/set_config_option`, which by protocol returns
     ///   the FULL refreshed list rather than an acknowledgement. That is the only
     ///   way an option existing solely for *another* option's value can ever
-    ///   appear mid-session — `session/new` could not have mentioned it. The
+    ///   appear mid-session, `session/new` could not have mentioned it. The
     ///   probe path has always consumed this; the TURN path used to throw it
     ///   away, so applying a pick silently stopped the pickers from learning
     ///   what it unlocked.
@@ -199,7 +199,7 @@ pub enum AcpEvent {
     },
     /// Token / context-window usage for the turn (ACP `SessionUpdate::UsageUpdate`
     /// and, behind `unstable_end_turn_token_usage`, `PromptResponse.usage`).
-    /// Carries whatever the agent reported as a loosely-typed object — a live
+    /// Carries whatever the agent reported as a loosely-typed object, a live
     /// `SessionUpdate::UsageUpdate` snapshot (`{ used, total }`), the final
     /// `PromptResponse.usage` totals (`{ promptTokens, completionTokens,
     /// totalTokens }`), and a `done` flag on the last frame of the turn. The
@@ -224,14 +224,14 @@ pub enum AcpEvent {
     /// the producer streams steps as the child performs them, so the array grows
     /// across updates. mod.rs makes the fan-out idempotent by child part id.
     ToolSteps {
-        /// The parent tool call's id — the model's own `tool_use` id, passed
+        /// The parent tool call's id, the model's own `tool_use` id, passed
         /// through verbatim by the ACP agent.
         parent_id: String,
         /// `[{ name, input, output?, status }, …]`, one entry per nested step.
         steps: Vec<serde_json::Value>,
         /// The parent's own answer text, present only once the parent tool call
         /// has COMPLETED. mod.rs emits it as a `<parent_id>:out` `TaskOutput`
-        /// part — the child's final answer, as the Cowork transcript reads it.
+        /// part, the child's final answer, as the Cowork transcript reads it.
         final_answer: Option<String>,
     },
     /// A tool result asked the CLIENT to update session config values it holds
@@ -241,8 +241,8 @@ pub enum AcpEvent {
     /// The reverse of the usual direction: the client normally pushes its config
     /// picks down to the agent per turn, and a client that PERSISTS a pick keeps
     /// re-sending it, so an agent-side action that invalidates the pick has no way
-    /// to say so. This is that way. Agent-neutral by construction — keyed on the
-    /// generic `details.*` marker, never on a tool name or an agent id — so any
+    /// to say so. This is that way. Agent-neutral by construction, keyed on the
+    /// generic `details.*` marker, never on a tool name or an agent id, so any
     /// producer that stamps it gets the write-back.
     ///
     /// Advisory, not authoritative: the client owns its own state and is free to
@@ -250,7 +250,7 @@ pub enum AcpEvent {
     /// them into any session state of its own.
     ConfigUpdate(std::collections::BTreeMap<String, String>),
     /// The agent refused the turn because it needs the user to authenticate
-    /// (JSON-RPC -32000, `ErrorCode::AuthRequired`) — in practice an OAuth /
+    /// (JSON-RPC -32000, `ErrorCode::AuthRequired`), in practice an OAuth /
     /// subscription token that expired mid-session.
     ///
     /// Deliberately NOT an [`AcpEvent::Error`]: that arm tears the turn down with

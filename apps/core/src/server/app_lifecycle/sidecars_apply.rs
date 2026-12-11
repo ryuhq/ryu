@@ -4,12 +4,12 @@
 use crate::server::*;
 
 /// Register + start (on enable) or stop + deregister (on disable) every
-/// manifest-declared **managed sidecar** for a plugin — the live call path for the
+/// manifest-declared **managed sidecar** for a plugin, the live call path for the
 /// app ⇄ sidecar bridge ([`crate::sidecar::manifest_sidecar`]).
 ///
 /// On enable each spec is gated by
 /// [`crate::sidecar::manifest_sidecar::may_run_sidecar`] (Core-tier auto; Community
-/// needs the approved `sidecar:process` grant, read from `approved_grants` — never
+/// needs the approved `sidecar:process` grant, read from `approved_grants`, never
 /// the manifest's unvalidated declarations). Enable work is **spawned** and
 /// best-effort so a slow binary download / venv build never blocks the enable
 /// response. Each spawned start carries the activation generation and holds a
@@ -31,7 +31,7 @@ pub(in crate::server) async fn apply_sidecars(
     // on disk. The registration below (in `activate_plugin`) runs while this download is
     // still in flight, so without this the declared server stays skipped until the next
     // boot. Built once per apply and shared by every spec (`Arc`: a manifest can carry
-    // inline `ui_code`). `None` for a manifest with no `mcp_servers` — nothing to re-run.
+    // inline `ui_code`). `None` for a manifest with no `mcp_servers`, nothing to re-run.
     let mcp_registration = (enabled && !manifest.mcp_servers.is_empty()).then(|| {
         crate::sidecar::manifest_sidecar::McpRegistration {
             registry: state.mcp.clone(),
@@ -70,7 +70,7 @@ pub(in crate::server) async fn apply_sidecars(
             // (`import_openapi_once` explains why the Healthy edge and not here).
             //
             // Armed here because this is the one place already holding the manifest,
-            // the tier, the grants and `state.mcp` at the same time — and armed
+            // the tier, the grants and `state.mcp` at the same time, and armed
             // per-SPEC, not per-manifest, because `ext_api::lower` pairs one sidecar's
             // mount with that same sidecar's declared routes (see `OpenApiImport`).
             //
@@ -78,7 +78,7 @@ pub(in crate::server) async fn apply_sidecars(
             // is attacker-controlled text that would land in front of the model with
             // no human in the loop; and `may_read_env_secret` gates `env:` reads by
             // provenance, so a disk-installed app's `env:RYU_TOKEN` resolves Absent
-            // and its auth header is dropped SILENTLY — derived tools that look real
+            // and its auth header is dropped SILENTLY, derived tools that look real
             // and 401 forever. Widening this is a product decision with a review step,
             // not a config flag.
             if crate::plugins::builtins::is_exact_compiled_manifest(manifest) {
@@ -98,7 +98,7 @@ pub(in crate::server) async fn apply_sidecars(
                             ),
                             // The live manifest store, so a re-lowering after an
                             // in-place update reads the NEW mount + declared routes
-                            // (this handler is not re-run by the update path — see
+                            // (this handler is not re-run by the update path, see
                             // `OpenApiImport::manifests`). The two fields below stay as
                             // the fallback for contexts with no store.
                             manifests: Some(state.app_manifests.clone()),
@@ -121,7 +121,7 @@ pub(in crate::server) async fn apply_sidecars(
             // Per-app idle-stop timeout (scale-to-zero) declared on the spec, applied
             // BEFORE start so the reaper knows the window as soon as the sidecar is up.
             // A provider-declaring sidecar opts out for the same reason it cannot be
-            // lazy — see `may_idle_stop`.
+            // lazy, see `may_idle_stop`.
             if let Some(secs) = spec.idle_stop_secs {
                 let name =
                     crate::sidecar::manifest_sidecar::namespaced_name(&manifest.id, &spec.name);
@@ -141,13 +141,13 @@ pub(in crate::server) async fn apply_sidecars(
             // Lazy sidecars are REGISTER-ONLY here (claim port + appear in status as
             // stopped); the first proxy/broker hit wakes the process on demand. Eager
             // sidecars start now, as before. The grant gate above still ran, so wake
-            // never re-runs the tier/grant check — no bypass.
+            // never re-runs the tier/grant check, no bypass.
             //
             // `starts_eagerly` and not `!spec.lazy`: a spec that declares
             // `provides_provider` is coerced to eager whatever it asked for, because
             // nothing can ever wake it (Pi bypasses the proxy) and the boot purge would
             // then leave the provider permanently dead. The coercion is logged rather
-            // than rejected — refusing the manifest would break existing ones.
+            // than rejected, refusing the manifest would break existing ones.
             if !crate::sidecar::manifest_sidecar::starts_eagerly(spec) {
                 if let Err(e) = manager.register(sidecar) {
                     tracing::warn!(
@@ -205,7 +205,7 @@ pub(in crate::server) async fn apply_sidecars(
 
 /// Re-register + start every enabled plugin's declared managed sidecars on Core
 /// boot. Manifest sidecars are NOT in the manager's `startup_order`, so nothing
-/// else restarts them after a Core restart — without this pass an enabled plugin's
+/// else restarts them after a Core restart, without this pass an enabled plugin's
 /// sidecar stays dead while the plugin still reads as enabled (a half-built flow
 /// that doesn't survive restart). Spawned from `main.rs` once `ServerState` exists,
 /// alongside the `onStartup` activation fire. Idempotent via
@@ -244,7 +244,7 @@ pub async fn reconcile_plugin_sidecars(state: &ServerState) {
     }
 }
 
-/// Body for `POST /api/plugins/:id/grants` — the explicit set of grants the user
+/// Body for `POST /api/plugins/:id/grants`, the explicit set of grants the user
 /// wants this (already-enabled) app to keep. A subset of the app's declared grants;
 /// used by the desktop per-app permissions view to revoke (or restore) individual
 /// capabilities without disabling the whole app.

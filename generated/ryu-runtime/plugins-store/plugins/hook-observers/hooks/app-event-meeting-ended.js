@@ -5,12 +5,12 @@
 // This file is a FRAGMENT, not an ES module: Core splices it into an async IIFE
 // (apps/core/src/plugin_host/hook_program.rs `build_hook_program`) and it `return`s a hook
 // directive. That is why a top-level `return` is correct here, and why
-// plugins-store/*/*/hooks is excluded from Biome — a module parser rejects it.
+// plugins-store/*/*/hooks is excluded from Biome, a module parser rejects it.
 //
 // This one subscribes to an **app event** rather than a Core phase: the Meetings
 // app declares `com.ryu.meetings#meeting.ended` in its manifest `hook_events` and
 // raises it from its own backend. Nothing in Core knows this plugin exists, and
-// nothing in Meetings knows it is being observed — which is the whole point of the
+// nothing in Meetings knows it is being observed, which is the whole point of the
 // event seam.
 //
 // Subscribing to an event whose app is not installed is deliberately legal: this

@@ -158,7 +158,7 @@ fn codex_spawn_cmd_injects_api_key() {
 #[test]
 fn codex_spawn_cmd_gateway_url_is_swappable() {
     let _env_guard = crate::sidecar::gateway::lock_gateway_env();
-    // The injection must honour RYU_GATEWAY_URL — no hardcoded endpoint.
+    // The injection must honour RYU_GATEWAY_URL, no hardcoded endpoint.
     let prev = std::env::var("RYU_GATEWAY_URL").ok();
     std::env::set_var("RYU_GATEWAY_URL", "http://test-gw.local:9999");
     let cmd = codex_acp_cmd();

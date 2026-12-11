@@ -1,7 +1,7 @@
 import { z } from "zod";
 // apps/desktop/src/hooks/useComposerAutoQueue.ts
 //
-// "Don't start this now — the machine is already full."
+// "Don't start this now, the machine is already full."
 //
 // When `auto_queue_enabled` is on and the node is already running `max_concurrent`
 // agents, pressing send does not send: the message becomes a draft armed with
@@ -12,7 +12,7 @@ import { z } from "zod";
 //
 // The running count is read at SUBMIT time, not cached from the dispatcher's tick.
 // A send happens a few times a minute at most, so one request buys a reading that is
-// actually current — and a stale "2 running" from nine seconds ago is exactly how a
+// actually current, and a stale "2 running" from nine seconds ago is exactly how a
 // message gets sent into a node that just filled up.
 //
 // Fail-OPEN here, which is the opposite of the dispatcher's rule and deliberate: if
@@ -38,7 +38,7 @@ import {
  * Returns a predicate the composer calls before sending: `true` means the message
  * was queued as a draft and must NOT be sent.
  *
- * Always resolves — never throws into the submit path.
+ * Always resolves: never throws into the submit path.
  */
 export function useComposerAutoQueue(
 	context: ComposerDraftContext
@@ -70,8 +70,8 @@ export function useComposerAutoQueue(
 					return false;
 				}
 				// The SAME row the autosave has been writing, armed in place. Minting a
-				// new id would leave two drafts holding the same text — the autosaved
-				// one and the queued one — and the autosave's next blank flush would
+				// new id would leave two drafts holding the same text, the autosaved
+				// one and the queued one, and the autosave's next blank flush would
 				// only clear one of them.
 				const id = draftIdFor(context.conversationId);
 				await saveDraft(target, {

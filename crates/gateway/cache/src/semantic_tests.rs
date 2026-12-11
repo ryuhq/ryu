@@ -252,7 +252,7 @@ fn lookup_with_every_candidate_below_threshold_is_miss() {
 #[test]
 fn insert_uses_monotonic_keys() {
     // Distinct rows with the same tenant + embedding must not overwrite each
-    // other — the monotonic counter keys them apart.
+    // other, the monotonic counter keys them apart.
     let c = cache(0.99, 3600);
     c.insert(Some("org".into()), vec![1.0, 0.0], json!(1));
     c.insert(Some("org".into()), vec![1.0, 0.0], json!(2));

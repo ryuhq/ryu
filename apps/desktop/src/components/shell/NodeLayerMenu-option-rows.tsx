@@ -66,11 +66,7 @@ export function OptionRow({
 			{kind === "installed" ? (
 				<span className="flex size-3 shrink-0 items-center justify-center">
 					{active ? (
-						<HugeiconsIcon
-							className="size-3 text-primary"
-							icon={Tick02Icon}
-							strokeWidth={2.5}
-						/>
+						<HugeiconsIcon className="size-3 text-primary" icon={Tick02Icon} />
 					) : (
 						// A toggle layer has no single "current" row, so an idle engine
 						// keeps an explicit off-dot rather than an empty gutter.
@@ -168,7 +164,6 @@ export function PanelOptionRow({
 				aria-label={mode === "toggle" ? "Running" : "Selected"}
 				className="size-4 shrink-0 text-primary"
 				icon={Tick02Icon}
-				strokeWidth={2.5}
 			/>
 		);
 	} else if (kind === "installed" && mode === "toggle") {

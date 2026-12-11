@@ -90,9 +90,8 @@ const SelectMenu = memo(function SelectMenu({
 				)}
 				<span className="font-medium">{active?.name ?? ariaLabel}</span>
 				<HugeiconsIcon
-					className="text-muted-foreground"
+					className="text-muted-foreground size-3.5"
 					icon={ArrowDown01Icon}
-					size={12}
 				/>
 			</PopoverTrigger>
 			<PopoverContent
@@ -125,10 +124,8 @@ const SelectMenu = memo(function SelectMenu({
 								<span className="flex-1 truncate">{item.name}</span>
 								{isActive && (
 									<HugeiconsIcon
-										className="shrink-0 text-muted-foreground"
+										className="shrink-0 text-muted-foreground size-4"
 										icon={Tick02Icon}
-										size={16}
-										strokeWidth={2}
 									/>
 								)}
 							</span>

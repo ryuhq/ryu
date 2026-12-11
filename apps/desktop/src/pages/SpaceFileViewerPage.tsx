@@ -243,7 +243,7 @@ export default function SpaceFileViewerPage({
 
 	return (
 		<div className="flex h-full min-h-0 flex-col overflow-hidden">
-			<header className="flex h-12 shrink-0 items-center gap-3 border-border border-b bg-background px-4">
+			<header className="flex h-12 shrink-0 items-center gap-3 bg-background px-4">
 				<HugeiconsIcon
 					className="size-4 shrink-0 text-muted-foreground"
 					icon={File01Icon}

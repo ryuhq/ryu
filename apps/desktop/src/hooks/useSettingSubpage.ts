@@ -2,7 +2,7 @@
 //
 // A pane built out of `SettingsSubpages` only mounts one page at a time, so a
 // search result naming a row on a closed page would be revealed against a DOM
-// that does not contain it — `revealSettingWhenReady` polls for two seconds and
+// that does not contain it, `revealSettingWhenReady` polls for two seconds and
 // then silently gives up, leaving the user on the right section with nothing
 // highlighted. This hook is how the pane learns to open that page first.
 //

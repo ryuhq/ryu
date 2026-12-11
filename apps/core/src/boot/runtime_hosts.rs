@@ -10,6 +10,25 @@ pub(super) async fn install_runtime_hosts(runtime_nonce: Option<String>) {
         boot_fail!("failed to load structured node config: {error:#}");
     }
 
+    // Network mode (see `crate::network_mode`). Resolved HERE and nowhere else:
+    // after the node config file has filled the environment, so a mode set in
+    // `node-config.json` counts like one set in the environment, and before
+    // crash reporting, the OTLP layer, any store or any task, so nothing reads a
+    // privacy switch or spawns a network task ahead of it. A value that is
+    // neither `open` nor `sealed` refuses to start: a typo must not leave a node
+    // open that its operator meant to seal.
+    match crate::network_mode::resolve_from_env() {
+        Ok(crate::network_mode::NetworkMode::Open) => {}
+        Ok(mode) => {
+            crate::network_mode::hold_back_automatic_downloads();
+            crate::log_rotation::write_diagnostic(format!(
+                "ryu-core: network mode {}: telemetry is forced off, automatic downloads are off and the gated background calls are not started. This is not an egress block; GET /api/network/status lists what is not covered",
+                mode.as_str()
+            ));
+        }
+        Err(error) => boot_fail!("refusing to start: {error}"),
+    }
+
     // Prompt Studio suites/runs/reviews are Core-owned durable resources. Install
     // the store after profile defaults so the database follows the active node
     // data directory, before any HTTP router can serve the prompt-eval surface.
@@ -26,7 +45,7 @@ pub(super) async fn install_runtime_hosts(runtime_nonce: Option<String>) {
 
     // PATH enrichment: add the user's own bin directories that a GUI launcher
     // does not pass down. Must run before ANY CLI probe or spawn, so agent
-    // detection and agent execution resolve names against the same PATH — see
+    // detection and agent execution resolve names against the same PATH, see
     // `PathManager::enrich_process_path` for why a desktop-launched Core would
     // otherwise report every installed agent CLI as missing.
     crate::sidecar::path_manager::PathManager::enrich_process_path();
@@ -34,7 +53,7 @@ pub(super) async fn install_runtime_hosts(runtime_nonce: Option<String>) {
     // Node auth token: resolve `RYU_TOKEN` (operator env > persisted file > mint a
     // fresh one) and EXPORT it back into this process's environment.
     //
-    // Placed here deliberately — after `apply_env_defaults` so the token file lands
+    // Placed here deliberately: after `apply_env_defaults` so the token file lands
     // in the right profile's data dir (`~/.ryu-dev` vs `~/.ryu`), and before ANY
     // sidecar spawn or server thread so that every one of the ~9 direct
     // `env::var("RYU_TOKEN")` readers, plus every spawned child that inherits the
@@ -43,7 +62,7 @@ pub(super) async fn install_runtime_hosts(runtime_nonce: Option<String>) {
     // gateway's tool-catalog calls back into Core start 401ing.
     //
     // Before this, a default desktop install ran with NO token, and `require_auth`
-    // treats "no token configured" as "allow everything" — so any local process (or
+    // treats "no token configured" as "allow everything", so any local process (or
     // any page from an allowlisted CORS origin) could drive the whole local API.
     match crate::node_token::resolve_and_export() {
         Some(resolved) => tracing::info!(
@@ -60,8 +79,8 @@ pub(super) async fn install_runtime_hosts(runtime_nonce: Option<String>) {
     // Ghost sidecar env: the Ghost MCP server moved from a hardcoded built-in to
     // its plugin manifest's `mcp_servers` (fixtures/ghost.manifest.json). A static
     // manifest can't express Ghost's three profile-aware values, so Core seeds
-    // them into its own process env HERE — early, before threads spawn and before
-    // `fire_activation_event` lowers the manifest decl — and the child inherits
+    // them into its own process env HERE, early, before threads spawn and before
+    // `fire_activation_event` lowers the manifest decl, and the child inherits
     // them: `RYU_GHOST_BIN` (the `~/.ryu{profile}/bin/ghost` path) is read at
     // lowering time by `mcp_server_config_from_decl`, while `RYU_GHOST_OVERLAY_URL`
     // (island cursor overlay) and `GHOST_DATA_DIR` (per-profile recipe store) reach
@@ -71,7 +90,7 @@ pub(super) async fn install_runtime_hosts(runtime_nonce: Option<String>) {
 
     // Midnight auto-wipe (canary/nightly profiles only, OFF by default): if a
     // calendar day has turned since the last one, ARM the node reset below. This
-    // only writes the marker — the delete itself is the audited reset path, one
+    // only writes the marker, the delete itself is the audited reset path, one
     // line down, in this same boot. Placed here so it runs after
     // `apply_env_defaults` (the data dir must resolve against the active profile)
     // and before anything opens a store. Every guard is in `midnight_wipe::decide`.
@@ -80,7 +99,7 @@ pub(super) async fn install_runtime_hosts(runtime_nonce: Option<String>) {
     // Full node reset: if `POST /api/node/reset` armed a wipe, delete every store
     // DB / download / preference under the data dir (preserving only the encryption
     // key so the node still boots) BEFORE anything opens a store. The API handler
-    // can't wipe live — the SQLite files are open — so it drops a marker and asks
+    // can't wipe live (the SQLite files are open) so it drops a marker and asks
     // the desktop to restart Core; this is where the marker is consumed. Runs after
     // `apply_env_defaults` so the data dir resolves against the active profile.
     crate::paths::apply_pending_reset();
@@ -92,8 +111,8 @@ pub(super) async fn install_runtime_hosts(runtime_nonce: Option<String>) {
 
     // Install the crypto host BEFORE any store opens (the first `global_cipher()`
     // caller is `ConversationStore::open_default` further down). This inverts the
-    // extracted `ryu-crypto` primitive's two kernel couplings — profile-scoped
-    // keychain suffix + `~/.ryu` dir — back into Core. Unconditional: crypto is a
+    // extracted `ryu-crypto` primitive's two kernel couplings, profile-scoped
+    // keychain suffix + `~/.ryu` dir, back into Core. Unconditional: crypto is a
     // non-optional dep (memory/chat encrypt every row in every build).
     crate::crypto_host::install();
     // Core edits `gateway.toml`; for an externally managed Gateway it must not
@@ -117,21 +136,21 @@ pub(super) async fn install_runtime_hosts(runtime_nonce: Option<String>) {
     crate::mesh_host::install();
 
     // Install the downloads host BEFORE any artifact fetch can run. This inverts
-    // the extracted `ryu-downloads` primitive's three kernel couplings — the
-    // `~/.ryu` data dir, the version-store checksum-skip, and Hugging Face auth —
+    // the extracted `ryu-downloads` primitive's three kernel couplings, the
+    // `~/.ryu` data dir, the version-store checksum-skip, and Hugging Face auth,
     // back into Core. Unconditional: downloads is a non-optional dep (the sidecar
     // loader, model catalog, engines, and marketplace install all fetch through it).
     crate::downloads::install();
 
     // Install the VAD host so the extracted `ryu-vad` primitive can resolve its one
-    // kernel coupling — the active `~/.ryu` data dir the Silero VAD model lives
+    // kernel coupling, the active `~/.ryu` data dir the Silero VAD model lives
     // under. Unconditional: VAD is a per-frame hot-path primitive the voice session
     // drives per uplink hop, and `silero_download_spec()` (onboarding) resolves the
     // model dest through this host.
     crate::voice::vad::install();
 
     // Install the model-catalog host so the extracted `ryu-model-catalog`
-    // primitive can resolve its five kernel couplings — the `~/.ryu` data dir, HF
+    // primitive can resolve its five kernel couplings, the `~/.ryu` data dir, HF
     // bearer auth, the per-node engine-support gate, the bundled default-model
     // repos, and the active-model preference. Unconditional: the catalog routes
     // are mounted in every build. Only reachable over HTTP, so it is never
@@ -139,7 +158,7 @@ pub(super) async fn install_runtime_hosts(runtime_nonce: Option<String>) {
     crate::model_catalog_host::install();
 
     // Install the MCP-catalog host so the extracted `ryu-mcp-catalog` primitive
-    // can reach its one kernel coupling — the SSRF-guarded registry fetch
+    // can reach its one kernel coupling, the SSRF-guarded registry fetch
     // (`server::guarded_get_bytes`). Unconditional: the MCP catalog routes are
     // mounted in every build. Only reachable over HTTP, so it is never consulted
     // before this boot-time install.
@@ -187,7 +206,7 @@ pub(super) async fn install_runtime_hosts(runtime_nonce: Option<String>) {
 
     // Seed the command-tool allowlist from the TRUSTED compiled-in manifests
     // (spider/rtk), so a granted built-in `command` tool resolves its bin out of
-    // the box. Only `load_builtins()` feeds this — an untrusted `~/.ryu/plugins`
+    // the box. Only `load_builtins()` feeds this, an untrusted `~/.ryu/plugins`
     // manifest can never self-allowlist a bin (it still needs the `tool:command:*`
     // grant + explicit allowlist). Idempotent; must run before any command-tool
     // dispatch.
@@ -227,8 +246,8 @@ pub(super) async fn init_crash_reporting() -> Option<sentry::ClientInitGuard> {
 /// Scrub inherited secrets, clean update residue and log the resolved registry.
 pub(super) async fn prepare_process_environment() {
     // Mesh authkey scrub (#478, security HIGH V2): read `RYU_MESH_AUTHKEY` once
-    // HERE — before ANY child process is spawned (gateway, headroom, onboarding,
-    // sidecars all spawn later) — keep it in memory, and remove it from this
+    // HERE, before ANY child process is spawned (gateway, headroom, onboarding,
+    // sidecars all spawn later), keep it in memory, and remove it from this
     // process's env. Otherwise the long-lived `tailscaled` daemon and every ACP
     // `npx`/gateway child would inherit the secret via `/proc/self/environ`. The
     // `tailscale up` enrollment reads it from a one-shot owner-only file.
@@ -249,18 +268,18 @@ pub(super) async fn prepare_process_environment() {
     // never opened the file: an operator who wrote `{"embed_model":"X"}` read
     // `embed_model=X` here and reasonably concluded Spaces now embed with X. A log
     // line that corroborates a false belief is worse than no log line. It was
-    // patched by ALSO logging a warning naming the divergent fields — printing the
+    // patched by ALSO logging a warning naming the divergent fields, printing the
     // lie and the correction side by side.
     //
     // The divergence itself is now gone: the embed trio and all four local-GGUF
     // triples have no `registry.json` key, so `load()` and `from_env()` return the
     // same values for them, and every other field printed here is read by consumers
-    // that all use `load()`. Hence one line and no warning — there is nothing left
+    // that all use `load()`. Hence one line and no warning, there is nothing left
     // for a warning to name. `registry::from_env_and_load_agree_on_every_field_a_from_env_consumer_reads`
     // is what keeps that true; if it ever fails, this log is lying again.
     //
     // `embed_model`/`embed_dims` are still printed because they are still the values
-    // in force — env or literal now, never file. `strategies_count` is NOT printed
+    // in force, env or literal now, never file. `strategies_count` is NOT printed
     // any more: nothing ever read a `strategies` entry, so the count advertised a
     // knob that did not exist, and the field is deleted.
     {

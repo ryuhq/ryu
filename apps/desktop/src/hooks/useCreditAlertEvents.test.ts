@@ -1,7 +1,7 @@
 // The credit-alert stream is mounted for every signed-in window, so a refusal
 // that only user action can clear (signed out or revoked, no active org, org
 // access policy) must drop to the slow cadence instead of repeating every 10s
-// for the whole session — the same rule `useWalletStream` follows.
+// for the whole session, the same rule `useWalletStream` follows.
 
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 

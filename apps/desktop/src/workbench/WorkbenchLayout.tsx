@@ -15,6 +15,7 @@ import {
 	useState,
 } from "react";
 import { DesktopCenterSplitView } from "@/src/components/layout/SplitView.tsx";
+import { useOpenConversationPanelsVersion } from "./conversation-panel-registry.ts";
 import { useDesktopWorkbench } from "./DesktopWorkbenchContext.tsx";
 import { WorkbenchEdgeDropTargets } from "./WorkbenchDropTargets.tsx";
 import styles from "./WorkbenchLayout.module.css";
@@ -30,6 +31,7 @@ import {
 	regionDeltaSign,
 	regionPointerDelta,
 } from "./workbench-direction.ts";
+import { regionHasLiveTabs } from "./workbench-dock-bridge.tsx";
 import {
 	clampRegionSize,
 	RESIZE_DEFAULTS,
@@ -144,6 +146,8 @@ export function WorkbenchLayout({
 	const tl = useLiteralMessages();
 	const readingDirection = useDirection();
 	const { dispatch, state } = useDesktopWorkbench();
+	// Chats opening and closing change which side panels have something to show.
+	useOpenConversationPanelsVersion();
 	const [liveSizes, setLiveSizes] = useState<RegionSizes>(state.sizes);
 	const resizeSessionRef = useRef<{
 		cancel: () => void;
@@ -169,10 +173,9 @@ export function WorkbenchLayout({
 		if (region === "center") {
 			return true;
 		}
-		return (
-			state.openRegions[region] &&
-			groupsForRegion(region).some((group) => group.itemIds.length > 0)
-		);
+		// A region that holds only panels of a chat that is not open stays out of
+		// the way; it comes back when that chat does.
+		return state.openRegions[region] && regionHasLiveTabs(state, region);
 	};
 	const leftOpen = !suppressLeftRegion && regionIsVisible("left");
 	const rightOpen = regionIsVisible("right");

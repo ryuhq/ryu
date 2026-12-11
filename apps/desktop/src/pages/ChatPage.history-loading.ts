@@ -103,7 +103,7 @@ export function useChatHistoryLoading({
 	}>({ permission: null, onRespond: handleRespondPermission });
 
 	// Slash-command list held in a ref so the memoized InputBar slot stays stable
-	// (same pattern as permission/agents above — avoids textarea focus loss).
+	// (same pattern as permission/agents above, avoids textarea focus loss).
 	const commandsRef = useRef<SlashCommand[]>(composerCommands);
 	commandsRef.current = composerCommands;
 	const chatWidgetTemplatesRef = useRef<PluginChatWidgetTemplate[]>([]);
@@ -222,7 +222,7 @@ export function useChatHistoryLoading({
 		setHasOlderMessages(false);
 		setLoadingOlderMessages(false);
 		if (!convId) {
-			// A brand-new chat has nothing to wait for — the greeting is correct here.
+			// A brand-new chat has nothing to wait for, the greeting is correct here.
 			setHistoryLoading(false);
 			setHistoryFailed(false);
 			return;

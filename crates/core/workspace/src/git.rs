@@ -3,7 +3,7 @@
 //! This is the "reads/runs what-is, no policy" half of the workspace primitive;
 //! the axum HTTP handlers that call these functions stay in Core (server
 //! wiring), as do the pure-filesystem `/api/workspace/{new-folder,list}`
-//! handlers (they shell no git — node-fs, kernel-owned).
+//! handlers (they shell no git, node-fs, kernel-owned).
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Component, Path, PathBuf};
@@ -61,7 +61,7 @@ const MAX_UNTRACKED_SCAN_BYTES: u64 = 2 * 1024 * 1024;
 /// Added lines contributed by files git does not track yet.
 ///
 /// `git diff HEAD --numstat` only sees tracked files, but `git status
-/// --porcelain` counts untracked ones — so without this the two halves of
+/// --porcelain` counts untracked ones, so without this the two halves of
 /// `GitState` describe different file sets, and a folder of brand-new files
 /// reads as "12 files changed, +0 −0". Every line of a new file is an insertion,
 /// which is what `git add -N` + `diff` would report. Binary and oversized files

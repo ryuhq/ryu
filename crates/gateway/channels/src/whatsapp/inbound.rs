@@ -130,7 +130,7 @@ pub(super) async fn dispatch(
     delivery_id: &str,
 ) -> ChannelTurnOutcome {
     // `/help` is the discovery affordance a platform with a command menu gets for
-    // free. Every OTHER command falls through untouched — Core's `pre_user_turn`
+    // free. Every OTHER command falls through untouched, Core's `pre_user_turn`
     // hooks are what execute them, and they only need the text to arrive intact.
     if is_help_request(&message.text) && channel.access_allows(&message).await {
         let locale = channel
@@ -156,7 +156,7 @@ pub(super) async fn prepare_message(channel: &WhatsAppChannel, message: &mut Inb
     }
 
     // Fetch and transcribe only for a sender the gate would admit. Meta's webhook
-    // is authenticated, but the SENDER is not — anyone who knows the business
+    // is authenticated, but the SENDER is not, anyone who knows the business
     // number can message it, so an unpaired stranger could otherwise spend the
     // operator's STT budget by sending audio. `already_admitted` is the read-only
     // twin of the gate inside `handle_turn`, which still issues the pairing prompt.
@@ -186,7 +186,7 @@ pub(super) fn inbound_delivery_id(message: &InboundMessage, body: &[u8], index: 
 // ─── Payload builders ──────────────────────────────────────────────────────────
 //
 // The Cloud API expresses every outbound verb as the same POST with a different
-// body, so these pure builders are where the verbs actually differ — and the only
+// body, so these pure builders are where the verbs actually differ, and the only
 // part worth testing without a Graph API to talk to.
 
 /// A plain text reply.
@@ -206,8 +206,8 @@ pub(super) fn text_payload(to: &str, body: &str) -> Value {
 /// constant-time (via `Mac::verify_slice`), and a missing/malformed header or
 /// non-hex digest fails closed.
 ///
-/// This is the *only* thing authenticating the webhook — the receiver is a public
-/// HTTP endpoint — so it stays strict and must never grow an escape hatch.
+/// This is the *only* thing authenticating the webhook, the receiver is a public
+/// HTTP endpoint, so it stays strict and must never grow an escape hatch.
 pub(super) fn verify_signature(app_secret: &str, signature: Option<&str>, body: &[u8]) -> bool {
     let Some(sig) = signature else {
         return false;
@@ -242,8 +242,8 @@ pub(super) fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
 
 /// Extract user messages from a WhatsApp Cloud API webhook payload.
 ///
-/// Pure and synchronous — media is carried as an id to be resolved later, by
-/// [`WhatsAppChannel::fetch_media`] — so the whole shape of an inbound message is
+/// Pure and synchronous: media is carried as an id to be resolved later, by
+/// [`WhatsAppChannel::fetch_media`], so the whole shape of an inbound message is
 /// testable without a network.
 ///
 /// The payload nests messages under `entry[].changes[].value.messages[]`; status
@@ -369,7 +369,7 @@ pub(super) fn attachment_from(message: &Value) -> Option<Attachment> {
 }
 
 /// The WhatsApp profile name of a sender, from the `contacts[]` array that
-/// accompanies the messages in the same change. Unverified display text — it is
+/// accompanies the messages in the same change. Unverified display text, it is
 /// recorded on the turn for attribution, never used for authorization.
 pub(super) fn contact_name(change: &Value, wa_id: &str) -> Option<String> {
     change["value"]["contacts"]

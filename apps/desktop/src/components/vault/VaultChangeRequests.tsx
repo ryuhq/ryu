@@ -92,7 +92,7 @@ export function VaultChangeRequests({
 			caption="Changes to protected environments wait here until enough people approve them."
 			title="Pending approvals"
 		>
-			<SettingsCard className="divide-y p-0">
+			<SettingsCard className="px-0 py-1.5">
 				{requests.map((request) => {
 					const mine = request.requestedBy === callerSubject;
 					const busy =
@@ -105,10 +105,10 @@ export function VaultChangeRequests({
 						>
 							<div className="min-w-0">
 								<div className="flex flex-wrap items-center gap-2">
-									<code className="font-medium font-mono text-sm">
+									<code className="font-medium font-sans text-sm">
 										{request.coords.name}
 									</code>
-									<Badge variant="outline">
+									<Badge className="tabular-nums" variant="secondary">
 										{tl("{approved}/{required} approvals", {
 											approved: request.approvals.length,
 											required: request.requiredApprovals,

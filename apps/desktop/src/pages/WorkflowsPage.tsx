@@ -15,7 +15,7 @@
 // `/workflows/build/:id` (build an existing workflow); the Create menu exposes
 // "Build with AI". Documented limitation: because the shell and the sandboxed
 // canvas are isolated, a builder edit here does NOT live-refresh an already-open
-// canvas tab — reopen the canvas ("Open in canvas" below) to see the new graph.
+// canvas tab, reopen the canvas ("Open in canvas" below) to see the new graph.
 
 import { WorkflowCircle06Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -23,6 +23,7 @@ import { useLiteralMessages } from "@ryu/i18n/react";
 import { Button } from "@ryu/ui/components/button.tsx";
 import {
 	Empty,
+	EmptyContent,
 	EmptyDescription,
 	EmptyHeader,
 	EmptyMedia,
@@ -30,6 +31,7 @@ import {
 } from "@ryu/ui/components/empty.tsx";
 import { SkeletonRows } from "@ryu/ui/components/skeleton.tsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PageTop } from "@/src/components/views/page-layout.tsx";
 import { useTabSelector } from "@/src/contexts/TabsContext.tsx";
 import { useTitleBar } from "@/src/contexts/TitleBarContext.tsx";
 import { useActiveNode } from "@/src/hooks/useActiveNode.ts";
@@ -145,7 +147,7 @@ export default function WorkflowsPage({
 	const builderSnapshot = useMemo(() => workflowSnapshot(selected), [selected]);
 
 	// Hand the global Ask Ryu panel over to the workflow builder while this page is
-	// focused — it docks as a sidebar and drives the `workflow_builder.*` tools.
+	// focused, it docks as a sidebar and drives the `workflow_builder.*` tools.
 	useAssistantBuilder({
 		kind: "workflow",
 		onChanged: handleWorkflowChanged,
@@ -188,9 +190,11 @@ export default function WorkflowsPage({
 						connection and try again.
 					</EmptyDescription>
 				</EmptyHeader>
-				<Button onClick={() => reload()} variant="ghost">
-					Try again
-				</Button>
+				<EmptyContent>
+					<Button onClick={() => reload()} size="sm" variant="outline">
+						Try again
+					</Button>
+				</EmptyContent>
 			</Empty>
 		);
 	}
@@ -200,8 +204,8 @@ export default function WorkflowsPage({
 			{/* Left rail: pick a workflow to build with AI, or start fresh. Mirrors the
 			    Create-menu "Build with AI" entry so any existing workflow is reachable
 			    for NL editing (the canvas lives in the companion app). */}
-			<aside className="flex w-60 shrink-0 flex-col border-border border-e">
-				<div className="flex items-center gap-2 border-border border-b px-3 py-2.5">
+			<aside className="m-2 me-0 flex w-60 shrink-0 flex-col rounded-xl bg-grouped-card">
+				<div className="flex items-center gap-2 px-3 py-2.5">
 					<HugeiconsIcon
 						className="size-4 opacity-70"
 						icon={WorkflowCircle06Icon}
@@ -256,30 +260,27 @@ export default function WorkflowsPage({
 			    plus a jump into the visual canvas (the companion app). */}
 			<div className="scroll-fade flex min-w-0 flex-1 flex-col overflow-y-auto p-6">
 				<div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
-					<div className="flex items-start justify-between gap-3">
-						<div className="min-w-0">
-							<h1 className="truncate font-medium text-lg">
-								{selected?.name?.trim() || "Build a workflow"}
-							</h1>
-							<p className="text-muted-foreground text-sm">
-								Describe what you want to automate in the Ask Ryu panel and Ryu
-								builds the graph. Open it in the canvas to fine-tune, run, or
-								add triggers.
-							</p>
-						</div>
-						<Button
-							disabled={!selected}
-							onClick={() =>
-								selected &&
-								openTab(`/workflows/${selected.id}`, { title: selected.name })
-							}
-							variant="ghost"
-						>
-							Open in canvas
-						</Button>
-					</div>
+					<PageTop
+						actions={
+							<Button
+								disabled={!selected}
+								onClick={() =>
+									selected &&
+									openTab(`/workflows/${selected.id}`, {
+										title: selected.name,
+									})
+								}
+								size="sm"
+								variant="outline"
+							>
+								Open in canvas
+							</Button>
+						}
+						subtitle="Describe what you want to automate in the Ask Ryu panel and Ryu builds the graph. Open it in the canvas to fine-tune, run, or add triggers."
+						title={selected?.name?.trim() || "Build a workflow"}
+					/>
 
-					<div className="rounded-lg border bg-card p-4 text-card-foreground">
+					<div className="rounded-xl bg-grouped-card p-4 text-card-foreground">
 						<p className="mb-2 font-medium text-sm">Current workflow</p>
 						<WorkflowSnapshotView workflow={selected} />
 					</div>

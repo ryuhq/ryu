@@ -28,7 +28,7 @@ fn builtin_prefix_order_puts_bedrock_mistral_before_local_mistral() {
 
 /// Regression guard for the ids that already routed before the pool rows were
 /// added. The new prefixes are all anchored at position 0, so none of these
-/// can be captured — but "added a broad prefix, silently re-homed the local
+/// can be captured, but "added a broad prefix, silently re-homed the local
 /// engine" is exactly the failure this table invites.
 #[test]
 fn pool_prefixes_do_not_capture_existing_routes() {

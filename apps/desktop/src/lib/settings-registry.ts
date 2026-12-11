@@ -2,7 +2,7 @@
 //
 // Every user preference that belongs in a settings tab should register here with
 // a category and a `reset` that restores its default. Tab "Reset to defaults"
-// and a future desktop-wide reset both call `resetCategory` / `resetAll` — so
+// and a future desktop-wide reset both call `resetCategory` / `resetAll`, so
 // adding a setting means registering it, not updating a hardcoded checklist.
 //
 // Reset functions must be callable outside React (write storage, notify

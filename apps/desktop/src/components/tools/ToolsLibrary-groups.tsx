@@ -43,14 +43,14 @@ export function ServerToolGroup({
 	onSelect: (id: string) => void;
 	selectedId: string | null;
 	/** An agent allowlist filter is active, so an empty group means "none of this
-	 *  server's tools are allowed for that agent" — NOT "this server has no tools".
+	 *  server's tools are allowed for that agent", NOT "this server has no tools".
 	 *  Without this the page would assert something false about the server. */
 	allowlisted: boolean;
 }) {
 	const { server, tools } = group;
 	const unavailable = server.available === false;
 	// Controlled rather than `defaultOpen` so the chevron rotation can be driven
-	// off the same state — the pattern the settings accordions already use.
+	// off the same state, the pattern the settings accordions already use.
 	const [open, setOpen] = useState(true);
 	return (
 		<Collapsible onOpenChange={setOpen} open={open}>
@@ -76,14 +76,14 @@ export function ServerToolGroup({
 						</span>
 					)}
 					{unavailable ? (
-						<Badge variant="outline">
+						<Badge tint="amber" variant="secondary">
 							<HugeiconsIcon className="size-3.5" icon={AlertCircleIcon} />
 							Not installed
 						</Badge>
 					) : server.enabled ? (
 						<McpAuthBadge server={server} />
 					) : (
-						<Badge variant="outline">Disabled</Badge>
+						<Badge variant="secondary">Disabled</Badge>
 					)}
 				</CollapsibleTrigger>
 				<Button
@@ -126,7 +126,11 @@ export function McpAuthBadge({ server }: { server: McpServer }) {
 	if (!server.authRequired || server.authConfigured) {
 		return null;
 	}
-	return <Badge variant="outline">Authentication required</Badge>;
+	return (
+		<Badge tint="amber" variant="secondary">
+			Authentication required
+		</Badge>
+	);
 }
 
 /** A titled group shell for tool cards that are not owned by a live server. */
@@ -143,7 +147,7 @@ export function ToolGroupShell({
 }) {
 	return (
 		<section>
-			<h3 className="mb-1 flex items-center gap-2 px-1 font-semibold text-sm">
+			<h3 className="mb-1 flex items-center gap-2 px-1 font-medium text-sm">
 				{label}
 				{count > 0 ? (
 					<span className="font-normal text-muted-foreground/70 text-xs tabular-nums">

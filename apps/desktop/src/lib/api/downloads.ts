@@ -11,7 +11,7 @@ import { z } from "zod";
 // of every network artifact (models/engines/agents/tools/skills) and exposes it
 // through one set of endpoints:
 //   - GET  /api/downloads          : snapshot of all tracked downloads
-//   - GET  /api/downloads/stream   : SSE — a full snapshot on connect, then deltas
+//   - GET  /api/downloads/stream   : SSE, a full snapshot on connect, then deltas
 //   - POST /api/downloads/:id/{pause,resume,retry,cancel}
 //   - DELETE /api/downloads/:id    : clear (dismiss) a terminal entry
 //

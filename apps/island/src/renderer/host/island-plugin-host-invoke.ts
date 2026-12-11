@@ -5,8 +5,8 @@
 // renderer CANNOT fetch Core directly (CORS excludes Electron origins), so these
 // thin wrappers delegate to the `window.island.plugins.*` IPC methods and the real
 // HTTP runs in the main-process `services/plugin-host.ts`. The wire contract is
-// identical — same `/api/plugins/:id/host` + `/host/stream` endpoints, same dotted
-// method names, same `PluginHostError` code mapping — so `@ryu/app-host`'s host
+// identical, same `/api/plugins/:id/host` + `/host/stream` endpoints, same dotted
+// method names, same `PluginHostError` code mapping, so `@ryu/app-host`'s host
 // services are wired the same way as on desktop.
 
 import { hostJsonSchema, parseHostArguments } from "../../shared/host-json.ts";
@@ -128,7 +128,7 @@ export function pluginHostInvokeStream(
 				// inside `runHostStream`, which is strictly after the synchronous IPC
 				// handler returned this `{ streamId }` reply. Electron delivers that
 				// invoke reply before any send fetch's later settlement triggers, so the
-				// id is always assigned first — no event buffering is needed. If the
+				// id is always assigned first, no event buffering is needed. If the
 				// caller aborted before the handle resolved, honour it now.
 				if (opts.signal?.aborted) {
 					onAbort();

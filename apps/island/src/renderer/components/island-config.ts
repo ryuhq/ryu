@@ -36,7 +36,7 @@ export type DetailState = Exclude<IslandState, "collapsed">;
 /**
  * The trailing "detail" island that splits out from the logo circle. It carries
  * the text label (`idle`/`context`), the proactive suggestion chip, or the full
- * chat panel (`expanded`). `collapsed` has none — only the circle shows.
+ * chat panel (`expanded`). `collapsed` has none, only the circle shows.
  *
  * Widths are tuned so the circle + gap + detail fits inside the window
  * (`PANEL_WIDTH` in `main/window.ts`); the circle stays docked to the detail's
@@ -57,7 +57,7 @@ export const DETAIL_SIZES = {
 /**
  * The heights above are *floors*, not fixed sizes. Each pill measures the natural
  * height of its content (`useContentHeight`) and grows past its floor when the
- * content needs more than the single row it was tuned for — a wrapping app name, a
+ * content needs more than the single row it was tuned for, a wrapping app name, a
  * multi-line suggestion body, a long voice error. Past `DETAIL_MAX_H` it stops
  * growing and the content scrolls inside the shape, mirroring what the expanded
  * compact bar does with the composer.
@@ -94,7 +94,7 @@ export function pillOverflows(contentHeight: number): boolean {
  * The expanded island when there is nothing to show but the composer: a short,
  * wide input bar (just the blended text input + the inbox button). It grows to
  * the full `DETAIL_SIZES.expanded` height only once there is chat history (or the
- * inbox is open) — so an empty expand is a tidy bar, not a tall empty panel.
+ * inbox is open), so an empty expand is a tidy bar, not a tall empty panel.
  *
  * The height is dynamic: it tracks the composer's measured height (so a multi-row
  * draft grows the bar) plus the content padding, clamped between MIN (a single
@@ -102,7 +102,7 @@ export function pillOverflows(contentHeight: number): boolean {
  */
 export const EXPANDED_COMPACT_WIDTH = 400;
 export const EXPANDED_COMPACT_RADIUS = 16;
-/** Vertical padding (px) added around the composer — matches the content `py-2`. */
+/** Vertical padding (px) added around the composer, matches the content `py-2`. */
 export const EXPANDED_COMPACT_VPAD = 16;
 /** The chat's `h-10` header plus the `gap-2` under it, above the composer. */
 export const EXPANDED_COMPACT_HEADER = 48;
@@ -134,8 +134,8 @@ export function islandMaterialContours(
 /**
  * The quick-action islands that split out to the RIGHT of the input in text mode
  * (the expanded composer): separate round contours the same size as the logo circle
- * (mic / attach / command). Each is a sibling shape of the detail island — outside
- * its clip, with its own ring + shadow + blur — and they overlap each other like
+ * (mic / attach / command). Each is a sibling shape of the detail island, outside
+ * its clip, with its own ring + shadow + blur, and they overlap each other like
  * an avatar group (so part of each still shows), reading as a little stack of
  * islands beside the composer. They morph open with the same width-grow the detail
  * island uses splitting out of the logo from idle.

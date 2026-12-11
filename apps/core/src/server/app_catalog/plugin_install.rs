@@ -175,7 +175,7 @@ pub(crate) async fn install_fleet_plugin(
 
 /// Write a plugin's manifest to its on-disk `manifest.json` (the resolver the loader
 /// reads), creating the directory if needed. The `PluginManifest` struct carries no
-/// `ui_code` field, so the bundle is never written here — it lives on the lifecycle
+/// `ui_code` field, so the bundle is never written here, it lives on the lifecycle
 /// record. Shared by the install sink ([`persist_installed_plugin`]) and the update
 /// handler so the two never drift on how a manifest lands on disk.
 pub(in crate::server) async fn write_plugin_manifest_to_disk(

@@ -3,7 +3,7 @@
 // The inline "From the Marketplace" strip shown at the bottom of each Core catalog
 // section (Plugins / Models / Skills / MCP). It pulls the paid, control-plane
 // catalog for one kind (:3000, session bearer) and renders Buy-capable cards next
-// to — but visually separated from — the free Core catalog above it. This is the
+// to (but visually separated from) the free Core catalog above it. This is the
 // "deeper merge": paid items live inside each section, so there's no duplicate
 // Marketplace surface. It owns its own loading/error state and degrades to
 // nothing when the money layer is unavailable (signed out / no org / Stripe
@@ -343,7 +343,7 @@ export default function MarketplaceStrip({
 	}, [initialSelectedId, items, openDetail]);
 
 	// The money layer being unavailable (signed out, no org, Stripe off, network)
-	// must never disturb the free Core section above — just render nothing.
+	// must never disturb the free Core section above, just render nothing.
 	if (error) {
 		return null;
 	}
@@ -353,7 +353,7 @@ export default function MarketplaceStrip({
 	}
 
 	return (
-		<section className="border-border border-t px-4 py-4">
+		<section className="px-4 pt-6 pb-4">
 			<div className="mb-3 flex items-center gap-2">
 				<HugeiconsIcon
 					className="size-4 text-muted-foreground"

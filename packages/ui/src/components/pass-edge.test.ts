@@ -10,14 +10,14 @@ import {
 } from "./pass-edge.ts";
 
 /**
- * The card's milled edge has now regressed TWICE into the same report — "it
- * reads as two cards stacked, joined at the waist" — and both times the cause
+ * The card's milled edge has now regressed TWICE into the same report, "it
+ * reads as two cards stacked, joined at the waist", and both times the cause
  * was visible in the arithmetic below rather than in anything React did.
  *
  * The first time, the lengthwise ramp was symmetric (bright, DARK, bright), so a
  * grey band sat across the exact middle of the edge. The second time, a merge
  * kept that fix but dropped `edgeSliceFill`, so every slice of the thickness
- * painted the identical column and the edge had no shading ACROSS itself — which
+ * painted the identical column and the edge had no shading ACROSS itself, which
  * leaves the two face rings as the only depth cue and reads, again, as two
  * cards.
  *
@@ -89,7 +89,7 @@ describe("edgeSliceFill", () => {
 		expect(core).not.toBe(shoulder);
 		// At the core there is no shadow layer weight and full sheen; at the
 		// shoulder the opposite. Read each layer's alpha straight out of the
-		// string — the near-black layer is the shadow, the white one the sheen.
+		// string, the near-black layer is the shadow, the white one the sheen.
 		const alphaOf = (fill: string, rgb: string) =>
 			Number.parseFloat(
 				new RegExp(`rgba\\(${rgb},\\s*([\\d.]+)\\)`).exec(fill)?.[1] ?? "NaN"

@@ -25,7 +25,7 @@ export function useChatPluginFlags({
 	// Generic plugin composer toggles (`composer_controls`): a flag→on map keyed by
 	// each control's `flag`. Held in state (drives the toggle's rendered `enabled`)
 	// plus a ref the once-created transport body closure reads when merging the
-	// per-request `plugin_flags` — same pattern as the double-check flag above.
+	// per-request `plugin_flags`, same pattern as the double-check flag above.
 	const [pluginFlags, setPluginFlags] = useState<Record<string, boolean>>(
 		() => ({ ...initialPluginFlags })
 	);
@@ -46,13 +46,13 @@ export function useChatPluginFlags({
 
 	// Temporary chat: when on, every turn is sent with `persist: false` so Core
 	// writes nothing to the conversation store, and a temporary chat is never
-	// registered in the sidebar history — it lives only in this tab's memory and is
+	// registered in the sidebar history, it lives only in this tab's memory and is
 	// gone on close or when a fresh chat starts. Ryu's incognito thread. A ref
 	// mirrors the toggle so the once-created transport body closure reads the live
 	// value (same pattern as the double-check flag above).
 	// Seeded from the tab when the launchpad's "+" turned it on before this thread
 	// existed, so the very first turn is already unsaved (flipping it after mount
-	// would be too late — the turn would have persisted).
+	// would be too late, the turn would have persisted).
 	const [ghostMode, setGhostMode] = useState(Boolean(initialGhost));
 	// A launchpad-seeded temporary chat may render before the contribution fetch lands.
 	// Keep that initial privacy behavior until the feed settles, then require the
@@ -72,17 +72,17 @@ export function useChatPluginFlags({
 
 	// Write this tab's thread back onto its Tab record. A tab opened blank ("New
 	// chat") only learns its conversation id on the first send, and nothing used
-	// to tell TabsContext — so the tab stayed unbound for its whole life:
+	// to tell TabsContext, so the tab stayed unbound for its whole life:
 	// session restore reopened it EMPTY (the thread was only reachable from the
 	// sidebar), and a sidebar click on that same thread missed `openTab`'s
 	// conversation dedup and stacked a SECOND tab on it. Two chat tabs on one
 	// conversation share a single `useChat({ id })` instance, so the late mount's
-	// blank state clobbers the live one and both stop updating — the "opened it
+	// blank state clobbers the live one and both stop updating, the "opened it
 	// again and the new tab is broken" report.
 	//
 	// A temporary thread never binds: it must leave no durable trace, and
 	// a persisted binding would restore a tab pointing at a conversation Core
-	// never wrote. Unbinding is equally load-bearing — a tab that starts a fresh
+	// never wrote. Unbinding is equally load-bearing, a tab that starts a fresh
 	// thread must drop its old id, or a click on the OLD conversation would dedup
 	// onto a tab that is showing something else.
 	//

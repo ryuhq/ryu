@@ -15,7 +15,7 @@
 //! `#[serde(skip)]`s `encrypted_state` and its `SealedState` is not `Serialize`,
 //! so serializing a record (or a [`Profile`](crate::identity::Profile)) can never
 //! emit the sealed blob (Unit 0 proves this). No handler here calls `open_state`
-//! or `expose` — decryption is tool-call-time, never API-time. The one endpoint
+//! or `expose`, decryption is tool-call-time, never API-time. The one endpoint
 //! that *receives* plaintext (`import`) wraps it into a `SecretState` and never
 //! logs the raw body.
 
@@ -79,7 +79,7 @@ fn store() -> Result<&'static crate::identity::IdentityStore, (StatusCode, Json<
     })
 }
 
-/// `GET /api/identities` — list every profile with its per-domain connections
+/// `GET /api/identities`: list every profile with its per-domain connections
 /// (status only). The sealed credential state is structurally absent from the
 /// response (see the module invariant).
 #[utoipa::path(
@@ -115,7 +115,7 @@ pub struct CreateConnectionBody {
     pub source: Option<String>,
 }
 
-/// `POST /api/identities/connections` — create a per-domain connection, starting
+/// `POST /api/identities/connections`: create a per-domain connection, starting
 /// in `NEEDS_AUTH`/`IDLE` with no credential state.
 #[utoipa::path(
     post,
@@ -163,7 +163,7 @@ pub async fn create_connection(
     }
 }
 
-/// `POST /api/identities/connections/:id/login` — begin a login flow for the
+/// `POST /api/identities/connections/:id/login`: begin a login flow for the
 /// connection, returning `{flow_id, kind}`. The backend is resolved from the
 /// connection's recorded `source` (falling back to the per-domain registry), so
 /// nothing is hardcoded. Flips the connection's flow status to `IN_PROGRESS`.
@@ -227,7 +227,7 @@ pub async fn begin_login(
         .into_response()
 }
 
-/// `GET /api/identities/connections/:id` — poll a connection's status. Returns
+/// `GET /api/identities/connections/:id`: poll a connection's status. Returns
 /// the durable store truth (`{status, flow_status}`), **not** `source.poll()`:
 /// the manual backend always reports `NEEDS_AUTH`, while `import_state` flips the
 /// stored status to `AUTHENTICATED`, so the store is the source of truth here.
@@ -269,7 +269,7 @@ pub async fn poll_connection(
     }
 }
 
-/// Body for `POST /api/identities/connections/:id/import` — the user-provided
+/// Body for `POST /api/identities/connections/:id/import`, the user-provided
 /// credential plaintext (cookie/token/session JSON). Wrapped into a `SecretState`
 /// on receipt; never logged.
 #[derive(Deserialize)]
@@ -279,7 +279,7 @@ pub struct ImportConnectionBody {
     pub state: String,
 }
 
-/// `POST /api/identities/connections/:id/import` — seal user-provided credential
+/// `POST /api/identities/connections/:id/import`: seal user-provided credential
 /// state and flip the connection to `AUTHENTICATED`/`DONE`. The plaintext is
 /// sealed by `import_state` before it touches disk and never appears in the
 /// response or a log line.
@@ -337,7 +337,7 @@ pub async fn import_connection(
     }
 }
 
-/// `DELETE /api/identities/connections/:id` — remove a connection (and its sealed
+/// `DELETE /api/identities/connections/:id`: remove a connection (and its sealed
 /// state) from the vault.
 #[utoipa::path(
     delete,

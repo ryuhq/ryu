@@ -3,15 +3,15 @@
 
 use crate::server::*;
 
-/// `GET /api/apps` — list all loaded App manifests (built-ins + user-installed),
+/// `GET /api/apps`: list all loaded App manifests (built-ins + user-installed),
 /// merged with their persisted lifecycle state (installed version, enabled flag).
 ///
 /// Each entry includes:
-/// - `id` — manifest id
-/// - `kinds` — deduplicated list of [`RunnableKind`] strings bundled by this app
-/// - `enabled` — current enabled flag from the lifecycle store
-/// - `permission_grants` — verbatim declared grants from `ryu.json` (declarations
-///   only; enforcement is Gateway scope — Core never gates calls on grants)
+/// - `id`: manifest id
+/// - `kinds`, deduplicated list of [`RunnableKind`] strings bundled by this app
+/// - `enabled`, current enabled flag from the lifecycle store
+/// - `permission_grants`, verbatim declared grants from `ryu.json` (declarations
+///   only; enforcement is Gateway scope, Core never gates calls on grants)
 ///
 /// Returns the manifests loaded at startup via [`PluginManifestLoader`]. The list is
 /// stable for the lifetime of this Core process; a restart is required for newly
@@ -40,14 +40,14 @@ pub(in crate::server) async fn list_apps_projection(
     // RAW records. This is the management surface: while Safe Mode is active it
     // must still report the user's real enable state, marked `suppressed_by_safe_mode`,
     // so the Store draws a "disabled by Safe Mode" badge. Rendering the mask here
-    // would show every app as off and invite the user to re-enable them one by one —
+    // would show every app as off and invite the user to re-enable them one by one,
     // writing real state to undo something that was only ever a read mask.
     let lifecycle: Vec<crate::plugins::PluginRecord> =
         state.app_store.list_all_records().await.unwrap_or_default();
     let safe_mode = crate::safe_mode::is_active();
 
-    // Surface filter (`targets`). Applied HERE, at the read boundary — never in
-    // the store — so a plugin that doesn't target this surface stays installed and
+    // Surface filter (`targets`). Applied HERE, at the read boundary, never in
+    // the store, so a plugin that doesn't target this surface stays installed and
     // inspectable, it just isn't listed for a host that can't run it.
     //
     // An empty/absent `targets` means EVERY surface, and an unknown/absent
@@ -105,7 +105,7 @@ pub(in crate::server) async fn list_apps_projection(
                 // Safe Mode is a READ mask, so `enabled` above stays the user's own
                 // choice. This is the second half of that truth: enabled, but not
                 // running this boot. Only ever true for a record safe mode actually
-                // holds back — the kernel tiers keep running and are not flagged.
+                // holds back, the kernel tiers keep running and are not flagged.
                 obj.insert(
                     "suppressed_by_safe_mode".to_owned(),
                     serde_json::Value::Bool(
@@ -114,7 +114,7 @@ pub(in crate::server) async fn list_apps_projection(
                             && !crate::safe_mode::keeps_plugin_enabled(&m.id),
                     ),
                 );
-                // The grants actually APPROVED on the last successful enable — the
+                // The grants actually APPROVED on the last successful enable, the
                 // subset of the manifest's `permission_grants` that is really in
                 // force. Without it the installed-plugin permissions editor had
                 // nothing to check its switches against and drew every grant as
@@ -159,7 +159,7 @@ pub(in crate::server) async fn list_apps_projection(
                 // Required for Core: the installed list must not render a Disable
                 // switch or an Uninstall button for it, because both are refused
                 // (403, no force). From Core's own constant for the same reason
-                // `tier` is — an app cannot self-assert that it is undeletable.
+                // `tier` is, an app cannot self-assert that it is undeletable.
                 obj.insert(
                     "mandatory".to_owned(),
                     serde_json::Value::Bool(crate::plugins::builtins::is_mandatory(&m.id)),

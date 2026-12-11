@@ -4,7 +4,7 @@
 // invoke/return; quest events from Core's SSE stream are pushed to the live
 // renderer on `IPC.quests.event`. The `suggested` event is proactive (it offers
 // an unprompted "looks done?" chip) so it is consent-gated, mirroring the meeting
-// `detected` prompt — events that merely reflect committed state pass through.
+// `detected` prompt. Events that merely reflect committed state pass through.
 
 import { type BrowserWindow, ipcMain } from "electron";
 import {
@@ -42,7 +42,7 @@ export function registerQuestsIpc(getWindow: () => BrowserWindow | null): void {
 
 	const controller = new AbortController();
 	subscribeQuestEvents((event: IslandQuestEvent) => {
-		// A `suggested` prompt is proactive — gate it on consent. Everything else
+		// A `suggested` prompt is proactive, so gate it on consent. Everything else
 		// reflects committed state, so it always passes through.
 		if (event.type === "suggested" && !shouldRunEngine()) {
 			return;

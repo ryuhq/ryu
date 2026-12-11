@@ -105,7 +105,7 @@ impl ExperienceStore {
         self.collect_visible(rows, limit, visible_conversation_ids)
     }
 
-    /// Captured-but-unscored, non-excluded rows — the PRM work queue.
+    /// Captured-but-unscored, non-excluded rows: the PRM work queue.
     pub async fn list_unscored(&self, limit: usize) -> Result<Vec<Experience>> {
         let conn = self.conn.lock().await;
         let mut stmt = conn.prepare(
@@ -137,7 +137,7 @@ impl ExperienceStore {
         self.collect_visible(rows, limit, visible_conversation_ids)
     }
 
-    /// High-reward, non-excluded rows — the reward-filtered training set (RFT).
+    /// High-reward, non-excluded rows: the reward-filtered training set (RFT).
     pub async fn list_for_training(
         &self,
         min_reward: f64,

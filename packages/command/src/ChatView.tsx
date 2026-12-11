@@ -36,7 +36,7 @@ export interface ChatViewProps {
 	placeholder?: string;
 	/** Host-owned composer renderer. Use the same composer as the host chat surface. */
 	renderComposer: (props: ChatViewComposerProps) => ReactNode;
-	/** Injected streaming transport. Required — the view owns no network. */
+	/** Injected streaming transport. Required, the view owns no network. */
 	stream: ChatStreamFn;
 }
 
@@ -53,7 +53,7 @@ export interface ChatViewComposerProps {
 }
 
 let idCounter = 0;
-/** Monotonic id (no Date.now/Math.random — keeps the package SSR/seed-safe). */
+/** Monotonic id (no Date.now/Math.random, keeps the package SSR/seed-safe). */
 function nextId(prefix: string): string {
 	idCounter += 1;
 	return `${prefix}-${idCounter}`;

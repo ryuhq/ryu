@@ -4,7 +4,7 @@
 use super::*;
 
 impl PluginHookBridge {
-    /// `host.recordFeedback({ conversation_id, message_id, rating })` — record a
+    /// `host.recordFeedback({ conversation_id, message_id, rating })`, record a
     /// thumbs vote on an assistant turn. `rating` is `"up"` / `"down"` or `null`
     /// (clear). Persists the durable message state, then wraps Core's shared
     /// `crate::learning::apply_message_feedback` fan-out (learning reward +
@@ -77,7 +77,7 @@ impl PluginHookBridge {
         ok(json!(outcome))
     }
 
-    /// `host.synthesizeSkill({ conversation_id, force? })` — distill a skill from a
+    /// `host.synthesizeSkill({ conversation_id, force? })`, distill a skill from a
     /// conversation and propose it in the approval inbox. The "make a skill from
     /// this chat" context-menu row dispatches through this verb; it wraps
     /// `ryu_learning::synthesize_skill`, the same logic as the `/api/learn/synthesize`
@@ -115,13 +115,13 @@ impl PluginHookBridge {
         }
     }
 
-    /// `host.runHook({ hook_id, conversation_id, event? })` — run ONE of the
+    /// `host.runHook({ hook_id, conversation_id, event? })`, run ONE of the
     /// calling plugin's own declared turn hooks, now, outside the turn loop.
     ///
     /// This is what lets an app whose entire behaviour is a hook be triggered by
     /// the user. A contributed context-menu row can only dispatch a HOST
-    /// capability, so before this a plugin like `@ryu/chat-title` — which renames
-    /// chats from a `post_assistant_turn` hook — had no way to offer "rename this
+    /// capability, so before this a plugin like `@ryu/chat-title`, which renames
+    /// chats from a `post_assistant_turn` hook, had no way to offer "rename this
     /// one now": the shell would have had to hardcode the feature, which is the
     /// arrangement the contribution system exists to remove.
     ///
@@ -130,7 +130,7 @@ impl PluginHookBridge {
     /// * **Own hooks only.** `self.plugin_id` comes from the bridge (the HTTP relay
     ///   takes it from the PATH, never the body), and the lookup filters on it, so
     ///   a plugin cannot run another plugin's hook or borrow its grants.
-    /// * **No privilege gain.** The hook runs with the grants it already has —
+    /// * **No privilege gain.** The hook runs with the grants it already has,
     ///   `run_hook` builds its bridge from `hook.grants`. The capability adds a
     ///   TRIGGER, not an authority.
     /// * **No recursion.** A hook that calls `host.runHook` on itself would spawn
@@ -248,7 +248,7 @@ impl PluginHookBridge {
         };
         let directive = crate::plugin_host::run_hook(&self.state, &hook, &ctx).await;
         drop(manual_run);
-        // A hook that returns `None` decided to do nothing — its gate did not
+        // A hook that returns `None` decided to do nothing, its gate did not
         // match, its model returned nothing, its write failed. Reporting that as
         // success is how a menu row ends up toasting "Renamed" over a chat whose
         // title never changed, so the no-op is an error here and the caller's
@@ -270,16 +270,16 @@ impl PluginHookBridge {
     }
 
     /// `host.runAgent({ task, agent_id?, preset?, wall_time_secs?, max_tokens? })`
-    /// — spawn ONE full sub-agent with a clean context (it sees only `task`, never
+    /// spawn ONE full sub-agent with a clean context (it sees only `task`, never
     /// the parent transcript) and return its final text. Unlike `sideModel` (a
     /// single toolless completion), this routes through the delegation engine
     /// ([`crate::workflow::delegation::run_fanout`]): when `agent_id` names a
     /// configured agent and the agent runner is live, the sub-agent runs the real
-    /// chat path — its own engine, tools, MCP, and Gateway routing — so it can
+    /// chat path (its own engine, tools, MCP, and Gateway routing) so it can
     /// gather actual evidence (read files, run tests, hit endpoints) rather than
     /// guess from the conversation. This is the "proof of work" primitive: an
     /// independent agent that must *prove* a goal was done, not merely judge it.
-    /// `host.navigate({ target, params? })` — ask the host shell to navigate or
+    /// `host.navigate({ target, params? })`, ask the host shell to navigate or
     /// deep-link on the app's behalf. A sandboxed app UI can't drive the shell
     /// router directly; this grant-gated primitive publishes a [`NavigationRequest`]
     /// that the connected surface consumes over SSE and acts on. Fire-and-forget:

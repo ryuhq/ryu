@@ -39,6 +39,20 @@ impl McpServerConfig {
             .chain(self.env.values())
             .any(|value| source_references_user_secret(value))
     }
+
+    /// Whether the command line or the URL of this entry may itself carry a
+    /// key: the fail closed test of [`user_added_config_may_carry_key`]
+    /// without its header and env part. The import of another app's server
+    /// list leaves such an entry out, because a scan shows the command, the
+    /// arguments and the URL as they are.
+    pub(crate) fn command_or_url_may_carry_key(&self) -> bool {
+        self.url.as_deref().is_some_and(url_may_carry_key)
+            || self
+                .command
+                .iter()
+                .chain(self.args.iter())
+                .any(|arg| arg_may_carry_key(arg))
+    }
 }
 
 /// Whether a server the user added may carry a key they typed into it. A key

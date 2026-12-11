@@ -177,7 +177,7 @@ export function InstallingStep({
 					</span>
 				) : null}
 				<div>
-					<h2 className="mb-1 font-semibold text-lg tracking-tight">
+					<h2 className="mb-1 font-medium text-lg tracking-tight">
 						Setting up Ryu
 					</h2>
 					<p className="text-muted-foreground text-sm">

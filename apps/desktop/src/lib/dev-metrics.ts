@@ -4,7 +4,7 @@ import { isNativeText } from "@ryu/ui/lib/native-primitive-observation.ts";
 // build or when the user turns Developer Mode on.
 //
 // The question this answers is the one that used to need a packet capture: "the
-// chat felt slow — was that the model, the network, Core, or the renderer?" Two
+// chat felt slow, was that the model, the network, Core, or the renderer?" Two
 // probes are enough to separate those:
 //
 //   - EVERY Core API call, through the one `request()` choke point in
@@ -44,7 +44,7 @@ function readGate(): boolean {
 /**
  * Whether metrics are being recorded: a dev build, or Developer Mode on.
  *
- * Both, because they answer different needs — the dev build wants them always,
+ * Both, because they answer different needs, the dev build wants them always,
  * and a user hitting a problem in a release build needs to be able to turn them
  * on without reinstalling anything.
  */
@@ -73,7 +73,7 @@ export interface HttpSample {
 	method: string;
 	/** Wall-clock duration including body parse. */
 	ms: number;
-	/** Normalized path (ids replaced) — the aggregation key. */
+	/** Normalized path (ids replaced), the aggregation key. */
 	path: string;
 	/** HTTP status, or 0 when the request never got a response (offline, abort). */
 	status: number;
@@ -84,7 +84,7 @@ export interface TurnSample {
 	at: number;
 	/** Total bytes received in the stream body. */
 	bytes: number;
-	/** Number of stream chunks — a rough proxy for how choppy the stream was. */
+	/** Number of stream chunks, a rough proxy for how choppy the stream was. */
 	chunks: number;
 	/** Wall-clock from send to the stream closing. */
 	ms: number;
@@ -93,7 +93,7 @@ export interface TurnSample {
 	status: number;
 	/**
 	 * Time from send to the FIRST byte of the response body. This is the number
-	 * that maps to "why did it sit there doing nothing" — everything after it is
+	 * that maps to "why did it sit there doing nothing", everything after it is
 	 * the model writing, everything before it is queueing, routing, and thinking.
 	 */
 	ttftMs: number | null;
@@ -121,7 +121,7 @@ export function subscribeDevMetrics(listener: () => void): () => void {
 	return () => listeners.delete(listener);
 }
 
-/** Monotonic revision counter — the `getSnapshot` for a React subscription. */
+/** Monotonic revision counter: the `getSnapshot` for a React subscription. */
 export function getDevMetricsRevision(): number {
 	return revision;
 }
@@ -134,7 +134,7 @@ function push<T>(buffer: T[], sample: T): void {
 	notify();
 }
 
-// Ids inside a path destroy aggregation — `/api/conversations/<uuid>/messages`
+// Ids inside a path destroy aggregation, `/api/conversations/<uuid>/messages`
 // would be its own row for every conversation. Collapse the id-shaped segments
 // so a path aggregates across calls. Top-level regexes (never rebuilt per call).
 const UUID_RE =
@@ -208,7 +208,7 @@ export interface PathStat {
 	errors: number;
 	max: number;
 	median: number;
-	/** 95th percentile — the number that shows the stalls a mean hides. */
+	/** 95th percentile: the number that shows the stalls a mean hides. */
 	p95: number;
 	path: string;
 }
@@ -286,7 +286,7 @@ export function summarizeTurns(samples: readonly TurnSample[]): TurnStat {
  * A `fetch` for the AI SDK chat transport that times the turn.
  *
  * The response body is piped through a pass-through `TransformStream` so the
- * first chunk timestamps TTFT and the stream's close timestamps the total —
+ * first chunk timestamps TTFT and the stream's close timestamps the total,
  * neither is observable from `useChat`'s callbacks, which only fire once the
  * whole turn is assembled. The pass-through adds no buffering: chunks are
  * forwarded as they arrive.

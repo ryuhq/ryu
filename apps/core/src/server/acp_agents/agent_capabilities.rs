@@ -3,12 +3,12 @@
 
 use crate::server::*;
 
-/// `POST /api/agents/:id/update` — update the agent runtime to the latest version.
+/// `POST /api/agents/:id/update`: update the agent runtime to the latest version.
 ///
 /// For the managed Pi (`ryu`) this stages the newest `@earendil-works/pi-coding-agent`
 /// and `pi-acp` together and activates them only after the readiness probe passes.
 /// For everything else the update has to reach whatever the catalog's
-/// `installed_version` is PROBED from, which is the CLI on `PATH` — warming npx
+/// `installed_version` is PROBED from, which is the CLI on `PATH`, warming npx
 /// populates `~/.npm/_npx` and moves no binary, so an update that only warmed the
 /// cache left the row reporting the old version forever and the button looked dead.
 /// So: the npx-fetched bridge is warmed (that genuinely is its update), the CLI is
@@ -38,7 +38,7 @@ pub(in crate::server) async fn agent_update(
         return response;
     }
     if agent_id == "ryu" {
-        // Tracked like every other agent runtime fetch — this pulls the managed Pi
+        // Tracked like every other agent runtime fetch, this pulls the managed Pi
         // through npm and is otherwise silent to the Downloads surfaces.
         let managed = state
             .downloads
@@ -95,13 +95,24 @@ pub(in crate::server) async fn agent_update(
     };
     let before = probe_installed().await;
 
-    // The bridge is always npx-fetched, so warming it at `@latest` is its update.
-    // Tracked for the same reason the install path is: an update is a fetch of the
-    // same size, and it was equally invisible on the Downloads surfaces.
-    if let Some(bridge) = bridge_pkg.as_deref() {
-        let tagged = format!("{}@latest", npm_package_name(bridge));
-        let label = format!("{} (bridge)", npx_row_label(&tagged));
-        warm_npx_package_tracked(&state.downloads, &tagged, &label).await;
+    // The bridge is Ryu's own install at the version the lock file pins, so its
+    // update is making sure that exact copy is staged and checked. A newer
+    // bridge arrives with a Ryu release that moves the pin, never from here.
+    // Tracked for the same reason the install path is.
+    let bridge_spawn = match state.agents.find_by_prefix(&agent_id).map(|e| &e.transport) {
+        Some(crate::sidecar::adapters::acp::AgentTransport::Acp { spawn_cmd }) => {
+            Some(spawn_cmd.clone())
+        }
+        _ => None,
+    };
+    let bridge_error = match bridge_spawn.as_deref() {
+        Some(spawn_cmd) => install_pinned_agent_tracked(&state.downloads, spawn_cmd)
+            .await
+            .err(),
+        None => None,
+    };
+    if let Some(error) = bridge_error.as_ref() {
+        tracing::warn!(agent = %agent_id, error = %format!("{error:#}"), "pinned bridge install failed");
     }
 
     // The underlying CLI, through whichever channel owns it.
@@ -146,13 +157,9 @@ pub(in crate::server) async fn agent_update(
                 ));
                 None
             }
-            // Not on PATH at all: this agent is npx-fetched, and the warm above
-            // (or this one, when the CLI ships separately) is the whole install.
-            None => {
-                let tagged = format!("{pkg}@latest");
-                warm_npx_package_tracked(&state.downloads, &tagged, &npx_row_label(&tagged)).await;
-                None
-            }
+            // Not on PATH at all: Ryu's own pinned copy above is the whole
+            // install, and there is no separate CLI of the user's to move.
+            None => None,
         };
         if let Some(Err(e)) = install {
             return (
@@ -164,11 +171,11 @@ pub(in crate::server) async fn agent_update(
 
     let after = probe_installed().await;
     // Truthful verdict: when there is a probeable CLI, "updated" means the probed
-    // version actually moved. With nothing on PATH the npx cache is the install and
-    // warming always fetches `@latest`, so that path is genuinely up to date.
+    // version actually moved. With nothing on PATH Ryu's pinned copy is the
+    // install, so that path is up to date exactly when its install succeeded.
     let updated = match (&before, &after) {
         (Some(b), Some(a)) => b != a,
-        _ => hint.is_none(),
+        _ => hint.is_none() && bridge_error.is_none(),
     };
     (
         StatusCode::OK,
@@ -180,7 +187,7 @@ pub(in crate::server) async fn agent_update(
     )
 }
 
-/// Optional query for `GET /api/agents/:id/capabilities` — when the composer has
+/// Optional query for `GET /api/agents/:id/capabilities`, when the composer has
 /// picked a model that differs from the agent's bound slot, pass it here so the
 /// GGUF probe targets the selection (Jan-style per-model capabilities).
 #[derive(serde::Deserialize)]
@@ -194,7 +201,7 @@ pub(in crate::server) struct AgentCapabilitiesQuery {
     /// the probe reported a thought-level option, and an agent whose reasoning
     /// option only exists for some models advertises none on its default one.
     /// Without the picks this endpoint would answer `reasoning: false` for a
-    /// model that reasons — and the composer HIDES a reasoning option whenever
+    /// model that reasons, and the composer HIDES a reasoning option whenever
     /// this says false, so the two answers must be probed with the same
     /// selections or they contradict each other.
     #[serde(default)]
@@ -229,7 +236,7 @@ pub(in crate::server) async fn resolve_capability_model_ref(
     }
 }
 
-/// `GET /api/agents/:id/capabilities` — the agent's effective tool / reasoning /
+/// `GET /api/agents/:id/capabilities`: the agent's effective tool / reasoning /
 /// vision capabilities, Jan-style.
 ///
 /// Detection branches by plane: an ACP agent's reasoning support is read from its
@@ -238,7 +245,7 @@ pub(in crate::server) async fn resolve_capability_model_ref(
 /// template ([`crate::model_catalog::capabilities`]). The auto-detected result is
 /// the default; a persisted per-agent override (set via PUT) wins. The desktop
 /// gates its composer and edit-page controls on the effective flags. Nothing is
-/// hardcoded — detection is data-driven from the agent's own model/probe.
+/// hardcoded, detection is data-driven from the agent's own model/probe.
 #[utoipa::path(
     get,
     path = "/api/agents/{id}/capabilities",
@@ -311,7 +318,7 @@ pub(in crate::server) async fn agent_capabilities(
                 };
                 (merged, source)
             }
-            // Probe failed (agent binary missing, etc.) — assume a tool loop
+            // Probe failed (agent binary missing, etc.), assume a tool loop
             // is available so we don't hide controls on a transient error.
             Err(_) => {
                 let fallback = DetectedCaps {
@@ -351,7 +358,7 @@ pub(in crate::server) async fn agent_capabilities(
     Json(CapabilityReport::build(detected, overrides, source)).into_response()
 }
 
-/// Body for `PUT /api/agents/:id/capabilities` — a tri-state capability override.
+/// Body for `PUT /api/agents/:id/capabilities`, a tri-state capability override.
 /// Each field omitted or `null` means "auto-detect"; `true`/`false` forces the
 /// flag. Mirrors Jan's per-model `_userConfiguredCapabilities`.
 #[derive(serde::Deserialize)]
@@ -364,7 +371,7 @@ pub(in crate::server) struct CapabilityOverridePatch {
     pub(in crate::server) vision: Option<bool>,
 }
 
-/// `PUT /api/agents/:id/capabilities` — persist the agent's capability overrides
+/// `PUT /api/agents/:id/capabilities`: persist the agent's capability overrides
 /// and return the recomputed report.
 #[utoipa::path(
     put,

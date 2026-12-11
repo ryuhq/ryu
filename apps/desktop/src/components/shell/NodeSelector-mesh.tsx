@@ -29,7 +29,7 @@ import { AutoScrollText } from "./AutoScrollText.tsx";
  * available (`bearerAvailable`), the whole row is a button that registers the
  * peer WITH that token, so its protected routes don't 401. When no bearer exists
  * (`bearer_source: "none"`), the row is inert and shows an honest "needs token"
- * label — we never silently add a tokenless node that would 401.
+ * label, we never silently add a tokenless node that would 401.
  */
 function MeshPeerRow({
 	peer,
@@ -92,7 +92,7 @@ function MeshPeerRow({
 
 /**
  * Mesh section in the node dropdown. Renders nothing when mesh is not relevant
- * (`status === null` — disabled/absent), so a vanilla install shows no mesh row.
+ * (`status === null`, disabled/absent), so a vanilla install shows no mesh row.
  * When enabled it shows the reachability dot, this node's MagicDNS name, an
  * optional ingress caption, and a mesh-peer Add picker.
  *
@@ -219,7 +219,7 @@ function relativeAge(lastSeen: number): string {
  * "Connected" section in the node dropdown: the clients currently talking to
  * THIS node (desktop / CLI / mobile / extension), newest activity first. This is
  * presence/attribution behind the shared node token, NOT verified identity or
- * isolation (see apps/core/src/connections) — so it answers "who is here", never
+ * isolation (see apps/core/src/connections), so it answers "who is here", never
  * "who can see what". Renders nothing when no client has declared a `client_id`
  * (e.g. only older clients connected), so it never shows an empty box.
  */

@@ -26,7 +26,7 @@ pub(super) fn guarded_icon_id(icon: Option<String>, guarded: bool) -> Option<Str
 ///
 /// **Presentation comes from the repo's manifest, identity from GitHub.** The
 /// manifest supplies `name` / `icon` / `description` / `version` / `tagline` /
-/// `category` — what the publisher declared this thing is called and looks like.
+/// `category`, what the publisher declared this thing is called and looks like.
 /// GitHub keeps `id`, `developer`, `owner`, and the trust triple, because those
 /// answer "who published this and has anyone vetted it", which a repo must not be
 /// able to author about itself. See [`RepoManifestDisplay`]. A declared name that
@@ -59,7 +59,7 @@ pub(crate) fn record_to_item(record: &GithubTopicRecord) -> Value {
         "id": record.id,
         "name": name,
         "description": description,
-        // Empty until the repo's manifest declares one — a GitHub repo has no
+        // Empty until the repo's manifest declares one, a GitHub repo has no
         // version of its own.
         "version": manifest_str(|m| m.version.as_ref()).unwrap_or_default(),
         "install_source": record.html_url,
@@ -70,7 +70,7 @@ pub(crate) fn record_to_item(record: &GithubTopicRecord) -> Value {
         "has_companion": record.is_app,
         "developer": record.owner,
         "owner": record.owner,
-        // The manifest's own art, and NOTHING else — in particular not the owner's
+        // The manifest's own art, and NOTHING else, in particular not the owner's
         // GitHub avatar, which used to stand in here.
         //
         // That fallback is why the community shelf read as a different component
@@ -84,20 +84,20 @@ pub(crate) fn record_to_item(record: &GithubTopicRecord) -> Value {
         //
         // Nothing is lost by dropping it: the avatar is the ORG's, so all of one
         // publisher's listings shared a single mark and it distinguished nothing
-        // between them — the complaint this struct's doc opens with. The seeded tile
+        // between them, the complaint this struct's doc opens with. The seeded tile
         // is keyed on the listing's own id, so it distinguishes MORE, and identity
         // still reads off `developer`/`owner`, which are GitHub's.
         // A card guarded as a protected brand keeps none of its declared art.
         "icon": guarded_icon_id(manifest_str(|m| m.icon.as_ref()), guarded),
         "icon_url": manifest_str(|m| m.icon_url.as_ref()).filter(|_| !guarded),
         // The icon square's plate, declared exactly the way a first-party manifest
-        // declares it. Presentation only — it changes how the tile is painted, never
-        // what the card claims about itself — and both values were rebuilt from a
+        // declares it. Presentation only, it changes how the tile is painted, never
+        // what the card claims about itself, and both values were rebuilt from a
         // closed alphabet on the way in, because they reach a CSS gradient.
         "icon_dither": manifest.and_then(|m| m.icon_dither.clone()),
         "icon_background": manifest_str(|m| m.icon_background.as_ref()),
         // The hero band the repo declared for itself. Same posture as the plate
-        // above — presentation only, rebuilt from a closed alphabet on the way in,
+        // above, presentation only, rebuilt from a closed alphabet on the way in,
         // and re-guarded again at paint because the render layer can never assume
         // which source a banner arrived from.
         "banner": manifest.and_then(|m| m.banner.clone()).filter(|_| !guarded),

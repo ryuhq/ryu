@@ -215,7 +215,7 @@ export function GuardrailsSection({
 			}
 			// Sent as-drafted on purpose: `updateGatewayConfig` runs every patch through
 			// `withResolvedInspectorModels`, so a blank `inspector.model` becomes the
-			// classify id before it reaches Core — which reads this body to decide
+			// classify id before it reaches Core, which reads this body to decide
 			// whether to start `llamacpp-classify` and treats a blank as "no". Do not
 			// re-implement that here; the transport is the one seam every firewall save
 			// in the app (node base and both overlay stores) passes through.
@@ -448,7 +448,7 @@ export function GuardrailsSection({
 
 			{/* Which agents these filters actually see. Every rule above only
 			    applies to model calls that traverse the gateway, and three of the
-			    four agent families route through it only when opted in — so a
+			    four agent families route through it only when opted in, so a
 			    guardrails page without this list overstates its own reach. */}
 			<AgentEgressSection target={target} />
 		</div>

@@ -25,19 +25,19 @@ const CLASSIFY_WEIGHTS_POLL_MS = 30_000;
  * Live state of the local classify tier on the node this override is written to,
  * from the same two independent probes the gateway's Smart routing card crosses:
  *
- *  - `/api/sidecar/status` — is the sidecar registered, and is it resident? Read
+ *  - `/api/sidecar/status`: is the sidecar registered, and is it resident? Read
  *    from Core, not the gateway, because the sidecar is Core's and no gateway
  *    route reports it.
- *  - `/api/models/installed` — are its WEIGHTS on disk? Registered-but-idle is the
+ *  - `/api/models/installed`: are its WEIGHTS on disk? Registered-but-idle is the
  *    sidecar's normal resting state, so the run state alone cannot tell a lazy
  *    tier apart from one whose non-fatal onboarding download failed and which will
  *    therefore bail on every start attempt.
  *
  * `undefined` for either probe while pending OR on failure (an older Core has no
  * `/api/models/installed`), which keeps the row silent instead of crying "not
- * downloaded" — {@link deriveClassifyTierState}, not this hook, decides what that
- * means. Only polled while the override is on — with it off there is no
- * classifier field to annotate — and keyed by node URL, so it shares one poll
+ * downloaded", {@link deriveClassifyTierState}, not this hook, decides what that
+ * means. Only polled while the override is on, with it off there is no
+ * classifier field to annotate, and keyed by node URL, so it shares one poll
  * with every other card on the same node.
  */
 export function useClassifyTier(
@@ -82,7 +82,7 @@ function classifyBadgeVariant(
 /**
  * Status + one-click adopt row for the local classify tier, rendered under the
  * classifier field. The button only appears when this node can actually serve the
- * tier and it isn't already the selected value — offering it otherwise would hand
+ * tier and it isn't already the selected value, offering it otherwise would hand
  * the user a model id whose call is guaranteed to fail.
  */
 export function ClassifyTierNote({

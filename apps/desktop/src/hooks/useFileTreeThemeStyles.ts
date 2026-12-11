@@ -3,15 +3,15 @@
 // Turns the file-tree theme prefs into the inline `--trees-theme-*` CSS
 // variables `@pierre/trees` reads off its host element.
 //
-// Unlike `@pierre/diffs` — which takes a light/dark theme PAIR and lets
-// `light-dark()` pick — `@pierre/trees` has no notion of modes: it consumes one
+// Unlike `@pierre/diffs`: which takes a light/dark theme PAIR and lets
+// `light-dark()` pick, `@pierre/trees` has no notion of modes: it consumes one
 // already-resolved theme. So the active mode is resolved here from next-themes'
 // `resolvedTheme` (the same signal that drives `color-scheme` on <html>, which
-// is what the diff viewer's "Auto" follows — the two panels can't disagree).
+// is what the diff viewer's "Auto" follows, the two panels can't disagree).
 //
 // Theme resolution is async on first use (Shiki lazily imports the theme JSON)
 // and cached afterwards, so `getResolvedOrResolveTheme` returns synchronously on
-// every later mount — no flash of unthemed tree once a theme has been loaded.
+// every later mount, no flash of unthemed tree once a theme has been loaded.
 
 import { getResolvedOrResolveTheme } from "@pierre/diffs";
 import { themeToTreeStyles } from "@pierre/trees";

@@ -134,7 +134,7 @@ export function MessageScroller(componentProps: MessageScrollerProps) {
 					size="sm"
 					variant="secondary"
 				>
-					<HugeiconsIcon icon={ArrowDown02Icon} size={15} strokeWidth={2} />
+					<HugeiconsIcon icon={ArrowDown02Icon} size={15} />
 					<span>
 						{newMessageCount > 0
 							? newMessageCount > 99

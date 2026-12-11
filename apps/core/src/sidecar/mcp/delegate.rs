@@ -1,31 +1,31 @@
-//! Built-in delegation tool (`delegate.*`) — Claude-Code-Task-style ephemeral
+//! Built-in delegation tool (`delegate.*`), Claude-Code-Task-style ephemeral
 //! sub-agents an agent spins up *itself*, mid-task.
 //!
 //! This is the agent-native counterpart to the durable coordinator-threads
 //! provider ([`super::threads`]). The distinction is deliberate and the two tool
 //! descriptions keep it sharp so the model picks the right one:
 //!
-//!   - **`delegate.fanout`** (this module) — *ephemeral, parallel, clean-context*
+//!   - **`delegate.fanout`** (this module): *ephemeral, parallel, clean-context*
 //!     subtasks. Each delegate runs once with only its task prompt (never the
 //!     parent's history), in parallel, and the combined results come back in one
 //!     call. Nothing is persisted as a conversation. Use it to split a task into
 //!     independent pieces and gather the answers. (≈ Claude Code's Task tool /
 //!     Hermes & OpenClaw subagents.)
-//!   - **`threads.*`** — *durable background workers.* Each worker is a real
+//!   - **`threads.*`**, *durable background workers.* Each worker is a real
 //!     conversation the coordinator polls over time. Use it to manage long-running
 //!     work you check back on.
 //!
 //! Per the Core-vs-Gateway rule this is **Core** (it decides *what runs*). It is a
-//! thin wrapper over the delegation engine ([`crate::workflow::delegation`]) — the
+//! thin wrapper over the delegation engine ([`crate::workflow::delegation`]), the
 //! same engine the `AgentDelegate` workflow node and the `POST /api/delegate/stream`
-//! endpoint use — so the fan-out caps, clean-context invariant, and Gateway-routed
+//! endpoint use, so the fan-out caps, clean-context invariant, and Gateway-routed
 //! sub-agent calls are shared, not re-implemented.
 //!
 //! Registered as a reserved registry server (`delegate`) like spider/exa/threads,
 //! so the `<server>.<tool>` id scheme, per-agent allowlist, catalog search, and
 //! the single `call_tool` entry all work for free. With the default (empty/`None`)
 //! agent allowlist the tool is offered directly, so an agent can delegate with **no
-//! configuration** — the "automatic by default" behavior.
+//! configuration**, the "automatic by default" behavior.
 //!
 //! # Read-only by construction
 //!
@@ -44,13 +44,13 @@
 //! # Inline "dynamic subagents"
 //!
 //! Alternatively a task may carry a `system_prompt` (plus optional `model` and
-//! `tools`), which defines an **ephemeral sub-agent inline** — the LangChain-style
+//! `tools`), which defines an **ephemeral sub-agent inline**, the LangChain-style
 //! "dynamic subagent" the calling model invents at runtime instead of naming a
 //! pre-registered agent. Such a delegate runs as a single **clean-context Gateway
 //! completion** ([`InlineAgentDef`]): no ACP tool loop, no persisted agent row, but
 //! every call still routes through the Gateway firewall/DLP/budget/audit. Because
 //! there is no tool loop, an inline sub-agent's `tools` are advisory prompt text
-//! only — it cannot *execute* them. When a `system_prompt` is present, `agent_id`
+//! only, it cannot *execute* them. When a `system_prompt` is present, `agent_id`
 //! is ignored (uniformly, at every entry point). Use `system_prompt` to spin up a
 //! purpose-built reasoner for one task with zero setup.
 //!
@@ -395,7 +395,7 @@ mod tests {
     #[tokio::test]
     async fn fanout_runs_and_returns_per_task_results() {
         // No agent runner is wired in the test context and the gateway is
-        // unreachable, so each delegate fails fast — but the fan-out itself must
+        // unreachable, so each delegate fails fast, but the fan-out itself must
         // succeed and return one result per task, in order, with an error each.
         // Serialize on the shared gateway-env lock and restore both vars on exit.
         let _lock = crate::sidecar::gateway::lock_gateway_env();

@@ -35,12 +35,13 @@ export function TrayBadge({
 		<span
 			aria-hidden={!open}
 			aria-label={open ? `${count} ${label}` : undefined}
-			className="t-badge -end-0.5 -top-0.5"
+			// Hangs off the corner of the 32px trigger, clear of its 16px glyph.
+			className="t-badge -end-1 -top-1"
 			data-open={open}
 		>
 			<span
 				className={cn(
-					"t-badge-dot flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-medium text-xs tabular-nums ring-2 ring-sidebar",
+					"t-badge-dot flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-medium text-xs tabular-nums leading-none ring-2 ring-sidebar",
 					tone === "danger"
 						? "bg-destructive text-white"
 						: "bg-primary text-primary-foreground"

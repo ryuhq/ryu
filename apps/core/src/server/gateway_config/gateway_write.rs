@@ -158,7 +158,7 @@ pub(crate) fn gateway_seal_test_key() {
 }
 
 /// Write `data` to `path` with owner-only permissions (0o600 on Unix).
-/// Uses a plain `OpenOptions` call on Windows — the BYOK vault unit (#140)
+/// Uses a plain `OpenOptions` call on Windows, the BYOK vault unit (#140)
 /// will add Windows ACL restriction when it lands.
 pub(in crate::server) fn write_secret_file(
     path: &std::path::Path,
@@ -179,7 +179,7 @@ pub(in crate::server) fn write_secret_file(
     Ok(())
 }
 
-/// `PUT /api/gateway/config` — write a validated TOML subset (firewall,
+/// `PUT /api/gateway/config`: write a validated TOML subset (firewall,
 /// routing, budgets) to `gateway.toml` and trigger a gateway refresh.
 ///
 /// **IMPORTANT:** `GatewayManager::refresh()` stops and respawns the gateway
@@ -272,7 +272,7 @@ pub(in crate::server) async fn gateway_config_write(
     }
 }
 
-/// `POST /api/gateway/restart` — a recovery action for the preflight/health
+/// `POST /api/gateway/restart`: a recovery action for the preflight/health
 /// page. Respawns the managed gateway child (stop → start, then health-wait) via
 /// `GatewayManager::refresh`. A no-op that reports `externally_managed: true`
 /// when the gateway is not Core-managed (remote/external), since Core does not

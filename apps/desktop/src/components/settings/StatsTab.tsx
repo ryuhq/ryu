@@ -1,4 +1,4 @@
-// The "Stats" settings tab — a personal dashboard for the signed-in account.
+// The "Stats" settings tab, a personal dashboard for the signed-in account.
 // Reads the profile/stats control plane (apps/desktop/src/lib/api/profile.ts):
 // a header (avatar/name + level/streak), a GitHub-style contributions heatmap
 // fed by daily usage, a grid of lifetime stat cards, and the unlockable-feature

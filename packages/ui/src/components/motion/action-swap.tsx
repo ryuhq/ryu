@@ -285,7 +285,7 @@ export function ActionSwapIcon({
 	className,
 }: ActionSwapIconProps) {
 	const reduce = useReducedMotion();
-	// Icons are single elements — cascade maps to its closest motion, roll.
+	// Icons are single elements, cascade maps to its closest motion, roll.
 	const coreAnimation: CoreAnimation =
 		animation === "cascade" ? "roll" : animation;
 

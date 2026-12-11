@@ -7,22 +7,22 @@
 //! accelerator can express: a registered global shortcut needs a non-modifier key
 //! code, and a double tap needs keydown/keyup *timing* that a shortcut callback
 //! never sees. That rules out `tauri-plugin-global-shortcut`. It has to be an
-//! event tap, and the desktop app is the right process to own one — it is the
+//! event tap, and the desktop app is the right process to own one, it is the
 //! signed, user-installed binary macOS attributes the TCC grants to (the same
 //! reason [`crate::permissions`] lives here rather than in Core).
 //!
 //! ## Layering
 //!
-//! - [`gesture`] — the pure double-tap state machine. No OS types, fully tested.
-//! - [`mac`] — the event tap, the selection readers, the pasteboard fallback.
-//! - this module — config, the worker thread, and delivery.
+//! - [`gesture`]: the pure double-tap state machine. No OS types, fully tested.
+//! - [`mac`]: the event tap, the selection readers, the pasteboard fallback.
+//! - this module: config, the worker thread, and delivery.
 //!
 //! ## Delivery
 //!
 //! A capture is `POST <core>/api/quests/capture`, the public mount the `@ryu/quests`
 //! manifest declares. This is the generic ext-proxy path, NOT a bespoke route: Core
 //! carries no Quick Capture code, and the only app-specific thing here is the
-//! destination URL — the same shape as the existing `app:@ryu/quests` deep link the
+//! destination URL, the same shape as the existing `app:@ryu/quests` deep link the
 //! companion's settings gear already uses.
 //!
 //! `@ryu/quests` is **not pre-installed**, so on a fresh install that POST 404s
@@ -55,7 +55,7 @@ pub struct CaptureContext {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum Binding {
-    /// Either Shift, double-tapped. The default — most people do not think about
+    /// Either Shift, double-tapped. The default, most people do not think about
     /// which Shift they used.
     #[default]
     Either,
@@ -78,7 +78,7 @@ impl Binding {
 pub struct Config {
     /// OFF until the user turns it on. Deliberate: switching this on is what
     /// triggers the Input Monitoring prompt, and an unprompted permission dialog
-    /// on first launch is mostly denied — which would leave the feature
+    /// on first launch is mostly denied, which would leave the feature
     /// permanently broken with no obvious way back.
     #[serde(default)]
     pub enabled: bool,
@@ -123,7 +123,7 @@ fn last_error() -> Option<NativeError> {
     LAST_ERROR.lock().ok().and_then(|slot| slot.clone())
 }
 
-/// Start the listener at app launch when the user has it enabled. Never prompts —
+/// Start the listener at app launch when the user has it enabled. Never prompts,
 /// a launch-time permission dialog is exactly what we do not want.
 pub fn init<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
     let config = load_config();
@@ -162,7 +162,7 @@ fn start<R: tauri::Runtime>(app: tauri::AppHandle<R>, _config: Config) -> Result
             while let Ok(trigger) = rx.recv() {
                 // COALESCE a burst. One capture costs up to `COPY_WAIT_MS` of
                 // pasteboard polling plus an HTTP round trip, so an impatient
-                // double-double-tap would otherwise queue several captures — each
+                // double-double-tap would otherwise queue several captures, each
                 // replaying a synthetic ⌘C seconds later against whatever app is
                 // frontmost BY THEN, which is not the one the user was looking at.
                 // Draining first turns a burst into a single capture of the current
@@ -191,7 +191,7 @@ fn start<R: tauri::Runtime>(_app: tauri::AppHandle<R>, _config: Config) -> Resul
 fn handle_trigger<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
     let Some(text) = mac::read_selection() else {
         // Nothing selected is the common case (someone brushed the key twice). Not
-        // an error, and deliberately silent — a toast here would be noise.
+        // an error, and deliberately silent, a toast here would be noise.
         return;
     };
     let context = mac::capture_context();
@@ -315,7 +315,7 @@ fn listening() -> bool {
     false
 }
 
-/// Whether Core is serving `/api/quests` at all — i.e. whether the app is enabled.
+/// Whether Core is serving `/api/quests` at all, i.e. whether the app is enabled.
 /// A 404 here is the one failure the user can fix themselves, so it is worth a
 /// dedicated field rather than a generic error string.
 fn quests_reachable() -> bool {
@@ -353,7 +353,7 @@ pub fn quick_capture_set_enabled<R: tauri::Runtime>(
     if enabled {
         // Start FIRST, persist second. Writing `enabled: true` before the tap is
         // known to exist strands the user: on a machine without the Input Monitoring
-        // grant the start fails, but the saved config still says on — so the switch
+        // grant the start fails, but the saved config still says on, so the switch
         // comes back already checked and toggling it "on" is a no-op, with nothing
         // on screen explaining why. Persisting only on success keeps the switch an
         // honest report of whether the gesture is live.

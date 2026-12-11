@@ -92,7 +92,7 @@ fn run_cli_returns_false_without_the_data_path_token() {
 }
 
 /// Task #101. Every destructive profile flag on this CLI must be rejected
-/// unless it NAMES a known profile — because `suffix_for` silently maps an
+/// unless it NAMES a known profile, because `suffix_for` silently maps an
 /// unknown or empty name onto the release suffix.
 #[test]
 fn an_unknown_or_empty_profile_flag_is_rejected() {
@@ -118,13 +118,13 @@ fn an_unknown_or_empty_profile_flag_is_rejected() {
 ///
 /// `suffix_for` maps an unknown name to `-<name>` verbatim, so an unvalidated
 /// flag names a REAL, containment-legal directory that is simply the wrong
-/// one — and the containment guard cannot object, because `~/.ryu-canry` is a
+/// one, and the containment guard cannot object, because `~/.ryu-canry` is a
 /// perfectly legal single component under home. The failure mode is a
 /// destructive command that reports success having touched nothing (or, for
 /// `copy-profile`, having written a junk root).
 #[test]
 fn an_unvalidated_profile_name_aims_at_a_real_but_wrong_directory() {
-    // Not the release suffix — but not rejected by anything downstream either.
+    // Not the release suffix, but not rejected by anything downstream either.
     assert_eq!(crate::profile::suffix_for(""), "-");
     assert_eq!(crate::profile::suffix_for("canry"), "-canry");
     assert_ne!(

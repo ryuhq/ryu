@@ -146,7 +146,7 @@ export interface SpaceMatch {
 	 *
 	 * The last two are placeholders, not measurements. On top of that Core's bge
 	 * reranker re-orders the survivors **without rewriting `distance`**, so array
-	 * order — not this number — is the ranking. Sorting by `distance` un-does the
+	 * order (not this number) is the ranking. Sorting by `distance` un-does the
 	 * rerank; averaging or thresholding it mixes a metric with two constants.
 	 * Native JSON serialization emits null for a non-finite Rust distance.
 	 */

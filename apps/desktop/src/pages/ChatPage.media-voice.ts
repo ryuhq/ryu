@@ -51,14 +51,14 @@ export function useChatMediaAndVoice({
 	const tlRef = useRef(tl);
 	tlRef.current = tl;
 	// Multimodal: generate an image from the composer text and surface it inline as
-	// an assistant message. The result is client-only — Core's /api/images/generate
+	// an assistant message. The result is client-only, Core's /api/images/generate
 	// is one-shot and isn't written to the conversation store, so the image is not
 	// re-hydrated on reload (loadMessages rebuilds history as text-only parts).
 	// The generation itself, against an assistant message that ALREADY exists.
 	// Split out from the handler below so a failed generation can be re-run in
 	// place (see `handleRetryGeneration`) instead of echoing the prompt a second
 	// time. Core has no progress events for this path, so the status goes straight
-	// from `generating` to `complete`/`error` — no fabricated intermediate steps.
+	// from `generating` to `complete`/`error`, no fabricated intermediate steps.
 	const runImageGeneration = useCallback(
 		async (assistantId: string, prompt: string) => {
 			const settle = (parts: UIMessage["parts"]) => {
@@ -157,7 +157,7 @@ export function useChatMediaAndVoice({
 
 	// The video twin of `runImageGeneration`, on the matching
 	// `data-video-generation` part. The sdcpp vid_gen response shape is
-	// best-effort (see lib/api/video.ts) — an empty result keeps the frame and
+	// best-effort (see lib/api/video.ts), an empty result keeps the frame and
 	// says which model to load, rather than dropping a bare error card.
 	const runVideoGeneration = useCallback(
 		async (assistantId: string, prompt: string) => {
@@ -252,7 +252,7 @@ export function useChatMediaAndVoice({
 	// branches a persisted turn server-side, and these parts are client-only (Core
 	// never wrote them to the conversation store), so there is nothing to branch.
 	// The narrowest correct call is re-running the same generator against the same
-	// assistant message — no second user echo, no new bubble.
+	// assistant message, no second user echo, no new bubble.
 	const handleRetryGeneration = useCallback(
 		(messageId: string, kind: "image" | "video", prompt: string) => {
 			const run = kind === "video" ? runVideoGeneration : runImageGeneration;
@@ -287,7 +287,7 @@ export function useChatMediaAndVoice({
 	const handleSpeakRef = useRef(handleSpeak);
 	handleSpeakRef.current = handleSpeak;
 	const desktopTts = getDesktopTtsPrefs();
-	// ChatGPT-style continuous voice mode (its own separate entry point — the
+	// ChatGPT-style continuous voice mode (its own separate entry point, the
 	// composer mic above stays as push-to-talk voice INPUT). All realtime logic
 	// (VAD, endpointing, barge-in) lives in Core; this reflects it into the overlay.
 	const voiceMode = useVoiceMode(chatTarget, {

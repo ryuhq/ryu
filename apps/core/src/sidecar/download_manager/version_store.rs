@@ -21,7 +21,7 @@ pub struct VersionStore {
 /// Installs run concurrently (each `install_sidecar` request spawns a task), and
 /// every downloader does `VersionStore::load()` → mutate → `save()`. Without this
 /// lock two overlapping installs would each load the same snapshot and the last
-/// `save()` would clobber the other engine's freshly written entry — meaning
+/// `save()` would clobber the other engine's freshly written entry, meaning
 /// installing a second local engine could drop the first from `versions.json`.
 /// Serialize the whole cycle so multiple engines can be installed side by side.
 static VERSIONS_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
@@ -64,7 +64,7 @@ impl VersionStore {
     /// Atomically record one engine's version + checksum into `versions.json`.
     ///
     /// Reloads the latest on-disk store under [`VERSIONS_LOCK`], applies just this
-    /// one key, and saves — so a concurrent install of another engine is never
+    /// one key, and saves, so a concurrent install of another engine is never
     /// clobbered. Prefer this over `load()` → `record()` → `save()` in install paths.
     pub fn record_persisted(name: &str, version: &str, checksum: &str) -> Result<()> {
         let _guard = VERSIONS_LOCK

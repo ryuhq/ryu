@@ -5,7 +5,7 @@
 use super::*;
 
 impl ConversationStore {
-    /// List conversations, most-recently-updated first. **Unfiltered** — every row
+    /// List conversations, most-recently-updated first. **Unfiltered**, every row
     /// on the node. Kept for the in-process callers that legitimately need the full
     /// set (sync replay, the learning pass, the MCP `threads` tool). Any HTTP
     /// handler serving a remote caller must use [`Self::list_conversations_visible`].
@@ -85,7 +85,7 @@ impl ConversationStore {
     /// List conversations that have an active or recently-finished run (i.e.
     /// run_status is not NULL), ordered most-recently-updated first.  Used by
     /// the background-runs view (issue #128) and the sidebar runs section.
-    /// **Unfiltered** — see [`Self::list_runs_visible`] for the caller-scoped form.
+    /// **Unfiltered**: see [`Self::list_runs_visible`] for the caller-scoped form.
     pub async fn list_runs(&self) -> Result<Vec<ConversationSummary>> {
         self.list_summaries(
             "AND c.run_status IS NOT NULL",
@@ -94,7 +94,7 @@ impl ConversationStore {
         .await
     }
 
-    /// The tenancy-filtered twin of [`Self::list_runs`] — used by `GET /api/runs`
+    /// The tenancy-filtered twin of [`Self::list_runs`], used by `GET /api/runs`
     /// and the `/api/runs/stream` opening snapshot, which otherwise fan out every
     /// run on the node to every holder of the node token.
     pub async fn list_runs_visible(
@@ -283,7 +283,7 @@ impl ConversationStore {
     /// [`Self::list_summaries`] plus the newest message of each row. Separate
     /// entry point rather than a default argument because the preview costs two
     /// correlated subqueries and one decrypt per row, and only the messaging-style
-    /// sidebar wants it — `list_runs`, sync replay and the learning pass must not
+    /// sidebar wants it, `list_runs`, sync replay and the learning pass must not
     /// start paying for it.
     pub(super) async fn list_summaries_inner(
         &self,
@@ -337,7 +337,7 @@ impl ConversationStore {
                 let participants_json: Option<String> = row.get(10)?;
                 let participants = parse_participants_json(participants_json.as_deref());
                 let icon_raw: Option<String> = row.get(13)?;
-                // Still sealed here — decrypted below, once the db lock is out of
+                // Still sealed here: decrypted below, once the db lock is out of
                 // the way, exactly like `title`.
                 let linked_at = 15 + HIERARCHY_COLUMN_COUNT;
                 let linked_pull_requests =

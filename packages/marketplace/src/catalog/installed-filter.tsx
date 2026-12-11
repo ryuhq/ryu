@@ -16,7 +16,7 @@
 // added later opts in with one hook call and no shell change.
 //
 // Sections that ALREADY own an installed-only filter (Models and Skills each ship
-// one inside their filter panel) OR the two together rather than replacing it —
+// one inside their filter panel) OR the two together rather than replacing it,
 // the shell switch is a floor, not an override, so flipping it on cannot silently
 // clear a filter the user set in the panel.
 
@@ -56,13 +56,13 @@ export function useInstalledOnly(): boolean {
 
 /**
  * Push the shell switch into a section that already owns an `installedOnly`
- * filter of its own (Models, Skills) — where the flag narrows the FETCH, not the
+ * filter of its own (Models, Skills), where the flag narrows the FETCH, not the
  * rendered page, so filtering the returned array here would only hide rows the
  * server already paged past.
  *
  * Only EDGES are pushed. A plain `useEffect(() => set(shell), [shell])` would
- * re-assert the shell's value every time `set` changed identity — both hooks
- * rebuild their setters on each refetch — and a user unticking the section's own
+ * re-assert the shell's value every time `set` changed identity, both hooks
+ * rebuild their setters on each refetch, and a user unticking the section's own
  * checkbox would find it ticked again a moment later. The ref starts `false`
  * because that is both hooks' initial state, so a section mounted while the shell
  * switch is already on still gets the first push.

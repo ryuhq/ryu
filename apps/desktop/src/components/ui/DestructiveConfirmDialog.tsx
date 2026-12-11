@@ -90,9 +90,7 @@ export function DestructiveConfirmDialog({
 					</p>
 				) : null}
 				{impact ? (
-					<div className="rounded-lg border bg-muted/40 p-3 text-sm">
-						{impact}
-					</div>
+					<div className="rounded-lg bg-muted/50 p-3 text-sm">{impact}</div>
 				) : null}
 				<SlideCommit
 					disabled={busy}

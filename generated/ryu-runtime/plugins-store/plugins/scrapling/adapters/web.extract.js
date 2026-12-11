@@ -6,7 +6,7 @@
 // This file is a FRAGMENT, not an ES module: Core splices it into an async IIFE
 // (crates/core/tool-exec `build_capability_adapter_program`) and it `return`s the
 // canonical result. That is why a top-level `return` is correct here, and why
-// plugins-store/*/*/adapters is excluded from Biome — a module parser rejects it.
+// plugins-store/*/*/adapters is excluded from Biome, a module parser rejects it.
 
 const res = await callTool({
 	url: input.url,
@@ -19,8 +19,8 @@ const res = await callTool({
 // An MCP `tools/call` answer is the TRANSPORT envelope, not the tool's value:
 // `{content: [{type, text}], structuredContent, isError}`. Only
 // `structuredContent` carries the typed ResponseModel. Shaping a missing one into
-// an empty page would report a broken install as "this URL has no content" — an
-// invisible, plausible-looking lie — so pass it through under `raw` instead. This
+// an empty page would report a broken install as "this URL has no content", an
+// invisible, plausible-looking lie, so pass it through under `raw` instead. This
 // path is genuinely reachable: `scrapling mcp` fails on import against `mcp` 2.x
 // (see README), and a server that never starts answers nothing typed at all.
 const page = res && res.structuredContent;
@@ -29,7 +29,7 @@ if (!page || res.isError) {
 }
 // `content` is an ARRAY of extracted chunks, and Scrapling emits empty strings for
 // regions it found nothing in. The canonical `content` field is a STRING, and the
-// declarative response mapper copies a located value verbatim — it has no join. So
+// declarative response mapper copies a located value verbatim, it has no join. So
 // the flattening lives here, in the ONE provider whose shape this is, rather than
 // in shared kernel code every provider flows through.
 const chunks = Array.isArray(page.content) ? page.content : [page.content];

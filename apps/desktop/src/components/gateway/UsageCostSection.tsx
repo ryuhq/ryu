@@ -2,14 +2,14 @@
 //
 // The Gateway "Usage & Cost" surface. Three cards (the read-only additional
 // account keys moved to the API keys pane, `UsageCostSection-account-keys.tsx`):
-//  1. Per-provider quota / rate-limit countdowns — read live from the gateway
+//  1. Per-provider quota / rate-limit countdowns, read live from the gateway
 //     `/metrics` `provider_quota` block (proxied through Core's gateway-status
 //     endpoint, so no extra fetch loop: the parent's 5s status poll feeds this
 //     card and a local 1s ticker smooths the countdown between polls).
-//  2. Per-model spend — the control-plane usage rollup (`fetchProfileStats`:
+//  2. Per-model spend: the control-plane usage rollup (`fetchProfileStats`:
 //     lifetime cost in micro-USD + per-model request counts). Reuses the same
 //     query key as the Stats tab so the cache is shared.
-//  3. Provider cost-tier editor — reads the current `routing.provider_tiers`
+//  3. Provider cost-tier editor: reads the current `routing.provider_tiers`
 //     from the config GET and writes it back with a full read-modify-write of
 //     the whole `routing` object (0 = subscription, 1 = cheap, 2 = free),
 //     because PUT /v1/config replaces the entire routing object.

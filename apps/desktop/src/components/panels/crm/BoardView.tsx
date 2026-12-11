@@ -10,14 +10,14 @@ import { isNativeNumber } from "@ryu/ui/lib/native-primitive-observation.ts";
 // The kanban board: records grouped into columns by a select/status field.
 //
 // The column set comes from the FIELD's declared options, not from the values that
-// happen to be present — an empty stage is a real and important thing to see, and a
+// happen to be present, an empty stage is a real and important thing to see, and a
 // board built from `DISTINCT(value)` silently hides the stage nobody has reached.
 // Records with no value land in a leading "Unassigned" column rather than being
 // dropped, for the same reason.
 //
 // Dragging a card writes the group-by field back optimistically and rolls back on
 // failure. That write is the same `updateRecord` merge a grid cell edit uses, so it
-// raises the same `deal.stage_changed` hook event — a board drag and a PATCH are
+// raises the same `deal.stage_changed` hook event, a board drag and a PATCH are
 // indistinguishable to an automation, which is what makes automations trustworthy.
 
 import { Alert01Icon } from "@hugeicons/core-free-icons";
@@ -47,7 +47,7 @@ import { CrmUserText } from "./crm-label.tsx";
 const BOARD_LIMIT = 300;
 
 /** The synthetic column for records whose group-by field is empty. Not a real
- *  option id, and never written back — dropping a card here CLEARS the field. */
+ *  option id, and never written back, dropping a card here CLEARS the field. */
 const UNASSIGNED = "__unassigned__";
 
 export function BoardView({

@@ -61,11 +61,11 @@ pub enum ReactionOp {
 
 /// The reaction steps that close a turn on the provider message that started it.
 ///
-/// Mirrors how people (and other chat assistants) react: the working 👀 is taken
+/// Mirrors how people (and other chat assistants) react: the working reaction is taken
 /// back once the answer is there, the agent's own `agents.react` choice is what
 /// stays, and only a failure is marked. A successful turn the agent chose not to
-/// react to ends with no reaction at all — the reply is the acknowledgement, and
-/// a ✅ on every message would drown out the reactions that carry meaning.
+/// react to ends with no reaction at all: the reply is the acknowledgement, and
+/// a check mark on every message would drown out the reactions that carry meaning.
 ///
 /// The agent's reactions are mirrored regardless of `lifecycle_reactions`: they
 /// are part of the agent's answer, not the transport's progress signal.
@@ -370,12 +370,12 @@ impl ChannelRuntime {
     /// bytes; the adapter does the download because only it knows the platform's
     /// auth and resolve step.
     ///
-    /// Is this sender ALREADY admitted — without minting anything?
+    /// Is this sender ALREADY admitted, without minting anything?
     ///
     /// The read-only twin of the gate in [`handle_turn`]. It exists because the
     /// authoritative gate necessarily runs *inside* `handle_turn`, while the
-    /// expensive part of an inbound turn — downloading a voice note and paying for
-    /// a transcription — happens in the adapter *before* it. Without this check an
+    /// expensive part of an inbound turn (downloading a voice note and paying for
+    /// a transcription) happens in the adapter *before* it. Without this check an
     /// unpaired stranger on an unauthenticated ingress could spend the operator's
     /// STT budget simply by sending audio, which is exactly what the gate is for.
     ///
@@ -384,7 +384,7 @@ impl ChannelRuntime {
     /// every inbound would let forged senders drive disk writes. An unknown sender
     /// answers `false` here and is challenged once, later, by the real gate.
     ///
-    /// Policy is not duplicated — this reads the same [`AccessPolicy`] and the same
+    /// Policy is not duplicated: this reads the same [`AccessPolicy`] and the same
     /// [`PairingStore`] the gate does; it just declines to create state.
     pub async fn already_admitted(&self, platform: &str, message: &InboundMessage) -> bool {
         if message.is_group {
@@ -410,7 +410,7 @@ impl ChannelRuntime {
     }
 
     /// A transcription failure degrades to a placeholder rather than dropping the
-    /// turn — the user gets an answer that acknowledges the voice note instead of
+    /// turn, so the user gets an answer that acknowledges the voice note instead of
     /// silence. Annotation of NON-speech media is not done here; [`handle_turn`]
     /// applies it once, for every adapter.
     pub async fn ingest_media(

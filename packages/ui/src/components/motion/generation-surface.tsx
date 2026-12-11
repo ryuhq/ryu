@@ -414,7 +414,7 @@ export function GenerationSurface({
 					</AnimatePresence>
 
 					{badge ? (
-						<span className="type-compact absolute top-2 right-2 z-10 rounded-full bg-background/75 px-2 py-0.5 font-mono text-muted-foreground tabular-nums">
+						<span className="type-caption absolute top-2 right-2 z-10 rounded-full bg-background/75 px-2 py-0.5 font-mono text-muted-foreground tabular-nums">
 							{badge}
 						</span>
 					) : null}

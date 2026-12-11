@@ -1,12 +1,12 @@
 // Renders a Space DOCUMENT owned by a Ryu App (kind `app:<pluginId>`) by mounting
 // that app's Companion UI and handing it the document via the mount context. This is
 // what lets a feature (e.g. the whiteboard) be a Ryu App while staying a first-class
-// Space document — persisted, search-embedded, backlinked, versioned — instead of a
+// Space document (persisted, search-embedded, backlinked, versioned) instead of a
 // hardcoded editor. The app loads/saves the doc from inside its sandbox via
 // `window.ryu.spaces.getDoc/updateDoc` using the `{ spaceId, docId }` mount context.
 //
 // Route: `/spaces/:spaceId/app/:pluginId/:documentId` (the owning plugin id is in the
-// path, so this page needs no document fetch to resolve the app — it just finds the
+// path, so this page needs no document fetch to resolve the app, it just finds the
 // enabled companion and mounts it).
 
 import { Package01Icon } from "@hugeicons/core-free-icons";

@@ -2,9 +2,9 @@
 //
 // The compact rail is what the left navigation collapses to at narrow widths: a
 // single column of agent avatars, the way a messaging app keeps its contacts
-// one tap away when there is no room for a full list. These are its pure rules —
+// one tap away when there is no room for a full list. These are its pure rules,
 // when it shows, how the roster is grouped, and which agent the active tab is
-// talking to — kept out of the component so they can be tested on their own.
+// talking to, kept out of the component so they can be tested on their own.
 
 /** localStorage key for the user's "use the compact rail" preference. */
 export const COMPACT_RAIL_PREFERENCE_KEY = "ryu:compact-rail";

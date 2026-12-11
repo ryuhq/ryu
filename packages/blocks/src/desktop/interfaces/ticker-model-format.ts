@@ -40,7 +40,7 @@ export function formatChange(value: number): string {
 	return "0";
 }
 
-/** "+100.0%", "−50.0%", "0.0%"; null (no previous close) reads "—". */
+/** "+100.0%", "−50.0%", "0.0%"; null (no previous close) reads ", ". */
 export function formatPercent(value: number | null): string {
 	if (value === null) {
 		return "—";

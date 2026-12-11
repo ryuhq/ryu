@@ -100,8 +100,9 @@ describe("shared shell window chrome", () => {
 		expect(resolvePhysical(native.navClusterPosition, "ltr")).toEqual({
 			"inset-left": "6",
 		});
+		// Three 46px Windows 11 caption buttons (138px) plus a 6px gap.
 		expect(resolvePhysical(native.pageActionsMargin, "ltr")).toEqual({
-			"m-right": "48",
+			"m-right": "36",
 		});
 		const browser = windowChromeLayout({
 			isMac: false,
@@ -163,7 +164,7 @@ describe("native window controls stay physical under a right-to-left language", 
 			"m-left": "40",
 		});
 		// The inline-start reserve, now on the right, holds the caption buttons.
-		expect(layout.navClusterReserve).toContain("rtl:w-48");
+		expect(layout.navClusterReserve).toContain("rtl:w-36");
 	});
 
 	test("top bars clear each platform's controls on the same physical side in both directions", () => {
@@ -171,7 +172,7 @@ describe("native window controls stay physical under a right-to-left language", 
 		const windows = topBarInsets({ isMac: false, nativeWindowChrome: true });
 		for (const dir of ["ltr", "rtl"] as const) {
 			expect(resolvePhysical(mac, dir)).toEqual({ "p-left": "24" });
-			expect(resolvePhysical(windows, dir)).toEqual({ "p-right": "48" });
+			expect(resolvePhysical(windows, dir)).toEqual({ "p-right": "40" });
 		}
 		expect(topBarInsets({ isMac: true, nativeWindowChrome: false })).toBe("");
 	});

@@ -134,7 +134,7 @@ fn standalone_local_overlays_apply_without_bundle() {
             ..Default::default()
         },
     );
-    // No control-plane bundle (standalone path) — overlay comes from the store.
+    // No control-plane bundle (standalone path), overlay comes from the store.
     let cfg = r.resolve(None, Some("a1"), None);
     assert_eq!(cfg.policy, FirewallPolicy::Block);
 }
@@ -328,7 +328,7 @@ fn a_narrower_scope_may_close_a_locked_open_inspector() {
 fn org_overlay_wrap_untrusted_field_and_lock_are_dropped() {
     // FIX 2: the node-only `wrap_untrusted_tool_results` flag cannot be set or
     // locked by an org/agent overlay. The node base has it `true`; an org
-    // overlay flipping it off AND locking it must have BOTH stripped — the
+    // overlay flipping it off AND locking it must have BOTH stripped, the
     // resolved value stays at the node base and the lock never appears (so it
     // also never poisons the scanner-cache key).
     let r = FirewallResolver::new(base());

@@ -19,7 +19,7 @@ import {
 
 /** Interface level, tabs, transcript, motion, seasonal and workspace preferences. */
 export function registerAppearanceDisplaySettings(): void {
-	// Restores the level ONLY — deliberately not the transcript prefs the level
+	// Restores the level ONLY, deliberately not the transcript prefs the level
 	// implies, even though picking a level in the account menu does write those.
 	// `resetCategory` runs every registered reset, and `appearance.hide-tool-detail`
 	// (below) writes that same key from `APPEARANCE_DEFAULTS`; a level reset that

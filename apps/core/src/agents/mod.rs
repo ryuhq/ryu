@@ -44,6 +44,12 @@ pub fn runs_on_ryu_engine(agent_id: &str) -> bool {
     jay_jr::runs_on_ryu_engine(agent_id) || patrol::is_patrol(agent_id)
 }
 
+/// Whether `agent_id` takes Ryu's engine route: the flagship `ryu` itself or a
+/// bot on its engine ([`runs_on_ryu_engine`]).
+pub fn takes_ryu_engine_route(agent_id: &str) -> bool {
+    agent_id == "ryu" || runs_on_ryu_engine(agent_id)
+}
+
 /// Whether a custom agent saved on the "Ryu" engine (`acp:pi`) with limited
 /// model provider access runs on Ryu's managed, Gateway-routed Pi under its own
 /// id, with the credential-free limited Pi config. An unrestricted custom

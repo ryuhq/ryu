@@ -5,7 +5,7 @@
 //     and every one of them must still reach the "+" menu);
 //   - each newer type reaches the seam it is documented to render in, honouring
 //     `placement` and `order`;
-//   - an unknown/malformed control is SKIPPED silently — a composer that throws
+//   - an unknown/malformed control is SKIPPED silently, a composer that throws
 //     because an app shipped a control this build predates is the failure mode
 //     the open `type` string exists to prevent.
 
@@ -226,7 +226,7 @@ describe("select values", () => {
 });
 
 // The composer trigger summarises the sections it opens, but NOT the contributed
-// ones — an app's mode picker stays in the popover instead of
+// ones, an app's mode picker stays in the popover instead of
 // spending a permanent segment on a bar that is already narrow at compact density.
 // The section key is the whole discriminator, so it is asserted from both ends:
 // the builder and the predicate must agree, or the filter silently stops matching

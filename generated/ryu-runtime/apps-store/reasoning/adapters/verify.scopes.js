@@ -6,7 +6,7 @@
 // This file is a FRAGMENT, not an ES module: Core splices it into an async IIFE
 // (crates/core/tool-exec `build_capability_adapter_program`) and it `return`s the
 // canonical result. That is why a top-level `return` is correct here, and why
-// apps-store/*/adapters is excluded from Biome — a module parser rejects it.
+// apps-store/*/adapters is excluded from Biome, a module parser rejects it.
 
 // A verification scope is a saved reasoning policy. Only the identifying fields are
 // returned: the rules themselves are the policy author's, readable in the app.

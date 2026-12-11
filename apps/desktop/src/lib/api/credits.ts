@@ -109,7 +109,7 @@ function authToken(): string | null {
 	try {
 		return getActiveToken();
 	} catch {
-		// No storage — treated as signed out.
+		// No storage: treated as signed out.
 		return null;
 	}
 }
@@ -190,7 +190,7 @@ function classifyStatus(status: number): CreditsFailureStatus {
 	return { kind: "unknown", message: `Request failed: ${status}` };
 }
 
-/** True when this failure will keep failing until the ACCOUNT changes — a retry
+/** True when this failure will keep failing until the ACCOUNT changes, a retry
  *  loop must not treat it as a transient blip. `no_org`, `auth` and
  *  `access_policy` are all fixed by user action elsewhere (create/select an
  *  org, sign in, satisfy the org's policy), never by reconnecting. */
@@ -235,7 +235,7 @@ export async function fetchWallet(): Promise<WalletResponse> {
  * One page of the org's usage statement.
  *
  * Keyset-paged on `createdAt`: pass the previous response's `nextCursor` as
- * `before`. Never a page NUMBER — the ledger grows at the head, so an offset page
+ * `before`. Never a page NUMBER, the ledger grows at the head, so an offset page
  * would repeat a row at every boundary as new spend lands mid-read.
  */
 export async function fetchUsage(
@@ -261,7 +261,7 @@ export async function fetchUsage(
 
 /**
  * A live wallet-balance snapshot pushed by `GET /api/credits/wallet/stream`
- * (SSE `event: "wallet"`). This is the server's minimal, org-safe balance view —
+ * (SSE `event: "wallet"`). This is the server's minimal, org-safe balance view,
  * a SUBSET of {@link CreditWallet} (no `ownerType`), so consumers merge these
  * fields into the last full wallet rather than replacing it wholesale.
  */
@@ -340,7 +340,7 @@ export async function* openCreditAlertStream(
 }
 
 export interface TopupInput {
-	/** A custom FACE amount in cents — credited to the wallet (clamped 500–100000). */
+	/** A custom FACE amount in cents, credited to the wallet (clamped 500–100000). */
 	amountCents?: number;
 	/** A named pack (100 | 250 | 1000), or omit and pass `amountCents`. */
 	pack?: CreditPack;
@@ -411,7 +411,7 @@ export async function createTopup(input: TopupInput): Promise<TopupResult> {
 // monthly cap bounds total auto-recharge spend per calendar month (0 = no cap).
 // Enabling is ADMIN-ONLY and requires a saved payment method: enabling with no
 // Polar customer returns 409 ("make a manual top-up first"), and with the
-// product unconfigured returns 503 — both surfaced as tailored messages.
+// product unconfigured returns 503, both surfaced as tailored messages.
 
 /** Coerce the server's `{ settings }` envelope into a typed view (or null). */
 /** Fetch the active org's auto-recharge settings, or null when unset. */

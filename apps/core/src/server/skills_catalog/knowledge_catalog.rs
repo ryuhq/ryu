@@ -46,7 +46,7 @@ pub(in crate::server) async fn load_okf_bundle(
     }
 }
 
-/// `GET /api/knowledge/catalog?query=&limit=&cursor=` — browse the active
+/// `GET /api/knowledge/catalog?query=&limit=&cursor=`: browse the active
 /// Knowledge source's concepts. Mirrors the model/skill/mcp list handlers.
 #[utoipa::path(
     get,
@@ -89,7 +89,7 @@ pub(in crate::server) async fn knowledge_catalog_list(
     }
 }
 
-/// `GET /api/knowledge/catalog/detail?id=<concept-path>` — one concept's parsed
+/// `GET /api/knowledge/catalog/detail?id=<concept-path>`: one concept's parsed
 /// frontmatter + body, so a client can preview it before installing the bundle.
 #[utoipa::path(
     get,
@@ -136,7 +136,7 @@ pub(in crate::server) struct KnowledgeCatalogInstallBody {
     pub(in crate::server) chunking: Option<retrieval::ChunkingStrategy>,
 }
 
-/// `POST /api/knowledge/catalog/install { id, chunking? }` — the privileged install path:
+/// `POST /api/knowledge/catalog/install { id, chunking? }`, the privileged install path:
 /// resolve the active source's descriptor (`{ source_url, ref?, bundle_id }`),
 /// clone/parse the OKF bundle via the `okf` module, and index it into the
 /// retrieval layer via [`RetrievalStore::ingest_okf_bundle`]. Returns the ingest

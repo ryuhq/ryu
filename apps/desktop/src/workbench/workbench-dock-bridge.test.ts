@@ -6,6 +6,7 @@ import {
 } from "@ryu/workbench/model";
 import type { WorkbenchAction } from "@ryu/workbench/reducer";
 import type { WorkspaceSessionState } from "@/src/lib/workspace-session.ts";
+import { registerConversationPanelSource } from "./conversation-panel-registry.ts";
 import {
 	baseToolLabel,
 	hasDockSessionTabs,
@@ -18,6 +19,7 @@ import type {
 import {
 	emptyRegionPanel,
 	isDockRegionShown,
+	regionHasLiveTabs,
 	toggleDockRegion,
 } from "./workbench-dock-bridge.tsx";
 
@@ -67,6 +69,34 @@ function withTab(state: WorkbenchState, region: "bottom" | "right") {
 				: group
 		),
 		items: [...state.items, item],
+	};
+}
+
+/** A chat's Context tab in the Right region, with the region left open. */
+function withChatTab(state: WorkbenchState, conversationId: string) {
+	const item: WorkbenchItem = {
+		closable: true,
+		duplicable: false,
+		id: `context-${conversationId}`,
+		pinned: false,
+		preferredRegion: "right",
+		scope: { kind: "conversation", conversationId },
+		source: { kind: "shell", panel: "context" },
+		title: "Context",
+	};
+	return {
+		...state,
+		groups: state.groups.map((group) =>
+			group.region === "right"
+				? {
+						...group,
+						activeItemId: item.id,
+						itemIds: [...group.itemIds, item.id],
+					}
+				: group
+		),
+		items: [...state.items, item],
+		openRegions: { ...state.openRegions, right: true },
 	};
 }
 
@@ -157,6 +187,44 @@ describe("toggleDockRegion", () => {
 		};
 		expect(emptyRegionPanel([FILES, app], "bottom", null)).toEqual(app);
 		expect(emptyRegionPanel([FILES], "right", null)).toBeUndefined();
+	});
+});
+
+describe("a region that holds only a closed chat's panels", () => {
+	test("is not shown, and comes back when the chat opens", () => {
+		const state = withChatTab(workbench(), "conv-closed");
+		expect(regionHasLiveTabs(state, "right")).toBe(false);
+		expect(isDockRegionShown(state, "right")).toBe(false);
+
+		const close = registerConversationPanelSource("conv-closed", {
+			contextView: null,
+			cowork: undefined,
+		});
+		try {
+			expect(isDockRegionShown(state, "right")).toBe(true);
+		} finally {
+			close();
+		}
+		expect(isDockRegionShown(state, "right")).toBe(false);
+	});
+
+	test("stays shown while another tab there has something to show", () => {
+		const state = withChatTab(withTab(workbench(), "right"), "conv-closed");
+		expect(isDockRegionShown(state, "right")).toBe(true);
+	});
+
+	test("the toggle opens a usable panel instead of the closed chat's", () => {
+		const { actions, opened, run } = harness(
+			withChatTab(workbench(), "conv-closed")
+		);
+		run("right");
+		expect(actions).toEqual([]);
+		expect(opened).toEqual([
+			{
+				option: FILES,
+				options: { groupId: "right-main", preserveFocus: true },
+			},
+		]);
 	});
 });
 

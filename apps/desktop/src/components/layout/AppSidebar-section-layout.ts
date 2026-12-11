@@ -229,7 +229,7 @@ export function useSidebarSectionLayout({
 	};
 
 	// Collapse/expand every section at once (the sidebar root context menu). Uses
-	// the full effective order, so hidden sections fold too — harmless, and keeps
+	// the full effective order, so hidden sections fold too, harmless, and keeps
 	// the stored set consistent when a section is later un-hidden.
 	const handleCollapseAll = () => {
 		setCollapsedSections(() => {

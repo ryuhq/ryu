@@ -152,7 +152,7 @@ export async function previewAppLifecycle(
 	return pluginPreviewResponse.parse(await resp.json());
 }
 
-/** `GET /api/plugins` — list all app manifests merged with their lifecycle state. */
+/** `GET /api/plugins`: list all app manifests merged with their lifecycle state. */
 export async function fetchApps(target: ApiTarget): Promise<AppInfo[]> {
 	const resp = await fetchForTarget(target)(apiUrl(target, "/api/plugins"), {
 		method: "GET",
@@ -169,7 +169,7 @@ export async function fetchApps(target: ApiTarget): Promise<AppInfo[]> {
  *  tagged server-side with its owning `plugin` id. */
 export interface HookEventInfo {
 	description?: string | null;
-	/** Fully-qualified event id: `<owning plugin id>#<event name>` — the exact string
+	/** Fully-qualified event id: `<owning plugin id>#<event name>`, the exact string
 	 *  a workflow's `event` trigger or a plugin hook's `on` must name. */
 	id: string;
 	payload_example?: AppResponseValue;
@@ -177,7 +177,7 @@ export interface HookEventInfo {
 	title: string;
 }
 
-/** `GET /api/plugins/contributions` → `hook_events` — every app event an ENABLED
+/** `GET /api/plugins/contributions` → `hook_events`, every app event an ENABLED
  *  app emits. The catalog behind the `event` workflow trigger's picker, so a user
  *  chooses a real event instead of typing a fully-qualified id from memory. */
 export async function fetchHookEvents(
@@ -197,7 +197,7 @@ export async function fetchHookEvents(
 	return json.hook_events ?? [];
 }
 
-/** `POST /api/plugins/:id/install` — record the app as installed (disabled). */
+/** `POST /api/plugins/:id/install`: record the app as installed (disabled). */
 export async function installApp(
 	target: ApiTarget,
 	id: string
@@ -215,11 +215,11 @@ export async function installApp(
 	return toAppRecord(json.app);
 }
 
-/** `POST /api/plugins/:id/enable` — validate grants via Gateway then enable app.
+/** `POST /api/plugins/:id/enable`: validate grants via Gateway then enable app.
  *  Any plugin listed in the manifest's `requires.apps` is auto-enabled first (in
  *  dependency order). Fails closed when the Gateway is unreachable (never silently
  *  falls back) and with a 409 {@link DependencyError} when the graph is
- *  unsatisfiable — nothing is enabled in that case. */
+ *  unsatisfiable, nothing is enabled in that case. */
 export async function enableApp(
 	target: ApiTarget,
 	id: string
@@ -237,7 +237,7 @@ export async function enableApp(
 	return toAppRecord(json.app);
 }
 
-/** `POST /api/plugins/:id/disable` — disable app and clear approved grants.
+/** `POST /api/plugins/:id/disable`: disable app and clear approved grants.
  *
  *  REFUSED with 409 + a `blocked_by_dependents` {@link DependencyError} when other
  *  ENABLED plugins depend on this one; the error names them so the caller can say
@@ -271,7 +271,7 @@ export interface AppUninstallResult {
 	disabled: string[];
 	/** Present only when a gateway-enforced policy plugin was toggled against a
 	 *  remote/unmanaged gateway: `true` means the change did NOT reach the running
-	 *  gateway (a manual restart is required — see {@link notice}). */
+	 *  gateway (a manual restart is required, see {@link notice}). */
 	externallyManaged?: boolean;
 	/** The restart-the-gateway notice, present only alongside
 	 *  `externallyManaged: true`. Show it rather than implying full success. */
@@ -282,14 +282,14 @@ export interface AppUninstallResult {
 	success: boolean;
 }
 
-/** `POST /api/plugins/:id/uninstall` — disable the plugin (and, with
+/** `POST /api/plugins/:id/uninstall`: disable the plugin (and, with
  *  `{ cascade: true }`, its enabled dependents), tear down its runtime
  *  contributions, then remove its lifecycle record.
  *
  *  REFUSED with 409 when other ENABLED plugins depend on this one (a
- *  `blocked_by_dependents` {@link DependencyError}, `dependencyError` set — retry
+ *  `blocked_by_dependents` {@link DependencyError}, `dependencyError` set, retry
  *  with `{ cascade: true }`) or when the target is a compiled-in built-in /
- *  default-on plugin (`builtIn: true` on the thrown {@link AppLifecycleError} —
+ *  default-on plugin (`builtIn: true` on the thrown {@link AppLifecycleError},
  *  only disable is possible). Both are thrown as a typed, discriminable error. */
 export async function uninstallApp(
 	target: ApiTarget,
@@ -321,7 +321,7 @@ export async function uninstallApp(
 	return result;
 }
 
-/** `POST /api/plugins/:id/update` — update the installed plugin to the manifest
+/** `POST /api/plugins/:id/update`: update the installed plugin to the manifest
  *  version and return the refreshed lifecycle record.
  *
  *  A DOWNGRADE (the manifest version is older than what is installed) is refused

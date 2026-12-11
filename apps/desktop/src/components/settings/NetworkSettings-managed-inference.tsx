@@ -29,7 +29,7 @@ import {
 /**
  * Pref keys Core resolves the managed-inference fleet from. Mirrors
  * `MANAGED_FLEET_URL_PREF_KEY` / `MANAGED_FLEET_TOKEN_PREF_KEY` in
- * `apps/core/src/sidecar/gateway.rs` — they must stay in lockstep.
+ * `apps/core/src/sidecar/gateway.rs`, they must stay in lockstep.
  */
 const MANAGED_GATEWAY_URL_PREF = "managed-gateway-url";
 const MANAGED_GATEWAY_TOKEN_PREF = "managed-gateway-token";
@@ -38,7 +38,7 @@ const MANAGED_GATEWAY_TOKEN_PREF = "managed-gateway-token";
  * Managed inference on a node the user hosts themselves.
  *
  * The "Ryu (managed)" provider is billed against the org's plan credits, so it
- * must reach the HOSTED gateway fleet — the fleet is what holds the pooled
+ * must reach the HOSTED gateway fleet, the fleet is what holds the pooled
  * provider keys and enforces the org's budget. A local gateway holds neither.
  *
  * Without these two values the managed provider silently fell back to this
@@ -46,7 +46,7 @@ const MANAGED_GATEWAY_TOKEN_PREF = "managed-gateway-token";
  * they were paying for. Both are required: a URL with no token is refused
  * rather than sent, because the fleet would 401 it anyway.
  *
- * BYOK providers are unaffected — they keep using the local gateway, so one node
+ * BYOK providers are unaffected, they keep using the local gateway, so one node
  * runs both planes.
  */
 export function ManagedInferenceSettings() {
@@ -69,8 +69,8 @@ function ManagedInferenceSettingsForNode({ target }: { target: ApiTarget }) {
 	// further ship. Default OFF (`failMode: "closed"` in the catalog).
 	//
 	// BE PRECISE ABOUT WHAT THIS PROTECTS: it is a DISCOVERY gate, not a money
-	// control. Hiding the card does not stop spend — the prefs persist and Core
-	// keeps resolving the fleet from them — and showing it does not enable spend:
+	// control. Hiding the card does not stop spend, the prefs persist and Core
+	// keeps resolving the fleet from them, and showing it does not enable spend:
 	// minting an `rgw_` key is 402-gated by `managedInferenceAvailableForOrg`, and
 	// `/gateway/resolve` recomputes `managedInference` every window. Both real
 	// gates are server-side and stay there.
@@ -110,7 +110,7 @@ function ManagedInferenceSettingsForNode({ target }: { target: ApiTarget }) {
 		};
 	}, [target, readAttempt]);
 
-	// Written as bare strings — Core reads both with `prefs.get(key)` and
+	// Written as bare strings, Core reads both with `prefs.get(key)` and
 	// re-resolves the pair on either write, so this takes effect without a
 	// restart. Saved together because half a pair is not a usable state.
 	const handleSave = async () => {
@@ -169,7 +169,7 @@ function ManagedInferenceSettingsForNode({ target }: { target: ApiTarget }) {
 	// to escape.
 	//
 	// Gated on `loaded` so the decision is never made against the empty-string
-	// defaults `url`/`token` start at — before the prefs round-trip lands they
+	// defaults `url`/`token` start at, before the prefs round-trip lands they
 	// say nothing, and reading them as "unconfigured" would hide the card from
 	// exactly the operator this clause exists for.
 	const configured = loaded && Boolean(url || token);
@@ -225,7 +225,7 @@ function ManagedInferenceSettingsForNode({ target }: { target: ApiTarget }) {
 						</Button>
 					}
 					// Names BOTH halves and their single source. The old copy mentioned only
-					// the token, and the URL field carried a fake example.com placeholder — so
+					// the token, and the URL field carried a fake example.com placeholder, so
 					// nothing anywhere told a self-hosted operator what to put in it. The
 					// Gateway keys page now shows the fleet URL beside the key for exactly
 					// this copy-paste.

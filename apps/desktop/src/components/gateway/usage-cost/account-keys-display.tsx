@@ -11,11 +11,11 @@ import type { ApiTarget } from "@/src/lib/api/client.ts";
 import { fetchGatewayConfig } from "@/src/lib/api/gateway.ts";
 import { ROTATION_PROVIDERS } from "../UsageCostSection-format.ts";
 
-// ── 4. Additional account keys (rotation) — read-only ────────────────────────
+// ── 4. Additional account keys (rotation), read-only ────────────────────────
 //
 // Provider credentials are environment-variable-only by design: the config GET
 // redacts the keys and reports only an `api_key_count`, and `PUT /v1/config` has
-// no `providers` arm. So this is a read-only status display, not an editor —
+// no `providers` arm. So this is a read-only status display, not an editor,
 // rotation accounts are added via the `*_API_KEYS` env vars.
 
 export function AccountKeysDisplay({

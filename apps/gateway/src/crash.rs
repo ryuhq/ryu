@@ -1,4 +1,4 @@
-//! Crash reporting tier (#544, P3) — Sentry for Rust PANICS in the gateway.
+//! Crash reporting tier (#544, P3), Sentry for Rust PANICS in the gateway.
 //!
 //! Mirrors Core's `crash.rs`. The gateway has no `PreferencesStore`, so it reads
 //! its consent from env: `RYU_CRASH_REPORTS_ENABLED` (default ON, opt-out) plus a
@@ -8,7 +8,7 @@
 //! consent toggle. With the flag off or no DSN this is a true no-op (never crashes
 //! boot).
 //!
-//! Captures *panics only* — no `sentry-tracing`/`sentry-log`, since gateway log
+//! Captures *panics only*: no `sentry-tracing`/`sentry-log`, since gateway log
 //! lines can carry model/provider/prompt-adjacent data. `send_default_pii = false`,
 //! `server_name = None`, and a `before_send` scrubs home-dir paths from the panic
 //! message + every stack frame. Panic payloads can carry request text (a str

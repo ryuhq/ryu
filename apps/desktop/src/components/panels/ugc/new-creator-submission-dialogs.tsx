@@ -188,7 +188,7 @@ export function NewSubmissionDialog({
 			setPostUrl("");
 		} catch (err) {
 			// A duplicate post in this campaign comes back as a 409 with the
-			// sidecar's own wording — show it, never swallow it into a success.
+			// sidecar's own wording, show it, never swallow it into a success.
 			setError(describeError(err));
 		} finally {
 			setSaving(false);

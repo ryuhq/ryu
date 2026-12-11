@@ -13,7 +13,7 @@ pub(super) async fn prepare_network_backend(
     // Seed the installed set from the persisted `versions.json` BEFORE starting
     // sidecars. `install_local_stack` + `start_all` are spawned concurrently, so
     // without this `start_all` can win the race and skip the already-on-disk
-    // resident local engine (`llamacpp`) for the whole session — leaving the
+    // resident local engine (`llamacpp`) for the whole session, leaving the
     // gateway with no provider and hanging every chat through it (e.g. `ryu`).
     // Awaited (not spawned) so the seed is in place before `start_all` reads it.
     setup.seed_installed_from_disk(&seed_names).await;
@@ -56,7 +56,7 @@ pub(super) async fn prepare_network_backend(
         );
     }
 
-    // Tunnel client install — separate from enabling the tunnel. Staging the
+    // Tunnel client install: separate from enabling the tunnel. Staging the
     // selected backend on an off node makes first use behave like the default
     // engines. Tailcat uses its CLI; Headscale and Tailscale share the managed
     // Tailscale pair; Cloudflared uses its pinned release.
@@ -82,7 +82,9 @@ pub(super) async fn prepare_network_backend(
             crate::sidecar::tailscale::downloader::can_install()
         }
     };
+    // Sealed mode downloads no network client, whether the mesh is on or off.
     if !offline_test_bootstrap
+        && !crate::network_mode::is_sealed()
         && should_preinstall_network
         && !selected_network_available
         && can_install_selected_backend

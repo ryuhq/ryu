@@ -95,7 +95,7 @@ export function defaultReactionLearningSettings(): ReactionLearningSettings {
 }
 
 // Every platform below has a real, registered gateway adapter, so none are
-// gated. What differs is the setup each one demands — see channelSetup().
+// gated. What differs is the setup each one demands, see channelSetup().
 //
 // The required keys MUST match what the adapter actually bails on at construction
 // time, or a bot saves fine and then dies at gateway startup with a bare "failed
@@ -103,7 +103,7 @@ export function defaultReactionLearningSettings(): ReactionLearningSettings {
 //   telegram → telegram.rs (bot_token)
 //   slack    → slack.rs:78-83   (app_token, bot_token)
 //   whatsapp → whatsapp.rs:88-102 (access_token, phone_number_id, verify_token,
-//              app_secret — app_secret is mandatory: it verifies the inbound
+//              app_secret, app_secret is mandatory: it verifies the inbound
 //              X-Hub-Signature-256 on every Meta webhook POST)
 //   whatsapp_personal → openwa.rs (openwa_url, openwa_api_key,
 //              openwa_session_id, webhook_url, webhook_secret)
@@ -120,7 +120,7 @@ export const REQUIRED_SECRETS = {
 		"webhook_secret",
 	],
 	discord: ["bot_token"],
-	//   bluebubbles → bluebubbles.rs (server_url, password — the adapter bails on
+	//   bluebubbles → bluebubbles.rs (server_url, password, the adapter bails on
 	//              either being blank, since both are needed for every call)
 	bluebubbles: ["server_url", "password"],
 } satisfies Record<ChannelType, string[]>;

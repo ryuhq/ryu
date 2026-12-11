@@ -327,13 +327,35 @@ pub fn is_trusted(workspace: &Path) -> bool {
 /// which is exactly the setup a malicious README defeats; Codex's `auto` is its
 /// default sandboxed, ask-on-escalation mode and stays available.
 pub fn mode_skips_permission_prompts(mode: &str, is_claude_code: bool) -> bool {
-    let normalized = mode.trim().to_ascii_lowercase().replace(['_', ' '], "-");
-    match normalized.as_str() {
+    match normalized_mode_name(mode).as_str() {
         "bypasspermissions" | "bypass-permissions" | "dontask" | "dont-ask" | "yolo"
         | "full-access" | "danger-full-access" | "never-ask" | "auto-approve" => true,
         "auto" => is_claude_code,
         _ => false,
     }
+}
+
+/// Values Ryu knows keep the agent asking before it runs commands. This is the
+/// opposite test to [`mode_skips_permission_prompts`]: that one names the
+/// values known to skip prompts and lets every other value through, this one
+/// names the values known to ask and lets no other value through. An untrusted
+/// workspace uses it for an approval like config option, where a value Ryu has
+/// never heard of must count as one that does not ask.
+///
+/// `acceptEdits` is here because it still asks before a command, which is what
+/// the untrusted workspace rule protects. `auto` asks only outside Claude Code,
+/// for the reason given on [`mode_skips_permission_prompts`].
+pub fn mode_asks_before_commands(mode: &str, is_claude_code: bool) -> bool {
+    match normalized_mode_name(mode).as_str() {
+        "default" | "plan" | "read-only" | "readonly" | "acceptedits" | "accept-edits" => true,
+        "auto" => !is_claude_code,
+        _ => false,
+    }
+}
+
+/// A mode or preset name in the one spelling both classifiers match on.
+fn normalized_mode_name(mode: &str) -> String {
+    mode.trim().to_ascii_lowercase().replace(['_', ' '], "-")
 }
 
 #[cfg(test)]

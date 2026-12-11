@@ -83,7 +83,7 @@ export function BrokerSessions({
 			}
 			title="Sessions"
 		>
-			<SettingsCard className="divide-y p-0">
+			<SettingsCard className="p-0">
 				{sessionsQuery.isLoading ? (
 					<SkeletonRows inset="panel" rows={2} />
 				) : sessionsQuery.error ? (
@@ -99,7 +99,7 @@ export function BrokerSessions({
 						No live sessions.
 					</p>
 				) : (
-					<ul className="divide-y">
+					<ul className="flex flex-col py-1.5">
 						{sessions.map((session) => (
 							<li
 								className="flex items-center justify-between gap-4 px-4 py-3"
@@ -110,7 +110,7 @@ export function BrokerSessions({
 										<span className="font-medium">
 											{session.label || session.id}
 										</span>
-										<Badge variant="outline">{session.environment}</Badge>
+										<Badge variant="secondary">{session.environment}</Badge>
 									</p>
 									<p
 										className="mt-0.5 truncate text-muted-foreground text-xs"

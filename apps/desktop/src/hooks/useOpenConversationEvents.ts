@@ -3,7 +3,7 @@
 // The shell side of the blocks package's `OPEN_CONVERSATION_EVENT`. Components
 // in `@ryu/blocks` (the session cards a coordinator's `threads.*` calls render
 // as) cannot reach the desktop's tab system, so they raise a window event and
-// this opens the conversation in a tab — reusing the tab when it is open.
+// this opens the conversation in a tab, reusing the tab when it is open.
 
 import {
 	OPEN_CONVERSATION_EVENT,

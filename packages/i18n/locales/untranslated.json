@@ -2819,6 +2819,23 @@
     ],
     "reason": "Cloudflare product/tool name"
   },
+  "Cloudflare Web Search": {
+    "locales": [
+      "ar",
+      "de",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "ja",
+      "ko",
+      "pl",
+      "pt-BR",
+      "ru",
+      "zh-CN"
+    ],
+    "reason": "Cloudflare product/tool name"
+  },
   "Cloudflare Workers AI": {
     "locales": [
       "ar",
@@ -3191,6 +3208,32 @@
       "de"
     ],
     "reason": "'Team' is the German word; Jules is a name"
+  },
+  "Omega": {
+    "locales": [
+      "de",
+      "es",
+      "it",
+      "pl"
+    ],
+    "reason": "'Omega' is the word for the Greek letter in these locales"
+  },
+  "p(doom): The Gauge": {
+    "locales": [
+      "ar",
+      "de",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "ja",
+      "ko",
+      "pl",
+      "pt-BR",
+      "ru",
+      "zh-CN"
+    ],
+    "reason": "film title, shown as written in every locale (apps/web/src/lib/wallpapers.ts)"
   },
   "Perplexity": {
     "locales": [
@@ -4812,6 +4855,23 @@
       "zh-CN"
     ],
     "reason": "font name"
+  },
+  "Geist Mono": {
+    "locales": [
+      "ar",
+      "de",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "ja",
+      "ko",
+      "pl",
+      "pt-BR",
+      "ru",
+      "zh-CN"
+    ],
+    "reason": "font family name"
   },
   "General": {
     "locales": [
@@ -10491,6 +10551,20 @@
     ],
     "reason": "Ryu product/plan/service name kept untranslated per existing locale usage"
   },
+  "Ryu Cloud: {headline}": {
+    "locales": [
+      "ar",
+      "de",
+      "es",
+      "hi",
+      "it",
+      "ko",
+      "pl",
+      "pt-BR",
+      "ru"
+    ],
+    "reason": "Ryu Cloud is the product name; the headline placeholder is translated on its own"
+  },
   "Ryu Compute": {
     "locales": [
       "ar",
@@ -12522,6 +12596,23 @@
       "de"
     ],
     "reason": "'System' is the German word"
+  },
+  "The Rainy Season Post": {
+    "locales": [
+      "ar",
+      "de",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "ja",
+      "ko",
+      "pl",
+      "pt-BR",
+      "ru",
+      "zh-CN"
+    ],
+    "reason": "film title, shown as written in every locale (apps/web/src/lib/wallpapers.ts)"
   },
   "TILT · {title}": {
     "locales": [
@@ -19763,5 +19854,22 @@
       "zh-CN"
     ],
     "reason": "third-party program name"
+  },
+  "Visa CLI Verifier": {
+    "locales": [
+      "ar",
+      "de",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "ja",
+      "ko",
+      "pl",
+      "pt-BR",
+      "ru",
+      "zh-CN"
+    ],
+    "reason": "Name of the plugin; a product name is not translated"
   }
 }

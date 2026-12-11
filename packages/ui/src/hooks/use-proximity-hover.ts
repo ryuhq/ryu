@@ -197,7 +197,7 @@ export function useProximityHover<T extends HTMLElement>(
 		setActiveIndex(null);
 	}, []);
 
-	// Remeasure when the container resizes — a reflow moves items even though
+	// Remeasure when the container resizes, a reflow moves items even though
 	// the registered set is unchanged, which would otherwise leave itemRects
 	// stale. Coalesced through the same rAF as register/unregister.
 	useEffect(() => {

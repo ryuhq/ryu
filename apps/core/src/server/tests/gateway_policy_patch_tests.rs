@@ -24,7 +24,7 @@ fn only_compression_requires_respawn() {
 
 /// Enabling forces `firewall.enabled = true` while PRESERVING every other field
 /// of the current config (a toggle must never reset the operator's policy /
-/// scan settings — the gateway's PUT firewall is full-replacement).
+/// scan settings, the gateway's PUT firewall is full-replacement).
 #[test]
 fn firewall_enable_forces_enabled_and_preserves_other_fields() {
     let current = json!({
@@ -103,7 +103,7 @@ fn firewall_config_pack_pushes_on_enable_and_removes_on_disable() {
         names.contains(&"operator_secret"),
         "operator pattern still intact"
     );
-    // A pattern-pack plugin must NOT touch the global `enabled` flag — it was
+    // A pattern-pack plugin must NOT touch the global `enabled` flag, it was
     // `true` in `current` and stays `true` through both enable and disable, so
     // removing a narrow pack never disarms the whole firewall.
     assert_eq!(
@@ -115,7 +115,7 @@ fn firewall_config_pack_pushes_on_enable_and_removes_on_disable() {
 
 /// The global-switch decoupling (the "any one firewall plugin drives the global
 /// switch" fix): a pattern-pack plugin (non-empty config-pack) NEVER writes
-/// `firewall.enabled` in EITHER direction — it only contributes/removes its own
+/// `firewall.enabled` in EITHER direction, it only contributes/removes its own
 /// patterns. Only the pure on/off switch owns the global flag.
 #[test]
 fn firewall_pattern_pack_never_writes_global_enabled() {
@@ -124,7 +124,7 @@ fn firewall_pattern_pack_never_writes_global_enabled() {
     }));
 
     // Live config with the firewall ARMED (enabled:true). Disabling the pack must
-    // leave it armed — only its pattern is dropped.
+    // leave it armed, only its pattern is dropped.
     let armed = json!({ "enabled": true, "policy": "block" });
     let out = build_firewall_patch(armed, false, &pack);
     assert_eq!(
@@ -145,7 +145,7 @@ fn firewall_pattern_pack_never_writes_global_enabled() {
     );
 
     // Live config with the firewall DISARMED (enabled:false). Enabling the pack
-    // must NOT force the whole firewall on — a narrow pack can't arm enforcement.
+    // must NOT force the whole firewall on, a narrow pack can't arm enforcement.
     let disarmed = json!({ "enabled": false, "policy": "block" });
     let out = build_firewall_patch(disarmed, true, &pack);
     assert_eq!(
@@ -162,7 +162,7 @@ fn firewall_pattern_pack_never_writes_global_enabled() {
     assert!(names.contains(&"widget_id"), "pack pattern added");
 }
 
-/// Re-applying the pack is idempotent — enabling twice does not duplicate the
+/// Re-applying the pack is idempotent, enabling twice does not duplicate the
 /// pack's patterns.
 #[test]
 fn firewall_config_pack_reapply_is_idempotent() {
@@ -181,7 +181,7 @@ fn firewall_config_pack_reapply_is_idempotent() {
 }
 
 /// The built-in firewall fixture's definition (`service` + `note`, no patterns)
-/// is a pure on/off switch — no config-pack, so only `enabled` changes.
+/// is a pure on/off switch, no config-pack, so only `enabled` changes.
 #[test]
 fn firewall_pure_switch_definition_adds_no_patterns() {
     let pack = FirewallPolicyBundle::from_definition(&json!({

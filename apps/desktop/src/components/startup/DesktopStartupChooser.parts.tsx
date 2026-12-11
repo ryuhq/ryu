@@ -80,7 +80,7 @@ export function LoginClock() {
 		>
 			<p
 				className={cn(
-					"font-semibold text-white/90 text-xl tracking-tight",
+					"font-medium text-white/90 text-xl tracking-tight",
 					TEXT_SHADOW
 				)}
 			>
@@ -150,14 +150,14 @@ export function LoginTile({
 				className={cn(
 					"flex size-20 items-center justify-center overflow-hidden rounded-full p-1",
 					GLASS,
-					selected && "bg-white/25 ring-2 ring-white/70"
+					selected && "bg-white/30"
 				)}
 			>
 				{children}
 			</span>
 			<span
 				className={cn(
-					"max-w-full truncate font-semibold text-sm text-white",
+					"max-w-full truncate font-medium text-sm text-white",
 					TEXT_SHADOW
 				)}
 				title={label}

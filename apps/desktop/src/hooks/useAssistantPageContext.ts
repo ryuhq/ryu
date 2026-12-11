@@ -12,7 +12,7 @@ import {
  * snapshot of what the user is looking at; the assistant panel shows it as a
  * removable chip and embeds it into the message sent to the agent.
  *
- * Only the ACTIVE tab publishes — every chat/editor tab stays mounted at once
+ * Only the ACTIVE tab publishes, every chat/editor tab stays mounted at once
  * (see Layout), so gating on `useIsActiveTab` keeps a background tab from
  * stealing the context slot. The context is cleared when the page unmounts or
  * stops being the focused tab, so the assistant falls back to the generic
@@ -22,7 +22,7 @@ import {
  *
  * # Static vs live
  *
- * `text` is a snapshot taken when the effect runs — right for a document, wrong
+ * `text` is a snapshot taken when the effect runs, right for a document, wrong
  * for anything that refreshes itself. A live surface passes `getText` instead
  * and the panel calls it at SEND time. `getText`'s identity is read through a
  * ref, so a page may pass an inline closure without re-publishing every render.
@@ -33,7 +33,7 @@ export function useAssistantPageContext(item: PageContextItem | null): void {
 	const clearContextOwner = useAssistantStore((s) => s.clearContextOwner);
 	// One owner key per hook INSTANCE. Every mounted tab keeps its hooks alive, and
 	// React does not order a blurring page's cleanup against the newly-focused
-	// page's publish — sharing one `page` key means the loser's cleanup wipes the
+	// page's publish, sharing one `page` key means the loser's cleanup wipes the
 	// winner's context on a tab switch. The `page:` prefix keeps the namespace
 	// legible next to the bridge's `plugin:<id>`.
 	const instanceId = useId();

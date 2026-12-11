@@ -45,7 +45,7 @@ const AUTOTOPUP_MIN_CENTS = MIN_TOPUP_DOLLARS * 100;
 const AUTOTOPUP_MAX_CENTS = MAX_TOPUP_DOLLARS * 100;
 
 /**
- * What an org with NO auto-recharge record reads as — the same values the card
+ * What an org with NO auto-recharge record reads as, the same values the card
  * mounts with. Named for the same reason as {@link ALERT_DEFAULTS}: the mount
  * and the per-switch reset must land in the identical place.
  */
@@ -94,13 +94,13 @@ export function SpendControlsSection() {
 	// the alert card above: auto-recharge is stored per org, resolved from the
 	// session, and this card holds it in plain state that no cache invalidation
 	// can reach. The reset in front of the fetch is what makes that re-run mean
-	// anything — BOTH paths out of the fetch can decline to set state
+	// anything, BOTH paths out of the fetch can decline to set state
 	// (`fetchAutoTopup` resolves to NULL for an org that never configured
 	// auto-recharge, and the `.catch` covers a 403 for a non-admin / offline), so
 	// without it the card would assert the previous org's ON switch and amounts
 	// over an org that has no record at all. And `handleFieldBlur` would then POST
-	// that record — including `settings?.cooldownSec`, which is why `settings`
-	// itself must be cleared too — silently ENABLING auto-recharge on the new org.
+	// that record, including `settings?.cooldownSec`, which is why `settings`
+	// itself must be cleared too, silently ENABLING auto-recharge on the new org.
 	useEffect(() => {
 		setSettings(null);
 		setEnabled(AUTOTOPUP_DEFAULTS.enabled);
@@ -147,7 +147,7 @@ export function SpendControlsSection() {
 	}, [authed, activeOrgId]);
 
 	// The balance printed below comes from `useCreditsWallet`, which is also plain
-	// state — and its own load effect has no active-org dependency, so it is
+	// state, and its own load effect has no active-org dependency, so it is
 	// frozen to whichever org was active when it first ran. Re-pull it here on a
 	// switch, or this card keeps showing the previous workspace's money next to
 	// the new workspace's recharge settings.
@@ -236,7 +236,7 @@ export function SpendControlsSection() {
 		[enabled, commit]
 	);
 
-	// Only persist edits while enabled — the server stores amounts on the enabled
+	// Only persist edits while enabled, the server stores amounts on the enabled
 	// record, so a disabled card keeps the edits locally until it is turned on.
 	const handleFieldBlur = useCallback(() => {
 		if (enabled) {
@@ -263,7 +263,7 @@ export function SpendControlsSection() {
 		}
 	}, [stepUp]);
 
-	// WHOSE money is on screen — answered by the wallet the server handed back,
+	// WHOSE money is on screen, answered by the wallet the server handed back,
 	// not by a local "the re-pull finished" marker. `/api/credits/wallet` always
 	// returns the ACTIVE ORG's wallet (`ownerType: "org"`, `ownerId` = that org),
 	// so the record carries its own provenance and the check cannot drift from it.
@@ -271,7 +271,7 @@ export function SpendControlsSection() {
 	// A marker would lie on exactly the path this card must not lie on:
 	// `useCreditsWallet.refresh` records a failed fetch in its `error` and
 	// RESOLVES rather than rejecting, so a `.then()` after the re-pull runs even
-	// when the new org's wallet 403'd (non-admin) or never arrived (offline) —
+	// when the new org's wallet 403'd (non-admin) or never arrived (offline),
 	// leaving the PREVIOUS org's balance on screen while the marker claimed the
 	// new one. Comparing ids means a failed re-pull simply leaves the number
 	// unclaimed, and the card prints "…".
@@ -283,7 +283,7 @@ export function SpendControlsSection() {
 	//
 	// `activeOrgId` null is not that case: a session with no active org resolves
 	// server-side to the earliest membership, and the wallet already reflects it.
-	// Nor is "no wallet yet" — that is the load/error state below, not another
+	// Nor is "no wallet yet", that is the load/error state below, not another
 	// org's money.
 	const walletIsOtherOrg =
 		Boolean(activeOrgId) && Boolean(wallet) && wallet?.ownerId !== activeOrgId;
@@ -316,7 +316,7 @@ export function SpendControlsSection() {
 
 	// Locked while this org's record is in flight as well as while saving: the
 	// fields are showing defaults then, and a save from them would write those
-	// defaults — and an `enabled: true` — onto whichever org is now active.
+	// defaults (and an `enabled: true`) onto whichever org is now active.
 	const fieldsDisabled = !authed || saving || loadingSettings;
 
 	return (

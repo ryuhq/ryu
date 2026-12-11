@@ -49,7 +49,7 @@ fn a_stored_default_is_coerced_to_the_type_the_schema_declares() {
         coerce_to_schema_type(search, "query", "rust"),
         Some(json!("rust"))
     );
-    // Garbage is DROPPED, not forwarded as a string — a malformed preference
+    // Garbage is DROPPED, not forwarded as a string, a malformed preference
     // must not become a malformed upstream request.
     assert_eq!(coerce_to_schema_type(search, "limit", "twenty"), None);
     assert_eq!(coerce_to_schema_type(search, "limit", "  "), None);
@@ -106,7 +106,7 @@ fn verb_ids_are_unique() {
 fn only_verbs_the_bound_provider_declares_are_listed() {
     let enabled = vec![search_provider("@ryu/exa", true, "exa.search")];
     let resolved = resolve_verbs(&enabled, &BindingConfig::default());
-    // exa declares web.search only — no extract/crawl/browser/computer/memory.
+    // exa declares web.search only, no extract/crawl/browser/computer/memory.
     assert_eq!(resolved.len(), 1);
     assert_eq!(resolved[0].verb.id, "web.search");
     assert_eq!(resolved[0].provider_id, "@ryu/exa");

@@ -9,7 +9,7 @@
 // Note: unlike the agent endpoints these live under `/workflows`, NOT `/api/*`
 // (see apps/core/src/server/mod.rs). We also bypass the shared `request` helper
 // for create/run because Core returns its validation/run error in the JSON body
-// (`{ success: false, error }`), and we want to surface that exact message —
+// (`{ success: false, error }`), and we want to surface that exact message,
 // the generic helper throws only the status code.
 
 //

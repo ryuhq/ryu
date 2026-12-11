@@ -1,12 +1,12 @@
 "use client";
 
 // The desktop binding of the shared composer ACP-sections derivation
-// (`@ryu/blocks/composer/composer-acp-sections`) — the Model selector and the
+// (`@ryu/blocks/composer/composer-acp-sections`), the Model selector and the
 // "thinking"/approval + agent-advertised config selectors, from an agent's
 // advertised session config (`useAcpConfig`, keyed by agentId, NOT a live chat
 // session). ChatPage, the launchpad, and the Ask Ryu dock all call this and feed
 // its `modelSection` / `extraSections` straight into `useComposerAgentControls`,
-// so every surface shows the SAME Agent · Model · Thinking dropdown — even before
+// so every surface shows the SAME Agent · Model · Thinking dropdown, even before
 // a chat exists.
 //
 // Everything common with the island's composer (the dedup rules, the
@@ -14,7 +14,13 @@
 // seeding/reset, and adoption of Core's two streamed write-back channels) lives
 // in the shared primitive. What is bound here is what only the desktop has:
 //
-//   - persistence (`src/lib/acp-selections.ts` → `ACP_SELECTION_STORE`);
+//   - persistence (`src/lib/acp-selections.ts`, through `useAcpSelectionSync`,
+//     which also keeps this holder in step when the access choice is changed
+//     somewhere else);
+//   - the split of the sections: the access choice (permission mode and
+//     approval-like options) is returned apart as `approvalSections`, because on
+//     the desktop it is set in the agent editor's Permissions tab and not in
+//     the chat bar. `extraSections` holds the rest;
 //   - friendly-mode model display names;
 //   - the per-agent enabled-model overrides from the Pi catalog;
 //   - the grouped/searchable model submenu with installed-model merge and
@@ -30,52 +36,39 @@
 import type {
 	AcpConfigOption,
 	AcpSectionsResult,
-	AcpSelectionStore,
 	ComposerModelSection,
 	StreamedAcpConfig,
 	StreamedAcpControl,
 } from "@ryu/blocks/composer/composer-acp-sections.ts";
 import { useAcpSections } from "@ryu/blocks/composer/composer-acp-sections.ts";
+import {
+	type FullAccessPick,
+	findFullAccessPick,
+	splitApprovalSections,
+} from "@ryu/blocks/composer/composer-approval-sections.ts";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo, useRef } from "react";
-import type { ComposerSettingItem } from "@/components/agent-elements/input/composer-settings-menu.tsx";
+import type {
+	ComposerSettingItem,
+	ComposerSettingsSection,
+} from "@/components/agent-elements/input/composer-settings-menu.tsx";
 import {
 	groupModelItems,
 	mergeInstalledModels,
 } from "@/components/agent-elements/input/model-groups.ts";
 import { createModelMenuRenderer } from "@/components/agent-elements/input/model-menu-content.tsx";
+import { useAcpSelectionSync } from "@/components/agent-elements/input/use-acp-selection-sync.ts";
 import type { ModelOption } from "@/components/agent-elements/types.ts";
 import { useAcpConfig } from "@/src/hooks/useAcpConfig.ts";
 import { useActiveNode } from "@/src/hooks/useActiveNode.ts";
 import { useAgentCapabilities } from "@/src/hooks/useAgentCapabilities.ts";
 import { useFriendlyMode } from "@/src/hooks/useFriendlyMode.ts";
 import { usePiConfig } from "@/src/hooks/usePiConfig.ts";
-import {
-	getAcpConfig,
-	getAcpMode,
-	getAcpModel,
-	setAcpConfigValue,
-	setAcpMode,
-	setAcpModel,
-} from "@/src/lib/acp-selections.ts";
+import { getAcpConfig } from "@/src/lib/acp-selections.ts";
 import type { AgentSummary } from "@/src/lib/api/agents.ts";
 import { getActiveModel, listInstalledModels } from "@/src/lib/api/models.ts";
 import { filterEnabledModels } from "@/src/lib/api/pi-config.ts";
 import { friendlyModelDisplay } from "@/src/lib/catalog/friendly.ts";
-
-/**
- * The desktop's localStorage-backed persistence, as the shared hook's injected
- * store. Module-level so its identity is stable across renders (the hook lists
- * it as an effect/callback dependency).
- */
-const ACP_SELECTION_STORE: AcpSelectionStore = {
-	getAcpConfig,
-	getAcpMode,
-	getAcpModel,
-	setAcpConfigValue,
-	setAcpMode,
-	setAcpModel,
-};
 
 /** Flat model rows → grouped, searchable submenu (Pi lists are long). */
 function withGroupedModelMenu(
@@ -112,11 +105,11 @@ function withGroupedModelMenu(
 export interface ComposerAcpSectionsParams {
 	/** The active agent (drives the advertised config + ACP detection). */
 	agentId: string | null;
-	/** Live agent registry — used only to detect the active agent's transport. */
+	/** Live agent registry: used only to detect the active agent's transport. */
 	agents: AgentSummary[];
 	/** Effective engine model id (for the non-ACP fallback picker). */
 	engineModel: string | null;
-	/** Engine-catalog model options — the fallback picker for non-ACP agents. */
+	/** Engine-catalog model options: the fallback picker for non-ACP agents. */
 	modelOptions: ModelOption[];
 	/** Persist an engine-catalog model pick (non-ACP fallback). */
 	onEngineModelChange: (modelId: string) => void;
@@ -124,9 +117,9 @@ export interface ComposerAcpSectionsParams {
 	 * Announce a session control the USER just picked (labels, not ids). A chat
 	 * surface passes this to tell the user WHEN the pick lands: the selections are
 	 * sticky and ride the next turn's request body, so nothing visibly changes
-	 * until they send again. Surfaces with no turn to apply to — the per-agent
+	 * until they send again. Surfaces with no turn to apply to, the per-agent
 	 * submenu in the universal picker, which builds these sections for agents that
-	 * are not even active — leave it out.
+	 * are not even active, leave it out.
 	 */
 	onSelectionApplied?: (setting: string, value: string) => void;
 	/**
@@ -146,7 +139,7 @@ export interface ComposerAcpSectionsParams {
 	 * probed set when present.
 	 *
 	 * Distinct from `streamedConfig`, which carries option VALUES the agent asked
-	 * the client to change. This is the option list itself — the answer to
+	 * the client to change. This is the option list itself, the answer to
 	 * `session/set_config_option`, which by protocol returns the FULL refreshed
 	 * set. It is the only channel by which an option that exists solely for
 	 * another option's value (codex's reasoning effort, revealed once a model
@@ -170,14 +163,26 @@ export interface ComposerAcpSectionsParams {
 
 export interface ComposerAcpSectionsResult
 	extends Omit<AcpSectionsResult, "activeAgentIsAcp"> {
+	/**
+	 * The access choice: the permission mode and the approval-like options, in
+	 * the shared hook's order and as its own section objects (a pick through them
+	 * writes the same store and rides the same request fields). The agent
+	 * editor's Permissions tab renders these. No chat bar does.
+	 */
+	approvalSections: ComposerSettingsSection[];
+	/** Every section that is not an access choice: effort, plan mode, the rest. */
+	extraSections: ComposerSettingsSection[];
+	/** The access choice that skips permission prompts, when one is current. */
+	fullAccessPick: FullAccessPick | null;
 	/** Whether the active agent's reasoning is overridden off (hides thinking picker). */
 	reasoningOff: boolean;
 }
 
 /**
- * Builds the composer's Model + Approval + config picker sections from the active
- * agent's advertised ACP session config. Session-independent (works on the
- * launchpad and dock before any chat exists); picks persist per-agent.
+ * Builds the composer's Model + config picker sections, and the access choice
+ * apart from them, from the active agent's advertised ACP session config.
+ * Session-independent (works on the launchpad and dock before any chat exists);
+ * picks persist per-agent.
  */
 export function useComposerAcpSections({
 	agentId,
@@ -240,7 +245,7 @@ export function useComposerAcpSections({
 	// a constant of its binary: ACP lets `session/set_config_option` answer with a
 	// refreshed list, and opencode uses that to offer its reasoning `effort`
 	// option only while the session's model has effort levels. Probing with no
-	// picks therefore reports a real but incomplete set — which is exactly why
+	// picks therefore reports a real but incomplete set, which is exactly why
 	// opencode showed a Model picker and no Effort one. Nothing here knows an
 	// agent's name or an option's id: whatever the user picked is replayed.
 	const selectionsKey = JSON.stringify(
@@ -262,12 +267,12 @@ export function useComposerAcpSections({
 	// The live session's own answer wins over the probe's. The probe runs in a
 	// SEPARATE throwaway session, so it can never see an option the agent revealed
 	// in response to a pick applied to the real one. Only `configOptions` is
-	// replaced — models and modes still come from the probe, which is the only
+	// replaced, models and modes still come from the probe, which is the only
 	// thing that reports them before a chat exists.
 	// Scoped to the agent the options were published FOR. The caller clears its
 	// streamed state on an agent switch, but this is the load-bearing half: an
 	// override that outlived its agent would pin the new agent's pickers to the
-	// previous one's option list, and the probe — which is correct — would be
+	// previous one's option list, and the probe (which is correct) would be
 	// silently discarded.
 	const streamedForAgent = useRef<string | null>(null);
 	if (streamedConfigOptions) {
@@ -282,7 +287,7 @@ export function useComposerAcpSections({
 		}
 		return { ...probedSessionConfig, configOptions: streamedConfigOptions };
 	}, [probedSessionConfig, streamedConfigOptions, streamedIsForThisAgent]);
-	// The active agent's effective capabilities — a reasoning-off override
+	// The active agent's effective capabilities, a reasoning-off override
 	// suppresses the thinking picker (Jan-style). Pass the engine model so
 	// vision/tools detection follows the composer's model selection, and the SAME
 	// ACP picks the config read used: `reasoning` comes off the same probe, so
@@ -310,12 +315,19 @@ export function useComposerAcpSections({
 		[agentModelOverrides]
 	);
 
+	const sync = useAcpSelectionSync({
+		agentId,
+		configOptions: acpSessionConfig?.configOptions,
+		streamedConfig,
+		streamedMode,
+		streamedModeKey,
+	});
 	const {
 		acpMode,
 		acpModel,
 		acpOptionValues,
 		activeAgentIsAcp,
-		extraSections,
+		extraSections: allSections,
 		modelSection,
 		simpleApprovalDefaults,
 	} = useAcpSections({
@@ -330,18 +342,29 @@ export function useComposerAcpSections({
 		onSelectionApplied,
 		preferSimpleApprovalDefaults,
 		reasoningOff,
-		store: ACP_SELECTION_STORE,
-		streamedConfig,
+		store: sync.store,
+		streamedConfig: sync.streamedConfig,
 		streamedControl,
-		streamedMode,
-		streamedModeKey,
+		streamedMode: sync.streamedMode,
+		streamedModeKey: sync.streamedModeKey,
 	});
+	// The access choice leaves the chat bar's list here, once, for every desktop
+	// surface. The request fields above are untouched: what a turn sends does not
+	// depend on where a section is shown.
+	const { approvalSections, tuningSections: extraSections } = useMemo(
+		() => splitApprovalSections(allSections, acpSessionConfig?.configOptions),
+		[allSections, acpSessionConfig?.configOptions]
+	);
+	const fullAccessPick = useMemo(
+		() => findFullAccessPick(approvalSections),
+		[approvalSections]
+	);
 
 	return useMemo<ComposerAcpSectionsResult>(() => {
 		// While an ACP agent's advertised config is still being probed (`useAcpConfig`
 		// spawns the agent subprocess on first fetch, up to ~30s + retries), mark the
 		// section loading so the composer shows a "Detecting…" spinner instead of
-		// silently hiding an empty picker — the "selectors just missing on agent
+		// silently hiding an empty picker, the "selectors just missing on agent
 		// switch, no loading state" gap.
 		const decorated: ComposerModelSection = {
 			...withGroupedModelMenu(
@@ -356,7 +379,9 @@ export function useComposerAcpSections({
 		};
 		return {
 			modelSection: decorated,
+			approvalSections,
 			extraSections,
+			fullAccessPick,
 			acpMode,
 			acpModel,
 			acpOptionValues,
@@ -372,7 +397,9 @@ export function useComposerAcpSections({
 		activeAgentIsAcp,
 		agentId,
 		activeStem,
+		approvalSections,
 		extraSections,
+		fullAccessPick,
 		installedStems,
 		isRyuAgent,
 		modelSection,

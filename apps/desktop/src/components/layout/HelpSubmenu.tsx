@@ -35,7 +35,7 @@ import { OverflowTooltip } from "./overflow-tooltip.tsx";
 
 const TRAILING_SLASH_RE = /\/$/;
 
-// The timeline preview — three headlines, matching the menu's mock.
+// The timeline preview: three headlines, matching the menu's mock.
 const WHATS_NEW_LIMIT = 3;
 
 // Shared with useAvailableUpdates so opening this menu never refetches the app
@@ -85,7 +85,7 @@ export function HelpSubmenu() {
 	const whatsNew = items.slice(0, WHATS_NEW_LIMIT);
 
 	// "Updated x ago" names the running BUILD, so it looks up the changelog entry
-	// whose version matches the installed one — the age is when that release
+	// whose version matches the installed one, the age is when that release
 	// shipped, not when the latest one did. No match (old build, nightly, or a
 	// feed window that doesn't cover it) means no line at all.
 	const releasedAt = appVersion

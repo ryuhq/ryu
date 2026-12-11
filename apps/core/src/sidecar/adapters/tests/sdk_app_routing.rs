@@ -51,7 +51,7 @@ fn sdk_app_route_base_url_is_loopback() {
 
 #[test]
 fn sdk_app_route_uses_via_gateway_false() {
-    // SdkApp is not an OpenAiCompat route at the Core hop — it is its own
+    // SdkApp is not an OpenAiCompat route at the Core hop, it is its own
     // variant, so the via_gateway flag does not apply here. This test asserts
     // the route does NOT accidentally end up as OpenAiCompat via_gateway:true,
     // which would loop Core→gateway→Core.

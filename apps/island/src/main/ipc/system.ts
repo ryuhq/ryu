@@ -9,7 +9,7 @@
 // The attach action opens an image picker (parented to the island window so it is
 // modal-attached), reads each chosen file into a data URL, and returns them. The
 // renderer stages them on the composer and sends them to Core as image file-parts
-// — the same multimodal path the desktop composer uses. Only images are offered:
+// the same multimodal path the desktop composer uses. Only images are offered:
 // the island chat is text-only otherwise and the default agent has no file tools,
 // so an arbitrary-file attach would be a dead button.
 

@@ -2,7 +2,7 @@
 //!
 //! One set of semantics, run against every backend:
 //!
-//! - `file`, `memory`, and Redis over the in-process RESP test server — always;
+//! - `file`, `memory`, and Redis over the in-process RESP test server, always;
 //! - live Redis/Valkey when `RYU_TEST_REDIS_URL` is set (e.g. `redis://127.0.0.1:6379/15`);
 //! - live Postgres when `RYU_TEST_POSTGRES_URL` is set
 //!   (e.g. `postgres://postgres@127.0.0.1:5432/postgres?sslmode=disable`).

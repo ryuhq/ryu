@@ -150,7 +150,7 @@ impl CatalogSource for GithubTopicSource {
             },
         });
 
-        // Repository enrichment (README, releases, timestamps, download counts) —
+        // Repository enrichment (README, releases, timestamps, download counts),
         // best-effort and cached, so a rate-limited GitHub costs a few tabs, not
         // the page. Merged BEFORE the manifest so a manifest-declared value (the
         // publisher's own claim) still wins where the two overlap.
@@ -253,7 +253,7 @@ impl CatalogSource for GithubTopicSource {
         // makes `resolve_plugin_from_catalog` skip this source fail-closed instead of
         // treating an unsigned third-party repo as an install path. A user who
         // genuinely wants one installs it explicitly via `POST /api/plugins/install`
-        // against the repo URL — a per-repo act, not a catalog-wide trust grant.
+        // against the repo URL, a per-repo act, not a catalog-wide trust grant.
         Ok(InstallDescriptor {
             kind: CatalogKind::Plugin,
             source_id: self.id.clone(),
@@ -275,7 +275,7 @@ impl CatalogSource for GithubTopicSource {
 /// enriched from the plugin's OWN repository when that is a GitHub repo.
 ///
 /// A free function (not a trait method) because it is a helper of the
-/// `CatalogSource` impl's `detail` — a trait impl may only contain trait methods.
+/// `CatalogSource` impl's `detail`, a trait impl may only contain trait methods.
 pub(super) async fn detail_marketplace_entry(
     source: &GithubTopicSource,
     owner: &str,
@@ -341,7 +341,7 @@ pub(super) async fn detail_marketplace_entry(
     });
 
     // Enrich from the plugin's OWN repo (the entry's `source`) when it is a
-    // GitHub repo — the same README / releases / manifest lift a normal
+    // GitHub repo, the same README / releases / manifest lift a normal
     // community listing gets. The marketplace repo is a collection; the code
     // and the README live where `source` points.
     let entry_id = detail["id"].as_str().unwrap_or("").to_string();

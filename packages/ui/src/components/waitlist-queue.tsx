@@ -18,14 +18,14 @@ import {
 } from "./waitlist-queue-steps.tsx";
 
 /**
- * The queue screen — pass on the left, the facts and the actions that change
+ * The queue screen: pass on the left, the facts and the actions that change
  * them on the right. ONE definition, rendered by both `apps/web`'s
  * `waitlist-view.tsx` and `apps/desktop`'s `WaitlistPage.tsx`.
  *
  * These used to be two hand-written screens that happened to share only the
  * card, and they drifted exactly as you would expect: every change to the web
- * copy — the header that follows the handle state, the press-to-copy invite row,
- * the button sizes, the spacing — left the desktop showing an older product.
+ * copy, the header that follows the handle state, the press-to-copy invite row,
+ * the button sizes, the spacing, left the desktop showing an older product.
  *
  * Presentational and platform-free, which is what lets it live in the UI
  * package: it holds no auth client, no router, and no clipboard. Everything that
@@ -145,14 +145,14 @@ export function WaitlistQueue({
 	userNav,
 }: WaitlistQueueProps) {
 	/**
-	 * The step the member steered to, if any. Null means "follow my progress" —
+	 * The step the member steered to, if any. Null means "follow my progress",
 	 * see `activeStep`. Held as a plain id rather than an index so a strip that
 	 * drops its share step (no referral link yet) cannot shift the selection onto
 	 * a different panel behind the member's back.
 	 */
 	const [chosenStep, setChosenStep] = useState<string | null>(null);
 	const tl = useLiteralMessages();
-	// Once a handle is claimed, that IS the headline — it is the newest and most
+	// Once a handle is claimed, that IS the headline, it is the newest and most
 	// specific thing true about this user, and repeating "you're in line" under it
 	// says nothing the position on the pass does not already say.
 	let headerTitle = "You're on the waitlist";
@@ -164,14 +164,14 @@ export function WaitlistQueue({
 
 	// Where the strip opens when the member has not steered it themselves: the
 	// one thing left to do. Unclaimed handle first, and once it is claimed the
-	// link that actually moves them up the queue. A suggestion, not a rail — the
+	// link that actually moves them up the queue. A suggestion, not a rail, the
 	// moment they press a step, `chosenStep` wins for the rest of the visit.
 	const activeStep =
 		chosenStep ?? (reserved && referralUrl ? "share" : "access");
 	const steps: { content: ReactNode; id: string; label: string }[] = [
 		{
 			// The overview, and the strip's default. It carries the greeting, the
-			// optional application, and the two queue numbers — everything that is
+			// optional application, and the two queue numbers, everything that is
 			// context rather than an action you take on your own account.
 			content: (
 				<WaitlistOverviewStep

@@ -148,7 +148,7 @@ fn builtin_prefix_order_puts_classify_gemma_before_local_gemma() {
 
 /// Pins the precedence the builtin table's own ORDER-IS-LOAD-BEARING comment
 /// does NOT cover: steps 1-2 outrank the entire builtin table. A broad operator
-/// prefix silently re-homes infrastructure routes underneath it — most sharply
+/// prefix silently re-homes infrastructure routes underneath it, most sharply
 /// `gemma-3-270m` → `classify`, whose capture sends the guardrail classifier to
 /// a paid hosted provider. The exact-entry seed is the only defense, so both
 /// halves are asserted here.
@@ -166,7 +166,7 @@ fn user_model_map_outranks_the_builtin_table() {
         "openai",
     );
     // Step 2 (longest user prefix) beats the builtin `gemma-3-270m`→`classify`
-    // row entirely — the builtin table is never consulted.
+    // row entirely, the builtin table is never consulted.
     assert_eq!(captured.route("gemma-3-270m-it-qat-Q4_0").0, "openrouter");
 
     // An EXACT entry (step 1) is what survives that: it is evaluated before the

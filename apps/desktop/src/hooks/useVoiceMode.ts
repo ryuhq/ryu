@@ -4,7 +4,7 @@
 // (@ryuhq/core-client/voice-session): it opens the `/api/voice/ws` session on
 // `start`, mirrors the server's turn phase + live transcript/captions into React
 // state for the overlay UI, and tears everything down on `stop`. All the realtime
-// logic (VAD, endpointing, barge-in) is server-side — this just reflects it.
+// logic (VAD, endpointing, barge-in) is server-side, this just reflects it.
 //
 // Distinct from the existing push-to-talk voice INPUT (useVoiceRecorder /
 // /api/voice/transcribe): that stays as-is; this is the separate continuous mode.
@@ -218,7 +218,7 @@ export function useVoiceMode(
 					}
 				},
 				onSpeechStart: () => {
-					// A new user turn — clear the previous turn's live text and close
+					// A new user turn, clear the previous turn's live text and close
 					// any still-open assistant line so the next delta starts fresh.
 					setTranscript("");
 					setCaption("");
@@ -257,7 +257,7 @@ export function useVoiceMode(
 					setTurns((prev) => [...prev, { id, role: "assistant", text }]);
 				},
 				onChatEnd: () => {
-					// The assistant turn is done — the next delta opens a new line.
+					// The assistant turn is done, the next delta opens a new line.
 					assistantIdRef.current = null;
 				},
 				onError: (code, message) => {

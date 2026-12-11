@@ -53,8 +53,8 @@ export function useAssistantComposers({
 	setMessages: UseChatHelpers<UIMessage>["setMessages"];
 	status: UseChatHelpers<UIMessage>["status"];
 }) {
-	// The full chat composer — the SAME one the main chat page renders (Agent ·
-	// Model · Thinking menu + STT voice + voice mode + image attachments) — built
+	// The full chat composer, the SAME one the main chat page renders (Agent ·
+	// Model · Thinking menu + STT voice + voice mode + image attachments), built
 	// once by the shared `useComposerSlot`. Both runtimes get a composer (no
 	// conditional hooks); the active one is picked. The builder pane relabels its
 	// placeholder. The narrow floating/docked panel keeps the roomy stacked
@@ -89,7 +89,7 @@ export function useAssistantComposers({
 		},
 		isWorking: status === "streaming" || status === "submitted",
 		minimal: bare && !isBuilder,
-		// Image-gen only on the chat composer — the builder pane describes what to
+		// Image-gen only on the chat composer, the builder pane describes what to
 		// build, where a free-form "generate image" prompt has no place.
 		onGenerateImage: handleGenerateImage,
 	});

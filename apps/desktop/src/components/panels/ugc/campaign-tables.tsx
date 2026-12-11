@@ -38,8 +38,8 @@ import {
 /** What one refresh run did, split three ways.
  *
  *  `needs_connection` gets its own affordance rather than the destructive
- *  `ErrorBanner`: nothing is broken — the account behind that platform is simply
- *  not linked to this node's Composio entity yet — and the row carries Composio's
+ *  `ErrorBanner`: nothing is broken, the account behind that platform is simply
+ *  not linked to this node's Composio entity yet, and the row carries Composio's
  *  own connect link when it offered one. Those rows wrote no snapshot and
  *  re-priced no payout, which is why the summary line counts them apart from the
  *  refreshed ones instead of reporting a flat total. */
@@ -109,7 +109,7 @@ export function RefreshReport({
  *  The null test is `typeof === "number"` rather than a truthiness or nullish
  *  check on purpose: a payout of exactly $0.00 is a real, reportable outcome (a
  *  campaign priced at zero, or an approved post with no views yet), and it must
- *  not be hidden behind the same "—" that means "nothing has accrued". */
+ *  not be hidden behind the same ", " that means "nothing has accrued". */
 function AccruedCell({
 	cents,
 	status,
@@ -244,7 +244,7 @@ export function SubmissionsTable({
  *  gated on `hasMetricSource` or on Composio being connected: it is the only way
  *  to get counters onto a platform the sidecar curates no source for, and it is
  *  the correction path when an automated read is wrong. A pending post gets it
- *  too — views are usually what the approve/reject decision turns on.
+ *  too, views are usually what the approve/reject decision turns on.
  *
  *  The Composio refresh stays where it was, on reviewed rows with a curated
  *  source, so the row never offers a read that has nothing to read from. */

@@ -3,7 +3,7 @@
 // Mission Control: the project-level view over many chats.
 //
 // The chat's own Mission Control dock panel answers "what did THIS chat do". This
-// page answers what neither a transcript nor a single panel can — what has been
+// page answers what neither a transcript nor a single panel can, what has been
 // happening across every chat, over days and weeks. Recent sessions and what each
 // accomplished, per-day activity, the files several chats keep returning to, and
 // the to-dos left outstanding in threads nobody reopened.
@@ -14,7 +14,7 @@
 // `/api/mission-control/*`. See `contributions/app-shell-routes.ts`.
 //
 // The page also drives indexing (`syncMissionIndex`), because the sidecar cannot
-// read a conversation — see `lib/api/mission-control.ts` for why that is forced
+// read a conversation, see `lib/api/mission-control.ts` for why that is forced
 // rather than chosen. Opening the page brings the index up to date; everything
 // rendered below is then a stored fact.
 

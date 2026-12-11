@@ -50,7 +50,7 @@ const remoteWireResponseCodec: z.ZodType<RemoteWire> = z.object({
 // `installed: false` since the registry has no per-user view). The desktop
 // derives it by cross-referencing the registered set from `fetchMcpServers`:
 // install writes the entry under the sanitized server name, which equals the
-// trimmed catalog `id` (slashes preserved — see `sanitize_server_name` in
+// trimmed catalog `id` (slashes preserved, see `sanitize_server_name` in
 // `apps/core/src/mcp_catalog/mod.rs`). So a card is installed iff its id is in
 // the registered-server name set.
 

@@ -2,7 +2,7 @@ import { type ViewSourceRow, viewSourceRowSchema } from "@ryu/app-host/views";
 import { z } from "zod";
 
 /** Flatten an install response into `{{result.<key>}}` template values. Only scalar
- *  leaves are exposed — a nested object in a route template would stringify to JSON
+ *  leaves are exposed, a nested object in a route template would stringify to JSON
  *  and produce a broken path. */
 const resultScalarSchema = z.union([
 	z.string(),

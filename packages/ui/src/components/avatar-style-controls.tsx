@@ -86,7 +86,7 @@ export function AvatarStyleControls({
 										size={40}
 										style={row}
 									/>
-									<span className="type-compact w-full truncate text-center text-muted-foreground leading-tight">
+									<span className="type-caption w-full truncate text-center text-muted-foreground leading-tight">
 										{row.label}
 									</span>
 								</button>

@@ -24,7 +24,7 @@ fn ext_rows(plugin: &str, tag: &str, n: usize) -> Vec<crate::ext_api::ExtApiRout
 }
 
 /// Re-keying the store per SIDECAR must not turn the per-PLUGIN exposure cap into
-/// a per-sidecar one — that would let any app buy an extra 60 searchable rows by
+/// a per-sidecar one, that would let any app buy an extra 60 searchable rows by
 /// splitting its surface across two sidecars, which is a manifest edit, not a
 /// review step. So the budget is summed across the plugin's other sidecars.
 ///
@@ -75,8 +75,8 @@ async fn the_per_plugin_cap_is_shared_across_a_plugins_sidecars() {
 /// `clear_ext_api_routes` drops the owner's rows AND re-arms the lowering guard.
 ///
 /// This is the registry half of `clear_ext_api_routes_runs_on_deactivate`. The
-/// call site itself — one statement at the top of `deactivate_plugin`, and one in
-/// `update_app_handler` — is verified by compilation rather than by a test,
+/// call site itself, one statement at the top of `deactivate_plugin`, and one in
+/// `update_app_handler`, is verified by compilation rather than by a test,
 /// because reaching either would mean standing up a whole `ServerState` (app
 /// store, manifest store, realtime bus, sidecar manager); a fake of that shape
 /// would be asserting about the fake. What is genuinely at risk is the behaviour

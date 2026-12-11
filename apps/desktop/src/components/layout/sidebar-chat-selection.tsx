@@ -2,7 +2,7 @@
 //
 // Selection is a module-level store rather than sidebar state because the same
 // rows also render inside portalled overflow popovers, and each row only needs to
-// know whether IT is selected — a selector per row keeps a shift-click from
+// know whether IT is selected, a selector per row keeps a shift-click from
 // re-rendering every chat in the sidebar.
 //
 // Gestures (Finder-style):

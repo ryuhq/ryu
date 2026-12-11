@@ -25,7 +25,7 @@ fn pi_config_updates_extracts_only_on_completed_with_marker() {
     assert_eq!(got.len(), 1);
     assert_eq!(got.get("ryu.plan").map(String::as_str), Some("off"));
 
-    // In-progress (a partial `tool_execution_update`) must NOT extract — a
+    // In-progress (a partial `tool_execution_update`) must NOT extract, a
     // write-back is a one-shot instruction, and acting on a partial frame
     // would flip the user's picker before the tool could still fail.
     assert!(pi_config_updates(Some(&ToolCallStatus::InProgress), Some(&raw)).is_none());
@@ -162,7 +162,7 @@ fn model_first_is_stable_for_everything_else() {
 
 #[test]
 fn model_first_drops_core_synthesized_and_empty_ids() {
-    // `ryu.plan` is applied as a prompt sentinel, never sent to the agent —
+    // `ryu.plan` is applied as a prompt sentinel, never sent to the agent,
     // both the probe and the turn path get that filtering from one place.
     let pairs = vec![
         (PLAN_MODE_CONFIG_ID.to_owned(), PLAN_MODE_ON.to_owned()),
@@ -179,7 +179,7 @@ fn model_first_drops_core_synthesized_and_empty_ids() {
 /// End-to-end against a REAL agent, through Core's own probe path.
 ///
 /// Opt-in (`--ignored`) and env-gated because it spawns a third-party binary
-/// and reads that installation's authenticated model list — neither belongs
+/// and reads that installation's authenticated model list, neither belongs
 /// in the default suite. Run it as:
 ///
 /// ```text

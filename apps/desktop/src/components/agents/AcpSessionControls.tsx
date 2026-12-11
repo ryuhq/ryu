@@ -1,14 +1,17 @@
 // apps/desktop/src/components/agents/AcpSessionControls.tsx
 //
-// The agent-edit ACP session controls for external agents: a "Session defaults"
-// section (the agent's own model / approval mode / reasoning-effort pickers), an
-// "Authentication" section (the agent-advertised "Login with X" methods) and a
-// "Sessions" section (the sessions the agent persists, each deletable). All
-// three are fully data-driven from Core — the config and auth methods ride the
+// The agent-edit ACP session controls for external agents, shown in the Model
+// tab: an "Authentication" section (the agent-advertised "Login with X"
+// methods) and a "Sessions" section (the sessions the agent persists, each
+// deletable). Both are fully data-driven from Core: the auth methods ride the
 // same `/acp-config` payload the composer pickers use (`useAcpConfig`), the
 // sessions come from `/agents/:id/sessions` (`useAcpSessions`). Each section
 // renders ONLY when the agent reports something, so the flagship Pi (no auth, no
-// tracked sessions) shows nothing. Rendered from AgentEditPage's model tab.
+// tracked sessions) shows nothing.
+//
+// The agent's permission mode and approval-like options are not here: they are
+// the "Access" section of the Permissions tab (`AgentAccessSection` in
+// `AcpSessionControls-options-section.tsx`).
 
 import { useLiteralMessages } from "@ryu/i18n/react";
 import { Button } from "@ryu/ui/components/button.tsx";
@@ -27,7 +30,6 @@ import {
 	SettingsSection,
 } from "../settings/shared/settings-items.tsx";
 import { errMessage } from "./AcpSessionControls-error-message.ts";
-import { AcpSessionOptionsSection } from "./AcpSessionControls-options-section.tsx";
 import { AcpSessionsSection } from "./AcpSessionControls-sessions-section.tsx";
 
 function AcpAuthSection({ agentId }: { agentId: string }) {
@@ -137,7 +139,7 @@ function AcpAuthSection({ agentId }: { agentId: string }) {
 						</div>
 					);
 				})}
-				<div className="flex items-center justify-between gap-3 border-border border-t pt-3">
+				<div className="flex items-center justify-between gap-3 pt-3">
 					<span className="text-muted-foreground text-xs">
 						End the agent's authenticated session. You'll need to sign in again
 						to use it.
@@ -157,14 +159,12 @@ function AcpAuthSection({ agentId }: { agentId: string }) {
 }
 
 /**
- * ACP session defaults + auth + sessions for one agent. Each section self-hides
- * when the agent reports nothing, so this renders nothing at all for a plain
- * local agent.
+ * ACP auth + sessions for one agent. Each section self-hides when the agent
+ * reports nothing, so this renders nothing at all for a plain local agent.
  */
 export function AcpSessionControls({ agentId }: { agentId: string }) {
 	return (
 		<>
-			<AcpSessionOptionsSection agentId={agentId} />
 			<AcpAuthSection agentId={agentId} />
 			<AcpSessionsSection agentId={agentId} />
 		</>

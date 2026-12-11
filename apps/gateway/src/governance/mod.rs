@@ -15,8 +15,8 @@
 //!
 //! **The capability grammar (replaces the per-app allowlist).** Grant policy
 //! used to be a single hand-maintained list of every capability string any
-//! first-party app declared — `monitors:crud`, `workflows:crud`,
-//! `simulator:control`, … — matched by exact string. That list grew by one entry
+//! first-party app declared, `monitors:crud`, `workflows:crud`,
+//! `simulator:control`, …, matched by exact string. That list grew by one entry
 //! per shipped app, and a **third-party** app declaring its own capability could
 //! be installed but never enabled (Core aborts enable with `GrantsDenied`)
 //! without an operator setting `RYU_MARKETPLACE_GRANT_ALLOWLIST`. Every new app
@@ -25,12 +25,12 @@
 //! The policy is now two rules, evaluated per scope (see
 //! [`ryu_gw_governance::validate_grants_for`]):
 //!
-//!   1. **Reviewed allowlist** — [`default_grant_allowlist`], or the
+//!   1. **Reviewed allowlist**: [`default_grant_allowlist`], or the
 //!      `RYU_MARKETPLACE_GRANT_ALLOWLIST` operator override. This is now
 //!      *host-primitive vocabulary* (`model.*`, `memory.*`, `mcp:*`,
 //!      `tool:command:*`, `hook:*`, `widget:render`, …), not per-app strings, so
 //!      it does not grow when an app ships.
-//!   2. **Owner-scoped self-grant** — a plugin declaring a capability in its own
+//!   2. **Owner-scoped self-grant**: a plugin declaring a capability in its own
 //!      namespace (the last dot-segment of its manifest id: `@ryu/monitors` ⇒
 //!      `monitors:*`) is approved with no policy entry at all. This is what
 //!      unblocks a third-party marketplace.
@@ -54,7 +54,7 @@
 //! **Decomposition (W6): the pure crypto moved out.** The grant-allowlist
 //! *matching*, the ed25519 sign / verify over the canonicalized encoding, the
 //! canonicalization itself, and the seed / public-key parsers were extracted to
-//! the [`ryu_gw_governance`] crate — everything that operates over caller data
+//! the [`ryu_gw_governance`] crate, everything that operates over caller data
 //! and *explicit* keys / allowlists. What stays here is the **key custody + the
 //! allowlist policy** (the marketplace trust root, kept where the secret lives):
 //! the `RYU_MARKETPLACE_SIGNING_KEY` env source-of-truth, the dev-persisted
@@ -121,7 +121,7 @@ const ENV_OWNER_SCOPED_GRANTS: &str = "RYU_MARKETPLACE_OWNER_SCOPED_GRANTS";
 /// (`monitors:crud`, `simulator:control`, `webhooks:crud`,
 /// `activity:read`, `timeline:read`, `calendar:crud`, `learning:crud`,
 /// `approvals:crud`, `meetings:crud`, `finetune:runs`) used to be
-/// listed one-by-one, which meant every new App — including a third-party one —
+/// listed one-by-one, which meant every new App, including a third-party one,
 /// needed a Gateway Rust edit before it could ever be enabled. They are now
 /// approved by the owner-scoped rule in
 /// [`ryu_gw_governance::validate_grants_for`] because each is declared by the
@@ -167,7 +167,7 @@ fn grant_allowlist() -> &'static Vec<String> {
 
 /// The reserved host-primitive namespace vocabulary, cached for the process
 /// lifetime. Not env-configurable: loosening it is a code review, not an
-/// operator toggle — an operator who needs a reserved scope approved adds the
+/// operator toggle, an operator who needs a reserved scope approved adds the
 /// exact scope to `RYU_MARKETPLACE_GRANT_ALLOWLIST`, which is explicit and
 /// auditable, rather than un-reserving a whole family.
 fn reserved_namespace_list() -> &'static Vec<String> {
@@ -267,7 +267,7 @@ fn grant_policy() -> GrantPolicy<'static> {
 /// and that namespace is not a reserved host primitive).
 ///
 /// `app_id` is `None` when the caller did not identify itself, which disables
-/// owner-scoping for the request — fail-closed to the pre-grammar behavior.
+/// owner-scoping for the request, fail-closed to the pre-grammar behavior.
 pub fn validate_grants_for(app_id: Option<&str>, grants: &[String]) -> GrantDecision {
     let decision = validate_general_grants_for(app_id, grants);
     // Per-target cross-app grants (`app:http:<target>`) are decided here, not by

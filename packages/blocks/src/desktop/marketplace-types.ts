@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /** Mirrors the control plane's `MarketplaceKind`. `agent` is a user-published
- *  agent definition — a configuration, not code. */
+ *  agent definition, a configuration, not code. */
 export type MarketplaceItemKind =
 	| "app"
 	| "plugin"

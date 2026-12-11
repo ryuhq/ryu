@@ -54,7 +54,7 @@ export function CutFrame({
 			className={cn(
 				"relative",
 				CUT_CORNER,
-				stroke === "primary" ? "bg-primary" : "bg-border",
+				stroke === "primary" ? "bg-primary" : "bg-track",
 				className
 			)}
 			{...props}

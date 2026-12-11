@@ -42,6 +42,7 @@ pub const RESERVED_TOOL_SERVERS: &[&str] = &[
     "routines",
     "sandbox",
     "search_conversations",
+    "shopping",
     "skills",
     "spaces",
     "tasks",

@@ -170,7 +170,7 @@ impl McpRegistry {
     /// result. This is the entry point the chat tool loop (U12) calls.
     ///
     /// Config is extracted under the read lock then the lock is dropped before
-    /// any `.await` — never hold an `RwLock` guard across an await point.
+    /// any `.await`, never hold an `RwLock` guard across an await point.
     pub async fn call_tool(
         &self,
         tool_id: &str,
@@ -189,7 +189,7 @@ impl McpRegistry {
     ///
     /// **Composio (#474):** `composio.<slug>` ids route to
     /// [`composio::dispatch`]; the allowlist is matched on the **fully-qualified
-    /// id only** (`e == tool_id`) — never bare name/server — to close the
+    /// id only** (`e == tool_id`) (never bare name/server) to close the
     /// cross-plane allowlist bypass (spec security #2). `user_id` selects the
     /// Composio entity (fallback to env/`"default"` only when absent).
     pub async fn call_tool_with_user(
@@ -241,10 +241,10 @@ impl McpRegistry {
         // recipes) are autonomous engine operations with no host conversation, so on
         // an ORG-BOUND node they resolve to `ToolPrincipal::Unresolved` and the
         // conversation-reading tools refuse. On an unbound node they resolve to
-        // `Unrestricted` — byte-identical to before. (Verified: no such caller
+        // `Unrestricted`, byte-identical to before. (Verified: no such caller
         // invokes a `threads.*` / `search_conversations.*` tool today.)
         // `agent_id = None`: these callers have no agent card, so per-agent record
-        // state (the skill allowlist) resolves to the unscoped default — byte-
+        // state (the skill allowlist) resolves to the unscoped default, byte-
         // identical to the behaviour before that lookup existed.
         self.call_tool_with_identity_no_gate(
             None,
@@ -275,7 +275,7 @@ impl McpRegistry {
     ///
     /// This is the **gated** entry: before the identity consult it runs the
     /// human-in-the-loop approval gate ([`crate::approvals::gate_tool_call`]). If
-    /// the approval policy gates this tool, the call is **not** executed —
+    /// the approval policy gates this tool, the call is **not** executed,
     /// a plain `approval_pending` result is returned (queued in the inbox) and the
     /// approval engine runs the tool on approve via
     /// [`call_tool_with_identity_no_gate`](Self::call_tool_with_identity_no_gate).
@@ -286,7 +286,7 @@ impl McpRegistry {
     /// `host_conversation_id` is the **server-derived** conversation this agent turn
     /// runs on behalf of (the ACP bridge's `permission_scope_id`). It is lowered to a
     /// [`ToolPrincipal`] at dispatch time and is the ONLY authorization principal on
-    /// the agent plane — never `user_id`, which is client-supplied and spoofable.
+    /// the agent plane, never `user_id`, which is client-supplied and spoofable.
     pub async fn call_tool_with_identity(
         &self,
         agent_id: Option<&str>,

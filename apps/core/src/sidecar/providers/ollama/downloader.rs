@@ -1,4 +1,4 @@
-//! Ollama downloader — fetches the latest release from ollama/ollama on GitHub.
+//! Ollama downloader: fetches the latest release from ollama/ollama on GitHub.
 
 use std::path::PathBuf;
 
@@ -11,7 +11,7 @@ use crate::sidecar::download_manager::{
     ProgressCallback, VersionStore,
 };
 
-/// `<data dir>/engines/chat/ollama` — the Ryu-managed Ollama binary.
+/// `<data dir>/engines/chat/ollama`: the Ryu-managed Ollama binary.
 pub fn install_dir() -> PathBuf {
     engine_dir(EngineGroup::Chat, "ollama")
 }
@@ -26,7 +26,7 @@ pub fn bin_path() -> PathBuf {
     install_dir().join(name)
 }
 
-/// `<data dir>/models/chat/ollama` — the `OLLAMA_MODELS` store a Ryu-spawned
+/// `<data dir>/models/chat/ollama`: the `OLLAMA_MODELS` store a Ryu-spawned
 /// `ollama serve` uses, so pulled models live in the data dir instead of
 /// `~/.ollama`.
 pub fn models_dir() -> PathBuf {

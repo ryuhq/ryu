@@ -19,7 +19,7 @@ import { TabIcon } from "./ContributedStoreSection-tab-icon.tsx";
 
 /**
  * The prompt shown when a contributed tab's owning app is not installed, or is
- * installed but disabled. The tab itself is always listed (that is the point — this
+ * installed but disabled. The tab itself is always listed (that is the point, this
  * is where the app gets installed from), but its catalog lives behind the app's own
  * route gate, so there is nothing to fetch until the app is on.
  */
@@ -33,7 +33,7 @@ export function AppOffState({
 	const tl = useLiteralMessages();
 	const { install, toggle } = useApps();
 	const [busy, setBusy] = useState(false);
-	// An installed-but-disabled app can be configured before it is turned on — that
+	// An installed-but-disabled app can be configured before it is turned on, that
 	// is often the point (paste the key, then enable). Absent for an app that isn't
 	// installed yet: there is nothing on this node to configure.
 	const openSettings = usePluginSettingsOpener()(tab.plugin);

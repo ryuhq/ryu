@@ -4,7 +4,7 @@ use super::*;
 fn preflight_credit_gate_lets_free_credit_pay_for_any_own_supply_pool_only() {
     // $50 of free credit granted against the Bedrock pool and nothing
     // unrestricted. Free credit of any pool pays for any request Ryu serves
-    // from its OWN supply — and for nothing on OpenRouter or a BYOK key.
+    // from its OWN supply, and for nothing on OpenRouter or a BYOK key.
     // No debit has reported a balance since the resolve, so the headroom is
     // the resolved grant arithmetic alone.
     let state = reserve_state(0, 0);
@@ -40,7 +40,7 @@ fn preflight_credit_gate_lets_free_credit_pay_for_any_own_supply_pool_only() {
     );
 
     // An UNTAGGED provider (openai, anthropic, local, …) is gated on the
-    // unrestricted balance, NOT the total — this wallet funds it with nothing.
+    // unrestricted balance, NOT the total, this wallet funds it with nothing.
     // Admitting it here was a live money leak: the debit that follows carries
     // no pool, so `debitWallet` skips every grant row and drives the top-up
     // bucket negative while the $50 Bedrock grant sits untouched and Ryu
@@ -140,7 +140,7 @@ fn select_tool_loop_raw_passthrough_forces_plain() {
         ToolLoopKind::Composio
     );
 
-    // raw_tools forces Plain in BOTH cases, even with Composio configured —
+    // raw_tools forces Plain in BOTH cases, even with Composio configured,
     // so an SDK-side loop's own tool_calls are never swallowed.
     let mut raw_signaled = signaled;
     raw_signaled.raw_tools = true;

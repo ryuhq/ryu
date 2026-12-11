@@ -140,7 +140,7 @@ export function pinnedSummaryItems({
 				};
 
 	// The Environment row: read-only project context + git stats + remote/local git actions.
-	// Always present — with no folder it degrades to the project row + a hint, which
+	// Always present: with no folder it degrades to the project row + a hint, which
 	// keeps the panel from collapsing to nothing (see the file header).
 	const environmentItem: ContextSectionItem = {
 		id: "environment",

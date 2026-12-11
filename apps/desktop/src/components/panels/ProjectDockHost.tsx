@@ -20,7 +20,7 @@ import {
 import { ProjectDockTabContent } from "./WorkspacePanels.tsx";
 
 /** Stable empty list so Zustand's getSnapshot keeps identity when a folder has
- *  no dock tabs (or no folder is open) — a fresh `[]` every call loops forever. */
+ *  no dock tabs (or no folder is open), a fresh `[]` every call loops forever. */
 const EMPTY_PROJECT_DOCK_TABS: ProjectDockTab[] = [];
 
 export function ProjectDockHost({ children }: { children: ReactNode }) {

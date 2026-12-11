@@ -44,6 +44,7 @@ import { BotTerminologyProvider } from "./components/BotTerminologyProvider.tsx"
 import { CrashBoundary } from "./components/CrashBoundary.tsx";
 import { PageWrapper } from "./components/layout/PageWrapper.tsx";
 import { GlobalContextMenu } from "./components/shell/GlobalContextMenu.tsx";
+import { DesktopWindowCaptionButtons } from "./components/shell/title-bar/window-caption-buttons.tsx";
 import { UpdateStartupScreen } from "./components/startup/UpdateStartupScreen.tsx";
 import { useThemePreset } from "./hooks/useThemePreset.ts";
 import { useUpdateStartupHealth } from "./hooks/useUpdateStartupHealth.ts";
@@ -264,6 +265,9 @@ function MainApp({ hostSurface }: { hostSurface: AppSurface }) {
 						<DesktopNativeSync />
 					</Suspense>
 				) : null}
+				{/* Windows/Linux minimize, maximize and close. Above every screen
+				    (sign-in, startup, the shell); renders nothing on macOS. */}
+				{hostSurface === "desktop" ? <DesktopWindowCaptionButtons /> : null}
 				<ThemedToaster />
 				{updateStartupStatus === "ready" && <AgentationToolbar />}
 				<HostContextMenu>

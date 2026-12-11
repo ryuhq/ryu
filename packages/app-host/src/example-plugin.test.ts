@@ -1,7 +1,7 @@
 // Unit tests for the built-in example plugin's srcdoc builder. It is a fixture
 // (used to prove the extension-host loop end to end), but the nonce interpolation
 // is security-relevant: the host-generated nonce is JSON-encoded into the frame's
-// script and echoed in the "ready" handshake the host verifies. DOM-free — the
+// script and echoed in the "ready" handshake the host verifies. DOM-free, the
 // builder returns a plain HTML string.
 
 import { describe, expect, it } from "bun:test";
@@ -32,7 +32,7 @@ describe("examplePluginSrcdoc", () => {
 
 	it("JSON-encodes the nonce so a quote-bearing value cannot break out of the string literal", () => {
 		// The nonce is host-generated (crypto.randomUUID) in production, but the builder
-		// must still encode it safely — a raw `"; …` value would otherwise inject script.
+		// must still encode it safely, a raw `"; …` value would otherwise inject script.
 		const doc = examplePluginSrcdoc('evil"; alert(1); var x="');
 		expect(doc).toContain('var NONCE = "evil\\"; alert(1); var x=\\"";');
 		// The raw (un-escaped) break-out sequence must NOT appear verbatim.

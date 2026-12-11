@@ -155,7 +155,7 @@ impl PluginHookBridge {
         }
     }
 
-    /// `host.runFanout({ delegates, caps? })` — run a bounded set of independent
+    /// `host.runFanout({ delegates, caps? })`, run a bounded set of independent
     /// clean-context delegates concurrently through Core's workflow engine. This
     /// is deliberately generic: plugins submit data, while delegation policy and
     /// Gateway routing remain owned by Core.

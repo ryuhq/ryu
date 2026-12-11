@@ -335,7 +335,7 @@ export function NodeRoutingBusinessSections({
 				title="Advanced provider options"
 			>
 				<SettingsCard>
-					<details>
+					<details className="motion-details">
 						<summary className="cursor-pointer text-sm">
 							Edit complete OpenRouter provider JSON
 						</summary>

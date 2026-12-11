@@ -1,9 +1,9 @@
 //! Milvus (and Zilliz Cloud) over the RESTful API v2.
 //!
 //! - `POST /v2/vectordb/collections/has` / `.../describe` / `.../create`;
-//! - `POST /v2/vectordb/entities/upsert` — rows `{id, vector, <textKey>, ...metadata}`;
-//! - `POST /v2/vectordb/entities/search` — `data: [vector]`, `filter` expression;
-//! - `POST /v2/vectordb/entities/delete` — `filter: id in [...]`.
+//! - `POST /v2/vectordb/entities/upsert`, rows `{id, vector, <textKey>, ...metadata}`;
+//! - `POST /v2/vectordb/entities/search`, `data: [vector]`, `filter` expression;
+//! - `POST /v2/vectordb/entities/delete`, `filter: id in [...]`.
 //!
 //! Collections are created with the quick-setup shape (VarChar primary key `id`,
 //! vector field `vector`, dynamic fields enabled), so metadata keys become dynamic

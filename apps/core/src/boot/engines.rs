@@ -59,7 +59,7 @@ pub(super) fn start_engines(
     // Idle-stop (Rivet-style scale-to-zero): if `RYU_SIDECAR_IDLE_SECS` opts any
     // heavy sidecar in (e.g. `llamacpp-rerank=900,research=1800`), a background
     // reaper stops it after the configured idle period; the next request wakes it
-    // on demand. A pure no-op when unset — the task isn't even spawned — so the
+    // on demand. A pure no-op when unset (the task isn't even spawned) so the
     // default holds all lazy-started sidecars resident exactly as before.
     sidecars.spawn_idle_reaper();
 
@@ -73,7 +73,8 @@ pub(super) fn start_engines(
     acp_runtime::reap_orphaned_trees();
 
     // Keep the managed Pi engine and its pi-acp bridge on their newest releases.
-    if !offline_test_bootstrap {
+    // Not in sealed mode: the update asks the npm registry.
+    if !offline_test_bootstrap && !crate::network_mode::is_sealed() {
         crate::required_update_runtime::spawn_auto_update();
     }
 

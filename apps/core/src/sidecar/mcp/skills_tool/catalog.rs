@@ -20,7 +20,7 @@ pub(super) fn author_enabled() -> bool {
 ///
 /// Lives here rather than as an inline literal in `McpRegistry::list_servers` (where
 /// every other built-in server's text does) for one reason: it has to agree with
-/// [`author_enabled`], and the previous inline literal did not — it advertised
+/// [`author_enabled`], and the previous inline literal did not, it advertised
 /// `skills.author` unconditionally while [`tools`] only offers it when the opt-in is
 /// set, so on a stock node the listing named a tool that was not there. Keeping the
 /// string next to the gate is what makes the two impossible to drift apart.

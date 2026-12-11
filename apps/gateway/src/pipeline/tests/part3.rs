@@ -65,7 +65,7 @@ fn a_ceiling_the_balance_cannot_cover_is_lowered() {
 
 #[test]
 fn a_ceiling_within_budget_is_left_exactly_alone() {
-    // Asking for less than you can afford is a preference, not a budget —
+    // Asking for less than you can afford is a preference, not a budget,
     // the clamp only ever lowers.
     let state = reserve_state(10_000, 1000);
     let ctx = managed_ctx(50_000);
@@ -77,7 +77,7 @@ fn a_ceiling_within_budget_is_left_exactly_alone() {
 fn an_expensive_model_gets_a_tighter_ceiling_than_the_flat_rate_would() {
     // THE RESIDUAL THE OVERDRAFT FIX LEFT. Priced at the flat 1000/1k this
     // balance buys 50k tokens; the model actually costs 10x that, so the
-    // flat rate authorised 10x more generation than the org could pay for —
+    // flat rate authorised 10x more generation than the org could pay for,
     // and it did so on precisely the frontier models where the overdraft is
     // worth having.
     let state = priced_state(10_000, 1000, "frontier-", 10_000);
@@ -346,7 +346,7 @@ fn the_clamp_writes_back_the_spelling_the_client_used() {
 #[test]
 fn the_clamp_is_net_of_this_orgs_in_flight_claims() {
     // Clamping against the GROSS balance would let concurrent unbounded
-    // requests each size themselves at the whole wallet — the first would
+    // requests each size themselves at the whole wallet, the first would
     // claim all of it and its siblings would 402. That is a race, not a
     // bound. Each concurrent request must get a smaller honest ceiling.
     let state = reserve_state(10_000, 1000);
@@ -363,7 +363,7 @@ fn the_clamp_is_net_of_this_orgs_in_flight_claims() {
 #[test]
 fn the_clamp_leaves_non_text_bodies_untouched() {
     // `run_multimodal` and `submit_video_job` share `enforce_budget`, and a
-    // token ceiling is meaningless — at best ignored, at worst rejected as an
+    // token ceiling is meaningless, at best ignored, at worst rejected as an
     // unknown field.
     let state = reserve_state(10_000, 1000);
     let ctx = managed_ctx(50_000);
@@ -393,7 +393,7 @@ fn the_clamp_spares_tenants_who_are_not_spending_our_money() {
 #[test]
 fn a_node_that_meters_nothing_imposes_no_ceiling() {
     // A zero per-token rate cannot overdraw anyone, so there is nothing to
-    // bound — and dividing by it must not be mistaken for "afford nothing".
+    // bound, and dividing by it must not be mistaken for "afford nothing".
     let state = reserve_state(10_000, 0);
     let ctx = managed_ctx(50_000);
     let body = clamped(&state, &ctx, json!({ "messages": [] }));
@@ -404,7 +404,7 @@ fn a_node_that_meters_nothing_imposes_no_ceiling() {
 fn the_ceiling_accounts_for_the_billing_markup() {
     // The budget is denominated in CHARGED micro-USD but a token count costs
     // RAW provider micro-USD. Sizing the ceiling without undoing the markup
-    // hands out one the debit then exceeds — the very overdraft this closes.
+    // hands out one the debit then exceeds, the very overdraft this closes.
     let mut state = reserve_state(10_000, 1000);
     state.config.credits.markup_bps = 10_000; // +100%: charged = 2x raw
     let ctx = managed_ctx(50_000);

@@ -1,19 +1,17 @@
-// apps/desktop/src/components/panels/CoworkContextPanel.tsx
-//
 // The "Cowork" context rail (Codex / Claude-cowork style). A read-only summary of
 // what the current run is doing and touching, surfaced beside the transcript:
 //
-//   • Plans     — every ACP/Pi plan snapshot, saved to the Artifacts Space and
+//   • Plans:      every ACP/Pi plan snapshot, saved to the Artifacts Space and
 //                 opened in the artifact viewer.
-//   • Progress  — the agent's live plan (the latest `tool-TodoWrite` snapshot in
+//   • Progress:   the agent's live plan (the latest `tool-TodoWrite` snapshot in
 //                 the message stream), rendered as an in-place checklist.
-//   • Artifacts — files the agent created this run (worktree diff, kind="added").
-//   • Context   — the selected project folder + branch (workspace + git status).
-//   • Changes   — the aggregate worktree diff with Apply / Open PR (DiffReviewPane).
-//   • Sources   — chat attachments and connectors the run actually used
+//   • Artifacts:  files the agent created this run (worktree diff, kind="added").
+//   • Context:    the selected project folder + branch (workspace + git status).
+//   • Changes:    the aggregate worktree diff with Apply / Open PR (DiffReviewPane).
+//   • Sources:    chat attachments and connectors the run actually used
 //                 (web search, GitHub, Gmail, MCP servers, apps, integrations,
 //                 local files).
-//   • Side chats— persisted `/btw` asides for this conversation (see Phase 2).
+//   • Side chats: persisted `/btw` asides for this conversation (see Phase 2).
 //
 // Everything except Artifacts/Changes is derived from the live stream, so it is
 // correct while a run unfolds but resets on reload (matching Codex's "Steps will
@@ -118,7 +116,7 @@ export function CoworkContextPanel({
 	const artifacts = useMemo(() => extractArtifacts(messages), [messages]);
 
 	// Created files come from the run's worktree diff, read live from Core through
-	// the shared query every git surface reads — the panel no longer keeps its own
+	// the shared query every git surface reads. The panel no longer keeps its own
 	// copy, which is how its file list could disagree with the Changes section
 	// rendered directly underneath it.
 	const diff = useWorktreeDiff(target, runId);
@@ -127,7 +125,7 @@ export function CoworkContextPanel({
 		[diff.files]
 	);
 	const diffHasChanges = diff.has_changes;
-	// Side chats (persisted /btw asides) — lifted here so the section can hide
+	// Side chats (persisted /btw asides) are lifted here so the section can hide
 	// itself entirely when there are none.
 	const [sideChats, setSideChats] = useState<BtwEntry[]>([]);
 	const [sideChatListError, setSideChatListError] = useState(false);
@@ -153,7 +151,7 @@ export function CoworkContextPanel({
 
 	// A turn that just finished has written its files: invalidate so the diff is
 	// re-read once, at the transition, instead of on a timer. `chatStatus` is a
-	// TRIGGER, not something the body reads — it only flips on turn transitions
+	// TRIGGER, not something the body reads: it only flips on turn transitions
 	// (submitted/streaming/ready), never per stream tick.
 	useEffect(() => {
 		if (runId) {
@@ -411,7 +409,9 @@ export function CoworkContextPanel({
 
 	return (
 		<div
-			className={cn("h-full overflow-y-auto", summary ? "p-0" : "px-3 py-1")}
+			// The pinned card owns its height cap and scrolling; only the full
+			// panel fills its column and scrolls itself.
+			className={cn(summary ? "p-0" : "h-full overflow-y-auto px-3 py-1")}
 			data-testid={summary ? "pinned-summary" : "cowork-context-panel"}
 		>
 			<ContextSections defaultValue={items[0]?.id ?? null} items={items} />

@@ -12,10 +12,8 @@ import { SafetyPostureStep } from "@/src/components/onboarding/SafetyPostureStep
 import { toTarget } from "@/src/lib/api/client.ts";
 import { TOGGLEABLE_FEATURES } from "@/src/lib/features.ts";
 import type { useOnboardingActivation } from "./OnboardingPage.activation.ts";
-import { withAgentLogo } from "./OnboardingPage.agents.tsx";
 import type { useOnboardingAgentsStep } from "./OnboardingPage.agents-step.ts";
 import type { useOnboardingNodeChoice } from "./OnboardingPage.node-choice.ts";
-import type { useOnboardingNodeSetup } from "./OnboardingPage.node-setup.ts";
 import type { useOnboardingPhase } from "./OnboardingPage.phase.ts";
 import type { useOnboardingSetupState } from "./OnboardingPage.setup-state.ts";
 import type { useOnboardingFlowState } from "./OnboardingPage.state.ts";
@@ -77,9 +75,6 @@ type OnboardingPhaseInput = Pick<
 > &
 	Pick<
 		ReturnType<typeof useOnboardingFlowState>,
-		| "agentsRetrying"
-		| "agentsUnavailable"
-		| "foundAgents"
 		| "localChecking"
 		| "localError"
 		| "localPercent"
@@ -87,14 +82,9 @@ type OnboardingPhaseInput = Pick<
 		| "managedBusy"
 		| "remoteChecking"
 		| "remoteError"
-		| "selected"
 		| "submitting"
-		| "suggestedAgents"
 	> &
-	Pick<
-		ReturnType<typeof useOnboardingAgentsStep>,
-		"applyFeatureChoice" | "handleRetryAgents"
-	> &
+	Pick<ReturnType<typeof useOnboardingAgentsStep>, "applyFeatureChoice"> &
 	Pick<
 		ReturnType<typeof useOnboardingActivation>,
 		| "confirmActivationSubscription"
@@ -120,7 +110,6 @@ type OnboardingPhaseInput = Pick<
 		| "setPhase"
 		| "stepUp"
 	> &
-	Pick<ReturnType<typeof useOnboardingNodeSetup>, "goToFeatures"> &
 	Pick<
 		ReturnType<typeof useOnboardingSteps>,
 		| "goToGuidanceStep"
@@ -129,11 +118,9 @@ type OnboardingPhaseInput = Pick<
 		| "goToPrivacyStep"
 		| "goToSafety"
 		| "handleAllowMic"
-		| "handleContinue"
 		| "handleSkipMic"
 		| "subtitle"
 		| "title"
-		| "toggle"
 	> &
 	Pick<
 		ReturnType<typeof useOnboardingNodeChoice>,
@@ -156,8 +143,6 @@ export function renderOnboardingPhase({
 	activationTask,
 	activationTaskPending,
 	activationUsesOrganizationPlan,
-	agentsRetrying,
-	agentsUnavailable,
 	applyFeatureChoice,
 	confirmActivationSubscription,
 	continueActivationApps,
@@ -169,9 +154,7 @@ export function renderOnboardingPhase({
 	entitlement,
 	entitlementLoading,
 	featureIndex,
-	foundAgents,
 	getActiveNode,
-	goToFeatures,
 	goToGuidanceStep,
 	goToNotificationsStep,
 	goToPreferences,
@@ -185,9 +168,7 @@ export function renderOnboardingPhase({
 	handleChooseManaged,
 	handleChooseRemote,
 	handleConnectRemote,
-	handleContinue,
 	handleDownloadDesktop,
-	handleRetryAgents,
 	handleSkipMic,
 	individualPlansEnabled,
 	isDesktop,
@@ -201,7 +182,6 @@ export function renderOnboardingPhase({
 	phase,
 	remoteChecking,
 	remoteError,
-	selected,
 	setActivationError,
 	setActivationTaskSlug,
 	setPhase,
@@ -210,9 +190,7 @@ export function renderOnboardingPhase({
 	stepUp,
 	submitting,
 	subtitle,
-	suggestedAgents,
 	title,
-	toggle,
 }: OnboardingPhaseInput) {
 	// The theme/safety/preferences/final step are desktop-only (they drive the
 	// desktop's own theme setters, appearance toggles, autostart registration,
@@ -366,9 +344,6 @@ export function renderOnboardingPhase({
 		<div className="size-full" data-tauri-drag-region="true">
 			<OnboardingView
 				agentAvatarGlyph={onboardingPersona.avatar}
-				agents={foundAgents.map(withAgentLogo)}
-				agentsRetrying={agentsRetrying}
-				agentsUnavailable={agentsUnavailable}
 				currentFeature={TOGGLEABLE_FEATURES[featureIndex]}
 				featureStepIndex={featureIndex + 1}
 				featureStepTotal={TOGGLEABLE_FEATURES.length}
@@ -385,27 +360,21 @@ export function renderOnboardingPhase({
 				onChooseManaged={handleChooseManaged}
 				onChooseRemote={handleChooseRemote}
 				onConnectRemote={handleConnectRemote}
-				onContinueAgents={handleContinue}
 				onContinueMic={handleAllowMic}
 				onDownloadDesktop={handleDownloadDesktop}
 				onEnableFeature={() => applyFeatureChoice(true)}
-				onRetryAgents={handleRetryAgents}
-				onSkipAgents={() => goToFeatures([])}
 				onSkipFeature={() => applyFeatureChoice(false)}
 				onSkipMic={handleSkipMic}
-				onToggleAgent={toggle}
 				progress={
 					phase === "installing" ? (localPercent ?? undefined) : undefined
 				}
 				remoteChecking={remoteChecking}
 				remoteError={remoteError}
-				selected={selected}
 				// Every phase without a shared-block step returned earlier, in
 				// renderOnboardingSetupPhase or above; that narrowing does not cross
 				// the function boundary.
 				step={phase as OnboardingStep}
 				subtitle={subtitle}
-				suggestedAgents={suggestedAgents.map(withAgentLogo)}
 				title={title}
 			/>
 		</div>

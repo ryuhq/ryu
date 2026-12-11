@@ -245,7 +245,7 @@ export function renderHelp(): string {
 	for (const cmd of all) {
 		lines.push(`  ${cmd.usage.padEnd(width)}  ${tr(cmd.summary)}`);
 	}
-	// App-contributed subcommands (surfaces.cli.commands) — resolved at runtime
+	// App-contributed subcommands (surfaces.cli.commands): resolved at runtime
 	// against the active node; run `ryu <app>` to list what an app contributes.
 	lines.push(
 		`  ${appLine.padEnd(width)}  ${tr("Run a command an installed app/plugin contributes")}`

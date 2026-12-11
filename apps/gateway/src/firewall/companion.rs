@@ -43,7 +43,7 @@ impl FirewallScanner {
     /// Unconditionally redact PII and secrets from companion-sourced egress text.
     ///
     /// Unlike `sanitize()`, this method ignores `config.enabled`, `config.redact_pii`,
-    /// and `config.redact_secrets` — companion egress redaction is a locked guardrail
+    /// and `config.redact_secrets`, companion egress redaction is a locked guardrail
     /// that cannot be bypassed by a locally-disabled firewall config (AC3 of #199).
     /// It always redacts both PII and secrets because companion text is screen-captured
     /// content with high inherent PII risk.

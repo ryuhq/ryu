@@ -5,14 +5,14 @@
 // This file is a FRAGMENT, not an ES module: Core splices it into an async IIFE
 // (apps/core/src/plugin_host/mod.rs `build_hook_program`) and it `return`s a hook
 // directive. That is why a top-level `return` is correct here, and why
-// plugins-store/*/*/hooks is excluded from Biome — a module parser rejects it.
+// plugins-store/*/*/hooks is excluded from Biome, a module parser rejects it.
 //
 // What this is: the enforcing half. `no-more-mistakes.capture` writes rules; this
 // reads them back on the FIRST turn of every conversation and appends them to the
 // outgoing message, so the agent has them before it generates its first word.
 //
 // Why a `session_start` injection rather than leaving it to retrieval: the rules
-// ARE in the Space and the Space IS embedded, so a RAG query could surface them —
+// ARE in the Space and the Space IS embedded, so a RAG query could surface them,
 // but only if the user's phrasing happens to be similar to a rule they wrote weeks
 // ago about something else. "Never touch vendor/" has to arrive on the turn where
 // the agent is about to touch vendor/, and nothing about that turn's wording

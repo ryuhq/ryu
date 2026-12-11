@@ -164,7 +164,7 @@ pub(super) async fn record_turn_memory(
                 tracing::warn!("failed to record long-term memory: {e:#}");
             } else if memory_policy.mirror_builtin {
                 // MIRROR hook: echo the just-recorded fact to the external provider so
-                // the two stores do not drift. Only on success — mirroring a write that
+                // the two stores do not drift. Only on success, mirroring a write that
                 // failed locally would put a fact in the remote store that this node has
                 // no record of. Fire-and-forget: the built-in write is the source of
                 // truth and already succeeded, so a mirror failure surfaces nowhere.
@@ -177,7 +177,7 @@ pub(super) async fn record_turn_memory(
     // Gated on its own setting rather than on `write_frequency`, because the two are
     // genuinely different acts: `write_frequency = never` means this NODE stores
     // nothing, while sync is about what a provider the user deliberately chose is
-    // allowed to see. Off by default — raw turns leaving the node is not something to
+    // allowed to see. Off by default, raw turns leaving the node is not something to
     // start doing without being asked.
     if req.public_agent_policy.is_none()
         && !req.untrusted_caller

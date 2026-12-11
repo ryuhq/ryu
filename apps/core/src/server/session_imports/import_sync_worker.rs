@@ -28,6 +28,22 @@ pub(crate) async fn apply_sync_worker_selections(
     selections: Vec<crate::import::ImportSelection>,
     may_replace_skill: &(dyn Fn(&crate::import::ImportSelection, &std::path::Path) -> bool + Sync),
 ) -> Vec<SyncWorkerOutcome> {
+    // A local OpenBot install is imported only when a person asks for it: its
+    // database lies beside sign-in files, and nobody is present here.
+    if crate::import::frameworks::is_openbot_install(root) {
+        return selections
+            .iter()
+            .map(|selection| SyncWorkerOutcome {
+                outcome: crate::import::ImportOutcome::failed(
+                    &selection.kind,
+                    &selection.id,
+                    &selection.id,
+                    "an OpenBot install is not imported by folder sync",
+                ),
+                installed_skill_dir: None,
+            })
+            .collect();
+    }
     let caller: Option<crate::identity_verify::VerifiedCaller> = None;
     let mut export_batch = read_chat_export_batch(&caller, root, &selections).await;
     let mut results = Vec::with_capacity(selections.len());

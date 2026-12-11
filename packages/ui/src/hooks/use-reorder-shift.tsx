@@ -25,7 +25,7 @@ import { useIsomorphicLayoutEffect } from "./use-isomorphic-layout-effect.ts";
 // `lib/reorder-shift.ts`.
 //
 // Surfaces must keep the hovered target sticky while the pointer is over the
-// dragged item itself — it slides under the pointer as the gap opens — and
+// dragged item itself (it slides under the pointer as the gap opens) and
 // treat a drop on it as a drop on the current target.
 
 const SHIFT_TRANSITION = `transform 200ms ${EASE_OUT_CSS}`;

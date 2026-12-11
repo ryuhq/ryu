@@ -12,7 +12,7 @@ import {
 	focusableElements,
 	initialSheetGroup,
 	productSheet,
-	RESOURCE_SHEET,
+	resourceSheet,
 	SHEET_FOOTERS,
 	SHEET_TITLES,
 	type SheetGroup,
@@ -130,21 +130,27 @@ function SheetSection({
 }
 
 function Sheet({
+	cloudPageLive,
 	dialogRef,
 	hiddenProductIds,
+	hiddenResourceHrefs,
 	kind,
 	onClose,
 	pathname,
 }: {
+	cloudPageLive: boolean;
 	dialogRef: RefObject<HTMLDivElement | null>;
 	hiddenProductIds: readonly string[];
+	hiddenResourceHrefs: readonly string[];
 	kind: SheetKey;
 	onClose: () => void;
 	pathname: string;
 }) {
 	const tl = useLiteralMessages();
 	const groups =
-		kind === "products" ? productSheet(hiddenProductIds) : RESOURCE_SHEET;
+		kind === "products"
+			? productSheet(hiddenProductIds, cloudPageLive)
+			: resourceSheet(hiddenResourceHrefs);
 	const footer = SHEET_FOOTERS[kind];
 	const openGroup = initialSheetGroup(groups, pathname);
 
@@ -217,8 +223,12 @@ function Sheet({
 }
 
 export interface MobileNavSheetsProps {
+	/** Cloud links to /cloud instead of its product page (cloud-route.ts). */
+	cloudPageLive: boolean;
 	dialogRef: RefObject<HTMLDivElement | null>;
 	hiddenProductIds: readonly string[];
+	/** Resources destinations the host has not rolled out (Challenges). */
+	hiddenResourceHrefs: readonly string[];
 	onClose: () => void;
 	open: SheetKey | null;
 	/** The current route, so the sheet opens on the section that holds it. */
@@ -227,8 +237,10 @@ export interface MobileNavSheetsProps {
 
 /** The scrim and the open sheet, animated in and out. */
 export default function MobileNavSheets({
+	cloudPageLive,
 	dialogRef,
 	hiddenProductIds,
+	hiddenResourceHrefs,
 	onClose,
 	open,
 	pathname,
@@ -258,8 +270,10 @@ export default function MobileNavSheets({
 						transition={{ duration: 0.2, ease: "easeOut" }}
 					>
 						<Sheet
+							cloudPageLive={cloudPageLive}
 							dialogRef={dialogRef}
 							hiddenProductIds={hiddenProductIds}
+							hiddenResourceHrefs={hiddenResourceHrefs}
 							kind={open}
 							onClose={onClose}
 							pathname={pathname}

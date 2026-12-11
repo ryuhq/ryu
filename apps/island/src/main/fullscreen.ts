@@ -1,5 +1,5 @@
 // Hide-on-fullscreen controller (Windows-only). Detects when another app is
-// running fullscreen — a fullscreen video, a game, a presentation — and hides the
+// running fullscreen (a fullscreen video, a game, a presentation) and hides the
 // island overlay so it never floats over immersive content, restoring it the
 // moment the fullscreen app exits.
 //
@@ -99,7 +99,7 @@ function getQueryState(): QueryStateFn | null {
 
 /**
  * Whether a foreign app is currently running fullscreen. Returns false off
- * Windows, when koffi is unavailable, or if the shell query fails — so a missing
+ * Windows, when koffi is unavailable, or if the shell query fails, so a missing
  * detector never hides the island.
  */
 export function isForeignFullscreenActive(): boolean {

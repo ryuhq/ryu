@@ -5,7 +5,7 @@ import { mailRealtimeStoreSchema } from "../mail-realtime-store";
 export const servicesServerEnv = {
 	// Agent Inboxes / Ryu Mail (AgentMail-equivalent over AWS SES). ALL
 	// optional: with these unset the mail endpoints degrade to 503
-	// "mail not configured" — they never crash boot or the web build.
+	// "mail not configured", they never crash boot or the web build.
 	// The domain SES sends/receives for; inbox addresses are <local>@<domain>.
 	RYU_MAIL_DOMAIN: z.string().optional(),
 	// AWS region the SES (send) + inbound receipt rule live in. Falls back to

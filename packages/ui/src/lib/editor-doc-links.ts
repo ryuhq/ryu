@@ -4,7 +4,7 @@
 // titles, creates pending pages on demand, and navigates to a document.
 //
 // Default (no host registered): an empty no-op provider, so the editor still runs
-// standalone — links simply render as plain, unresolved chips.
+// standalone, links simply render as plain, unresolved chips.
 
 export interface DocLinkItem {
 	id: string;

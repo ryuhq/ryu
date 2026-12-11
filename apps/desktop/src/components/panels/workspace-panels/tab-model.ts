@@ -38,23 +38,23 @@ import { NATIVE_DOCK_PANELS } from "./native-dock-panels.tsx";
 // ── Multi-instance tab system ─────────────────────────────────────────────────
 
 // A dock tab is either a SHELL-owned panel (terminal, code review, files, the
-// cowork/subagent/artifact/inspector views of the current run — infrastructure,
+// cowork/subagent/artifact/inspector views of the current run, infrastructure,
 // not apps) or an APP-CONTRIBUTED one, keyed `plugin:<pluginId>:<panelId>`. The
 // union used to be closed, which meant shipping an app (Browser, Simulator)
-// required editing this file; `contributes.dock_panels` inverts that — see
+// required editing this file; `contributes.dock_panels` inverts that, see
 // `./dock-panels.ts` for the placement/order/resolution rules.
 export type TabKind = DockTabKind | "unavailable";
 
 /** True inside a page hosted BY a dock (see {@link DockRoutePage}). The one
  *  consumer is {@link WorkspacePanels} itself, which renders its children bare in
- *  that case — a page like `/chat` mounts a `WorkspacePanels` of its own, and a
+ *  that case, a page like `/chat` mounts a `WorkspacePanels` of its own, and a
  *  dock nested in a dock would recurse without end (and be unusable long before
  *  that). */
 export const DockRouteHostContext = createContext(false);
 
 export interface PanelTab {
 	/** The artifact this artifact tab shows (only `kind === "artifact"`). Each
-	 *  artifact gets its OWN tab — opening a second artifact never replaces the
+	 *  artifact gets its OWN tab, opening a second artifact never replaces the
 	 *  first (the dock's artifact surface has no one-at-a-time limit). */
 	artifact?: ArtifactView;
 	/** One-shot command queued when an environment action opens a terminal tab. */
@@ -67,7 +67,7 @@ export interface PanelTab {
 	/** True when this tab is project-shared (visible in every chat for the folder). */
 	pinned?: boolean;
 	/**
-	 * Content is hosted above ChatPage and portaled into a slot — used for all
+	 * Content is hosted above ChatPage and portaled into a slot, used for all
 	 * project-store tabs so pinning never remounts the live panel.
 	 */
 	projectHosted?: boolean;
@@ -75,10 +75,10 @@ export interface PanelTab {
 }
 
 export interface TabTypeDef {
-	/** Bundled glyph — every shell-owned type (built-in or `native`) has one, so
+	/** Bundled glyph: every shell-owned type (built-in or `native`) has one, so
 	 *  it renders offline and identically to before. */
 	icon?: typeof ComputerTerminal01Icon;
-	/** Contributed icon id (`hugeicons:globe-02`, `lucide:heart`, a URL) — the
+	/** Contributed icon id (`hugeicons:globe-02`, `lucide:heart`, a URL), the
 	 *  fallback for a third-party panel with no registered shell component. */
 	iconId?: string;
 	kind: TabKind;
@@ -99,7 +99,7 @@ export const RIGHT_TAB_TYPES: TabTypeDef[] = [
 	{ kind: "codereview", label: "Changes", icon: FileCodeIcon },
 	{ kind: "gitgraph", label: "Git graph", icon: GitBranchIcon },
 	// Offered in the menu as well as by clicking the composer ring, because the
-	// ring is hidden until a turn reports usage — and usage is live-only, so a
+	// ring is hidden until a turn reports usage, and usage is live-only, so a
 	// RELOADED chat has no ring even when Core still holds a breakdown. Menu-only
 	// reachability is what keeps the panel usable in that (common) case.
 	{ kind: "context", label: "Context", icon: PieChartIcon },
@@ -126,7 +126,7 @@ export const NATIVE_SHELL_TAB_KINDS = new Set<TabKind>([
  *  Derived from the shared page-key allowlist so the dock can never offer a page
  *  that a `ryu://open/<page>` link could not also reach. Kept OUT of
  *  `RIGHT_TAB_TYPES`: the launchpad renders that list as cards, and fifteen page
- *  cards would bury the four panels the dock is actually for — the pages live in
+ *  cards would bury the four panels the dock is actually for, the pages live in
  *  a submenu instead. */
 export const PAGE_TAB_TYPES: TabTypeDef[] = SIDE_PANEL_PAGES.flatMap((p) => {
 	const path = pageRoute(p.page);
@@ -162,7 +162,7 @@ export const BUILTIN_TAB_ICONS = {
 /** The icon id of the app a `/plugin/<id>` page belongs to, or `null`.
  *
  *  Layout registers one `/plugin/<id>` route per enabled companion, so an app
- *  opened as a PAGE is addressed by its own id — which is all this needs to find
+ *  opened as a PAGE is addressed by its own id, which is all this needs to find
  *  the app and read the mark its manifest declares. Anything that is not such a
  *  route (a settings page, the launchpad, …) returns null and keeps the generic
  *  page glyph. Exported for unit tests. */

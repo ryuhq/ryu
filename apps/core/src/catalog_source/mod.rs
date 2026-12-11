@@ -1,5 +1,5 @@
-//! The **CatalogSource seam** (#459): one adapter every catalog — model, skill,
-//! MCP, plugin, knowledge, agent — routes through.
+//! The **CatalogSource seam** (#459): one adapter every catalog, model, skill,
+//! MCP, plugin, knowledge, agent, routes through.
 //!
 //! The design rule (Core vs Gateway): a *source* only returns **descriptors**
 //! of what could be installed. Core keeps the privileged install path
@@ -7,7 +7,7 @@
 //! that split: `install_descriptor` hands back an [`InstallDescriptor`], it
 //! never downloads. Swapping the source for a kind (e.g. Hugging Face →
 //! ModelScope, or a custom HF-compatible mirror) is a config/registry change,
-//! never a code change — "nothing hardcoded".
+//! never a code change, "nothing hardcoded".
 //!
 //! No `async-trait` dependency is used: the trait declares native `async fn`
 //! methods (not object-safe), and heterogeneous storage is done via the closed
@@ -28,7 +28,7 @@ pub use github_topic::{
 };
 
 /// Default GitHub REST base for repo enrichment. Fixed (not configurable) so a
-/// BYOK token can never be sent to a host the user did not intend — the same rule
+/// BYOK token can never be sent to a host the user did not intend, the same rule
 /// [`GithubTopicSource`] applies to its own token.
 const GITHUB_API_BASE: &str = "https://api.github.com";
 
@@ -37,7 +37,7 @@ const GITHUB_API_BASE: &str = "https://api.github.com";
 /// Accepts the forms a marketplace listing actually carries: a bare `owner/repo`
 /// slug, an `https://github.com/owner/repo` URL (with or without a trailing
 /// `.git`/path), and the `git@github.com:owner/repo` SSH form. Returns `None` for
-/// anything else — including a non-GitHub host, because the enrichment below only
+/// anything else, including a non-GitHub host, because the enrichment below only
 /// speaks the GitHub REST API and pointing it at another host would leak the token.
 pub fn split_github_repo(reference: &str) -> Option<(String, String)> {
     let trimmed = reference.trim();
@@ -55,7 +55,7 @@ pub fn split_github_repo(reference: &str) -> Option<(String, String)> {
         match without_scheme.strip_prefix("github.com/") {
             Some(rest) => rest,
             None => {
-                // A scheme we did not recognize, or an absolute filesystem path —
+                // A scheme we did not recognize, or an absolute filesystem path,
                 // neither is a GitHub repo, and an absolute path would otherwise
                 // parse as a slug (`/local/path` → `local/path`).
                 if without_scheme.contains("://") || without_scheme.starts_with('/') {
@@ -87,7 +87,7 @@ pub fn split_github_repo(reference: &str) -> Option<(String, String)> {
 }
 
 /// Repo enrichment (README, release/tag history, stars, timestamps) for any listing
-/// that names a GitHub repository — not just the Community feed.
+/// that names a GitHub repository, not just the Community feed.
 ///
 /// The first-party catalogs ship the manifest's own fields and nothing else, so a
 /// listing there rendered a detail page with a single Overview tab while a Community
@@ -96,7 +96,7 @@ pub fn split_github_repo(reference: &str) -> Option<(String, String)> {
 /// see. This exposes the identical, cached, best-effort fetch to the first-party
 /// path so the tab set is a property of the LISTING, not of which feed found it.
 ///
-/// `cache_id` keys the shared enrichment cache — pass the catalog entry id so two
+/// `cache_id` keys the shared enrichment cache, pass the catalog entry id so two
 /// listings never share an entry. Returns an empty object when `repo_reference` is
 /// not a GitHub repo or GitHub is unreachable: never fatal, by contract.
 pub async fn enrich_github_repo(
@@ -117,7 +117,7 @@ pub async fn enrich_github_repo(
 /// The detail payload for ONE published version of a listing, read from its repo
 /// at that version's tag.
 ///
-/// Only signals that live IN THE REPOSITORY are returned — README, licence,
+/// Only signals that live IN THE REPOSITORY are returned, README, licence,
 /// description, engines, surfaces, declared permissions. Repository health (stars,
 /// open issues, archived, last-updated) is current-state and is deliberately
 /// omitted rather than filled with today's numbers: a per-version card that
@@ -131,7 +131,7 @@ pub async fn github_version_detail(repo_reference: &str, tag: &str) -> Option<se
 
 /// Channels a listing publishes, each with the tag it currently resolves to.
 ///
-/// Empty for a non-GitHub reference or a repo with no releases — the caller shows
+/// Empty for a non-GitHub reference or a repo with no releases, the caller shows
 /// no picker rather than an empty one.
 pub async fn github_listing_channels(
     repo_reference: &str,
@@ -171,7 +171,7 @@ pub enum CatalogKind {
     Skill,
     Mcp,
     Plugin,
-    /// Open Knowledge Format (OKF) bundles — git-shippable directories of
+    /// Open Knowledge Format (OKF) bundles, git-shippable directories of
     /// markdown concepts, ingested into the retrieval layer on install.
     Knowledge,
     /// User-published **agent definitions**: the portable template
@@ -183,7 +183,7 @@ pub enum CatalogKind {
     /// everything that would bind the installer's credentials or widen a grant.
     ///
     /// Distinct from the desktop's "Agents" store tab, which lists ACP *runtime*
-    /// agents (Claude Code, Codex) — those are engines, not definitions.
+    /// agents (Claude Code, Codex), those are engines, not definitions.
     Agent,
 }
 
@@ -314,7 +314,7 @@ pub struct InstallDescriptor {
 
 /// The seam every catalog routes through. A source resolves descriptors; it
 /// must **not** download or mutate local state (that is Core's privileged
-/// install path). Methods use native `async fn` — see the module note on why
+/// install path). Methods use native `async fn`, see the module note on why
 /// there is no `dyn` / `async-trait`.
 pub trait CatalogSource {
     /// Stable, machine id for this source (e.g. `"huggingface"`).
@@ -334,7 +334,7 @@ pub trait CatalogSource {
     /// Fetch a single item's detail payload.
     async fn detail(&self, client: &reqwest::Client, id: &str) -> Result<serde_json::Value>;
 
-    /// Resolve *what to install* for `id` — a descriptor, never a download.
+    /// Resolve *what to install* for `id`, a descriptor, never a download.
     async fn install_descriptor(
         &self,
         client: &reqwest::Client,
@@ -390,7 +390,7 @@ mod tests {
             "https://github.com/amajorai/ryu-marketplace.git",
             "git@github.com:amajorai/ryu-marketplace.git",
             // A deep path (the install_source of a plugin inside the repo) still
-            // resolves to the repo it lives in — that is what gets enriched.
+            // resolves to the repo it lives in, that is what gets enriched.
             "https://github.com/amajorai/ryu-marketplace/tree/main/plugins/browser",
             "  amajorai/ryu-marketplace  ",
         ] {
@@ -413,7 +413,7 @@ mod tests {
     }
 
     /// The enrichment call sends a BYOK GitHub token, so anything that is not a
-    /// github.com repo must resolve to `None` rather than being treated as a slug —
+    /// github.com repo must resolve to `None` rather than being treated as a slug,
     /// otherwise a listing could name another host and receive the token.
     #[test]
     fn split_github_repo_rejects_non_github_and_incomplete_references() {

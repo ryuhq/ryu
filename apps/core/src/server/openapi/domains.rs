@@ -27,6 +27,7 @@ use utoipa::OpenApi;
         crate::server::oauth_pool_policy::agent_account_pools::routes::delete_account_pool,
         crate::server::oauth_pool_policy::agent_account_pools::routes::get_agent_account_pool,
         crate::server::oauth_pool_policy::agent_account_pools::routes::put_agent_account_pool,
+        crate::server::oauth_pool_policy::agent_account_pools::auto::recheck::recheck_account_limit,
         crate::server::usage_api::provider_credits,
         crate::server::usage_api::subscription_cost_usage,
         crate::server::usage_api::subscriptions,
@@ -158,7 +159,7 @@ use utoipa::OpenApi;
         crate::server::git::git_status,
         crate::server::git::git_sync,
         crate::server::git::list_directory,
-        // Hardware — the device-registry CRUD + TRMNL display handlers moved to the
+        // Hardware: the device-registry CRUD + TRMNL display handlers moved to the
         // extracted `ryu_hardware::api` crate, merged as a sub-doc in `api_doc()`
         // (non-optional dep, so no cfg gate). The public WS link and the protected
         // pairing + identity-reset ingress keep their `#[utoipa::path]` annotations
@@ -197,7 +198,7 @@ use utoipa::OpenApi;
         crate::server::optimizer_api::apply_optimization,
         crate::server::optimizer_api::dismiss_optimization,
         // Managed bots (Telegram pairing). Neither path exposes the claim_secret or
-        // the bot token — see `server::managed_bot_api`.
+        // the bot token, see `server::managed_bot_api`.
         crate::server::managed_bot_api::begin_pairing,
         crate::server::managed_bot_api::poll_pairing,
         crate::server::managed_bot_api::confirm_pairing,
@@ -263,7 +264,7 @@ use utoipa::OpenApi;
         crate::server::encryption::encryption_status,
         // Meetings runs out-of-process (`ryu-meetings` sidecar); its `/api/meetings/*`
         // spec is owned by the sidecar and served through the ext-proxy `public_mount`,
-        // so it is NOT merged into Core's spec — same posture as monitors/quests.
+        // so it is NOT merged into Core's spec, same posture as monitors/quests.
         // Memory
         crate::server::get_memory,
         crate::server::get_memory_graph,
@@ -299,7 +300,7 @@ use utoipa::OpenApi;
         crate::server::set_model_launch_config,
         crate::server::set_model_sampling_config,
         crate::server::update_inference_preset,
-        // Monitors: OUT-OF-PROCESS (`ryu-monitors` sidecar) — its handler
+        // Monitors: OUT-OF-PROCESS (`ryu-monitors` sidecar), its handler
         // `#[utoipa::path]` annotations live on the sidecar, not in Core's spec.
         // Nodes
         crate::server::list_connections,
@@ -339,14 +340,14 @@ use utoipa::OpenApi;
         // Recipes → feature-gated sub-doc merged in `api_doc()` (see Research note).
         // Research/Clips/Recipes live in feature-gated sub-docs merged at build time
         // (see `api_doc()`), because utoipa's `paths(...)` macro drops `#[cfg]` on
-        // entries — so a per-entry gate can't compile out with the module.
+        // entries, so a per-entry gate can't compile out with the module.
         // Sandboxes
         crate::server::destroy_sandbox,
         crate::server::exec_sandbox,
         crate::server::get_sandbox_backend,
         crate::server::list_sandboxes,
         crate::server::set_sandbox_backend,
-        // Skills — only the Core-owned catalog leaf remains; the CRUD/version/source
+        // Skills: only the Core-owned catalog leaf remains; the CRUD/version/source
         // handlers moved to `ryu_skills::api` (merged as a sub-doc below).
         crate::server::skills_updates,
         // Spaces

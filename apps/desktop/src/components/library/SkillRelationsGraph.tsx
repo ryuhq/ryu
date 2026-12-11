@@ -198,7 +198,7 @@ export default function SkillRelationsGraph({
 					? "Your observed usage is shown as a count on matching skill nodes."
 					: "Observed usage unavailable; configuration relationships are still shown."}
 			</div>
-			<div className="flex h-[540px] min-h-[460px] overflow-hidden rounded-2xl border border-border bg-muted/15 max-sm:h-auto max-sm:flex-col max-sm:overflow-x-auto">
+			<div className="flex h-[540px] min-h-[460px] overflow-hidden rounded-xl bg-muted/40 max-sm:h-auto max-sm:flex-col max-sm:overflow-x-auto">
 				<div className="relative min-w-0 flex-1 max-sm:h-[460px] max-sm:min-h-[460px] max-sm:min-w-[700px]">
 					<ReactFlow
 						ariaLabelConfig={ariaLabels}
@@ -225,13 +225,13 @@ export default function SkillRelationsGraph({
 						<Controls showInteractive={false} />
 					</ReactFlow>
 				</div>
-				<div className="flex w-64 max-w-[40%] shrink-0 flex-col overflow-hidden border-border border-s bg-background/95 max-sm:w-full max-sm:max-w-none max-sm:border-s-0 max-sm:border-t">
+				<div className="flex w-64 max-w-[40%] shrink-0 flex-col overflow-hidden bg-muted/70 max-sm:w-full max-sm:max-w-none">
 					{selectedNode ? (
 						<div
 							className="flex min-h-0 flex-1 flex-col overflow-hidden"
 							data-testid="skill-relations-details"
 						>
-							<div className="border-border border-b px-3 py-3">
+							<div className="px-3 pt-3 pb-1">
 								<div className="flex items-start gap-2">
 									<HugeiconsIcon
 										className="mt-0.5 size-4 shrink-0 text-muted-foreground"

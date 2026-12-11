@@ -58,7 +58,7 @@ pub(super) fn merge_alert(a: Option<PolicyAlert>, b: Option<PolicyAlert>) -> Opt
 // `apply_outbound_firewall_stream`). Deterministic detectors run via the
 // `FirewallScanner`; LLM-judge detectors reuse the fail-open `InspectorClient`
 // with the evaluator's rubric. All of this REUSES the existing firewall
-// block/sanitize/warn machinery — no new enforcement path.
+// block/sanitize/warn machinery, no new enforcement path.
 
 /// The inline action for a binding: the binding's `inline_action` wins; otherwise
 /// the catalog evaluator's default `inline.action`; otherwise warn-and-continue.
@@ -74,15 +74,15 @@ pub(super) fn inline_action_for(
 }
 
 /// The result of evaluating one inline binding. Distinguishes a legitimate
-/// `(flagged, reason)` verdict — which flows through the binding's action map
-/// ([`inline_outcome`]) — from a fail-closed short-circuit that must BLOCK the
+/// `(flagged, reason)` verdict, which flows through the binding's action map
+/// ([`inline_outcome`]), from a fail-closed short-circuit that must BLOCK the
 /// turn regardless of the configured action. The latter is the wasm-policy
 /// fail-direction control (threat model item F): a security plugin that
 /// traps/OOMs/times-out must never be silently skipped (old `None`) nor merely
 /// warned (if bound to `Warn`); it blocks.
 pub(super) enum InlineFlag {
     Denied(GatewayError),
-    /// The impl is not enforceable this phase, or this binding is skipped — an
+    /// The impl is not enforceable this phase, or this binding is skipped, an
     /// honest, logged no-op (formerly `None`).
     Skip,
     /// The evaluator ran: `(flagged, reason)` feeds the normal action map.
@@ -240,7 +240,7 @@ pub(super) async fn flag_inline_binding(
 ///     / Warn);
 ///   * sandbox `Fail` (trap / fuel / epoch / OOM / invalid output / bad module /
 ///     host unavailable) → if `fail_open` then `Ran { flagged: false }` (declared,
-///     logged) else `ForceBlock` (default CLOSED — never a silent allow).
+///     logged) else `ForceBlock` (default CLOSED, never a silent allow).
 pub(super) async fn flag_wasm_binding(
     ev: &Evaluator,
     module_base64: &str,

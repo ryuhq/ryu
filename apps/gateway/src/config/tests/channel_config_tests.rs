@@ -1,8 +1,8 @@
 use super::*;
 
 /// The shared knobs are `#[serde(flatten)]`-ed, so an EXISTING `gateway.toml`
-/// — which spells `model`/`agent_id`/`core_url` directly under the channel
-/// table — must still parse, and every key it does not mention must land on
+/// which spells `model`/`agent_id`/`core_url` directly under the channel
+/// table, must still parse, and every key it does not mention must land on
 /// the documented default. This is the whole backwards-compatibility contract
 /// for the config file.
 #[test]
@@ -91,7 +91,7 @@ fn bluebubbles_defaults_are_conservative() {
     assert_eq!(cfg.common.model, default_channel_model());
 }
 
-/// WhatsApp's own read receipts default ON — the bot is about to reply, so
+/// WhatsApp's own read receipts default ON, the bot is about to reply, so
 /// withholding the blue tick only makes it look unresponsive.
 #[test]
 fn whatsapp_read_receipts_default_on() {

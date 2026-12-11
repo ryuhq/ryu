@@ -174,7 +174,7 @@ export function detailSlider() {
 	)!;
 }
 
-/** The level named above the track — what a sighted user reads. */
+/** The level named above the track, what a sighted user reads. */
 export function detailCaption() {
 	return row("Detail level").querySelector(".justify-end > span")?.textContent;
 }

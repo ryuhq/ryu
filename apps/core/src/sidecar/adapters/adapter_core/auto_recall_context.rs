@@ -12,7 +12,7 @@ use super::*;
 ///   include-filter).
 ///
 /// `recency_ids` are the long-term fact ids the recency path injected this turn
-/// (empty when `enable_long_term` is off — see the call site). `project_id` is the
+/// (empty when `enable_long_term` is off, see the call site). `project_id` is the
 /// active working folder (from the request's `cwd`): project-scoped memory only
 /// matches when it equals this. The agent's readable levels + Space allowlist come
 /// from `cfg.read_levels` / `cfg.space_ids`.
@@ -44,7 +44,7 @@ pub(crate) async fn run_auto_recall_context(
     // `caller_org_id` ALWAYS falls back to the node's own registered org when bound
     // (never left `None`), even if the conversation lookup is empty (no conversation
     // id yet / a not-yet-created chat). A bound node has exactly one org, so this is
-    // lossless — but it matters now: `space_tenancy_allows` gates explicit org/team
+    // lossless, but it matters now: `space_tenancy_allows` gates explicit org/team
     // shared content (OKF bundles) on `caller_org_id` matching the chunk's stamped
     // org, and a `None` here would silently drop OKF grounding out of every first-turn
     // auto-recall on a bound node.
@@ -67,7 +67,7 @@ pub(crate) async fn run_auto_recall_context(
     // store's `ryu_rag::SpaceRecall` delegate (wired once in `main.rs`) runs each
     // allowlisted Space under its own `retrieval_mode`, so a Space the user set to
     // Graph is traversed here exactly as it is in the Spaces search box, and the two
-    // rankings are merged by rank (their scores are not comparable — a graph hit has
+    // rankings are merged by rank (their scores are not comparable, a graph hit has
     // none). An EMPTY allowlist skips `spaces.db` entirely, which is what keeps the
     // default agent's turn free of that work.
     let graph_chunks = graph_memory_chunks(
@@ -123,7 +123,7 @@ pub(crate) async fn run_auto_recall_context(
     };
 
     // The past-chat half must scope to the caller's readable conversations on a
-    // bound node — exactly like `/api/conversations/search` (server/mod.rs) — or a
+    // bound node, exactly like `/api/conversations/search` (server/mod.rs), or a
     // member's turn would fold a colleague's PRIVATE conversation snippets into the
     // model context via `search_messages(.., None)` ("search ALL conversations").
     // Unbound node → `None` (every conversation, byte-identical AND no per-turn id
@@ -152,11 +152,11 @@ pub(crate) async fn run_auto_recall_context(
     let chat_memory_enabled = conversations.chat_memory_enabled();
     let chat_filter = visible_convo_ids.as_deref();
     // An EMPTY visible set on a bound node (anonymous caller, or a resolve error)
-    // must yield NO chat hits — but `MessageIndex::search`/`MessageFtsIndex::search`
+    // must yield NO chat hits, but `MessageIndex::search`/`MessageFtsIndex::search`
     // treat `Some(empty)` identically to `None` (= unfiltered), so passing it through
     // would dump the whole node at the index layer. Short-circuit before searching,
     // exactly as the sibling callers do (search_conversations.rs, the REST
-    // /api/conversations/search), so the guard is structural — not solely the
+    // /api/conversations/search), so the guard is structural, not solely the
     // `hit_allowed` post-filter below.
     let visible_empty = visible_convo_ids.as_ref().is_some_and(Vec::is_empty);
     // Belt and braces on a bound node: post-filter every hit against the same id set
@@ -168,7 +168,7 @@ pub(crate) async fn run_auto_recall_context(
     let hit_allowed = |cid: &str| chat_allowed.as_ref().is_none_or(|set| set.contains(cid));
 
     // Past-chat half (current conversation excluded). `search_messages` returns
-    // `Ok(None)` when no message index is wired — treat as no hits.
+    // `Ok(None)` when no message index is wired, treat as no hits.
     let mut chat_hits = if !chat_memory_enabled || visible_empty {
         Vec::new()
     } else {
@@ -189,7 +189,7 @@ pub(crate) async fn run_auto_recall_context(
         }
     };
 
-    // FTS (lexical) session-search source — default-OFF sub-source. When enabled,
+    // FTS (lexical) session-search source, default-OFF sub-source. When enabled,
     // run a keyword FTS pass over past messages and merge its hits into the
     // past-chat set, deduped BY MESSAGE ID (the semantic and lexical passes can
     // both surface the same message). The current conversation is excluded, same as

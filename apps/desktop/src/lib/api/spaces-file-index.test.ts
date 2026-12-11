@@ -32,8 +32,8 @@ import {
 //  - `searchSpace` called the route "a KNN search" for the whole life of graph
 //    mode. The header comment at the top of `spaces.ts` then kept saying it for a
 //    round after the function's own doc was fixed.
-//  - `changed` documents a repair path — re-asserting `graph` on a graph Space to
-//    rebuild a dropped graph — that `SpacesPage.tsx` deliberately refuses to
+//  - `changed` documents a repair path, re-asserting `graph` on a graph Space to
+//    rebuild a dropped graph, that `SpacesPage.tsx` deliberately refuses to
 //    issue, returning early when the picked mode equals the current one. The doc
 //    now says so. If that guard is ever removed the doc becomes false in the
 //    other direction, so the guard is pinned here rather than described.
@@ -52,7 +52,7 @@ describe("what the client docs claim about code they do not contain", () => {
 		// The doc on `changed` tells a reader the repair is reachable through the
 		// endpoint but not through this UI, and says why (an uncancellable rebuild
 		// holding the one SQLite connection). Delete the guard and that becomes a
-		// false statement — plus a stray click on the already-selected mode becomes
+		// false statement, plus a stray click on the already-selected mode becomes
 		// a node-wide stall.
 		const page = rustSource("apps/desktop/src/pages/SpacesPage.tsx");
 		expect(page).toContain("selected.retrievalMode === mode");
@@ -80,7 +80,7 @@ describe("what the client docs claim about code they do not contain", () => {
 		// The other half of that doc: it tells callers array order, not `distance`,
 		// is the ranking. True only while `apply_reranking` binds the cross-encoder
 		// score to `_score`, discards it, and pushes the chunk through as a clone.
-		// Asserted positively — a `not.toContain("distance =")` would miss the
+		// Asserted positively: a `not.toContain("distance =")` would miss the
 		// realistic mutation, which is a struct literal carrying `distance: score`.
 		const body = rustItemBody(
 			rustSource(SPACES_RS),
@@ -98,8 +98,8 @@ describe("file index state mirrors Core's document.parse status", () => {
 	it("uses exactly the four spellings IndexState::as_str emits, plus unattempted", () => {
 		// `as_str` is the ONE definition of the stored wire strings, and its own doc
 		// says "The stable wire string. Clients branch on this." `unattempted` is not
-		// a stored variant — it is synthesised by `unknown_json` for a document with
-		// no status row — so it is asserted separately rather than expected here.
+		// a stored variant, it is synthesised by `unknown_json` for a document with
+		// no status row, so it is asserted separately rather than expected here.
 		const asStr = rustItemBody(
 			spaceFileIndexRs,
 			CORE_SPACE_FILE_INDEX_RS,
@@ -140,7 +140,7 @@ describe("file index state mirrors Core's document.parse status", () => {
 
 	it("treats pending as on-its-way, not as not-searchable", () => {
 		// Telling a user their file is unsearchable while a reader is mid-parse would
-		// be wrong within seconds, and `pending` is written BEFORE the parse starts —
+		// be wrong within seconds, and `pending` is written BEFORE the parse starts,
 		// Core's comment: "so a client that reads immediately after upload sees
 		// 'running', not an absent row it would have to guess about."
 		expect(NOT_CONTENT_SEARCHABLE_STATES).toEqual([
@@ -155,7 +155,7 @@ describe("file index state mirrors Core's document.parse status", () => {
 	it("reads the key Core actually serializes the record under", () => {
 		// `index` is taken from the CREATE response, which is the only response that
 		// carries the record today. Re-spelled there, the client's list reader must
-		// be re-pointed too — `toDocument` is its only reader.
+		// be re-pointed too, `toDocument` is its only reader.
 		expect(
 			rustAnchor(
 				serverRs,
@@ -222,7 +222,7 @@ describe("the client does not guess a file's index state", () => {
 
 	it("every upload path goes through the one indexed-create seam", () => {
 		// Two wired and one not is the state a later reader cannot tell apart from
-		// "this file type just isn't extractable" — Core's own words. If a fourth
+		// "this file type just isn't extractable", Core's own words. If a fourth
 		// caller appears that skips it, its files get no status row and read as
 		// `unattempted` forever, which the UI would then report as fact.
 		expect(serverRs).toContain("crate::space_file_index::create_file_indexed(");
@@ -243,7 +243,7 @@ describe("the list route carries index state, so the client asks once", () => {
 
 	it("still keeps the state OUT of the spaces crate's own schema", () => {
 		// The join is Core-side because `ryu-spaces` has zero dependency on
-		// `apps/core` and must keep none — teaching its `documents` table a
+		// `apps/core` and must keep none, teaching its `documents` table a
 		// parser-provenance vocabulary would invert that layering. So `Document`
 		// gains no column and `list_documents` gains no join; Core decorates the
 		// serialized rows afterwards.
@@ -259,7 +259,7 @@ describe("the list route carries index state, so the client asks once", () => {
 
 	it("joins the record onto the LIST response in one pass", () => {
 		// One store read for the whole list. The client used to fan out one HTTP
-		// request per file row (batched eight at a time) against a Space — Uploads —
+		// request per file row (batched eight at a time) against a Space, Uploads,
 		// whose length is bounded by nothing.
 		expect(
 			rustAnchor(
@@ -284,7 +284,7 @@ describe("the list route carries index state, so the client asks once", () => {
 	it("answers every file row and stays silent about every other kind", () => {
 		// The two rules the desktop reader depends on. A page/database/whiteboard is
 		// re-chunked from its own source on every save, so `index` must be ABSENT for
-		// it — stamping `unattempted` there would badge every page "Name only". A
+		// it, stamping `unattempted` there would badge every page "Name only". A
 		// file with no status row must still get `unknown_json`, because "nobody
 		// looked" is a real answer and a dropped key is not.
 		const merge = rustItemBody(

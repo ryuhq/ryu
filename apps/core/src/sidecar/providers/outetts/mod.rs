@@ -1,4 +1,4 @@
-//! OuteTTS voice (text-to-speech) engine — generates speech audio from text.
+//! OuteTTS voice (text-to-speech) engine, generates speech audio from text.
 //!
 //! TTS is the generative counterpart to whisper/parakeet's transcription. Like
 //! parakeet it has **no resident server**: each request shells out to the
@@ -9,7 +9,7 @@
 //! matching the voice-engine download-only default.
 //!
 //! Consumed by the Core `POST /api/voice/speak` data path (`server::voice`).
-//! Placement is **Core** — it decides *what runs* (which local engine renders the
+//! Placement is **Core**: it decides *what runs* (which local engine renders the
 //! audio). Per-attribute Gateway routing of TTS slots is a future enhancement.
 
 pub mod downloader;
@@ -28,7 +28,7 @@ use crate::win_process::NoWindow;
 static TTS_SEQ: AtomicU64 = AtomicU64::new(0);
 
 /// `llama-tts` ships in the same llama.cpp release archive as `llama-server`
-/// and is installed beside it, inside the resident build's own directory — so
+/// and is installed beside it, inside the resident build's own directory, so
 /// it resolves through the engine's variant resolver, not a bare `~/.ryu/bin`
 /// path (which is where the pre-variant layout put it).
 fn binary_path() -> std::path::PathBuf {

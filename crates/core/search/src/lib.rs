@@ -64,7 +64,7 @@ use rusqlite::Connection;
 /// A sibling copy of this registration lives in `apps/core/src/server/spaces.rs`;
 /// both pass the identical `sqlite_vec::sqlite3_vec_init` pointer (one unified
 /// crate) to `sqlite3_auto_extension`, which deduplicates identical registrations
-/// — so the two coexist harmlessly.
+/// so the two coexist harmlessly.
 pub(crate) fn open_vec_connection(path: &Path) -> Result<Connection> {
     use std::sync::Once;
     static REGISTER: Once = Once::new();

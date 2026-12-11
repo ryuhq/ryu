@@ -29,7 +29,7 @@ export function useMemoryOwner(target: ApiTarget) {
 /**
  * Run a preference write and surface a failure. The node is the only store for
  * these values, so a write that silently fails would leave the control showing a
- * setting the node never received — exactly the "settable value that cannot take
+ * setting the node never received, exactly the "settable value that cannot take
  * effect" this tab exists to avoid. Callers pass the whole translated failure
  * title (for example `tl("Couldn't save the recall limit")`).
  */

@@ -405,7 +405,7 @@ export function SpaceProjectFolder({
 				emptyContent={(closeBeforeNavigation) => {
 					if (documentList.status === "loading") {
 						return (
-							<div className="flex min-h-32 flex-col gap-3 rounded-2xl border p-4">
+							<div className="flex min-h-32 flex-col gap-3 rounded-xl bg-muted p-4">
 								<p className="font-medium text-sm">Loading documents…</p>
 								<Skeleton className="h-4 w-2/3" />
 								<Skeleton className="h-4 w-full" />

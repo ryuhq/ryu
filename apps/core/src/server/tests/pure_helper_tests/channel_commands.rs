@@ -3,7 +3,7 @@ use super::*;
 /// The other half of the same move: "New workflow" was a hardcoded row in the
 /// desktop's create menu, so it showed (and 404'd) with Workflows uninstalled.
 /// It is now the app's own contribution, which is what makes it disappear with
-/// the app — the enabled gate is the contributions loop itself, so what has to
+/// the app, the enabled gate is the contributions loop itself, so what has to
 /// be asserted here is that the declaration exists and points somewhere real.
 #[test]
 fn the_workflows_app_registers_its_create_action() {
@@ -34,7 +34,7 @@ fn the_workflows_app_registers_its_create_action() {
 
 /// THE invariant of this family: installing a plugin does NOT enable it, so an
 /// enabled-gated settings tab is missing exactly when the user goes looking for
-/// it — right after installing, to paste the API key the plugin needs before it
+/// it, right after installing, to paste the API key the plugin needs before it
 /// is worth enabling at all.
 #[test]
 fn settings_tabs_are_served_for_an_installed_but_disabled_plugin() {
@@ -53,7 +53,7 @@ fn settings_tabs_are_served_for_an_installed_but_disabled_plugin() {
         disabled[0]["app_enabled"], false,
         "the shell must be able to say the plugin is not running yet"
     );
-    // The declared body is passed through untouched — Core never validates it.
+    // The declared body is passed through untouched, Core never validates it.
     assert_eq!(disabled[0]["fields"][0]["pref_key"], "RYU_EXA_API_KEY");
 
     let on = collect_plugin_settings_tabs(&manifests, &installed, &installed, None);
@@ -100,7 +100,7 @@ fn settings_tabs_still_respect_the_surface_filter() {
     );
 }
 
-/// Assert against the SHIPPED manifest: Exa is the case this exists for — its
+/// Assert against the SHIPPED manifest: Exa is the case this exists for, its
 /// only configuration is an API key, and it is useless until that key is set.
 #[test]
 fn the_exa_plugin_registers_its_api_key_settings_tab() {

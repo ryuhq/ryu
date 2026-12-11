@@ -15,12 +15,12 @@ pub(crate) async fn route_chat_stream_inner(
     // App-level context-window management (opt-in / off by default). `None`
     // means full history is sent and the engine handles overflow. When set, the
     // OpenAI-compat path trims `req.messages` to the token budget and the ACP
-    // path replaces its fixed last-10 replay with a budgeted window — both
+    // path replaces its fixed last-10 replay with a budgeted window, both
     // always keeping the system block, optionally summarizing dropped turns.
     ctx_window: Option<context_window::ContextWindowConfig>,
     // How this turn ended, reported back to a caller that may retry it on
     // another subscription plan (`routing_policy::reactive`). Disarmed by
-    // default — `TurnWatch::off()` allocates nothing and every method is a
+    // default, `TurnWatch::off()` allocates nothing and every method is a
     // no-op, so only the failover wrapper pays for this.
     watch: crate::routing_policy::reactive::TurnWatch,
     subscription_costs: Option<crate::server::subscription_costs::SubscriptionCostStore>,
@@ -255,7 +255,7 @@ pub(crate) async fn route_chat_stream_inner(
     .await;
 
     // When `persist` is false (team member sub-requests), force the assistant
-    // persist target to None so the per-member reply is not written — the team
+    // persist target to None so the per-member reply is not written, the team
     // orchestrator persists one combined assistant turn itself.
     let conversation_id_for_persist = if req.persist {
         req.conversation_id.clone()

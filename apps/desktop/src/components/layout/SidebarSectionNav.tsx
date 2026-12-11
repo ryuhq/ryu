@@ -9,7 +9,7 @@ import layoutStyles from "./SidebarSectionNav.module.css";
 
 /**
  * A "peek" tab pinned to the sidebar's left edge that morphs open on hover into
- * a floating list of the sidebar's sections — a quick way to jump the sidebar
+ * a floating list of the sidebar's sections, a quick way to jump the sidebar
  * scroll to any section. Mirrors the single-surface morph of the "Ask Ryu"
  * MorphPopover: one animated shell whose width/height/radius spring between the
  * bare peek sliver and the full panel, with the section list crossfading in.
@@ -18,7 +18,7 @@ import layoutStyles from "./SidebarSectionNav.module.css";
  * AppSidebar's SidebarSection); clicking a row scrolls that anchor into view.
  */
 
-// Shared with MorphPopover via the SPRING_MORPH token — these were two
+// Shared with MorphPopover via the SPRING_MORPH token, these were two
 // byte-identical inline copies before.
 const MORPH_SPRING: Transition = SPRING_MORPH;
 const REDUCED_TRANSITION: Transition = { duration: 0.15, ease: "easeOut" };

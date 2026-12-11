@@ -35,6 +35,7 @@ import {
 } from "@/src/lib/api/account-pools.ts";
 import { ApiError, toTarget } from "@/src/lib/api/client.ts";
 import type { PiProvider } from "@/src/lib/api/pi-config.ts";
+import { AccountPoolLimitedAccounts } from "./AccountPoolLimitedAccounts.tsx";
 import { AccountPoolLiveSessions } from "./AccountPoolLiveSessions.tsx";
 import { SettingsCard, SettingsSection } from "./shared/settings-items.tsx";
 
@@ -265,6 +266,7 @@ export function AccountPoolsSettings({
 										</Button>
 									</div>
 								)}
+								<AccountPoolLimitedAccounts members={pool.accounts} />
 							</li>
 						))}
 					</ul>

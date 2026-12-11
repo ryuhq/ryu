@@ -1,6 +1,6 @@
 // Real-browser spec for the chat-scroll story (`e2e/harness/
 // chat-scroll-story.{html,tsx}`), which mounts the REAL transcript with a history
-// that arrives after mount — ChatPage's actual shape.
+// that arrives after mount, ChatPage's actual shape.
 //
 // The contract under test: opening a conversation lands on the NEWEST message,
 // and the Appearance toggle ("Open chats at the latest message") is what decides
@@ -29,7 +29,7 @@ async function distanceFromBottom(scroller: Locator): Promise<number> {
 	);
 }
 
-/** `TURN_COUNT * 2` in the story — a user + assistant message per turn. */
+/** `TURN_COUNT * 2` in the story, a user + assistant message per turn. */
 const HISTORY_MESSAGE_COUNT = "80";
 
 async function waitForHistory(page: Page) {
@@ -64,7 +64,7 @@ test("a conversation whose history lands after mount opens at the newest message
 	await waitForHistory(page);
 	const scroller = viewport(page);
 
-	// The transcript is genuinely taller than its viewport — otherwise "at the
+	// The transcript is genuinely taller than its viewport, otherwise "at the
 	// bottom" would be true for free and this would assert nothing.
 	await expect
 		.poll(async () =>
@@ -121,7 +121,7 @@ test("with the Appearance toggle off a tab that hydrated while hidden is left wh
 	const scroller = viewport(page);
 	// The discriminating case. A transcript that hydrated with no layout has
 	// nothing to scroll, and the scroller does not revisit that placement once the
-	// surface appears — it opens at the START of the conversation. Only the
+	// surface appears, it opens at the START of the conversation. Only the
 	// open-at-bottom jump moves it, so with the toggle off it must stay put.
 	await page.waitForTimeout(500);
 	expect(await distanceFromBottom(scroller)).toBeGreaterThan(BOTTOM_SLACK_PX);

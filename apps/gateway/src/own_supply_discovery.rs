@@ -4,7 +4,7 @@
 //!
 //! DISCOVERY ONLY SUGGESTS. A report never changes routing anywhere: the
 //! control plane turns listings into admin suggestions, and only an admin
-//! creates or enables a row. The canary is the one local gate — a published row
+//! creates or enables a row. The canary is the one local gate, a published row
 //! routes on THIS gateway only after its canary passed here
 //! ([`crate::own_supply_table::OwnSupplyRuntime::is_routable`]).
 //!

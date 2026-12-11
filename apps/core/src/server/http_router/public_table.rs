@@ -57,14 +57,14 @@ pub(in crate::server) fn public_routes(state: &ServerState) -> Router<ServerStat
         )
         // Generated OpenAPI spec for this Core (public so docs tooling can fetch it).
         .route("/api/openapi.json", get(openapi::serve_openapi))
-        // ── Version + update verdict (read-only, public so every surface —
-        // including the unauthenticated extension/cli — can show the toast) ──
+        // ── Version + update verdict (read-only, public so every surface,
+        // including the unauthenticated extension/cli, can show the toast) ──
         .route("/api/version", get(get_version))
         .route("/api/update/check", get(update_check))
         // ── Ryu Hardware Protocol (RHP v1) public surface ────────────────────
         // The realtime device link: a device presents a PER-DEVICE Bearer token,
         // which `require_auth` (which only knows the global RYU_TOKEN) would
-        // reject — so the WS handler authenticates the device token against the
+        // reject, so the WS handler authenticates the device token against the
         // registry itself. Pairing mints a durable device credential, so it is
         // protected below even though the device also proves its nonce.
         .route("/api/hardware/ws", get(hardware_ws::hardware_ws))
@@ -87,7 +87,7 @@ pub(in crate::server) fn public_routes(state: &ServerState) -> Router<ServerStat
         )
         // TRMNL display surface: the device polls these with its OWN per-device
         // Bearer token (which `require_auth`/global-RYU_TOKEN can't gate), so the
-        // handlers authenticate the device token against the registry themselves —
+        // handlers authenticate the device token against the registry themselves,
         // the same model as the WS upgrade. Hence: public router. The handlers live
         // in the extracted `ryu_hardware::api` crate; nested here (public, ungated).
         .nest_service(
@@ -107,7 +107,7 @@ pub(in crate::server) fn public_routes(state: &ServerState) -> Router<ServerStat
         // fail-closed inside the handler.
         // Governed widget asset proxy. A sandboxed widget frame (CSP `connect-src
         // 'none'`) loads declared remote images/fonts as `<img>`/`@font-face`
-        // subresources, which cannot carry the node bearer — so this rides the
+        // subresources, which cannot carry the node bearer, so this rides the
         // PUBLIC router and authenticates in-handler against the minted `instance`
         // id + the origin server's declared `resource_domains` allowlist, with a
         // fail-closed SSRF guard. It is the img-src analogue of the governed
@@ -116,7 +116,7 @@ pub(in crate::server) fn public_routes(state: &ServerState) -> Router<ServerStat
         // ── Device-code pairing (public half) ────────────────────────────────
         // A client with no bearer asks for a code and polls for the result. Both
         // MUST be public: having no credential yet is the entire premise. Neither
-        // grants anything on its own — issuing a token requires a human approving
+        // grants anything on its own, issuing a token requires a human approving
         // through the PROTECTED half below, so an unauthenticated caller can only
         // create a pending request that expires unclaimed.
         .merge(

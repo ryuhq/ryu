@@ -46,8 +46,8 @@ async fn turn_file_endpoints_bound_requests_before_git() {
 //
 // The reported bug was a plain-text axum rejection being fed to the desktop's
 // `JSON.parse`. These drive `JsonBody` directly (no router needed) and assert
-// that the two rejection shapes a client can trigger — wrong content type and
-// an undeserializable body — still come back as `{success:false,error:"…"}`.
+// that the two rejection shapes a client can trigger, wrong content type and
+// an undeserializable body, still come back as `{success:false,error:"…"}`.
 
 async fn reject_body(content_type: &str, body: &'static str) -> (StatusCode, serde_json::Value) {
     let req = Request::builder()
@@ -80,7 +80,7 @@ async fn json_body_rejects_wrong_content_type_with_json() {
 #[tokio::test]
 async fn json_body_rejects_malformed_body_with_json() {
     // A body missing the required `cwd` never reaches the handler's own
-    // "cwd is required" branch — the deserializer rejects it first.
+    // "cwd is required" branch, the deserializer rejects it first.
     let (status, json) = reject_body("application/json", r#"{"message":"hi"}"#).await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
     assert_eq!(json["success"], serde_json::json!(false));

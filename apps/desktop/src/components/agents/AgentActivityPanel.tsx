@@ -136,12 +136,12 @@ function IdentityView({ agent }: { agent: AgentSummary }) {
 
 	return (
 		<div className="space-y-3 px-1" data-testid="agent-identity-view">
-			<section className="rounded-xl border bg-card p-4">
+			<section className="rounded-xl bg-muted/40 p-4">
 				<h3 className="font-medium text-sm">Agent identity</h3>
 				<p className="mt-1 text-muted-foreground text-xs">
 					{agent.description || "No description recorded."}
 				</p>
-				<dl className="mt-4 flex flex-col divide-y">
+				<dl className="mt-3 flex flex-col">
 					{facts.map(({ label, mono, value }) => (
 						<div
 							className="flex items-start justify-between gap-3 py-2.5"
@@ -151,7 +151,7 @@ function IdentityView({ agent }: { agent: AgentSummary }) {
 								{label}
 							</dt>
 							<dd
-								className={`min-w-0 break-all text-end text-xs ${mono ? "font-mono" : "font-medium"}`}
+								className={`min-w-0 break-all text-end font-medium text-xs ${mono ? "tabular-nums" : ""}`}
 							>
 								{value}
 							</dd>
@@ -191,8 +191,8 @@ export function AgentActivityPanel({
 			className="flex h-full min-h-0 flex-col"
 			data-testid="agent-activity-panel"
 		>
-			<header className="flex shrink-0 flex-col items-center gap-2 border-b px-4 py-5 text-center">
-				<div className="flex size-20 items-center justify-center overflow-hidden rounded-full border bg-muted/30 p-1">
+			<header className="flex shrink-0 flex-col items-center gap-2 px-4 py-5 text-center">
+				<div className="flex size-20 items-center justify-center overflow-hidden rounded-full bg-muted p-1">
 					<AgentAvatar
 						className="size-full object-cover"
 						engine={engineForAgent(agent)}

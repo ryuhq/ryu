@@ -6,7 +6,7 @@ use crate::server::*;
 /// Whether a mesh-client install is already in flight, so a user tapping the mesh
 /// toggle twice does not queue a second 38 MB transfer (or a second
 /// `brew install`). Cleared by the task itself, in both the success and the
-/// failure arm — a stuck flag would make the mesh permanently uninstallable.
+/// failure arm, a stuck flag would make the mesh permanently uninstallable.
 pub(in crate::server) static TAILSCALE_INSTALL_IN_FLIGHT: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(false);
 pub(in crate::server) static TAILCAT_INSTALL_IN_FLIGHT: std::sync::atomic::AtomicBool =
@@ -49,14 +49,14 @@ pub(in crate::server) fn mesh_install_flag(
 /// when it lands, start the daemon.
 ///
 /// Returns whether THIS call started the work: `false` means an install was
-/// already running, which the caller reports as "installing" all the same — the
+/// already running, which the caller reports as "installing" all the same, the
 /// user's request is being served either way.
 ///
 /// Shared by `POST /api/mesh/config` and Core's boot self-heal so a node that
 /// wants the mesh converges on having it from either entry point. The
 /// enabled-check is re-read AFTER the download rather than captured before it,
 /// because a minute-long install gives the user ample time to switch the mesh
-/// back off — starting a daemon they just disabled would be a surprise.
+/// back off, starting a daemon they just disabled would be a surprise.
 pub(crate) fn spawn_mesh_backend_install(
     downloads: crate::downloads::DownloadCenter,
     manager: Arc<SidecarManager>,

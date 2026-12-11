@@ -6,9 +6,9 @@
 //! Each cap is a charged-spend budget over a UTC calendar window plus optional
 //! requests-per-minute and tokens-per-minute ceilings.
 //!
-//! Every applicable cap is checked — member AND each of the caller's teams AND
+//! Every applicable cap is checked, member AND each of the caller's teams AND
 //! the key AND the key's service account AND the project AND the verified bot
-//! AND the org — and the most severe
+//! AND the org, and the most severe
 //! outcome wins, so a request is
 //! blocked when ANY applicable `stop` cap is exhausted. A member with no
 //! explicit entry falls back to `memberDefault`. Spend lands in the shared

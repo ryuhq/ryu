@@ -23,6 +23,7 @@ import {
 	useState,
 } from "react";
 import { useDesktopWorkbench } from "./DesktopWorkbenchContext.tsx";
+import { workbenchTabLabels } from "./shell-panels.ts";
 import {
 	useWorkbenchChrome,
 	WORKBENCH_ITEM_DRAG_MIME,
@@ -102,6 +103,7 @@ export function WorkbenchTabStrip({
 			? (["left", ...moveRegions] as WorkbenchRegion[])
 			: moveRegions;
 	const activeItem = items.find((item) => item.id === group.activeItemId);
+	const tabLabels = workbenchTabLabels(items);
 
 	// Overflowing tabs scroll rather than clip; keep the active tab in view.
 	useEffect(() => {
@@ -347,7 +349,7 @@ export function WorkbenchTabStrip({
 										</span>
 									) : null}
 									<span className="min-w-0 truncate" title={item.title}>
-										{item.title}
+										{tabLabels.get(item.id) ?? item.title}
 									</span>
 								</button>
 								{item.closable ? (

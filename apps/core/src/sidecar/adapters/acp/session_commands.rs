@@ -2,8 +2,8 @@ use super::*;
 
 /// Authenticate to an ACP agent with one of the methods it advertised in its
 /// `initialize` response (`auth_methods`, surfaced by [`probe_acp_config`] as
-/// `authMethods`). This drives the ACP Authentication flow — e.g. a subscription
-/// / OAuth "login" — so agents that gate `session/new` behind auth become usable.
+/// `authMethods`). This drives the ACP Authentication flow, e.g. a subscription
+/// / OAuth "login", so agents that gate `session/new` behind auth become usable.
 /// The agent subprocess owns the actual login UX (opening a browser, etc.).
 ///
 /// **This waits for the `authenticate` RESPONSE, not for the login.** The
@@ -17,7 +17,7 @@ use super::*;
 /// For an agent that answers `authenticate` once its browser flow is *finished*
 /// that is correct; for the common CLI shape that answers once the browser is
 /// *opened*, it kills the callback server mid-flow and the credential is never
-/// written. `acp_authenticate` (`server/mod.rs`) exists to keep that honest —
+/// written. `acp_authenticate` (`server/mod.rs`) exists to keep that honest,
 /// it checks Pi's stored credential rather than trusting this returning `Ok`,
 /// and reports `verified: false` when there is nothing to check against.
 ///
@@ -51,7 +51,7 @@ pub async fn authenticate_acp(spawn_cmd: String, method_id: String) -> anyhow::R
     .map_err(|e| anyhow::anyhow!("ACP authenticate: {e}"))?;
     // The agent's config may now differ (auth unlocked session/new); drop the
     // cache. This is also what un-sticks a CACHED FAILURE: the probe of a
-    // signed-out agent fails, and logging in is the fix — so it must not wait out
+    // signed-out agent fails, and logging in is the fix, so it must not wait out
     // the failure TTL.
     probe_cache::invalidate(&cache_key);
     record_explicit_codex_auth_change(&cache_key);
@@ -118,7 +118,7 @@ pub async fn logout_acp(spawn_cmd: String) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// Resume an ACP agent's own prior session — prefer `session/resume` when the
+/// Resume an ACP agent's own prior session, prefer `session/resume` when the
 /// agent advertises that capability, otherwise use `session/load`. `resume`
 /// reconnects without replaying the native history; `load` asks the agent to
 /// replay its retained history. If neither capability is advertised this
@@ -237,7 +237,7 @@ pub async fn list_acp_sessions(spawn_cmd: String) -> anyhow::Result<serde_json::
     Ok(value)
 }
 
-/// Delete/close an ACP agent session (ACP `session/close`). Best-effort — an
+/// Delete/close an ACP agent session (ACP `session/close`). Best-effort, an
 /// agent that doesn't implement it returns an error the caller can surface.
 pub async fn close_acp_session(spawn_cmd: String, session_id: String) -> anyhow::Result<bool> {
     let agent = acp_agent_from_spawn(&spawn_cmd)?;
@@ -253,7 +253,7 @@ pub async fn close_acp_session(spawn_cmd: String, session_id: String) -> anyhow:
                     // advertised it (captured responses show pi-acp, qwen-code and
                     // factory-droid without it) and surfaced the rejection as a
                     // 502. Read the capability instead and report "unsupported"
-                    // honestly — a delete that cannot work should not look like a
+                    // honestly, a delete that cannot work should not look like a
                     // node that is broken.
                     let init: InitializeResponse = cx
                         .send_request(ryu_initialize_request())

@@ -1,4 +1,4 @@
-//! Patrol — the health and security patrol seeded next to Ryu on every node.
+//! Patrol: the health and security patrol seeded next to Ryu on every node.
 //!
 //! Patrol packages the Doctor tools into an always-on bot: every hour it runs the
 //! Gateway/Core and app/plugin doctors and reviews the audit log, activity feed

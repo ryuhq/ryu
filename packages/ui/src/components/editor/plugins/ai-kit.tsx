@@ -27,8 +27,8 @@ export const aiChatPlugin = AIChatPlugin.extend({
 		chatOptions: {
 			// NEVER FETCHED. `use-chat.ts` installs a transport `fetch` that names its
 			// URL parameter `_input` and never reads it, calling the Gateway provider
-			// directly instead. `DefaultChatTransport` does not require this field —
-			// it defaults to `/api/chat` — so this string is an override of one dead
+			// directly instead. `DefaultChatTransport` does not require this field,
+			// it defaults to `/api/chat`, so this string is an override of one dead
 			// value with another, kept only because it names the intent at the call
 			// site. It is not a route, and no server has ever served it.
 			//

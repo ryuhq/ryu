@@ -3,7 +3,7 @@ use super::*;
 /// Incoming request body from the UI (matches Vercel AI SDK v6 UIMessage format).
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct ChatStreamRequest {
-    /// Messages in `{ role, content }` form — the UI sends these as UIMessage parts.
+    /// Messages in `{ role, content }` form, the UI sends these as UIMessage parts.
     #[serde(default)]
     pub messages: Vec<UiMessage>,
     /// Which agent to route to. The id is resolved against the [`AcpAgentRegistry`]
@@ -72,7 +72,7 @@ pub struct ChatStreamRequest {
     pub workspace_folders: Vec<String>,
     /// When `true` (and `cwd` resolves to a git repo), Core creates an isolated
     /// `ryu/run-<id>` worktree for the ACP session and removes it on completion.
-    /// Defaults to `false` — non-git directories or opt-out callers get the plain
+    /// Defaults to `false`: non-git directories or opt-out callers get the plain
     /// `cwd` (or `current_dir()` when `cwd` is absent) passed directly.
     #[serde(default)]
     pub worktree_isolation: bool,
@@ -200,7 +200,7 @@ pub struct ChatStreamRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub acp_mode: Option<String>,
     /// ACP session **config options** to apply for this turn, as
-    /// `{ config_id: value_id }` — e.g. a reasoning-effort / `thought_level`
+    /// `{ config_id: value_id }`, e.g. a reasoning-effort / `thought_level`
     /// selector. Agent-reported; applied via `session/set_config_option`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub acp_config: Option<std::collections::HashMap<String, String>>,

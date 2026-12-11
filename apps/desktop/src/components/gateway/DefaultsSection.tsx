@@ -45,7 +45,7 @@ import { BotRealmDefaultCard } from "./BotRealmDefaultCard.tsx";
 
 /**
  * The node-wide default target: what every agent/model setting on this node
- * falls back to when it is left unset — plugin settings fields, chat
+ * falls back to when it is left unset, plugin settings fields, chat
  * auto-rename, `/btw`, the advisor, context compaction, chat suggestions, and
  * the agent-auto no-match fallback.
  *

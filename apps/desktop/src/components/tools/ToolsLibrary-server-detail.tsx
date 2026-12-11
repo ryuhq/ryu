@@ -145,15 +145,15 @@ export function ServerDetail({
 				<ListingSection
 					title={tl("Tools ({count})", { count: String(tools.length) })}
 				>
-					{/* A flush list: one hairline per row, no per-tool box. */}
-					<ul className="flex flex-col">
+					{/* Rows by fill, no hairlines between them. */}
+					<ul className="flex flex-col gap-1">
 						{tools.map((tool) => (
 							<li
-								className="flex min-h-10 min-w-0 items-baseline gap-3 border-border border-b py-2 text-sm last:border-b-0"
+								className="flex min-h-10 min-w-0 items-baseline gap-3 rounded-lg bg-muted/40 px-3 py-2 text-sm"
 								key={tool.id}
 							>
 								<div
-									className="shrink-0 truncate font-mono text-xs"
+									className="shrink-0 truncate font-medium text-detail"
 									title={tool.name}
 								>
 									{tool.name}
@@ -223,7 +223,7 @@ export function McpAuthentication({
 			{server.authConfigured ? (
 				<p className="text-sm">Credentials configured</p>
 			) : (
-				<Badge className="w-fit" variant="outline">
+				<Badge className="w-fit" tint="amber" variant="secondary">
 					Authentication required
 				</Badge>
 			)}

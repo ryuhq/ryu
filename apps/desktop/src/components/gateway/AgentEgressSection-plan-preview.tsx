@@ -10,7 +10,7 @@ import type { ToolBridgePlan } from "@/src/lib/api/agent-egress.ts";
  * The confirmation for the bulk action: the exact per-agent list, before
  * anything is written.
  *
- * Rendered INLINE rather than as a modal — this panel already lives inside the
+ * Rendered INLINE rather than as a modal, this panel already lives inside the
  * Gateway dialog, and a dialog over a dialog is both a focus-trap problem and a
  * way to hide the list behind a scrim the user dismisses to get back to the row
  * they were reading.

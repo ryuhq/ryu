@@ -3,9 +3,9 @@
 //
 // STAMP THE RELEASE CHANNEL ONTO THE DESKTOP BUNDLE'S IDENTITY.
 //
-// A channel build should say what it is everywhere the OS shows an app name —
+// A channel build should say what it is everywhere the OS shows an app name,
 // the macOS Dock and ⌘-Tab, the Windows taskbar hover, a Linux `.desktop` entry
-// — not only inside the app. All three read the BUNDLE's name, which Tauri takes
+// not only inside the app. All three read the BUNDLE's name, which Tauri takes
 // from `productName` at bundle time. There is no runtime call that changes it
 // (`set_title` moves the window title only, and this app runs `decorations:
 // false`, so it has no titlebar to move), which is why this is a build step and
@@ -21,9 +21,9 @@
 //   - `bundle.icon`          → icons/<channel>/…    (the channel-tinted set)
 //
 // What it deliberately does NOT touch, each for a specific reason:
-//   - `version`        — release.yml gates `tag == tauri.conf.json.version`, and
+//   - `version`: release.yml gates `tag == tauri.conf.json.version`, and
 //                        this script runs AFTER next-version.mjs stamps it.
-//   - `mainBinaryName` — renaming the executable renames the updater artifacts
+//   - `mainBinaryName`: renaming the executable renames the updater artifacts
 //                        that `install_update_from_channel` (src-tauri/src/lib.rs)
 //                        and assemble-channel-feed.sh both address by name.
 // Profile builds also stamp a distinct identifier and deep-link scheme. Stable
@@ -88,7 +88,7 @@ const log = (msg) => process.stdout.write(`channel-brand: ${msg}\n`);
 // Mirrors Core's `channel_of` (apps/core/src/update/mod.rs): the FIRST dot-
 // separated prerelease identifier is the channel, and no prerelease means stable.
 // Kept byte-for-byte in step with that function and with the desktop's
-// `channelOfVersion` — three readers, one rule.
+// `channelOfVersion`, three readers, one rule.
 
 export function channelOfVersion(version) {
 	const raw = String(version ?? "")
@@ -255,7 +255,7 @@ function regenerateSources(table) {
 	mkdirSync(SOURCE_DIR, { recursive: true });
 	for (const [channel, brand] of Object.entries(table)) {
 		if (channel === STABLE) {
-			// Stable keeps the committed art untouched — it IS the base icon.
+			// Stable keeps the committed art untouched, it IS the base icon.
 			continue;
 		}
 		const [tr, tg, tb] = parseHex(brand.tile);
@@ -277,12 +277,12 @@ function regenerateSources(table) {
 
 /**
  * Expand `icons/channel/<channel>.png` into the full platform set under
- * `icons/<channel>/` via the Tauri CLI — the same tool that produced the
+ * `icons/<channel>/` via the Tauri CLI, the same tool that produced the
  * committed stable set, so the .icns/.ico layouts match exactly.
  *
  * Derived art, so it is generated rather than committed: four more copies of
  * seventeen files would drift the moment the base logo changes. Returns false
- * when the CLI is unavailable, and the caller then keeps the stable icons — a
+ * when the CLI is unavailable, and the caller then keeps the stable icons, a
  * missing tint must not fail a release build.
  */
 function buildIconSet(channel) {
@@ -374,7 +374,7 @@ function main() {
 	}
 	const configPath = resolve(REPO, argValue(argv, "--config") ?? CONFIG);
 	const config = JSON.parse(readFileSync(configPath, "utf8"));
-	// An overlay config carries no version, so the base config's one decides —
+	// An overlay config carries no version, so the base config's one decides,
 	// the channel a build is on is a property of the build, not of the overlay.
 	const version =
 		config.version ?? JSON.parse(readFileSync(CONFIG, "utf8")).version;

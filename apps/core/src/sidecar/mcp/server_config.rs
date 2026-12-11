@@ -2,13 +2,13 @@
 
 use super::*;
 
-/// A single MCP server as declared in config — **either** a stdio command to
+/// A single MCP server as declared in config, **either** a stdio command to
 /// spawn, a Streamable HTTP endpoint, or a legacy HTTP+SSE endpoint.
 ///
 /// The two halves are `command`+`args`+`env` and `url`+`headers`; `type`
 /// disambiguates when both or neither are present. `command` is optional
-/// precisely so a remote entry pasted from Cursor / Claude Desktop —
-/// `{"type":"http","url":"https://…","headers":{"Authorization":"Bearer …"}}` —
+/// precisely so a remote entry pasted from Cursor / Claude Desktop,
+/// `{"type":"http","url":"https://…","headers":{"Authorization":"Bearer …"}}`,
 /// parses as-is instead of being skipped for a missing required field.
 ///
 /// **`headers`, not `env`.** A remote server has no process to inherit
@@ -65,7 +65,7 @@ pub struct McpServerConfig {
     pub enabled: bool,
     /// Registry version recorded at install (the catalog `ServerJson.version`),
     /// compared against the current catalog version to detect updates. `None`
-    /// for servers pasted manually or installed before this was captured — those
+    /// for servers pasted manually or installed before this was captured, those
     /// simply can't report an available update.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub version: Option<String>,
@@ -80,7 +80,7 @@ pub struct McpServerConfig {
 /// the update check to compare each server's recorded `version` against the
 /// catalog's current version.
 ///
-/// "Malformed" means the *file* — a single malformed entry only drops itself, see
+/// "Malformed" means the *file*, a single malformed entry only drops itself, see
 /// [`McpConfigFile::servers`]. The `.ok()` below is what makes that distinction
 /// load-bearing: it turns a failure into an empty map, so before the per-entry
 /// split one remote-shaped entry made the update check believe nothing at all was
@@ -99,7 +99,7 @@ const fn default_true() -> bool {
 }
 
 impl Default for McpServerConfig {
-    /// A blank stdio entry with `enabled: true` — matching what serde produces
+    /// A blank stdio entry with `enabled: true`, matching what serde produces
     /// for `{}`. Same reason as [`McpServerDecl`]'s: the struct now spans two
     /// transports, and a stdio construction site should not have to name three
     /// remote fields it never uses.
@@ -131,11 +131,11 @@ impl McpServerConfig {
     /// `prewarm_widgets`) pass the result straight to `client::*`, and none of them
     /// uses the program for identity or comparison. The one place it is *displayed*
     /// is `client.rs`'s spawn-error context (`spawn MCP server '{}'`), which the
-    /// rewrite below improves — the resolved `…\npx.cmd` is more diagnostic than the
+    /// rewrite below improves, the resolved `…\npx.cmd` is more diagnostic than the
     /// bare name. The `GET /api/mcp/servers` listing reads `cfg.command` directly and
     /// is unaffected.
     ///
-    /// That makes this the right place to make `command` *spawnable* — see
+    /// That makes this the right place to make `command` *spawnable*, see
     /// [`spawn_program_for`] for the whitespace trim and the two Windows `PATH`
     /// rewrites it applies (a `.cmd`/`.bat` shim, and an extensionless hit with no
     /// `<name>.exe` anywhere on `PATH`).
@@ -143,7 +143,7 @@ impl McpServerConfig {
     /// "Only seam" was audited across the crate, not assumed (2026-07-30), because a
     /// second `McpStdioCommand` constructor would silently skip the rewrite: the one
     /// other construction site is `recipes_host.rs`'s `ghost_command`, and it needs
-    /// nothing from here — its program is `ghost_bin_path()`, an absolute
+    /// nothing from here, its program is `ghost_bin_path()`, an absolute
     /// `~/.ryu/bin/ghost[.exe]`, which [`spawn_program_for`] returns verbatim anyway
     /// (it carries a path separator) and which is Ryu's own `.exe`, never a shim. If
     /// a third constructor ever appears, route it through here rather than widening
@@ -155,7 +155,7 @@ impl McpServerConfig {
     /// path to `Command::new`, so everything above about `spawn_program_for`
     /// still holds; the HTTP branch never spawns anything at all. `Result`
     /// because a malformed entry (a `type: "http"` with no `url`, a stdio entry
-    /// with no `command`) can now only be caught here — the file-level parse
+    /// with no `command`) can now only be caught here, the file-level parse
     /// deliberately accepts it so ONE bad entry never costs the user the file.
     pub(super) fn to_target(&self) -> Result<McpTarget> {
         match self.transport_kind() {

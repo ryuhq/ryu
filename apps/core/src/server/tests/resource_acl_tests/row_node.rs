@@ -131,7 +131,7 @@ fn scoped_row_still_serves_its_offline_owner_on_an_unbound_node() {
     // The local-first regression guard. The desktop's user JWT is minted against
     // the control plane and cached IN MEMORY ONLY: a signed-in user who restarts
     // the app offline is ANONYMOUS. On a personal node they must still reach the
-    // rows they created while signed in — the node token is the boundary there.
+    // rows they created while signed in, the node token is the boundary there.
     assert_eq!(
         resource_access(
             scoped(Some("alice"), Some("org1"), "private"),
@@ -186,7 +186,7 @@ fn org_visible_row_grants_a_member_write_and_a_viewer_read_only() {
     )
     .is_ok());
 
-    // A Viewer may READ an org-visible doc but must not write it — mirroring the
+    // A Viewer may READ an org-visible doc but must not write it, mirroring the
     // realtime gateway, which drops a read-only member's mutating frames.
     let viewer = caller("carol", Some("org1"), OrgRole::Viewer);
     assert!(require_resource_read_at(
@@ -263,7 +263,7 @@ async fn user_b_is_denied_user_a_s_conversation_end_to_end() {
         .await
         .unwrap();
 
-    // Bob — a legitimate, fully-authenticated member of the SAME org — asks for it.
+    // Bob (a legitimate, fully-authenticated member of the SAME org) asks for it.
     let bob = caller("bob", Some("org1"), OrgRole::Member);
 
     assert_eq!(
@@ -322,14 +322,14 @@ async fn user_b_is_denied_user_a_s_conversation_end_to_end() {
 // over HTTP, which no unit test in this crate builds. So each is covered by TWO
 // tests, which together are what the acceptance bar asks for:
 //
-//   a) the DECISION — the gate the handler now calls, driven through a real store
+//   a) the DECISION: the gate the handler now calls, driven through a real store
 //      row, denies the wrong caller and admits the owner (below);
-//   b) the WIRING — the handler actually calls it. A source-level assertion, i.e.
+//   b) the WIRING, the handler actually calls it. A source-level assertion, i.e.
 //      the same shape as the choke-point INSERT test. It is what fails in CI if a
 //      future edit quietly drops the gate, which is the realistic regression.
 // ══════════════════════════════════════════════════════════════════════════
 
-/// (3)+(4a) — one real store row, every by-id gate the newly-gated handlers use.
+/// (3)+(4a): one real store row, every by-id gate the newly-gated handlers use.
 #[tokio::test]
 async fn every_newly_gated_handler_denies_a_non_owner_and_admits_the_owner() {
     let store = crate::server::conversations::ConversationStore::open_in_memory().unwrap();
@@ -353,7 +353,7 @@ async fn every_newly_gated_handler_denies_a_non_owner_and_admits_the_owner() {
         Some(StatusCode::FORBIDDEN),
         "voice_ws / chat_permission must not let Bob act on Alice's conversation"
     );
-    // `/api/learn/synthesize` distills the conversation's content — a READ.
+    // `/api/learn/synthesize` distills the conversation's content, a READ.
     assert_eq!(
         status(require_resource_read_at(
             store.get_access_meta("alice-chat").await,
@@ -382,7 +382,7 @@ async fn every_newly_gated_handler_denies_a_non_owner_and_admits_the_owner() {
     .is_ok());
 
     // UNBOUND PARITY: on a personal node the very same row and the very same
-    // anonymous caller are allowed — no offline lockout, byte-identical to before.
+    // anonymous caller are allowed, no offline lockout, byte-identical to before.
     assert!(require_resource_write_at(
         store.get_access_meta("alice-chat").await,
         None,
@@ -399,7 +399,7 @@ async fn every_newly_gated_handler_denies_a_non_owner_and_admits_the_owner() {
     .is_ok());
 }
 
-/// (1) — the danger-zone clear is SCOPED on a bound node: it removes the caller's
+/// (1): the danger-zone clear is SCOPED on a bound node: it removes the caller's
 /// own conversations and NOT anybody else's. (It stays an unscoped truncate on an
 /// unbound personal node, which is the whole point of the feature there.)
 #[tokio::test]

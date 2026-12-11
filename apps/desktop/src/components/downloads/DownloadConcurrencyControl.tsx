@@ -1,6 +1,6 @@
 // apps/desktop/src/components/downloads/DownloadConcurrencyControl.tsx
 //
-// "How many at once" for the download center — a node-scoped Core setting
+// "How many at once" for the download center, a node-scoped Core setting
 // (GET/PUT /api/downloads/settings), surfaced right where the queue is visible
 // rather than buried in a settings tab, because "why is this taking so long" and
 // "can it go faster" are the same moment.
@@ -8,7 +8,7 @@
 // Auto is the default and is not a euphemism for a fixed number: Core hill-climbs
 // the slot count against measured throughput (see the `autotune` module), so the
 // row reports what it currently resolves to and the speed it reasoned from. The
-// manual option exists for the two cases the tuner cannot see — a metered or
+// manual option exists for the two cases the tuner cannot see, a metered or
 // shared connection the user wants to keep headroom on, and a server that starts
 // refusing parallel connections.
 

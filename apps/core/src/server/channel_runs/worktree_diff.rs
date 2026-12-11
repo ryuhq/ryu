@@ -22,7 +22,7 @@ pub(in crate::server) async fn worktree_diff_handler(
         return resp;
     }
 
-    // Snapshot what we need and DROP the lock before shelling out — the git read
+    // Snapshot what we need and DROP the lock before shelling out, the git read
     // below is slow enough to stall every other run's worktree bookkeeping if it
     // were held across it. Same discipline as `worktree_status_handler`.
     let snapshot = {
@@ -47,8 +47,8 @@ pub(in crate::server) async fn worktree_diff_handler(
     let (live, cached, age) = snapshot;
 
     // `run.diff` was computed when the run ended. Anything that touched the
-    // worktree since — the user committing, resetting or discarding from a
-    // terminal, another tool, a later turn — makes it fiction, and it stayed on
+    // worktree since, the user committing, resetting or discarding from a
+    // terminal, another tool, a later turn, makes it fiction, and it stayed on
     // screen as "+N −M" long after the change was gone. So while the worktree is
     // still live, RE-READ it; the stored diff is the answer only once the
     // worktree has been applied/removed and there is nothing left to read.
@@ -70,7 +70,7 @@ pub(in crate::server) async fn worktree_diff_handler(
     };
 
     let Some(mut fresh) = read(path.clone(), base.clone()).await else {
-        // The blocking task panicked or was cancelled — answer with what we had
+        // The blocking task panicked or was cancelled, answer with what we had
         // rather than failing the read.
         return Json(serde_json::to_value(&cached).unwrap_or(serde_json::json!({})))
             .into_response();
@@ -83,7 +83,7 @@ pub(in crate::server) async fn worktree_diff_handler(
     // comes back empty. Accepting that would hide the Changes section and its
     // Apply / Open PR buttons for a worktree that still holds the run's work.
     //
-    // So "everything disappeared" is CONFIRMED before it is believed — read once
+    // So "everything disappeared" is CONFIRMED before it is believed, read once
     // more, and take the empty answer only if it repeats. A lock collision does
     // not survive the retry; a tree the user really did reset does. Note this is
     // not a "keep the old number" fallback: that would be the very staleness this
@@ -128,7 +128,7 @@ pub(in crate::server) async fn worktree_status_handler(
     if let Err(resp) = require_conversation_access_if_known(&state, &caller, &run_id, false).await {
         return resp;
     }
-    // Snapshot everything we need, then release the lock — the live git read
+    // Snapshot everything we need, then release the lock, the live git read
     // below shells out, and holding `worktree_diffs` across it would stall every
     // other run's worktree bookkeeping.
     let snapshot = {
@@ -213,7 +213,7 @@ pub(in crate::server) async fn worktree_apply_handler(
     if body.message.trim().is_empty() {
         return json_error(StatusCode::BAD_REQUEST, "message is required".to_owned());
     }
-    // Per-resource ACL: apply COMMITS/MERGES another user's run into their repo — the
+    // Per-resource ACL: apply COMMITS/MERGES another user's run into their repo, the
     // most destructive conversation-derived write on the node.
     if let Err(resp) = require_conversation_access_if_known(&state, &caller, &run_id, true).await {
         return resp;

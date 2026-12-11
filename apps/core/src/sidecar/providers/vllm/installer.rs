@@ -1,4 +1,4 @@
-//! vLLM installer — checks for Python ≥ 3.9 and installs vllm via pip.
+//! vLLM installer: checks for Python ≥ 3.9 and installs vllm via pip.
 
 use anyhow::{bail, Context, Result};
 use tokio::process::Command;

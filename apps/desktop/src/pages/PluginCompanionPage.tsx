@@ -16,15 +16,8 @@ import type { OpenedFileAccess } from "@ryu/app-host/opened-file";
 import { useLiteralMessages } from "@ryu/i18n/react";
 import { Badge } from "@ryu/ui/components/badge.tsx";
 import { Button } from "@ryu/ui/components/button.tsx";
-import {
-	Empty,
-	EmptyContent,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-	EmptyTitle,
-} from "@ryu/ui/components/empty.tsx";
 import { useMemo } from "react";
+import { PageUnavailable } from "@/src/components/PageUnavailable.tsx";
 import {
 	useCurrentTabId,
 	useTabSelector,
@@ -52,29 +45,15 @@ export function CompanionUnavailable() {
 	const openTab = useTabSelector((state) => state.openTab);
 
 	return (
-		<div className="flex h-full items-center justify-center p-6">
-			<Empty>
-				<EmptyHeader>
-					<EmptyMedia variant="icon">
-						<HugeiconsIcon icon={Package01Icon} />
-					</EmptyMedia>
-					<EmptyTitle>App not enabled</EmptyTitle>
-					<EmptyDescription>
-						No enabled app provides this view. Enable it from the Store, or it
-						may have been disabled.
-					</EmptyDescription>
-				</EmptyHeader>
-				<EmptyContent>
-					<Button
-						onClick={() => openTab("/apps", { title: "Apps" })}
-						size="sm"
-						variant="outline"
-					>
-						Open Apps
-					</Button>
-				</EmptyContent>
-			</Empty>
-		</div>
+		<PageUnavailable
+			action={
+				<Button onClick={() => openTab("/apps", { title: "Apps" })}>
+					Open Apps
+				</Button>
+			}
+			description="The app that provides it is turned off, or the address is wrong."
+			title="This page isn't available"
+		/>
 	);
 }
 
@@ -169,7 +148,7 @@ export default function PluginCompanionPage({
 					) : null}
 				</div>
 
-				<div className="rounded-lg border bg-card p-4 text-card-foreground text-sm leading-relaxed">
+				<div className="rounded-xl bg-grouped-card p-4 text-card-foreground text-sm leading-relaxed">
 					<p>
 						<span className="font-medium">{companion.name}</span> is provided by
 						an enabled plugin and is available here. This plugin ships no

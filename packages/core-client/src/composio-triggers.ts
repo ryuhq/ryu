@@ -4,7 +4,7 @@
 // A subscription binds a Composio trigger (e.g. SLACK_CHANNEL_MESSAGE_RECEIVED)
 // to an agent; when the event fires, Composio's webhook hits Core which runs the
 // agent. Note: delivery requires Core to be reachable at a public URL (Ryu
-// Cloud) or via a relay — local Core won't receive the webhook.
+// Cloud) or via a relay, local Core won't receive the webhook.
 
 import { z } from "zod";
 import { appResponseValueSchema } from "./app-request-json.ts";

@@ -50,7 +50,7 @@ import {
 	SINGAPORE_SERVER_COPY,
 } from "./pricing-plan-prices.ts";
 
-/** Pro plan card — the highlighted managed plan (animated gradient border). */
+/** Pro plan card: the highlighted managed plan (animated gradient border). */
 export function ProPlanCard({
 	isYearly = false,
 	loadingPlan = null,
@@ -169,7 +169,7 @@ interface PlusPlanCardProps extends PlanCardProps {
 	availability?: "private" | "public";
 }
 
-/** Plus card — a lower-usage individual companion to Pro, private by default. */
+/** Plus card: a lower-usage individual companion to Pro, private by default. */
 export function PlusPlanCard({
 	availability = "private",
 	isYearly = false,
@@ -280,10 +280,10 @@ export function PlusPlanCard({
 }
 
 /**
- * Max plan card — the individual power tier, with the optional Cloud panel.
+ * Max plan card: the individual power tier, with the optional Cloud panel.
  *
  * NO SEAT STEPPER: Max is single-seat now. It was seat-scalable, and that is
- * precisely what made the ladder unreadable — a buyer comparing two multi-seat
+ * precisely what made the ladder unreadable, a buyer comparing two multi-seat
  * plans had to do arithmetic to discover the cheaper one was also the better
  * one. Teams owns multi-seat.
  *

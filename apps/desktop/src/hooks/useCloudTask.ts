@@ -7,7 +7,7 @@
 // the poll stops until a mutation invalidates the key.
 //
 // The query THROWS on an older Core without the route or an unreachable node,
-// leaving `data` undefined — the panel hides. `null` means Core has no task for
+// leaving `data` undefined, the panel hides. `null` means Core has no task for
 // this owner yet, which also renders nothing.
 
 import { useQuery } from "@tanstack/react-query";

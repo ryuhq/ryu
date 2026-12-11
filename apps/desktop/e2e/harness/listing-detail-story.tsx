@@ -1,5 +1,5 @@
 // Standalone browser story for the REAL store-listing detail shell
-// (`@ryu/marketplace/catalog/detail/listing-detail-shell`) — the one layout every
+// (`@ryu/marketplace/catalog/detail/listing-detail-shell`), the one layout every
 // Store tab's preview dialog now renders inside: hero, action bar, divided stat
 // strip, screenshot rail, and a two-column body (content + Information rail).
 //
@@ -10,7 +10,7 @@
 // so a wide dialog rendered one thin column with a gutter of air. Mounting the
 // shell directly, at the dialog's real width, is what makes "is it actually two
 // columns / does it scroll sideways / does the stat strip divide evenly"
-// answerable — and none of those questions can be answered by a type-check.
+// answerable, and none of those questions can be answered by a type-check.
 //
 // It mounts the real exported components, never a copy: a story that certifies a
 // fork of the layout certifies nothing.
@@ -37,7 +37,7 @@ import "../../src/index.css";
 
 /** The dialog geometry from `StoreCatalogLayout` / `MarketplaceDetailDialog`,
  *  reproduced exactly. Not imported, because both call sites bake it into a
- *  `<DialogContent>` that would need a Dialog root and a portal — and the number
+ *  `<DialogContent>` that would need a Dialog root and a portal, and the number
  *  is the thing under test, so it is spelled out here rather than trusted. */
 const DIALOG_CLASS =
 	"mx-auto max-h-[88vh] w-[min(80rem,94vw)] overflow-y-auto overflow-x-hidden rounded-xl border bg-background shadow-lg";
@@ -125,7 +125,7 @@ function Story() {
 					// SECONDARY controls only. The primary CTA moved into the hero's
 					// title row (see `hero.actions` below) and this band is what did not
 					// fit up there: Settings, and the price/installed pills. Mirroring
-					// the real `AppSecondaryActions` split matters — a story that keeps
+					// the real `AppSecondaryActions` split matters, a story that keeps
 					// the old arrangement is a picture of a layout that no longer ships.
 					actions={
 						<>
@@ -192,7 +192,7 @@ function Story() {
 					}
 					hero={
 						<ListingHero
-							// The PRIMARY control, on the title's row and on the wash — the
+							// The PRIMARY control, on the title's row and on the wash, the
 							// arrangement the real Apps section ships. `secondary` + a ring
 							// rather than the `ghost`/`outline` variants the band used: a
 							// button with no fill dissolves into an author-supplied dither.
@@ -201,7 +201,7 @@ function Story() {
 									{/* The PRIMARY variant, matching the real InstallButton's
 									    `idleVariant="default"`. A saturated brand fill is the one
 									    thing that reads on any author-supplied wash in either
-									    theme — `secondary` is a near-black plate in dark mode and
+									    theme, `secondary` is a near-black plate in dark mode and
 									    disappears into the dither, which is exactly the failure
 									    the ghost variant had. */}
 									<Button size="sm">Add</Button>
@@ -211,7 +211,7 @@ function Story() {
 								</>
 							}
 							// "Built-in" is a STATUS glyph now, not a word in this array, and
-							// "COMPANION" is gone entirely — every listing in the Apps tab is
+							// "COMPANION" is gone entirely, every listing in the Apps tab is
 							// one, so the chip said nothing.
 							badges={["Required", "TOOL", "Browser toolkit"]}
 							banner={{

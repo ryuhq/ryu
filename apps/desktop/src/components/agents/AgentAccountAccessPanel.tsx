@@ -67,9 +67,9 @@ export { appUsesSavedKeys, sourceReferencesSavedKey };
 // which the storyboard renders from fixtures.
 //
 // The list is Core's `account_access` allowlist (see `apps/core/src/agent_access.rs`
-// for the key grammar). `null` means unrestricted — every account the agent's
+// for the key grammar). `null` means unrestricted (every account the agent's
 // identity mode permits, which is how every agent worked before this setting
-// existed — and the "Limit to selected accounts" switch is the only way to turn
+// existed), and the "Limit to selected accounts" switch is the only way to turn
 // it into an explicit list. An explicit list only ever narrows: keys this panel
 // cannot see right now (an account disconnected since, a key a newer node wrote)
 // are carried through untouched instead of being dropped on save.

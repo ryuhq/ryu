@@ -40,7 +40,7 @@ export type Schedule =
 			expr: string;
 			/**
 			 * IANA zone the expression is read in (`"Europe/Lisbon"`). Absent means
-			 * UTC, which is how every schedule behaved before zones existed — so a
+			 * UTC, which is how every schedule behaved before zones existed, so a
 			 * wall-clock time chosen by a human ("05:00") must carry one, or it
 			 * drifts an hour at each DST transition.
 			 */
@@ -307,7 +307,7 @@ function toJobCreateBody(input: JobInput): ScheduledJobCreateBody {
  * Run a scheduled job now, outside its schedule
  * (`POST /heartbeat/jobs/:id/run`).
  *
- * Core answers 200 for both outcomes — the request succeeded either way; what
+ * Core answers 200 for both outcomes, the request succeeded either way; what
  * differs is whether the *job* did. A failed run therefore throws with Core's
  * own error message rather than being reported as a successful call.
  */

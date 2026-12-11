@@ -66,7 +66,7 @@ import {
 	SettingsSection,
 } from "./shared/settings-items.tsx";
 
-// Base UI resolves the CLOSED trigger's text from the root's `items` prop only —
+// Base UI resolves the CLOSED trigger's text from the root's `items` prop only,
 // it never reads the rendered `<SelectItem>` children. Without this the trigger
 // prints the raw policy value ("ask") instead of "Ask me every time".
 const CONFLICT_POLICY_OPTIONS: { value: ConflictPolicy; label: string }[] = [

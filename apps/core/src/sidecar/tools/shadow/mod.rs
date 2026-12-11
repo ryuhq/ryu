@@ -3,6 +3,7 @@ mod gate_proof;
 mod lifecycle;
 mod peer;
 pub mod process;
+mod untrusted;
 
 pub use downloader::ShadowDownloader;
 pub use peer::{api_token, base_url, verified_api_token};
@@ -128,8 +129,10 @@ impl ShadowManager {
 
     /// Ask a Shadow Core did not start to exit (bearer-gated `/stop`) and wait
     /// up to `wait` for its port to close. Returns whether it closed. Sends the
-    /// bearer, so call it only for a peer that proved the token and the capture
-    /// consent gate.
+    /// bearer, so call it only for a peer that has just proved it holds the
+    /// token: one that also proved the capture consent gate, or one that did
+    /// not and is asked to stop for that reason (`untrusted.rs`). A listener
+    /// that did not prove the token never gets this request.
     async fn stop_external(client: &reqwest::Client, port: u16, wait: Duration) -> bool {
         let mut request = client.get(format!("http://127.0.0.1:{port}/stop"));
         if let Some(token) = api_token() {

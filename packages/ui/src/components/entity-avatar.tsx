@@ -2,10 +2,10 @@
 
 // Extensions are REQUIRED here. `@ryu/ui` resolves through an `exports`
 // wildcard (`./components/*` -> `./src/components/*`), and Next/webpack matches
-// those paths exactly — it will not append `.tsx`. An extensionless specifier
+// those paths exactly, it will not append `.tsx`. An extensionless specifier
 // resolves to nothing, the module comes out undefined, and the only symptom is
 // a runtime `ReferenceError: EntityAvatar is not defined` in the browser.
-// (Vite, which the desktop uses, papers over this — so it fails on web only.)
+// (Vite, which the desktop uses, papers over this, so it fails on web only.)
 import {
 	Avatar,
 	AvatarFallback,
@@ -16,7 +16,7 @@ import { cn } from "@ryu/ui/lib/utils.ts";
 import type { ComponentProps } from "react";
 
 /**
- * One avatar for every entity that can have a picture — user, organization,
+ * One avatar for every entity that can have a picture, user, organization,
  * team, agent, subagent, marketplace author.
  *
  * The point is the FALLBACK. Everywhere previously rendered either initials or

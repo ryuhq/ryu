@@ -80,8 +80,8 @@ pub fn split_fragment(rel: &str) -> (&str, Option<&str>) {
     }
 }
 
-/// Resolve an `agent` item id to its file and, for a code-defined agent, the
-/// agent's index within that file.
+/// Resolve an `agent` item id to its file and, for an indexed id an older
+/// build saved for a code-defined agent, the index after `#`.
 pub fn resolve_agent_item(root: &Path, id: &str) -> Result<(PathBuf, Option<usize>)> {
     let index = id
         .strip_prefix(kind::AGENT)
@@ -90,19 +90,14 @@ pub fn resolve_agent_item(root: &Path, id: &str) -> Result<(PathBuf, Option<usiz
     Ok((resolve_item_path(root, id)?, index))
 }
 
-/// Parse the agent an `agent` item names: a Codex subagent file, a persona
-/// workspace (OpenClaw / Hermes / Muse `SOUL.md`), or a Mastra / LangChain
-/// agent at `index` within a source file.
+/// Parse the agent an `agent` item names: a Codex subagent file or a persona
+/// workspace (OpenClaw / Hermes / Muse `SOUL.md`). An indexed id
+/// (`agent/<file>#<n>`) named a Mastra or LangChain agent in source code,
+/// which an older build offered; Ryu no longer reads agents out of code, so
+/// such an id reads as no agent.
 pub fn parse_agent_item(root: &Path, path: &Path, index: Option<usize>) -> Option<CodexSubagent> {
-    if let Some(index) = index {
-        let agent = frameworks::parse_code_agent(root, path, index)?;
-        return Some(CodexSubagent {
-            name: agent.name,
-            description: agent.description,
-            system_prompt: agent.instructions,
-            tools: Vec::new(),
-            model: agent.model,
-        });
+    if index.is_some() {
+        return None;
     }
     // A bot of an export archive is always a persona: front matter in its
     // instructions is text, never a name, a model or a tool list.

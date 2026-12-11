@@ -182,7 +182,7 @@ export function useLibraryWorkItems(openTab: LibraryTabsValue["openTab"]) {
 						return Promise.resolve(removeSpace(s.id)).then(mutationResult);
 					},
 					// Core's `SpaceStore::delete_space` bails on `system = 1`, so the
-					// row would only ever produce a failure toast — same call the
+					// row would only ever produce a failure toast, same call the
 					// sidebar's Spaces row makes.
 					removeBlockedReason: s.system
 						? "System spaces can't be deleted — Ryu creates and maintains this one."

@@ -4,7 +4,7 @@
 /**
  * The Ryu ghost, as the same 24-unit path `logo.tsx` builds. Copied rather than
  * imported because the component composes it from `scaleFactor` arithmetic
- * inside a render, with no exported d-string to reach — but it is byte-identical
+ * inside a render, with no exported d-string to reach, but it is byte-identical
  * to the `scaleFactor === 1` case, and to the path the OG raster carries.
  */
 const GHOST_PATH_24 =
@@ -22,12 +22,12 @@ const EYE_MAX_RY = 5;
 const GHOST_STROKE_DEVICE_PX = 1.5;
 
 /**
- * The mark's eyes, animated — the same two behaviours `logo.tsx` runs, replayed
+ * The mark's eyes, animated, the same two behaviours `logo.tsx` runs, replayed
  * from loop time instead of from timers.
  *
  * The component blinks on a `setInterval` of 3-5s and, once the mouse has been
  * idle for three seconds, drifts its gaze to a fresh random point every 2-4s. A
- * video has no mouse, so it is always in the idle-gaze state — but it also has to
+ * video has no mouse, so it is always in the idle-gaze state, but it also has to
  * LOOP, and a random walk driven by wall-clock timers cannot: the last frame
  * would not match the first, and the eyes would jump on every repeat. So the
  * gaze is a fixed keyframe ring that closes on itself and the blinks sit at fixed
@@ -61,7 +61,7 @@ export function ghostEyesAt(time: number, loop: number): GhostEyes {
 	const slot = loop / GAZE_KEYS.length;
 	const index = Math.floor(time / slot) % GAZE_KEYS.length;
 	const within = (time % slot) / slot;
-	// Travel, then hold — the component's gaze snaps to a point and rests there,
+	// Travel, then hold: the component's gaze snaps to a point and rests there,
 	// so easing across the whole slot would read as a constant slow drift.
 	const eased = smoothstep(Math.min(1, within / GAZE_TRAVEL));
 	const from = GAZE_KEYS[index] ?? GAZE_KEYS[0];
@@ -85,7 +85,7 @@ const ghost = (): Path2D => {
  * `scale` is the supersample factor the whole face is drawn at. It is taken
  * separately from `size` because the stroke must NOT scale with it: on screen
  * the outline is a non-scaling 1.5px hairline, so at 3x supersample it is 4.5
- * device px — the same hairline, not a mark three times as heavy.
+ * device px, the same hairline, not a mark three times as heavy.
  */
 export function drawGhost(
 	ctx: CanvasRenderingContext2D,
@@ -122,7 +122,7 @@ export function drawGhost(
 	const gazeY = eyes?.gazeY ?? 0;
 	if (eyes?.blinking) {
 		// A blink is a closed lid, which the component draws as a stroked line
-		// across the eye rather than a squashed ellipse — the same shape here.
+		// across the eye rather than a squashed ellipse, the same shape here.
 		const lid = Math.min(Math.max(2 * unit, 1), 4) * scale;
 		ctx.lineWidth = lid / unit;
 		for (const cx of [EYE_LEFT_X, EYE_RIGHT_X]) {

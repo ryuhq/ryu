@@ -11,14 +11,14 @@ use crate::server::*;
 /// Every sibling contribution family is served only for ENABLED plugins, because a
 /// disabled app must not drive the shell. A marketplace tab is the deliberate
 /// exception: it is the surface you *install the app from*. Every built-in feature
-/// app is absent from the store on a fresh machine, not merely disabled — so an
+/// app is absent from the store on a fresh machine, not merely disabled, so an
 /// enabled-gated Workflows tab would vanish on
 /// exactly the profile that has never installed Workflows, taking the workflow
 /// template catalog with it.
 ///
 /// The declaration is executable authority: its source/install HTTP is validated
 /// against the manifest's server-resolved provenance below before the shell can see
-/// it. The shell learns the app's state from the two bits stamped here and decides —
+/// it. The shell learns the app's state from the two bits stamped here and decides,
 /// the desktop Store hides a tab whose app is not installed and enabled, rather than
 /// showing a pill that only ever opens an enable prompt.
 ///
@@ -76,8 +76,8 @@ pub(in crate::server) fn collect_plugin_store_tabs(
 /// [`collect_plugin_store_tabs`]: an enabled-gated settings tab is absent exactly
 /// when the user goes looking for it. Installing a plugin does not enable it
 /// (`install_app` inserts the record; `enable_app` is a separate call), so the
-/// first thing a user does after installing — open its settings to paste the API
-/// key it needs in order to be worth enabling — hit a plugin whose settings tab
+/// first thing a user does after installing, open its settings to paste the API
+/// key it needs in order to be worth enabling, hit a plugin whose settings tab
 /// did not exist yet. The configuration and the enablement are two different
 /// questions, and Core was answering the first with the second.
 ///
@@ -132,8 +132,8 @@ pub(in crate::server) fn collect_plugin_settings_tabs(
 /// The store/settings-tab carve-outs above exist because a tab is how you reach an
 /// app that is not running yet. A style is the opposite: it is a live behaviour, and
 /// a disabled plugin must not be able to change how the agent talks. This is the
-/// same rule `contributes.themes` follows one loop below — disabling the plugin is
-/// how a user turns its contributions back off — and it agrees with the registry,
+/// same rule `contributes.themes` follows one loop below, disabling the plugin is
+/// how a user turns its contributions back off, and it agrees with the registry,
 /// which drops the same styles at the disable seam
 /// ([`sync_plugin_output_styles`]). Two views of the same set must not disagree
 /// about membership.
@@ -146,7 +146,7 @@ pub(in crate::server) fn collect_plugin_settings_tabs(
 /// which already received it at the enable seam; a client that wants the text has
 /// `GET /api/output-styles/{id}/source`. The metadata comes out of
 /// `parse_output_style_md` rather than mirrored manifest keys because design §4
-/// makes the frontmatter the single source of truth for it — an unparseable
+/// makes the frontmatter the single source of truth for it, an unparseable
 /// contribution is skipped here exactly as it is skipped at registration, so this
 /// list never advertises a style the profile selector cannot assign.
 pub(in crate::server) fn collect_plugin_output_styles(

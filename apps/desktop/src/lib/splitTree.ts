@@ -3,7 +3,7 @@
  * A split's layout is a tree: branches alternate orientation (columns =
  * side-by-side, rows = stacked) and leaves are tabs. `sizes` holds one
  * fraction per child (summing to ~1) along the branch's main axis. All
- * functions are pure — they return new nodes and never mutate inputs — so the
+ * functions are pure (they return new nodes and never mutate inputs) so the
  * TabsContext can use them inside state updaters and tests can cover them
  * directly.
  */
@@ -45,7 +45,7 @@ export function equalSizes(n: number): number[] {
 }
 
 /** Reset every branch's fractions to an equal share, at EVERY depth. Structure
-    (orientation, children, leaf order) is untouched — this is a sizes-only
+    (orientation, children, leaf order) is untouched, this is a sizes-only
     rewrite, so membership never changes and no reconcile is needed.
     Deliberately recursive, unlike `setSplitOrientation` which only re-tilts the
     root: "equalize panes" reads as "make every pane the same", and a nested
@@ -65,7 +65,7 @@ export function equalizeNode(node: SplitNode): SplitNode {
 	};
 }
 
-/** Whether every branch already holds an equal share, at every depth — i.e.
+/** Whether every branch already holds an equal share, at every depth, i.e.
     whether `equalizeNode` would be a no-op. Drives the disabled state of the
     "Equalize panes" menu item. Compared with a tolerance because fractions come
     back from gutter drags as float arithmetic, and a pane a thousandth off is
@@ -147,7 +147,7 @@ export function normalizeNode(node: SplitNode): SplitNode | null {
 		}
 		const frac = node.sizes[i] ?? 0;
 		if (cleaned.type === "branch" && cleaned.orientation === node.orientation) {
-			// Same-orientation nesting is visually identical to a flat run — flatten
+			// Same-orientation nesting is visually identical to a flat run, flatten
 			// it so gutters and size math stay simple.
 			cleaned.children.forEach((gc, j) => {
 				children.push(gc);
@@ -279,7 +279,7 @@ export function insertLeaf(
 
 /** Point the leaf currently holding `tabId` at `nextTabId` instead, leaving the
     shape and every fraction alone. Used when a pane's occupant is replaced (an
-    empty placeholder pane taking on a real tab) — unlike `removeLeaf` +
+    empty placeholder pane taking on a real tab), unlike `removeLeaf` +
     `insertLeaf` this can never renegotiate sizes or collapse a branch. The
     caller must ensure `nextTabId` isn't already in the tree, or it would appear
     twice. */

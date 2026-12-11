@@ -4,8 +4,8 @@
 // the MAIN process (the renderer is cross-origin to Core, see main/ipc/core.ts).
 // The renderer can't fetch `/api/chat/stream` itself.
 //
-// What it buys: the main process already forwards the raw parsed SSE objects —
-// which ARE AI SDK `UIMessageChunk`s — over `core:streamPart`. Re-wrapping that
+// What it buys: the main process already forwards the raw parsed SSE objects,
+// which ARE AI SDK `UIMessageChunk`s, over `core:streamPart`. Re-wrapping that
 // event feed as a `ReadableStream<UIMessageChunk>` hands the island the exact
 // same message pipeline the desktop chat runs on. Tool calls, reasoning, file
 // parts, `data-*` widget parts and generated images all survive into
@@ -41,7 +41,7 @@ export interface IslandChatTransportOptions {
 }
 
 /**
- * Map a UIMessage to the wire shape. Parts are forwarded verbatim — that is what
+ * Map a UIMessage to the wire shape. Parts are forwarded verbatim, that is what
  * keeps prior tool calls in the model's view of the conversation on later turns.
  */
 function toCoreMessage(
@@ -174,7 +174,7 @@ export function createIslandChatTransport(
 
 				abortSignal?.addEventListener("abort", () => {
 					// Only REQUEST the abort. Main tears down the fetch and emits the
-					// terminal `streamEnd`, which closes this controller — closing it
+					// terminal `streamEnd`, which closes this controller, closing it
 					// here instead would leave the chat runtime waiting forever.
 					if (streamId) {
 						window.island.core.abortStream(streamId).catch(() => {

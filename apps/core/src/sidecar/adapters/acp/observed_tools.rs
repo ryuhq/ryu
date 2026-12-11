@@ -2,7 +2,7 @@ use super::*;
 
 /// Tools observed across ACP sessions, keyed by agent id.
 ///
-/// ACP agents don't advertise a static tool catalog — their tools are internal,
+/// ACP agents don't advertise a static tool catalog, their tools are internal,
 /// surfaced only via `ToolCall` notifications during a turn. To make
 /// `list_tools` return *real* tools (AC3) rather than an empty or fabricated
 /// list, we record each distinct tool the agent uses, keyed by its title.
@@ -50,7 +50,7 @@ pub fn observed_tools_for(agent_id: &str) -> Vec<ToolInfo> {
 // ── Interactive permission back-channel ──────────────────────────────────────
 //
 // When an ACP agent in a permission-requiring mode asks to run a tool, the
-// adapter must surface allow/reject options to the user and wait for a choice —
+// adapter must surface allow/reject options to the user and wait for a choice,
 // the stream is otherwise one-way (Core → desktop). We bridge the gap with a
 // process-global registry of pending requests: the permission handler registers
 // a oneshot, emits a `PermissionRequest` event, and awaits; the

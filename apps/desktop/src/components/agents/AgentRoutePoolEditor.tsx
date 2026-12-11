@@ -1,8 +1,8 @@
 // apps/desktop/src/components/agents/AgentRoutePoolEditor.tsx
 //
 // Per-agent auto-routing pool (Plane A): narrow which models and providers
-// automatic model routing may pick for ONE agent — e.g. only Claude and GPT
-// models, or only OpenRouter and this node's agents — without replacing the
+// automatic model routing may pick for ONE agent, e.g. only Claude and GPT
+// models, or only OpenRouter and this node's agents, without replacing the
 // router itself. Writes `routing.smart_routing.agent_pools[<agentId>]` in the
 // gateway config; the gateway applies it to every request attributed to the
 // agent (OpenAI-compatible chat and gateway-routed ACP agents alike) and
@@ -123,7 +123,7 @@ export function AgentRoutePoolEditor({ agentId }: { agentId: string }) {
 	}
 	if (loadError) {
 		return (
-			<div className="flex flex-col gap-3 rounded-lg border border-destructive/30 p-4">
+			<div className="flex flex-col gap-3 rounded-lg bg-destructive/10 p-4">
 				<p className="text-sm text-status-destructive" role="alert">
 					{loadError}
 				</p>

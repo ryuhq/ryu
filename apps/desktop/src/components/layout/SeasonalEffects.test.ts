@@ -4,7 +4,7 @@
 // "first match wins", so the ORDER of SEASONS is load-bearing: New Year's Eve
 // sits inside Christmas's whole-of-December window, and Valentine's sits inside
 // Chinese New Year's. Reorder the table and the wrong holiday shows up on the
-// one day of the year anybody is looking — a bug nobody would catch until it
+// one day of the year anybody is looking, a bug nobody would catch until it
 // was too late to matter. These tests pin the resolution, not the dates.
 
 import { describe, expect, test } from "bun:test";

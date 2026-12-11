@@ -14,7 +14,7 @@ import type { ActivityKind } from "@/src/lib/api/crm.ts";
 import { activityNoteLabel } from "./activity-kind-label.ts";
 
 /** Which kinds a person can author. `field_change` / `stage_change` are absent on
- *  purpose — they are the store's audit trail, not something anyone writes. */
+ *  purpose, they are the store's audit trail, not something anyone writes. */
 const AUTHORABLE: {
 	icon: typeof Note01Icon;
 	kind: ActivityKind;

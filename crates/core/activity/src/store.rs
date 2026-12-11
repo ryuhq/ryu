@@ -1,7 +1,7 @@
 //! SQLite-backed persistence for the unified activity feed.
 //!
 //! One table lives in `~/.ryu/activity.db`:
-//!   - `activity_items` — one row per feed entry (`id`, the serialized JSON, and a
+//!   - `activity_items`: one row per feed entry (`id`, the serialized JSON, and a
 //!     denormalized `created_at` epoch-seconds column for cheap newest-first paging).
 //!
 //! A broadcast channel fans freshly-recorded items out to SSE subscribers (the
@@ -137,7 +137,7 @@ impl ActivityStore {
             )
             .context("inserting activity item")?;
         }
-        // A send error just means no live SSE subscribers — not a failure.
+        // A send error just means no live SSE subscribers, not a failure.
         let _ = self.tx.send(item.clone());
         Ok(item)
     }

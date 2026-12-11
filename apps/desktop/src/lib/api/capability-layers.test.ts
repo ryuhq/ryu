@@ -4,9 +4,9 @@
 // capability serve?**
 //
 // It shipped answered wrong. `canServe` did not exist and every picker read
-// `servesVerbs` alone, so the five `document.parse` backends — which are served by
+// `servesVerbs` alone, so the five `document.parse` backends, which are served by
 // Core calling their sidecar route directly and therefore declare zero verbs BY
-// DESIGN — rendered disabled with "serves no verbs yet", including the bound
+// DESIGN, rendered disabled with "serves no verbs yet", including the bound
 // default. Parsing worked the whole time; only the picker claimed otherwise, so
 // nothing errored and nothing failed. Two individually-defensible halves (a
 // capability with no verbs; a picker that gates on verbs) met and produced a dead
@@ -14,7 +14,7 @@
 //
 //  1. TRUTH-TABLE tests over `canServe`. Cheap, and they pin the one case with no
 //     provider in the repo to exercise it: serves neither ⇒ false. That branch is
-//     unreachable in-tree today, which is exactly why it needs a test — it is the
+//     unreachable in-tree today, which is exactly why it needs a test, it is the
 //     guard a third-party manifest declaring a capability it cannot serve must
 //     trip, and an unreachable guard is one refactor from being deleted as dead.
 //
@@ -24,7 +24,7 @@
 //     deliberate, so both are pinned: `serves_verbs` falls back to the verb array
 //     (an old Core still sends it), while `serves_route` cannot fall back at all
 //     (the route lives in a manifest only Core reads) and must not be guessed
-//     `true` — that would offer a pick resolving to nothing on every verb-backed
+//     `true`, that would offer a pick resolving to nothing on every verb-backed
 //     provider that omits the field.
 
 import { describe, expect, it } from "bun:test";
@@ -116,7 +116,7 @@ describe("canServe", () => {
 		).toBe(true);
 	});
 
-	// The regression. `markitdown` is bound, default, and works — and was rendered
+	// The regression. `markitdown` is bound, default, and works, and was rendered
 	// unpickable because this returned false.
 	it("accepts a route-backed provider that binds no verbs", () => {
 		expect(
@@ -166,7 +166,7 @@ describe("fetchCapabilityLayers provider flags", () => {
 		expect((await firstProvider({ id: "@ryu/exa" })).servesVerbs).toBe(false);
 	});
 
-	// No fallback exists — the route is a manifest fact only Core can see. So a
+	// No fallback exists: the route is a manifest fact only Core can see. So a
 	// desktop on a pre-`serves_route` Core keeps the pre-fix behaviour for
 	// route-backed layers rather than guessing. Both halves must ship together.
 	it("defaults serves_route to false when absent, never guessing true", async () => {
@@ -176,7 +176,7 @@ describe("fetchCapabilityLayers provider flags", () => {
 	});
 });
 
-// `toolkit` — "should the node dropdown list this as a swappable layer" — degrades
+// `toolkit` ("should the node dropdown list this as a swappable layer") degrades
 // the same way `serves_route` does, and for the same reason: only Core can compute
 // it (it needs the facade verb table and the whole known manifest set), so the
 // desktop has nothing truthful to fall back to.

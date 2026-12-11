@@ -26,7 +26,7 @@ import {
  * actions (the gateway reads it via the `COMPOSIO_API_KEY` env Core injects). The
  * value is stored in Core preferences (`composio-api-key`) and shared with the
  * browse path (catalog + Marketplace → Connections), so saving here is identical
- * to the old Settings → Integrations field — only the location moved.
+ * to the old Settings → Integrations field, only the location moved.
  */
 export function ComposioKeyCard({
 	target,

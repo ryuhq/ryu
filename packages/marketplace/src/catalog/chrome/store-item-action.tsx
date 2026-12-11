@@ -204,7 +204,7 @@ export default function StoreItemAction({
 			);
 		}
 		// Installed but held back. `hasEnableConcept={false}` so the menu offers no
-		// Enable — the plugin cannot run here, and the only useful verbs are Remove
+		// Enable, the plugin cannot run here, and the only useful verbs are Remove
 		// plus whatever Settings/Report the surface supplies.
 		return (
 			<div className="flex items-center gap-0.5">
@@ -305,7 +305,7 @@ export default function StoreItemAction({
 		//
 		// This used to be a disabled `<Button>` reading "Built in". A disabled button
 		// is an affordance that says "you could press this, but not now", and there
-		// is no now — the item can never be removed. It is a STATE, so it renders as
+		// is no now, the item can never be removed. It is a STATE, so it renders as
 		// the shared status glyph, with the word on hover. That also stops the widest
 		// control in a grid of listing rows being the one row you cannot act on.
 		const mark = <StatusBadge kind="builtin" label={lockedLabel} />;
@@ -323,7 +323,7 @@ export default function StoreItemAction({
 	// Installed items keep a visible completion state, while the lifecycle actions
 	// (enable/disable + uninstall) live behind one deliberate click. `enabled === undefined` means
 	// the item has no enable/disable concept (Models per-file, Agents, MCP, and
-	// Skills whose CLI can't toggle) — the menu then holds only Uninstall (+ Report).
+	// Skills whose CLI can't toggle), the menu then holds only Uninstall (+ Report).
 	const hasEnableConcept = enabled !== undefined;
 	const isEnabled = enabled === true;
 

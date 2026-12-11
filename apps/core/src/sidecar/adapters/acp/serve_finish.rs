@@ -14,7 +14,7 @@ pub(super) fn finish_turn(
     session_total_tokens: &mut Option<u64>,
 ) {
     // Surface a swallowed provider failure. When the `session/prompt`
-    // request errored (no model configured / provider unreachable —
+    // request errored (no model configured / provider unreachable,
     // seen as a transport error or ~timeout), the turn produced no real
     // completion. Emit a real error frame instead of the normal
     // usage-done/`finish` so the client gets an actionable failure
@@ -46,7 +46,7 @@ pub(super) fn finish_turn(
             });
             // The data part above carries the RECOVERY (the toast and
             // its login button); it does not end the stream. The turn
-            // still has to be torn down, because it genuinely failed —
+            // still has to be torn down, because it genuinely failed,
             // only `AcpEvent::Error` emits error/finish/[DONE] and
             // moves the run off "running". Without this the composer
             // would sit in streaming state with a Stop button and no

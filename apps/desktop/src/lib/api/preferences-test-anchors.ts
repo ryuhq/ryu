@@ -53,7 +53,7 @@ export function rustUsizeConst(
  * enclosing block) by its header line, brace-matched so a method inside an
  * `impl` yields the method and not the rest of the `impl`.
  *
- * Throws — never returns `""` — when the header is absent. That is the whole
+ * Throws (never returns `""`) when the header is absent. That is the whole
  * point: an anchor whose host function was renamed must read as "this mirror
  * lost its target, go look at this test", not as a silent `false`.
  *
@@ -112,7 +112,7 @@ export const ANCHOR_PRESENT = "present";
  *
  * A probe rather than an assertion helper on purpose (twice over): Biome's
  * `noMisplacedAssertion` rejects an `expect` outside an `it`, and returning the
- * diagnostic means the FAILURE LINE carries it — the person who breaks this is a
+ * diagnostic means the FAILURE LINE carries it, the person who breaks this is a
  * Core author who has never opened this file and needs to know what to do
  * without reading it.
  */
@@ -134,7 +134,7 @@ export const PRIVACY_RS = "apps/core/src/privacy.rs";
 export const GATEWAY_RS = "apps/core/src/sidecar/gateway.rs";
 export const CONTEXT_WINDOW_RS =
 	"apps/core/src/sidecar/adapters/context_window.rs";
-// The ranker pref belongs to the extracted tool-registry crate, not to Core —
+// The ranker pref belongs to the extracted tool-registry crate, not to Core,
 // Core's MCP catalog and the skills tool both re-export it from there.
 export const TOOL_REGISTRY_RS = "crates/core/tool-registry/src/lib.rs";
 export const DIARIZATION_RS = "crates/core/diarization/src/lib.rs";
@@ -142,7 +142,7 @@ export const MEETINGS_API_RS = "apps-store/meetings/backend/src/api.rs";
 export const DIARIZATION_PIPELINE_PY =
 	"apps-store/meetings/sidecar/ryu_diarize/pipeline.py";
 
-/** Owner of BOTH per-agent gates — the egress swap and the MCP tool bridge. */
+/** Owner of BOTH per-agent gates, the egress swap and the MCP tool bridge. */
 export const AGENT_ROUTING_RS = "apps/core/src/agent_routing/mod.rs";
 
 export const serverRs = rustModuleSource("apps/core/src/server");
@@ -168,7 +168,7 @@ export function pythonDiarizationModels(source: string): string[] {
  * The body of `pub fn NAME(...) -> ... { … }`, brace-matched, or throw.
  *
  * Needed because the fact under test is a `.unwrap_or(…)` INSIDE a function, not
- * a const — and searching the whole file for `unwrap_or(true)` would pass on any
+ * a const, and searching the whole file for `unwrap_or(true)` would pass on any
  * unrelated occurrence, which is how a mirror test dies quietly.
  */
 export function rustFnBody(source: string, name: string): string {
@@ -201,8 +201,8 @@ export function rustFnBody(source: string, name: string): string {
 // ─── Census: every numeric read in preferences.ts has been audited ───────────
 //
 // The `+`-parse round fixed the three functions that go through
-// `parseRustUsize`. This pins the OTHER half of that audit — the numeric reads
-// that deliberately do NOT use it — so the result cannot decay silently when a
+// `parseRustUsize`. This pins the OTHER half of that audit, the numeric reads
+// that deliberately do NOT use it, so the result cannot decay silently when a
 // new preference is added.
 //
 // Verdicts, each checked against the Rust (or TS) that consumes the key:
@@ -212,17 +212,17 @@ export function rustFnBody(source: string, name: string): string {
 //  - `parseContextBudget`         → `parse_context_budget`, usize. Mirrored.
 //  - `coerceContextOutputReserve` → `resolve_context_window`, usize. Mirrored.
 //  - `getSupportAccessLocalExpiry`→ `privacy.rs::support_access_local`, which is
-//    `s.trim().parse::<i64>()` — a SIGNED parse with bounded integer grammar.
+//    `s.trim().parse::<i64>()`, a SIGNED parse with bounded integer grammar.
 //    Mirrored before conversion to Number; invalid values resolve to zero.
 //  - `getAgentAutoRouting`        → a JSON blob, whose `similarity_threshold` is
 //    an f64 on the gateway. Not a usize key at all.
 //  - `getIslandEdgeOffset`        → NO Rust consumer. The other end is the
 //    island's `parseEdgeOffset` (apps/island/src/shared/edge-offset.ts), which is
-//    `Number(raw.trim())` + `Number.isFinite` + the same clamp — a TS↔TS mirror
+//    `Number(raw.trim())` + `Number.isFinite` + the same clamp, a TS↔TS mirror
 //    that already agrees exactly. Rewriting it as a usize mirror would make the
 //    desktop STRICTER than the process that actually reads the key.
 
-// `rustSource` is reused purely as "read a repo file, throw loudly if missing" —
+// `rustSource` is reused purely as "read a repo file, throw loudly if missing",
 // the name is about its other callers.
 export const preferencesTs = rustSource(PREFERENCES_TS);
 

@@ -1,6 +1,6 @@
 // apps/desktop/src/components/gateway/AgentEgressSection.tsx
 //
-// "What is each of my agents actually allowed to do?" — answered as TWO
+// "What is each of my agents actually allowed to do?", answered as TWO
 // questions, because Core asks two.
 //
 // Placed in the Safety filters section, directly under the command-approval
@@ -23,7 +23,7 @@
 // look like one again:
 //
 //   * TWO controls per agent, each with its own badge, its own sentence and its
-//     own timing caveat. Not one switch and a disclosure — one switch is what the
+//     own timing caveat. Not one switch and a disclosure, one switch is what the
 //     bug looked like.
 //   * NO combined per-agent verdict, anywhere. There is no "Governed" pill and no
 //     "N agents configured" count. Direct-with-tools and gateway-without-tools are
@@ -40,8 +40,8 @@
 //    routing is a consequence of which provider the managed Pi is set to. For
 //    tools it means the pi-acp family gets no switch: Core's own
 //    `acp_bridge_supported` short-circuits before it ever reads the preference.
-//    Note these are DIFFERENT sets of agents — `acp:gemini` can't be egress-routed
-//    but takes tools fine; `acp:pi` is the exact inverse — which is why neither
+//    Note these are DIFFERENT sets of agents, `acp:gemini` can't be egress-routed
+//    but takes tools fine; `acp:pi` is the exact inverse, which is why neither
 //    column may be derived from the other.
 //
 //  * The heading and footer name the layer, repeatedly. The command-approval scan
@@ -50,7 +50,7 @@
 //    of them.
 //
 //  * A row does not claim a state is IN FORCE the instant the preference write
-//    returns — and the two halves are not stale for the same window. Egress is
+//    returns, and the two halves are not stale for the same window. Egress is
 //    injected into the spawn command, which is part of the ACP pool key, so a
 //    changed value misses the warm instance and the chat's next message respawns.
 //    The tool bridge is read once when the session is built and does NOT change
@@ -63,19 +63,19 @@
 // are `acp_pool()` in `apps/core/src/sidecar/adapters/acp.rs`: a private `fn`
 // over a `HashMap` keyed `{conversation}\u{1}{agent}\u{1}{spawn_cmd}\u{1}{cwd}`.
 // That key already encodes the spawn command an instance is running with, so Core
-// can answer the exact question this badge wants — "is there a live instance for
+// can answer the exact question this badge wants, "is there a live instance for
 // agent X whose spawn command disagrees with what today's preferences would
-// produce?" — from data it already holds. Nothing reachable from the desktop
+// produce?", from data it already holds. Nothing reachable from the desktop
 // exposes it: no `/api/agents` field, and `/api/sidecar/status` serves
 // `SidecarManager::statuses()`, which enumerates the registered engine/system
-// sidecars plus manifest-declared ones — an ACP agent is spawned by
+// sidecars plus manifest-declared ones, an ACP agent is spawned by
 // `run_acp_instance` and never registered with that manager, so it cannot appear
 // there. The ask, if this is ever
 // worth sharpening, is one additive field per agent on `GET /api/agents`
 // (live instance count + whether its spawn command is the current one), after
 // which `describeEgressBadge` can return the in-force state instead of hedging.
-// The tool half wants a second field from the same place — whether the live
-// instance was built WITH the bridge — for the same reason.
+// The tool half wants a second field from the same place, whether the live
+// instance was built WITH the bridge, for the same reason.
 
 import { useLiteralMessages } from "@ryu/i18n/react";
 import { Button } from "@ryu/ui/components/button.tsx";
@@ -101,7 +101,7 @@ import { EgressRow } from "./AgentEgressSection-row.tsx";
 /**
  * Per-agent tool access and model-egress governance. Reads only existing Core
  * endpoints (`/api/agents`, `/api/agents/:id`, `/api/agents/catalog`,
- * `/api/preferences`, `/api/pi-config`) — no new route.
+ * `/api/preferences`, `/api/pi-config`), no new route.
  */
 export function AgentEgressSection({ target }: { target: ApiTarget }) {
 	const tl = useLiteralMessages();
@@ -135,7 +135,7 @@ export function AgentEgressSection({ target }: { target: ApiTarget }) {
 		query.refetch().catch(() => undefined);
 	};
 
-	// Counted, not asserted, and the terms PARTITION the rows below — a summary
+	// Counted, not asserted, and the terms PARTITION the rows below, a summary
 	// whose numbers do not add up to its own list invites the reader to assume
 	// the unaccounted rows were fine. "Pointed at it" stays out of the governed
 	// count: Ryu sets OPENAI_BASE_URL but cannot make a third-party binary read it.
@@ -185,7 +185,7 @@ export function AgentEgressSection({ target }: { target: ApiTarget }) {
 			{view && view.rows.length > 0 ? (
 				<SettingsGroup>
 					{/* The one-click action sits above the list it describes, and only
-					    ever covers the tools half — see `planEnableToolsForAll`. */}
+					    ever covers the tools half, see `planEnableToolsForAll`. */}
 					<SettingsItem
 						actions={
 							plan ? null : (

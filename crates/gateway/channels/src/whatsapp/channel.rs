@@ -53,7 +53,7 @@ impl Channel for WhatsAppChannel {
 
     /// Show "typing…" against the newest inbound message in this conversation.
     ///
-    /// Returns `Ok` with nothing sent when no inbound id is known — that is a
+    /// Returns `Ok` with nothing sent when no inbound id is known, that is a
     /// normal state (an outbound-first conversation), not an error. A genuine
     /// transport failure *is* propagated, because [`crate::keep_typing`] stops the
     /// keepalive on `Err`; swallowing it would re-POST to a broken endpoint every
@@ -179,8 +179,8 @@ impl Channel for WhatsAppChannel {
 
         let listener = tokio::net::TcpListener::bind(addr).await?;
         info!(addr = %addr, path = %path, "whatsapp webhook receiver listening");
-        // The webhook receiver has no inbound poll cadence — it blocks in `serve`
-        // — so a background ticker re-asserts `online` while it's listening. It's
+        // The webhook receiver has no inbound poll cadence, it blocks in `serve`
+        // so a background ticker re-asserts `online` while it's listening. It's
         // aborted when `serve` returns so a stopped bot goes stale (→ offline).
         let heartbeat = self
             .runtime

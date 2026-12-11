@@ -23,7 +23,7 @@ export function authHeaders() {
 			headers.set("Authorization", `Bearer ${token}`);
 		}
 	} catch {
-		// No storage — request will 401 and the UI prompts to sign in.
+		// No storage: request will 401 and the UI prompts to sign in.
 	}
 	return headers;
 }
@@ -39,7 +39,7 @@ export const MARKETPLACE_SEARCH_KINDS: MarketplaceKind[] =
  *   - "no_org": 409, the active org is missing (purchases are org-level).
  *   - "stripe": 503, Stripe is not configured (purchase unavailable).
  *   - "seller": 403, the item's seller cannot currently receive payouts.
- *   - "free":   400, this item is free — no purchase path.
+ *   - "free":   400, this item is free, no purchase path.
  *   - "purchase": 403 on review submit, this paid item is verified-purchasers-only.
  */
 export type MarketplaceErrorKind =

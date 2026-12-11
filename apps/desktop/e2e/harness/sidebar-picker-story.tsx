@@ -10,7 +10,7 @@ import proofStyles from "./sidebar-picker-story.module.css";
 // preference) and the REAL `SpacesPickerBody` (the "All spaces" aggregate).
 //
 // Why a browser story rather than a unit test. The bucketing arithmetic itself is
-// already pinned by `src/lib/sidebar/date-buckets.test.ts` — pure and fully
+// already pinned by `src/lib/sidebar/date-buckets.test.ts`, pure and fully
 // covered. What that cannot see is everything this story is about:
 //
 //   - the picker is Base UI `Select`, which renders its list in a PORTAL. Whether
@@ -22,15 +22,15 @@ import proofStyles from "./sidebar-picker-story.module.css";
 //   - the buckets are `SubSection`s holding their collapse state, and
 //     `useNestedSections` reads its storage keys in `useState` INITIALIZERS only.
 //     So "switching scope does not carry the previous scope's collapse set" is a
-//     claim about remounting — invisible to a type-check, and wrong until the
+//     claim about remounting, invisible to a type-check, and wrong until the
 //     `key` on `DateGroupedRows` was added.
 //   - `SpacesPickerBody` fans out one `listDocuments` per space and flattens the
 //     result. That the aggregate really is every space's documents, and that it
 //     re-fetches for a narrowed scope, are facts about effects.
 //
 // Cases from one page, selected by query string:
-//   (default)     projects picker, grouping ON  — chats under Today / Yesterday / …
-//   ?group=off    projects picker, grouping OFF — one flat list, no bucket headers
+//   (default)     projects picker, grouping ON, chats under Today / Yesterday / …
+//   ?group=off    projects picker, grouping OFF, one flat list, no bucket headers
 //   ?view=spaces  the spaces picker body over two stubbed spaces
 //
 // Stubs are the two seams these components cannot supply themselves: `fetch`

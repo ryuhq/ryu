@@ -14,7 +14,7 @@ import { isNativeNumber } from "@ryu/ui/lib/native-primitive-observation.ts";
 // Local-first, exactly as before: persisted in localStorage (Core has no
 // per-user schema for unread), with pin/archive writing through to Core so the
 // flag is server-backed and shared with coordinator threads + other clients. A
-// failed write is non-fatal — the local mirror keeps the UI correct offline.
+// failed write is non-fatal, the local mirror keeps the UI correct offline.
 
 import { create } from "zustand";
 import { toTarget } from "@/src/lib/api/client.ts";

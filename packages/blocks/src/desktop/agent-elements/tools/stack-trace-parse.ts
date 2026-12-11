@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// Pure stack-trace parsing — no UI imports, so it is unit-testable in isolation.
+// Pure stack-trace parsing: no UI imports, so it is unit-testable in isolation.
 // The StackTrace component (stack-trace.tsx) renders what this produces.
 
 // A stack-trace frame line: "    at fn (file:line:col)" or "    at file:line:col".

@@ -276,7 +276,7 @@ export function IslandPluginHost({
 				pluginHostInvoke(companion.pluginId, "catalog.models", input).then(
 					(raw) => ryuCatalogModelsSchema.parse(raw)
 				),
-			// Subscription accounts (subscriptions:read) — Core-bridge verbs; Core
+			// Subscription accounts (subscriptions:read): Core-bridge verbs; Core
 			// also requires a verified node owner/admin caller.
 			subscriptionsList: (input) =>
 				pluginHostInvoke(companion.pluginId, "subscriptions.list", input).then(

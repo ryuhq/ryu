@@ -5,7 +5,7 @@
 /** How Core would put this agent's model calls through the gateway, if at all. */
 export type EgressMechanism =
 	/** Flagship `ryu`: governed iff the managed Pi's active provider is the
-	 *  gateway/managed one. Not a boolean — see {@link AgentEgress.control}. */
+	 *  gateway/managed one. Not a boolean, see {@link AgentEgress.control}. */
 	| "pi-provider"
 	/** `acp:claude`: `ANTHROPIC_BASE_URL` → the gateway passthrough proxy. */
 	| "anthropic-passthrough"
@@ -15,7 +15,7 @@ export type EgressMechanism =
 	| "openai-base-url"
 	/** An OpenAI-compat registry agent: Core forwards via the gateway always. */
 	| "gateway-forward"
-	/** A local inference engine — nothing leaves this device. */
+	/** A local inference engine, nothing leaves this device. */
 	| "local-engine"
 	/** Core has no hook into this agent's protocol (`gateway_bypass`). */
 	| "unroutable"
@@ -34,7 +34,7 @@ export type ToolBridgeMechanism =
 	| "mcp-bridge"
 	/** The flagship `ryu`: no bridge, but the `ryu-mcp` Pi extension instead. */
 	| "pi-extension"
-	/** A pi-acp agent that is NOT the managed flagship — neither path reaches it. */
+	/** A pi-acp agent that is NOT the managed flagship, neither path reaches it. */
 	| "pi-no-bridge"
 	/** Not an ACP session at all, so this switch has nothing to act on. */
 	| "not-acp";
@@ -46,7 +46,7 @@ export interface AgentToolBridge {
 	detail: string;
 	/**
 	 * Whether Ryu's tools reach this agent. `null` only where the question is not
-	 * this switch's to answer (a non-ACP route) — never render `null` as "no".
+	 * this switch's to answer (a non-ACP route), never render `null` as "no".
 	 *
 	 * For a `mcp-bridge` row this is the preference, and a MISSING entry is `true`
 	 * because Core's `is_tool_bridge_enabled` is `unwrap_or(true)`. That is a
@@ -65,7 +65,7 @@ export interface AgentEgress {
 	 * True when Ryu's redirect is in place but only does anything if the agent's
 	 * HTTP client actually honours `OPENAI_BASE_URL`. NOTE the deliberate wording:
 	 * this is WHETHER the redirect works, and {@link AgentEgress.takesEffect} is
-	 * WHEN it starts applying — two different caveats that render one under the
+	 * WHEN it starts applying, two different caveats that render one under the
 	 * other on the same row, so neither may borrow the other's verb ("takes
 	 * effect") or a reader fuses them into a single vague hedge. Core cannot know that for a
 	 * BYO command, so the UI must not print a bare "governed" for these.
@@ -80,7 +80,7 @@ export interface AgentEgress {
 	/**
 	 * Whether model calls currently traverse the gateway. `null` means the
 	 * question does not apply (local engine) or cannot be answered (unresolved
-	 * engine) — never render `null` as "no".
+	 * engine), never render `null` as "no".
 	 */
 	governed: boolean | null;
 	mechanism: EgressMechanism;
@@ -100,7 +100,7 @@ export interface AgentEgress {
 	 */
 	takesEffect: string | null;
 	/**
-	 * Layer 3 — whether Ryu's tools reach this agent, and how.
+	 * Layer 3: whether Ryu's tools reach this agent, and how.
 	 *
 	 * A SEPARATE member on purpose: every field above it describes model egress
 	 * and nothing else. `governed: false` next to `tools.enabled: true` is a
@@ -123,7 +123,7 @@ export interface EgressPrefs {
 	piRouting: string;
 	/**
 	 * `agent-tool-bridge`: agent id → enabled. Missing ⇒ **ON**, the opposite of
-	 * {@link EgressPrefs.agents}. Two maps, two defaults, two risk profiles — the
+	 * {@link EgressPrefs.agents}. Two maps, two defaults, two risk profiles, the
 	 * shapes are identical, so the only thing keeping them apart is that they are
 	 * different fields. Do not merge them.
 	 */
@@ -133,13 +133,13 @@ export interface EgressPrefs {
 /** The per-agent facts the classifier needs, independent of how they were fetched. */
 export interface EgressAgentInput {
 	/**
-	 * The agent's canonical engine binding — the same string Core's
+	 * The agent's canonical engine binding, the same string Core's
 	 * `resolve_binding` hands to `agent_route`. `null` falls back to the id,
 	 * mirroring Core's `engine.or(agent_id)`.
 	 *
 	 * NOTE for callers: `GET /api/agents` STRIPS the `acp:` prefix from a
 	 * built-in's `engine` (it serves `"claude"`, not `"acp:claude"`), which
-	 * matches no catalog id. Pass the built-in's `id` instead — for registry
+	 * matches no catalog id. Pass the built-in's `id` instead, for registry
 	 * built-ins the id *is* the canonical engine. {@link loadAgentEgress} does.
 	 */
 	engine: string | null;
@@ -182,7 +182,7 @@ export interface EgressBadgeDescriptor {
  * invites the reader to assume the other two were fine.
  *
  * The two partitions are never summed together and never share a word. There is
- * no combined "N agents configured" number here on purpose — that number is what
+ * no combined "N agents configured" number here on purpose, that number is what
  * a reader would take as the answer, and it cannot be one, because an agent can
  * be direct-with-tools or gateway-without-tools and both are deliberate states.
  */
@@ -198,7 +198,7 @@ export interface AgentEgressView {
 	rows: AgentEgress[];
 	/** Rows with no Ryu tools: switched off, or a Pi that can never take them. */
 	toolsOffCount: number;
-	/** Rows Ryu's tools reach — by the bridge or, for the flagship, the extension. */
+	/** Rows Ryu's tools reach, by the bridge or, for the flagship, the extension. */
 	toolsOnCount: number;
 	/** Rows this switch cannot answer for (non-ACP routes). */
 	toolsOtherCount: number;

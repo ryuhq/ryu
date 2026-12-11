@@ -42,7 +42,7 @@ export function isOpenRoutePool(pool: RoutePool): boolean {
  *
  * `smart_routing` used to be listed here (and coalesced again in
  * {@link fetchGatewayConfig}), which contradicted the paragraph above and cost
- * the caller the one distinction that matters — see
+ * the caller the one distinction that matters, see
  * {@link routingViewIncludesSmartRouting}.
  */
 export const DEFAULT_ROUTING: GatewayRoutingConfig = {
@@ -54,21 +54,21 @@ export const DEFAULT_ROUTING: GatewayRoutingConfig = {
 /**
  * Whether this gateway's `GET /v1/config` actually reported `routing.modality_map`.
  *
- * Read this before offering a modality editor, and read the reason carefully —
+ * Read this before offering a modality editor, and read the reason carefully,
  * it is not defensive typing.
  *
  * `PUT /v1/config { routing }` assigns the section wholesale
  * (`apps/gateway/src/api/config.rs`: `updated_config.routing = routing.clone()`)
  * and `RoutingConfig::modality_map` is `#[serde(default)]`. So a PUT body that
  * OMITS `modality_map` deserializes to an empty map and replaces whatever was on
- * disk — omission and `{}` erase identically. There is no clobber guard on
+ * disk, omission and `{}` erase identically. There is no clobber guard on
  * `routing` (the one documented on `custom_evaluators` does not cover it).
  *
  * Consequence: against a gateway old enough that its `RoutingView` has no
  * `modality_map` field, the desktop cannot round-trip what it cannot see, and
  * ANY routing save from this app wipes a hand-written `[routing.modality_map]`
  * in `gateway.toml`. That is the A7 defect, and on such a node it is not
- * fixable from here — only reportable. Hence a presence check rather than
+ * fixable from here, only reportable. Hence a presence check rather than
  * `?? {}`: the two states demand different UI, and coalescing hides the one
  * that destroys data.
  *
@@ -100,7 +100,7 @@ export function routingViewIncludesModalityMap(
  * ruled out for itself. The coalesce is worse here than it is for
  * `modality_map`, not milder: an unserved map coalesces to `{}` (nothing
  * claimed), whereas an unserved `smart_routing` coalesces to a *concrete*
- * `enabled: false` — a fabricated "classifier routing is off" that the desktop
+ * `enabled: false`, a fabricated "classifier routing is off" that the desktop
  * then spreads back on the next save of any other routing field. That is the
  * healthy-status-for-a-dead-thing shape inverted: the card reports a setting the
  * node never told it about, and saving something unrelated turns the operator's
@@ -119,7 +119,7 @@ export function routingViewIncludesModalityMap(
  *
  * `cfg.routing.smart_routing ?? DEFAULT_SMART_ROUTING` survives at the load edge
  * and that is deliberate: a Switch or Select bound to `undefined` goes
- * uncontrolled. It is a *rendering* stand-in only — `served` carries the truth,
+ * uncontrolled. It is a *rendering* stand-in only, `served` carries the truth,
  * and `handleSave` refuses on anything but `served === true`, re-testing this
  * predicate against the freshly re-fetched config (the gateway can restart, or be
  * swapped for an older build, between mount and save) rather than trusting the
@@ -136,19 +136,19 @@ export function routingViewIncludesSmartRouting(
  * object to PUT.
  *
  * Spread-based on purpose. Because `put_config` replaces the routing section
- * wholesale, every sibling field — `eval_routing`, `smart_routing`,
+ * wholesale, every sibling field, `eval_routing`, `smart_routing`,
  * `provider_tiers`, `model_map`, and anything a newer gateway serves that this
- * TS interface has not learned about yet — has to ride along untouched. Spread
+ * TS interface has not learned about yet, has to ride along untouched. Spread
  * carries unknown keys; an object literal built field-by-field would not, and
  * that is exactly how `modality_map` came to be erased in the first place.
  *
  * @param routing The routing object as returned by a FRESH `GET` (never a stale
- *   snapshot — the gateway persists routing without updating its startup
+ *   snapshot, the gateway persists routing without updating its startup
  *   snapshot, so an old read spreads old values back over the file).
  * @param modality Which row to author.
  * @param mapping `null` clears the row so the modality falls back to ordinary
  *   model routing. Otherwise the provider id, plus a model that is OMITTED when
- *   blank — `Some("")` would be forwarded to the provider as a literal empty
+ *   blank, `Some("")` would be forwarded to the provider as a literal empty
  *   model name (`router/src/lib.rs` only substitutes the caller's model for
  *   `None`), whereas an absent key means "forward the caller's own model".
  */

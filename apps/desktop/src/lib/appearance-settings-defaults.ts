@@ -116,7 +116,7 @@ export const APPEARANCE_DEFAULTS = {
 	// Flat transparent dialog backdrops are the shared default (see
 	// @ryu/ui hooks/use-dialog-overlay-blur.ts); Reset must restore that, not
 	// the dimmed + blurred look. Keep this in step with
-	// DEFAULT_DIALOG_OVERLAY_BLUR — two defaults that disagree is the bug.
+	// DEFAULT_DIALOG_OVERLAY_BLUR, two defaults that disagree is the bug.
 	dialogOverlayBlur: false,
 	popupOverlayBlur: DEFAULT_POPUP_OVERLAY_BLUR,
 	invertedBackgrounds: false,
@@ -133,7 +133,7 @@ export const APPEARANCE_DEFAULTS = {
 	tabSearchButton: DEFAULT_TAB_SEARCH_BUTTON,
 	notificationLayout: DEFAULT_NOTIFICATION_LAYOUT,
 	groupToolUses: true,
-	// Detail level "None". OFF as the SHIPPED default — must stay in step with
+	// Detail level "None". OFF as the SHIPPED default, must stay in step with
 	// DEFAULT_PREFS.hideToolDetail in
 	// packages/blocks/src/desktop/agent-elements/chat-display-prefs.tsx and the
 	// usePersistedToggle default in ChatDisplayPrefsProvider.tsx.
@@ -156,7 +156,7 @@ export const APPEARANCE_DEFAULTS = {
 	// On by default: the Session Stats plugin provides token counts, speeds, cache,
 	// context, and usage details when the active provider reports them. Must stay in
 	// step with DEFAULT_PREFS.inferenceStats in
-	// packages/blocks/src/desktop/agent-elements/chat-display-prefs.tsx — two
+	// packages/blocks/src/desktop/agent-elements/chat-display-prefs.tsx, two
 	// defaults that disagree means the switch and the transcript disagree until
 	// the user touches it.
 	inferenceStats: true,

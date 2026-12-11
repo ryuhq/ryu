@@ -2,7 +2,7 @@
 // runtime as the desktop app.
 //
 // It drives the AI SDK `useChat` over `createIslandChatTransport`, which bridges
-// Core's SSE (owned by the main process — the renderer is cross-origin to Core)
+// Core's SSE (owned by the main process, the renderer is cross-origin to Core)
 // into a `ReadableStream<UIMessageChunk>`. The hook therefore holds real
 // `UIMessage[]` with full `parts`, not accumulated text, which is what lets the
 // island render the desktop message list verbatim: tool rows, MCP widgets,
@@ -100,7 +100,7 @@ export function useIslandChat(options?: {
 	/**
 	 * An agent-requested session-config write-back arrived on the stream. `key` is
 	 * this emission's identity, so the composer can dedupe on the PART rather than
-	 * the value — an agent re-emits the byte-identical map every cycle and each
+	 * the value, an agent re-emits the byte-identical map every cycle and each
 	 * emission must land.
 	 */
 	onAcpConfig?: (config: Record<string, string>, key: string) => void;
@@ -123,7 +123,7 @@ export function useIslandChat(options?: {
 	// without needing to re-render.
 	const voiceAgentRef = useRef(DEFAULT_ISLAND_AGENT_PREFS.voiceAgent);
 	const ttsPrefsRef = useRef<IslandTtsPrefs>(DEFAULT_ISLAND_TTS_PREFS);
-	/** Meeting ids currently recording — suppresses read-back while non-empty. */
+	/** Meeting ids currently recording, suppresses read-back while non-empty. */
 	const meetingRecordingIdsRef = useRef<Set<string>>(new Set());
 	// The audio element currently speaking a reply, so a new reply (or stop())
 	// can interrupt it.
@@ -272,7 +272,7 @@ export function useIslandChat(options?: {
 		transport,
 		onFinish: ({ message, isAbort, isError }) => {
 			// Speak the completed reply (no-op unless TTS is enabled). Only on a
-			// clean finish — not on abort or error.
+			// clean finish, not on abort or error.
 			if (isAbort || isError || message.role !== "assistant") {
 				return;
 			}

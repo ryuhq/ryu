@@ -149,7 +149,7 @@ export async function setEmbeddingModel(
  * This is the one call whose algorithm {@link Space.retrievalMode} selects: Core's
  * `search_ext` reads the column and branches to `vector_search` (nearest-neighbour
  * over the `vec0` index) or `graph_search` (entity match + BFS traversal), then
- * reranks. Calling this "a KNN search" — as this comment did — was simply wrong for
+ * reranks. Calling this "a KNN search" (as this comment did) was simply wrong for
  * every graph Space, and it was the only doc a reader had for where the mode takes
  * effect.
  *
@@ -157,13 +157,13 @@ export async function setEmbeddingModel(
  * comments say cosine KNN, but the table is declared `vec0(rowid INTEGER PRIMARY
  * KEY, embedding float[N])` with no `distance_metric=`, and nothing in the crate
  * normalizes the vectors. Rather than copy a metric name none of us has seen
- * assigned, this says only what the code shows — smaller is closer.
+ * assigned, this says only what the code shows, smaller is closer.
  *
  * **The graph branch is a *bounded* traversal, and the bounds are lossy.** Do not
  * describe it to a user as "follows the connections", full stop. `graph_search`
  * walks at most 3 hops and caps each hop's frontier at `MAX_FRONTIER_ENTITIES`
- * (512), because edges are co-occurrence — every pair of entities in a chunk is
- * joined — so an unbounded hop-2 frontier is most of the Space. The cap is not
+ * (512), because edges are co-occurrence, every pair of entities in a chunk is
+ * joined, so an unbounded hop-2 frontier is most of the Space. The cap is not
  * merely a speed guard: Core's own doc states that a chunk whose only path runs
  * through a truncated frontier entity **stops being reachable**. It also stops as
  * soon as `limit` chunks are collected, so results depend on traversal order.

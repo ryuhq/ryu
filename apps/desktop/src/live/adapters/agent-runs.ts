@@ -1,6 +1,6 @@
 // apps/desktop/src/live/adapters/agent-runs.ts
 //
-// Built-in live-activity adapter for AGENT RUNS — the flagship "ongoing chats
+// Built-in live-activity adapter for AGENT RUNS, the flagship "ongoing chats
 // expose a live activity" card. Subscribes to Core's `/api/runs/stream`
 // (snapshot-first) and publishes one card per run: `running` while an agent is
 // working, transitioning to `done`/`error` on the terminal frame. Terminal cards

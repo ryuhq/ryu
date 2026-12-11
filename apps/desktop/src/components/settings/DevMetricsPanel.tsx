@@ -3,7 +3,7 @@
 //
 // It exists because "the chat felt slow" is unactionable and "first token took
 // 9s, the stream took 400ms" is a diagnosis. The two tables split exactly along
-// that line — turns first (what the user felt), then the API calls underneath.
+// that line, turns first (what the user felt), then the API calls underneath.
 
 import { Button } from "@ryu/ui/components/button.tsx";
 import { toast } from "@ryu/ui/components/sileo.tsx";

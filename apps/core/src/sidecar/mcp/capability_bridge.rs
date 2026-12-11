@@ -7,13 +7,13 @@ use super::*;
 /// Deliberately the narrowest bridge in the codebase: it answers exactly one path
 /// ([`crate::tool_exec::CAPABILITY_ADAPTER_CALL_PATH`]) and dispatches it to ONE
 /// tool id fixed from the manifest before the sandbox started. Sandboxed JS can
-/// therefore neither name a different tool nor reach `host.*` — the plugin-hook
+/// therefore neither name a different tool nor reach `host.*`, the plugin-hook
 /// surface (`sideModel`, `runAgent`, `storage`) is simply not bound, and any other
 /// path is refused rather than forwarded.
 ///
 /// This is what keeps an adapter's authority a SUBSET of the declarative path it
 /// replaces: the declarative path re-enters dispatch on `binding.tool` once with
-/// the caller's identity, and so does this — the only new power is that the
+/// the caller's identity, and so does this, the only new power is that the
 /// adapter chooses the arguments and may call more than once (the polling loop an
 /// async provider needs).
 pub(super) struct CapabilityAdapterBridge {
@@ -35,7 +35,7 @@ pub(super) struct CapabilityAdapterBridge {
 impl CapabilityAdapterBridge {
     /// Resolve the tool id one bridge call should dispatch to, or the reason it must
     /// be refused. Split out from [`SandboxBridge::handle`] so the security-relevant
-    /// decision — which ids sandboxed JS can reach — is testable without a live
+    /// decision (which ids sandboxed JS can reach) is testable without a live
     /// registry or a sandbox run.
     pub(super) fn resolve_target(&self, path: &str, args: &Value) -> Result<String, String> {
         if path == crate::tool_exec::CAPABILITY_ADAPTER_CALL_PATH {
@@ -56,7 +56,7 @@ impl CapabilityAdapterBridge {
                 ));
             }
             // Never let an adapter re-enter the facade (a manifest-driven infinite
-            // loop) — the same refusal the declarative arm applies to `binding.tool`.
+            // loop), the same refusal the declarative arm applies to `binding.tool`.
             if capability_tools::verb_by_id(requested).is_some() {
                 return Err(format!(
                     "adapter may not call the capability facade tool '{requested}'"

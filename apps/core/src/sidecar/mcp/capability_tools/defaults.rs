@@ -5,7 +5,7 @@
 use super::*;
 
 /// The preference key holding the user's default for one canonical argument of a
-/// capability — e.g. `layer.web.search.default.limit`.
+/// capability, e.g. `layer.web.search.default.limit`.
 ///
 /// Deliberately ONE KEY PER ARGUMENT rather than a single JSON blob per capability.
 /// Preferences store bare strings and the settings-field types (`number`, `select`,
@@ -17,7 +17,7 @@ pub fn layer_default_key(capability: &str, arg: &str) -> String {
     format!("layer.{capability}.default.{arg}")
 }
 
-/// The canonical argument names of a verb, read off its own input schema — the set
+/// The canonical argument names of a verb, read off its own input schema, the set
 /// of arguments a user may set a layer default for.
 pub fn canonical_args(verb: &Verb) -> Vec<String> {
     (verb.schema)()
@@ -69,7 +69,7 @@ pub const PREF_TOKEN: &str = "pref:";
 
 /// Every preference key referenced by a binding's `arg_defaults`, at any depth.
 ///
-/// Providers need per-install configuration that is NOT a canonical verb argument —
+/// Providers need per-install configuration that is NOT a canonical verb argument,
 /// Mem0 scopes every read to an entity id that lives inside its `filters` object, and
 /// no canonical memory verb has (or should have) such a field. Without this a manifest
 /// can only hard-code the value, which means one fixed bucket for every install: the
@@ -155,7 +155,7 @@ pub fn refuse_secret_pref_tokens(manifest: &PluginManifest) -> Result<(), String
 /// Substitute `pref:<key>` tokens in a binding's `arg_defaults` with their stored
 /// values, returning the resolved defaults.
 ///
-/// A key with no stored value keeps whatever the manifest declared AFTER the token —
+/// A key with no stored value keeps whatever the manifest declared AFTER the token,
 /// there is no such thing, so the token itself would be sent. Rather than ship a
 /// literal `"pref:mem0.user-id"` upstream, an unresolved token DROPS its argument, so
 /// the provider sees a missing field and can say so, instead of a nonsense value it
@@ -208,7 +208,7 @@ pub fn resolve_arg_defaults(
 /// layer default outranks the provider's because it is an explicit choice about how
 /// this layer should behave ("search returns 25 results"), whereas a provider's
 /// `arg_defaults` is vendor-specific tuning that should give way to it. An explicit
-/// caller argument beats both — a model asking for 5 results gets 5.
+/// caller argument beats both, a model asking for 5 results gets 5.
 pub fn apply_layer_defaults(defaults: &Map<String, Value>, arguments: Value) -> Value {
     if defaults.is_empty() {
         return arguments;

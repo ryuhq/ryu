@@ -179,7 +179,7 @@ pub(in crate::server) async fn set_preference(
                 crate::model_catalog::aa::set_key(&body.value).await;
             }
             // Managed-inference fleet coordinates. Re-read BOTH keys (the pair is
-            // meaningless half-set — a URL with no token 401s against the fleet)
+            // meaningless half-set, a URL with no token 401s against the fleet)
             // and refresh the process-global the synchronous `pi_config::apply`
             // path consults, so pointing a self-hosted node at managed inference
             // takes effect without a Core restart.
@@ -213,14 +213,14 @@ pub(in crate::server) async fn set_preference(
             // Composio API key: keep the resolver in sync AND respawn the gateway
             // so its Composio tool loop picks up the new key (the gateway reads
             // `COMPOSIO_API_KEY` from its spawn env; a refresh re-injects it).
-            // Best-effort — a refresh failure must not fail the preference write.
+            // Best-effort: a refresh failure must not fail the preference write.
             if key == crate::composio_auth::COMPOSIO_API_KEY_PREF_KEY {
                 crate::composio_auth::set_key(&body.value);
                 if let Err(e) = state.gateway.refresh().await {
                     tracing::warn!("gateway: refresh after Composio key change failed: {e}");
                 }
             }
-            // OpenRouter API key (A4 / #501): same pattern — keep the resolver in
+            // OpenRouter API key (A4 / #501): same pattern, keep the resolver in
             // sync and respawn the gateway so its `openrouter` provider picks up
             // the new key (the gateway reads `OPENROUTER_API_KEY` from spawn env).
             if key == crate::openrouter_auth::OPENROUTER_API_KEY_PREF_KEY {
@@ -229,7 +229,7 @@ pub(in crate::server) async fn set_preference(
                     tracing::warn!("gateway: refresh after OpenRouter key change failed: {e}");
                 }
             }
-            // Cloud media provider keys (Replicate / Fal): same pattern — sync the
+            // Cloud media provider keys (Replicate / Fal): same pattern, sync the
             // resolver and respawn the gateway so its `replicate` / `fal` media
             // providers pick up the new key (read from spawn env).
             if key == crate::replicate_auth::REPLICATE_API_KEY_PREF_KEY {
@@ -246,7 +246,7 @@ pub(in crate::server) async fn set_preference(
             }
             // Claude Code gateway-routing toggle: keep the in-process flag in sync
             // so the next Claude Code spawn injects (or omits) `ANTHROPIC_BASE_URL`.
-            // No gateway respawn needed — the flag is read on Core's spawn path.
+            // No gateway respawn needed, the flag is read on Core's spawn path.
             if key == crate::claude_config::CLAUDE_GATEWAY_ROUTING_PREF_KEY {
                 crate::claude_config::set_enabled(&body.value);
             }
@@ -285,7 +285,7 @@ pub(in crate::server) async fn set_preference(
             }
             // Node entitlement gate (#496): keep the in-process flag in sync so
             // the scheduler pauses (or resumes) autonomous automation the moment
-            // the desktop pushes a new entitlement verdict. No gateway respawn —
+            // the desktop pushes a new entitlement verdict. No gateway respawn,
             // the flag is read on Core's (sync) scheduler tick path.
             if key == crate::entitlement::ENTITLEMENT_ACTIVE_PREF_KEY {
                 crate::entitlement::set_active(&body.value);
@@ -295,20 +295,20 @@ pub(in crate::server) async fn set_preference(
             }
             // Generic per-agent gateway routing: keep the in-process map in sync so
             // the next spawn of any toggled agent injects (or omits) OPENAI_BASE_URL.
-            // No gateway respawn needed — the map is read on Core's spawn path.
+            // No gateway respawn needed, the map is read on Core's spawn path.
             if key == crate::agent_routing::AGENT_GATEWAY_ROUTING_PREF_KEY {
                 crate::agent_routing::set_from_json(&body.value);
             }
             // Per-agent MCP tool bridge: keep the in-process map in sync so the
             // next ACP session for the changed agent is built with (or without)
-            // Ryu's bridge. A SEPARATE key from the gateway-routing one above —
+            // Ryu's bridge. A SEPARATE key from the gateway-routing one above,
             // writing egress must never move the tool gate, and vice versa.
             if key == crate::agent_routing::AGENT_TOOL_BRIDGE_PREF_KEY {
                 crate::agent_routing::set_bridge_from_json(&body.value);
             }
             // Per-agent Plane A model-routing overrides (spec §1): keep the
             // in-process map in sync so the next forwarded chat injects (or omits)
-            // `ryu_smart_route` for the changed agent. No gateway respawn — the map
+            // `ryu_smart_route` for the changed agent. No gateway respawn, the map
             // is read on Core's (async) chat-forward path.
             if key == crate::agent_routing::AGENT_SMART_ROUTE_PREF_KEY {
                 crate::agent_routing::set_smart_routes_from_json(&body.value);

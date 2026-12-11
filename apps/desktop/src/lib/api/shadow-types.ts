@@ -172,7 +172,7 @@ export interface JournalStandup {
 	tasks: string[];
 }
 
-/** Focus-vs-distraction analytics — the headline metric of the review surface. */
+/** Focus-vs-distraction analytics: the headline metric of the review surface. */
 export interface FocusStats {
 	communication_minutes: number;
 	deep_work_minutes: number;

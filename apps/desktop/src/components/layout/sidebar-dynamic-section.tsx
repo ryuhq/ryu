@@ -42,9 +42,9 @@ import { useContributedRowsFor } from "./tab-entity-menu.tsx";
 /**
  * An app-REGISTERED sidebar section, rendered generically from a `sidebar_sections`
  * contribution (the dynamic counterpart to the hardcoded Canvas/Whiteboard/Meetings
- * sections). Its live rows come from the contribution's declared `spec.source` — a
+ * sections). Its live rows come from the contribution's declared `spec.source`, a
  * same-origin, safe Core-relative read path the shell fetches through the
- * authenticated node seam, mapped via {@link sourceItemsFromResponse} — so nothing
+ * authenticated node seam, mapped via {@link sourceItemsFromResponse}, so nothing
  * is hardcoded per app. Clicking a row
  * opens `spec.itemTarget` (a `{{item.<key>}}` route template) via `openTab`. Returns
  * null when empty *unless* the spec declares an `emptyState`, mirroring
@@ -52,14 +52,14 @@ import { useContributedRowsFor } from "./tab-entity-menu.tsx";
  * section whose emptiness is meaningful ("nothing is running") can still say so.
  *
  * The fetch is a react-query read keyed by (node, path, method): several sections
- * sourcing the SAME endpoint — the common case once one app slices one feed with
- * `source.filter` — share a single request and a single `source.refreshMs` poll,
+ * sourcing the SAME endpoint, the common case once one app slices one feed with
+ * `source.filter`, share a single request and a single `source.refreshMs` poll,
  * which a per-section `fetch` loop could not. The poll is suspended while the
  * section is collapsed; a create/delete invalidates the key rather than re-fetching
  * one section's copy of shared data.
  *
  * Exported so the e2e harness can mount it in isolation (see
- * `e2e/harness/contributed-section-story.tsx`) — the two-line row is a visual
+ * `e2e/harness/contributed-section-story.tsx`), the two-line row is a visual
  * contract a type-check cannot verify.
  */
 export function DynamicSidebarSection({
@@ -115,7 +115,7 @@ export function DynamicSidebarSection({
 	);
 
 	// An app-registered section honours "Group lists by date" like the shell's own
-	// lists do — the whole point of the preference being a sidebar primitive rather
+	// lists do, the whole point of the preference being a sidebar primitive rather
 	// than a property of the Chats section. The stamp comes from the spec's declared
 	// `dateKey` when it has one, else from probing the stamp names Core already
 	// serves, so a section authored before this existed groups without a manifest
@@ -275,7 +275,7 @@ export function DynamicSidebarSection({
 	};
 
 	// A section with nothing to list, no way to create AND nothing to say when empty
-	// renders nothing (mirrors AppsSection) — no phantom header for a disabled/empty
+	// renders nothing (mirrors AppsSection), no phantom header for a disabled/empty
 	// app. An `emptyState` is the opt-in that keeps the header, for a section whose
 	// emptiness is itself the answer.
 	const canCreate = Boolean(
@@ -350,7 +350,7 @@ export function DynamicSidebarSection({
 				<div className="px-2 py-2">
 					<p className="text-muted-foreground text-xs">
 						{/* `null` is the queryFn's marker for a non-2xx answer (a route
-						    gated behind a disabled app, a node that is down) — reporting
+						    gated behind a disabled app, a node that is down), reporting
 						    that as "nothing here" states something the shell never
 						    learned. `undefined` is merely the in-flight first load. */}
 						{payload === null && spec.emptyState.unavailable

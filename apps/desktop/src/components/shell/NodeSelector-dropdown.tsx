@@ -16,9 +16,10 @@ import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
+	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@ryu/ui/components/dropdown-menu.tsx";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import { preloadGatewayDialog } from "@/src/components/gateway/LazyGatewayDialog.tsx";
 import type { ApiTarget } from "@/src/lib/api/client.ts";
 import { triggerGlobalRefresh } from "@/src/lib/core-refresh.ts";
@@ -30,6 +31,7 @@ import {
 } from "@/src/store/useNodeStore.ts";
 import { AutoSelectRow } from "./NodeSelector-auto-select.tsx";
 import { NodeMenuHardware } from "./NodeSelector-menu-parts.tsx";
+import { useComputerNameFits } from "./NodeSelector-name-fit.ts";
 import {
 	computerName,
 	NodeStatusIcon,
@@ -77,14 +79,18 @@ export function NodeSelectorDropdown({
 	tone: Tone;
 }) {
 	const tl = useLiteralMessages();
+	const name = computerName(activeNode ?? LOCAL_FALLBACK);
+	const nameMeasureRef = useRef<HTMLSpanElement>(null);
+	const nameFits = useComputerNameFits(nameMeasureRef, name);
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger
 				render={
 					<Button
-						className="max-w-[160px]"
+						aria-label={name}
+						className="relative max-w-[200px]"
 						size="sm"
-						title={computerName(activeNode ?? LOCAL_FALLBACK)}
+						title={name}
 						variant="ghost"
 					/>
 				}
@@ -102,12 +108,19 @@ export function NodeSelectorDropdown({
 						tone={tone}
 					/>
 				)}
-				{/* The fixed back/forward/sidebar/search cluster sits on this row's
-				    left, so the name only takes the width the sidebar has beyond its
-				    260px default; at the default the trigger is icon-only and the
-				    name stays in the accessible label, the tooltip and the menu. */}
-				<span className="min-w-0 max-w-[max(0px,calc(var(--sidebar-width,360px)-260px))] truncate">
-					{computerName(activeNode ?? LOCAL_FALLBACK)}
+				{/* The pinned back/forward/sidebar/search cluster shares this row, so
+				    the name shows only when all of it fits; never "Your comp…". */}
+				{nameFits ? (
+					<span className="min-w-0 truncate" data-computer-name="">
+						{name}
+					</span>
+				) : null}
+				<span
+					aria-hidden
+					className="pointer-events-none invisible absolute whitespace-nowrap"
+					ref={nameMeasureRef}
+				>
+					{name}
 				</span>
 				<HugeiconsIcon
 					className="shrink-0 text-muted-foreground"
@@ -116,7 +129,7 @@ export function NodeSelectorDropdown({
 				/>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="start" className="w-[340px] overflow-hidden">
-				<div className="border-border border-b bg-muted/20 px-3 py-3">
+				<div className="px-3 pt-3 pb-1">
 					<div className="flex items-start justify-between gap-3">
 						<div className="min-w-0">
 							<p className="font-medium text-sm">Choose a computer</p>
@@ -136,13 +149,15 @@ export function NodeSelectorDropdown({
 						</DropdownMenuItem>
 					</div>
 				</div>
-				<div className="max-h-[min(68vh,520px)] overflow-y-auto p-2">
-					<p className="px-2 pt-0.5 pb-1 font-medium text-muted-foreground/70 text-xs">
+				{/* Every block below shares the menu's 4px inset and 8px row padding,
+				    so icons and labels line up from Computers down to the actions. */}
+				<div className="max-h-[min(68vh,520px)] space-y-0.5 overflow-y-auto p-1">
+					<p className="px-2 pt-1.5 pb-1 text-muted-foreground text-xs">
 						Computers
 					</p>
 					{nodes.map((node) => (
 						<DropdownMenuItem
-							className="mb-1"
+							className="px-2 py-1.5"
 							key={node.name}
 							onClick={() => setDefault(node.name)}
 							purpose="node-choice"
@@ -185,7 +200,7 @@ export function NodeSelectorDropdown({
 								aria-label={tl("Share {name}", { name: computerName(node) })}
 								className="relative shrink-0 text-muted-foreground after:absolute after:-inset-1.5 hover:text-foreground"
 								onClick={(e) => {
-									// Don't switch the active node or close the menu — just share.
+									// Don't switch the active node or close the menu, just share.
 									e.preventDefault();
 									e.stopPropagation();
 									setShareNode(node);
@@ -203,10 +218,12 @@ export function NodeSelectorDropdown({
 				{/* Full hardware detail sits right beneath the live usage bars it
 				    expands on. */}
 				{showDetail && activeNode && (
-					<DropdownMenuItem onClick={() => setHardwareNode(activeNode)}>
-						<HugeiconsIcon icon={CpuIcon} size={12} />
-						<span className="flex-1">Hardware</span>
-					</DropdownMenuItem>
+					<div className="px-1">
+						<DropdownMenuItem onClick={() => setHardwareNode(activeNode)}>
+							<HugeiconsIcon icon={CpuIcon} size={12} />
+							<span className="flex-1">Hardware</span>
+						</DropdownMenuItem>
+					</div>
 				)}
 				{/* The wallet belongs to the active managed node's organization. */}
 				{activeNode?.managed && (
@@ -219,15 +236,17 @@ export function NodeSelectorDropdown({
 				{/* Prefer whichever node is actually reachable (opt-in, OFF by default). */}
 				<AutoSelectRow compact />
 				<div className="px-1 py-0.5">
-					<p className="px-2 pt-0.5 pb-1 font-medium text-muted-foreground/70 text-xs">
+					<p className="px-2 pt-1.5 pb-1 text-muted-foreground text-xs">
 						Services
 					</p>
 					{serviceRows}
 				</div>
-				<div className="border-border border-t p-1">
+				<DropdownMenuSeparator />
+				<div className="p-1">
 					<DropdownMenuItem onClick={() => openSettings()}>
 						<HugeiconsIcon icon={Settings01Icon} size={12} />
-						<span className="flex-1">Engines, voice, toolkits…</span>
+						{/* No trailing "…": beside the expand icon it read as a cut-off label. */}
+						<span className="flex-1">Engines, voice and toolkits</span>
 						<HugeiconsIcon
 							className="text-muted-foreground/70"
 							icon={ExpandIcon}
