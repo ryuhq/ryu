@@ -5,7 +5,7 @@
   "version": "0.1.0",
   "identifier": "com.ryuhq.chat",
   "build": {
-    "frontendDist": "../dist"
+    "frontendDist": "frontend"
   },
   "app": {
     "withGlobalTauri": false,
