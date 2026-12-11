@@ -55,7 +55,9 @@ jobs:
   build:
     name: Build and push Core + Gateway images
     # Never from a fork: this job pushes images and may trigger a redeploy.
-    if: github.repository_owner == 'amajorai'
+    # The public repo moved from amajorai/ryu to ryuhq/ryu (prod pulls
+    # ghcr.io/ryuhq/*); amajorai stays allowed for the old org.
+    if: github.repository_owner == 'ryuhq' || github.repository_owner == 'amajorai'
     # A FIXED label, never ubuntu-latest. The binaries are linked on this runner
     # and run in debian:trixie-slim (glibc 2.41), so the runner's glibc must not
     # be newer than 2.41, and it must be at least 2.38 for the prebuilt ONNX
