@@ -1,6 +1,6 @@
 [package]
 name = "ryu-chat-desktop"
-version = "0.1.0"
+version = "0.1.1"
 description = "Ryu for Windows and macOS: chat.ryuhq.com in its own window"
 authors = ["A Major Pte. Ltd."]
 edition = "2021"

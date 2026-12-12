@@ -52,8 +52,20 @@ document.addEventListener("click", function (event) {
 
 static CHILD_COUNTER: AtomicU32 = AtomicU32::new(0);
 
+/// The Ryu hosts the app really uses: the chat app (and app.ryuhq.com, which
+/// redirects to it), the site that signs you in and approves devices (with its
+/// www alias), and the API that finishes OAuth. An explicit list, not every
+/// `*.ryuhq.com`, so no other subdomain can load inside the app.
+const RYU_HOSTS: [&str; 5] = [
+    APP_HOST,
+    "app.ryuhq.com",
+    "ryuhq.com",
+    "www.ryuhq.com",
+    "api.ryuhq.com",
+];
+
 fn is_ryu_host(host: &str) -> bool {
-    host == "ryuhq.com" || host.ends_with(".ryuhq.com")
+    RYU_HOSTS.contains(&host)
 }
 
 /// Hosts a sign-in flow passes through. These may load inside the app.
