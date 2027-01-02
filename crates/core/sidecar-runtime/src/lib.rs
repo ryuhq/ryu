@@ -13,6 +13,7 @@ pub mod layout;
 pub mod mcp_protocol;
 #[cfg(feature = "peer-proof")]
 pub mod peer_proof;
+pub mod win_resource;
 
 use std::path::PathBuf;
 use std::sync::OnceLock;

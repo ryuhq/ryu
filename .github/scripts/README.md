@@ -25,6 +25,7 @@ they do not depend on the executable bit.
 | `promote-release.sh` | release | Make a `vX.Y.Z` release stable. Any other tag stays a prerelease. |
 | `assert-glibc-ceiling.mjs` | all three, images | Fail when a Linux binary needs a newer glibc than the systems or the image it runs on. |
 | `smoke-start-image.sh` | images | Start each binary of a built image once before any tag is pushed or deploy hook is called. |
+| `windows-properties.ps1` | windows-properties | Read name, publisher, version and icon back from every Windows file. |
 
 ## Workflow notes
 

@@ -1,0 +1,223 @@
+name: windows properties
+
+# Builds every Windows program, installer and msi of this repository and reads
+# back what Windows shows for it: product name, description, publisher,
+# copyright, version and icon. The setups are also installed on the throwaway
+# runner, so the installed programs, the uninstallers and the entries in
+# "Installed apps" are read too. A file that lacks one of these fails its job.
+#
+# It publishes nothing and can be started from any branch: it starts by hand
+# only, its token only reads, and the file names no secret, no environment and
+# no release. No signing key is compiled in, so the files are for inspection,
+# never for use. They are kept 2 days.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-properties-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cli:
+    name: ryu-cli
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.5
+          no-cache: true
+      - run: bun install --frozen-lockfile
+      - name: Compile
+        shell: bash
+        run: bash .github/scripts/compile-tui.sh
+      - name: Read the properties back
+        shell: pwsh
+        run: .github/scripts/windows-properties.ps1 -VersionFrom apps/cli/package.json -Files dist/*.exe
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: windows-properties-cli
+          path: |
+            dist/*.exe
+            properties/
+          retention-days: 2
+
+  rust:
+    name: ${{ matrix.target.asset }}
+    runs-on: windows-latest
+    # Guard for vendored CMake builds, as in release.yml.
+    env:
+      CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - { asset: ryu-core,       bin: ryu-core,       dir: apps/core,    features: "sandbox-wasmtime,voice-parakeet,voice-vad" }
+          - { asset: ryu-gateway,    bin: ryu-gateway,    dir: apps/gateway }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      # The run's own read-only token, so the download is not rate limited.
+      - name: Install protoc (prost-build)
+        uses: arduino/setup-protoc@c65c819552d16ad3c9b72d9dfd5ba5237b9c906b # v3.0.0
+        with:
+          repo-token: ${{ github.token }}
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
+      - uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
+        with:
+          workspaces: ${{ matrix.target.dir }}
+          save-if: false
+      - name: Build
+        shell: bash
+        env:
+          TARGET_DIR: ${{ matrix.target.dir }}
+          FEATURES: ${{ matrix.target.features }}
+        run: bash .github/scripts/build-cargo-target.sh
+      - name: Package
+        shell: bash
+        env:
+          TARGET_DIR: ${{ matrix.target.dir }}
+          TARGET_BIN: ${{ matrix.target.bin }}
+          TARGET_ASSET: ${{ matrix.target.asset }}
+        run: bash .github/scripts/package-binary.sh
+      - name: Read the properties back
+        shell: pwsh
+        env:
+          TARGET_DIR: ${{ matrix.target.dir }}
+        run: .github/scripts/windows-properties.ps1 -VersionFrom "$env:TARGET_DIR/Cargo.toml" -Files dist/*.exe
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: windows-properties-${{ matrix.target.asset }}
+          path: |
+            dist/*.exe
+            properties/
+          retention-days: 2
+
+  desktop:
+    name: Ryu Desktop
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.5
+          no-cache: true
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
+      - run: bun install
+      - name: Brand the bundle for its release channel
+        shell: bash
+        run: node scripts/release/channel-brand.mjs
+      # Update artifacts need the signing key, which this workflow never gets.
+      - name: Build the setup and the msi
+        shell: bash
+        working-directory: apps/desktop
+        env:
+          NODE_OPTIONS: --max-old-space-size=12288
+          VITE_APP_BACKEND_URL: https://api.ryuhq.com
+          VITE_APP_FRONTEND_URL: https://ryuhq.com
+          VITE_APP_WEB_URL: https://ryuhq.com
+        run: |
+          printf '%s' '{"bundle":{"createUpdaterArtifacts":false}}' > no-updater.json
+          bun run tauri build --config no-updater.json
+      - name: Read the properties back
+        shell: pwsh
+        run: >-
+          .github/scripts/windows-properties.ps1
+          -VersionFrom apps/desktop/src-tauri/tauri.conf.json
+          -Files apps/desktop/src-tauri/target/release/Ryu.exe,apps/desktop/src-tauri/target/release/bundle/nsis/*.exe,apps/desktop/src-tauri/target/release/bundle/msi/*.msi
+          -Install apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: windows-properties-desktop
+          path: |
+            apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
+            apps/desktop/src-tauri/target/release/bundle/msi/*.msi
+            properties/
+          retention-days: 2
+
+  island:
+    name: Ryu Island
+    # windows-2022 (VS2022), as in release.yml: node-gyp finds no toolchain on
+    # windows-latest. See .github/scripts/README.md.
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.5
+          no-cache: true
+      - run: bun install
+      - name: Package Island
+        working-directory: apps/island
+        env:
+          # Read-only here; it lifts the rate limit of the toolset downloads.
+          GH_TOKEN: ${{ github.token }}
+          NODE_OPTIONS: --max-old-space-size=8192
+          GYP_MSVS_VERSION: "2022"
+          npm_config_msvs_version: "2022"
+        run: bun run dist -- --publish never
+      - name: Read the properties back
+        shell: pwsh
+        run: >-
+          .github/scripts/windows-properties.ps1
+          -VersionFrom apps/island/package.json
+          -Files apps/island/artifacts/*.exe,apps/island/artifacts/win-unpacked/*.exe
+          -Install apps/island/artifacts/*-setup.exe
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: windows-properties-island
+          path: |
+            apps/island/artifacts/*.exe
+            properties/
+          retention-days: 2
+
+  # The desktop shell of chat.ryuhq.com, which ships from chat-desktop.yml.
+  chat-desktop:
+    name: Ryu chat app
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.5
+          no-cache: true
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - name: Build
+        working-directory: apps/chat-desktop/src-tauri
+        shell: bash
+        run: bunx @tauri-apps/cli@2.13.0 build --ci --target x86_64-pc-windows-msvc --bundles nsis,msi
+      - name: Read the properties back
+        shell: pwsh
+        run: >-
+          .github/scripts/windows-properties.ps1
+          -VersionFrom apps/chat-desktop/src-tauri/tauri.conf.json
+          -Files apps/chat-desktop/src-tauri/target/x86_64-pc-windows-msvc/release/Ryu.exe,apps/chat-desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe,apps/chat-desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi
+          -Install apps/chat-desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: windows-properties-chat-desktop
+          path: |
+            apps/chat-desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+            apps/chat-desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi
+            properties/
+          retention-days: 2

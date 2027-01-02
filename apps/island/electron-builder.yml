@@ -1,5 +1,6 @@
 appId: ai.amajor.ryu.island
 productName: Ryu Island
+copyright: "Copyright © 2026 A Major Pte. Ltd."
 # electron-builder's default `@electron/rebuild` step needs a `node-abi` entry for
 # the pinned Electron train. When a security bump lands before node-abi is updated,
 # skip rebuild: Island native deps (uiohook-napi, koffi, …) ship N-API/generic

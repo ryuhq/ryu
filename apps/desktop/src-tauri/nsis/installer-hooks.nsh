@@ -20,6 +20,10 @@
 !define RYU_PUBLISHER_KEY "Software\A Major Pte. Ltd."
 !define RYU_LEGACY_PUBLISHER_KEY "Software\amajor"
 
+; Tauri's NSIS template omits CompanyName from its version resource, leaving
+; setup.exe and uninstall.exe without a publisher in Properties > Details.
+VIAddVersionKey /LANG=1033 "CompanyName" "A Major Pte. Ltd."
+
 ; Copies the install folder recorded under the legacy key to the current key
 ; and points $INSTDIR at it. Does nothing when the current key already records
 ; a folder or there is no legacy key, so a folder the user picks afterwards on
